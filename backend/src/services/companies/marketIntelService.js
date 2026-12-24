@@ -9,7 +9,7 @@ import { loadReputationMap, reputationOf } from '../../repositories/diplomacy/re
 // Javni podaci o kupcima i signali trzista (REQ-SW-168): samo citanje, bez uticaja na rat ili UN.
 async function loadTimeline(simulationId) {
   const [row] = await all('SELECT id, turn_number, current_year, current_month, start_year FROM simulations WHERE id = ?;', [simulationId]);
-  if (!row) throw new Error('Simulacija nije pronadjena.');
+  if (!row) throw new Error('Simulacija nije pronađena.');
   const year = Number(row.current_year ?? row.start_year);
   const month = Number(row.current_month ?? 1) || 1;
   return { turn: Number(row.turn_number ?? 0), year, month, date: { year, month }, isAnnualReview: month <= 3 };

@@ -48,7 +48,7 @@ async function executeCreateArmy({ simulationId, stateId, plan, report }) {
       );
       if (!army) return;
       await enableGeneral(simulationId, stateId, generalPost(army.id));
-      report.actions.push({ text: `${action.name}: ukljucen general (svih 8 opcija)` });
+      report.actions.push({ text: `${action.name}: uključen general (svih 8 opcija)` });
     });
   }
 }

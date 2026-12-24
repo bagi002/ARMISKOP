@@ -47,7 +47,7 @@ async function withdrawFromBattles(simulationId, rows) {
 // isPreview: isti obračun bez ijedne izmjene (REQ-SW-1436); vraća i sastavljena naređenja sa redovima jedinica.
 async function issueGroupOrder(simulationId, armyId, groupId, payload = {}, { issuedBy = null, orderExtra = null, isNested = false, isPreview = false } = {}) {
   const type = String(payload.type ?? '');
-  if (!ORDER_TYPES.includes(type)) throw orderError('Nepoznato naredjenje.');
+  if (!ORDER_TYPES.includes(type)) throw orderError('Nepoznato naređenje.');
   const movement = await loadMovementRelations(simulationId);
   if (!isPreview) await ensureUnitPositions(simulationId, movement.relations);
   const context = await loadMovementMap(simulationId);
@@ -55,8 +55,8 @@ async function issueGroupOrder(simulationId, armyId, groupId, payload = {}, { is
   const isPlayer = issuedBy === 'player';
   const { rows, group, units, reserveOnly, reserveRows, forcedCount } = await loadOrderGroup(simulationId, armyId, groupId, { skipForced: isPlayer });
   // General primaoca ne komanduje jedinicom koju je poslao saveznik (REQ-SW-938).
-  if (issuedBy === 'general' && Number(group.is_allied_deployment) === 1) throw orderError('Jedinicom koju je poslao saveznik komanduje posiljalac.');
-  if (group.branch_kind) throw orderError('Vid vojske nije formacija na mapi; naredjenje se daje njegovim jedinicama.');
+  if (issuedBy === 'general' && Number(group.is_allied_deployment) === 1) throw orderError('Jedinicom koju je poslao saveznik komanduje pošiljalac.');
+  if (group.branch_kind) throw orderError('Vid vojske nije formacija na mapi; naređenje se daje njegovim jedinicama.');
   // Izricit "Garnizon" samog rezervnog sastava ide tacno u izabrani grad (REQ-SW-501).
   const isFollow = isPlayer && (type === 'move' || (type === 'garrison' && !reserveOnly)) && reserveRows.length > 0;
   if (reserveOnly && !isFollow) assertReserveOrderType(type);

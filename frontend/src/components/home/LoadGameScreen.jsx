@@ -9,6 +9,7 @@ import { Chip, ConfirmDialog, GameButton, ViewState } from '../ui';
 import LibraryLayout from './LibraryLayout';
 import LibraryList from './LibraryList';
 import SavedGameDetail from './SavedGameDetail';
+import { matchesSearch } from '../../utils/searchText';
 
 const NO_ENTRIES = Object.freeze([]);
 
@@ -37,10 +38,7 @@ function LoadGameScreen({ onBack, desk = false }) {
     () => (simulations ? buildLoadGameEntries(simulations, { readSeat }) : NO_ENTRIES),
     [simulations]
   );
-  const items = useMemo(() => {
-    const term = query.trim().toLocaleLowerCase('sr');
-    return term ? allItems.filter((entry) => `${entry.name} ${entry.mapLabel} ${entry.mode.title}`.toLocaleLowerCase('sr').includes(term)) : allItems;
-  }, [allItems, query]);
+  const items = useMemo(() => allItems.filter((entry) => matchesSearch(query, `${entry.name} ${entry.mapLabel} ${entry.mode.title}`)), [allItems, query]);
   const onActivate = useCallback((entry) => navigate(entry.to), [navigate]);
   const [selectedIndex, setSelectedIndex] = useMenuKeyboard(items, { onActivate, onBack, isPaused: Boolean(pendingDelete) });
   const selected = items[selectedIndex] ?? null;

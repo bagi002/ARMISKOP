@@ -27,7 +27,7 @@ import { applyViewerFog } from './maps/mapFogService.js';
 async function loadSimulationOrThrow(simulationIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const simulation = await findSimulationById(simulationId);
-  if (!simulation) throw notFoundError('Simulacija nije pronadjena.', 'simulation_not_found');
+  if (!simulation) throw notFoundError('Simulacija nije pronađena.', 'simulation_not_found');
   return simulationId;
 }
 

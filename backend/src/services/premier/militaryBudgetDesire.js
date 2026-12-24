@@ -22,11 +22,11 @@ async function militaryDesire(world, cap, balance = 0, mandatoryNext = 0, cycleT
   if (world) {
     const rules = await findMemberRules(world.simulationId, world.stateId);
     if (rules && rules.armyAllowed === false) {
-      return { desired: 0, reasons: ['Konfederacija ne dozvoljava vojsku: bez vojnog budzeta.'], invests: false };
+      return { desired: 0, reasons: ['Konfederacija ne dozvoljava vojsku: bez vojnog budžeta.'], invests: false };
     }
   }
   const input = world ? await loadDefenseBudgetInput(world, 0) : null;
-  if (!input?.armies.length) return { desired: 0, reasons: ['Drzava nema vojsku.'], invests: false };
+  if (!input?.armies.length) return { desired: 0, reasons: ['Država nema vojsku.'], invests: false };
   const fill = input.armies.reduce((sum, army) => sum + army.request.fill, 0);
   const growth = input.armies.reduce((sum, army) => sum + army.request.growth, 0);
   const atWar = Boolean(world?.enemies?.size);
@@ -49,24 +49,24 @@ async function militaryDesire(world, cap, balance = 0, mandatoryNext = 0, cycleT
   const reasons = [`popuna vojski ${eur(fill)}`, `rast vojski ${eur(growth)}`];
   if (threat) {
     reasons.unshift(threat.hostileCount
-      ? `prijetnja susjeda ${threat.ratio}x nase vojske: zelja x${threat.factor}`
-      : `mir bez neprijateljskih susjeda: zelja x${threat.factor}`);
+      ? `prijetnja susjeda ${threat.ratio}x naše vojske: želja x${threat.factor}`
+      : `mir bez neprijateljskih susjeda: želja x${threat.factor}`);
   }
-  if (resolved.boosted) reasons.push('rat: +35% zelje za vojsku');
+  if (resolved.boosted) reasons.push('rat: +35% želje za vojsku');
   if (resolved.secessionBoosted) {
     reasons.push(secession?.anyCombinedBehind
-      ? 'separatizam: jaca zelja dok KF+lojalni zaostaju (cilj B)'
-      : 'separatizam: jaca zelja dok federalna vojska zaostaje (cilj A)');
+      ? 'separatizam: jača želja dok KF+lojalni zaostaju (cilj B)'
+      : 'separatizam: jača želja dok federalna vojska zaostaje (cilj A)');
   }
   if (resolved.preparationBoosted) {
-    reasons.push(`priprema za nezavisnost (${Math.round(preparation.level * 100)}%): jaca zelja za vojsku i rezerva kase`);
+    reasons.push(`priprema za nezavisnost (${Math.round(preparation.level * 100)}%): jača želja za vojsku i rezerva kase`);
   }
   if (resolved.reclaimBoosted) {
     const { cityIds, desireFactor } = goalBias.reclaimArmament;
-    reasons.unshift(`jacanje vojske za oslobodjenje gradova (${cityIds.length}): zelja x${desireFactor}`);
+    reasons.unshift(`jačanje vojske za oslobođenje gradova (${cityIds.length}): želja x${desireFactor}`);
   }
-  if (resolved.funded) reasons.push('kasa Vojska vec pokriva zelju viskom: bez priliva preko zelja');
-  else if (resolved.invests) reasons.push('rat/separatizam: visak priliva moze ici Vojsci');
+  if (resolved.funded) reasons.push('kasa Vojska već pokriva želju viškom: bez priliva preko želja');
+  else if (resolved.invests) reasons.push('rat/separatizam: višak priliva može ići Vojsci');
   return { desired: resolved.desired, reasons, invests: resolved.invests, armament: goalBias?.reclaimArmament ?? null };
 }
 

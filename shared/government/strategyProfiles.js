@@ -1,7 +1,7 @@
 // Strateski profil drzave (REQ-SW-411): tezine zelja kasa u budzetu vlade; Spoljne obaveze uvijek 1.
 const STRATEGY_PROFILES = Object.freeze([
-  { key: 'balanced', label: 'Uravnotezen', weights: { military: 1, education: 1, industry: 1, infrastructure: 1 } },
-  { key: 'militaristic', label: 'Militaristicki', weights: { military: 2, education: 0.6, industry: 0.9, infrastructure: 0.6 } },
+  { key: 'balanced', label: 'Uravnotežen', weights: { military: 1, education: 1, industry: 1, infrastructure: 1 } },
+  { key: 'militaristic', label: 'Militaristički', weights: { military: 2, education: 0.6, industry: 0.9, infrastructure: 0.6 } },
   { key: 'economic', label: 'Ekonomski', weights: { military: 0.7, education: 0.8, industry: 1.8, infrastructure: 1 } },
   { key: 'developmental', label: 'Razvojni', weights: { military: 0.6, education: 1.6, industry: 1, infrastructure: 1.5 } }
 ]);
@@ -32,15 +32,15 @@ function planStrategyProfile(input, params) {
   const gm = normalizeStrategyProfile(input.gmProfile);
   // reclaimCities (REQ-SW-926): gradovi koje drzi protivnik i poslije mira drze Militaristicki profil.
   if (input.threatened || input.occupiedCities > 0 || input.reclaimCities > 0) {
-    const cause = input.threatened ? 'drzava je u ratu'
-      : input.occupiedCities > 0 ? `okupirano gradova: ${input.occupiedCities}` : `gradova za oslobodjenje: ${input.reclaimCities}`;
-    if (current === 'militaristic') return { profile: null, reason: `Profil ostaje Militaristicki (${cause}).` };
-    return { profile: 'militaristic', reason: `Prelazak na Militaristicki profil: ${cause}.` };
+    const cause = input.threatened ? 'država je u ratu'
+      : input.occupiedCities > 0 ? `okupirano gradova: ${input.occupiedCities}` : `gradova za oslobođenje: ${input.reclaimCities}`;
+    if (current === 'militaristic') return { profile: null, reason: `Profil ostaje Militaristički (${cause}).` };
+    return { profile: 'militaristic', reason: `Prelazak na Militaristički profil: ${cause}.` };
   }
   if (current === gm) return { profile: null, reason: `Profil ${resolveProfileLabel(current)} je profil koji je izabrao GM.` };
   const calmTurns = input.calmSince === null ? Infinity : input.turnNumber - input.calmSince;
   if (calmTurns < params.calmTurns) {
-    return { profile: null, reason: `Mir traje ${calmTurns} poteza; povratak na ${resolveProfileLabel(gm)} posle ${params.calmTurns}.` };
+    return { profile: null, reason: `Mir traje ${calmTurns} poteza; povratak na ${resolveProfileLabel(gm)} poslije ${params.calmTurns}.` };
   }
   if (input.worstNeighborRelation !== null && input.worstNeighborRelation < params.relationFloor) {
     return { profile: null, reason: `Susjed ima odnos ${input.worstNeighborRelation} (ispod ${params.relationFloor}); profil ostaje.` };

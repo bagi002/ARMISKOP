@@ -38,13 +38,13 @@ async function ensureValidParentGroup(simulationId, armyId, groupId, parentGroup
   }
 
   if (groupId !== null && Number(parentGroupId) === Number(groupId)) {
-    throw new Error('Nadredjena grupa ne moze biti ista kao grupa koja se menja.');
+    throw new Error('Nadređena grupa ne može biti ista kao grupa koja se mijenja.');
   }
 
   const parentGroup = await ensureArmyGroupInSimulation(simulationId, armyId, parentGroupId);
 
   if (parentGroup.group_type !== 'holding') {
-    throw new Error('Nadredjena grupa mora biti tipa holding.');
+    throw new Error('Nadređena grupa mora biti tipa holding.');
   }
 
   if (groupId === null) {
@@ -55,7 +55,7 @@ async function ensureValidParentGroup(simulationId, armyId, groupId, parentGroup
   const descendantIds = resolveDescendantGroupIds(groupRows, Number(groupId));
 
   if (descendantIds.has(Number(parentGroupId))) {
-    throw new Error('Nije dozvoljeno ciklicno grupisanje.');
+    throw new Error('Nije dozvoljeno ciklično grupisanje.');
   }
 }
 
@@ -72,7 +72,7 @@ async function createSimulationArmyGroup(simulationId, armyId, payload, { transa
 
   const zone = await resolveNewGroupZone(simulationId, armyId, payload.parentGroupId);
   const mapCell = payload.type === 'unit' ? payload.mapCell ?? null : null;
-  if (mapCell !== null && zone.zone === ARMY_ZONE.RESERVE) throw new Error('Jedinica u zoni Rezerve nema polozaj na mapi; grad mobilizacije se ne bira.');
+  if (mapCell !== null && zone.zone === ARMY_ZONE.RESERVE) throw new Error('Jedinica u zoni Rezerve nema položaj na mapi; grad mobilizacije se ne bira.');
   const nameIsAuto = !branchKind && (payload.nameIsAuto === true || !payload.name);
   const name = branchKind ? resolveBranchName(branchKind, payload.name) : payload.name ?? '';
 
@@ -116,7 +116,7 @@ async function updateSimulationArmyGroup(simulationId, armyId, groupId, payload,
   const groupRow = await ensureArmyGroupInSimulation(simulationId, armyId, groupId);
   await ensureValidParentGroup(simulationId, armyId, groupId, payload.parentGroupId);
   const branchKind = payload.branchKind === undefined ? groupRow.branch_kind ?? null : payload.branchKind;
-  if (branchKind && Number(groupRow.is_default) === 1) throw new Error('Grupa "Rezerva" ne moze biti vid vojske.');
+  if (branchKind && Number(groupRow.is_default) === 1) throw new Error('Grupa "Rezerva" ne može biti vid vojske.');
   ensureBranchPlacement(branchKind, groupRow.group_type, payload.parentGroupId);
   const groupRows = await listArmyGroupRows(simulationId, armyId);
   const wasZone = resolveGroupZone(resolveGroupZones(groupRows), groupId);

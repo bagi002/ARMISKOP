@@ -29,7 +29,7 @@ function resolveApprovedLosses(stacks, requestedLosses, proposedLosses, sideLabe
 
   for (const stackId of requestedByStackId.keys()) {
     if (!knownStackIds.has(stackId)) {
-      throw new RoundAdjustmentError(`${sideLabel}: stack ${stackId} nije angazovan u ovoj bitci.`, 'round_loss_unknown_stack');
+      throw new RoundAdjustmentError(`${sideLabel}: stack ${stackId} nije angažovan u ovoj bitci.`, 'round_loss_unknown_stack');
     }
   }
 
@@ -42,7 +42,7 @@ function resolveApprovedLosses(stacks, requestedLosses, proposedLosses, sideLabe
 
       if (!Number.isInteger(lostQuantity) || lostQuantity < 0 || lostQuantity > Number(stack.quantity)) {
         throw new RoundAdjustmentError(
-          `${sideLabel}: gubitak za "${stack.name}" mora biti ceo broj od 0 do ${stack.quantity}.`,
+          `${sideLabel}: gubitak za "${stack.name}" mora biti cijeli broj od 0 do ${stack.quantity}.`,
           'round_loss_out_of_range'
         );
       }
@@ -57,7 +57,7 @@ function resolveApprovedFront(battle, frontPositionAfter) {
 
   if (!Number.isInteger(front) || front < -battle.backlineTerritory || front > battle.targetTerritory) {
     throw new RoundAdjustmentError(
-      `Linija fronta mora biti ceo broj od -${battle.backlineTerritory} do ${battle.targetTerritory} km².`,
+      `Linija fronta mora biti cijeli broj od -${battle.backlineTerritory} do ${battle.targetTerritory} km².`,
       'round_front_out_of_range'
     );
   }
@@ -80,7 +80,7 @@ function applyRoundAdjustments({ battle, attackerStacks, defenderStacks, roundRe
     attackerStacks,
     approval.attackerLosses,
     roundResult.attacker.losses,
-    'Napadac'
+    'Napadač'
   );
   const defenderLosses = resolveApprovedLosses(
     defenderStacks,

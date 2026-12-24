@@ -24,7 +24,7 @@ function createTemplateLoader(directory) {
         const template = validateMapTemplate(JSON.parse(fs.readFileSync(path.join(directory, file), 'utf8')));
         templates.set(template.id, template);
       } catch (error) {
-        console.error(`Mapa ${file} nije ucitana: ${error.message}`);
+        console.error(`Mapa ${file} nije učitana: ${error.message}`);
       }
     }
     cache = templates;
@@ -57,7 +57,7 @@ function listMapCatalog() {
 
 function getMapTemplate(mapId) {
   const template = loadBuiltinTemplates().get(resolveTemplateId(mapId));
-  if (!template) throw Object.assign(new Error('Mapa nije pronadjena.'), { statusCode: 404 });
+  if (!template) throw Object.assign(new Error('Mapa nije pronađena.'), { statusCode: 404 });
   return { ...summarizeBuiltin(template), template };
 }
 

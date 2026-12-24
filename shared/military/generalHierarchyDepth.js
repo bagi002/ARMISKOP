@@ -29,7 +29,7 @@ function detach(branch, holding, child, actions, touched) {
   child.reorganized = true;
   branch.children.push(child);
   touched.add(holding.id);
-  actions.push({ kind: 'attach', groupId: child.id, parentGroupId: branch.id, reason: `Periodicna reorganizacija: ${child.name} izlazi iz ${holding.name} (nova manja formacija na teritoriji)` });
+  actions.push({ kind: 'attach', groupId: child.id, parentGroupId: branch.id, reason: `Periodična reorganizacija: ${child.name} izlazi iz ${holding.name} (nova manja formacija na teritoriji)` });
 }
 
 function oversized(branch, descendantsOf, level) {

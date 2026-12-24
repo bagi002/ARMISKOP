@@ -38,7 +38,7 @@ function limitViolations(participants, board, side) {
   return participants.filter((row) => row.side === side && row.status === 'active').flatMap((row) => {
     const entry = board.find((item) => item.stateId === Number(row.state_id));
     return entry?.violations.length
-      ? [{ stateId: entry.stateId, text: `${row.state_name}: krsi limite vazece UN rezolucije (${entry.violations.length})` }]
+      ? [{ stateId: entry.stateId, text: `${row.state_name}: krši limite važeće UN rezolucije (${entry.violations.length})` }]
       : [];
   });
 }

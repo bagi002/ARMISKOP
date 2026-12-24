@@ -99,7 +99,7 @@ async function deferPendingDecision(decisionId, expiresTurn) {
 // Istice tek pri ulasku u potez strogo poslije expires_turn (REQ-SW-534).
 async function expirePendingDecisions(simulationId, turnNumber) {
   await run(
-    `UPDATE simulation_pending_decisions SET status = ?, resolved_turn = ?, result_note = 'Nije potvrdjena na vrijeme.'
+    `UPDATE simulation_pending_decisions SET status = ?, resolved_turn = ?, result_note = 'Nije potvrđena na vrijeme.'
      WHERE simulation_id = ? AND status = ? AND expires_turn < ?;`,
     [PENDING_DECISION_STATUS.EXPIRED, turnNumber, simulationId, PENDING_DECISION_STATUS.PENDING, turnNumber]
   );

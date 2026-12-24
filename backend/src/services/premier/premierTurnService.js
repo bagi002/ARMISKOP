@@ -31,8 +31,8 @@ async function runPremierOption(simulationId, stateId, key, options, turnNumber)
     if (world) await PREMIER_HANDLERS[key].execute({ simulationId, stateId, world, plan, params: options[key].params, report, turnNumber });
     return finalizeReport(report, plan.notes ?? []);
   } catch (error) {
-    console.error(`Premijer drzave ${stateId}, opcija ${key}:`, error);
-    return { available: 0, spent: 0, actions: [], skipped: [{ text: `Greska: ${error.message}` }] };
+    console.error(`Premijer države ${stateId}, opcija ${key}:`, error);
+    return { available: 0, spent: 0, actions: [], skipped: [{ text: `Greška: ${error.message}` }] };
   }
 }
 
@@ -54,7 +54,7 @@ async function runStates(simulationId, order, turnNumber) {
       }
       reports.set(stateId, byKey);
     } catch (error) {
-      console.error(`Premijer drzave ${stateId} nije odradio potez:`, error);
+      console.error(`Premijer države ${stateId} nije odradio potez:`, error);
     }
   }
   return reports;
@@ -78,7 +78,7 @@ async function appendBudgetCompliance(simulationId, reports, turnNumber) {
       if (report) lines.forEach((text) => report.actions.push({ text }));
     }
   } catch (error) {
-    console.error('Provjera budzetskih zahtjeva KF nije uradjena:', error);
+    console.error('Provjera budžetskih zahtjeva KF nije urađena:', error);
   }
 }
 

@@ -4,8 +4,8 @@ import { formatRoundedNumber } from '../../utils/displayNumber';
 
 const SEGMENTS = [
   { key: 'active', label: 'Aktivno', tone: 'is-active', rule: 'puno održavanje, ide u bitke' },
-  { key: 'reserve', label: 'Rezerva', tone: 'is-reserve', rule: '5x manje održavanje, stari 50% brze; u rezervu 1 potez, iz rezerve 2 poteza' },
-  { key: 'formation', label: 'Rezervni sastav', tone: 'is-formation', rule: '3x manje održavanje, stari 10% brze, ne ide u bitke; ulazak i aktivacija po 2 poteza' },
+  { key: 'reserve', label: 'Rezerva', tone: 'is-reserve', rule: '5x manje održavanje, stari 50% brže; u rezervu 1 potez, iz rezerve 2 poteza' },
+  { key: 'formation', label: 'Rezervni sastav', tone: 'is-formation', rule: '3x manje održavanje, stari 10% brže, ne ide u bitke; ulazak i aktivacija po 2 poteza' },
   { key: 'transit', label: 'U prebacivanju', tone: 'is-transit', rule: 'održava se kao aktivno, ne premješta se i ne ide u bitke' }
 ];
 

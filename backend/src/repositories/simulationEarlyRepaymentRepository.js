@@ -16,7 +16,7 @@ async function debitBorrower(simulationId, borrowerId, category, amount) {
     'UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE simulation_id = ? AND id = ? AND starting_budget >= ?;',
     [amount, simulationId, borrowerId, amount]
   );
-  if (Number(result.changes ?? 0) !== 1) throw new Error('Duznik nema dovoljno budzeta za otplatu.');
+  if (Number(result.changes ?? 0) !== 1) throw new Error('Dužnik nema dovoljno budžeta za otplatu.');
   await recordStateExpense(borrowerId, category, amount);
 }
 
@@ -25,9 +25,9 @@ async function repayStateCreditEarly(simulationId, transferId, borrowerId) {
     `SELECT * FROM simulation_state_budget_transfers WHERE simulation_id = ? AND id = ? AND transfer_mode = 'credit';`,
     [simulationId, transferId]
   );
-  if (!row) throw new Error('Kredit nije pronadjen.');
-  if (Number(row.to_state_id) !== Number(borrowerId)) throw new Error('Kredit otplacuje samo drzava koja ga je uzela.');
-  if (row.status !== 'active' || Number(row.remaining_amount) <= 0) throw new Error('Kredit je vec otplacen.');
+  if (!row) throw new Error('Kredit nije pronađen.');
+  if (Number(row.to_state_id) !== Number(borrowerId)) throw new Error('Kredit otplaćuje samo država koja ga je uzela.');
+  if (row.status !== 'active' || Number(row.remaining_amount) <= 0) throw new Error('Kredit je već otplaćen.');
   const amount = Number(row.remaining_amount);
   await debitBorrower(simulationId, borrowerId, STATE_EXPENSE.STATE_CREDIT_REPAYMENT, amount);
   await run('UPDATE simulation_states SET starting_budget = starting_budget + ? WHERE simulation_id = ? AND id = ?;', [amount, simulationId, row.from_state_id]);
@@ -43,8 +43,8 @@ async function repayStateCreditEarly(simulationId, transferId, borrowerId) {
 
 async function repayImfLoanEarly(simulationId, loanId, borrowerId) {
   const [row] = await all('SELECT * FROM simulation_un_imf_loans WHERE simulation_id = ? AND id = ?;', [simulationId, loanId]);
-  if (!row) throw new Error('MMF kredit nije pronadjen.');
-  if (Number(row.to_state_id) !== Number(borrowerId)) throw new Error('MMF kredit otplacuje samo drzava korisnik.');
+  if (!row) throw new Error('MMF kredit nije pronađen.');
+  if (Number(row.to_state_id) !== Number(borrowerId)) throw new Error('MMF kredit otplaćuje samo država korisnik.');
   if (row.status !== 'active' || Number(row.remaining_amount) <= 0) throw new Error('MMF kredit nije aktivan.');
   const amount = Number(row.remaining_amount);
   await debitBorrower(simulationId, borrowerId, STATE_EXPENSE.IMF_LOAN_REPAYMENT, amount);

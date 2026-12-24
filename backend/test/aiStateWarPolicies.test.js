@@ -24,7 +24,7 @@ test('slabija drzava dobija kaznu napetosti, puna kazna na pola snage', () => {
 test('jaca drzava nema kaznu, a oznaka nadmoci navodi saveznike mete', () => {
   const strong = computeWarTension({ ...tensionBase, superiority: 1.5, targetAllies: 2 });
   assert.equal(strong.value, 46);
-  assert.ok(strong.parts.some((part) => part.label === 'nadmoc 1.5x (sa 2 saveznika mete)'));
+  assert.ok(strong.parts.some((part) => part.label === 'nadmoć 1.5x (sa 2 saveznika mete)'));
   assert.ok(!strong.parts.some((part) => part.label.startsWith('slabija vojska')));
 });
 
@@ -93,7 +93,7 @@ test('posle ponude pata drzava ceka tri poteza', () => {
 
 test('ultimatum bez vojske posiljaoca se odbija', () => {
   const verdict = decideUltimatum({ demand: { type: 'money', amount: 1 }, senderPoints: 0, ourPoints: 10, budget: 100 }, { yieldStrengthPercent: 150, maxMoneyPercent: 10 });
-  assert.deepEqual(verdict, { accept: false, reason: 'posiljalac nema vojsku' });
+  assert.deepEqual(verdict, { accept: false, reason: 'pošiljalac nema vojsku' });
 });
 
 const ceasefireParams = { losingTurns: 3, lostTerritoryPercent: 20 };

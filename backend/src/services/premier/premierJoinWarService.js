@@ -42,9 +42,9 @@ function strengthText(strength) {
 
 async function planJoinWar(world, params) {
   if (!params.joinWars) return { action: null, notes: [] };
-  if (world.enemies.size) return { action: null, notes: ['Drzava je vec u ratu; ne ulazi u tudji rat.'] };
+  if (world.enemies.size) return { action: null, notes: ['Država je već u ratu; ne ulazi u tuđi rat.'] };
   const open = (await listOpenDecisionsByKind(world.simulationId, 'join_war')).find((decision) => decision.stateId === world.stateId);
-  if (open) return { action: null, notes: [`Ulazak u rat (${open.summary}) vec ceka potvrdu.`] };
+  if (open) return { action: null, notes: [`Ulazak u rat (${open.summary}) već čeka potvrdu.`] };
   const points = await cachedInPhase(`armyPoints:${world.simulationId}`, () => loadLatestArmyPoints(world.simulationId));
   // Rat za nezavisnost / ustanak nije za trecu drzavu (REQ-SW-905): ona salje pomoc, ne ulazi u rat.
   const rules = await cachedInPhase(`independenceWarRules:${world.simulationId}`, () => loadIndependenceWarRules(world.simulationId));
@@ -56,12 +56,12 @@ async function planJoinWar(world, params) {
   const candidates = results.filter((entry) => !entry.weak)
     .sort((left, right) => right.relation - left.relation || left.warId - right.warId);
   const pick = candidates[0];
-  if (!pick) return { action: null, notes: weak.length ? weak : [`Nijedan prijatelj sa odnosom bar ${params.joinRelation} nije u ratu u koji bismo usli.`] };
-  const friendName = world.stateNames.get(pick.friendId) ?? `Drzava ${pick.friendId}`;
+  if (!pick) return { action: null, notes: weak.length ? weak : [`Nijedan prijatelj sa odnosom bar ${params.joinRelation} nije u ratu u koji bismo ušli.`] };
+  const friendName = world.stateNames.get(pick.friendId) ?? `Država ${pick.friendId}`;
   return {
     action: {
       type: 'join', ...pick, friendName,
-      reason: `Ulazak u rat "${pick.warName}" na strani drzave ${friendName} (odnos ${Math.round(pick.relation)}, ${strengthText(pick.strength)})`
+      reason: `Ulazak u rat "${pick.warName}" na strani države ${friendName} (odnos ${Math.round(pick.relation)}, ${strengthText(pick.strength)})`
     },
     notes: weak
   };

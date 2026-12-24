@@ -50,7 +50,7 @@ test('jedinica nastaje u baznom gradu, krece se brzinom tipa i u miru ne smije n
   assert.equal(unit.speed, 12);
 
   const target = farOwnCell(context, severId, unit.cell);
-  assert.ok(target.length > 13, 'mapa mora imati put duzi od jednog poteza');
+  assert.ok(target.length > 13, 'mapa mora imati put duži od jednog poteza');
   const ordered = await issueGroupOrderRecord(simulationId, armyId, groupId, { type: 'move', targetCell: target.cell });
   const orderedUnit = ordered.units.find((entry) => entry.id === groupId);
   assert.equal(orderedUnit.order.path.length, target.length);
@@ -66,7 +66,7 @@ test('jedinica nastaje u baznom gradu, krece se brzinom tipa i u miru ne smije n
 
   const otherCity = context.record.cities.find((city) => city.stateId === severId && !city.isCapital);
   await setArmyBaseCity(simulationId, armyId, { cityId: otherCity.id });
-  await assert.rejects(() => setArmyBaseCity(simulationId, armyId, { cityId: context.record.cities.find((city) => city.stateId === jugId).id }), /drzave kojoj/);
+  await assert.rejects(() => setArmyBaseCity(simulationId, armyId, { cityId: context.record.cities.find((city) => city.stateId === jugId).id }), /države kojoj/);
 });
 
 test('u ratu jedinica ulazi na neprijateljsku teritoriju i zauzima celije oko sebe (zona kontrole)', async () => {
@@ -89,7 +89,7 @@ test('u ratu jedinica ulazi na neprijateljsku teritoriju i zauzima celije oko se
   assert.equal(unit.cell, target);
   assert.equal(context.holderByCell.get(target), severId);
   const officialLocal = context.record.map.landCells.indexOf(target);
-  assert.equal(context.record.map.officials[officialLocal], jugId, 'zauzeto je okupirano, ne zvanicno');
+  assert.equal(context.record.map.officials[officialLocal], jugId, 'zauzeto je okupirano, ne zvanično');
   const [after] = await all('SELECT territories FROM simulation_states WHERE id = ?;', [jugId]);
   assert.ok(Number(after.territories) < Number(before.territories));
   await run('SELECT 1;');

@@ -69,14 +69,14 @@ async function resolveUnPurchaseRestrictionForState(simulationId, stateId, marke
   if (policy.marketPurchaseBan) {
     return {
       isBlocked: true,
-      message: 'UN rezolucije zabranjuju kupovinu naoruzanja sa marketa za ovu drzavu.'
+      message: 'UN rezolucije zabranjuju kupovinu naoružanja sa marketa za ovu državu.'
     };
   }
 
   if (policy.blockedCategories.includes(marketCategory)) {
     return {
       isBlocked: true,
-      message: 'UN rezolucije zabranjuju kupovinu ove kategorije naoruzanja za ovu drzavu.'
+      message: 'UN rezolucije zabranjuju kupovinu ove kategorije naoružanja za ovu državu.'
     };
   }
 

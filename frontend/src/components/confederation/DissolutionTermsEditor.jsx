@@ -50,7 +50,7 @@ function AssignmentEditor({ kind, items, members, rows, onChange }) {
       {available.length ? (
         <div className="form-row">
           <select aria-label={`Dodaj stavku u ${ASSIGNMENTS[kind]}`} value={selected} onChange={(event) => setSelected(event.target.value)}>
-            <option value="">Izaberi stavku</option>
+            <option value="">Izaberi štavku</option>
             {available.map((item) => <option key={assignmentKey(item)} value={assignmentKey(item)}>{describeAssignment(kind, item)}</option>)}
           </select>
           <GameButton size="small" disabled={!selected} onClick={add}>Dodaj</GameButton>

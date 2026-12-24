@@ -117,7 +117,7 @@ async function ensureDonorAvailability(simulationId, plan, error = {}) {
 
     if (!row || Number(row.available) < required) {
       throw conflictError(
-        error.message ?? 'Neto dobitnik nema dovoljno nerezervisane teritorije za ponistavanje promena.',
+        error.message ?? 'Neto dobitnik nema dovoljno nerezervisane teritorije za poništavanje promjena.',
         error.code ?? 'peace_territory_restoration_unavailable'
       );
     }

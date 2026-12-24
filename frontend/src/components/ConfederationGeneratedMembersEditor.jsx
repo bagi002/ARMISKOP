@@ -65,7 +65,7 @@ function ConfederationGeneratedMembersEditor({
               type="text"
               value={memberDraft.name}
               onChange={(event) => handleMemberChange(index, 'name', event.target.value)}
-              placeholder="npr. Severna oblast"
+              placeholder="npr. Sjeverna oblast"
             />
           </label>
 

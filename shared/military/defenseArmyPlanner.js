@@ -59,13 +59,13 @@ function resolveNewArmyName(stateLabel, takenNames, plannedNames = []) {
 function planCreateArmy(world, params, takenNames, plannedNames = [], roster = 1) {
   const empty = { actions: [], skipped: [], notes: [] };
   if (world.armies.length >= params.maxArmies) {
-    return { ...empty, notes: [`Drzava vec ima ${world.armies.length} vojski (najvise ${params.maxArmies}).`] };
+    return { ...empty, notes: [`Država već ima ${world.armies.length} vojski (najviše ${params.maxArmies}).`] };
   }
   if (world.armies.length >= roster) {
-    return { ...empty, notes: [`Drzava ima sve predvidjene vojske (${roster}); nove frontove dobijaju postojece vojske.`] };
+    return { ...empty, notes: [`Država ima sve predviđene vojske (${roster}); nove frontove dobijaju postojeće vojske.`] };
   }
   let reason = null;
-  if (world.armies.length === 0) reason = 'Drzava nema nijednu vojsku';
+  if (world.armies.length === 0) reason = 'Država nema nijednu vojsku';
   else if (params.coverFronts) {
     const uncovered = [...resolveFrontEnemies(world)].filter((enemyId) => !world.armies.some((army) => armyCoversEnemy(world, army, enemyId)));
     if (uncovered.length) reason = `Front prema ${uncovered.map((id) => stateName(world, id)).join(', ')} ne pokriva nijedna vojska`;
@@ -78,7 +78,7 @@ function planCreateArmy(world, params, takenNames, plannedNames = [], roster = 1
 function planEnableGenerals(world, params) {
   if (!params.enableGenerals) return [];
   return world.armies.filter((army) => !army.generalTouched)
-    .map((army) => ({ armyId: army.armyId, name: army.name, reason: `${army.name}: ukljucen general (svih 8 opcija)` }));
+    .map((army) => ({ armyId: army.armyId, name: army.name, reason: `${army.name}: uključen general (svih 8 opcija)` }));
 }
 
 export { armyCoversEnemy, planCreateArmy, planEnableGenerals, resolveFrontEnemies, resolveNewArmyName };

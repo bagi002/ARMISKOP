@@ -21,7 +21,7 @@ async function loadManageableState(simulationIdValue, stateIdValue) {
   const simulation = await loadEconomySimulation(simulationIdValue);
   const state = await loadStateOrThrow(simulation.id, stateIdValue);
   if (state.isUnEntity) {
-    throw conflictError('Mandat ministra imaju samo drzave sa sopstvenom vladom.', 'directive_not_available');
+    throw conflictError('Mandat ministra imaju samo države sa sopstvenom vladom.', 'directive_not_available');
   }
   return { simulation, state };
 }

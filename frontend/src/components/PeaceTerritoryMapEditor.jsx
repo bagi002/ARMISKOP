@@ -10,10 +10,10 @@ import PeaceTerritoryMap from './map/PeaceTerritoryMap';
 
 const TOOLS = [
   ['pan', 'Pomjeri mapu', 'Prevlačenje pomjera mapu; ništa se ne mijenja.'],
-  ['zone', 'Cijela zona', 'Klik na okupacionu zonu prebacuje je između "vrati sve" i "zadrzi sve".'],
+  ['zone', 'Cijela zona', 'Klik na okupacionu zonu prebacuje je između "vrati sve" i "zadrži sve".'],
   ['return', 'Vraća se', 'Prevuci preko ćelija zone koje se vraćaju zvaničnoj državi.'],
   ['keep', 'Ostaje držaocu', 'Prevuci preko ćelija zone koje zadržava držalac.'],
-  ['clear', 'Neraspoređeno', 'Prevuci da ćelije vratiš u neraspoređeno (srafirano).']
+  ['clear', 'Neraspoređeno', 'Prevuci da ćelije vratiš u neraspoređeno (šrafirano).']
 ];
 const TONE_BY_TOOL = { return: 'return', keep: 'keep', clear: 'remove', zone: 'zone' };
 

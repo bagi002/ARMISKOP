@@ -9,7 +9,7 @@ async function createChildUnitGroup(simulationId, armyId, parentGroupId, unit, m
       [simulationId, armyId, parentGroupId]
     );
     if (!parent || parent.group_type !== 'holding') {
-      throw new Error('Nadredjena grupa mora biti tipa holding.');
+      throw new Error('Nadređena grupa mora biti tipa holding.');
     }
   }
   const insertResult = await run(

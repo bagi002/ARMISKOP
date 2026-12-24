@@ -1,18 +1,18 @@
 {
   "id": "westeros",
   "name": "Westeros",
-  "description": "Glavno kopno Westerosa (Game of Thrones): Sjever, Zapadne Zemlje, Rijecne Zemlje, Reach, Olujne Zemlje i Dorne — bez ostrva i bez Essosa.",
+  "description": "Glavno kopno Westerosa (Game of Thrones): Sjever, Zapadne Zemlje, Riječne Zemlje, Reach, Olujne Zemlje i Dorne — bez ostrva i bez Essosa.",
   "suggestedStartYear": 298,
   "recommendedPlayers": { "min": 1, "max": 6 },
   "generatorVersion": "hex-v1",
   "seed": "westeros-mainland",
   "states": [
-    { "key": "s0", "name": "Kraljevstvo Sjevera", "type": "standard", "startingBudgetEur": 720000, "territoryKm2": 180000, "color": "#8b1a1a", "anchor": { "x": 0.48, "y": 0.12 }, "cities": ["Winterfell", "Bela Luka", "Posljednje Ognjiste"] },
+    { "key": "s0", "name": "Kraljevstvo Sjevera", "type": "standard", "startingBudgetEur": 720000, "territoryKm2": 180000, "color": "#8b1a1a", "anchor": { "x": 0.48, "y": 0.12 }, "cities": ["Winterfell", "Bijela Luka", "Posljednje Ognjište"] },
     { "key": "s1", "name": "Zapadne Zemlje", "type": "standard", "startingBudgetEur": 950000, "territoryKm2": 55000, "color": "#c9a227", "anchor": { "x": 0.22, "y": 0.40 }, "cities": ["Stijena Casterly", "Lannisport"] },
-    { "key": "s2", "name": "Rijecne Zemlje", "type": "standard", "startingBudgetEur": 480000, "territoryKm2": 50000, "color": "#2e6b3f", "anchor": { "x": 0.48, "y": 0.38 }, "cities": ["Rijecni Tok", "Harrenhal"] },
+    { "key": "s2", "name": "Riječne Zemlje", "type": "standard", "startingBudgetEur": 480000, "territoryKm2": 50000, "color": "#2e6b3f", "anchor": { "x": 0.48, "y": 0.38 }, "cities": ["Riječni Tok", "Harrenhal"] },
     { "key": "s3", "name": "Reach", "type": "standard", "startingBudgetEur": 820000, "territoryKm2": 95000, "color": "#3d8b37", "anchor": { "x": 0.30, "y": 0.58 }, "cities": ["Visoki Vrt", "Stari Grad", "Ashford"] },
-    { "key": "s4", "name": "Olujne Zemlje", "type": "standard", "startingBudgetEur": 460000, "territoryKm2": 45000, "color": "#1a3a6b", "anchor": { "x": 0.62, "y": 0.55 }, "cities": ["Kraj Oluje", "Griffinov Odmoriste"] },
-    { "key": "s5", "name": "Dorne", "type": "standard", "startingBudgetEur": 540000, "territoryKm2": 75000, "color": "#c45c26", "anchor": { "x": 0.48, "y": 0.85 }, "cities": ["Suncano Koplje", "Yronwood"] }
+    { "key": "s4", "name": "Olujne Zemlje", "type": "standard", "startingBudgetEur": 460000, "territoryKm2": 45000, "color": "#1a3a6b", "anchor": { "x": 0.62, "y": 0.55 }, "cities": ["Kraj Oluje", "Griffinov Odmorište"] },
+    { "key": "s5", "name": "Dorne", "type": "standard", "startingBudgetEur": 540000, "territoryKm2": 75000, "color": "#c45c26", "anchor": { "x": 0.48, "y": 0.85 }, "cities": ["Sunčano Koplje", "Yronwood"] }
   ],
   "decor": null,
   "scenario": {
@@ -21,13 +21,13 @@
       { "id": "n_zapad", "name": "Zapadnjaci", "color": "#c9a227" },
       { "id": "n_sred", "name": "Srednjozemci", "color": "#2e6b3f" },
       { "id": "n_jz", "name": "Jugozapadnjaci", "color": "#3d8b37" },
-      { "id": "n_istok", "name": "Istocnjaci", "color": "#1a3a6b" },
-      { "id": "n_jug", "name": "Juznjaci", "color": "#c45c26" }
+      { "id": "n_istok", "name": "Istočnjaci", "color": "#1a3a6b" },
+      { "id": "n_jug", "name": "Južnjaci", "color": "#c45c26" }
     ],
     "stateNationalities": {
       "Kraljevstvo Sjevera": "n_sjever",
       "Zapadne Zemlje": "n_zapad",
-      "Rijecne Zemlje": "n_sred",
+      "Riječne Zemlje": "n_sred",
       "Reach": "n_jz",
       "Olujne Zemlje": "n_istok",
       "Dorne": "n_jug"

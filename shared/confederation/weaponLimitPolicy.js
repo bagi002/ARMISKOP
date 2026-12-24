@@ -28,7 +28,7 @@ function zeroWeaponLimits() {
 // Vraca { limits } ili { error }; nepoznata ili izostavljena kategorija = bez limita.
 function normalizeWeaponLimits(raw) {
   if (raw === null || raw === undefined) return { limits: null };
-  if (typeof raw !== 'object' || Array.isArray(raw)) return { error: 'Limiti naoruzanja su neispravni.' };
+  if (typeof raw !== 'object' || Array.isArray(raw)) return { error: 'Limiti naoružanja su neispravni.' };
   for (const { category, label } of WEAPON_LIMIT_CATEGORIES) {
     const value = raw[category];
     if (value === null || value === undefined || value === '') continue;
@@ -68,7 +68,7 @@ function resolveWeaponDenial(rules, category, held, quantity, confederationName 
   const label = WEAPON_LIMIT_CATEGORIES.find((entry) => entry.category === category)?.label ?? category;
   return limit === 0
     ? `${confederationName} ne dozvoljava ovoj republici: ${label}.`
-    : `${confederationName} dozvoljava ovoj republici najvise ${limit} (${label}); ima i ceka isporuku ${Number(held) || 0}.`;
+    : `${confederationName} dozvoljava ovoj republici najviše ${limit} (${label}); ima i čeka isporuku ${Number(held) || 0}.`;
 }
 
 function demandTarget(entry, armyLimit) {
@@ -117,7 +117,7 @@ function describeWeaponLimits(limits) {
   if (!limits) return 'bez limita po tipu';
   const allowed = WEAPON_LIMIT_CATEGORIES.filter(({ category }) => limits[category] !== 0)
     .map(({ category, label }) => `${label.toLocaleLowerCase('sr')} ${limits[category] ?? 'bez limita'}`);
-  return allowed.length ? allowed.join(', ') : 'bez teskog naoruzanja';
+  return allowed.length ? allowed.join(', ') : 'bez teškog naoružanja';
 }
 
 export {

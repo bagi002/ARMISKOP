@@ -115,8 +115,8 @@ test('Balkanika upisuje savezni doprinos 100%, univerzitete pod KF, UN 1945 i po
   // Osnivacice UN (1945) su FNRJ i Grcka; Albanija, Bugarska, Madjarska i Rumunija ulaze tek 1955.
   const unRows = await all('SELECT state_id FROM simulation_un_memberships WHERE simulation_id = ?;', [id]);
   const unNames = new Set(unRows.map((row) => states.find((state) => state.id === row.state_id)?.name));
-  assert.ok(unNames.has('FNR Jugoslavija') && unNames.has('Kraljevina Grcka'));
-  for (const name of ['NR Albanija', 'NR Bugarska', 'NR Rumunija', 'Madjarska']) assert.equal(unNames.has(name), false, name);
+  assert.ok(unNames.has('FNR Jugoslavija') && unNames.has('Kraljevina Grčka'));
+  for (const name of ['NR Albanija', 'NR Bugarska', 'NR Rumunija', 'Mađarska']) assert.equal(unNames.has(name), false, name);
   const relations = await all(
     'SELECT state_a_id, state_b_id, value FROM simulation_relations WHERE simulation_id = ? AND (state_a_id = ? OR state_b_id = ?);',
     [id, federation, federation]
@@ -125,7 +125,7 @@ test('Balkanika upisuje savezni doprinos 100%, univerzitete pod KF, UN 1945 i po
     row.state_a_id === federation ? row.state_b_id : row.state_a_id, row.value
   ]));
   assert.deepEqual(
-    ['Kraljevina Grcka', 'NR Albanija', 'NR Bugarska', 'NR Rumunija', 'Madjarska'].map((name) => byPartner.get(byName.get(name))),
+    ['Kraljevina Grčka', 'NR Albanija', 'NR Bugarska', 'NR Rumunija', 'Mađarska'].map((name) => byPartner.get(byName.get(name))),
     // Issue #618: odnosi 1945 (prije razlaza sa Informbiroom, gradjanski rat u Grckoj).
     [-20, 45, 25, 15, -20]
   );
@@ -165,7 +165,7 @@ test('Balkan 1950: popisne težine raspoređuju istu populaciju i dodaju Nevesin
   }
   const serbiaState = simulation.states.find(({ name }) => name === serbia.name);
   for (const [name, weight, population] of [
-    ['Prijepolje', 38925, 3245], ['Krusevac', 62241, 5189], ['Loznica', 67531, 5630]
+    ['Prijepolje', 38925, 3245], ['Kruševac', 62241, 5189], ['Loznica', 67531, 5630]
   ]) {
     const city = cities.find((entry) => entry.name === name);
     assert.equal(template.scenario.cities[name].population, weight, name);

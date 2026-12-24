@@ -91,9 +91,9 @@ test('Gradovi: kolona Univerzitet, filteri i minimalni nivo univerziteta (REQ-SW
 
 test('Fabrike: cijena i namjenska kasa stoje iznad XP i pada; prazna kasa blokira ulaganje i uz bogatu riznicu', () => {
   const html = render('state/StateFactoriesTab', { simulationId: 1, record, manage });
-  assert.ok(html.indexOf('Odluke') < html.indexOf('Izvjestaj'));
+  assert.ok(html.indexOf('Odluke') < html.indexOf('Izvještaj'));
   assert.match(html, /nedovoljno budžeta/);
-  assert.match(html, /disabled=""[^>]*>[^<]*Ulozi u sve fabrike/);
+  assert.match(html, /disabled=""[^>]*>[^<]*Uloži u sve fabrike/);
   assert.match(html, /Pada nivo/);
   assert.match(html, /factory-xp-meter/);
   assert.match(html, /<table/);

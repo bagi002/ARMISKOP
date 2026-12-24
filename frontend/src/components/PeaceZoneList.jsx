@@ -35,7 +35,7 @@ function PeaceZoneList({ zones, nameOf, cellKm2, onShareChange, isBusy }) {
                 disabled={isBusy}
               />
               <span className="peace-zone-percent">{percent}%</span>
-              <button type="button" className="peace-zone-choice" onClick={() => onShareChange(zone, 0)} disabled={isBusy}>Zadrzi</button>
+              <button type="button" className="peace-zone-choice" onClick={() => onShareChange(zone, 0)} disabled={isBusy}>Zadrži</button>
               <button type="button" className="peace-zone-choice" onClick={() => onShareChange(zone, 1)} disabled={isBusy}>Vrati</button>
               <button type="button" className={`peace-zone-choice ${zone.isOverride ? '' : 'active'}`}
                 onClick={() => onShareChange(zone, null)} disabled={isBusy || !zone.isOverride}>

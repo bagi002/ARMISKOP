@@ -2,7 +2,7 @@ import { all, run } from '../config/database.js';
 
 async function findTurnNumber(simulationId) {
   const [row] = await all('SELECT turn_number FROM simulations WHERE id = ?;', [simulationId]);
-  if (!row) throw Object.assign(new Error('Simulacija nije pronadjena.'), { statusCode: 404 });
+  if (!row) throw Object.assign(new Error('Simulacija nije pronađena.'), { statusCode: 404 });
   return Number(row.turn_number ?? 0);
 }
 

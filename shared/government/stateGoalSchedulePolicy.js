@@ -33,7 +33,7 @@ function normalizeGoalSchedule(raw, normalizeGoalList) {
   if (raw === undefined || raw === null) return { schedule: [] };
   if (!Array.isArray(raw)) return { error: 'Raspored ciljeva mora biti lista raspona godina.' };
   if (raw.length > MAX_SCHEDULE_ENTRIES) {
-    return { error: `Raspored ciljeva ima najvise ${MAX_SCHEDULE_ENTRIES} raspona.` };
+    return { error: `Raspored ciljeva ima najviše ${MAX_SCHEDULE_ENTRIES} raspona.` };
   }
   const schedule = [];
   for (const [index, entry] of raw.entries()) {

@@ -25,20 +25,20 @@ function validateTerritorySplit(stateRow, conversionMembers) {
 
   if (memberTerritoryTotal !== sourceTerritory) {
     throw new Error(
-      `Zbir teritorija clanica (${memberTerritoryTotal} km²) mora biti jednak teritoriji drzave "${stateRow.name}" (${sourceTerritory} km²).`
+      `Zbir teritorija članica (${memberTerritoryTotal} km²) mora biti jednak teritoriji države "${stateRow.name}" (${sourceTerritory} km²).`
     );
   }
 }
 
 async function convertStateToConfederation(simulationId, stateRow, payload) {
   if (payload.conversionMembers.length === 0) {
-    throw new Error('Za pretvaranje drzave u konfederaciju mora biti uneta najmanje jedna nova clanica.');
+    throw new Error('Za pretvaranje države u konfederaciju mora biti unesena najmanje jedna nova članica.');
   }
 
   await ensureStateCanBecomeConfederation(simulationId, stateRow.id);
   // Konfederacija zadrzava svoju titularnu; svaka nova clanica bira iz kataloga (REQ-SW-641).
   for (const member of payload.conversionMembers) {
-    member.nationalityId = await requireNationalityId(simulationId, member.nationalityId, `Clanica "${member.name}"`);
+    member.nationalityId = await requireNationalityId(simulationId, member.nationalityId, `Članica "${member.name}"`);
   }
   validateTerritorySplit(stateRow, payload.conversionMembers);
 
@@ -104,21 +104,21 @@ async function updateSimulationState(simulationId, stateId, payload) {
     const stateRow = await getStateInSimulation(simulationId, stateId);
 
     if (!stateRow) {
-      throw new Error('Drzava nije pronadjena u ovoj simulaciji.');
+      throw new Error('Država nije pronađena u ovoj simulaciji.');
     }
 
     const currentType = resolveStateType(stateRow);
     const requestedType = payload.type ?? currentType;
 
     if (currentType === 'confederation' && requestedType === 'standard') {
-      throw new Error('Konfederacija ne moze biti vracena u obicnu drzavu.');
+      throw new Error('Konfederacija ne može biti vraćena u običnu državu.');
     }
 
     if (currentType === 'standard' && requestedType === 'confederation') {
       await convertStateToConfederation(simulationId, stateRow, payload);
     } else {
       if (payload.conversionMembers.length > 0) {
-        throw new Error('Nove clanice se mogu kreirati samo pri pretvaranju obicne drzave u konfederaciju.');
+        throw new Error('Nove članice se mogu kreirati samo pri pretvaranju obične države u konfederaciju.');
       }
 
       await run(
@@ -143,7 +143,7 @@ async function updateSimulationState(simulationId, stateId, payload) {
         await replaceConfederationMembers(simulationId, stateId, payload.memberBudgets);
       }
     } else if (payload.memberBudgets !== null && payload.memberBudgets.length > 0) {
-      throw new Error('Obicna drzava ne moze imati clanice konfederacije.');
+      throw new Error('Obična država ne može imati članice konfederacije.');
     }
 
     await run('COMMIT;');
@@ -163,18 +163,18 @@ async function deleteSimulationState(simulationId, stateId) {
     const stateRow = await getStateDeletionSnapshot(simulationId, stateId);
 
     if (!stateRow) {
-      throw new Error('Drzava nije pronadjena u ovoj simulaciji.');
+      throw new Error('Država nije pronađena u ovoj simulaciji.');
     }
 
     const armyCount = Number(stateRow.army_count ?? 0);
     const totalTerritories = Number(stateRow.total_territories ?? 0);
 
     if (armyCount > 0) {
-      throw new Error(`Drzava "${stateRow.name}" ne moze biti obrisana dok ima vojske.`);
+      throw new Error(`Država "${stateRow.name}" ne može biti obrisana dok ima vojske.`);
     }
 
     if (totalTerritories > 0) {
-      throw new Error(`Drzava "${stateRow.name}" ne moze biti obrisana dok ima teritorije.`);
+      throw new Error(`Država "${stateRow.name}" ne može biti obrisana dok ima teritorije.`);
     }
 
     await run(

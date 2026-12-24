@@ -14,11 +14,11 @@ import {
 } from '../services/simulationUnService.js';
 
 function resolveUnStatusCode(message) {
-  if (message.includes('nije pronadjena') || message.includes('nije pronadjen') || message === 'Simulacija nije pronadjena.') {
+  if (message.includes('nije pronađena') || message.includes('nije pronađen') || message === 'Simulacija nije pronađena.') {
     return 404;
   }
 
-  if (message.includes('vec') || message.includes('zavrseno')) {
+  if (message.includes('već') || message.includes('završeno')) {
     return 409;
   }
 

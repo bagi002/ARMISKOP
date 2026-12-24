@@ -8,7 +8,7 @@ const PERSONNEL_LIMITS = Object.freeze({ min: 50, max: 1500 });
 const MIXED_UNIT_TYPE = 'mixed';
 
 const UNIT_TYPES = Object.freeze([
-  { key: 'infantry', label: 'Pjesadijska', short: 'PJ', defaultPersonnel: 600 },
+  { key: 'infantry', label: 'Pješadijska', short: 'PJ', defaultPersonnel: 600 },
   { key: 'motorized', label: 'Motorizovana', short: 'MOT', defaultPersonnel: 600 },
   { key: 'mechanized', label: 'Mehanizovana', short: 'MEH', defaultPersonnel: 550 },
   { key: 'armored', label: 'Oklopna', short: 'OK', defaultPersonnel: 450 },
@@ -47,7 +47,7 @@ function isUnitType(value) {
 }
 
 function resolveUnitTypeLabel(value) {
-  if (value === MIXED_UNIT_TYPE) return 'Mjesovita';
+  if (value === MIXED_UNIT_TYPE) return 'Mješovita';
   return UNIT_TYPE_BY_KEY[value]?.label ?? null;
 }
 

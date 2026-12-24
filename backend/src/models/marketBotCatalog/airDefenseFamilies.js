@@ -10,7 +10,7 @@ const airDefenseFamilies = [
     variants: [{ name: 'S-75 Dvina', year: 1958 }, { name: 'S-75M Volhov', year: 1964 }]
   },
   {
-    key: 'ad_hawk', operators: ['Grcka', 'Rumunija', 'Turska'], serviceUntil: null,
+    key: 'ad_hawk', operators: ['Grčka', 'Rumunija', 'Turska'], serviceUntil: null,
     profile: { attack: 0.03, defense: 0.04, health: 0 },
     variants: [
       { name: 'MIM-23A HAWK', year: 1960 }, { name: 'MIM-23B I-HAWK', year: 1971 },
@@ -36,12 +36,12 @@ const airDefenseFamilies = [
     variants: [{ name: '9K31 Strela-1', year: 1970 }, { name: '9K35 Strela-10M', year: 1979 }, { name: 'Strela-10M modernizovana', year: 2020 }]
   },
   {
-    key: 'ad_crotale', operators: ['Grcka'], serviceUntil: null,
+    key: 'ad_crotale', operators: ['Grčka'], serviceUntil: null,
     profile: { attack: 0.03, defense: 0.04, health: -0.02 },
     variants: [{ name: 'Krotal R440', year: 1975 }, { name: 'Krotal NG/GR', year: 2003 }]
   },
   {
-    key: 'ad_osa', operators: ['Bugarska', 'Grcka', 'Rumunija'], serviceUntil: null,
+    key: 'ad_osa', operators: ['Bugarska', 'Grčka', 'Rumunija'], serviceUntil: null,
     profile: { attack: 0.03, defense: 0.04, health: 0 },
     variants: [{ name: '9K33 Osa-AK', year: 1975 }, { name: '9K33 Osa-AKM', year: 1980 }]
   },
@@ -51,7 +51,7 @@ const airDefenseFamilies = [
     variants: [{ name: 'S-200VE Vega', year: 1984 }, { name: 'S-200VE modernizovani', year: 2001 }]
   },
   {
-    key: 'ad_s300', operators: ['Bugarska', 'Grcka'], serviceUntil: null,
+    key: 'ad_s300', operators: ['Bugarska', 'Grčka'], serviceUntil: null,
     profile: { attack: 0.07, defense: 0.07, health: 0.03 },
     variants: [{ name: 'S-300PMU', year: 1989 }, { name: 'S-300PMU-1', year: 1999 }]
   },
@@ -61,7 +61,7 @@ const airDefenseFamilies = [
     variants: [{ name: 'Rapira FSB1', year: 1983 }, { name: 'Rapira FSC', year: 1996 }]
   },
   {
-    key: 'ad_patriot', operators: ['Grcka', 'Rumunija', 'Turska'], serviceUntil: null,
+    key: 'ad_patriot', operators: ['Grčka', 'Rumunija', 'Turska'], serviceUntil: null,
     profile: { attack: 0.07, defense: 0.09, health: 0.03 },
     variants: [
       { name: 'MIM-104 Patriot PAC-2', year: 1991 }, { name: 'Patriot PAC-3', year: 2001 },
@@ -102,7 +102,7 @@ const airDefenseFamilies = [
     variants: [{ name: '9K32 Strela-2', year: 1968 }, { name: '9K32M Strela-2M', year: 1971 }]
   },
   {
-    key: 'ad_igla', operators: ['BiH', 'Bugarska', 'Hrvatska', 'Rumunija', 'Srbija', 'Severna Makedonija'], serviceUntil: null,
+    key: 'ad_igla', operators: ['BiH', 'Bugarska', 'Hrvatska', 'Rumunija', 'Srbija', 'Sjeverna Makedonija'], serviceUntil: null,
     profile: { attack: 0.02, defense: -0.03, health: -0.06 },
     variants: [{ name: '9K310 Igla-1', year: 1981 }, { name: '9K38 Igla', year: 1983 }]
   },

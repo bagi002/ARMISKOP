@@ -88,7 +88,7 @@ function referencesState(value, stateId, key = '') {
 }
 
 async function closeOpenDecisions(simulationId, absorbedId, turn) {
-  const note = 'Drzava se ujedinila sa drugom.';
+  const note = 'Država se ujedinila sa drugom.';
   for (const row of await all(
     "SELECT id, state_id, payload_json FROM simulation_pending_decisions WHERE simulation_id = ? AND status = 'pending';",
     [simulationId]

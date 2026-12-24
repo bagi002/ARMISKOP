@@ -62,14 +62,14 @@ function runEmployment(plan, goal) {
     if (!best) break;
     const { city, percent } = best;
     if (best.kind === 'build') {
-      plan.build(city, best.cost, 'new_factory', `${city.name}: nezaposlenost ${percent.toFixed(1)}%, nova fabrika otvara ${best.jobs} mesta (${Math.round(best.cost / best.jobs)} EUR/mjesto)`, { jobs: best.jobs });
+      plan.build(city, best.cost, 'new_factory', `${city.name}: nezaposlenost ${percent.toFixed(1)}%, nova fabrika otvara ${best.jobs} mjesta (${Math.round(best.cost / best.jobs)} EUR/mjesto)`, { jobs: best.jobs });
     } else {
-      plan.invest(city, best.factory, best.xp, 'employment', `${city.name}: nezaposlenost ${percent.toFixed(1)}%, nivo ${best.factory.level + 1} otvara ${best.jobs} mesta (${Math.round(best.cost / best.jobs)} EUR/mjesto)`, { jobs: best.jobs });
+      plan.invest(city, best.factory, best.xp, 'employment', `${city.name}: nezaposlenost ${percent.toFixed(1)}%, nivo ${best.factory.level + 1} otvara ${best.jobs} mjesta (${Math.round(best.cost / best.jobs)} EUR/mjesto)`, { jobs: best.jobs });
     }
   }
   const { waiting, withoutFactory } = countWaiting(plan, goal);
   if (waiting > 0) plan.skip('employment', `${waiting} gradova ostaje iznad praga nezaposlenosti: nema dovoljno novca.`);
-  if (withoutFactory > 0 && !buildGoal) plan.skip('employment', `${withoutFactory} gradova iznad praga nema fabriku; ukljuci cilj "Nova fabrika".`);
+  if (withoutFactory > 0 && !buildGoal) plan.skip('employment', `${withoutFactory} gradova iznad praga nema fabriku; uključi cilj "Nova fabrika".`);
 }
 
 export { runEmployment };

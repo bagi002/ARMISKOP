@@ -4,28 +4,28 @@ import { clampNumber, createDirectivePolicy } from './ministryDirectiveCore.js';
 const INFRASTRUCTURE_GOALS = Object.freeze([
   {
     key: 'keep_level',
-    label: 'Cuvanje infrastrukture',
-    description: 'Ulaze tacno onoliko koliko infrastruktura grada propadne u potezu (2%), najvise do nivoa 150 (ili do viseg ukljucenog cilja); iznad toga nivo sam opada. Prvo najveci gradovi.'
+    label: 'Čuvanje infrastrukture',
+    description: 'Ulaže tačno onoliko koliko infrastruktura grada propadne u potezu (2%), najviše do nivoa 150 (ili do višeg uključenog cilja); iznad toga nivo sam opada. Prvo najveći gradovi.'
   },
   {
     key: 'raise_low',
     label: 'Podizanje zaostalih',
-    description: 'Dize gradove sa infrastrukturom ispod cilja do cilja; prvo gdje rodjeni najvise vrijede po evru (zaposlenost) i najveci zaostatak.',
+    description: 'Diže gradove sa infrastrukturom ispod cilja do cilja; prvo gdje rođeni najviše vrijede po evru (zaposlenost) i najveći zaostatak.',
     // Default kao SFRJ (~90): ispod toga AI i dalje gradi, ne staje na starom pragu 50 (REQ-SW-1121).
     threshold: { label: 'Cilj infrastrukture', value: 90, min: 5, max: 300 }
   },
   {
     key: 'births',
-    label: 'Vise rodjenih',
-    description: 'Ostatak ulaze gde svaki evro najvise povecava privlacnost grada za rodjene (infrastruktura i zaposlenost), najvise do zadatog nivoa.',
-    threshold: { label: 'Najvise do nivoa', value: 130, min: 10, max: 500 }
+    label: 'Više rođenih',
+    description: 'Ostatak ulaže gdje svaki evro najviše povećava privlačnost grada za rođene (infrastruktura i zaposlenost), najviše do zadatog nivoa.',
+    threshold: { label: 'Najviše do nivoa', value: 130, min: 10, max: 500 }
   }
 ]);
 
 const INFRASTRUCTURE_STYLES = Object.freeze({
-  balanced: { label: 'Uravnotezen', hint: 'cuva i dize zaostale', budgetSharePercent: 75, goals: ['keep_level', 'raise_low'] },
-  keeper: { label: 'Cuvar', hint: 'cuva nivo infrastrukture', budgetSharePercent: 30, goals: ['keep_level'] },
-  builder: { label: 'Graditelj', hint: 'gradi za rast stanovnistva', budgetSharePercent: 90, goals: ['keep_level', 'raise_low', 'births'] }
+  balanced: { label: 'Uravnotežen', hint: 'čuva i diže zaostale', budgetSharePercent: 75, goals: ['keep_level', 'raise_low'] },
+  keeper: { label: 'Čuvar', hint: 'čuva nivo infrastrukture', budgetSharePercent: 30, goals: ['keep_level'] },
+  builder: { label: 'Graditelj', hint: 'gradi za rast stanovništva', budgetSharePercent: 90, goals: ['keep_level', 'raise_low', 'births'] }
 });
 
 const INFRASTRUCTURE_DIRECTIVE_POLICY = createDirectivePolicy({

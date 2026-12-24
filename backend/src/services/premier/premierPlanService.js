@@ -48,7 +48,7 @@ async function buildPremierPreview(simulationId, stateId) {
         notes: plan.notes ?? []
       };
     } catch (error) {
-      preview[key] = { actions: [], skipped: [`Greska pregleda: ${error.message}`], notes: [] };
+      preview[key] = { actions: [], skipped: [`Greška pregleda: ${error.message}`], notes: [] };
     }
   }
   return preview;

@@ -34,7 +34,7 @@ const worldTemplates = {
     }),
     (p) => ({
       title: p.direction === 'up' ? `Demografski prag: ${p.state.name}` : `Odliv stanovništva: ${p.state.name}`,
-      body: `Broj stanovnika ${p.direction === 'up' ? 'premasio je' : 'spustio se ispod'} ${formatNumber(p.threshold)} i iznosi ${formatNumber(p.value)}.`
+      body: `Broj stanovnika ${p.direction === 'up' ? 'premašio je' : 'spustio se ispod'} ${formatNumber(p.threshold)} i iznosi ${formatNumber(p.value)}.`
     })
   ],
   unemployment_low: [

@@ -80,7 +80,7 @@ function readPowerBias(raw = {}) {
   }
   if (raw.powerFocus !== undefined || raw.power_focus !== undefined) {
     const focus = normalizePowerFocus(raw.powerFocus ?? raw.power_focus);
-    if (!focus) return { error: 'Teznja snage mora biti "confederation" (jaca KF) ili "republic" (jace republike).' };
+    if (!focus) return { error: 'Težnja snage mora biti "confederation" (jača KF) ili "republic" (jače republike).' };
     return powerBiasFromFocus(focus);
   }
   return POWER_BIAS.default;
@@ -108,7 +108,7 @@ function readIndependenceDesire(raw = {}) {
 // Vraca { stance } ili { error }. Prihvata kontinuum ili legacy enum.
 function normalizeMemberStance(raw = {}) {
   if (raw === null || raw === undefined) return { stance: { ...DEFAULT_MEMBER_STANCE } };
-  if (typeof raw !== 'object') return { error: 'Stav clanice je neispravan.' };
+  if (typeof raw !== 'object') return { error: 'Stav članice je neispravan.' };
 
   const powerBias = readPowerBias(raw);
   if (powerBias?.error) return powerBias;

@@ -29,7 +29,7 @@ function normalizeSideNames(payload) {
   const sideBName = normalizeRequiredText(payload.sideBName || 'Strana B', 'Naziv strane B', 80);
 
   if (sideAName.localeCompare(sideBName, 'sr', { sensitivity: 'base' }) === 0) {
-    throw validationError('Suprotstavljene strane moraju imati razlicite nazive.', 'side_names_equal');
+    throw validationError('Suprotstavljene strane moraju imati različite nazive.', 'side_names_equal');
   }
 
   return { sideAName, sideBName };
@@ -42,7 +42,7 @@ function normalizeWarPayload(payloadValue) {
   const sideAIds = new Set(sideAParticipantIds);
 
   if (sideBParticipantIds.some((stateId) => sideAIds.has(stateId))) {
-    throw validationError('Isti ucesnik ne moze biti na obe strane rata.', 'participant_on_both_sides');
+    throw validationError('Isti učesnik ne može biti na obje strane rata.', 'participant_on_both_sides');
   }
 
   return {
@@ -68,7 +68,7 @@ function normalizeParticipantPayload(payloadValue) {
 
   return {
     side: normalizeSideKey(payload.side, 'Strana rata'),
-    participantIds: normalizeIdList(payload.participantIds, 'Novi ucesnici'),
+    participantIds: normalizeIdList(payload.participantIds, 'Novi učesnici'),
     expectedVersion: parseOptionalPositiveInteger(payload.expectedVersion, 'Verzija rata')
   };
 }
@@ -86,7 +86,7 @@ function normalizePeacePayload(payloadValue) {
     exitingParticipantIds:
       scope === 'comprehensive' || scope === 'ceasefire'
         ? []
-        : normalizeIdList(payload.exitingParticipantIds, 'Ucesnici koji izlaze iz rata'),
+        : normalizeIdList(payload.exitingParticipantIds, 'Učesnici koji izlaze iz rata'),
     ceasefireDurationMonths:
       scope === 'ceasefire' ? normalizeCeasefireDurationMonths(payload.ceasefireDurationMonths) : null,
     clauses: normalizePeaceClauses(payload.clauses),
@@ -101,7 +101,7 @@ async function listWarRecords(simulationIdValue) {
   const snapshot = await listSimulationWars(simulationId);
 
   if (!snapshot) {
-    throw notFoundError('Simulacija nije pronadjena.', 'simulation_not_found');
+    throw notFoundError('Simulacija nije pronađena.', 'simulation_not_found');
   }
 
   // Ratni hub (REQ-SW-610): otvoreni pregovori o miru po ratu.
@@ -114,7 +114,7 @@ async function getWarDetailRecord(simulationIdValue, warIdValue) {
   const detail = await findSimulationWarDetail(simulationId, warId);
 
   if (!detail) {
-    throw notFoundError('Rat nije pronadjen u ovoj simulaciji.', 'war_not_found');
+    throw notFoundError('Rat nije pronađen u ovoj simulaciji.', 'war_not_found');
   }
 
   // Ratni hub (REQ-SW-610): posljednja runda svake bitke.

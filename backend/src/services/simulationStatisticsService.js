@@ -61,7 +61,7 @@ function collectTurns(rows) {
 async function getSimulationStatisticsRecord(simulationIdValue, viewer = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const simulation = await findSimulationEconomyHeader(simulationId);
-  if (!simulation) throw notFoundError('Simulacija nije pronadjena.', 'simulation_not_found');
+  if (!simulation) throw notFoundError('Simulacija nije pronađena.', 'simulation_not_found');
   const turn = await findSimulationTurn(simulationId);
   const currentTurn = turn?.turnNumber ?? 0;
 

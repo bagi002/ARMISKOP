@@ -38,7 +38,7 @@ function validateArmyShares(input, armies) {
     shares.push({ armyId: Number(army.id), percent });
   }
   const total = sumArmyShares(shares);
-  if (total > 100) return { error: `Zbir procenata vojski je ${total}%; najvise je 100%.` };
+  if (total > 100) return { error: `Zbir procenata vojski je ${total}%; najviše je 100%.` };
   return { shares, unassignedPercent: 100 - total };
 }
 

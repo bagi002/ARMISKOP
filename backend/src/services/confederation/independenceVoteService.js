@@ -97,7 +97,7 @@ async function requestIndependenceVotes(simulationId, { crisisId, confederation,
     await createDecision({
       simulationId, stateId: Number(member.id), post: 'foreign', optionKey: 'foreign.consent', kind: INDEPENDENCE_VOTE_KIND,
       payload: { crisisId, confederationId: confederation.id, confederationName: confederation.name, republicId: republic.id, republicName: republic.name },
-      summary: `Glasanje: ${republic.name} je proglasila nezavisnost od ${confederation.name}. Pustiti je mirno ili rat? Odlucuje prosta vecina poslanika clanica; veto je moguc jednom u dvije godine.`,
+      summary: `Glasanje: ${republic.name} je proglasila nezavisnost od ${confederation.name}. Pustiti je mirno ili rat? Odlučuje prosta većina poslanika članica; veto je moguć jednom u dvije godine.`,
       visibleTurn: turnNumber
     });
   }

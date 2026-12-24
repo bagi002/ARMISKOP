@@ -20782,3 +20782,17 @@
     se naređenje izdaje, bez upisa, a mogu ga tražiti samo oni koji komanduju jedinicom. Odnos snaga računa se samo iz jedinica
     koje igrač vidi na mapi; kada protivnik na cilju nije vidljiv ili mu snaga nije poznata, to piše umjesto broja. Avijacija,
     gerila, rezerva i mješovit izbor zadržavaju svoje naredbe, a desni klik i postojeće prečice rade isto.
+
+- id: REQ-SW-1437
+  name: Kvačice i ijekavica u svim tekstovima, Hronici i nazivima mapa
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #873. Dopuna REQ-SW-1233 i REQ-SW-1239. Svaki tekst koji igrač vidi ima č, ć, š, ž i đ i ijekavski oblik: stavke
+    obračuna, pregovori, poruke servera, izvještaji ministara i generala, Hronika, opisi opcija i ekrani. Države, gradovi,
+    vojske, nacije i opisi na ugrađenim mapama imaju ispravne nazive (Mađarska, Kraljevina Grčka, Paraćin, Uroševac), a iste
+    nazive imaju i izvori iz kojih se mape prave. Već započete partije zadržavaju nazive država i gradova i ranije upisane
+    zapise, jer ih je igrač mogao promijeniti i jer se na njih pozivaju sačuvani tekstovi; novi zapisi u njima su sa kvačicama.
+    Ranije sačuvane prijave Podrške i dalje se čitaju. Pretraga u svim spiskovima ne razlikuje kvačice: „nis“ i „Niš“ daju isti
+    rezultat. Automatska provjera čita sav tekst iz izvora i pada kada se riječ koja u igri postoji sa kvačicama negdje napiše
+    bez njih, kao i kada se pojavi ekavski oblik.

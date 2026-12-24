@@ -6,13 +6,13 @@ function resolveConfederationEmbassyBlocker(stateId, hostId, confederationOf) {
   const senderKf = confederationOf.get(Number(stateId)) ?? null;
   const hostKf = confederationOf.get(Number(hostId)) ?? null;
   if (senderKf != null && senderKf === hostKf) {
-    return 'Clanice iste konfederacije ne grade ambasade jedna u drugoj.';
+    return 'Članice iste konfederacije ne grade ambasade jedna u drugoj.';
   }
   if (senderKf != null && senderKf === Number(hostId)) {
-    return 'Clanica ne gradi ambasadu u svojoj konfederaciji.';
+    return 'Članica ne gradi ambasadu u svojoj konfederaciji.';
   }
   if (hostKf != null && hostKf === Number(stateId)) {
-    return 'Konfederacija ne gradi ambasadu u svojoj clanici.';
+    return 'Konfederacija ne gradi ambasadu u svojoj članici.';
   }
   return null;
 }

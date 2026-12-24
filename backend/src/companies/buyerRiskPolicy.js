@@ -1,5 +1,5 @@
 // Privatna ocena kupca po firmi (plan 6.11): Beta pouzdanost placanja, pokrivenost i klasa uslova.
-const BUYER_CLASS_LABELS = Object.freeze({ A: 'A - pouzdan', B: 'B - oprez', C: 'C - rizican', D: 'D - samo unaprijed' });
+const BUYER_CLASS_LABELS = Object.freeze({ A: 'A - pouzdan', B: 'B - oprez', C: 'C - rizičan', D: 'D - samo unaprijed' });
 
 import { resolveReputationRisk } from '../../../shared/diplomacy/index.js';
 

@@ -30,7 +30,7 @@ async function loadMandateContext(simulationIdValue, stateIdValue, postValue) {
   let armyName = null;
   if (parsed.armyId) {
     const army = await findArmyRow(simulation.id, parsed.armyId).catch(() => null);
-    if (!army || Number(army.state_id) !== state.id) throw notFoundError('Vojska ne pripada ovoj drzavi.', 'mandate_army_not_found');
+    if (!army || Number(army.state_id) !== state.id) throw notFoundError('Vojska ne pripada ovoj državi.', 'mandate_army_not_found');
     armyName = army.name;
   }
   return { simulation, state, post: String(postValue), parsed, armyName, turnNumber: await findSimulationTurnNumber(simulation.id) };
@@ -113,8 +113,8 @@ async function saveMandateOptionRecord(simulationId, stateId, post, optionKey, p
 async function saveMandateOptionsRecord(simulationId, stateId, post, payload, actor) {
   const context = await loadMandateContext(simulationId, stateId, post);
   const options = Array.isArray(payload?.options) ? payload.options : [];
-  if (!options.length) throw validationError('Nema opcija za cuvanje.', 'mandate_options_empty');
-  if (new Set(options.map((option) => String(option?.key))).size !== options.length) throw validationError('Ista opcija je navedena vise puta.', 'mandate_options_duplicate');
+  if (!options.length) throw validationError('Nema opcija za čuvanje.', 'mandate_options_empty');
+  if (new Set(options.map((option) => String(option?.key))).size !== options.length) throw validationError('Ista opcija je navedena više puta.', 'mandate_options_duplicate');
   await withTransaction(async () => {
     for (const { key, enabled, params } of options) {
       await writeMandateOption({

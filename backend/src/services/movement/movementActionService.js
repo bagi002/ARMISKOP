@@ -35,17 +35,17 @@ async function setArmyBaseCity(simulationIdValue, armyIdValue, payload) {
   const simulationId = toId(simulationIdValue, 'Id simulacije');
   const armyId = toId(armyIdValue, 'Id vojske');
   const [army] = await all('SELECT id, state_id FROM simulation_armies WHERE simulation_id = ? AND id = ?;', [simulationId, armyId]);
-  if (!army) throw new Error('Vojska nije pronadjena u ovoj simulaciji.');
+  if (!army) throw new Error('Vojska nije pronađena u ovoj simulaciji.');
   const cityId = payload?.cityId === null || payload?.cityId === undefined || payload?.cityId === '' ? null : toId(payload.cityId, 'Grad');
   if (cityId !== null) {
     const { relations } = await loadMovementRelations(simulationId);
     const own = new Set((relations.ownStates[String(army.state_id)] ?? [Number(army.state_id)]).map(Number));
     const [city] = await all('SELECT id, state_id FROM simulation_cities WHERE simulation_id = ? AND id = ?;', [simulationId, cityId]);
-    if (!city || !own.has(Number(city.state_id))) throw new Error('Bazni grad mora biti grad drzave kojoj vojska pripada.');
+    if (!city || !own.has(Number(city.state_id))) throw new Error('Bazni grad mora biti grad države kojoj vojska pripada.');
     // Nove jedinice nastaju u baznom gradu, pa okupiran grad ne moze biti baza (REQ-SW-941); UN ostaje po starom.
     const isUn = (relations.freeMapStates ?? []).includes(Number(army.state_id));
     if (!isUn && !(await loadArmyMobilization(simulationId, armyId)).some((entry) => entry.id === cityId)) {
-      throw new Error('Bazni grad mora zvanicno pripadati drzavi; okupirani grad ne moze biti baza.');
+      throw new Error('Bazni grad mora zvanično pripadati državi; okupirani grad ne može biti baza.');
     }
   }
   await run('UPDATE simulation_armies SET base_city_id = ? WHERE id = ?;', [cityId, armyId]);

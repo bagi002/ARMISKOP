@@ -16,20 +16,20 @@ function cleanName(value) {
 // Imena za kasnije formiranje vojski; ne kreiraju zapise pri startu.
 function normalizeArmyNames(raw, knownNames) {
   if (raw === undefined || raw === null) return { armyNames: {} };
-  if (typeof raw !== 'object' || Array.isArray(raw)) return fail('Imena vojski scenarija moraju biti zapis po imenu drzave.');
+  if (typeof raw !== 'object' || Array.isArray(raw)) return fail('Imena vojski scenarija moraju biti zapis po imenu države.');
   const armyNames = {};
   const usedNames = new Set();
   for (const [stateName, list] of Object.entries(raw)) {
-    if (!knownNames.has(stateName)) return fail(`Scenario: imena vojski za nepostojecu drzavu "${stateName}".`);
-    if (!Array.isArray(list)) return fail(`Scenario: imena vojski drzave "${stateName}" moraju biti lista.`);
+    if (!knownNames.has(stateName)) return fail(`Scenario: imena vojski za nepostojeću državu "${stateName}".`);
+    if (!Array.isArray(list)) return fail(`Scenario: imena vojski države "${stateName}" moraju biti lista.`);
     if (list.length > MAX_SCENARIO_ARMY_NAMES_PER_STATE) {
-      return fail(`Scenario: drzava "${stateName}" moze imati najvise ${MAX_SCENARIO_ARMY_NAMES_PER_STATE} imena vojski.`);
+      return fail(`Scenario: država "${stateName}" može imati najviše ${MAX_SCENARIO_ARMY_NAMES_PER_STATE} imena vojski.`);
     }
     armyNames[stateName] = [];
     for (const entry of list) {
       const name = cleanName(entry);
       if (!name || name.length > MAX_SCENARIO_ARMY_NAME) {
-        return fail(`Scenario: ime vojske drzave "${stateName}" mora biti do ${MAX_SCENARIO_ARMY_NAME} znakova.`);
+        return fail(`Scenario: ime vojske države "${stateName}" mora biti do ${MAX_SCENARIO_ARMY_NAME} znakova.`);
       }
       const key = name.toLocaleLowerCase('sr');
       if (usedNames.has(key)) return fail(`Scenario: planirano ime vojske "${name}" se ponavlja.`);
@@ -44,7 +44,7 @@ function normalizeStartingInfrastructure(raw) {
   if (raw === undefined || raw === null) return { startingInfrastructure: null };
   const value = Number(raw);
   if (!Number.isInteger(value) || value < STARTING_INFRASTRUCTURE_MIN || value > STARTING_INFRASTRUCTURE_MAX) {
-    return fail(`Scenario: pocetna infrastruktura mora biti cijeli broj ${STARTING_INFRASTRUCTURE_MIN}-${STARTING_INFRASTRUCTURE_MAX}.`);
+    return fail(`Scenario: početna infrastruktura mora biti cijeli broj ${STARTING_INFRASTRUCTURE_MIN}-${STARTING_INFRASTRUCTURE_MAX}.`);
   }
   return { startingInfrastructure: value };
 }

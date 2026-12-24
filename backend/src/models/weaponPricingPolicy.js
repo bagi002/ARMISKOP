@@ -15,10 +15,10 @@ function resolveWeaponPrice({ category, attack, defense, health }) {
   const factor = CATEGORY_FACTORS[category];
   const stats = [attack, defense, health].map(Number);
   if (!factor || stats.some((value) => !Number.isFinite(value) || value < 0)) {
-    throw new Error('Neispravni parametri za obracun cene naoruzanja.');
+    throw new Error('Neispravni parametri za obračun cijene naoružanja.');
   }
   const price = (stats[0] * ATTACK_PRICE + stats[1] * DEFENSE_PRICE + stats[2] * HEALTH_PRICE) * factor;
-  if (!Number.isFinite(price)) throw new Error('Cena naoruzanja je izvan dozvoljene numericke preciznosti.');
+  if (!Number.isFinite(price)) throw new Error('Cijena naoružanja je izvan dozvoljene numeričke preciznosti.');
   return price;
 }
 

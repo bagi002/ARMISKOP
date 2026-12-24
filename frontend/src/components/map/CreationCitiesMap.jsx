@@ -17,7 +17,7 @@ function CreationCitiesMap({ result, colorOf, nameOf, cityMarkers, onCityMove })
     <MapSvgFrame
       viewport={viewport}
       className="creation-cities-map"
-      ariaLabel="Polozaji gradova"
+      ariaLabel="Položaji gradova"
       overlay={<p className="map-frame-hint">Prevuci grad na novu lokaciju unutar njegove države.</p>}
     >
       <MapPoliticalLayer

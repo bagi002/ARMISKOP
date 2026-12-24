@@ -28,5 +28,5 @@ test('ponuda koja ne pokriva cijeli manjak ne pokrece tender', () => {
 test('otvoren tender kategorije se ne ponavlja', () => {
   const buy = planBuy(plannedArmy({ offers: {}, openTenderCategories: ['aircraft'] }), params);
   assert.ok(!buy.actions.some((action) => action.kind === 'tender' && action.category === 'aircraft'));
-  assert.ok(buy.skipped.some((text) => /aircraft: .*tender je vec otvoren/.test(text)));
+  assert.ok(buy.skipped.some((text) => /aircraft: .*tender je već otvoren/.test(text)));
 });

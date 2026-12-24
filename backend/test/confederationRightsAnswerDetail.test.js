@@ -11,10 +11,10 @@ test('djelimicno prihvacen predlog: dato prije -> poslije i odbijeno', () => {
   const detail = buildRightsAnswerDetail({ outcome: 'confirmed', request, before, after });
   assert.equal(detail.headline, 'Predlog prihvaćen djelimično');
   assert.deepEqual(detail.granted.map(describeAnswerChange), [
-    'Doprinos KF: 20% -> 17% (trazio si 15%)',
+    'Doprinos KF: 20% -> 17% (tražio si 15%)',
     'Univerziteti: Smjernice KF -> Autonomija univerziteta'
   ]);
-  assert.deepEqual(detail.declined.map(describeAnswerDecline), ['Članstvo u UN: ostaje zabranjeno (trazio si dozvoljeno)']);
+  assert.deepEqual(detail.declined.map(describeAnswerDecline), ['Članstvo u UN: ostaje zabranjeno (tražio si dozvoljeno)']);
 });
 
 test('prihvacen u cjelini i odbijen predlog', () => {
@@ -25,7 +25,7 @@ test('prihvacen u cjelini i odbijen predlog', () => {
   const rejected = buildRightsAnswerDetail({ outcome: 'rejected', request, before, after: before });
   assert.equal(rejected.headline, 'Predlog odbijen');
   assert.deepEqual(rejected.granted, []);
-  assert.deepEqual(rejected.declined.map(describeAnswerDecline), ['Doprinos KF: ostaje 20% (trazio si 18%)']);
+  assert.deepEqual(rejected.declined.map(describeAnswerDecline), ['Doprinos KF: ostaje 20% (tražio si 18%)']);
 });
 
 test('bez slike prije odgovora ostaje samo ishod i trazeno', () => {

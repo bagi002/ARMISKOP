@@ -39,7 +39,7 @@ async function settleDueOffers(simulationId, turn) {
       if (await resolveOffer(offer.id, 'rejected', turn, 'Rok istekao')) await rejectUltimatum(simulationId, offer, turn, true);
     } else if (offer.kind === 'alliance_call') {
       if (await isAllianceCallStale(offer)) {
-        await resolveOffer(offer.id, 'expired', turn, 'Pozivalac vise nije na strani poziva');
+        await resolveOffer(offer.id, 'expired', turn, 'Pozivalac više nije na strani poziva');
         continue;
       }
       if (await resolveOffer(offer.id, 'rejected', turn, 'Rok istekao')) await refuseAllianceCall(simulationId, offer, turn, true);

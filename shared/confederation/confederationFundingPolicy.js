@@ -57,13 +57,13 @@ function applyConfederationFunding(input, funding) {
     if (!proposal || proposal.priority) return;
     const running = money(input.mandatoryNext?.[key]) * (Number(input.cycleTurns) || 1);
     const desired = Math.max(running, Math.round(money(proposal.desired) * scale));
-    proposals[key] = { ...proposal, desired, reasons: [`republike preuzimaju dio (zelja x${scale})`, ...(proposal.reasons ?? [])].slice(0, 3) };
+    proposals[key] = { ...proposal, desired, reasons: [`republike preuzimaju dio (želja x${scale})`, ...(proposal.reasons ?? [])].slice(0, 3) };
   });
   const situation = input.situation ?? { factors: { ...BASE_FACTORS }, reasons: [] };
   const factors = { ...BASE_FACTORS, ...situation.factors };
   Object.entries(scales.weight).forEach(([key, scale]) => { factors[key] = round2(factors[key] * scale); });
-  const reason = `clanice daju ${funding.contributionPercent}% punog doprinosa: vojska x${scales.weight.military}, `
-    + `infrastruktura i industrija zelja x${scales.desire.infrastructure}, obrazovanje x${scales.desire.education}`;
+  const reason = `članice daju ${funding.contributionPercent}% punog doprinosa: vojska x${scales.weight.military}, `
+    + `infrastruktura i industrija želja x${scales.desire.infrastructure}, obrazovanje x${scales.desire.education}`;
   return {
     ...input,
     proposals,

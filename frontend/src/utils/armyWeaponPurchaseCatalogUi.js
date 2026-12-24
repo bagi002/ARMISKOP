@@ -3,7 +3,7 @@ import { resolveWeaponUnitPoints } from '../../../shared/weapons/weaponPoints.js
 
 // Sortiranje ponuda kompanija u modalu vojske (REQ-SW-160).
 const weaponPurchaseSortOptions = [
-  { value: 'price_asc', label: 'Cijena (od niže ka visoj)' },
+  { value: 'price_asc', label: 'Cijena (od niže ka višoj)' },
   { value: 'points_desc', label: 'Poeni po komadu (veće prvo)' },
   { value: 'lead_asc', label: 'Rok (odmah sa stanja prvo)' },
   { value: 'value_desc', label: 'Vrijednost za novac' },

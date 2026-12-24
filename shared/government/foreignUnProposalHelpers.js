@@ -2,7 +2,7 @@
 const HARMFUL_MEASURES = new Set(['war_neutrality', 'arms_trade_embargo', 'financial_sanctions']);
 
 function nameOf(names, id) {
-  return names?.get?.(id) ?? `Drzava ${id}`;
+  return names?.get?.(id) ?? `Država ${id}`;
 }
 
 function involvesUs(war, world) {

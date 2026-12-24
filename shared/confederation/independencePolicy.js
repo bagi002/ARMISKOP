@@ -67,7 +67,7 @@ function decideIndependenceResponse({ relation, warThresholdShift = 0, force = n
     response: 'peaceful',
     passageTurns: turns.value,
     splitPercent: percent.value,
-    reason: assessed ? `${assessed.reason}, mirno rjesenje` : `odnos ${Math.round(relation)} >= ${warBelow}, mirno rjesenje`
+    reason: assessed ? `${assessed.reason}, mirno rješenje` : `odnos ${Math.round(relation)} >= ${warBelow}, mirno rješenje`
   };
 }
 

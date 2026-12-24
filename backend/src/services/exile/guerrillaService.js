@@ -12,7 +12,7 @@ import { parsePositiveInteger } from '../simulationEconomyValidation.js';
 
 async function loadStateRow(simulationId, stateId) {
   const [row] = await all('SELECT id, name FROM simulation_states WHERE simulation_id = ? AND id = ?;', [simulationId, stateId]);
-  if (!row) throw notFoundError('Drzava nije pronadjena u ovoj simulaciji.', 'state_not_found');
+  if (!row) throw notFoundError('Država nije pronađena u ovoj simulaciji.', 'state_not_found');
   return row;
 }
 
@@ -35,15 +35,15 @@ async function loadGuerrillaSituation(simulationId, stateId) {
   const isExile = exileStateIds.has(stateId);
   const jurisdictionId = isExile ? (jurisdictionOf.get(stateId) ?? null) : null;
   let reason = null;
-  if (!isExile) reason = 'Gerila postoji samo dok je drzava vlada u egzilu (bez teritorije, prije ustanka).';
-  else if (jurisdictionId === null) reason = 'Vlada u egzilu nema jurisdikciju: nijedna drzava nema stanovnike ove nacionalnosti.';
+  if (!isExile) reason = 'Gerila postoji samo dok je država vlada u egzilu (bez teritorije, prije ustanka).';
+  else if (jurisdictionId === null) reason = 'Vlada u egzilu nema jurisdikciju: nijedna država nema stanovnike ove nacionalnosti.';
   const jurisdiction = jurisdictionId === null ? null : { stateId: jurisdictionId, name: (await loadStateRow(simulationId, jurisdictionId)).name };
   return { isExile, canUse: reason === null, reason, jurisdiction };
 }
 
 async function getGuerrillaRecord(simulationIdValue, stateIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const stateId = parsePositiveInteger(stateIdValue, 'ID drzave');
+  const stateId = parsePositiveInteger(stateIdValue, 'ID države');
   await loadStateRow(simulationId, stateId);
   return {
     ...(await loadGuerrillaSituation(simulationId, stateId)),
@@ -59,7 +59,7 @@ function readGroupIds(value) {
 
 async function setGuerrillaRecord(simulationIdValue, stateIdValue, payload = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const stateId = parsePositiveInteger(stateIdValue, 'ID drzave');
+  const stateId = parsePositiveInteger(stateIdValue, 'ID države');
   const groupIds = readGroupIds(payload?.groupIds);
   const enabled = payload?.enabled !== false;
   return runExclusive(() => withTransaction(async () => {
@@ -68,7 +68,7 @@ async function setGuerrillaRecord(simulationIdValue, stateIdValue, payload = {})
     if (enabled && !situation.canUse) throw conflictError(situation.reason, 'guerrilla_not_allowed');
     const own = new Set((await listStateUnits(simulationId, stateId)).map((unit) => unit.id));
     const foreign = groupIds.filter((id) => !own.has(id));
-    if (foreign.length) throw validationError('Gerila moze biti samo kopnena jedinica vojske ove drzave.', 'guerrilla_unit_invalid');
+    if (foreign.length) throw validationError('Gerila može biti samo kopnena jedinica vojske ove države.', 'guerrilla_unit_invalid');
     await setGuerrillaFlags(groupIds, enabled);
     return { groupIds, enabled };
   }));

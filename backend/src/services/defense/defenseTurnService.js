@@ -38,8 +38,8 @@ async function runStateDefense(simulationId, stateId, turnNumber) {
     try {
       plan = await runDefenseOption(simulationId, stateId, key, options);
     } catch (error) {
-      console.error(`Ministar odbrane drzave ${stateId}, opcija ${key}:`, error);
-      plan = { available: 0, spent: 0, actions: [], skipped: [{ text: `Greska: ${error.message}` }] };
+      console.error(`Ministar odbrane države ${stateId}, opcija ${key}:`, error);
+      plan = { available: 0, spent: 0, actions: [], skipped: [{ text: `Greška: ${error.message}` }] };
     }
     await insertMandateReport({ simulationId, stateId, post: DEFENSE_POST, optionKey: key, turnNumber, holderId, plan });
   }
@@ -53,7 +53,7 @@ async function applyDefenseTurns(simulationId) {
       try {
         await runStateDefense(simulationId, Number(row.state_id), turnNumber);
       } catch (error) {
-        console.error(`Ministar odbrane drzave ${row.state_id} nije odradio potez:`, error);
+        console.error(`Ministar odbrane države ${row.state_id} nije odradio potez:`, error);
       }
     }
   });

@@ -5,7 +5,7 @@ function ArmyUnitStaffingFields({ staffing, isReserveZone, onChange }) {
   if (isReserveZone) {
     return (
       <p className="ui-muted army-staffing-hint">
-        Jedinica u zoni Rezerve nema ljude; tip i ljudstvo se postavljaju kada izadje iz Rezerve.
+        Jedinica u zoni Rezerve nema ljude; tip i ljudstvo se postavljaju kada izađe iz Rezerve.
       </p>
     );
   }

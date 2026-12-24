@@ -36,7 +36,7 @@ async function ensureStackNotInBattle(stack) {
     [stack.group_id]
   );
   if (row) {
-    throw new Error(`Naoruzanje je angazovano u aktivnoj bitci "${row.name}". Povucite jedinicu iz bitke pre prodaje.`);
+    throw new Error(`Naoružanje je angažovano u aktivnoj bitci "${row.name}". Povucite jedinicu iz bitke prije prodaje.`);
   }
 }
 
@@ -45,8 +45,8 @@ async function ensureRegularState(simulationId, stateId, label) {
     simulationId,
     stateId
   ]);
-  if (!row) throw new Error(`${label} nije pronadjena u simulaciji.`);
-  if (Number(row.is_un_entity) === 1) throw new Error('Naoruzanje UN vojski ne moze se prodavati niti kupovati prodajom.');
+  if (!row) throw new Error(`${label} nije pronađena u simulaciji.`);
+  if (Number(row.is_un_entity) === 1) throw new Error('Naoružanje UN vojski ne može se prodavati niti kupovati prodajom.');
   return row;
 }
 
@@ -74,7 +74,7 @@ async function inTransaction(work) {
 
 // Treca strana: komadi izlaze iz igre, a prodavac dobija 80% trzisne cene po komadu.
 async function sellToThirdParty(simulationId, sellerStateId, stack, quantity) {
-  await ensureNoUnArmsTradeEmbargo(simulationId, [sellerStateId], 'Prodaja naoruzanja trecoj strani');
+  await ensureNoUnArmsTradeEmbargo(simulationId, [sellerStateId], 'Prodaja naoružanja trećoj strani');
   const quote = resolveWeaponSaleQuote(resolveWeaponPrice(stack), quantity, THIRD_PARTY_SALE_FACTOR_PERCENT);
   await inTransaction(async () => {
     await reduceSourceWeaponStack(stack, quantity);
@@ -88,10 +88,10 @@ async function sellToState(simulationId, armyId, sellerStateId, stack, payload) 
   const buyerArmy = await ensureTargetArmyForTransfer(simulationId, armyId, payload.buyerArmyId);
   const buyerStateId = Number(buyerArmy.state_id);
   if (buyerStateId === sellerStateId) {
-    throw new Error('Kupac mora biti druga drzava; za vojske iste drzave koristite prebacivanje u drugu vojsku.');
+    throw new Error('Kupac mora biti druga država; za vojske iste države koristite prebacivanje u drugu vojsku.');
   }
-  await ensureRegularState(simulationId, buyerStateId, 'Drzava kupac');
-  await ensureNoUnArmsTradeEmbargo(simulationId, [sellerStateId, buyerStateId], 'Prodaja naoruzanja drugoj drzavi');
+  await ensureRegularState(simulationId, buyerStateId, 'Država kupac');
+  await ensureNoUnArmsTradeEmbargo(simulationId, [sellerStateId, buyerStateId], 'Prodaja naoružanja drugoj državi');
   const restriction = await resolveUnPurchaseRestrictionForState(simulationId, buyerStateId, stack.category);
   if (restriction.isBlocked) throw new Error(restriction.message);
   await ensurePeaceArmsLimitAllowsPurchase(simulationId, buyerStateId, stack.category, payload.quantity);
@@ -101,7 +101,7 @@ async function sellToState(simulationId, armyId, sellerStateId, stack, payload) 
   const quote = { ...baseQuote, total: Math.round(baseQuote.total * (1 - discountShare) * 100) / 100 };
   const buyerBudget = Number((await findStateBudgetInSimulation(simulationId, buyerStateId))?.starting_budget ?? 0);
   if (quote.total > buyerBudget) {
-    throw new Error(`Drzava kupac nema dovoljno budzeta (potrebno ${quote.total.toLocaleString('sr-RS')} EUR).`);
+    throw new Error(`Država kupac nema dovoljno budžeta (potrebno ${quote.total.toLocaleString('sr-RS')} EUR).`);
   }
   const targetGroupId = payload.buyerGroupId ?? (await findArmyDefaultGroupId(simulationId, payload.buyerArmyId));
   const target = await resolveWeaponRelocationTarget(simulationId, payload.buyerArmyId, targetGroupId, null);
@@ -116,7 +116,7 @@ async function sellToState(simulationId, armyId, sellerStateId, stack, payload) 
       'UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE simulation_id = ? AND id = ? AND starting_budget >= ?;',
       [quote.total, simulationId, buyerStateId, quote.total]
     );
-    if (Number(debit.changes ?? 0) !== 1) throw new Error('Drzava kupac nema dovoljno budzeta za ovu kupovinu.');
+    if (Number(debit.changes ?? 0) !== 1) throw new Error('Država kupac nema dovoljno budžeta za ovu kupovinu.');
     await recordStateExpense(buyerStateId, STATE_EXPENSE.WEAPON_PURCHASE, quote.total, budgetOptions);
     await creditSeller(simulationId, sellerStateId, quote.total);
   });
@@ -126,7 +126,7 @@ async function sellSimulationArmyWeaponStack(simulationId, armyId, stackId, payl
   await ensureSimulationExists(simulationId);
   const armyRow = await ensureArmyInSimulation(simulationId, armyId);
   const sellerStateId = Number(armyRow.state_id);
-  await ensureRegularState(simulationId, sellerStateId, 'Drzava prodavac');
+  await ensureRegularState(simulationId, sellerStateId, 'Država prodavac');
   const stack = await findTransferableWeaponStack(simulationId, armyId, stackId, payload.quantity, 'prodaju');
   await ensureStackNotInBattle(stack);
 

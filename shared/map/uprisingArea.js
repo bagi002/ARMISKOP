@@ -50,13 +50,13 @@ function validateRestorationSelection({ domain, holders, fromStateId, locals, re
 }
 
 const restorationSelectionMessages = {
-  empty: 'Izaberi bar jednu celiju davaoca na mapi.',
-  too_many: `Moze se izabrati najvise ${MAX_PEACE_TRANSFER_CELLS} celija.`,
-  duplicate: 'Ista celija je izabrana vise puta.',
-  unknown_cell: 'Izabrana celija ne postoji na mapi.',
-  not_donor: 'Sve izabrane celije moraju biti u drzanju davaoca teritorije.',
-  reserved: 'Izabrane celije ne smeju biti u podrucju aktivne bitke.',
-  disconnected: 'Izabrane celije moraju ciniti jednu povezanu celinu.'
+  empty: 'Izaberi bar jednu ćeliju davaoca na mapi.',
+  too_many: `Može se izabrati najviše ${MAX_PEACE_TRANSFER_CELLS} ćelija.`,
+  duplicate: 'Ista ćelija je izabrana više puta.',
+  unknown_cell: 'Izabrana ćelija ne postoji na mapi.',
+  not_donor: 'Sve izabrane ćelije moraju biti u držanju davaoca teritorije.',
+  reserved: 'Izabrane ćelije ne smiju biti u području aktivne bitke.',
+  disconnected: 'Izabrane ćelije moraju činiti jednu povezanu cjelinu.'
 };
 
 export { collectUprisingLocals, restorationSelectionMessages, validateRestorationSelection };

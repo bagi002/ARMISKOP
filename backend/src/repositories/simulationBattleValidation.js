@@ -8,7 +8,7 @@ async function ensureBattleCooldown(warRow, simulation) {
 
   if (!cooldown.canCreateBattle) {
     throw conflictError(
-      'Period hladjenja za novu bitku jos traje. Datum dostupnosti prikazan je u zaglavlju rata.',
+      'Period hlađenja za novu bitku još traje. Datum dostupnosti prikazan je u zaglavlju rata.',
       'battle_cooldown_active'
     );
   }
@@ -18,11 +18,11 @@ function resolveLeadingParticipant(participantRows, participantId, roleLabel) {
   const participantRow = participantRows.find((participant) => Number(participant.id) === Number(participantId));
 
   if (!participantRow) {
-    throw notFoundError(`${roleLabel} nije ucesnik ovog rata.`, 'leading_actor_not_participant');
+    throw notFoundError(`${roleLabel} nije učesnik ovog rata.`, 'leading_actor_not_participant');
   }
 
   if (participantRow.status !== 'active') {
-    throw conflictError(`${roleLabel} vise nije aktivan ucesnik ovog rata.`, 'leading_actor_not_active');
+    throw conflictError(`${roleLabel} više nije aktivan učesnik ovog rata.`, 'leading_actor_not_active');
   }
 
   return participantRow;
@@ -35,7 +35,7 @@ async function resolveAvailableTerritory(simulationId, stateId, stateLabel) {
   ]);
 
   if (!stateRow) {
-    throw notFoundError(`${stateLabel} nije pronadjena u ovoj simulaciji.`, 'state_not_found');
+    throw notFoundError(`${stateLabel} nije pronađena u ovoj simulaciji.`, 'state_not_found');
   }
 
   const reservationsByStateId = await resolveTerritoryReservationsByState(simulationId);
@@ -53,7 +53,7 @@ async function validateTerritoryReservations(simulationId, payload, territorialA
   const defenderTerritory = await resolveAvailableTerritory(
     simulationId,
     territorialActors.defender.stateId,
-    'Ciljana odbrambena drzava'
+    'Ciljana odbrambena država'
   );
   const attackerTerritory = await resolveAvailableTerritory(
     simulationId,
@@ -63,14 +63,14 @@ async function validateTerritoryReservations(simulationId, payload, territorialA
 
   if (payload.targetTerritory > defenderTerritory.available) {
     throw conflictError(
-      `Ciljana teritorija (${payload.targetTerritory} km²) prevazilazi raspolozivih ${defenderTerritory.available} km² drzave ${defenderTerritory.stateName}.`,
+      `Ciljana teritorija (${payload.targetTerritory} km²) prevazilazi raspoloživih ${defenderTerritory.available} km² države ${defenderTerritory.stateName}.`,
       'target_territory_unavailable'
     );
   }
 
   if (payload.backlineTerritory > attackerTerritory.available) {
     throw conflictError(
-      `Zaledje (${payload.backlineTerritory} km²) prevazilazi raspolozivih ${attackerTerritory.available} km² drzave ${attackerTerritory.stateName}.`,
+      `Zaleđe (${payload.backlineTerritory} km²) prevazilazi raspoloživih ${attackerTerritory.available} km² države ${attackerTerritory.stateName}.`,
       'backline_territory_unavailable'
     );
   }

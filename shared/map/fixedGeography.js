@@ -14,19 +14,19 @@ function normalizeFixedGeography(geography, validKeys = null) {
   if (!geography || typeof geography !== 'object') fail('neispravan zapis.');
   const cols = Number(geography.cols);
   const rows = Number(geography.rows);
-  if (![cols, rows].every((side) => Number.isInteger(side) && side > 0 && side <= MAX_GRID_SIDE)) fail('neispravna velicina mreze.');
+  if (![cols, rows].every((side) => Number.isInteger(side) && side > 0 && side <= MAX_GRID_SIDE)) fail('neispravna veličina mreže.');
   const landCells = Array.isArray(geography.landCells) ? geography.landCells : [];
   const holders = Array.isArray(geography.holders) ? geography.holders.map(String) : [];
-  if (landCells.length === 0 || landCells.length !== holders.length) fail('svaka celija kopna mora imati drzavu.');
+  if (landCells.length === 0 || landCells.length !== holders.length) fail('svaka ćelija kopna mora imati državu.');
   const seen = new Set();
   landCells.forEach((cell) => {
-    if (!Number.isInteger(cell) || cell < 0 || cell >= cols * rows) fail('celija je van mreze.');
-    if (seen.has(cell)) fail('celija se ponavlja.');
+    if (!Number.isInteger(cell) || cell < 0 || cell >= cols * rows) fail('ćelija je van mreže.');
+    if (seen.has(cell)) fail('ćelija se ponavlja.');
     seen.add(cell);
   });
   if (validKeys) {
     const unknown = holders.find((key) => !validKeys.has(key));
-    if (unknown) fail(`nepoznata drzava "${unknown}".`);
+    if (unknown) fail(`nepoznata država "${unknown}".`);
   }
   return { cols, rows, landCells: [...landCells], holders };
 }

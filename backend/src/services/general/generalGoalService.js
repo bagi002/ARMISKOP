@@ -12,7 +12,7 @@ import { getGeneralRecord, loadGeneralArmyContext } from './generalReadService.j
 
 function assertGoalsEditable(context) {
   if (context.isUnArmy) {
-    throw conflictError('Ciljeve UN vojske odredjuje mandat rezolucije.', 'un_goals_mandate_only');
+    throw conflictError('Ciljeve UN vojske određuje mandat rezolucije.', 'un_goals_mandate_only');
   }
 }
 
@@ -30,7 +30,7 @@ async function countStateCells(simulationId, stateId) {
 async function ensureStatesExist(simulationId, stateIds) {
   for (const stateId of stateIds.filter(Boolean)) {
     const [row] = await all('SELECT id FROM simulation_states WHERE simulation_id = ? AND id = ?;', [simulationId, stateId]);
-    if (!row) throw validationError('Izabrana drzava ne postoji u simulaciji.', 'goal_state_not_found');
+    if (!row) throw validationError('Izabrana država ne postoji u simulaciji.', 'goal_state_not_found');
   }
 }
 
@@ -70,7 +70,7 @@ async function addGeneralGoal(simulationIdValue, armyIdValue, payload) {
 
 async function loadGoalOrThrow(armyId, goalIdValue) {
   const goal = await findArmyGoal(armyId, parsePositiveInteger(goalIdValue, 'ID cilja'));
-  if (!goal) throw notFoundError('Cilj nije pronadjen.', 'goal_not_found');
+  if (!goal) throw notFoundError('Cilj nije pronađen.', 'goal_not_found');
   return goal;
 }
 

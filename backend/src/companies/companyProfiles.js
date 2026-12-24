@@ -1,11 +1,11 @@
 // Sedam stalnih kompanija: identitet, stil oznaka, misija i pocetni nagib parametara (plan 5.1, 9.3, Dodatak C).
-const NAMING_STYLES = Object.freeze({ eastern: 'Istocni', western: 'Zapadni', european: 'Evropski' });
+const NAMING_STYLES = Object.freeze({ eastern: 'Istočni', western: 'Zapadni', european: 'Evropski' });
 
 const COMPANY_PROFILES = Object.freeze([
   {
     code: 'C01', name: 'Atlas', style: 'eastern', primary: 'tanks', secondary: 'armored_vehicles',
     missionCode: 'tank_leader',
-    missionTitle: 'Vodeci proizvodjac tenkova',
+    missionTitle: 'Vodeći proizvođač tenkova',
     goals: { profit: 0.3, growth: 0.35, safety: 0.15, reliability: 0.15, innovation: 0.05 },
     tilt: { targetUtilization: 0.8 },
     positions: { primary: ['standard', 'economy'], secondary: ['standard'] }
@@ -13,7 +13,7 @@ const COMPANY_PROFILES = Object.freeze([
   {
     code: 'C02', name: 'Vektor', style: 'european', primary: 'armored_vehicles', secondary: 'small_arms',
     missionCode: 'value_leader',
-    missionTitle: 'Najpovoljnije naoruzanje',
+    missionTitle: 'Najpovoljnije naoružanje',
     goals: { profit: 0.35, growth: 0.3, safety: 0.2, reliability: 0.1, innovation: 0.05 },
     tilt: { priceAggressiveness: -0.5, minNewProductionMargin: 0.07 },
     positions: { primary: ['economy', 'standard'], secondary: ['economy'] }
@@ -29,7 +29,7 @@ const COMPANY_PROFILES = Object.freeze([
   {
     code: 'C04', name: 'Orion', style: 'eastern', primary: 'artillery', secondary: 'small_arms',
     missionCode: 'fast_growth',
-    missionTitle: 'Najbrzi rast kroz nove kategorije',
+    missionTitle: 'Najbrži rast kroz nove kategorije',
     goals: { profit: 0.25, growth: 0.4, safety: 0.15, reliability: 0.1, innovation: 0.1 },
     tilt: { categoryEntryThreshold: 0.25, maxCategories: 4, riskAversion: 0.7 },
     positions: { primary: ['standard', 'economy'], secondary: ['standard'] }
@@ -37,7 +37,7 @@ const COMPANY_PROFILES = Object.freeze([
   {
     code: 'C05', name: 'Polaris', style: 'western', primary: 'aircraft', secondary: 'helicopters',
     missionCode: 'aircraft_leader',
-    missionTitle: 'Najbolji avioni na trzistu',
+    missionTitle: 'Najbolji avioni na tržištu',
     goals: { profit: 0.25, growth: 0.15, safety: 0.15, reliability: 0.1, innovation: 0.35 },
     tilt: { successorThreshold: 0.45, paybackTarget: 12 },
     positions: { primary: ['premium', 'standard'], secondary: ['standard'] }
@@ -45,7 +45,7 @@ const COMPANY_PROFILES = Object.freeze([
   {
     code: 'C06', name: 'Titan', style: 'european', primary: 'helicopters', secondary: 'aircraft',
     missionCode: 'air_value',
-    missionTitle: 'Najvise borbene moci za novac u vazduhoplovstvu',
+    missionTitle: 'Najviše borbene moći za novac u vazduhoplovstvu',
     goals: { profit: 0.35, growth: 0.25, safety: 0.2, reliability: 0.15, innovation: 0.05 },
     tilt: {},
     mix: 'defense',
@@ -54,7 +54,7 @@ const COMPANY_PROFILES = Object.freeze([
   {
     code: 'C07', name: 'Zenith', style: 'eastern', primary: 'pvo', secondary: 'artillery',
     missionCode: 'air_defense_leader',
-    missionTitle: 'Najjaca protivvazdusna odbrana',
+    missionTitle: 'Najjača protivvazdušna odbrana',
     goals: { profit: 0.3, growth: 0.15, safety: 0.2, reliability: 0.1, innovation: 0.25 },
     tilt: { successorThreshold: 0.5 },
     positions: { primary: ['premium', 'standard'], secondary: ['standard'] }

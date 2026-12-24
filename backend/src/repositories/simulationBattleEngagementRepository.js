@@ -13,7 +13,7 @@ function ensureSelectionBelongsToSide(selectedGroupIds, groupRowById, sideLabel)
   for (const groupId of selectedGroupIds) {
     if (!groupRowById.has(groupId)) {
       throw validationError(
-        `${sideLabel}: izabrana jedinica ne pripada vojskama aktivnih ucesnika te strane ni UN vojskama.`,
+        `${sideLabel}: izabrana jedinica ne pripada vojskama aktivnih učesnika te strane ni UN vojskama.`,
         'group_not_on_side'
       );
     }
@@ -25,13 +25,13 @@ function resolveUnitGroupIds(selectedGroupIds, groupRows, sideLabel) {
 
   if (expansion.error === 'overlapping_selection') {
     throw validationError(
-      `${sideLabel}: izabrani su i nadredjena grupa i njen potomak, izaberi samo jedno.`,
+      `${sideLabel}: izabrani su i nadređena grupa i njen potomak, izaberi samo jedno.`,
       'overlapping_group_selection'
     );
   }
 
   if (expansion.unitGroupIds.length === 0) {
-    throw validationError(`${sideLabel} mora angazovati najmanje jednu jedinicu sa naoruzanjem.`, 'no_units_selected');
+    throw validationError(`${sideLabel} mora angazovati najmanje jednu jedinicu sa naoružanjem.`, 'no_units_selected');
   }
 
   return expansion.unitGroupIds;
@@ -46,7 +46,7 @@ async function ensureUnitsUnlocked(unitGroupIds, groupRowById, sideLabel) {
 
   const [lockedGroupId] = [...lockedGroupIds];
   throw conflictError(
-    `${sideLabel}: jedinica "${groupRowById.get(lockedGroupId)?.name ?? lockedGroupId}" je vec angazovana u aktivnoj bitci.`,
+    `${sideLabel}: jedinica "${groupRowById.get(lockedGroupId)?.name ?? lockedGroupId}" je već angažovana u aktivnoj bitci.`,
     'unit_already_engaged'
   );
 }
@@ -60,7 +60,7 @@ function filterBattleReadyUnits(selectedGroupIds, unitGroupIds, groupRows, group
   if (blockedId !== undefined) {
     const name = groupRowById.get(blockedId)?.name ?? blockedId;
     if (zoneOf(blockedId) === ARMY_ZONE.RESERVE) {
-      throw conflictError(`${sideLabel}: jedinica "${name}" je u Rezervi i ne moze ucestvovati u bitci.`, 'unit_in_reserve');
+      throw conflictError(`${sideLabel}: jedinica "${name}" je u Rezervi i ne može učestvovati u bitci.`, 'unit_in_reserve');
     }
     throw conflictError(`${sideLabel}: jedinica "${name}" je u rezervnom sastavu i mora se prvo aktivirati.`, 'unit_in_reserve_formation');
   }

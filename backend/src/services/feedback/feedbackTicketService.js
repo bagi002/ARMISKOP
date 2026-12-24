@@ -35,7 +35,7 @@ function assertFileName(fileName) {
 function cleanNote(value, field) {
   const text = String(value ?? '').trim();
   if (!text) throw httpError(`${field} je obavezno.`);
-  if (text.length > MAX_NOTE) throw httpError(`${field} je predugacko (max ${MAX_NOTE}).`);
+  if (text.length > MAX_NOTE) throw httpError(`${field} je predugačko (max ${MAX_NOTE}).`);
   return text;
 }
 
@@ -56,7 +56,7 @@ async function readTicket(status, fileName) {
   try {
     content = await fs.readFile(filePath, 'utf8');
   } catch (error) {
-    if (error.code === 'ENOENT') throw httpError('Tiket nije pronadjen.', 404);
+    if (error.code === 'ENOENT') throw httpError('Tiket nije pronađen.', 404);
     throw error;
   }
   return { fileName: safeName, status, content, filePath };
@@ -105,9 +105,9 @@ async function moveFeedbackTicket(status, fileName, { to, note } = {}) {
   const from = assertStatus(status);
   const target = assertStatus(to);
   if (from === target) throw httpError('Ciljni status je isti kao trenutni.');
-  if (from === 'closed') throw httpError('Zatvoreni tiket se ne premjesta ovim API-jem.');
+  if (from === 'closed') throw httpError('Zatvoreni tiket se ne premješta ovim API-jem.');
   if (target === 'closed') {
-    throw httpError('Za zatvaranje koristi resolve (potvrda resenja).');
+    throw httpError('Za zatvaranje koristi resolve (potvrda rješenja).');
   }
 
   const { content, fileName: safeName, filePath } = await readTicket(from, fileName);
@@ -121,7 +121,7 @@ async function moveFeedbackTicket(status, fileName, { to, note } = {}) {
   const dest = path.join(root, target, safeName);
   try {
     await fs.access(dest);
-    throw httpError('Tiket sa istim imenom vec postoji u ciljnom folderu.');
+    throw httpError('Tiket sa istim imenom već postoji u ciljnom folderu.');
   } catch (error) {
     if (error.statusCode) throw error;
     if (error.code !== 'ENOENT') throw error;
@@ -150,16 +150,16 @@ async function appendFeedbackNote(status, fileName, { note, heading } = {}) {
 async function resolveFeedbackTicket(status, fileName, { resolution } = {}) {
   const from = assertStatus(status);
   if (from !== 'in-progress' && from !== 'open') {
-    throw httpError('Resenje se potvrdjuje iz open ili in-progress.');
+    throw httpError('Rješenje se potvrđuje iz open ili in-progress.');
   }
-  const doneBody = buildDoneSection(cleanNote(resolution, 'Sta je uradjeno'));
+  const doneBody = buildDoneSection(cleanNote(resolution, 'Šta je urađeno'));
   const { content, fileName: safeName, filePath } = await readTicket(from, fileName);
-  const next = appendOrReplaceSection(content, 'Sta je uradjeno', doneBody);
+  const next = appendOrReplaceSection(content, 'Šta je urađeno', doneBody);
   const root = await ensureFeedbackFolders();
   const dest = path.join(root, 'closed', safeName);
   try {
     await fs.access(dest);
-    throw httpError('Tiket sa istim imenom vec postoji u closed/.');
+    throw httpError('Tiket sa istim imenom već postoji u closed/.');
   } catch (error) {
     if (error.statusCode) throw error;
     if (error.code !== 'ENOENT') throw error;

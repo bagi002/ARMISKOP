@@ -62,7 +62,7 @@ function formatPriceRejectionMessage({ requiredMargin, bestMarginRate } = {}) {
   if (bestMarginRate == null || !Number.isFinite(Number(bestMarginRate))) {
     return REJECTION_REASONS.PRICE;
   }
-  return `${REJECTION_REASONS.PRICE} Trazeno ${formatPercent(requiredMargin)}, najbolje ${formatPercent(bestMarginRate)}.`;
+  return `${REJECTION_REASONS.PRICE} Traženo ${formatPercent(requiredMargin)}, najbolje ${formatPercent(bestMarginRate)}.`;
 }
 
 export {

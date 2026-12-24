@@ -69,7 +69,7 @@ function buildBuyerViews(context, company, ratings) {
 async function getCompanyDetail(simulationIdValue, companyIdValue, options = {}) {
   const context = await loadContextFor(simulationIdValue);
   const company = findCompanyInContext(context, parsePositiveInteger(companyIdValue, 'ID kompanije'));
-  if (!company) throw notFoundError('Kompanija nije pronadjena.', 'company_not_found');
+  if (!company) throw notFoundError('Kompanija nije pronađena.', 'company_not_found');
   const snapshot = await buildAgentSnapshot(context, company);
   const archived = context.productViews.filter((product) => product.companyId === company.id && product.phase === 'archived');
 

@@ -28,7 +28,7 @@ async function resolveClauseTerritorialActors(context, clause) {
   );
 
   if (Number(fromParticipant.id) === Number(toParticipant.id)) {
-    throw validationError('Davalac i primalac teritorije moraju biti razliciti.', 'invalid_territory_clause_actors');
+    throw validationError('Davalac i primalac teritorije moraju biti različiti.', 'invalid_territory_clause_actors');
   }
 
   const membersByConfederationId = await resolveConfederationMembersById(context.simulationId);
@@ -48,7 +48,7 @@ async function resolveClauseTerritorialActors(context, clause) {
 
   if (fromState.stateId === toState.stateId) {
     throw validationError(
-      'Izabrani teritorijalni nosioci davaoca i primaoca moraju biti razlicite drzave.',
+      'Izabrani teritorijalni nosioci davaoca i primaoca moraju biti različite države.',
       'identical_territorial_actors'
     );
   }
@@ -59,7 +59,7 @@ async function resolveClauseTerritorialActors(context, clause) {
 // Nacin "celije na mapi" (REQ-SW-135): tacno izabrane celije, iznos = celije x velicina celije.
 async function prepareSelectedCells(context, clause, movement) {
   const map = await findSimulationMap(context.simulationId);
-  if (!map) throw validationError('Simulacija nema mapu za izbor celija.', 'peace_map_missing');
+  if (!map) throw validationError('Simulacija nema mapu za izbor ćelija.', 'peace_map_missing');
   const domain = createMapDomain(map);
   const locals = clause.mapCells.map((cell) => domain.localByCell.get(Number(cell)));
   const error = validateTransferSelection({
@@ -96,7 +96,7 @@ async function applyTerritoryTransferClause(context, clause, sequenceNumber) {
   const stateRowsById = await loadStateRows(context.simulationId, [movement.fromStateId, movement.toStateId]);
 
   if (stateRowsById.size !== 2) {
-    throw conflictError('Teritorijalni nosilac vise nije dostupan.', 'peace_territorial_actor_missing');
+    throw conflictError('Teritorijalni nosilac više nije dostupan.', 'peace_territorial_actor_missing');
   }
 
   await ensureDonorAvailability(context.simulationId, [movement], {
@@ -134,7 +134,7 @@ async function applyTerritoryRestorationClause(context, sequenceNumber) {
   const stateRowsById = await loadStateRows(context.simulationId, stateIds);
 
   if (stateRowsById.size !== stateIds.length) {
-    throw conflictError('Drzava iz istorije teritorijalnih promena vise nije dostupna.', 'peace_restoration_state_missing');
+    throw conflictError('Država iz istorije teritorijalnih promjena više nije dostupna.', 'peace_restoration_state_missing');
   }
 
   await ensureDonorAvailability(context.simulationId, plan);

@@ -5,7 +5,7 @@ import { loadActiveBattleContext, withTransaction } from './simulationWarWriteHe
 
 function ensureConclusionAllowed(battleRow, role) {
   if (battleRow.origin === 'contact') {
-    throw conflictError('Bitka susreta se zavrsava po pragovima snage ili povlacenjem jedne strane.', 'contact_battle_conclusion');
+    throw conflictError('Bitka susreta se završava po pragovima snage ili povlačenjem jedne strane.', 'contact_battle_conclusion');
   }
 
   const eligibility = resolveConclusionEligibility({
@@ -15,14 +15,14 @@ function ensureConclusionAllowed(battleRow, role) {
 
   if (role === 'attacker' && !eligibility.canAttackerConclude) {
     throw conflictError(
-      `Napadac moze zavrsiti bitku tek na ${eligibility.attackerThreshold} km² zauzete ciljane teritorije, trenutno je front na ${battleRow.front_position} km².`,
+      `Napadač može završiti bitku tek na ${eligibility.attackerThreshold} km² zauzete ciljane teritorije, trenutno je front na ${battleRow.front_position} km².`,
       'attacker_threshold_not_reached'
     );
   }
 
   if (role === 'defender' && !eligibility.canDefenderConclude) {
     throw conflictError(
-      `Odbrana moze zavrsiti bitku tek kada je u plusu bar 1 km², trenutno je front na ${battleRow.front_position} km².`,
+      `Odbrana može završiti bitku tek kada je u plusu bar 1 km², trenutno je front na ${battleRow.front_position} km².`,
       'defender_threshold_not_reached'
     );
   }

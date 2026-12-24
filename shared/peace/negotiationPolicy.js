@@ -7,10 +7,10 @@ const MAX_PEACE_ROUNDS = 6;
 const AI_COUNTER_CEASEFIRE_MONTHS = 12;
 
 const NEGOTIATION_STATUS_LABELS = Object.freeze({
-  open: 'U toku', accepted: 'Mir potpisan', rejected: 'Odbijeno', withdrawn: 'Povuceno', failed: 'Nije potpisano', stale: 'Zastarjelo'
+  open: 'U toku', accepted: 'Mir potpisan', rejected: 'Odbijeno', withdrawn: 'Povučeno', failed: 'Nije potpisano', stale: 'Zastarjelo'
 });
 const ROUND_STATUS_LABELS = Object.freeze({
-  pending: 'Ceka odgovor', accepted: 'Prihvaceno', rejected: 'Odbijeno', countered: 'Kontra-ponuda', withdrawn: 'Povuceno', stale: 'Zastarjelo'
+  pending: 'Čeka odgovor', accepted: 'Prihvaćeno', rejected: 'Odbijeno', countered: 'Kontra-ponuda', withdrawn: 'Povučeno', stale: 'Zastarjelo'
 });
 
 function involvedParticipantIds(body) {

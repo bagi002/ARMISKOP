@@ -26,12 +26,12 @@ async function appointEngineerToPost({ simulationId, state, post, engineer, post
   const previous = posts.find((entry) => entry.post === post);
   if (previous) {
     await deleteGovernmentPost(state.id, post);
-    await releaseEngineer(previous.engineer, turnNumber, `Razresen sa funkcije: ${label}`);
+    await releaseEngineer(previous.engineer, turnNumber, `Razriješen sa funkcije: ${label}`);
   }
   await deleteGovernmentPostsByEngineers([engineer.id]);
   await insertGovernmentPost({ simulationId, stateId: state.id, post, engineerId: engineer.id, appointedTurn: turnNumber });
   const moved = engineer.workStateId !== state.id;
-  const moveNote = moved ? `; dosao iz drzave rada #${engineer.workStateId}` : '';
+  const moveNote = moved ? `; došao iz države rada #${engineer.workStateId}` : '';
   await updateEngineerState({
     ...engineer,
     workStateId: state.id,

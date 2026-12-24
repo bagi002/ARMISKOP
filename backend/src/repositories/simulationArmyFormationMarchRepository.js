@@ -47,7 +47,7 @@ async function marchToNearestCity(simulationId, armyId, unit, cityContext) {
       lastError = error;
     }
   }
-  throw new Error(`"${unit.name}" ne moze do grada svoje drzave${lastError ? `: ${lastError.message}` : '.'}`);
+  throw new Error(`"${unit.name}" ne može do grada svoje države${lastError ? `: ${lastError.message}` : '.'}`);
 }
 
 // Vraca id-jeve jedinica koje su vec u gradu (njima se brise naredjenje); ostale krecu ka gradu.

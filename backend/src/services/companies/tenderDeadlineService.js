@@ -13,7 +13,7 @@ async function awardBestBid(simulationId, tender, { autoAwarded = true, preferPr
       await awardBid(simulationId, tender, bid, autoAwarded);
       return bid;
     } catch (error) {
-      console.warn(`Tender ${tender.id}: ponuda ${bid.id} vise ne vazi (${error.message}).`);
+      console.warn(`Tender ${tender.id}: ponuda ${bid.id} više ne važi (${error.message}).`);
     }
   }
   return null;

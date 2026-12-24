@@ -32,12 +32,12 @@ test('ista nacija kao članica KF: prijem traži dvije trećine poslanika', asyn
   // Jedina članica u ovom scenariju ima pet poslanika, pa su za dvije trećine potrebna četiri (REQ-SW-733, REQ-SW-897).
   await assert.rejects(join(candidate), {
     code: 'confederation_vote_failed',
-    message: /glasanje clanica 0\/5 za, treba 4 poslanika/
+    message: /glasanje članica 0\/5 za, treba 4 poslanika/
   });
   assert.equal(await isMember(candidate), false);
   await run('INSERT INTO simulation_relations (simulation_id, state_a_id, state_b_id, value) VALUES (?, ?, ?, 60);', [simulationId, republic, candidate]);
   const result = await join(candidate);
-  assert.match(result, /glasanje clanica 5\/5 za, treba 4 poslanika/);
+  assert.match(result, /glasanje članica 5\/5 za, treba 4 poslanika/);
   assert.equal(await isMember(candidate), true);
 });
 

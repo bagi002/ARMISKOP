@@ -38,10 +38,10 @@ test('pravila: podrazumijevano sve dozvoljeno, zabrana vojske, limit vojnika i z
   assert.deepEqual(normalizeMemberRules({ armyAllowed: false, armyLimit: 3000 }).rules, { unAllowed: true, armyAllowed: false, armyLimit: null, powerBias: 0, independenceDesire: 40, powerFocus: 'republic', independence: 'open' });
   assert.match(normalizeMemberRules({ armyLimit: 500000 }).error, /od 0 do 100/);
   assert.match(resolveArmyDenial({ armyAllowed: false }, 0, 'SFRJ'), /SFRJ ne dozvoljava/);
-  assert.match(resolveArmyDenial({ armyAllowed: true, armyLimit: 5000 }, 5001), /najvise 5.*vojnika/);
+  assert.match(resolveArmyDenial({ armyAllowed: true, armyLimit: 5000 }, 5001), /najviše 5.*vojnika/);
   assert.equal(resolveArmyDenial({ armyAllowed: true, armyLimit: 5000 }, 5000), null);
-  assert.equal(resolveArmyDenial(null, 9), null, 'drzava van konfederacije nema ogranicenja');
-  assert.match(resolveUnDenial({ unAllowed: false }), /clanstvo u UN/);
+  assert.equal(resolveArmyDenial(null, 9), null, 'država van konfederacije nema ograničenja');
+  assert.match(resolveUnDenial({ unAllowed: false }), /članstvo u UN/);
 });
 
 test('UI nacrti pravila: limit kao tekst, provjera i tijelo zahtjeva', () => {
@@ -79,10 +79,10 @@ test('konfederacija mijenja pravila; nova vojska i zahtjev za UN postuju pravila
   assert.equal((await call('POST', `/simulations/${game.id}/armies`, { name: 'Srpska vojska', stateId: serbia })).status, 201);
   // Prazna druga vojska je dozvoljena dok je broj vojnika u limitu.
   assert.equal((await call('POST', `/simulations/${game.id}/armies`, { name: 'Druga srpska', stateId: serbia })).status, 201);
-  assert.equal(await resolveStateArmyDenial(game.id, serbia), null, 'AI moze praviti prazne vojske dok je u limitu vojnika');
+  assert.equal(await resolveStateArmyDenial(game.id, serbia), null, 'AI može praviti prazne vojske dok je u limitu vojnika');
 
   const deniedUn = await call('POST', `/simulations/${game.id}/un/membership-requests`, { stateId: slovenia });
-  assert.match(deniedUn.json.message, /clanstvo u UN/);
+  assert.match(deniedUn.json.message, /članstvo u UN/);
   const [row] = await all('SELECT COUNT(*) AS total FROM simulation_un_membership_requests WHERE simulation_id = ? AND state_id = ?;', [game.id, slovenia]);
   assert.equal(Number(row.total), 0);
 });
@@ -90,7 +90,7 @@ test('konfederacija mijenja pravila; nova vojska i zahtjev za UN postuju pravila
 test('scenario mape nosi pravila konfederacije; nova igra ih upisuje', async () => {
   const names = ['FNR Jugoslavija', 'NR Slovenija', 'NR Bugarska'];
   const members = { memberNames: ['NR Slovenija'] };
-  assert.match(normalizeMapScenario({ confederationRules: { 'NR Bugarska': {} } }, names, members).error, /nije clanica/);
+  assert.match(normalizeMapScenario({ confederationRules: { 'NR Bugarska': {} } }, names, members).error, /nije članica/);
   assert.match(normalizeMapScenario({ armies: { 'NR Slovenija': [{ name: 'TO' }] }, confederationRules: { 'NR Slovenija': { armyAllowed: false } } }, names, members).error, /nema pravo na vojsku/);
   assert.deepEqual(normalizeMapScenario({ confederationRules: { 'NR Slovenija': { unAllowed: false } } }, names, members).scenario.confederationRules,
     { 'NR Slovenija': { unAllowed: false, armyAllowed: true, armyLimit: null, powerBias: 0, independenceDesire: 40, powerFocus: 'republic', independence: 'open' } });

@@ -28,7 +28,7 @@ async function loadOrderGroup(simulationId, armyId, groupId, { skipForced = fals
   const rows = await listMovementGroupRows(simulationId);
   const group = rows.find((row) => Number(row.id) === Number(groupId) && Number(row.army_id) === Number(armyId));
   if (!group) {
-    const error = new Error('Grupa nije pronadjena u izabranoj vojsci.');
+    const error = new Error('Grupa nije pronađena u izabranoj vojsci.');
     error.statusCode = 404;
     throw error;
   }
@@ -48,8 +48,8 @@ async function loadOrderGroup(simulationId, armyId, groupId, { skipForced = fals
   if (forced.length && !(skipForced && free.length)) {
     const illegal = forced.some((order) => order.illegalStayReturn);
     throw orderError(illegal
-      ? 'Jedinica se automatski vraca sa teritorije bez prava prolaza; naredjenje se ne moze mijenjati dok ne stigne.'
-      : 'Jedinica je u prinudnom povlacenju posle poraza; naredjenje se ne moze mijenjati dok ne stigne.');
+      ? 'Jedinica se automatski vraća sa teritorije bez prava prolaza; naređenje se ne može mijenjati dok ne stigne.'
+      : 'Jedinica je u prinudnom povlačenju poslije poraza; naređenje se ne može mijenjati dok ne stigne.');
   }
   return { rows, group, units: free, reserveOnly, reserveRows: placed.filter((row) => !active.includes(row) && !parseOrder(row.map_order)?.forced), forcedCount: forced.length };
 }
@@ -59,7 +59,7 @@ function pickMovers(type, units) {
   const ground = units.filter((row) => !isBaseBound(row.unit_type));
   if (type === 'join_battle' && airborne.length) return ground;
   if (type === 'rebase') {
-    if (!airborne.length) throw orderError('"Premjesti u bazu" vazi za vazduhoplovne i helikopterske jedinice.');
+    if (!airborne.length) throw orderError('"Premjesti u bazu" važi za vazduhoplovne i helikopterske jedinice.');
     return airborne;
   }
   if (!ground.length) throw orderError(AIR_ONLY_MESSAGE);

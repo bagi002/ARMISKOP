@@ -40,7 +40,7 @@ function retreatActions(world, battle) {
     if (targetCell === null) return;
     actions.push({
       groupId: unit.id, unitIds: [unit.id], payload: { type: 'retreat', targetCell },
-      reason: `Povlacenje iz bitke ${battle.name ?? `#${battle.id}`}: snaga pala blizu praga poraza, pojacanje ne stize`
+      reason: `Povlačenje iz bitke ${battle.name ?? `#${battle.id}`}: snaga pala blizu praga poraza, pojačanje ne stiže`
     });
   });
   return actions;
@@ -62,18 +62,18 @@ function planBattles(world, pool, params) {
     // Ustanici izbjegavaju velike bitke: hopelessRatio 1 (REQ-SW-882).
     const reachable = reachableGround(world, pool, battle, params.reinforceKm);
     if (ratioOf(our + reachable, battle.enemyStrength) < (params.hopelessRatio ?? HOPELESS_RATIO)) {
-      notes.push(`Bitka ${battle.name ?? `#${battle.id}`}: beznadezna (dostupno ${Math.round(our + reachable)} vs ${Math.round(battle.enemyStrength)})`);
+      notes.push(`Bitka ${battle.name ?? `#${battle.id}`}: beznadežna (dostupno ${Math.round(our + reachable)} vs ${Math.round(battle.enemyStrength)})`);
       if (params.allowRetreat) {
         const retreats = retreatActions(world, battle);
         actions.push(...retreats);
-        if (!retreats.length) notes.push(`Bitka ${battle.name ?? `#${battle.id}`}: povlacenje nije moguce (rucna naredjenja).`);
+        if (!retreats.length) notes.push(`Bitka ${battle.name ?? `#${battle.id}`}: povlačenje nije moguće (ručna naređenja).`);
       }
       continue;
     }
     while (ratioOf(our, battle.enemyStrength) < params.reinforceRatio) {
       const found = takeNearest(world, pool, battle.cell, params.reinforceKm, 'ground');
       if (!found) break;
-      actions.push(joinAction(found.block, battle, found.km, 'Pojacanje'));
+      actions.push(joinAction(found.block, battle, found.km, 'Pojačanje'));
       our += found.block.strength;
       reinforced = true;
     }
@@ -88,7 +88,7 @@ function planBattles(world, pool, params) {
     if (nearBreak && !reinforced && params.allowRetreat) {
       const retreats = retreatActions(world, battle);
       actions.push(...retreats);
-      if (!retreats.length) notes.push(`Bitka ${battle.name ?? `#${battle.id}`}: blizu poraza, a jedinice imaju rucna naredjenja.`);
+      if (!retreats.length) notes.push(`Bitka ${battle.name ?? `#${battle.id}`}: blizu poraza, a jedinice imaju ručna naređenja.`);
     }
   }
   return { actions, notes };

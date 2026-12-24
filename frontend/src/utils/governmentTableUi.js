@@ -3,7 +3,7 @@ import { describeCabinetSeat, buildCabinetRows } from './governmentDeskUi.js';
 
 // Okrugli sto vlade (REQ-SW-1421): premijer na čelu, ministri u smjeru kazaljke na satu.
 const SEAT_TITLES = Object.freeze({
-  premier: 'Premijer', defense: 'Odbrana', education: 'Prosveta', industry: 'Industrija', infrastructure: 'Infrastruktura',
+  premier: 'Premijer', defense: 'Odbrana', education: 'Prosvjeta', industry: 'Industrija', infrastructure: 'Infrastruktura',
   foreign: 'Spoljni poslovi', finance: 'Finansije', interior: 'Unutrašnji poslovi'
 });
 

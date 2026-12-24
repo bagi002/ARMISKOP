@@ -20,7 +20,7 @@ function pushFullSupportGoals(goals, foes, mandate, side) {
     goals.push({
       kind: 'attack_state',
       params: { targetStateId, maxTerritoryPercent: DEFAULT_MAX_TERRITORY_PERCENT },
-      reason: `UN mandat${mandate.resolutionNumber ? ` #${mandate.resolutionNumber}` : ''}: strana ${side} vs drzava ${targetStateId}`
+      reason: `UN mandat${mandate.resolutionNumber ? ` #${mandate.resolutionNumber}` : ''}: strana ${side} vs država ${targetStateId}`
     });
   });
 }
@@ -98,7 +98,7 @@ function planUnMandateGoals(mandates, wars, { reserveSharePercent = DEFAULT_RESE
   });
 
   if (!enemyIds.size) {
-    notes.push('Nema vazaceg mandata: UN vojska ne napada (samo mirnodopski raspored).');
+    notes.push('Nema važećeg mandata: UN vojska ne napada (samo mirnodopski raspored).');
   }
 
   return {

@@ -28,13 +28,13 @@ function CompanyLearningPanels({ experiments, parameterChanges, parameters, time
   return (
     <div className="companies-section-grid">
       <GamePanel eyebrow="Učenje" title="Eksperimenti politike" chamfered={false}>
-        <p className="so-note">Korak traje 4 poteza; zadržava se samo uz merljivo poboljsanje, a vraćen korak se poslije pauze proba u suprotnom smjeru.</p>
+        <p className="so-note">Korak traje 4 poteza; zadržava se samo uz merljivo poboljšanje, a vraćen korak se poslije pauze proba u suprotnom smjeru.</p>
         <DataTable columns={experimentColumns} rows={experiments} label="Eksperimenti politike" emptyTitle="Još nema eksperimenata" />
       </GamePanel>
 
       <GamePanel eyebrow="Učenje" title="Istorija promjena parametara" chamfered={false}>
         <div className="companies-scroll-box">
-          <DataTable columns={changeColumns} rows={parameterChanges} label="Istorija promjena parametara" emptyTitle="Parametri još nisu menjani" />
+          <DataTable columns={changeColumns} rows={parameterChanges} label="Istorija promjena parametara" emptyTitle="Parametri još nisu mijenjani" />
         </div>
       </GamePanel>
     </div>

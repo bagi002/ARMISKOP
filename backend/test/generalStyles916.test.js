@@ -68,7 +68,7 @@ test('server čuva stil jednim upisom; greška u jednoj opciji ne ostavlja pola 
   await assert.rejects(save([...options.slice(0, 3), { key: 'premier.budget', enabled: true }]), /nema tu opciju/);
   assert.deepEqual((await stored()).filter(({ enabled }) => enabled), []);
   await assert.rejects(save([]), /Nema opcija/);
-  await assert.rejects(save([options[0], options[0]]), /vise puta/);
+  await assert.rejects(save([options[0], options[0]]), /više puta/);
 
   await save(options);
   assert.equal(resolveGeneralStyle(await stored()), 'combat');

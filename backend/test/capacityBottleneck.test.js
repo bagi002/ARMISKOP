@@ -98,7 +98,7 @@ test('REQ-SW-226: market shortage is a bottleneck immediately, without own backl
   });
   const load = summarizeCategoryLoad(snap, 'tanks');
   const found = resolveBottleneck(snap, 'tanks', snap.products, load, PARAMS);
-  assert.match(found.reason, /nestasica na trzistu/);
+  assert.match(found.reason, /nestašica na tržištu/);
   assert.equal(resolveContractCoverage(load, 200), 0.75);
   assert.deepEqual(resolveExpansionScale({ ...load, buildingCount: 1 }), { allowed: true, addShare: 0.5 });
   const option = buildStrategicOptions(snap, PARAMS, WEIGHTS).find((entry) => entry.type === 'START_LINE_INVESTMENT');

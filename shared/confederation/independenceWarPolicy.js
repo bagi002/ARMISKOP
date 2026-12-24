@@ -9,7 +9,7 @@ const KIN_MINORITY_SHARE = 0.1;
 const points = (value) => Math.max(0, Number(value) || 0);
 
 function describeRatio(ratio) {
-  return Number.isFinite(ratio) ? `${ratio.toFixed(1)}x jace snage` : 'republika nema vojsku';
+  return Number.isFinite(ratio) ? `${ratio.toFixed(1)}x jače snage` : 'republika nema vojsku';
 }
 
 /**
@@ -23,15 +23,15 @@ function assessSecessionWar({ relation, force }) {
   const kinPercent = Math.round(points(force.kinShare) * 100);
   const value = Math.round(Number(relation) || 0);
   if (ratio < WAR_SUPERIORITY_MIN) {
-    return { peaceful: true, reason: `KF nema nadmoc za rat (${ratio.toFixed(1)}x, treba ${WAR_SUPERIORITY_MIN}x)` };
+    return { peaceful: true, reason: `KF nema nadmoć za rat (${ratio.toFixed(1)}x, treba ${WAR_SUPERIORITY_MIN}x)` };
   }
   if (relation >= FRIENDLY_SPLIT_RELATION) {
     return { peaceful: true, reason: `odnos ${value} >= ${FRIENDLY_SPLIT_RELATION}, sporazumni razlaz` };
   }
   if (force.atWar && points(force.kinShare) < KIN_MINORITY_SHARE && relation >= SECOND_FRONT_RELATION) {
-    return { peaceful: true, reason: `KF vec ratuje i ne otvara drugi front (odnos ${value}, manjina ${kinPercent}%)` };
+    return { peaceful: true, reason: `KF već ratuje i ne otvara drugi front (odnos ${value}, manjina ${kinPercent}%)` };
   }
-  const kin = points(force.kinShare) >= KIN_MINORITY_SHARE ? `, stiti ${kinPercent}% stanovnika naroda koji ostaju u KF` : '';
+  const kin = points(force.kinShare) >= KIN_MINORITY_SHARE ? `, štiti ${kinPercent}% stanovnika naroda koji ostaju u KF` : '';
   return { peaceful: false, reason: `KF brani cjelovitost: ${describeRatio(ratio)}, odnos ${value}${kin}` };
 }
 

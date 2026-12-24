@@ -56,8 +56,8 @@ const warTemplates = {
     (p) => withDetails({ title: `Novi sukob: ${p.warName}`, body: `Završeno je primirje između strana ${p.sideA} i ${p.sideB}; počinju borbe.` }, warSideLines(p))
   ],
   war_end: [
-    (p) => withDetails({ title: `Kraj rata: ${p.warName}`, body: `Rat između strana ${p.sideA} i ${p.sideB} je završen: ${WAR_END_REASONS[p.reason] ?? 'sukob je okoncan'}.` }, warEndDetails(p)),
-    (p) => withDetails({ title: `${p.warName} je završen`, body: `Oružje je utihnulo; ${WAR_END_REASONS[p.reason] ?? 'sukob je okoncan'}.${p.warTurns > 0 ? ` Rat je trajao ${turnsText(p.warTurns)}.` : ''}` }, warEndDetails(p))
+    (p) => withDetails({ title: `Kraj rata: ${p.warName}`, body: `Rat između strana ${p.sideA} i ${p.sideB} je završen: ${WAR_END_REASONS[p.reason] ?? 'sukob je okončan'}.` }, warEndDetails(p)),
+    (p) => withDetails({ title: `${p.warName} je završen`, body: `Oružje je utihnulo; ${WAR_END_REASONS[p.reason] ?? 'sukob je okončan'}.${p.warTurns > 0 ? ` Rat je trajao ${turnsText(p.warTurns)}.` : ''}` }, warEndDetails(p))
   ],
   peace: [
     (p) => withTerms(p, p.endedWar
@@ -74,7 +74,7 @@ const warTemplates = {
         ? `Bitka između strana ${p.attacker.name} i ${p.defender.name} je zatvorena povlačenjem treće države iz rata.`
         : p.settled
         ? `Bitka između strana ${p.attacker.name} i ${p.defender.name} je zatvorena završetkom rata ili mirom.`
-        : `${BATTLE_OUTCOMES[p.outcome] ? `Prevagu je odneo ${BATTLE_OUTCOMES[p.outcome]}` : 'Nijedna strana nije odnijela prevagu'}${p.territory > 0 ? `; promenilo je vlasnika ${formatNumber(p.territory)} km² teritorije` : ''}.`
+        : `${BATTLE_OUTCOMES[p.outcome] ? `Prevagu je odnio ${BATTLE_OUTCOMES[p.outcome]}` : 'Nijedna strana nije odnijela prevagu'}${p.territory > 0 ? `; promijenilo je vlasnika ${formatNumber(p.territory)} km² teritorije` : ''}.`
     }),
     (p) => ({
       title: `${p.attacker.name} - ${p.defender.name}: kraj bitke`,

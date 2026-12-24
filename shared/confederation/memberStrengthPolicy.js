@@ -4,7 +4,7 @@
 // strength = 50 * ponderisani prosjek tezina.
 
 const MEMBER_STRENGTH_FACTORS = Object.freeze([
-  { key: 'population', label: 'Stanovnistvo', weight: 0.25 },
+  { key: 'population', label: 'Stanovništvo', weight: 0.25 },
   { key: 'soldiers', label: 'Vojnici', weight: 0.2 },
   { key: 'turnIncome', label: 'Prihod po potezu', weight: 0.2 },
   { key: 'territory', label: 'Teritorija', weight: 0.15 },

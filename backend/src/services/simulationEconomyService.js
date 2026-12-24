@@ -32,7 +32,7 @@ import { cachedTurnLoad } from '../config/turnReadCache.js';
 async function loadEconomySimulation(simulationIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const simulation = await findSimulationEconomyHeader(simulationId);
-  if (!simulation) throw notFoundError('Simulacija nije pronadjena.', 'simulation_not_found');
+  if (!simulation) throw notFoundError('Simulacija nije pronađena.', 'simulation_not_found');
   // Sync pise u bazu: mora ici kroz writeMutex da ne upadnemo u tudju transakciju poteza.
   await runExclusive(() => syncSimulationCitiesInTransaction(simulationId));
   return simulation;
@@ -127,7 +127,7 @@ async function getSimulationEconomyRecord(simulationIdValue) {
 async function loadCityOrThrow(simulationId, cityIdValue) {
   const cityId = parsePositiveInteger(cityIdValue, 'ID grada');
   const city = await findSimulationCity(simulationId, cityId);
-  if (!city) throw notFoundError('Grad nije pronadjen u ovoj simulaciji.', 'city_not_found');
+  if (!city) throw notFoundError('Grad nije pronađen u ovoj simulaciji.', 'city_not_found');
   return city;
 }
 

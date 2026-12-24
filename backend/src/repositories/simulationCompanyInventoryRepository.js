@@ -60,7 +60,7 @@ async function reserveFreeUnits(simulationId, productId, quantity) {
   const lots = (await listLots(simulationId, { productId })).filter((lot) => lot.quantityFree > 0);
   const available = lots.reduce((sum, lot) => sum + lot.quantityFree, 0);
   if (available < quantity) {
-    throw new Error('Kompanija vise nema dovoljno slobodne robe na stanju.');
+    throw new Error('Kompanija više nema dovoljno slobodne robe na stanju.');
   }
   const allocations = [];
   let remaining = Number(quantity);
@@ -104,7 +104,7 @@ async function adjustFreeStock({ simulationId, companyId, productId, delta, unit
     await run('UPDATE simulation_company_inventory SET quantity_free = quantity_free - ? WHERE id = ?;', [take, lot.id]);
     remaining -= take;
   }
-  if (remaining > 0) throw new Error('Ne moze se skinuti vise robe nego sto je slobodno na stanju.');
+  if (remaining > 0) throw new Error('Ne može se skinuti više robe nego što je slobodno na stanju.');
   return null;
 }
 

@@ -22,23 +22,23 @@ function describeTension(entry) {
 
 function declareAction(targetId, targetName, params, detail, fromPlan = false) {
   const verb = params.autoDeclare ? 'Objava' : 'Predlog objave';
-  return { type: 'declare', targetId, targetName, fromPlan, reason: `${verb} rata drzavi ${targetName} (${detail})` };
+  return { type: 'declare', targetId, targetName, fromPlan, reason: `${verb} rata državi ${targetName} (${detail})` };
 }
 
 // Rat u pripremi: otkaz kada meta vise nije moguca ili je napetost pala, objava kada priprema istekne.
 function planPrepared(world, params, turnNumber, { warPlan, entries, notes, open }) {
   const entry = entries.find((item) => item.targetId === warPlan.targetId);
-  const name = world.stateNames.get(warPlan.targetId) ?? `Drzava ${warPlan.targetId}`;
+  const name = world.stateNames.get(warPlan.targetId) ?? `Država ${warPlan.targetId}`;
   if (!entry || entry.tension.value <= params.minTension) {
-    const why = entry ? `napetost ${entry.tension.value} nije iznad praga ${params.minTension}` : 'meta vise nije moguca (savez, rat ili bez granice)';
+    const why = entry ? `napetost ${entry.tension.value} nije iznad praga ${params.minTension}` : 'meta više nije moguća (savez, rat ili bez granice)';
     return { actions: [{ type: 'cancel', targetId: warPlan.targetId, reason: `Priprema rata protiv ${name} otkazana: ${why}` }], skipped: [], notes, entries };
   }
   if (params.prepareTurns > 0 && turnNumber < warPlan.readyTurn) {
     notes.push(`Priprema rata protiv ${name}: vojska se okuplja na granici, objava u potezu ${warPlan.readyTurn}.`);
     return { actions: [], skipped: [], notes, entries, preparing: true };
   }
-  if (open) return { actions: [], skipped: [`Predlog rata (${open.summary}) vec ceka potvrdu.`], notes, entries, preparing: true };
-  return { actions: [declareAction(warPlan.targetId, name, params, `napetost ${entry.tension.value}, priprema zavrsena`, true)], skipped: [], notes, entries };
+  if (open) return { actions: [], skipped: [`Predlog rata (${open.summary}) već čeka potvrdu.`], notes, entries, preparing: true };
+  return { actions: [declareAction(warPlan.targetId, name, params, `napetost ${entry.tension.value}, priprema završena`, true)], skipped: [], notes, entries };
 }
 
 async function planDeclaration(world, params, turnNumber) {
@@ -49,13 +49,13 @@ async function planDeclaration(world, params, turnNumber) {
   const warPlan = await loadWarPlan(world.stateId);
   if (warPlan) return planPrepared(world, params, turnNumber, { warPlan, entries, notes, open });
   const target = pickWarTarget(entries);
-  if (!target) return { actions: [], skipped: [], notes: ['Nema moguce mete (susjedi su saveznici, neprijatelji ili ih nema).'], entries };
+  if (!target) return { actions: [], skipped: [], notes: ['Nema moguće mete (susjedi su saveznici, neprijatelji ili ih nema).'], entries };
   const chance = resolveWarChance(target.tension.value, params);
-  notes.push(`Sansa predloga protiv ${target.targetName}: ${percent(chance)} (prag ${params.minTension}).`);
-  if (open) return { actions: [], skipped: [`Predlog rata (${open.summary}) vec ceka potvrdu.`], notes, entries, chance };
+  notes.push(`Šansa predloga protiv ${target.targetName}: ${percent(chance)} (prag ${params.minTension}).`);
+  if (open) return { actions: [], skipped: [`Predlog rata (${open.summary}) već čeka potvrdu.`], notes, entries, chance };
   const roll = rollWarDecision(world.simulationId, turnNumber, world.stateId, target.targetId);
   if (!(chance > 0 && roll < chance)) return { actions: [], skipped: [], notes, entries, chance };
-  const detail = `napetost ${target.tension.value}, sansa ${percent(chance)}`;
+  const detail = `napetost ${target.tension.value}, šansa ${percent(chance)}`;
   if (params.prepareTurns <= 0) return { actions: [declareAction(target.targetId, target.targetName, params, detail)], skipped: [], notes, entries, chance };
   const readyTurn = turnNumber + params.prepareTurns;
   return {
@@ -94,13 +94,13 @@ async function executeDecision({ simulationId, action, params, report, turnNumbe
   // AI drzava u partiji sa igracima nema GM-a koji bi potvrdio: radi kao autoDeclare (REQ-SW-574, N2).
   const aiState = await isAiControlledState(simulationId, world.stateId);
   if (!params.autoDeclare && !aiState) {
-    report.actions.push({ text: `${action.reason}; ceka potvrdu.` });
+    report.actions.push({ text: `${action.reason}; čeka potvrdu.` });
     return;
   }
-  const note = aiState ? 'AI vlada odlucila sama.' : 'Premijer odlucio bez potvrde GM-a.';
+  const note = aiState ? 'AI vlada odlučila sama.' : 'Premijer odlučio bez potvrde GM-a.';
   const record = await answerPendingDecision(simulationId, world.stateId, decisionId, 'confirm', note);
   const resolved = [...(record.recent ?? []), ...(record.pending ?? [])].find((entry) => entry.id === Number(decisionId));
-  if (resolved?.status === 'failed') report.skipped.push({ text: `${action.reason}: ${resolved.note ?? 'nije izvrseno'}` });
+  if (resolved?.status === 'failed') report.skipped.push({ text: `${action.reason}: ${resolved.note ?? 'nije izvršeno'}` });
   else report.actions.push({ text: `${action.reason}; ${resolved?.note ?? 'izvrseno'}` });
 }
 

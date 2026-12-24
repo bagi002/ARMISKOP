@@ -8,7 +8,7 @@ function normalizeCityName(payload) {
   const name = String(ensureObjectPayload(payload).name ?? '').trim();
   if (name === '') throw validationError('Ime grada je obavezno.', 'city_name_required');
   if (name.length > MAX_CITY_NAME_LENGTH) {
-    throw validationError(`Ime grada moze imati najvise ${MAX_CITY_NAME_LENGTH} karaktera.`, 'city_name_too_long');
+    throw validationError(`Ime grada može imati najviše ${MAX_CITY_NAME_LENGTH} karaktera.`, 'city_name_too_long');
   }
   return name;
 }
@@ -16,10 +16,10 @@ function normalizeCityName(payload) {
 function normalizeInfrastructurePoints(payload, maxPoints) {
   const points = Number(ensureObjectPayload(payload).points);
   if (!Number.isInteger(points) || points < 1) {
-    throw validationError('Broj poena infrastrukture mora biti pozitivan ceo broj.', 'invalid_infrastructure_points');
+    throw validationError('Broj poena infrastrukture mora biti pozitivan cijeli broj.', 'invalid_infrastructure_points');
   }
   if (points > maxPoints) {
-    throw validationError(`Jednim ulaganjem moze se dodati najvise ${maxPoints} poena.`, 'infrastructure_points_out_of_range');
+    throw validationError(`Jednim ulaganjem može se dodati najviše ${maxPoints} poena.`, 'infrastructure_points_out_of_range');
   }
   return points;
 }
@@ -27,10 +27,10 @@ function normalizeInfrastructurePoints(payload, maxPoints) {
 function normalizeFactoryXpPoints(payload, maxPoints) {
   const points = Number(ensureObjectPayload(payload).points);
   if (!Number.isInteger(points) || points < 1) {
-    throw validationError('Broj XP poena fabrike mora biti pozitivan ceo broj.', 'invalid_factory_points');
+    throw validationError('Broj XP poena fabrike mora biti pozitivan cijeli broj.', 'invalid_factory_points');
   }
   if (points > maxPoints) {
-    throw validationError(`Jednim ulaganjem fabrika moze dobiti najvise ${maxPoints} XP poena.`, 'factory_points_out_of_range');
+    throw validationError(`Jednim ulaganjem fabrika može dobiti najviše ${maxPoints} XP poena.`, 'factory_points_out_of_range');
   }
   return points;
 }
@@ -38,7 +38,7 @@ function normalizeFactoryXpPoints(payload, maxPoints) {
 function normalizeFactoryName(payload, fallbackName) {
   const name = String(payload?.name ?? '').trim();
   if (name.length > MAX_FACTORY_NAME_LENGTH) {
-    throw validationError(`Ime fabrike moze imati najvise ${MAX_FACTORY_NAME_LENGTH} karaktera.`, 'factory_name_too_long');
+    throw validationError(`Ime fabrike može imati najviše ${MAX_FACTORY_NAME_LENGTH} karaktera.`, 'factory_name_too_long');
   }
   return name || fallbackName;
 }

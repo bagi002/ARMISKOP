@@ -30,7 +30,7 @@ async function findSimulationTurnNumber(simulationId) {
 // Jedinica u prelazu rezervnog sastava (REQ-SW-268) ne prima i ne predaje naoruzanje.
 function ensureZoneNotChanging(zone) {
   if (zone.phase) {
-    throw new Error(`Jedinica je u prelazu rezervnog sastava do poteza ${zone.readyTurn}; premestanje nije moguce.`);
+    throw new Error(`Jedinica je u prelazu rezervnog sastava do poteza ${zone.readyTurn}; premještanje nije moguće.`);
   }
 }
 
@@ -57,7 +57,7 @@ async function resolveTransitForTarget(simulationId, armyId, groupId, transitSou
 
 function ensureStackNotInTransit(stack) {
   if (stack.transit_kind) {
-    throw new Error(`Naoruzanje "${stack.name}" je u prebacivanju (rezerva) do poteza ${stack.transit_ready_turn}.`);
+    throw new Error(`Naoružanje "${stack.name}" je u prebacivanju (rezerva) do poteza ${stack.transit_ready_turn}.`);
   }
 }
 

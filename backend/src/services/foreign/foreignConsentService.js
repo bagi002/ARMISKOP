@@ -89,7 +89,7 @@ async function answerDecisions(simulationId, consent, relationOf, texts, turnNum
       try {
         // Igrac-clanica jos glasa: odgovor konfederacije ceka sledeci potez (REQ-SW-733).
         if (kind === 'confederation_join' && await isWaitingForVotes(simulationId, decision, turnNumber)) {
-          push(texts, decision.stateId, `${DECISION_LABELS[kind](decision.payload)}: ceka glasanje clanica`);
+          push(texts, decision.stateId, `${DECISION_LABELS[kind](decision.payload)}: čeka glasanje članica`);
           continue;
         }
         const verdict = await decideDecision(simulationId, decision, params, relationOf, true);
@@ -104,7 +104,7 @@ async function answerDecisions(simulationId, consent, relationOf, texts, turnNum
         );
         push(texts, decision.stateId, `${DECISION_LABELS[kind](decision.payload)}: ${verdict.accept ? 'prihvacen' : 'odbijen'} (${verdict.reason})`);
       } catch (error) {
-        push(texts, decision.stateId, `${DECISION_LABELS[kind](decision.payload)}: greska (${error.message})`);
+        push(texts, decision.stateId, `${DECISION_LABELS[kind](decision.payload)}: greška (${error.message})`);
       }
     }
   }
@@ -142,7 +142,7 @@ async function planConsentPreview(world, params) {
     const verdict = decideAllianceCall({ relation: relationOf(world.stateId, offer.fromStateId), militaryBalance: balances?.[STATE_BUDGET.MILITARY] ?? 0 }, params);
     actions.push({ reason: `Poziv saveznika u rat: ${verdict.accept ? 'prihvatio bih' : 'odbio bih'} (${verdict.reason})` });
   }
-  return { actions, skipped: [], notes: actions.length ? [] : ['Nema zahtjeva drugih drzava koji cekaju.'] };
+  return { actions, skipped: [], notes: actions.length ? [] : ['Nema zahtjeva drugih država koji čekaju.'] };
 }
 
 async function applyForeignConsent(simulationId, { forceStateIds = null } = {}) {
@@ -157,7 +157,7 @@ async function applyForeignConsent(simulationId, { forceStateIds = null } = {}) 
   if (forceStateIds) return;
   for (const stateId of consent.keys()) {
     const actions = (texts.get(stateId) ?? []).map((text) => ({ text }));
-    const plan = { available: 0, spent: 0, actions, skipped: actions.length ? [] : [{ text: 'Nema zahtjeva drugih drzava.' }] };
+    const plan = { available: 0, spent: 0, actions, skipped: actions.length ? [] : [{ text: 'Nema zahtjeva drugih država.' }] };
     const holderId = (await findPostHolder(stateId, 'foreign'))?.id ?? null;
     await insertMandateReport({ simulationId, stateId, post: 'foreign', optionKey: 'foreign.consent', turnNumber, holderId, plan });
   }

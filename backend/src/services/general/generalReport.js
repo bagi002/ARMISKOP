@@ -20,7 +20,7 @@ function addSkipped(report, entries) {
 
 function finalizeReport(report, notes = []) {
   notes.forEach((note) => report.skipped.push({ text: note }));
-  if (report.unchanged > 0) report.actions.push({ text: `${report.unchanged} naredjenja ostaje isto` });
+  if (report.unchanged > 0) report.actions.push({ text: `${report.unchanged} naređenja ostaje isto` });
   const { unchanged: _unchanged, ...plan } = report;
   return plan;
 }

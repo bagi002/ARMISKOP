@@ -56,7 +56,7 @@ test('ako jedno naređenje ne može, ne ostaje ni prostor ni prvo naređenje', a
   const assertUntouched = async () => {
     for (const id of [s.west, s.east, s.first, s.second]) assert.deepEqual(await s.read(id), { map_area: null, map_order: null });
   };
-  await assert.rejects(() => s.send(areas, [good, { groupId: s.second, type: 'garrison', targetCityId: 999999 }]), /ne moze na svoje mjesto/);
+  await assert.rejects(() => s.send(areas, [good, { groupId: s.second, type: 'garrison', targetCityId: 999999 }]), /ne može na svoje mjesto/);
   await assertUntouched();
   await assert.rejects(() => s.send(areas, [good, { groupId: s.west, type: 'garrison', targetCityId: s.city.id }]), /samo jedinici/);
   await assertUntouched();
@@ -69,8 +69,8 @@ test('server odbija preklapanje, tuđu teritoriju, praznu i pogrešnu formaciju'
   await assert.rejects(() => s.send([[s.west, s.left], [s.east, []]]), /bez prostora/);
   await assert.rejects(() => s.send([[s.west, s.left]]), /bar dvije formacije/);
   await assert.rejects(() => s.send([[s.west, s.left], [s.first, s.right]]), /zadaje formaciji/);
-  await assert.rejects(() => s.send([[s.west, s.left], [s.west, s.right]]), /ID grupe|ponavlja|dva puta|vise puta/i);
-  await assert.rejects(() => s.send([[s.west, s.left], [s.east, s.right]], [{ groupId: s.first, type: 'attack', targetCityId: 1 }]), /Nepoznato naredjenje/);
+  await assert.rejects(() => s.send([[s.west, s.left], [s.west, s.right]]), /ID grupe|ponavlja|dva puta|više puta/i);
+  await assert.rejects(() => s.send([[s.west, s.left], [s.east, s.right]], [{ groupId: s.first, type: 'attack', targetCityId: 1 }]), /Nepoznato naređenje/);
   assert.equal((await s.read(s.west)).map_area, null);
 });
 

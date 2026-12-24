@@ -5,8 +5,8 @@ import { buildUnScenario, grantUnMandate, recordPactBreach, lastBattleId } from 
 
 test('napadacki mandat trazi evidentiranu tesku povredu, a odbrambeni mandat ne dozvoljava napad (REQ-SW-782/783)', async () => {
   const scenario = await buildUnScenario();
-  await assert.rejects(() => grantUnMandate(scenario, 'A', 'full_support'), /trazi tesku povredu/);
-  await assert.rejects(() => grantUnMandate(scenario, 'A', 'restore_territory'), /trazi tesku povredu/);
+  await assert.rejects(() => grantUnMandate(scenario, 'A', 'full_support'), /traži tešku povredu/);
+  await assert.rejects(() => grantUnMandate(scenario, 'A', 'restore_territory'), /traži tešku povredu/);
 
   const mandate = await grantUnMandate(scenario, 'A');
   assert.equal(mandate.status, 'adopted');
@@ -41,9 +41,9 @@ test('rat za nezavisnost: UN ne staje na stranu maticne drzave ni uz tesku povre
   assert.equal(option.parentSide, 'A');
   assert.equal(option.violations.B[0].stateId, scenario.defenderStateId);
 
-  await assert.rejects(() => grantUnMandate(scenario, 'A'), /ne staje na stranu drzave/);
-  await assert.rejects(() => grantUnMandate(scenario, 'A', 'full_support'), /ne staje na stranu drzave/);
-  await assert.rejects(() => grantUnMandate(scenario, 'B', 'full_support'), /trazi tesku povredu/);
+  await assert.rejects(() => grantUnMandate(scenario, 'A'), /ne staje na stranu države/);
+  await assert.rejects(() => grantUnMandate(scenario, 'A', 'full_support'), /ne staje na stranu države/);
+  await assert.rejects(() => grantUnMandate(scenario, 'B', 'full_support'), /traži tešku povredu/);
   assert.equal((await grantUnMandate(scenario, 'B')).status, 'adopted');
 });
 

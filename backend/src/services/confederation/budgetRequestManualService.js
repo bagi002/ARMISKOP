@@ -91,7 +91,7 @@ async function sendManualBudgetRequestRecord(simulationIdValue, stateIdValue, bo
   if (body?.sendToAll) return sendToAllMembers(simulationId, confederation, members, requests, turnNumber, input);
   const memberId = Number(body?.memberStateId);
   const member = members.find((entry) => entry.stateId === memberId);
-  if (!member) throw validationError('Drzava nije clanica ove konfederacije.', 'not_member');
+  if (!member) throw validationError('Država nije članica ove konfederacije.', 'not_member');
   const own = requests.filter((entry) => entry.stateId === memberId);
   const blocked = resolveBlockedReason(own, resolveMemberDelegated(member.contributionPercent), turnNumber);
   if (blocked) throw conflictError(blocked, 'budget_request_blocked');

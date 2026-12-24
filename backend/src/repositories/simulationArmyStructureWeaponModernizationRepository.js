@@ -51,25 +51,25 @@ async function modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId,
   const sourceStack = await findArmyWeaponStackRow(simulationId, armyId, stackId);
 
   if (!sourceStack) {
-    throw new Error('Stack naoruzanja nije pronadjen u izabranoj vojsci.');
+    throw new Error('Stack naoružanja nije pronađen u izabranoj vojsci.');
   }
 
   const sourceQuantity = Number(sourceStack.quantity);
 
   if (payload.quantity > sourceQuantity) {
-    throw new Error('Kolicina za modernizaciju je veca od dostupne kolicine u stack-u.');
+    throw new Error('Količina za modernizaciju je veća od dostupne količine u stack-u.');
   }
 
   const sourceModernizationLevel = Number(sourceStack.modernization_level ?? 0);
 
   if (sourceModernizationLevel >= MAX_MODERNIZATION_LEVEL) {
-    throw new Error('Izabrani stack je vec dostigao maksimalni nivo modernizacije (3).');
+    throw new Error('Izabrani stack je već dostigao maksimalni nivo modernizacije (3).');
   }
 
   const stateBudgetRow = await findStateBudgetInSimulation(simulationId, Number(armyRow.state_id));
 
   if (!stateBudgetRow) {
-    throw new Error('Drzava ove vojske nije pronadjena u simulaciji.');
+    throw new Error('Država ove vojske nije pronađena u simulaciji.');
   }
 
   const modernizationUnitCost = resolveBaseModernizationQuote(sourceStack).unitCost;
@@ -77,7 +77,7 @@ async function modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId,
   const stateBudget = Number(stateBudgetRow.starting_budget ?? 0);
 
   if (modernizationCost > stateBudget) {
-    throw new Error('Drzava nema dovoljno budzeta za modernizaciju ovog naoruzanja.');
+    throw new Error('Država nema dovoljno budžeta za modernizaciju ovog naoružanja.');
   }
   const budgetOptions = await ensureMilitaryBudget({
     stateId: armyRow.state_id, armyId, category: STATE_EXPENSE.WEAPON_MODERNIZATION, amount: modernizationCost,
@@ -128,7 +128,7 @@ async function modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId,
     );
 
     if (Number(budgetUpdateResult.changes ?? 0) !== 1) {
-      throw new Error('Drzava nema dovoljno budzeta za modernizaciju ovog naoruzanja.');
+      throw new Error('Država nema dovoljno budžeta za modernizaciju ovog naoružanja.');
     }
     await recordStateExpense(armyRow.state_id, STATE_EXPENSE.WEAPON_MODERNIZATION, modernizationCost, budgetOptions);
 

@@ -40,5 +40,5 @@ test('regrutacija objasnjava cekanje na puske za mirnodopsku snagu', () => {
   };
   const result = planRecruit(army, { budgetSharePercent: 50, newUnitMinRifles: 300 });
   assert.equal(result.actions.length, 0);
-  assert.match(result.skipped[0], /ceka puske za 1800 vojnika/);
+  assert.match(result.skipped[0], /čeka puške za 1800 vojnika/);
 });

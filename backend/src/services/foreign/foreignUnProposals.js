@@ -13,7 +13,7 @@ async function planUnProposal(world, params, snapshot, wars) {
 
 function planLeaveUn(world, params) {
   if (!params.leaveUn || world.unMeasureCount < params.leaveUnMeasures) return null;
-  return { type: 'leave', reason: `Izlazak iz UN: na nas vazi ${world.unMeasureCount} mjera UN (prag ${params.leaveUnMeasures})` };
+  return { type: 'leave', reason: `Izlazak iz UN: na nas važi ${world.unMeasureCount} mjera UN (prag ${params.leaveUnMeasures})` };
 }
 
 function buildResolutionPayload(world, action) {

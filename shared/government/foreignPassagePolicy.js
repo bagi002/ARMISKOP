@@ -27,17 +27,17 @@ function resolvePassageNeed(requester, owner) {
 
 // Interes drzave koja daje prolaz. owner: { stateId, enemies: Set, sameNation }.
 function resolvePassageInterest({ owner, targets, relationOf }) {
-  if (targets.some((id) => owner.enemies.has(id))) return 'zajednicki neprijatelj';
+  if (targets.some((id) => owner.enemies.has(id))) return 'zajednički neprijatelj';
   if (targets.some((id) => relationOf(owner.stateId, id) <= PASSAGE_HOSTILE_RELATION)) return 'los odnos sa istim protivnikom';
   return owner.sameNation ? 'ista nacija' : null;
 }
 
 // Marza prihvatanja (acceptMargin) ne vazi za prolaz: trazi se pun prag dobrih odnosa.
 function decidePassageOffer(relation, threshold, { need = null, interest = null, isEnemy = false, targetsAlly = false } = {}) {
-  if (isEnemy) return { accept: false, reason: 'ratujemo protiv predlagaca' };
+  if (isEnemy) return { accept: false, reason: 'ratujemo protiv predlagača' };
   if (relation < threshold) return { accept: false, reason: `odnos ${Math.round(relation)} < ${threshold}` };
   if (!need) return { accept: false, reason: 'prolaz nije vojno potreban' };
-  if (targetsAlly) return { accept: false, reason: 'prolaz bi bio usmjeren protiv naseg saveznika' };
+  if (targetsAlly) return { accept: false, reason: 'prolaz bi bio usmjeren protiv našeg saveznika' };
   if (!interest) return { accept: false, reason: 'nemamo interes da damo prolaz' };
   return { accept: true, reason: `odnos ${Math.round(relation)} >= ${threshold}, ${interest}` };
 }

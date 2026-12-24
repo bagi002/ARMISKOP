@@ -1,5 +1,5 @@
 // Kratki retry za prolazne 404 tokom obracuna poteza / soft-refresh remounta (jedna SQLite konekcija).
-const NOT_FOUND_PATTERN = /nije pronadjena|nije nadjena|ne postoji|not found/i;
+const NOT_FOUND_PATTERN = /nije pronađena|nije nađena|ne postoji|not found/i;
 
 function isTransientNotFound(error) {
   const message = String(error?.message ?? error ?? '');

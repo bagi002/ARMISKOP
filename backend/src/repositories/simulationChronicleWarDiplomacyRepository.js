@@ -25,9 +25,9 @@ function describeClause(row) {
   const from = row.from_state_name_snapshot ?? '';
   const to = row.to_state_name_snapshot ?? '';
   const kind = row.clause_kind;
-  if (kind === 'reparation') return `${from} placa reparacije strani ${to}: ${formatMoney(Number(row.amount) || 0)} u ${Number(row.installment_count) || 1} rata`;
+  if (kind === 'reparation') return `${from} plaća reparacije strani ${to}: ${formatMoney(Number(row.amount) || 0)} u ${Number(row.installment_count) || 1} rata`;
   if (kind === 'territory_transfer') return `${from} ustupa teritoriju strani ${to}${cellCount(row.map_cells) ? ` (${cellCount(row.map_cells)} polja)` : ''}`;
-  if (kind === 'territory_restoration') return `Teritorija se vraca: ${from} -> ${to}`;
+  if (kind === 'territory_restoration') return `Teritorija se vraća: ${from} -> ${to}`;
   if (kind === 'confederation_withdrawal') return `${row.member_state_name_snapshot ?? from} izlazi iz konfederacije`;
   return row.title || row.description || null;
 }

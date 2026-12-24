@@ -15,7 +15,7 @@ async function findSupersedableResolution(simulationId, resolutionId) {
   );
 
   if (!resolutionRow) {
-    throw new Error('UN rezolucija koja prestaje da vazi nije pronadjena.');
+    throw new Error('UN rezolucija koja prestaje da važi nije pronađena.');
   }
 
   return resolutionRow;
@@ -28,18 +28,18 @@ async function ensureResolutionCanBeSuperseded(simulationId, resolutionId, trans
   const label = `Rezolucija #${resolutionRow.resolution_number}`;
 
   if (resolutionRow.status !== 'adopted') {
-    throw new Error(`${label}: izmeniti ili ukinuti se moze samo usvojena rezolucija.`);
+    throw new Error(`${label}: izmijeniti ili ukinuti se može samo usvojena rezolucija.`);
   }
   if (Number(resolutionRow.is_revoked ?? 0) === 1) {
-    throw new Error(`${label} je vec prestala da vazi.`);
+    throw new Error(`${label} je već prestala da važi.`);
   }
   if (resolutionRow.resolution_type === 'repeal') {
-    throw new Error(`${label} je odluka o ukidanju bez odredbi i ne moze se menjati.`);
+    throw new Error(`${label} je odluka o ukidanju bez odredbi i ne može se mijenjati.`);
   }
 
   const pending = await findPendingSupersession(simulationId, resolutionId, transitionResolutionId);
   if (pending) {
-    throw new Error(`${label}: vec postoji otvoreno glasanje o njenoj izmeni ili ukidanju (#${pending.resolutionNumber}).`);
+    throw new Error(`${label}: već postoji otvoreno glasanje o njenoj izmijeni ili ukidanju (#${pending.resolutionNumber}).`);
   }
 
   return resolutionRow;

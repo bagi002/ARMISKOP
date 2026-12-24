@@ -192,5 +192,5 @@ test('rucno razgranicenje vraca izabrane celije, a nerasporedjene priznaje drzao
   assert.equal(map.holders[scenario.occupied[0]], scenario.ids.Istok);
   assert.deepEqual(scenario.occupied.slice(1).map((local) => map.officials[local]), [scenario.ids.Zapad, scenario.ids.Zapad]);
   assert.equal(await territoryOf(scenario.ids.Istok), 30000 - 2 * scenario.cellKm2);
-  assert.equal(detail.peaceAgreements[0].territorialPrincipleLabel, 'Rucno razgranicenje na mapi');
+  assert.equal(detail.peaceAgreements[0].territorialPrincipleLabel, 'Ručno razgraničenje na mapi');
 });

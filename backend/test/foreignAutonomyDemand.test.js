@@ -61,7 +61,7 @@ test('odgovor KF prikazuje nivo prije i poslije', () => {
   const detail = buildRightsAnswerDetail({
     outcome: 'confirmed', request: { rules: { foreignAutonomy: 'full' } }, before, after: { ...before, foreignAutonomy: 'full' }
   });
-  assert.deepEqual(detail.granted, [{ label: 'Spoljni poslovi', from: 'Ogranicena (trgovina i nenapadanje)', to: 'Puna autonomija' }]);
+  assert.deepEqual(detail.granted, [{ label: 'Spoljni poslovi', from: 'Ograničena (trgovina i nenapadanje)', to: 'Puna autonomija' }]);
 });
 
 async function sendDemand(kfAnswer) {
@@ -94,7 +94,7 @@ test('igrac-clanica -> igrac KF: prihvat upisuje nivo i otkljucava savez', async
   assert.equal(latest.status, 'confirmed');
   assert.equal(rules.foreignAutonomy, 'full');
   // Prosireno pravo: odnos KF-clanica raste (REQ-SW-745).
-  assert.match(latest.note, /Odnos KF–clanica \+/);
+  assert.match(latest.note, /Odnos KF–članica \+/);
   assert.ok(await alliance());
 });
 

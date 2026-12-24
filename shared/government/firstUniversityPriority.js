@@ -17,7 +17,7 @@ function resolveSaveTarget(directive, cost) {
 // Zasto mandat ne moze da gradi ni sa punom kasom; null = moze.
 function resolveBlockReason(cities, directive, target, cost) {
   if (!directive?.enabled) return 'ministar obrazovanja nema mandat za ulaganje';
-  if (target === null) return 'mandat ministra ne dozvoljava trosenje kase';
+  if (target === null) return 'mandat ministra ne dozvoljava trošenje kase';
   if (target > cost * MAX_TARGET_FACTOR) return `mandat ministra dozvoljava gradnju tek kad kasa dostigne ${eur(target)}`;
   const plan = planEducationMinister({ cities, pot: target, directive });
   return plan.actions.some((action) => action.type === 'build') ? null : 'mandat ne gradi univerzitet ili nema slobodnog grada';
@@ -39,7 +39,7 @@ function resolveFirstUniversityReserve({ cities = [], directive, spare = 0 }) {
 function resolveFirstUniversityPriority({ cities = [], directive, spare = 0 }) {
   const reserve = resolveFirstUniversityReserve({ cities, directive: { ...directive, enabled: true }, spare });
   if (!reserve || reserve.blockedReason || reserve.missing <= 0) return null;
-  return { need: reserve.missing, target: reserve.target, reserved: reserve.reserved, label: 'stednja za prvi univerzitet' };
+  return { need: reserve.missing, target: reserve.target, reserved: reserve.reserved, label: 'štednja za prvi univerzitet' };
 }
 
 export { resolveFirstUniversityPriority, resolveFirstUniversityReserve };

@@ -22,15 +22,15 @@ const EDUCATION_BOOST = Object.freeze({
 const NO_UNIVERSITY_BONUS = 0.2;
 
 function educationNote(control, universityCount, kfPaid) {
-  if (!universityCount) return 'republika nema univerzitet: KF preporucuje da stedi za prvi univerzitet u kasi Obrazovanje';
-  const upkeep = kfPaid ? ` (${kfPaid} odrzava KF)` : '';
+  if (!universityCount) return 'republika nema univerzitet: KF preporučuje da štedi za prvi univerzitet u kasi Obrazovanje';
+  const upkeep = kfPaid ? ` (${kfPaid} održava KF)` : '';
   if (control === UNIVERSITY_CONTROL.FEDERAL) {
     return `univerzitete (${universityCount}${upkeep}) usmjerava KF, pa obrazovanje uglavnom ostaje na KF`;
   }
   if (control === UNIVERSITY_CONTROL.AUTONOMOUS) {
-    return `univerziteti (${universityCount}${upkeep}) su autonomni: KF preporucuje da ih republika sama finansira`;
+    return `univerziteti (${universityCount}${upkeep}) su autonomni: KF preporučuje da ih republika sama finansira`;
   }
-  return `univerziteti (${universityCount}${upkeep}) rade po smjernicama KF: KF preporucuje da republika vise ulaze u obrazovanje`;
+  return `univerziteti (${universityCount}${upkeep}) rade po smjernicama KF: KF preporučuje da republika više ulaže u obrazovanje`;
 }
 
 // { recommended, boost, note } za kasu Obrazovanje u zahtjevu republici.
@@ -49,7 +49,7 @@ function recommendEducation({ universityControl = UNIVERSITY_CONTROL.GUIDED, uni
 function normalizeRequestPots(pots) {
   if (!Array.isArray(pots) || !pots.length) return { error: 'Izaberi bar jednu kasu koju republika treba da preuzme.' };
   const unknown = pots.find((pot) => !REQUEST_POTS.includes(pot));
-  if (unknown) return { error: `Kasa ${unknown} se ne moze traziti od republike.` };
+  if (unknown) return { error: `Kasa ${unknown} se ne može tražiti od republike.` };
   return { pots: REQUEST_POTS.filter((pot) => pots.includes(pot)) };
 }
 

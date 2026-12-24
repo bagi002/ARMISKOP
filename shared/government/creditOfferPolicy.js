@@ -13,17 +13,17 @@ function creditOfferBlock({ borrowerId, lenderId, turnNumber, offers = [], openR
   const borrower = Number(borrowerId);
   const turn = Number(turnNumber) || 0;
   if (openRequests.some((decision) => Number(decision.payload?.borrowerId) === borrower)) {
-    return 'vec trazi kredit od druge drzave';
+    return 'već traži kredit od druge države';
   }
   const toBorrower = offers.filter((decision) => Number(decision.payload?.borrowerId) === borrower);
-  if (toBorrower.some((decision) => decision.status === 'pending')) return 'vec ima ponudu kredita na cekanju';
+  if (toBorrower.some((decision) => decision.status === 'pending')) return 'već ima ponudu kredita na čekanju';
   if (toBorrower.some((decision) => turn - Number(decision.createdTurn) < CREDIT_OFFER_COOLDOWN_TURNS)) {
     return `dobila je ponudu u posljednja ${CREDIT_OFFER_COOLDOWN_TURNS} poteza`;
   }
   const refused = toBorrower.some((decision) => Number(decision.payload?.lenderId) === Number(lenderId)
     && isClosedWithoutDeal(decision.status)
     && turn - Number(decision.createdTurn) < CREDIT_REJECT_COOLDOWN_TURNS);
-  if (refused) return `odbila je nasu ponudu u posljednjih ${CREDIT_REJECT_COOLDOWN_TURNS} poteza`;
+  if (refused) return `odbila je našu ponudu u posljednjih ${CREDIT_REJECT_COOLDOWN_TURNS} poteza`;
   return null;
 }
 

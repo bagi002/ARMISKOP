@@ -4,7 +4,7 @@ function parsePositiveInteger(value, fieldLabel) {
   const parsed = Number(value);
 
   if (!Number.isInteger(parsed) || parsed <= 0) {
-    throw validationError(`${fieldLabel} mora biti pozitivan ceo broj.`, 'invalid_integer');
+    throw validationError(`${fieldLabel} mora biti pozitivan cijeli broj.`, 'invalid_integer');
   }
 
   return parsed;
@@ -26,7 +26,7 @@ function normalizeRequiredText(value, label, maxLength) {
   }
 
   if (normalizedValue.length > maxLength) {
-    throw validationError(`${label} moze imati najvise ${maxLength} karaktera.`, 'text_too_long');
+    throw validationError(`${label} može imati najviše ${maxLength} karaktera.`, 'text_too_long');
   }
 
   return normalizedValue;
@@ -36,7 +36,7 @@ function normalizeOptionalText(value, label, maxLength) {
   const normalizedValue = typeof value === 'string' ? value.trim() : '';
 
   if (normalizedValue.length > maxLength) {
-    throw validationError(`${label} moze imati najvise ${maxLength} karaktera.`, 'text_too_long');
+    throw validationError(`${label} može imati najviše ${maxLength} karaktera.`, 'text_too_long');
   }
 
   return normalizedValue;
@@ -50,7 +50,7 @@ function normalizeIdList(value, label, { allowEmpty = false } = {}) {
   const normalizedIds = value.map((item) => parsePositiveInteger(item, `ID u polju "${label}"`));
 
   if (new Set(normalizedIds).size !== normalizedIds.length) {
-    throw validationError(`${label} sadrzi istu stavku vise puta.`, 'duplicate_selection');
+    throw validationError(`${label} sadrži istu stavku više puta.`, 'duplicate_selection');
   }
 
   return normalizedIds;
@@ -66,7 +66,7 @@ function normalizeSideKey(value, label) {
 
 function ensureObjectPayload(payload) {
   if (!payload || typeof payload !== 'object') {
-    throw validationError('Podaci zahteva su neispravni.', 'invalid_payload');
+    throw validationError('Podaci zahtjeva su neispravni.', 'invalid_payload');
   }
 
   return payload;

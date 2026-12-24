@@ -47,7 +47,7 @@ test('bez mandata nema neprijatelja ni napada', () => {
   const plan = planUnMandateGoals([], wars);
   assert.deepEqual(plan.enemyIds, []);
   assert.equal(plan.goals.filter((goal) => goal.kind === 'attack_state').length, 0);
-  assert.ok(plan.notes.some((note) => note.includes('Nema vazaceg mandata')));
+  assert.ok(plan.notes.some((note) => note.includes('Nema važećeg mandata')));
 });
 
 test('mandat zanemaruje neaktivni rat', () => {

@@ -30,7 +30,7 @@ async function loadCompany(simulationIdValue, companyIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   await ensureSimulationCompanies(simulationId);
   const company = await findCompany(simulationId, parsePositiveInteger(companyIdValue, 'ID kompanije'));
-  if (!company) throw notFoundError('Kompanija nije pronadjena.', 'company_not_found');
+  if (!company) throw notFoundError('Kompanija nije pronađena.', 'company_not_found');
   return { simulationId, company, timeline: await loadTimeline(simulationId) };
 }
 
@@ -51,17 +51,17 @@ async function editCompany(simulationIdValue, companyIdValue, action, payload) {
       const identity = parseIdentity(payload);
       if (identity.name) {
         const [duplicate] = await all('SELECT id FROM simulation_companies WHERE simulation_id = ? AND lower(name) = lower(?) AND id != ?;', [simulationId, identity.name, company.id]);
-        if (duplicate) throw conflictError('Kompanija sa tim nazivom vec postoji.', 'company_name_taken');
+        if (duplicate) throw conflictError('Kompanija sa tim nazivom već postoji.', 'company_name_taken');
       }
       await updateCompany(company.id, identity);
-      await logGm(simulationId, company, turn, 'GM_IDENTITY', identity, 'GM izmena identiteta');
+      await logGm(simulationId, company, turn, 'GM_IDENTITY', identity, 'GM izmjena identiteta');
     } else if (action === 'goals') {
       const goals = normalizeGoalWeights(parseGoals(payload));
       await updateCompany(company.id, { goals });
-      await logGm(simulationId, company, turn, 'GM_GOALS', { before: company.goals, goals }, `GM tezine ciljeva: ${describeGoals(goals)}`);
+      await logGm(simulationId, company, turn, 'GM_GOALS', { before: company.goals, goals }, `GM težine ciljeva: ${describeGoals(goals)}`);
     } else if (action === 'cash') {
       const { amount, note } = parseCashIntervention(payload);
-      if (company.cash + amount < 0) throw validationError('Isplata ne moze oboriti racun ispod nule.', 'insufficient_cash');
+      if (company.cash + amount < 0) throw validationError('Isplata ne može oboriti račun ispod nule.', 'insufficient_cash');
       await recordLedger({ simulationId, companyId: company.id, turn, entryType: 'gm_adjustment', amount, note: note || 'GM intervencija' });
       await logGm(simulationId, company, turn, 'GM_CASH', { amount }, note || 'GM intervencija novca');
     } else if (action === 'stock') {
@@ -71,7 +71,7 @@ async function editCompany(simulationIdValue, companyIdValue, action, payload) {
       await adjustFreeStock({ simulationId, companyId: company.id, productId, delta, unitCost: resolveUnitCost(product), date: timeline.date, turn });
       await logGm(simulationId, company, turn, 'GM_STOCK', { productId, delta }, 'GM korekcija slobodne zalihe (nije prodaja)');
     } else {
-      throw validationError('Nepoznata izmena kompanije.', 'invalid_action');
+      throw validationError('Nepoznata izmjena kompanije.', 'invalid_action');
     }
   });
   return getCompanyDetail(simulationId, company.id);
@@ -96,7 +96,7 @@ async function createCompanyProduct(simulationIdValue, companyIdValue, payload) 
   const [line] = await all("SELECT id FROM simulation_company_lines WHERE company_id = ? AND category = ? AND state != 'sold' LIMIT 1;", [company.id, draft.category]);
   if (!line) throw validationError('Kompanija nema proizvodnu liniju u ovoj kategoriji.', 'no_line_in_category');
   if ((await listUsedFamilies(simulationId)).some((entry) => entry.family.toLowerCase() === draft.name.toLowerCase())) {
-    throw conflictError('Proizvod sa tim nazivom vec postoji.', 'product_name_taken');
+    throw conflictError('Proizvod sa tim nazivom već postoji.', 'product_name_taken');
   }
 
   await withTransaction(async () => {

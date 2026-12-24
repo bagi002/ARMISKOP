@@ -8,13 +8,13 @@ const unMeasureTypeOptions = [
   { value: 'war_neutrality', label: 'Zabrana ulaska u rat',
     effect: 'Dok rat traje, izabrane članice ne mogu uci u taj rat ni na jednu stranu.' },
   { value: 'arms_trade_embargo', label: 'Embargo na trgovinu oružjem',
-    effect: 'Izabrane članice ne mogu prodavati naoružanje (ni trecoj strani ni državama) niti ga kupovati od drugih država.' },
+    effect: 'Izabrane članice ne mogu prodavati naoružanje (ni trećoj strani ni državama) niti ga kupovati od drugih država.' },
   { value: 'financial_sanctions', label: 'Finansijske sankcije',
     effect: 'Izabrane članice ne mogu slati niti primati transfere budžeta i kredite između država.' }
 ];
 
 const warEntryOutcomeLabels = {
-  joined: 'usla u rat',
+  joined: 'ušla u rat',
   already_active: 'već je bila na toj strani',
   opposing_side: 'preskočena - ratuje na suprotnoj strani',
   blocked: 'preskočena - pakt o nenapadanju ili zabrana UN',

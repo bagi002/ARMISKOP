@@ -125,7 +125,7 @@ function ArmyGroupConvertModal({ isOpen, group, conversionContext, armyGroups, i
                 njihove formacijske tablice; ono sto ne stane (kolona "U Rezervu") ide u Rezervu vojske.
               </p>
               <p className="ui-muted">
-                Ako je jedinica angazovana u bitci, borbu u toj bitci nastavljaju sve nove jedinice ove grupe.
+                Ako je jedinica angažovana u bitci, borbu u toj bitci nastavljaju sve nove jedinice ove grupe.
               </p>
 
               <ArmyGroupConvertUnitsEditor

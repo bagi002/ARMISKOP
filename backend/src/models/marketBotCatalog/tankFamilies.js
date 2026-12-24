@@ -5,17 +5,17 @@ const tankFamilies = [
     variants: [{ name: 'T-34-85', year: 1950 }, { name: 'T-34B', year: 1961 }]
   },
   {
-    key: 'tank_sherman', operators: ['Grcka', 'Turska', 'Jugoslavija'], serviceUntil: 1973,
+    key: 'tank_sherman', operators: ['Grčka', 'Turska', 'Jugoslavija'], serviceUntil: 1973,
     profile: { attack: -0.04, defense: -0.03, health: 0 },
-    variants: [{ name: 'M4A3E4 Serman', year: 1951 }, { name: 'M4A3E8 Serman', year: 1953 }]
+    variants: [{ name: 'M4A3E4 Šerman', year: 1951 }, { name: 'M4A3E8 Šerman', year: 1953 }]
   },
   {
-    key: 'tank_m47', operators: ['Grcka', 'Hrvatska', 'Slovenija', 'Turska', 'Jugoslavija'], serviceUntil: 2002,
+    key: 'tank_m47', operators: ['Grčka', 'Hrvatska', 'Slovenija', 'Turska', 'Jugoslavija'], serviceUntil: 2002,
     profile: { attack: -0.01, defense: 0, health: 0.02 },
     variants: [{ name: 'M47 Paton', year: 1953 }]
   },
   {
-    key: 'tank_m48', operators: ['Grcka', 'Turska'], serviceUntil: null,
+    key: 'tank_m48', operators: ['Grčka', 'Turska'], serviceUntil: null,
     profile: { attack: 0, defense: 0.02, health: 0.03 },
     variants: [
       { name: 'M48A1 Paton', year: 1957 }, { name: 'M48A2C Paton', year: 1964 },
@@ -39,7 +39,7 @@ const tankFamilies = [
     ]
   },
   {
-    key: 'tank_m60', operators: ['Grcka', 'Turska'], serviceUntil: null,
+    key: 'tank_m60', operators: ['Grčka', 'Turska'], serviceUntil: null,
     profile: { attack: 0.03, defense: 0.04, health: 0.05 },
     variants: [
       { name: 'M60A1', year: 1974 }, { name: 'M60A3 TTS', year: 1982 },
@@ -71,7 +71,7 @@ const tankFamilies = [
     ]
   },
   {
-    key: 'tank_leopard1', operators: ['Grcka', 'Turska'], serviceUntil: null,
+    key: 'tank_leopard1', operators: ['Grčka', 'Turska'], serviceUntil: null,
     profile: { attack: 0.04, defense: 0.02, health: 0.02 },
     variants: [
       { name: 'Leopard 1A3GR', year: 1983 }, { name: 'Leopard 1A4GR', year: 1984 },
@@ -79,7 +79,7 @@ const tankFamilies = [
     ]
   },
   {
-    key: 'tank_leopard2', operators: ['Grcka', 'Hrvatska', 'Turska'], serviceUntil: null,
+    key: 'tank_leopard2', operators: ['Grčka', 'Hrvatska', 'Turska'], serviceUntil: null,
     profile: { attack: 0.07, defense: 0.07, health: 0.06 },
     variants: [
       { name: 'Leopard 2A4', year: 2005 }, { name: 'Leopard 2A6HEL', year: 2006 },
@@ -97,7 +97,7 @@ const tankFamilies = [
     variants: [{ name: 'M-55S1', year: 1997 }, { name: 'M-55S', year: 1999 }]
   },
   {
-    key: 'tank_amx30', operators: ['Grcka'], serviceUntil: 1992,
+    key: 'tank_amx30', operators: ['Grčka'], serviceUntil: 1992,
     profile: { attack: 0.03, defense: 0, health: 0.01 },
     variants: [{ name: 'AMX-30', year: 1971 }, { name: 'AMX-30B2', year: 1982 }]
   },

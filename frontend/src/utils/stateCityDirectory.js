@@ -1,3 +1,5 @@
+import { matchesSearch } from './searchText.js';
+
 // Imenik gradova na stranici drzave: brzi filteri, sortiranje i isticanje grada iz URL-a (REQ-SW-259).
 const HIGH_UNEMPLOYMENT_PERCENT = 25;
 
@@ -57,8 +59,7 @@ function readCityDirectory(searchParams, defaultView = 'cards') {
 }
 
 function matchesQuery(city, query) {
-  const needle = query.trim().toLowerCase();
-  return !needle || [city.name, city.stateName].some((text) => String(text ?? '').toLowerCase().includes(needle));
+  return matchesSearch(query, city.name, city.stateName);
 }
 
 function matchesUniLevel(city, uniLevel) {

@@ -2,9 +2,9 @@
 // inzenjera te vestine u fabrici: bez ogranicenja broja i nivoa, svaki novi doprinos je sve manji.
 const ENGINEER_SKILLS = Object.freeze([
   Object.freeze({ key: 'rationalization', label: 'Racionalizacija', effect: 'manje radnika za isti profit', max: 0.4, k: 30 }),
-  Object.freeze({ key: 'productivity', label: 'Produktivnost', effect: 'veci profit fabrike', max: 0.6, k: 30 }),
+  Object.freeze({ key: 'productivity', label: 'Produktivnost', effect: 'veći profit fabrike', max: 0.6, k: 30 }),
   Object.freeze({ key: 'development', label: 'Razvoj', effect: 'jeftiniji XP poen pri ulaganju', max: 0.5, k: 30 }),
-  Object.freeze({ key: 'maintenance', label: 'Odrzavanje', effect: 'sporiji pad XP-a fabrike', max: 0.8, k: 20 })
+  Object.freeze({ key: 'maintenance', label: 'Održavanje', effect: 'sporiji pad XP-a fabrike', max: 0.8, k: 20 })
 ]);
 
 const ENGINEER_SKILL_KEYS = Object.freeze(ENGINEER_SKILLS.map((skill) => skill.key));

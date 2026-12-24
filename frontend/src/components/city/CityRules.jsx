@@ -38,9 +38,9 @@ function FactoryRules() {
           Profit je srazmjeran popunjenosti: radnik donosi {formatEur(FACTORY_PROFIT_PER_WORKER)}, pa fabrika sa 600 od 1.000
           radnika daje 60% punog profita.
         </li>
-        <li>Fabrika gubi {FACTORY_XP_DECAY_RATE * 100}% XP-a po potezu; XP poen kosta {formatEur(FACTORY_XP_POINT_COST)}.</li>
+        <li>Fabrika gubi {FACTORY_XP_DECAY_RATE * 100}% XP-a po potezu; XP poen košta {formatEur(FACTORY_XP_POINT_COST)}.</li>
         <li>
-          Prva fabrika u gradu kosta {formatEur(FACTORY_BUILD_COST)}, svaka sljedeća{' '}
+          Prva fabrika u gradu košta {formatEur(FACTORY_BUILD_COST)}, svaka sljedeća{' '}
           {formatEur(FACTORY_BUILD_COST * FACTORY_BUILD_COST_STEP_RATIO)} više.
         </li>
         <li>
@@ -57,7 +57,7 @@ function UniversityRules() {
     <RulesPopover label="Kako rade univerziteti">
       <ul>
         <li>
-          Prvi univerzitet u gradu kosta {formatEur(UNIVERSITY_BUILD_COST)}, svaki sljedeći {UNIVERSITY_BUILD_COST_STEP_RATIO * 100}% više.
+          Prvi univerzitet u gradu košta {formatEur(UNIVERSITY_BUILD_COST)}, svaki sljedeći {UNIVERSITY_BUILD_COST_STEP_RATIO * 100}% više.
         </li>
         <li>XP poen {formatEur(UNIVERSITY_XP_POINT_COST)}, pad {UNIVERSITY_XP_DECAY_RATE * 100}% po potezu, nivo bez granice.</li>
         <li>Održavanje 2.500 + 1.500 x nivo EUR po potezu plaća se i kad je budžet prazan.</li>

@@ -50,7 +50,7 @@ async function planOpportuneSecession(simulationId, republicId, membership) {
     action: seize
       ? {
         action: 'declare_independence',
-        reason: `${membership.name}: pogodan trenutak, ${moment.opportunity} (zelja ${membership.independenceDesire}%), proglasenje nezavisnosti`
+        reason: `${membership.name}: pogodan trenutak, ${moment.opportunity} (želja ${membership.independenceDesire}%), proglašenje nezavisnosti`
       }
       : null
   };

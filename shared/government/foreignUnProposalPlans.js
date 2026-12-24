@@ -24,7 +24,7 @@ function planRepeal(world, snapshot, wars) {
     type: 'repeal',
     resolutionId: target.id,
     title: target.title,
-    reason: `Predlog ukidanja rezolucije ${target.resolutionNumber} "${target.title}" (pogadja nas)`
+    reason: `Predlog ukidanja rezolucije ${target.resolutionNumber} "${target.title}" (pogađa nas)`
   };
 }
 
@@ -64,7 +64,7 @@ function planSanctions(world, snapshot, points) {
     type: 'sanctions',
     targetId: target,
     targetName: name,
-    reason: `Predlog rezolucije: finansijske sankcije drzavi ${name} (ratuje protiv nas)`
+    reason: `Predlog rezolucije: finansijske sankcije državi ${name} (ratuje protiv nas)`
   };
 }
 
@@ -77,7 +77,7 @@ function planEmbargo(world, snapshot, points) {
     type: 'embargo',
     targetId: target,
     targetName: name,
-    reason: `Predlog rezolucije: embargo na oruzje drzavi ${name} (ratuje protiv nas)`
+    reason: `Predlog rezolucije: embargo na oružje državi ${name} (ratuje protiv nas)`
   };
 }
 
@@ -118,7 +118,7 @@ function planNeutralWarMandate(world, snapshot, wars) {
   const aggressor = (war.sides[war.parentSide] ?? []).map((id) => nameOf(world.stateNames, id)).join(', ');
   return {
     type: 'mandate', warId: war.warId, warName: war.name, side, missionMode: 'defend_only', aggressor,
-    reason: `Predlog odbrambenog mandata UN vojske u ratu "${war.name}" (zastita od: ${aggressor})`
+    reason: `Predlog odbrambenog mandata UN vojske u ratu "${war.name}" (zaštita od: ${aggressor})`
   };
 }
 

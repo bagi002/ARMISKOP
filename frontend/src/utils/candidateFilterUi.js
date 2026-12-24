@@ -1,4 +1,5 @@
 import { ENGINEER_CAREER_TURNS } from '../../../shared/education/engineerPolicy.js';
+import { matchesSearch } from './searchText.js';
 
 // Filteri izbora kandidata za funkciju u vladi (REQ-SW-1313, Issue #748): ime, najveći staž i perk resora.
 // Izbor staža i perka se pamti u pregledaču, pa važi za sljedeće imenovanje.
@@ -55,9 +56,8 @@ function isCandidateFilterActive(filter, { isPremier = false } = {}) {
 
 // Kandidat bez podatka o stažu ostaje vidljiv; premijer nema perk resora, pa za njega taj filter ne važi.
 function filterCandidateRows(rows, { query = '', maxServedTurns = null, onlyMatching = false } = {}, { isPremier = false } = {}) {
-  const needle = query.trim().toLowerCase();
   return rows.filter(({ candidate, matching }) => {
-    if (needle && !candidate.fullName.toLowerCase().includes(needle)) return false;
+    if (!matchesSearch(query, candidate.fullName)) return false;
     const served = resolveServedTurns(candidate);
     if (maxServedTurns !== null && served !== null && served > maxServedTurns) return false;
     return !(onlyMatching && !isPremier && !matching);

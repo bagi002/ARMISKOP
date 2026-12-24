@@ -10,7 +10,7 @@ import { conflictError } from '../warErrors.js';
 async function executeConfederationRightsPropose(simulationId, decision) {
   const membership = await findConfederationMembership(simulationId, decision.stateId);
   if (!membership || membership.confederationId !== Number(decision.payload?.confederationId)) {
-    throw conflictError('Vise nisi clanica te konfederacije.', 'confederation_member_missing');
+    throw conflictError('Više nisi članica te konfederacije.', 'confederation_member_missing');
   }
   const previous = await findLatestRightsDemand(simulationId, membership.confederationId, decision.stateId);
   if (previous?.status === 'pending') {
@@ -47,7 +47,7 @@ async function executeConfederationRightsPropose(simulationId, decision) {
       rules,
       currentContributionPercent: membership.contributionPercent
     },
-    summary: `${memberName} trazi od ${confederationName}: ${describeRightsDemand(request)}.`,
+    summary: `${memberName} traži od ${confederationName}: ${describeRightsDemand(request)}.`,
     createdTurn: turnNumber,
     expiresTurn: resolvePendingExpiry(turnNumber)
   });

@@ -55,7 +55,7 @@ async function resolveUnification(id, status, turn, note) {
 // Ponude pripojene drzave vise ne vaze; domacin moze nastaviti sa drugima.
 async function withdrawUnificationsOf(simulationId, stateId, exceptId, turn) {
   await run(
-    `UPDATE simulation_unifications SET status = 'withdrawn', resolved_turn = ?, result_note = 'Drzava se ujedinila sa drugom'
+    `UPDATE simulation_unifications SET status = 'withdrawn', resolved_turn = ?, result_note = 'Država se ujedinila sa drugom'
      WHERE simulation_id = ? AND status = 'pending' AND id <> ? AND (host_state_id = ? OR absorbed_state_id = ?);`,
     [turn, simulationId, exceptId, stateId, stateId]
   );

@@ -58,7 +58,7 @@ async function planSecessionLobby(world) {
     warId: found.warId,
     actions: targets.map((targetId) => ({
       type: 'lobby', warId: found.warId, targetId,
-      reason: `Lobiranje za priznanje nezavisnosti kod ${world.stateNames?.get(targetId) ?? `drzave ${targetId}`} (odnos +${LOBBY_RELATION_DELTA})`
+      reason: `Lobiranje za priznanje nezavisnosti kod ${world.stateNames?.get(targetId) ?? `države ${targetId}`} (odnos +${LOBBY_RELATION_DELTA})`
     }))
   };
 }

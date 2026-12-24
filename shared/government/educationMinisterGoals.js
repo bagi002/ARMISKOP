@@ -80,7 +80,7 @@ function runKeepLevel(plan, goal, directive) {
   });
 }
 
-const NO_UNIVERSITY = 'Drzava jos nema univerzitet; gradi ga cilj "Novi univerzitet".';
+const NO_UNIVERSITY = 'Država još nema univerzitet; gradi ga cilj "Novi univerzitet".';
 
 function runFinishLevel(plan, goal, directive) {
   if (plan.universities.length === 0) {
@@ -90,7 +90,7 @@ function runFinishLevel(plan, goal, directive) {
   const near = plan.universities.filter((uni) => xpToLevelUp(uni) <= (uni.level * 100 * goal.threshold) / 100);
   if (near.length === 0) plan.skip(goal.key, `Nijednom univerzitetu ne fali manje od ${goal.threshold}% nivoa.`);
   [...near].sort(priorityFirst(directive, (l, r) => xpToLevelUp(l) - xpToLevelUp(r))).forEach((uni) => {
-    plan.invest(uni, xpToLevelUp(uni), goal.key, `Dovrsava nivo ${uni.level + 1}`);
+    plan.invest(uni, xpToLevelUp(uni), goal.key, `Dovršava nivo ${uni.level + 1}`);
   });
 }
 
@@ -104,19 +104,19 @@ function explainNoGraduates(plan, goal, directive) {
   }
   const below = plan.universities.filter((uni) => uni.level < goal.threshold);
   if (below.length === 0) {
-    plan.skip(goal.key, `Svi univerziteti su vec na nivou ${goal.threshold} ili vise.`);
+    plan.skip(goal.key, `Svi univerziteti su već na nivou ${goal.threshold} ili više.`);
     return;
   }
   const cheapest = below.map((uni) => ({ uni, cost: xpToLevelUp(uni) * UNIVERSITY_XP_POINT_COST })).sort((l, r) => l.cost - r.cost)[0];
-  const step = `Sledeci nivo univerziteta ${cheapest.uni.name} (${cheapest.uni.level} -> ${cheapest.uni.level + 1}) kosta oko ${eur(cheapest.cost)}`;
+  const step = `Sljedeći nivo univerziteta ${cheapest.uni.name} (${cheapest.uni.level} -> ${cheapest.uni.level + 1}) košta oko ${eur(cheapest.cost)}`;
   const cap = plan.universityCap();
   if (exceedsUniversityCap(cheapest.uni, cheapest.cost, cap)) {
     const raised = cap > directive.maxPerUniversity ? ` (podignuto zbog manjka radnika sa ${eur(directive.maxPerUniversity)})` : '';
-    plan.skip(goal.key, `${step}; u potezu je vec ulozeno ${eur(cheapest.uni.spent)}, ukupno `
-      + `${eur(cheapest.uni.spent + cheapest.cost)} je vise od ogranicenja po univerzitetu ${eur(cap)}${raised}.`);
+    plan.skip(goal.key, `${step}; u potezu je već uloženo ${eur(cheapest.uni.spent)}, ukupno `
+      + `${eur(cheapest.uni.spent + cheapest.cost)} je više od ograničenja po univerzitetu ${eur(cap)}${raised}.`);
     return;
   }
-  plan.skip(goal.key, `${step}, a ostalo je ${eur(plan.remaining)}; novac ostaje u kasi i skuplja se za sledece poteze.`);
+  plan.skip(goal.key, `${step}, a ostalo je ${eur(plan.remaining)}; novac ostaje u kasi i skuplja se za sljedeće poteze.`);
 }
 
 // Diplomci rastu sa 0.2 * L^0.8: bira nivo sa najvise novih diplomaca po evru.
@@ -130,7 +130,7 @@ function runMoreGraduates(plan, goal, directive) {
       .sort((left, right) => gain(right) / xpToLevelUp(right) - gain(left) / xpToLevelUp(left))[0];
     if (!best) break;
     const extra = { graduates: gain(best) };
-    if (!plan.invest(best, xpToLevelUp(best), goal.key, `Nivo ${best.level + 1}: vise diplomaca`, extra)) blocked.add(best.id);
+    if (!plan.invest(best, xpToLevelUp(best), goal.key, `Nivo ${best.level + 1}: više diplomaca`, extra)) blocked.add(best.id);
   }
   if (plan.actions.length === before) explainNoGraduates(plan, goal, directive);
 }

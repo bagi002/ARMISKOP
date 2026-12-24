@@ -80,7 +80,7 @@ async function ministryDesire(ministry, context, stateId, cap, currentIncome, ba
   const option = await loadMandateOptionState(stateId, findDirectiveOption(ministry).key, ministry);
   // Ulaganje u svoju naciju ne ulazi u zelju: priliv mu dodaje applyNationBudget bez diranja Vojske (REQ-SW-935).
   const input = { ...(await buildMinistryInput(ministry, context, stateId)), nation: null };
-  if (!option.enabled) return { desired: currentIncome, reasons: ['bez mandata ministra: zadrzava sadasnji priliv'], input };
+  if (!option.enabled) return { desired: currentIncome, reasons: ['bez mandata ministra: zadržava sadašnji priliv'], input };
   const directive = { ...option.params, enabled: true, budgetSharePercent: 100, reserve: 0, investSurplus: false };
   const plan = planMinistry(ministry, { ...input, pot: cap + (input.upkeep ?? 0) }, directive);
   const saving = plan.spent > 0 ? null : savingDesire(ministry, input, directive, incomeCycle);
@@ -94,15 +94,15 @@ async function ministryDesire(ministry, context, stateId, cap, currentIncome, ba
   const desired = priority ? Math.max(priority.need, saving ? 0 : wanted - spare) : wanted;
   const alreadyFunded = !priority && potAlreadyFunded(desired, balance, mandatoryNext, cycleTurns);
   const invests = resolveMinistryInvests(ministry, option, input, plan, alreadyFunded);
-  const reasons = saving ? [`stedi za: ${saving.label}`] : topGoalReasons(plan);
+  const reasons = saving ? [`štedi za: ${saving.label}`] : topGoalReasons(plan);
   if (!invests && (plan.laborTight || plan.idleCash)) {
     reasons.unshift(ministry === 'industry'
-      ? 'trziste rada zategnuto: priliv viska ide obrazovanju'
-      : 'kasa ima zaglavljeni visak: priliv viska ide obrazovanju');
+      ? 'tržište rada zategnuto: priliv viška ide obrazovanju'
+      : 'kasa ima zaglavljeni višak: priliv viška ide obrazovanju');
   } else if (plan.saturated) {
-    reasons.unshift('gradovi su na racionalnoj granici infrastrukture: samo cuvanje nivoa');
+    reasons.unshift('gradovi su na racionalnoj granici infrastrukture: samo čuvanje nivoa');
   } else if (alreadyFunded) {
-    reasons.unshift('kasa vec pokriva zelju viskom: bez novog priliva za ulaganje');
+    reasons.unshift('kasa već pokriva želju viškom: bez novog priliva za ulaganje');
   }
   return { desired, reasons, invests, input, priority };
 }
@@ -143,14 +143,14 @@ async function loadBudgetInput(world, cycleTurns, profile) {
       // Vlada u egzilu nema sta drugo da gradi: priliv ide u vojsku i prije nego sto je osnuje (REQ-SW-761).
       // Stanje kase se dodaje zelji da ustedjevina ne umanji priliv; Infrastrukturi ostaje najvise cetvrtina.
       if (isExile || isInsurgent) {
-        const why = isExile ? 'vlada u egzilu: gerila i priprema ustanka' : 'ustanicka vlada: neposredna ratna opasnost, sve u vojsku';
+        const why = isExile ? 'vlada u egzilu: gerila i priprema ustanka' : 'ustanička vlada: neposredna ratna opasnost, sve u vojsku';
         desire = { desired: Math.max(desire.desired, exileIncome) + Math.max(0, balances[key]), invests: true, reasons: [why, ...desire.reasons] };
       }
     } else if (isExile && key === STATE_BUDGET.INFRASTRUCTURE) {
       // Rast nase nacije u jurisdikciji ide iz kase Infrastruktura (REQ-SW-707).
-      desire = { desired: Math.round(exileIncome * EXILE_INFRASTRUCTURE_SHARE), reasons: ['vlada u egzilu: rast nase nacije u gradovima jurisdikcije'] };
+      desire = { desired: Math.round(exileIncome * EXILE_INFRASTRUCTURE_SHARE), reasons: ['vlada u egzilu: rast naše nacije u gradovima jurisdikcije'] };
     } else if (isExile || isInsurgent) {
-      desire = { desired: 0, reasons: [isExile ? 'vlada u egzilu: priliv ide u vojsku' : 'ustanicka vlada: priliv ide u vojsku'] };
+      desire = { desired: 0, reasons: [isExile ? 'vlada u egzilu: priliv ide u vojsku' : 'ustanička vlada: priliv ide u vojsku'] };
     } else if (key === STATE_BUDGET.FOREIGN) {
       desire = await foreignDesire(world, cap);
     } else if (MINISTRY_OF_POT[key]) {

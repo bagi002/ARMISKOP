@@ -1,15 +1,15 @@
 {
   "id": "skandinavija",
   "name": "Skandinavija 2000",
-  "description": "Stvarna geografija (Natural Earth): Svedska, Norveska i Finska na kopnu Skandinavije i Fenoskandije. Fjordovi, Botnijski zaliv i jezera Finske su na stvarnim mjestima; povrsine su stvarne (1 celija = 100 km²), bez ostrva.",
+  "description": "Stvarna geografija (Natural Earth): Švedska, Norveška i Finska na kopnu Skandinavije i Fenoskandije. Fjordovi, Botnijski zaliv i jezera Finske su na stvarnim mjestima; površine su stvarne (1 ćelija = 100 km²), bez ostrva.",
   "suggestedStartYear": 2000,
   "seed": "natural-earth-skandinavija",
   "bbox": [4.3, 55.2, 31.7, 71.3],
   "forestShare": 0.4,
   "states": [
-    { "name": "Svedska", "iso": ["SWE"], "color": "#2f6fb0", "startingBudgetEur": 1300000,
+    { "name": "Švedska", "iso": ["SWE"], "color": "#2f6fb0", "startingBudgetEur": 1300000,
       "cities": [["Stokholm", 59.33, 18.07], ["Geteborg", 57.71, 11.97], ["Malme", 55.60, 13.00], ["Upsala", 59.86, 17.64], ["Linseping", 58.41, 15.62], ["Sundsval", 62.39, 17.31], ["Umeo", 63.83, 20.26], ["Lulea", 65.58, 22.15], ["Kiruna", 67.86, 20.23]] },
-    { "name": "Norveska", "iso": ["NOR"], "color": "#b5363d", "startingBudgetEur": 1100000,
+    { "name": "Norveška", "iso": ["NOR"], "color": "#b5363d", "startingBudgetEur": 1100000,
       "cities": [["Oslo", 59.91, 10.75], ["Bergen", 60.39, 5.32], ["Trondhajm", 63.43, 10.40], ["Stavanger", 58.97, 5.73], ["Bude", 67.28, 14.40], ["Tromse", 69.65, 18.96], ["Kristijansand", 58.15, 7.99]] },
     { "name": "Finska", "iso": ["FIN"], "color": "#e8e4d8", "startingBudgetEur": 900000,
       "cities": [["Helsinki", 60.17, 24.94], ["Tampere", 61.50, 23.76], ["Turku", 60.45, 22.27], ["Oulu", 65.01, 25.47], ["Jivaskila", 62.24, 25.75], ["Kuopio", 62.89, 27.68], ["Rovaniemi", 66.50, 25.73]] }

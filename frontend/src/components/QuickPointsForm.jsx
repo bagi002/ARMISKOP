@@ -56,7 +56,7 @@ function QuickPointsForm({
             type="button"
             className={`city-quick-point ${parsedPoints === maxAffordable ? 'active' : ''}`}
             onClick={() => setPoints(String(maxAffordable))}
-            title={`Ulozi sav dostupni budžet (do ${maxAffordable} poena)`}
+            title={`Uloži sav dostupni budžet (do ${maxAffordable} poena)`}
           >
             <strong>Sve</strong>
             {compact ? null : <span>{formatEur(costOf(maxAffordable))}</span>}

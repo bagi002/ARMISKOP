@@ -1,5 +1,6 @@
 import { matchesStateFilter } from './stateFilterUi.js';
 import { orientCompare, readSortDirection } from './educationDirectoryUi.js';
+import { matchesSearch } from './searchText.js';
 
 const UNIVERSITY_SORT_COLUMNS = Object.freeze({
   name: { label: 'Univerzitet', direction: 'asc', compare: (left, right) => left.name.localeCompare(right.name, 'sr') },
@@ -31,9 +32,7 @@ function readUniversityFilters(searchParams) {
 }
 
 function matchesQuery(university, query) {
-  const needle = String(query ?? '').trim().toLocaleLowerCase('sr');
-  if (!needle) return true;
-  return [university.name, university.cityName, university.stateName].some((text) => String(text ?? '').toLocaleLowerCase('sr').includes(needle));
+  return matchesSearch(query, university.name, university.cityName, university.stateName);
 }
 
 function filterUniversities(universities, { stateIds = null, profile, sort = 'level', direction, query = '' }) {

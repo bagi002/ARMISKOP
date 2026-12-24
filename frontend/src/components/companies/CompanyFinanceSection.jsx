@@ -46,7 +46,7 @@ function CompanyFinanceSection({ simulationId, detail }) {
           <div><dt>Ciljna likvidnost</dt><dd>{formatMoney(finance.targetLiquidity)}</dd></div>
           <div><dt>Razvojni fond</dt><dd>{formatMoney(finance.developmentFund)}</dd></div>
           <div><dt>Rezerva za ugovore</dt><dd>{formatMoney(finance.contractReserve)}</dd></div>
-          <div><dt>Fiksni troskovi/pot.</dt><dd>{formatMoney(finance.fixedCostsPerTurn)}</dd></div>
+          <div><dt>Fiksni troškovi/pot.</dt><dd>{formatMoney(finance.fixedCostsPerTurn)}</dd></div>
           <div><dt>Kredit (povučeno / limit)</dt><dd>{formatMoney(company.creditDrawn)} / {formatMoney(finance.creditLimit)}</dd></div>
           <div><dt>Zaostali troškovi</dt><dd className={company.dueDebt > 0 ? 'procurement-negative' : ''}>{formatMoney(company.dueDebt)}</dd></div>
         </dl>

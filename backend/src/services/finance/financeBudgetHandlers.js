@@ -7,7 +7,7 @@ import { repayDebtEarly } from '../stateFinance/earlyRepaymentService.js';
 import { loadFinanceState } from './financeContext.js';
 
 // Prognoza, hitni prenos i prijevremena otplata (REQ-SW-425, REQ-SW-426, REQ-SW-429).
-const NO_BUDGET = { actions: [], skipped: ['Drzava nema podijeljen budzet.'], notes: [] };
+const NO_BUDGET = { actions: [], skipped: ['Država nema podijeljen budžet.'], notes: [] };
 
 async function planForecast(world) {
   const finance = await loadFinanceState(world.simulationId, world.stateId);
@@ -17,7 +17,7 @@ async function planForecast(world) {
     actions: [],
     skipped: [],
     notes: [
-      `Sadasnja prognoza priliva: ${eur(income.base)}; prognoza po trendu: ${eur(income.expectedIncome)} (koriste je budzet premijera i ministar odbrane).`,
+      `Sadašnja prognoza priliva: ${eur(income.base)}; prognoza po trendu: ${eur(income.expectedIncome)} (koriste je budžet premijera i ministar odbrane).`,
       ...income.notes
     ]
   };
@@ -27,7 +27,7 @@ async function planTransfers(world, params) {
   const finance = await loadFinanceState(world.simulationId, world.stateId);
   if (!finance) return NO_BUDGET;
   const plan = planPotTransfers(finance, params);
-  return { actions: plan.actions, skipped: [], notes: plan.actions.length || plan.notes.length ? plan.notes : ['Sve kase pokrivaju obaveze sledeceg poteza.'] };
+  return { actions: plan.actions, skipped: [], notes: plan.actions.length || plan.notes.length ? plan.notes : ['Sve kase pokrivaju obaveze sljedećeg poteza.'] };
 }
 
 async function executeTransfers({ world, plan, report }) {
@@ -38,7 +38,7 @@ async function executeTransfers({ world, plan, report }) {
 
 function listRepayableDebts(debts) {
   return [
-    ...debts.creditsTaken.map((debt) => ({ ...debt, kind: 'state_credit', label: `kredit drzave ${debt.counterpartName}` })),
+    ...debts.creditsTaken.map((debt) => ({ ...debt, kind: 'state_credit', label: `kredit države ${debt.counterpartName}` })),
     ...debts.imf.map((debt) => ({ ...debt, kind: 'imf', label: 'MMF kredit' }))
   ].filter((debt) => debt.status === 'active' && debt.remainingAmount > 0)
     .map((debt) => ({ ...debt, remaining: debt.remainingAmount }));
@@ -50,7 +50,7 @@ async function planRepay(world, params) {
   const { pick, reason } = pickEarlyRepayment(listRepayableDebts(finance.debts), { balance: finance.foreignBalance, mandatory: finance.foreignMandatory }, params);
   if (!pick) return { actions: [], skipped: [], notes: [reason] };
   return {
-    actions: [{ kind: pick.kind, id: pick.id, reason: `Otplacen ostatak: ${pick.label} ${eur(pick.remaining)} (kamata ${pick.interestPercent}%)` }],
+    actions: [{ kind: pick.kind, id: pick.id, reason: `Otplaćen ostatak: ${pick.label} ${eur(pick.remaining)} (kamata ${pick.interestPercent}%)` }],
     skipped: [],
     notes: []
   };

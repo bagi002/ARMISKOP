@@ -66,7 +66,7 @@ test('ciste funkcije: ustupci AI drzave i odluka o miru', () => {
     clauses: [{ type: 'reparation', debtorParticipantId: 7, creditorParticipantId: 3 }, { type: 'territory_transfer', fromParticipantId: 3, toParticipantId: 7 }],
     occupationDecisions: [{ holderStateId: 1, officialStateId: 2, decision: 'annex' }]
   };
-  assert.deepEqual(listPeaceBurdens(peace, { aiStateId: 2, participantIds: [7] }), ['placanje reparacija', 'pripajanje okupirane teritorije']);
+  assert.deepEqual(listPeaceBurdens(peace, { aiStateId: 2, participantIds: [7] }), ['plaćanje reparacija', 'pripajanje okupirane teritorije']);
   assert.deepEqual(listPeaceBurdens(peace, { aiStateId: 9, participantIds: [3] }), ['predaja teritorije']);
   const base = { accept: true, reason: 'ne dobijamo teritoriju' };
   assert.equal(decideAiPeace({ base, lost: false, burdens: ['predaja teritorije'] }).accept, false);
@@ -96,7 +96,7 @@ test('kredit AI drzavi ne prolazi bez AI odluke', async () => {
   assert.equal(before.length, 0);
   const { proposals } = await applyAiStateTurn(sp.id);
   assert.equal(proposals[0].status, 'rejected');
-  assert.match(proposals[0].resultMessage, /AI drzava Beta odbija/);
+  assert.match(proposals[0].resultMessage, /AI država Beta odbija/);
 });
 
 test('mir nepovoljan po AI drzavu koja ne gubi rat se ne potpisuje (odbijanje ili kontra)', async () => {

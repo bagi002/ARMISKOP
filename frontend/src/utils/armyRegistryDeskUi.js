@@ -1,6 +1,7 @@
 import { ARMY_TABLE_COLUMNS, initialArmiesSortConfig } from './simulationArmiesUi.js';
 import { sortRows } from './uiKit.js';
 import { withReturnPath } from './cityReturnPath.js';
+import { matchesSearch } from './searchText.js';
 
 const ARMY_LIST_PARAM = 'list';
 const REGISTRY_EXPLICIT_PARAMS = [ARMY_LIST_PARAM, 'army', 'q', 'sort', 'dir'];
@@ -29,8 +30,7 @@ function sortArmyRows(armies, sort = initialArmiesSortConfig) {
 }
 
 function searchArmyRows(armies, query) {
-  const text = query.trim().toLocaleLowerCase('sr-RS');
-  return text ? armies.filter((army) => [army.name, army.stateName].some((value) => value?.toLocaleLowerCase('sr-RS').includes(text))) : armies;
+  return armies.filter((army) => matchesSearch(query, army.name, army.stateName));
 }
 
 function withArmyRegistryList(href) {

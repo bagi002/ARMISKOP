@@ -53,7 +53,7 @@ async function resolveBattleMapPlacement(simulationId, payload, territorialActor
   const map = await findSimulationMap(simulationId);
   if (!map) return null;
   if (!payload.mapPlacement) {
-    throw validationError('Izaberite deo granice na mapi na kojem se vodi bitka.', 'battle_map_placement_required');
+    throw validationError('Izaberite dio granice na mapi na kojem se vodi bitka.', 'battle_map_placement_required');
   }
 
   const domain = createMapDomain(map);
@@ -78,8 +78,8 @@ async function resolveBattleMapPlacement(simulationId, payload, territorialActor
   if (placement.error === 'border_reserved') {
     throw validationError(
       demilitarized.length > 0
-        ? 'Cela zajednicka granica je zauzeta drugim aktivnim bitkama ili demilitarizovanom zonom mirovnog sporazuma.'
-        : 'Cela zajednicka granica je vec zauzeta drugim aktivnim bitkama.',
+        ? 'Cijela zajednička granica je zauzeta drugim aktivnim bitkama ili demilitarizovanom zonom mirovnog sporazuma.'
+        : 'Cijela zajednička granica je već zauzeta drugim aktivnim bitkama.',
       'battle_border_reserved'
     );
   }

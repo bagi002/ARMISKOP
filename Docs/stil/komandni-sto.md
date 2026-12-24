@@ -193,6 +193,7 @@ Za parcijalno izdanje upotrijebi [postupak provjere i povratka](provjere-izdanja
 - [ ] Samostalna i Mrežna igra.
 - [ ] Obje palete boja.
 - [ ] Svaki podatak i radnja starog ekrana postoje u novom.
+- [ ] Tekst ima kvačice i ijekavicu; pretraga koristi `matchesSearch` iz `utils/searchText.js`, pa radi i bez kvačica (REQ-SW-1437).
 - [ ] Kontrast teksta najmanje 4,5:1, velikih naslova i ivica najmanje 3:1. Računa se nad najsvjetlijim dijelom ploče.
 - [ ] Tastatura: fokus je vidljiv, Esc zatvara meni i vraća fokus.
 - [ ] `prefers-reduced-motion` gasi prelaze.

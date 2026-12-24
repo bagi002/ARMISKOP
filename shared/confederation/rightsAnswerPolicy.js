@@ -23,8 +23,8 @@ function describeRightsAnswer(payload) {
 // AI zatvara zahtjev u prvom obracunu poslije slanja; covjek najkasnije u potezu isteka.
 function describeRightsWait({ answeredByAi, turnNumber, expiresTurn }) {
   return answeredByAi
-    ? `Premijer koji upravlja državom odgovara pri prelasku u potez ${Number(turnNumber) + 1}. Odgovor ti stiže kao depesa.`
-    : `Premijer KF (igrač ili GM) odgovara najkasnije u potezu ${expiresTurn}. Odgovor ili istek roka stiže ti kao depesa.`;
+    ? `Premijer koji upravlja državom odgovara pri prelasku u potez ${Number(turnNumber) + 1}. Odgovor ti stiže kao depeša.`
+    : `Premijer KF (igrač ili GM) odgovara najkasnije u potezu ${expiresTurn}. Odgovor ili istek roka stiže ti kao depeša.`;
 }
 
 export { RIGHTS_ANSWER_KIND, describeRightsAnswer, describeRightsOutcome, describeRightsWait };

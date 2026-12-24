@@ -36,7 +36,7 @@ test('jedinica pustena iz bitke gubi zastarjeli nalog generala, igracev i prinud
   await setOrder(second.attackerForce.groupId, { ...generalMove, issuedBy: undefined });
   await setOrder(second.defenderForce.groupId, { type: 'retreat', issuedBy: 'general', forced: true, target: { cell: 7 } });
   await releaseBattleEngagements(await battleOf(second), 0);
-  assert.equal(await orderOf(second.attackerForce.groupId), null, 'nalog bez autora (legacy) se brise');
+  assert.equal(await orderOf(second.attackerForce.groupId), null, 'nalog bez autora (legacy) se briše');
   assert.equal((await orderOf(second.defenderForce.groupId)).forced, true);
 });
 
@@ -53,7 +53,7 @@ test('bitka zatvorena povlacenjem trece drzave ima poseban razlog (REQ-SW-906)',
   const reasons = await all('SELECT release_reason FROM simulation_battle_engagements WHERE battle_id = ? AND group_id = ?;', [battleId, scenario.attackerForce.groupId]);
   assert.equal(reasons[0].release_reason, 'foreign_withdrawal');
   assert.equal(await orderOf(scenario.attackerForce.groupId), null);
-  assert.equal(battleCompletionReasonLabels.foreign_withdrawal, 'Povlacenje trece drzave iz rata');
+  assert.equal(battleCompletionReasonLabels.foreign_withdrawal, 'Povlačenje treće države iz rata');
   assert.equal(battleCompletionReasonLabels.peace_agreement, 'Mirovni sporazum', 'mir ostaje mir');
 });
 

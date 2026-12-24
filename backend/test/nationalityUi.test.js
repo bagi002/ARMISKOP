@@ -26,7 +26,7 @@ test('grad: kartica nacionalnosti, traka rođenih i ulaganje platioca', () => {
   assert.match(own, /Povećaj udio: Srbi/);
   assert.match(own, /kase infrastrukture/);
   assert.match(render('components/city/CityBirthSharePanel.jsx', { ...props, payer: 'confederation' }), /Povećaj udio: Jugosloveni/);
-  assert.match(render('components/city/CityBirthSummary.jsx', { scheme, onOpen() {} }), /Ulozi u udio rođenih/);
+  assert.match(render('components/city/CityBirthSummary.jsx', { scheme, onOpen() {} }), /Uloži u udio rođenih/);
 });
 
 test('editor: katalog, titularna, gradovi i razlog zabrane starta', () => {
@@ -49,7 +49,7 @@ test('editor: katalog, titularna, gradovi i razlog zabrane starta', () => {
 test('editor: procenti prate grad kroz preimenovanje, a titularna državu', () => {
   const { citiesToSlots, slotsToCities } = load('utils/mapNationalityDraftUi.js');
   const setup = { birthNationalities: { srb: 100 } };
-  const slots = citiesToSlots({ cities: { Titograd: setup } }, { s0: ['Niksic', 'Titograd'] });
+  const slots = citiesToSlots({ cities: { Titograd: setup } }, { s0: ['Nikšić', 'Titograd'] });
   assert.deepEqual(slotsToCities(slots, [{ key: 's0', cities: [{ index: 1, name: 'Podgorica' }] }]), { Podgorica: setup });
   const { renameScenarioStateKey } = load('utils/mapScenarioDraftUi.js');
   const renamed = renameScenarioStateKey({ nationalities: [{ id: 'cg', name: 'Crnogorci' }], stateNationalities: { CG: 'cg' }, cities: {} }, 'CG', 'Crna Gora');

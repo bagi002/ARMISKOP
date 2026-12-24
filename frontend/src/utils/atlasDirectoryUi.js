@@ -1,8 +1,8 @@
 import { nextSortState } from './uiKit.js';
+import { matchesSearch } from './searchText.js';
 
 function matchesDirectoryQuery(query, ...names) {
-  const needle = query.trim().toLocaleLowerCase('sr');
-  return !needle || names.some((name) => String(name ?? '').toLocaleLowerCase('sr').includes(needle));
+  return matchesSearch(query, ...names);
 }
 
 function readDirectoryOrder(params, columns, fallback = null) {

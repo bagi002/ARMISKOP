@@ -46,8 +46,8 @@ test('vlada van scene: samo maticna drzava (i njena KF)', () => {
   const exile = { stateId: 5, name: 'Vlada', notYetEmerged: true, patronIds: [7, 1], patronName: 'Matica' };
   assert.equal(resolveOfferDenial('alliance', exile, { stateId: 7, name: 'Matica', patronIds: [] }), null);
   assert.equal(resolveOfferDenial('trade', { stateId: 1, name: 'KF', patronIds: [] }, exile), null);
-  assert.match(resolveOfferDenial('trade', exile, foreign), /jos nije stupila na scenu.*Matica/);
-  assert.match(resolveOfferDenial('non_aggression', foreign, exile), /jos nije stupila na scenu/);
+  assert.match(resolveOfferDenial('trade', exile, foreign), /još nije stupila na scenu.*Matica/);
+  assert.match(resolveOfferDenial('non_aggression', foreign, exile), /još nije stupila na scenu/);
   assert.match(resolveOfferDenial('trade', { ...exile, patronIds: [], patronName: null }, foreign), /nema je/);
   assert.match(describeDiplomacyStanding(exile), /Vlada bez teritorije/);
 });
@@ -58,7 +58,7 @@ async function createGame() {
   });
   const id = Number(simulation.id);
   const stateId = (name) => Number(simulation.states.find((state) => state.name === name).id);
-  return { id, serbia: stateId('NR Srbija'), croatia: stateId('NR Hrvatska'), bulgaria: stateId('NR Bugarska'), greece: stateId('Kraljevina Grcka') };
+  return { id, serbia: stateId('NR Srbija'), croatia: stateId('NR Hrvatska'), bulgaria: stateId('NR Bugarska'), greece: stateId('Kraljevina Grčka') };
 }
 
 test('clanica KF: podrazumijevano limited, KF mijenja nivo, backend blokira savez', async () => {
@@ -71,7 +71,7 @@ test('clanica KF: podrazumijevano limited, KF mijenja nivo, backend blokira save
   assert.ok(await createDiplomacyOffer(game.id, { fromStateId: game.serbia, toStateId: game.bulgaria, kind: 'trade', terms: { durationTurns: 8 } }));
   assert.ok(await createDiplomacyOffer(game.id, { fromStateId: game.serbia, toStateId: game.croatia, kind: 'alliance', terms: {} }));
   const limits = await loadStateDiplomacyLimits(game.id, game.serbia);
-  assert.match(limits.summary, /Ogranicena/);
+  assert.match(limits.summary, /Ograničena/);
   assert.ok(limits.denials[game.bulgaria].alliance);
   assert.equal(limits.denials[game.croatia], undefined);
 
@@ -87,7 +87,7 @@ test('vlada van scene: ponuda stranoj drzavi odbijena, maticnoj prolazi; AI odbi
     [exileId, game.id, game.bulgaria]);
   await assert.rejects(
     createDiplomacyOffer(game.id, { fromStateId: exileId, toStateId: game.greece, kind: 'trade', terms: { durationTurns: 8 } }),
-    /jos nije stupila na scenu/
+    /još nije stupila na scenu/
   );
   assert.ok(await createDiplomacyOffer(game.id, { fromStateId: exileId, toStateId: game.bulgaria, kind: 'non_aggression', terms: { durationTurns: 8 } }));
 
@@ -95,5 +95,5 @@ test('vlada van scene: ponuda stranoj drzavi odbijena, maticnoj prolazi; AI odbi
   const world = { simulationId: game.id, stateId: exileId, stateNames: new Map(), enemies: new Set(), allies: new Set(), relationOf: () => 90 };
   const [action] = await planAnswers(world, {}, pending);
   assert.equal(action.answer, 'reject');
-  assert.match(action.reason, /jos nije stupila na scenu/);
+  assert.match(action.reason, /još nije stupila na scenu/);
 });

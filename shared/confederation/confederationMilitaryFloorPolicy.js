@@ -80,7 +80,7 @@ const CUT_LABELS = Object.freeze({
 function describeMilitaryFloor(floor) {
   const cuts = Object.entries(floor.cuts).map(([key, value]) => `${CUT_LABELS[key] ?? key} -${value}%`).join(', ');
   const short = floor.short > 0 ? `; do ${floor.target}% fali ${floor.short}% (ostale kase su na obavezama)` : '';
-  return `KF cuva vojni budzet ${floor.amount.toLocaleString('sr-RS')} EUR/potez uprkos padu priliva: `
+  return `KF čuva vojni budžet ${floor.amount.toLocaleString('sr-RS')} EUR/potez uprkos padu priliva: `
     + `Vojska ${floor.from}% -> ${floor.to}% (${cuts})${short}`;
 }
 

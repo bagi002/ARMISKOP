@@ -40,7 +40,7 @@ function resolveBudgetSituation({ labor = null, universities = null, infrastruct
   }
   if (universities === 0) {
     factors.education = Math.max(factors.education, 1.15);
-    reasons.push('drzava nema univerzitet: obrazovanje bar x1.15');
+    reasons.push('država nema univerzitet: obrazovanje bar x1.15');
   }
   if (Number.isFinite(infrastructureAvg) && infrastructureAvg !== null && infrastructureAvg < LOW_INFRASTRUCTURE) {
     factors.infrastructure *= 1.15;

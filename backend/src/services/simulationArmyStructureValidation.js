@@ -7,7 +7,7 @@ function parsePositiveInteger(value, fieldLabel) {
   const parsed = Number(value);
 
   if (!Number.isInteger(parsed) || parsed <= 0) {
-    throw new Error(`${fieldLabel} mora biti pozitivan ceo broj.`);
+    throw new Error(`${fieldLabel} mora biti pozitivan cijeli broj.`);
   }
 
   return parsed;
@@ -31,17 +31,17 @@ function normalizeHoldingDistributionPayload(holdingDistribution, fieldLabel) {
   }
 
   if (holdingDistribution.length === 0) {
-    throw new Error(`${fieldLabel} mora sadrzati bar jednu stavku.`);
+    throw new Error(`${fieldLabel} mora sadržati bar jednu stavku.`);
   }
 
   return holdingDistribution.map((item, index) => {
     if (!item || typeof item !== 'object') {
-      throw new Error(`Stavka raspodele #${index + 1} nije ispravna.`);
+      throw new Error(`Stavka raspodjele #${index + 1} nije ispravna.`);
     }
 
     return {
-      groupId: parsePositiveInteger(item.groupId, `ID jedinice raspodele #${index + 1}`),
-      quantity: parsePositiveInteger(item.quantity, `Kolicina raspodele #${index + 1}`)
+      groupId: parsePositiveInteger(item.groupId, `ID jedinice raspodjele #${index + 1}`),
+      quantity: parsePositiveInteger(item.quantity, `Količina raspodjele #${index + 1}`)
     };
   });
 }
@@ -58,7 +58,7 @@ function normalizeGroupNamePayload(payload) {
 function normalizeCreateEliteLevel(payload) {
   if (payload.type !== 'unit') return {};
   if (payload.eliteLevel === undefined || payload.eliteLevel === null || payload.eliteLevel === '') return { eliteLevel: DEFAULT_ELITE_LEVEL };
-  if (!isEliteLevel(payload.eliteLevel)) throw new Error(`Rang jedinice mora biti ceo broj od ${DEFAULT_ELITE_LEVEL} do ${MAX_ELITE_LEVEL}.`);
+  if (!isEliteLevel(payload.eliteLevel)) throw new Error(`Rang jedinice mora biti cijeli broj od ${DEFAULT_ELITE_LEVEL} do ${MAX_ELITE_LEVEL}.`);
   return { eliteLevel: Number(payload.eliteLevel) };
 }
 
@@ -77,7 +77,7 @@ function normalizeCreateArmyGroupPayload(payload) {
   return {
     ...naming,
     type,
-    parentGroupId: parseOptionalPositiveInteger(payload.parentGroupId, 'ID nadredjene grupe'),
+    parentGroupId: parseOptionalPositiveInteger(payload.parentGroupId, 'ID nadređene grupe'),
     branchKind: parseBranchKindPayload(payload.branchKind) ?? null,
     ...(type === 'unit' ? { cityId: parseOptionalPositiveInteger(payload.cityId, 'Grad mobilizacije') } : {}),
     ...normalizeCreateEliteLevel(payload),
@@ -92,7 +92,7 @@ function normalizeUpdateArmyGroupPayload(payload) {
 
   return {
     ...normalizeGroupNamePayload(payload),
-    parentGroupId: parseOptionalPositiveInteger(payload.parentGroupId, 'ID nadredjene grupe'),
+    parentGroupId: parseOptionalPositiveInteger(payload.parentGroupId, 'ID nadređene grupe'),
     branchKind: parseBranchKindPayload(payload.branchKind),
     ...normalizeUnitStaffingPayload(payload)
   };
@@ -100,42 +100,42 @@ function normalizeUpdateArmyGroupPayload(payload) {
 
 function normalizeTransferWeaponStackPayload(payload) {
   if (!payload || typeof payload !== 'object') {
-    throw new Error('Podaci za prebacivanje naoruzanja su neispravni.');
+    throw new Error('Podaci za prebacivanje naoružanja su neispravni.');
   }
 
   return {
     targetGroupId: parsePositiveInteger(payload.targetGroupId, 'Ciljna grupa'),
-    quantity: parsePositiveInteger(payload.quantity, 'Kolicina za prebacivanje'),
+    quantity: parsePositiveInteger(payload.quantity, 'Količina za prebacivanje'),
     holdingDistribution: normalizeHoldingDistributionPayload(
       payload.holdingDistribution,
-      'Rucna raspodela za holding'
+      'Ručna raspodjela za holding'
     )
   };
 }
 
 function normalizeRetireWeaponStackPayload(payload) {
   if (!payload || typeof payload !== 'object') {
-    throw new Error('Podaci za povlacenje naoruzanja su neispravni.');
+    throw new Error('Podaci za povlačenje naoružanja su neispravni.');
   }
 
   return {
-    quantity: parsePositiveInteger(payload.quantity, 'Kolicina za povlacenje')
+    quantity: parsePositiveInteger(payload.quantity, 'Količina za povlačenje')
   };
 }
 
 function normalizeModernizeWeaponStackPayload(payload) {
   if (!payload || typeof payload !== 'object') {
-    throw new Error('Podaci za modernizaciju naoruzanja su neispravni.');
+    throw new Error('Podaci za modernizaciju naoružanja su neispravni.');
   }
 
   const name = payload.name?.trim();
 
   if (!name) {
-    throw new Error('Novi naziv modernizovanog naoruzanja je obavezan.');
+    throw new Error('Novi naziv modernizovanog naoružanja je obavezan.');
   }
 
   return {
-    quantity: parsePositiveInteger(payload.quantity, 'Kolicina za modernizaciju'),
+    quantity: parsePositiveInteger(payload.quantity, 'Količina za modernizaciju'),
     name
   };
 }

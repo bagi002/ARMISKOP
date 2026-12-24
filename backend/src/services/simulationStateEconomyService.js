@@ -19,8 +19,8 @@ import { applyConfederationCapital } from '../models/confederationCapitalModel.j
 import { parsePositiveInteger } from './simulationEconomyValidation.js';
 
 async function loadStateOrThrow(simulationId, stateIdValue) {
-  const state = await findEconomyState(simulationId, parsePositiveInteger(stateIdValue, 'ID drzave'));
-  if (!state) throw notFoundError('Drzava nije pronadjena u ovoj simulaciji.', 'state_not_found');
+  const state = await findEconomyState(simulationId, parsePositiveInteger(stateIdValue, 'ID države'));
+  if (!state) throw notFoundError('Država nije pronađena u ovoj simulaciji.', 'state_not_found');
   return state;
 }
 

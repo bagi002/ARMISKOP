@@ -37,26 +37,26 @@ function isAdmissionOfferDue({ lastOfferTurn = null, turnNumber }) {
 
 // Ko je meta politike: ustanici nisu clanica, drze grad iz ustanka, opstali su i vise ne ratuju sa clanicom.
 function admissionBlock({ isMember, heldCityCount, stillOpposed, survivalBlock, atWarWithConfederation, pendingRequest }) {
-  if (isMember) return 'ustanici su vec clanica konfederacije';
-  if (!heldCityCount) return 'ustanici ne drze nijedan grad iz ustanka';
-  if (stillOpposed) return 'rat sa napadnutom clanicom traje (posredovanje REQ-SW-795)';
+  if (isMember) return 'ustanici su već članica konfederacije';
+  if (!heldCityCount) return 'ustanici ne drže nijedan grad iz ustanka';
+  if (stillOpposed) return 'rat sa napadnutom članicom traje (posredovanje REQ-SW-795)';
   if (survivalBlock) return survivalBlock;
   if (atWarWithConfederation) return 'ustanici su u ratu sa konfederacijom';
-  if (pendingRequest) return 'zahtjev ili ponuda prijema vec ceka odgovor';
+  if (pendingRequest) return 'zahtjev ili ponuda prijema već čeka odgovor';
   return null;
 }
 
 // Odgovor AI ustanika. wantsToJoin: ukljucen pristup konfederaciji u foreign.confederation (postojeca logika).
 function decideAdmissionOffer({ stage, wantsToJoin, relation = 0, atWarWithConfederation = false, confederationPoints = 0, rebelPoints = 0 }) {
   if (atWarWithConfederation) return verdict(false, 'u ratu smo sa konfederacijom');
-  if (wantsToJoin) return verdict(true, 'ulazimo u konfederaciju sa teritorijom koju drzimo');
+  if (wantsToJoin) return verdict(true, 'ulazimo u konfederaciju sa teritorijom koju držimo');
   if (stage !== 'offer' && relation >= UPRISING_ADMISSION_PRESSURE_ACCEPT_RELATION) {
-    return verdict(true, `popustamo pod pritiskom (odnos ${Math.round(relation)})`);
+    return verdict(true, `popuštamo pod pritiskom (odnos ${Math.round(relation)})`);
   }
   if (stage === 'ultimatum' && confederationPoints >= Math.max(1, rebelPoints) * UPRISING_ADMISSION_ULTIMATUM_STRENGTH) {
-    return verdict(true, `konfederacija je visestruko jaca (${Math.round(confederationPoints)} prema ${Math.round(rebelPoints)} poena)`);
+    return verdict(true, `konfederacija je višestruko jača (${Math.round(confederationPoints)} prema ${Math.round(rebelPoints)} poena)`);
   }
-  return verdict(false, stage === 'offer' ? 'ne trazimo pristup konfederaciji' : `ne popustamo (odnos ${Math.round(relation)})`);
+  return verdict(false, stage === 'offer' ? 'ne tražimo pristup konfederaciji' : `ne popuštamo (odnos ${Math.round(relation)})`);
 }
 
 export {

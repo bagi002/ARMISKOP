@@ -6,13 +6,13 @@ function normalizeUnitStaffingPayload(payload) {
   const staffing = {};
 
   if (payload.unitType !== undefined && payload.unitType !== null && payload.unitType !== '') {
-    if (!isUnitType(payload.unitType)) throw new Error('Tip jedinice nije podrzan.');
+    if (!isUnitType(payload.unitType)) throw new Error('Tip jedinice nije podržan.');
     staffing.unitType = payload.unitType;
   }
 
   if (payload.personnel !== undefined && payload.personnel !== null && payload.personnel !== '') {
     const personnel = Number(payload.personnel);
-    if (!Number.isInteger(personnel) || personnel < 0) throw new Error('Broj ljudi mora biti nenegativan ceo broj.');
+    if (!Number.isInteger(personnel) || personnel < 0) throw new Error('Broj ljudi mora biti nenegativan cijeli broj.');
     staffing.personnel = personnel;
   }
 

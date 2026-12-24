@@ -20,6 +20,9 @@ function readPreset() {
   }
 }
 
+// Partije nastale prije kvačica u nazivima mape (REQ-SW-1437) imaju npr. „Kraljevina Grcka“.
+const plainName = (name) => String(name ?? '').replace(/đ/g, 'dj').replace(/Đ/g, 'Dj').normalize('NFD').replace(/\p{M}/gu, '');
+
 function parseList(text) {
   try {
     const value = JSON.parse(text);
@@ -45,10 +48,11 @@ async function repairBalkanArmyNameEras(run, all) {
   );
   const repaired = [];
   for (const row of rows) {
-    const schedule = preset.scenario.nameSchedule?.[row.base_name];
+    const presetName = Object.keys(preset.scenario.nameSchedule ?? {}).find((name) => plainName(name) === plainName(row.base_name));
+    const schedule = preset.scenario.nameSchedule?.[presetName];
     if (!Array.isArray(schedule)) continue;
     const armyNames = [...new Set([
-      ...(preset.scenario.armyNames?.[row.base_name] ?? []),
+      ...(preset.scenario.armyNames?.[presetName] ?? []),
       ...parseList(row.base_army_names)
     ])];
     await run('UPDATE simulation_state_name_schedules SET schedule_json = ?, base_army_names = ? WHERE state_id = ?;',

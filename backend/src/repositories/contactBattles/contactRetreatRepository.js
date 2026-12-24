@@ -55,7 +55,7 @@ async function assignBattleRetreats(simulationId, { groupIds, centerCell, battle
       centerCell: Number(centerCell),
       minKm: rules.retreatKm
     });
-    if (!forced && (!plan || plan.breakout)) throw retreatError('Jedinica je opkoljena: povlacenje je moguce samo probojem posle poraza.');
+    if (!forced && (!plan || plan.breakout)) throw retreatError('Jedinica je opkoljena: povlačenje je moguće samo probojem poslije poraza.');
     if (!plan) {
       await applyLossRatio(simulationId, group, 1);
       await run('UPDATE simulation_army_groups SET map_order = NULL, move_progress = 0 WHERE id = ?;', [group.id]);

@@ -9,7 +9,7 @@ import PeaceTerritoryMap from './map/PeaceTerritoryMap';
 import { GameButton } from './ui';
 
 
-const MODES = [['border', 'Duz granice (km²)'], ['cells', 'Ćelije na mapi']];
+const MODES = [['border', 'Duž granice (km²)'], ['cells', 'Ćelije na mapi']];
 const BRUSH_MODES = [['add', 'Dodaj'], ['remove', 'Ukloni'], ['pan', 'Pomjeri mapu']];
 
 // Korekcija teritorije na mapi (REQ-SW-135/136, REQ-SW-147): "duz granice" bira tacku za km2 iznos,
@@ -80,7 +80,7 @@ function PeaceTransferMapPicker({ draft, update, map, holders, officials, reserv
         {isCells
           ? error || `Izabrano ${selection.length} ćelija = ${formatTerritory(selection.length * cellKm2)}. Prevuci preko teritorije davaoca; Shift + prevlačenje pomjera mapu.`
           : preview.length > 0
-            ? `Prelazi ${preview.length} ćelija ${draft.mapAnchor ? 'od izabrane tačke granice' : 'duz zajedničke granice'} (isti izbor kao na serveru). Klik na mapi mijenja tačku.`
+            ? `Prelazi ${preview.length} ćelija ${draft.mapAnchor ? 'od izabrane tačke granice' : 'duž zajedničke granice'} (isti izbor kao na serveru). Klik na mapi mijenja tačku.`
             : 'Unesi km² i opciono klikni blizu zajedničke granice da odrediš odakle se teritorija prenosi.'}
       </p>
     </div>

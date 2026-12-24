@@ -103,7 +103,7 @@ async function runAiTurnPhases(simulationId, reportPhase) {
 async function catchUpAiTurnPhases(simulationId) {
   const state = await readAiPhaseState(simulationId);
   if (!state || state.doneTurn === null || state.doneTurn >= state.turnNumber) return false;
-  console.warn(`AI faze poteza ${state.turnNumber} nisu dovrsene (prekinut obracun): dovrsavam prije sledeceg poteza.`);
+  console.warn(`AI faze poteza ${state.turnNumber} nisu dovršene (prekinut obračun): dovršavam prije sljedećeg poteza.`);
   await runAiTurnPhases(simulationId);
   return true;
 }

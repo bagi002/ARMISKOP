@@ -8,12 +8,12 @@ import { loadStateProfiles } from './stateProfileService.js';
 // Tabela "Mi i oni" i istorija odnosa para (REQ-SW-1391). Posljednja tacka istorije je sadasnja vrijednost.
 async function getStateComparisonRecord(simulationIdValue, stateIdValue, otherIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const ownId = parsePositiveInteger(stateIdValue, 'ID drzave');
-  const otherId = parsePositiveInteger(otherIdValue, 'ID druge drzave');
+  const ownId = parsePositiveInteger(stateIdValue, 'ID države');
+  const otherId = parsePositiveInteger(otherIdValue, 'ID druge države');
   const profiles = await loadStateProfiles(simulationId, [ownId, otherId]);
   const own = profiles.get(ownId);
   const other = profiles.get(otherId);
-  if (!own || !other || ownId === otherId) throw notFoundError('Drzave za poredjenje nisu pronadjene u ovoj simulaciji.', 'state_not_found');
+  if (!own || !other || ownId === otherId) throw notFoundError('Države za poređenje nisu pronađene u ovoj simulaciji.', 'state_not_found');
   const turnNumber = await findTurnNumber(simulationId);
   const key = relationKey(ownId, otherId);
   const value = (await listRelationRows(simulationId)).find((row) => relationKey(row.stateAId, row.stateBId) === key)?.value ?? 0;

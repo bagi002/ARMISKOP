@@ -28,7 +28,7 @@ function createOccupiedHandler() {
   async function plan(world, params) {
     const occupied = world.cities.filter((city) => city.holderStateId !== null && world.ownStates.has(city.holderStateId)
       && city.officialStateId !== null && !world.ownStates.has(city.officialStateId));
-    if (!occupied.length) return { actions: [], skipped: [], notes: ['Drzava ne drzi tudje gradove.'] };
+    if (!occupied.length) return { actions: [], skipped: [], notes: ['Država ne drži tuđe gradove.'] };
     const compositions = await loadCityCompositions(world.simulationId);
     const nationalityId = await findTitularNationalityId(world.simulationId, world.stateId);
     const wars = await listActiveWarSides(world.simulationId);

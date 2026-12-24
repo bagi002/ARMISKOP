@@ -22,7 +22,7 @@ import {
 import { paramOffer, paramTreaty, paramUnification } from './diplomacyAccessGuards.js';
 import { bodyRole, bodySide, playerOnBattleSide, renamesOwnSides } from './warAccessGuards.js';
 
-const UN_AUTO_CLOSE = 'U ovoj partiji glasanje traje kroz vise poteza i zatvara se samo automatski po pravilima prebrojavanja.';
+const UN_AUTO_CLOSE = 'U ovoj partiji glasanje traje kroz više poteza i zatvara se samo automatski po pravilima prebrojavanja.';
 // Iskljucenje sprovodi usvojena rezolucija, pa ga moze pokrenuti bilo koji igrac; istupanje samo vlasnik.
 const withdrawalOrExpulsion = async (ctx) => (ctx.body?.mode === 'expulsion' ? null : paramState()(ctx));
 // Brisanje cele simulacije je radnja sa liste simulacija, ne GM alat unutar igre.
@@ -32,8 +32,8 @@ const seatAction = async () => null;
 const NO_PLAYER_GUARDS = new Set([listLevelAction, seatAction]);
 // Red odluka trazi izabranog igraca; filtriranje po vlasniku radi servis (REQ-SW-575).
 const seatedPlayer = async () => null;
-const AI_COMPANIES = 'U ovoj partiji AI kompanijama naoruzanja upravljaju iskljucivo njihovi agenti.';
-const USE_READY = 'U ovoj partiji potez se pokrece kada svi igraci oznace da su spremni.';
+const AI_COMPANIES = 'U ovoj partiji AI kompanijama naoružanja upravljaju isključivo njihovi agenti.';
+const USE_READY = 'U ovoj partiji potez se pokreće kada svi igrači označe da su spremni.';
 
 // Redosled je bitan: prvo pravilo koje odgovara metodi i putanji odlucuje.
 // Mutacije bez pravila su zabranjene; citanja bez pravila su dozvoljena (tabele i statistike su javne).
@@ -181,8 +181,8 @@ async function authorizeMultiplayerRequest({ method, path, simulationId, player 
   if (!matched) {
     return method === 'GET' ? null : NOT_ALLOWED;
   }
-  if (method !== 'GET' && !playerId && !NO_PLAYER_GUARDS.has(matched.rule.guard)) return 'Izaberi igraca pre izmena u simulaciji.';
-  if (method === 'GET' && !playerId && matched.rule.guard !== allowAny) return 'Izaberi igraca da bi otvorio ovu stranicu.';
+  if (method !== 'GET' && !playerId && !NO_PLAYER_GUARDS.has(matched.rule.guard)) return 'Izaberi igrača prije izmjena u simulaciji.';
+  if (method === 'GET' && !playerId && matched.rule.guard !== allowAny) return 'Izaberi igrača da bi otvorio ovu stranicu.';
   return matched.rule.guard({ simulationId, playerId, params: matched.params, body: body ?? {} });
 }
 

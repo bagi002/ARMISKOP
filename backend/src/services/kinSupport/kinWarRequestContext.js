@@ -8,7 +8,7 @@ import { tensionsForTargets } from '../premier/warTensionService.js';
 
 // Mete objave rata po zahtjevu maticne drzave (REQ-SW-932, Issue #418): sve drzave osim nemogucih, sa
 // napetoscu i odnosom snaga iz iste procjene koju koristi premijer.
-const EXILE_BLOCKER = 'Vlada u egzilu nema teritoriju; trazi od nje ustanak.';
+const EXILE_BLOCKER = 'Vlada u egzilu nema teritoriju; traži od nje ustanak.';
 
 function pactPartners(obligations, stateId) {
   const partners = new Set();
@@ -63,7 +63,7 @@ async function loadKinWarState(world, state) {
     ownPoints: world.pointsOf(movementId),
     sponsorAtWar: sponsorEnemies.has(entry.targetId)
   }]));
-  return { blocker: targets.size ? null : 'Nema drzave kojoj moze objaviti rat.', targets, blockers };
+  return { blocker: targets.size ? null : 'Nema države kojoj može objaviti rat.', targets, blockers };
 }
 
 // Opcije za panel: mete sa procjenom i razlogom, odvojene po tome da li maticna drzava ratuje sa metom.

@@ -2,18 +2,18 @@
 const UN_WAR_MANDATE_MISSION_MODES = Object.freeze([
   {
     key: 'full_support',
-    label: 'Puna podrska',
-    hint: 'Napada protivnike odobrene strane rata. Trazi tesku povredu protivnika.'
+    label: 'Puna podrška',
+    hint: 'Napada protivnike odobrene strane rata. Traži tešku povredu protivnika.'
   },
   {
     key: 'restore_territory',
     label: 'Samo povrat teritorije',
-    hint: 'Samo oslobadja zvanicne gradove strane koju podrzava; ne napada neprijateljsku maticnu teritoriju. Trazi tesku povredu protivnika.'
+    hint: 'Samo oslobađa zvanične gradove strane koju podržava; ne napada neprijateljsku matičnu teritoriju. Traži tešku povredu protivnika.'
   },
   {
     key: 'defend_only',
     label: 'Samo odbrana',
-    hint: 'Tampon zona: brani i drzi liniju strane koju podrzava; bez napada i bez oslobadjanja.'
+    hint: 'Tampon zona: brani i drži liniju strane koju podržava; bez napada i bez oslobađanja.'
   }
 ]);
 

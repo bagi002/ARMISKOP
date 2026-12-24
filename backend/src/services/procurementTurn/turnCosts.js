@@ -24,10 +24,10 @@ async function processCompanyCosts(context, company) {
   const fixed = resolveFixedCostsPerTurn(company, context);
   const state = { cash: company.cash, dueDebt: 0 };
 
-  await payCost(context, company, state, 'overdue_costs', company.dueDebt, 'Izmirenje zaostalih troskova');
-  await payCost(context, company, state, 'maintenance', fixed.maintenance, 'Odrzavanje linija');
-  await payCost(context, company, state, 'storage', fixed.storage, 'Skladistenje');
-  await payCost(context, company, state, 'support', fixed.support, 'Podrska proizvoda');
+  await payCost(context, company, state, 'overdue_costs', company.dueDebt, 'Izmirenje zaostalih troškova');
+  await payCost(context, company, state, 'maintenance', fixed.maintenance, 'Održavanje linija');
+  await payCost(context, company, state, 'storage', fixed.storage, 'Skladištenje');
+  await payCost(context, company, state, 'support', fixed.support, 'Podrška proizvoda');
   await payCost(context, company, state, 'interest', resolveTurnInterest(context, company), 'Kamata na kredit');
 
   let creditDrawn = company.creditDrawn;

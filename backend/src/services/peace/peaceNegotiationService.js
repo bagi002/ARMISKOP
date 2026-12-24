@@ -59,7 +59,7 @@ async function openPlayerNegotiation(simulationId, warId, playerId, rawBody) {
   await loadSecessionSettlement(simulationId, warId, body);
   const { owners, aiStateIds } = await loadParties(simulationId, warId);
   const senderStateId = playerSenderState(owners, body, playerId);
-  if (senderStateId === null) throw forbidden('Mir mozes predloziti samo kada je bar jedan potpisnik tvoja drzava.');
+  if (senderStateId === null) throw forbidden('Mir možeš predložiti samo kada je bar jedan potpisnik tvoja država.');
   const sender = { playerId, stateId: senderStateId };
   const parties = resolveRoundParties(owners, body, aiStateIds, sender);
   if (!parties.requiredPlayerIds.length && !parties.requiredAiStateIds.length) return null;
@@ -126,23 +126,23 @@ async function counterRound(simulationId, negotiation, round, { body, sender, no
 
 // Otvoren pregovor ciji rat vise nije aktivan je zastario.
 async function ensureNegotiationLive(simulationId, negotiation) {
-  if (negotiation.status !== 'open') throw conflictError('Pregovor je vec zatvoren.', 'negotiation_closed');
+  if (negotiation.status !== 'open') throw conflictError('Pregovor je već zatvoren.', 'negotiation_closed');
   if (await isWarActive(simulationId, negotiation.warId)) return;
   const round = currentRound(negotiation);
-  await finish(simulationId, negotiation, round, { roundStatus: 'stale', status: 'stale', message: 'Rat vise nije aktivan.' });
-  throw conflictError('Rat vise nije aktivan; pregovor je zatvoren.', 'negotiation_stale');
+  await finish(simulationId, negotiation, round, { roundStatus: 'stale', status: 'stale', message: 'Rat više nije aktivan.' });
+  throw conflictError('Rat više nije aktivan; pregovor je zatvoren.', 'negotiation_stale');
 }
 
 async function loadForAction(simulationId, warId, negotiationId) {
   const negotiation = await findNegotiation(simulationId, negotiationId);
-  if (!negotiation || negotiation.warId !== Number(warId)) throw notFoundError('Pregovor nije pronadjen.', 'negotiation_not_found');
+  if (!negotiation || negotiation.warId !== Number(warId)) throw notFoundError('Pregovor nije pronađen.', 'negotiation_not_found');
   await ensureNegotiationLive(simulationId, negotiation);
   return negotiation;
 }
 
 async function playerName(simulationId, playerId) {
   const [row] = await all('SELECT name FROM simulation_players WHERE simulation_id = ? AND id = ?;', [simulationId, playerId]);
-  return row?.name ?? `Igrac ${playerId}`;
+  return row?.name ?? `Igrač ${playerId}`;
 }
 
 // Radnja igraca: accept | reject | counter | withdraw.
@@ -151,21 +151,21 @@ async function answerNegotiation(simulationId, warId, negotiationId, playerId, a
   const round = currentRound(negotiation);
   const allowed = describeNegotiationActions(negotiation, playerId);
   if (action === 'withdraw') {
-    if (!allowed.canWithdraw) throw forbidden('Povuci mozes samo svoju ponudu koja ceka odgovor.');
-    await finish(simulationId, negotiation, round, { roundStatus: 'withdrawn', status: 'withdrawn', message: 'Ponuda je povucena.' });
+    if (!allowed.canWithdraw) throw forbidden('Povuci možeš samo svoju ponudu koja čeka odgovor.');
+    await finish(simulationId, negotiation, round, { roundStatus: 'withdrawn', status: 'withdrawn', message: 'Ponuda je povučena.' });
   } else if (!allowed.awaitingMe) {
-    throw forbidden('Ova ponuda ne ceka tvoj odgovor.');
+    throw forbidden('Ova ponuda ne čeka tvoj odgovor.');
   } else if (action === 'accept') {
     await approveRound(simulationId, negotiation, round, { playerId });
   } else if (action === 'reject') {
     await rejectRound(simulationId, negotiation, round, `${await playerName(simulationId, playerId)} odbija ponudu.`);
   } else if (action === 'counter') {
-    if (!canCounterRound(round)) throw conflictError('Ovo je posljednja runda: ponudu mozes samo prihvatiti ili odbiti.', 'negotiation_last_round');
+    if (!canCounterRound(round)) throw conflictError('Ovo je posljednja runda: ponudu možeš samo prihvatiti ili odbiti.', 'negotiation_last_round');
     const body = cleanBody(rawBody);
     await loadSecessionSettlement(simulationId, warId, body);
     const { owners } = await loadParties(simulationId, negotiation.warId);
     const stateId = playerSenderState(owners, body, playerId) ?? playerSenderState(owners, round.body, playerId);
-    await counterRound(simulationId, negotiation, round, { body, sender: { playerId, stateId }, note: 'Kontra-ponuda igraca.' });
+    await counterRound(simulationId, negotiation, round, { body, sender: { playerId, stateId }, note: 'Kontra-ponuda igrača.' });
   } else {
     throw conflictError('Nepoznata radnja pregovora.', 'negotiation_action');
   }
@@ -177,7 +177,7 @@ async function closeStaleNegotiations(simulationId) {
   const closed = [];
   for (const negotiation of await listOpenNegotiations(simulationId)) {
     if (await isWarActive(simulationId, negotiation.warId)) continue;
-    await finish(simulationId, negotiation, currentRound(negotiation), { roundStatus: 'stale', status: 'stale', message: 'Rat vise nije aktivan.' });
+    await finish(simulationId, negotiation, currentRound(negotiation), { roundStatus: 'stale', status: 'stale', message: 'Rat više nije aktivan.' });
     closed.push(negotiation.id);
   }
   return closed;

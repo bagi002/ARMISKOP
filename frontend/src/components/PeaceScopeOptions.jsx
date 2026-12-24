@@ -2,7 +2,7 @@ const scopeOptions = [
   {
     key: 'partial',
     title: 'Djelimični sporazum',
-    detail: 'Iz rata izlaze samo izabrani učesnici. Rat se nastavlja ako obe strane i dalje imaju snage.'
+    detail: 'Iz rata izlaze samo izabrani učesnici. Rat se nastavlja ako obje strane i dalje imaju snage.'
   },
   {
     key: 'comprehensive',

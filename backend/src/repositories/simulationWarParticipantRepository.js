@@ -58,7 +58,7 @@ async function loadEligibleStateRows(simulationId, stateIds) {
   );
 
   if (rows.length !== stateIds.length) {
-    throw validationError('Jedan ili vise izabranih ucesnika ne pripadaju ovoj simulaciji.', 'participant_not_in_simulation');
+    throw validationError('Jedan ili više izabranih učesnika ne pripadaju ovoj simulaciji.', 'participant_not_in_simulation');
   }
 
   return new Map(rows.map((row) => [Number(row.id), row]));
@@ -88,7 +88,7 @@ async function joinWarParticipants(simulationId, warId, payload) {
   for (const stateId of payload.participantIds) {
     if (activeStateIds.has(stateId)) {
       throw conflictError(
-        `${stateRowById.get(stateId).name} vec aktivno ucestvuje u ovom ratu.`,
+        `${stateRowById.get(stateId).name} već aktivno učestvuje u ovom ratu.`,
         'participant_already_active'
       );
     }

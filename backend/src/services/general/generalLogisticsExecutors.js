@@ -32,8 +32,8 @@ async function executeRefill({ simulationId, armyId, plan, report }) {
     // Bez premjestenog komada (jedinica nema mjesta, Rezervu su uzele prethodne) radnja se ne prijavljuje.
     if (moved === 0 || moved === true) {
       report.actions.pop();
-      report.skipped.push({ text: `${action.name ?? 'Jedinica'}: Rezerva nema odgovarajuce oruzje za ovu jedinicu` });
-    } else report.actions[report.actions.length - 1].text += ` (premjesteno ${moved} komada)`;
+      report.skipped.push({ text: `${action.name ?? 'Jedinica'}: Rezerva nema odgovarajuće oružje za ovu jedinicu` });
+    } else report.actions[report.actions.length - 1].text += ` (premješteno ${moved} komada)`;
   }
 }
 
@@ -55,7 +55,7 @@ async function executeRecruit({ simulationId, armyId, context, plan, report }) {
       if (done && group) report.spent += Math.max(0, action.personnel - group.personnel) * SOLDIER_SALARY.active;
     } else if (action.kind === 'newUnit' && exile) {
       // Vlada u egzilu trazi od maticne drzave odobrenje za formiranje (REQ-SW-831).
-      await attempt(report, `Zahtjev maticnoj drzavi: ${action.reason}`, () => requestUnitFormation(simulationId, armyId, exile, {
+      await attempt(report, `Zahtjev matičnoj državi: ${action.reason}`, () => requestUnitFormation(simulationId, armyId, exile, {
         type: 'unit', parentGroupId: branchParentId(context.army, action.unitType), unitType: action.unitType, personnel: action.personnel, nameIsAuto: true
       }));
     } else if (action.kind === 'newUnit') {
@@ -98,7 +98,7 @@ async function executeProcurementAction({ simulationId, armyId, stateId, action,
   // General odmah bira ponudu (REQ-SW-504); bez vazece ponude tender ostaje otvoren do roka (REQ-SW-289).
   const bid = await awardBestBid(simulationId, tender, { autoAwarded: false, preferProducts: true });
   if (!bid) {
-    report.skipped.push({ text: `Tender ${action.category}: nijedna ponuda nije prihvatljiva, tender ceka rok` });
+    report.skipped.push({ text: `Tender ${action.category}: nijedna ponuda nije prihvatljiva, tender čeka rok` });
     return;
   }
   const what = bid.kind === 'development' ? `razvoj novog modela (${bid.companyName ?? 'kompanija'})` : `${bid.productName ?? 'proizvod'} (${bid.companyName ?? 'kompanija'})`;
@@ -113,7 +113,7 @@ async function executeBuy({ simulationId, armyId, stateId, context, plan, params
       continue;
     }
     if (budget <= 0) {
-      report.skipped.push({ text: `${action.name}: budzet za kupovinu je potrosen` });
+      report.skipped.push({ text: `${action.name}: budžet za kupovinu je potrošen` });
       continue;
     }
     try {

@@ -26,7 +26,7 @@ async function absorbedStateGuard(request, response, next) {
     );
     if (!row) return next();
     return response.status(409).json({
-      message: `Drzava ${row.name} vise ne postoji: ujedinila se sa drzavom ${row.host_name ?? 'domacinom'}.`,
+      message: `Država ${row.name} više ne postoji: ujedinila se sa državom ${row.host_name ?? 'domacinom'}.`,
       code: 'state_unified'
     });
   } catch (error) {

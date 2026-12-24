@@ -16337,4 +16337,16 @@ MapUnitOrderButtons910 ..> mapOrderLocks910
 useOrderPreview910 ..> orderPreviewUi910
 useOrderPreview910 ..> orderPreviewService910 : GET order-preview
 orderPreviewService910 --> unitOrderRepository910 : isPreview = true
+
+' REQ-SW-1437: Tekst sa kvačicama i pretraga bez njih (#873)
+class searchText873 <<module>> {
+  +normalizeSearch(value)
+  +matchesSearch(query, ...texts)
+}
+class playerTextScanner873 <<test>> {
+  +collectPlayerTexts() : {text, file, line}[]
+  +findPlainWords(texts, skipFile)
+}
+class DirectoryFilters873 <<module>>
+DirectoryFilters873 ..> searchText873
 @enduml

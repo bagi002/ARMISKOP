@@ -6,7 +6,7 @@ import { isCityEligible } from './ministryDirectiveCore.js';
 // udio rodjenih, po istoj cijeni i iz iste kase. Brojke cekaju potvrdu vlasnika.
 const NATION_GROWTH_GOAL = 'own_nation';
 const NATION_GROWTH = Object.freeze({
-  label: 'Vecina svoje nacije u gradovima',
+  label: 'Većina svoje nacije u gradovima',
   // Pocinje ispod 50%; jednom pokrenuto traje do 55% (histereza).
   startPercent: 50,
   stopPercent: 55,
@@ -68,7 +68,7 @@ function isNationCity(city, nation, directive) {
 }
 
 function describeReason(nation, city, birthBefore) {
-  return `Nasa nacija ${nation.sharePercent.toFixed(1)}% stanovnika gradova drzave (cilj vecina); u gradu ${Math.round(city.ownSharePercent ?? 0)}%, rodjenih bilo ${birthBefore.toFixed(1)}%`;
+  return `Naša nacija ${nation.sharePercent.toFixed(1)}% stanovnika gradova države (cilj većina); u gradu ${Math.round(city.ownSharePercent ?? 0)}%, rođenih bilo ${birthBefore.toFixed(1)}%`;
 }
 
 // plan: createPlan infrastrukture (remaining, cities sa spent, actions, skip). Trosi najvise limit; ponovni poziv
@@ -112,7 +112,7 @@ function runNationGrowth(plan, nation, cities, directive, limit) {
   });
   const spent = budget - left;
   plan.remaining -= spent;
-  if (spent <= 0 && !raised.size) plan.skip(NATION_GROWTH_GOAL, `Nasa nacija je ${nation.sharePercent.toFixed(1)}% stanovnika gradova drzave, ali nema novca ili grada za ulaganje u rodjene.`);
+  if (spent <= 0 && !raised.size) plan.skip(NATION_GROWTH_GOAL, `Naša nacija je ${nation.sharePercent.toFixed(1)}% stanovnika gradova države, ali nema novca ili grada za ulaganje u rođene.`);
   return spent;
 }
 

@@ -41,7 +41,7 @@ function countUnContingentEngagements(engagements) {
 function ensureSingleUnContingentSide({ attackerEngagements, defenderEngagements }) {
   if (countUnContingentEngagements(attackerEngagements) > 0 && countUnContingentEngagements(defenderEngagements) > 0) {
     throw validationError(
-      'UN jedinice u jednoj bitci mogu podrzati samo jednu stranu.',
+      'UN jedinice u jednoj bitci mogu podržati samo jednu stranu.',
       'un_contingent_both_sides'
     );
   }
@@ -56,7 +56,7 @@ async function ensureUnContingentMatchesBattleSide(battleId, side, engagements) 
 
   if (existingSide && existingSide !== side) {
     throw conflictError(
-      'UN jedinice u ovoj bitci vec podrzavaju suprotnu stranu, pa ne mogu pojacati ovu stranu.',
+      'UN jedinice u ovoj bitci već podržavaju suprotnu stranu, pa ne mogu pojačati ovu stranu.',
       'un_contingent_opposite_side'
     );
   }
@@ -113,9 +113,9 @@ async function resolveSideUnContingent({ simulationId, context, warSide, role, s
   }
 
   await ensureNoUnUnitsSelected(simulationId, context.unEntity.stateId, selectedGroupIds, mayNotAttack
-    ? { message: `${sideLabel}: mandat UN vojske je odbrambeni, pa UN jedinice ne mogu ucestvovati u napadu.`, code: 'un_mandate_defensive_only' }
+    ? { message: `${sideLabel}: mandat UN vojske je odbrambeni, pa UN jedinice ne mogu učestvovati u napadu.`, code: 'un_mandate_defensive_only' }
     : {
-      message: `${sideLabel}: UN jedinice mogu ucestvovati samo na strani rata za koju postoji vazeca rezolucija o mandatu UN vojske.`,
+      message: `${sideLabel}: UN jedinice mogu učestvovati samo na strani rata za koju postoji važeća rezolucija o mandatu UN vojske.`,
       code: 'un_mandate_missing'
     });
   return null;

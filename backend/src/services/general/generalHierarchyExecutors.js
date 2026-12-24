@@ -27,9 +27,9 @@ async function attachToHolding(simulationId, armyId, groupId, parentGroupId) {
 // allowMany: teritorijalno rasformiranje razbacane formacije u miru (REQ-SW-811) sa vise podjedinica.
 async function dissolveHolding(simulationId, armyId, holdingId, { allowMany = false } = {}) {
   const [holding] = await all('SELECT parent_group_id FROM simulation_army_groups WHERE simulation_id = ? AND army_id = ? AND id = ?;', [simulationId, armyId, holdingId]);
-  if (!holding) throw new Error('Formacija vise ne postoji.');
+  if (!holding) throw new Error('Formacija više ne postoji.');
   const children = await all('SELECT id FROM simulation_army_groups WHERE simulation_id = ? AND army_id = ? AND parent_group_id = ?;', [simulationId, armyId, holdingId]);
-  if (children.length > 1 && !allowMany) throw new Error('Formacija ima vise podjedinica.');
+  if (children.length > 1 && !allowMany) throw new Error('Formacija ima više podjedinica.');
   const parentGroupId = holding.parent_group_id === null ? null : Number(holding.parent_group_id);
   for (const child of children) await updateSimulationArmyGroup(simulationId, armyId, Number(child.id), { parentGroupId });
   await deleteSimulationArmyGroup(simulationId, armyId, holdingId);

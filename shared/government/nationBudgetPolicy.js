@@ -44,7 +44,7 @@ function applyNationBudget(plan, nation, { expectedIncome = 0, cycleTurns = 1, m
   const lines = plan.lines.map((line) => ({
     ...line, share: shares[line.key], reasons: line.key === key ? [reason, ...line.reasons] : line.reasons
   }));
-  const note = `Nasa nacija nema vecinu u gradovima drzave: Infrastruktura dobija +${moved}% priliva iz civilnih kasa, Vojska ostaje ${shares[STATE_BUDGET.MILITARY]}%.`;
+  const note = `Naša nacija nema većinu u gradovima države: Infrastruktura dobija +${moved}% priliva iz civilnih kasa, Vojska ostaje ${shares[STATE_BUDGET.MILITARY]}%.`;
   return { ...plan, shares, lines, notes: [...plan.notes, note], nationShift: { points: moved, cuts } };
 }
 

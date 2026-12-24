@@ -34,12 +34,12 @@ function isUprisingLosing(history = []) {
 }
 
 function assessUprisingLegitimacy({ elapsedMonths = 0, heldCityCount = 0, losing = false }) {
-  if (!heldCityCount) return { legitimate: false, reason: 'ustanici ne drze nijedan grad iz ustanka' };
+  if (!heldCityCount) return { legitimate: false, reason: 'ustanici ne drže nijedan grad iz ustanka' };
   if (elapsedMonths < UPRISING_LEGITIMACY_MONTHS) {
     return { legitimate: false, reason: `ustanak traje ${elapsedMonths} od potrebnih ${UPRISING_LEGITIMACY_MONTHS} mjeseci` };
   }
   if (losing) return { legitimate: false, reason: `ustanici gube teritoriju zadnjih ${UPRISING_LOSING_WINDOW_TURNS} poteza` };
-  return { legitimate: true, reason: `ustanak traje ${elapsedMonths} mjeseci i drzi ${heldCityCount} gradova` };
+  return { legitimate: true, reason: `ustanak traje ${elapsedMonths} mjeseci i drži ${heldCityCount} gradova` };
 }
 
 function isUprisingSettlementDue({ elapsedMonths = 0, legitimate = false }) {
@@ -49,9 +49,9 @@ function isUprisingSettlementDue({ elapsedMonths = 0, legitimate = false }) {
 // Odgovor AI strane na rjesenje konfederacije: ustanici ulaze u konfederaciju sa teritorijom koju drze.
 // role: 'rebel' | 'target'. Napadnuta clanica pristaje dok ustanak ima legitimitet; kada ga gubi, ona pobjedjuje.
 function decideUprisingSettlement({ role, legitimate, reason = '' }) {
-  if (!legitimate) return verdict(false, `rjesenje ne vazi: ${reason}`);
-  if (role === 'rebel') return verdict(true, 'ulazimo u konfederaciju sa teritorijom koju drzimo');
-  return verdict(true, `rat traje predugo, konfederacija ga rjesava (${reason})`);
+  if (!legitimate) return verdict(false, `rješenje ne važi: ${reason}`);
+  if (role === 'rebel') return verdict(true, 'ulazimo u konfederaciju sa teritorijom koju držimo');
+  return verdict(true, `rat traje predugo, konfederacija ga rješava (${reason})`);
 }
 
 // Glasanje o prijemu ustanika: napadnuta clanica ne glasa (nema veto), dovoljna je polovina ostalih clanica.

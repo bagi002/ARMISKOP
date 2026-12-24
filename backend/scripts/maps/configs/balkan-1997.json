@@ -1,7 +1,7 @@
 {
   "id": "balkan-1997",
   "name": "Balkan 1997",
-  "description": "Stvarna geografija Balkana 1997 (Natural Earth 1:10m + dejtonski entiteti): nezavisne drzave bivse Jugoslavije, BiH kao konfederacija Republike Srpske i Federacije BiH (Brcko i koridor pod RS, Gorazde spojeno sa Federacijom), Madjarska, Bugarska, Grcka, Albanija i Rumunija. 1 celija = 100 km²; svaka teritorija je povezana, bez eksklava i udaljenih ostrva.",
+  "description": "Stvarna geografija Balkana 1997 (Natural Earth 1:10m + dejtonski entiteti): nezavisne države bivše Jugoslavije, BiH kao konfederacija Republike Srpske i Federacije BiH (Brčko i koridor pod RS, Goražde spojeno sa Federacijom), Mađarska, Bugarska, Grčka, Albanija i Rumunija. 1 ćelija = 100 km²; svaka teritorija je povezana, bez eksklava i udaljenih ostrva.",
   "suggestedStartYear": 1997,
   "seed": "natural-earth-balkan-1997",
   "bbox": [
@@ -148,7 +148,7 @@
           20.457
         ],
         [
-          "Pristina",
+          "Priština",
           42.663,
           21.166
         ],
@@ -158,7 +158,7 @@
           19.845
         ],
         [
-          "Nis",
+          "Niš",
           43.321,
           21.896
         ],
@@ -183,7 +183,7 @@
           19.263
         ],
         [
-          "Niksic",
+          "Nikšić",
           42.773,
           18.944
         ]
@@ -255,7 +255,7 @@
       ]
     },
     {
-      "name": "Grcka",
+      "name": "Grčka",
       "iso": [
         "GRC"
       ],
@@ -308,7 +308,7 @@
           19.818
         ],
         [
-          "Drac",
+          "Drač",
           41.323,
           19.455
         ],
@@ -328,7 +328,7 @@
       "startingBudgetEur": 900000,
       "cities": [
         [
-          "Bukurest",
+          "Bukurešt",
           44.426,
           26.103
         ],
@@ -338,17 +338,17 @@
           28.635
         ],
         [
-          "Jasi",
+          "Jaši",
           47.158,
           27.601
         ],
         [
-          "Temisvar",
+          "Temišvar",
           45.749,
           21.227
         ],
         [
-          "Kluz",
+          "Kluž",
           46.771,
           23.59
         ],
@@ -358,7 +358,7 @@
           28.008
         ],
         [
-          "Brasov",
+          "Brašov",
           45.658,
           25.601
         ],
@@ -370,7 +370,7 @@
       ]
     },
     {
-      "name": "Madjarska",
+      "name": "Mađarska",
       "iso": [
         "HUN"
       ],
@@ -378,7 +378,7 @@
       "startingBudgetEur": 600000,
       "cities": [
         [
-          "Budimpesta",
+          "Budimpešta",
           47.498,
           19.04
         ],
@@ -388,7 +388,7 @@
           21.639
         ],
         [
-          "Miskolc",
+          "Miškolc",
           48.103,
           20.778
         ],
@@ -398,7 +398,7 @@
           20.148
         ],
         [
-          "Pecuj",
+          "Pečuj",
           46.072,
           18.233
         ]
@@ -465,7 +465,7 @@
       },
       {
         "a": "Makedonija",
-        "b": "Grcka",
+        "b": "Grčka",
         "value": -15
       },
       {
@@ -480,16 +480,16 @@
       },
       {
         "a": "Srbija",
-        "b": "Grcka",
+        "b": "Grčka",
         "value": 35
       },
       {
-        "a": "Grcka",
+        "a": "Grčka",
         "b": "Albanija",
         "value": -5
       },
       {
-        "a": "Grcka",
+        "a": "Grčka",
         "b": "Bugarska",
         "value": 20
       },
@@ -510,21 +510,21 @@
       },
       {
         "a": "Rumunija",
-        "b": "Madjarska",
+        "b": "Mađarska",
         "value": 15
       },
       {
-        "a": "Madjarska",
+        "a": "Mađarska",
         "b": "Srbija",
         "value": -10
       },
       {
-        "a": "Madjarska",
+        "a": "Mađarska",
         "b": "Hrvatska",
         "value": 25
       },
       {
-        "a": "Madjarska",
+        "a": "Mađarska",
         "b": "Slovenija",
         "value": 30
       },
@@ -557,10 +557,10 @@
       "Crna Gora": [],
       "Makedonija": [],
       "Bugarska": [],
-      "Grcka": [],
+      "Grčka": [],
       "Albanija": [],
       "Rumunija": [],
-      "Madjarska": []
+      "Mađarska": []
     },
     "armyNames": {
       "BiH": [
@@ -590,17 +590,17 @@
       "Bugarska": [
         "Bugarska armija"
       ],
-      "Grcka": [
-        "Grcka vojska"
+      "Grčka": [
+        "Grčka vojska"
       ],
       "Albanija": [
-        "Oruzane snage Albanije"
+        "Oružane snage Albanije"
       ],
       "Rumunija": [
         "Rumunska armija"
       ],
-      "Madjarska": [
-        "Madjarska vojska"
+      "Mađarska": [
+        "Mađarska vojska"
       ]
     },
     "confederationRules": {
@@ -627,17 +627,17 @@
       "BiH",
       "Makedonija",
       "Bugarska",
-      "Grcka",
+      "Grčka",
       "Albanija",
       "Rumunija",
-      "Madjarska"
+      "Mađarska"
     ]
   },
   "countriesResolution": "10m",
   "borderFixes": [
     {
       "to": "Republika Srpska",
-      "why": "Brcko 1997: grad i Posavski koridor drzi RS (Distrikt tek od 1999/2000)",
+      "why": "Brčko 1997: grad i Posavski koridor drzi RS (Distrikt tek od 1999/2000)",
       "line": [
         [
           44.92,
@@ -655,7 +655,7 @@
     },
     {
       "to": "Federacija BiH",
-      "why": "Gorazde: dejtonski koridor prema Sarajevu",
+      "why": "Goražde: dejtonski koridor prema Sarajevu",
       "line": [
         [
           43.82,
@@ -715,7 +715,7 @@
     },
     {
       "to": "Republika Srpska",
-      "why": "Zaledje Dubrovnika: usamljena celija FBiH odsjecena sirinom heksagona",
+      "why": "Zaledje Dubrovnika: usamljena ćelija FBiH odsjecena sirinom heksagona",
       "line": [
         [
           42.65,
@@ -778,7 +778,7 @@
       ]
     },
     {
-      "to": "Grcka",
+      "to": "Grčka",
       "why": "Bez eksklava: Krf spojen sa Grckom preko uskog moreuza",
       "line": [
         [
@@ -817,7 +817,7 @@
     },
     {
       "to": "Republika Srpska",
-      "why": "Sirina RS: Brcko",
+      "why": "Sirina RS: Brčko",
       "line": [
         [
           44.757,
@@ -855,7 +855,7 @@
     },
     {
       "to": "Republika Srpska",
-      "why": "Sirina RS: Foca - Cajnice, pomak granice Crne Gore za dvije celije",
+      "why": "Sirina RS: Foča - Cajnice, pomak granice Crne Gore za dvije celije",
       "line": [
         [
           43.494,
@@ -868,7 +868,7 @@
       ]
     },
     {
-      "to": "Grcka",
+      "to": "Grčka",
       "why": "Krfski moreuz: juzni dio spojen sa kopnom",
       "line": [
         [
@@ -929,10 +929,10 @@
       "Drau": "Drava",
       "Haliacmon": "Alijakmon",
       "Strymnas": "Struma",
-      "Mures": "Moris",
+      "Mureš": "Moris",
       "Drin": "Drim",
       "Ialomita": "Jalomica",
-      "Bratul Sfintu Gheorghe": "Dunav (Sveti Djordje)",
+      "Bratul Sfintu Gheorghe": "Dunav (Sveti Đorđe)",
       "Bratul Sulina": "Dunav (Sulina)",
       "Borcea": "Dunav (Borca)"
     },

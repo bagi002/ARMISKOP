@@ -8,7 +8,7 @@ function HostedEmbassiesCard({ simulationId, embassies = [], title = 'Strane amb
   return (
     <GamePanel chamfered={false} className="hosted-embassies" eyebrow={`Ambasada: ${embassies.length} · diplomata: ${diplomatCount}`} title={title}>
       {embassies.length === 0 ? (
-        <EmptyState title="Nema stranih ambasada" message="Kada druga država izgradi ambasadu ovdje, vidjeces je sa njenim diplomatama." />
+        <EmptyState title="Nema stranih ambasada" message="Kada druga država izgradi ambasadu ovdje, vidjećeš je sa njenim diplomatama." />
       ) : (
         <ul className="hosted-embassy-list">
           {embassies.map((embassy) => (

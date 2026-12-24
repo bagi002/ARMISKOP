@@ -108,7 +108,7 @@ function reinforce(world, pool, own, ctx) {
     const city = ranked[0]?.city ?? [...own].sort((left, right) => distanceKm(world, block.cell, left.cell) - distanceKm(world, block.cell, right.cell))[0];
     if (!city) return;
     ctx.committed.push({ cell: city.cell, strength: block.strength });
-    const action = order(world, block, { type: 'garrison', targetCityId: city.id }, `Ustanici: pojacanje grada ${city.name}`, ctx);
+    const action = order(world, block, { type: 'garrison', targetCityId: city.id }, `Ustanici: pojačanje grada ${city.name}`, ctx);
     if (action) ctx.actions.push(action);
   });
 }
@@ -137,10 +137,10 @@ function planInsurgentMoves(world, params = {}) {
   ctx.actions.push(...idleWarOrders(world, idle, ctx.actions));
   const notes = [
     ...battlePlan.notes,
-    `Ustanici: drzimo ${ctx.held}/${own.length} svojih gradova; napad na ${ctx.attacked.length} slabo branjenih gradova`
+    `Ustanici: držimo ${ctx.held}/${own.length} svojih gradova; napad na ${ctx.attacked.length} slabo branjenih gradova`
       + `${ctx.attacked.length ? ` (${ctx.attacked.slice(0, 5).join(', ')})` : ''}; jaka odbrana, bez napada: ${ctx.tooStrong}.`
   ];
-  if (ctx.abandoned.length) notes.push(`Ustanici: bez pojacanja pred nadmocnim neprijateljem: ${ctx.abandoned.slice(0, 5).join(', ')}.`);
+  if (ctx.abandoned.length) notes.push(`Ustanici: bez pojačanja pred nadmoćnim neprijateljem: ${ctx.abandoned.slice(0, 5).join(', ')}.`);
   return { actions: ctx.actions, notes, sectors: [] };
 }
 

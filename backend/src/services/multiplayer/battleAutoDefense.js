@@ -24,7 +24,7 @@ async function requireDefenderSelection(simulationId, owners, defender, payload,
 async function ensureNoForeignDefenders(simulationId, payload, playerId) {
   const owners = await listGroupPlayers(simulationId, payload.defenderGroupIds);
   if (owners.some((owner) => owner !== null && owner !== playerId)) {
-    throw validationError('Jedinicama drzava drugog igraca upravlja samo taj igrac.', 'foreign_defender_units');
+    throw validationError('Jedinicama država drugog igrača upravlja samo taj igrač.', 'foreign_defender_units');
   }
   return payload;
 }

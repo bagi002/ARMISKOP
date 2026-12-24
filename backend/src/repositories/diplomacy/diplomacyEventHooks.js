@@ -13,7 +13,7 @@ async function recordGrantRelation(simulationId, fromStateId, toStateId, amount,
 async function recordCreditRepaid(simulationId, transferRow) {
   await applyDiplomacyEvent(simulationId, {
     stateAId: Number(transferRow.to_state_id), stateBId: Number(transferRow.from_state_id), kind: 'credit_repaid',
-    relationDelta: RELATION_DELTAS.creditRepaid, note: 'Kredit otplacen', refKey: `credit_repaid:${transferRow.id}`
+    relationDelta: RELATION_DELTAS.creditRepaid, note: 'Kredit otplaćen', refKey: `credit_repaid:${transferRow.id}`
   });
 }
 
@@ -21,7 +21,7 @@ async function recordCreditRepaid(simulationId, transferRow) {
 async function recordCreditDefault(simulationId, transferRow) {
   await applyDiplomacyEvent(simulationId, {
     stateAId: Number(transferRow.to_state_id), stateBId: Number(transferRow.from_state_id), kind: 'credit_default',
-    relationDelta: RELATION_DELTAS.creditDefault, note: 'Rata kredita nije pokrivena budzetom', refKey: `credit_default:${transferRow.id}`
+    relationDelta: RELATION_DELTAS.creditDefault, note: 'Rata kredita nije pokrivena budžetom', refKey: `credit_default:${transferRow.id}`
   });
 }
 

@@ -1,6 +1,6 @@
 {
   "id": "balkan-1950",
-  "note": "Popis 1961 (Jugoslavija), 1956 (Rumunija, Bugarska), 1961 (Grcka), 1960 (Albanija). Republicki odnosi prate popise; gradski procenti su PROCJENE za igru, nisu prepisane popisne tabele. Za Pristinu je provjeren red velicine za 1961 (Albanci oko polovine grada). NR BiH ima titularne Muslimane iako su Srbi 1961 bili najbrojniji.",
+  "note": "Popis 1961 (Jugoslavija), 1956 (Rumunija, Bugarska), 1961 (Grčka), 1960 (Albanija). Republicki odnosi prate popise; gradski procenti su PROCJENE za igru, nisu prepisane popisne tabele. Za Pristinu je provjeren red velicine za 1961 (Albanci oko polovine grada). NR BiH ima titularne Muslimane iako su Srbi 1961 bili najbrojniji.",
   "nationalities": [
     {
       "id": "yu",
@@ -69,7 +69,7 @@
     },
     {
       "id": "mad",
-      "name": "Madjari",
+      "name": "Mađari",
       "color": "#62a35a"
     },
     {
@@ -126,10 +126,10 @@
     "NR Crna Gora": "cg",
     "NR Makedonija": "mak",
     "NR Bugarska": "bug",
-    "Kraljevina Grcka": "gr",
+    "Kraljevina Grčka": "gr",
     "NR Albanija": "alb",
     "NR Rumunija": "rum",
-    "Madjarska": "mad"
+    "Mađarska": "mad"
   },
   "cities": {
     "Ljubljana": {
@@ -243,7 +243,7 @@
       "rum": 0.5,
       "ost": 5
     },
-    "Nis": {
+    "Niš": {
       "srb": 92,
       "cg": 1.5,
       "rom": 2,
@@ -253,7 +253,7 @@
       "hr": 0.8,
       "ost": 1.2
     },
-    "Pristina": {
+    "Priština": {
       "alb": 50,
       "srb": 32,
       "tur": 8,
@@ -282,7 +282,7 @@
       "hr": 0.5,
       "ost": 2
     },
-    "Niksic": {
+    "Nikšić": {
       "cg": 93,
       "srb": 3,
       "mus": 2,
@@ -396,13 +396,13 @@
       "rom": 0.8,
       "ost": 0.5
     },
-    "Drac": {
+    "Drač": {
       "alb": 98,
       "gr": 0.5,
       "rom": 0.8,
       "ost": 0.7
     },
-    "Bukurest": {
+    "Bukurešt": {
       "rum": 94,
       "mad": 1,
       "nem": 0.6,
@@ -410,7 +410,7 @@
       "rom": 0.7,
       "ost": 0.7
     },
-    "Kluz": {
+    "Kluž": {
       "rum": 48.5,
       "mad": 47.5,
       "jev": 2.5,
@@ -418,7 +418,7 @@
       "rom": 0.4,
       "ost": 0.3
     },
-    "Temisvar": {
+    "Temišvar": {
       "rum": 53.5,
       "mad": 21,
       "nem": 17,
@@ -426,7 +426,7 @@
       "jev": 4.5,
       "ost": 1.5
     },
-    "Jasi": {
+    "Jaši": {
       "rum": 87,
       "jev": 11,
       "rom": 1,
@@ -440,7 +440,7 @@
       "rom": 0.5,
       "ost": 2.2
     },
-    "Brasov": {
+    "Brašov": {
       "rum": 73,
       "mad": 15.5,
       "nem": 9.5,
@@ -540,13 +540,13 @@
       "slo": 1,
       "ost": 2
     },
-    "Vojnic": {
+    "Vojnić": {
       "srb": 90,
       "hr": 7,
       "yu": 1,
       "ost": 2
     },
-    "Gospic": {
+    "Gospić": {
       "hr": 57,
       "srb": 41,
       "ost": 2
@@ -568,7 +568,7 @@
       "ita": 1,
       "ost": 2
     },
-    "Sibenik": {
+    "Šibenik": {
       "hr": 87,
       "srb": 10,
       "yu": 1,
@@ -591,7 +591,7 @@
       "mus": 2,
       "ost": 8
     },
-    "Varazdin": {
+    "Varaždin": {
       "hr": 96,
       "srb": 1,
       "slo": 1,
@@ -638,14 +638,14 @@
       "yu": 8,
       "ost": 2
     },
-    "Bihac": {
+    "Bihać": {
       "mus": 63,
       "srb": 20,
       "hr": 10,
       "yu": 5,
       "ost": 2
     },
-    "Foca": {
+    "Foča": {
       "srb": 49,
       "mus": 47,
       "yu": 3,
@@ -679,20 +679,20 @@
       "yu": 6,
       "ost": 1
     },
-    "Gorazde": {
+    "Goražde": {
       "mus": 58,
       "srb": 38,
       "yu": 3,
       "ost": 1
     },
-    "Brcko": {
+    "Brčko": {
       "mus": 38,
       "hr": 27,
       "srb": 25,
       "yu": 8,
       "ost": 2
     },
-    "Siroki Brijeg": {
+    "Široki Brijeg": {
       "hr": 99,
       "ost": 1
     },
@@ -703,7 +703,7 @@
       "yu": 5,
       "ost": 2
     },
-    "Visegrad": {
+    "Višegrad": {
       "mus": 54,
       "srb": 43,
       "yu": 2,
@@ -722,7 +722,7 @@
       "yu": 2,
       "ost": 1
     },
-    "Gradiska": {
+    "Gradiška": {
       "srb": 57,
       "mus": 22,
       "hr": 14,
@@ -755,7 +755,7 @@
       "nem": 1,
       "ost": 9
     },
-    "Pancevo": {
+    "Pančevo": {
       "srb": 63,
       "mad": 6,
       "slk": 6,
@@ -765,7 +765,7 @@
       "yu": 2,
       "ost": 12
     },
-    "Vrsac": {
+    "Vršac": {
       "srb": 53,
       "rum": 16,
       "mad": 16,
@@ -794,7 +794,7 @@
       "yu": 2,
       "ost": 4
     },
-    "Sabac": {
+    "Šabac": {
       "srb": 97,
       "ost": 3
     },
@@ -802,7 +802,7 @@
       "srb": 98,
       "ost": 2
     },
-    "Cacak": {
+    "Čačak": {
       "srb": 97,
       "cg": 1,
       "ost": 2
@@ -812,7 +812,7 @@
       "cg": 2,
       "ost": 2
     },
-    "Uzice": {
+    "Užice": {
       "srb": 97,
       "cg": 1,
       "ost": 2
@@ -822,7 +822,7 @@
       "rom": 2,
       "ost": 3
     },
-    "Zajecar": {
+    "Zaječar": {
       "srb": 89,
       "rom": 2,
       "ost": 9
@@ -856,7 +856,7 @@
       "srb": 17,
       "ost": 3
     },
-    "Presevo": {
+    "Preševo": {
       "alb": 70,
       "srb": 25,
       "rom": 3,
@@ -870,7 +870,7 @@
       "rom": 3,
       "ost": 2
     },
-    "Pec": {
+    "Peć": {
       "alb": 61,
       "srb": 21,
       "cg": 12,
@@ -892,13 +892,13 @@
       "rom": 2,
       "ost": 2
     },
-    "Urosevac": {
+    "Uroševac": {
       "alb": 70,
       "srb": 26,
       "rom": 2,
       "ost": 2
     },
-    "Djakovica": {
+    "Đakovica": {
       "alb": 90,
       "srb": 3,
       "cg": 3,
@@ -955,7 +955,7 @@
       "srb": 2,
       "ost": 1
     },
-    "Rozaje": {
+    "Rožaje": {
       "mus": 88,
       "cg": 8,
       "alb": 3,
@@ -980,7 +980,7 @@
       "rom": 2,
       "ost": 1
     },
-    "Stip": {
+    "Štip": {
       "mak": 90,
       "tur": 6,
       "rom": 2,
@@ -1003,7 +1003,7 @@
       "srb": 2,
       "ost": 2
     },
-    "Kicevo": {
+    "Kičevo": {
       "mak": 52,
       "alb": 43,
       "tur": 4,
@@ -1026,7 +1026,7 @@
       "rom": 3,
       "ost": 2
     },
-    "Sumen": {
+    "Šumen": {
       "bug": 70,
       "tur": 25,
       "rom": 3,
@@ -1038,7 +1038,7 @@
       "rom": 3,
       "ost": 2
     },
-    "Krdzali": {
+    "Krdžali": {
       "tur": 68,
       "bug": 30,
       "ost": 2
@@ -1171,13 +1171,13 @@
     "Korint": {
       "gr": 100
     },
-    "Korca": {
+    "Korča": {
       "alb": 93,
       "gr": 2,
       "mak": 1,
       "ost": 4
     },
-    "Djirokastra": {
+    "Đirokastra": {
       "alb": 68,
       "gr": 30,
       "ost": 2
@@ -1199,14 +1199,14 @@
       "alb": 98,
       "ost": 2
     },
-    "Kukes": {
+    "Kukeš": {
       "alb": 100
     },
     "Fier": {
       "alb": 96,
       "ost": 4
     },
-    "Ljes": {
+    "Lješ": {
       "alb": 100
     },
     "Pogradec": {
@@ -1233,7 +1233,7 @@
       "mad": 5,
       "ost": 3
     },
-    "Targu Mures": {
+    "Targu Mureš": {
       "mad": 74,
       "rum": 23,
       "ost": 3
@@ -1260,20 +1260,20 @@
       "ukr": 2,
       "ost": 3
     },
-    "Sucava": {
+    "Sučava": {
       "rum": 93,
       "ukr": 3,
       "ost": 4
     },
-    "Ploesti": {
+    "Ploešti": {
       "rum": 97,
       "ost": 3
     },
-    "Pitesti": {
+    "Pitešti": {
       "rum": 99,
       "ost": 1
     },
-    "Tulca": {
+    "Tulča": {
       "rum": 82,
       "ukr": 6,
       "tur": 2,
@@ -1284,7 +1284,7 @@
       "mad": 2,
       "ost": 3
     },
-    "Resica": {
+    "Rešica": {
       "rum": 70,
       "nem": 18,
       "mad": 5,
@@ -1302,7 +1302,7 @@
       "nem": 3,
       "ost": 3
     },
-    "Budimpesta": {
+    "Budimpešta": {
       "mad": 95,
       "rom": 1.5,
       "nem": 0.7,
@@ -1315,7 +1315,7 @@
       "rum": 0.2,
       "ost": 1.3
     },
-    "Miskolc": {
+    "Miškolc": {
       "mad": 93.5,
       "rom": 4.5,
       "slk": 0.4,
@@ -1327,7 +1327,7 @@
       "srb": 0.4,
       "ost": 1.7
     },
-    "Pecuj": {
+    "Pečuj": {
       "mad": 92,
       "nem": 3.5,
       "hr": 1.5,
@@ -1422,12 +1422,12 @@
       "slo": 98,
       "hr": 2
     },
-    "Cakovec": {
+    "Čakovec": {
       "hr": 98,
       "srb": 1,
       "slo": 1
     },
-    "Djakovo": {
+    "Đakovo": {
       "hr": 85,
       "srb": 7,
       "ost": 5,
@@ -1464,14 +1464,14 @@
     "Loznica": {
       "srb": 100
     },
-    "Pozarevac": {
+    "Požarevac": {
       "srb": 96,
       "hr": 1,
       "slo": 1,
       "cg": 1,
       "ost": 1
     },
-    "Krusevac": {
+    "Kruševac": {
       "srb": 99,
       "cg": 1
     },
@@ -1492,7 +1492,7 @@
       "mak": 1,
       "alb": 1
     },
-    "Paracin": {
+    "Paraćin": {
       "srb": 100
     },
     "Prijepolje": {
@@ -1502,7 +1502,7 @@
       "cg": 1,
       "yu": 1
     },
-    "Kocani": {
+    "Kočani": {
       "mak": 94,
       "ost": 4,
       "mus": 1,
@@ -1523,7 +1523,7 @@
       "rom": 2,
       "ost": 2
     },
-    "Pazardzik": {
+    "Pazardžik": {
       "bug": 88,
       "tur": 6,
       "rom": 4,
@@ -1554,7 +1554,7 @@
       "rum": 98,
       "ost": 2
     },
-    "Botosani": {
+    "Botošani": {
       "rum": 94,
       "jev": 4,
       "ost": 2
@@ -1579,11 +1579,11 @@
     "Tuzla": 82216,
     "Beograd": 688916,
     "Novi Sad": 155685,
-    "Nis": 144650,
-    "Pristina": 87322,
+    "Niš": 144650,
+    "Priština": 87322,
     "Kragujevac": 91213,
     "Titograd": 72219,
-    "Niksic": 57399,
+    "Nikšić": 57399,
     "Skopje": 171893,
     "Bitola": 51522,
     "Ohrid": 23390,
@@ -1601,13 +1601,13 @@
     "Larisa": 210000,
     "Tirana": 250000,
     "Skadar": 160000,
-    "Drac": 150000,
-    "Bukurest": 1300000,
-    "Kluz": 450000,
-    "Temisvar": 450000,
-    "Jasi": 400000,
+    "Drač": 150000,
+    "Bukurešt": 1300000,
+    "Kluž": 450000,
+    "Temišvar": 450000,
+    "Jaši": 400000,
     "Konstanca": 350000,
-    "Brasov": 400000,
+    "Brašov": 400000,
     "Krajova": 450000,
     "Galac": 300000,
     "Celje": 50308,
@@ -1621,62 +1621,62 @@
     "Sisak": 52677,
     "Glina": 27747,
     "Karlovac": 52934,
-    "Vojnic": 10490,
-    "Gospic": 24027,
+    "Vojnić": 10490,
+    "Gospić": 24027,
     "Korenica": 6876,
     "Benkovac": 25373,
     "Zadar": 35466,
-    "Sibenik": 46677,
+    "Šibenik": 46677,
     "Dubrovnik": 32649,
     "Pula": 58853,
-    "Varazdin": 58466,
+    "Varaždin": 58466,
     "Bjelovar": 27682,
     "Beli Manastir": 18859,
     "Bijeljina": 78890,
     "Zvornik": 34752,
     "Doboj": 74956,
     "Prijedor": 39751,
-    "Bihac": 46128,
-    "Foca": 47173,
+    "Bihać": 46128,
+    "Foča": 47173,
     "Trebinje": 24176,
     "Livno": 40291,
     "Zenica": 84341,
     "Travnik": 47857,
-    "Gorazde": 31303,
-    "Brcko": 62952,
-    "Siroki Brijeg": 24732,
+    "Goražde": 31303,
+    "Brčko": 62952,
+    "Široki Brijeg": 24732,
     "Derventa": 57267,
-    "Visegrad": 24762,
+    "Višegrad": 24762,
     "Jajce": 34488,
     "Drvar": 18811,
-    "Gradiska": 50134,
+    "Gradiška": 50134,
     "Subotica": 111030,
     "Zrenjanin": 92646,
     "Sombor": 49047,
-    "Pancevo": 93744,
-    "Vrsac": 47433,
+    "Pančevo": 93744,
+    "Vršac": 47433,
     "Kikinda": 68532,
     "Senta": 31081,
     "Sremska Mitrovica": 42202,
-    "Sabac": 63160,
+    "Šabac": 63160,
     "Valjevo": 64313,
-    "Cacak": 55865,
+    "Čačak": 55865,
     "Kraljevo": 63187,
-    "Uzice": 46658,
+    "Užice": 46658,
     "Smederevo": 39793,
-    "Zajecar": 51170,
+    "Zaječar": 51170,
     "Leskovac": 68059,
     "Vranje": 43075,
     "Novi Pazar": 58777,
     "Pirot": 68073,
     "Dimitrovgrad": 18418,
-    "Presevo": 26738,
+    "Preševo": 26738,
     "Prizren": 61629,
-    "Pec": 66656,
+    "Peć": 66656,
     "Kosovska Mitrovica": 59913,
     "Gnjilane": 52415,
-    "Urosevac": 52475,
-    "Djakovica": 49250,
+    "Uroševac": 52475,
+    "Đakovica": 49250,
     "Pljevlja": 46677,
     "Bijelo Polje": 46651,
     "Berane": 44072,
@@ -1685,21 +1685,21 @@
     "Bar": 24587,
     "Ulcinj": 16213,
     "Cetinje": 23503,
-    "Rozaje": 14700,
+    "Rožaje": 14700,
     "Tetovo": 43124,
     "Gostivar": 38613,
     "Kumanovo": 45887,
-    "Stip": 36444,
+    "Štip": 36444,
     "Prilep": 45889,
     "Strumica": 22766,
     "Veles": 32283,
-    "Kicevo": 31692,
+    "Kičevo": 31692,
     "Debar": 15729,
     "Struga": 47058,
     "Pleven": 180000,
-    "Sumen": 160000,
+    "Šumen": 160000,
     "Razgrad": 150000,
-    "Krdzali": 160000,
+    "Krdžali": 160000,
     "Haskovo": 160000,
     "Blagoevgrad": 160000,
     "Vidin": 110000,
@@ -1728,37 +1728,37 @@
     "Kalamata": 210000,
     "Tripolis": 135000,
     "Korint": 115000,
-    "Korca": 150000,
-    "Djirokastra": 60000,
+    "Korča": 150000,
+    "Đirokastra": 60000,
     "Saranda": 50000,
     "Valona": 110000,
     "Elbasan": 140000,
     "Berat": 120000,
-    "Kukes": 60000,
+    "Kukeš": 60000,
     "Fier": 130000,
-    "Ljes": 50000,
+    "Lješ": 50000,
     "Pogradec": 40000,
     "Oradea": 450000,
     "Arad": 400000,
     "Sibiu": 300000,
-    "Targu Mures": 450000,
+    "Targu Mureš": 450000,
     "Sfantu Gheorghe": 180000,
     "Miercurea Ciuc": 280000,
     "Satu Mare": 330000,
     "Baja Mare": 400000,
-    "Sucava": 520000,
-    "Ploesti": 620000,
-    "Pitesti": 450000,
-    "Tulca": 220000,
+    "Sučava": 520000,
+    "Ploešti": 620000,
+    "Pitešti": 450000,
+    "Tulča": 220000,
     "Bakau": 500000,
-    "Resica": 300000,
+    "Rešica": 300000,
     "Turnu Severin": 270000,
     "Hunedoara": 380000,
-    "Budimpesta": 1800000,
+    "Budimpešta": 1800000,
     "Debrecin": 150000,
-    "Miskolc": 170000,
+    "Miškolc": 170000,
     "Segedin": 120000,
-    "Pecuj": 130000,
+    "Pečuj": 130000,
     "Gyor": 90000,
     "Njiregyhaza": 80000,
     "Kecskemet": 70000,
@@ -1777,33 +1777,33 @@
     "Nevesinje": 20287,
     "Konjic": 38333,
     "Ptuj": 63731,
-    "Cakovec": 47696,
-    "Djakovo": 41912,
+    "Čakovec": 47696,
+    "Đakovo": 41912,
     "Virovitica": 31597,
     "Koprivnica": 29573,
     "Cazin": 34672,
     "Lukavac": 34151,
     "Visoko": 29518,
     "Loznica": 67531,
-    "Pozarevac": 66047,
-    "Krusevac": 62241,
+    "Požarevac": 66047,
+    "Kruševac": 62241,
     "Svetozarevo": 52942,
     "Prokuplje": 49988,
     "Bor": 45987,
-    "Paracin": 44738,
+    "Paraćin": 44738,
     "Prijepolje": 38925,
-    "Kocani": 28400,
+    "Kočani": 28400,
     "Kavadarci": 22913,
     "Pernik": 190000,
     "Jambol": 110000,
-    "Pazardzik": 160000,
+    "Pazardžik": 160000,
     "Gabrovo": 155000,
     "Katerini": 70000,
     "Veria": 65000,
     "Halkida": 65000,
     "Braila": 290000,
     "Buzau": 240000,
-    "Botosani": 200000,
+    "Botošani": 200000,
     "Piatra Neamt": 210000
   }
 }

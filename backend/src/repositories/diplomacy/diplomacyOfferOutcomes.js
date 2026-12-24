@@ -42,7 +42,7 @@ async function acceptUltimatum(simulationId, offer, turn) {
   const executed = await executeUltimatum(simulationId, offer, turn);
   await applyDiplomacyEvent(simulationId, {
     turn, stateAId: offer.toStateId, stateBId: offer.fromStateId, kind: 'ultimatum_accepted',
-    relationDelta: RELATION_DELTAS.ultimatumAccepted, note: `Prihvacen ultimatum: ${executed}`, refKey: `ultimatum:${offer.id}`
+    relationDelta: RELATION_DELTAS.ultimatumAccepted, note: `Prihvaćen ultimatum: ${executed}`, refKey: `ultimatum:${offer.id}`
   });
   return executed;
 }
@@ -69,7 +69,7 @@ async function acceptAllianceCall(simulationId, offer, turn) {
   const side = offer.terms.side === 'A' ? 'A' : 'B';
   const participants = (await listWarParticipantRows(offer.warId)).filter((row) => row.status === 'active');
   if (participants.some((row) => Number(row.state_id) === offer.toStateId)) {
-    throw conflictError('Drzava vec ucestvuje u ovom ratu.', 'participant_already_active');
+    throw conflictError('Država već učestvuje u ovom ratu.', 'participant_already_active');
   }
   const opposingIds = participants.filter((row) => row.side !== side && row.state_id !== null).map((row) => Number(row.state_id));
   await ensureNoNonAggressionConflict(simulationId, [offer.toStateId], opposingIds, 'Ulazak u rat protiv ove strane');
@@ -80,7 +80,7 @@ async function acceptAllianceCall(simulationId, offer, turn) {
   await bumpWarVersion(offer.warId);
   await applyDiplomacyEvent(simulationId, {
     turn, stateAId: offer.toStateId, stateBId: offer.fromStateId, kind: 'alliance_joined',
-    note: 'Saveznik usao u rat', refKey: `alliance_answer:${offer.id}`
+    note: 'Saveznik ušao u rat', refKey: `alliance_answer:${offer.id}`
   });
 }
 

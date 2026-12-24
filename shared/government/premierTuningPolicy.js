@@ -86,7 +86,7 @@ function tuneInfrastructureParams(params, policy, style, infrastructure) {
     return null;
   }
   const extras = [
-    caps.changed ? 'podignuta ogranicenja ulaganja' : null,
+    caps.changed ? 'podignuta ograničenja ulaganja' : null,
     applied.changed && targets
       ? `ciljevi po stanju gradova (raise_low ${targets.raise_low}, births ${targets.births})`
       : null
@@ -108,7 +108,7 @@ function tuneOption(option, tuning, infrastructure) {
     const { params, changed } = liftCaps(policy.applyStyle(option.params, style), policy.defaultDirective());
     const sameStyle = option.params.style === style && option.params.budgetSharePercent === params.budgetSharePercent;
     if (!changed && sameStyle && enabledGoalKeys(option.params) === enabledGoalKeys(params)) return null;
-    return { params, what: `stil "${policy.styles[style]?.label ?? style}"${changed ? ', podignuta ogranicenja ulaganja' : ''}` };
+    return { params, what: `stil "${policy.styles[style]?.label ?? style}"${changed ? ', podignuta ograničenja ulaganja' : ''}` };
   }
   const wanted = tuning.params[option.key];
   if (!wanted || Object.entries(wanted).every(([key, value]) => option.params[key] === value)) return null;
@@ -148,18 +148,18 @@ function planMinisterTuning({ posts, profile, labor = null, infrastructure = nul
     ? [
       `Profil ${resolveProfileLabel(profile)}; ministri kojima premijer smije mijenjati mandat: ${posts.length}.`,
       ...(zeroJobless
-        ? [`Nezaposlenost ${labor.unemploymentPercent.toFixed(2)}% (do 0,5%): najjaci signal — industrija → Cuvar, obrazovanje → Razvoj (univerziteti + racionalizacija).`]
+        ? [`Nezaposlenost ${labor.unemploymentPercent.toFixed(2)}% (do 0,5%): najjači signal — industrija → Čuvar, obrazovanje → Razvoj (univerziteti + racionalizacija).`]
         : tight
-          ? ['Trziste rada zategnuto: industrija → Cuvar, obrazovanje → Razvoj (vise univerziteta / racionalizacija).']
+          ? ['Tržište rada zategnuto: industrija → Čuvar, obrazovanje → Razvoj (više univerziteta / racionalizacija).']
           : slack
-            ? [`Nezaposlenost ${labor.unemploymentPercent.toFixed(1)}% (labavo trziste): industrija → Zaposljavac, infrastruktura najvise Uravnotezena.`]
+            ? [`Nezaposlenost ${labor.unemploymentPercent.toFixed(1)}% (labavo tržište): industrija → Zapošljavač, infrastruktura najviše Uravnotežena.`]
             : isModerateSlack(labor) && tuning.styles.industry === 'employer'
-              ? [`Nezaposlenost ${labor.unemploymentPercent.toFixed(1)}% (umjerena): industrija → Zaposljavac.`]
+              ? [`Nezaposlenost ${labor.unemploymentPercent.toFixed(1)}% (umjerena): industrija → Zapošljavač.`]
               : []),
       ...(infraTargets
         ? [`Infrastruktura po obrascu: prosjek ${levels.avg.toFixed(1)}, cilj raise_low ${infraTargets.raise_low}, births ${infraTargets.births}.`]
         : []),
-      ...(universities === 0 ? ['Drzava nema univerzitet: obrazovanje ne ostaje na Cuvaru dok prvi ne nastane.'] : [])
+      ...(universities === 0 ? ['Država nema univerzitet: obrazovanje ne ostaje na Čuvaru dok prvi ne nastane.'] : [])
     ]
     : ['GM nije dozvolio premijeru da mijenja mandat nijednog ministra.'];
   return { actions, notes };

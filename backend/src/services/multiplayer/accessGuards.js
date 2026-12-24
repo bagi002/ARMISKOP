@@ -13,8 +13,8 @@ import {
 } from '../../repositories/simulationOwnershipRepository.js';
 import { findDeployedGroupSender } from '../../repositories/alliedDeployment/alliedDeploymentRepository.js';
 
-const GM_DISABLED = 'GM alati su iskljuceni u ovoj partiji.';
-const NOT_OWNER = 'Ovim upravlja drugi igrac.';
+const GM_DISABLED = 'GM alati su isključeni u ovoj partiji.';
+const NOT_OWNER = 'Ovim upravlja drugi igrač.';
 
 function toIds(value) {
   const list = Array.isArray(value) ? value : value === undefined || value === null || value === '' ? [] : [value];
@@ -28,7 +28,7 @@ const denyWith = (message) => async () => message;
 function ownedBy(finder, pick) {
   return async (ctx) => {
     const ids = toIds(pick(ctx));
-    if (ids.length === 0) return 'Nedostaje identifikator za proveru vlasnistva.';
+    if (ids.length === 0) return 'Nedostaje identifikator za provjeru vlasništva.';
     for (const id of ids) {
       if ((await finder(ctx.simulationId, id)) !== ctx.playerId) return NOT_OWNER;
     }
@@ -51,7 +51,7 @@ const paramArmy = ownedBy(findArmyPlayer, (ctx) => ctx.params.armyId);
 const paramUnitCommander = async (ctx) => {
   const senderStateId = await findDeployedGroupSender(ctx.simulationId, Number(ctx.params.groupId));
   if (senderStateId === null) return paramArmy(ctx);
-  return (await findStatePlayer(ctx.simulationId, senderStateId)) === ctx.playerId ? null : 'Ovu jedinicu je poslao saveznik i on joj daje naredjenja.';
+  return (await findStatePlayer(ctx.simulationId, senderStateId)) === ctx.playerId ? null : 'Ovu jedinicu je poslao saveznik i on joj daje naređenja.';
 };
 const paramCity = ownedBy(findCityPlayer, (ctx) => ctx.params.cityId);
 const paramCityConfederation = ownedBy(findCityConfederationPlayer, (ctx) => ctx.params.cityId);
@@ -83,7 +83,7 @@ function ownedGroups(pickGroupIds) {
   return async (ctx) => {
     const groupIds = toIds(pickGroupIds(ctx));
     const owners = await listGroupPlayers(ctx.simulationId, groupIds);
-    return owners.every((owner) => owner === ctx.playerId) ? null : 'Mozes koristiti samo svoje jedinice.';
+    return owners.every((owner) => owner === ctx.playerId) ? null : 'Možeš koristiti samo svoje jedinice.';
   };
 }
 
@@ -91,20 +91,20 @@ const sideGroups = (ctx) => (Array.isArray(ctx.body?.groupIds) ? ctx.body.groupI
 
 async function playerInWar(ctx) {
   const owners = await listWarParticipantOwners(ctx.simulationId, Number(ctx.params.warId));
-  return owners.some((owner) => owner.active && owner.playerId === ctx.playerId) ? null : 'Nijedna tvoja drzava ne ucestvuje u ovom ratu.';
+  return owners.some((owner) => owner.active && owner.playerId === ctx.playerId) ? null : 'Nijedna tvoja država ne učestvuje u ovom ratu.';
 }
 
 async function ownsAttacker(ctx) {
   const owners = await listWarParticipantOwners(ctx.simulationId, Number(ctx.params.warId));
   const attacker = owners.find((owner) => owner.participantId === Number(ctx.body?.attackerParticipantId));
-  return attacker?.playerId === ctx.playerId ? null : 'Napad moze pokrenuti samo igrac koji upravlja napadacem.';
+  return attacker?.playerId === ctx.playerId ? null : 'Napad može pokrenuti samo igrač koji upravlja napadačem.';
 }
 
 async function playerInBattle(ctx) {
   const participantIds = await findBattleParticipants(ctx.simulationId, Number(ctx.params.warId), Number(ctx.params.battleId));
   const owners = await listWarParticipantOwners(ctx.simulationId, Number(ctx.params.warId));
   const inBattle = owners.some((owner) => participantIds.includes(owner.participantId) && owner.playerId === ctx.playerId);
-  return inBattle ? null : 'Nijedna tvoja drzava ne ucestvuje u ovoj bici.';
+  return inBattle ? null : 'Nijedna tvoja država ne učestvuje u ovoj bici.';
 }
 
 export {

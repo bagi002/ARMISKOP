@@ -58,26 +58,26 @@ function planPotTransfers({ balances, mandatoryNext, incoming, labels }, params)
     const donor = keys.filter((entry) => entry !== key && deficit(entry) === 0).sort((left, right) => surplusOf(right) - surplusOf(left))[0];
     const amount = donor ? Math.min(deficit(key), surplusOf(donor)) : 0;
     if (amount < 1) {
-      notes.push(`${labels[key]}: manjak ${Math.round(deficit(key))} EUR, nijedna kasa nema visak.`);
+      notes.push(`${labels[key]}: manjak ${Math.round(deficit(key))} EUR, nijedna kasa nema višak.`);
       return;
     }
     working[donor] -= amount;
     working[key] += amount;
-    actions.push({ from: donor, to: key, amount, reason: `${labels[donor]} -> ${labels[key]}: ${Math.round(amount)} EUR (manjak za obaveze sledeceg poteza)` });
+    actions.push({ from: donor, to: key, amount, reason: `${labels[donor]} -> ${labels[key]}: ${Math.round(amount)} EUR (manjak za obaveze sljedećeg poteza)` });
   });
   return { actions, notes };
 }
 
 // debts: [{ kind: 'credit' | 'imf', id, remaining, interestPercent, label }]. Jedan dug po potezu.
 function pickEarlyRepayment(debts, { balance, mandatory }, params) {
-  if (!debts.length) return { pick: null, reason: 'Drzava nema aktivnih dugova.' };
+  if (!debts.length) return { pick: null, reason: 'Država nema aktivnih dugova.' };
   if (balance <= Math.max(0, mandatory) * params.surplusTurns || balance <= 0) {
     return { pick: null, reason: `Spoljna kasa (${Math.round(balance)} EUR) nije iznad obaveza za ${params.surplusTurns} poteza.` };
   }
   const affordable = debts
     .filter((debt) => balance - debt.remaining >= Math.max(0, mandatory) * params.keepTurns)
     .sort((left, right) => right.interestPercent - left.interestPercent || left.remaining - right.remaining);
-  if (!affordable.length) return { pick: null, reason: 'Nijedan dug se ne moze otplatiti a da ostanu obaveze.' };
+  if (!affordable.length) return { pick: null, reason: 'Nijedan dug se ne može otplatiti a da ostanu obaveze.' };
   return { pick: affordable[0], reason: null };
 }
 

@@ -70,7 +70,7 @@ test('Balkan 1950: FNRJ su Jugosloveni bez vecine, a zivi i rodjeni se razlikuju
   assert.equal(stateNationalities['FNR Jugoslavija'], 'yu');
   assert.equal(template.states.flatMap((state) => state.memberStates ?? [state]).flatMap((state) => state.cities).length, Object.keys(cities).length);
   Object.values(cities).forEach((city) => assert.ok((city.nationalities.yu ?? 0) < 50));
-  assert.ok(cities.Pristina.birthNationalities.alb > cities.Pristina.nationalities.alb);
+  assert.ok(cities.Priština.birthNationalities.alb > cities.Priština.nationalities.alb);
 
   const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1950', mode: 'gm' });
   const nation = new Map(game.nationalities.map((entry) => [entry.id, entry.name]));
@@ -78,16 +78,16 @@ test('Balkan 1950: FNRJ su Jugosloveni bez vecine, a zivi i rodjeni se razlikuju
   const living = await all(
     `SELECT e.name, p.population * 100.0 / c.population AS percent FROM simulation_city_population_nationalities p
      INNER JOIN simulation_cities c ON c.id = p.city_id INNER JOIN simulation_nationalities e ON e.id = p.nationality_id
-     WHERE c.simulation_id = ? AND c.name = 'Pristina';`,
+     WHERE c.simulation_id = ? AND c.name = 'Priština';`,
     [game.id]
   );
-  assert.ok(Math.abs(living.find((row) => row.name === 'Albanci').percent - cities.Pristina.nationalities.alb) < 0.1);
+  assert.ok(Math.abs(living.find((row) => row.name === 'Albanci').percent - cities.Priština.nationalities.alb) < 0.1);
 });
 
 test('nova drzava i republika biraju samo postojecu nacionalnost, katalog se ne siri', async () => {
   const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1950', mode: 'gm' });
   const count = game.nationalities.length;
-  await assert.rejects(createSimulationStateRecord(game.id, { name: 'Nova' }), /izaberi postojecu/);
+  await assert.rejects(createSimulationStateRecord(game.id, { name: 'Nova' }), /izaberi postojeću/);
   await assert.rejects(createSimulationStateRecord(game.id, { name: 'Nova', nationalityId: 999999 }), /ne postoji/);
   const created = await createSimulationStateRecord(game.id, { name: 'Nova', nationalityId: game.nationalities[2].id });
   assert.equal(created.states.find((state) => state.name === 'Nova').nationalityId, game.nationalities[2].id);
@@ -96,7 +96,7 @@ test('nova drzava i republika biraju samo postojecu nacionalnost, katalog se ne 
   const member = game.states.find((state) => state.name === 'NR Srbija').id;
   const map = await findSimulationMap(game.id);
   const cellIds = [map.landCells[map.holders.findIndex((holder) => Number(holder) === member)]];
-  await assert.rejects(createConfederationRepublic(game.id, federation, { name: 'Republika', cellIds }), /izaberi postojecu/);
+  await assert.rejects(createConfederationRepublic(game.id, federation, { name: 'Republika', cellIds }), /izaberi postojeću/);
   const republic = await createConfederationRepublic(game.id, federation, { name: 'Republika', cellIds, nationalityId: game.nationalities[1].id });
   const [row] = await all('SELECT nationality_id FROM simulation_states WHERE id = ?;', [republic.republicId]);
   assert.equal(row.nationality_id, game.nationalities[1].id);

@@ -2,14 +2,14 @@ import { createSimulationStateBudgetTransferRecord } from '../services/simulatio
 
 function resolveStatusCode(message) {
   if (
-    message === 'Simulacija nije pronadjena.' ||
-    message === 'Drzava posiljalac nije pronadjena u ovoj simulaciji.' ||
-    message === 'Drzava primalac nije pronadjena u ovoj simulaciji.'
+    message === 'Simulacija nije pronađena.' ||
+    message === 'Država pošiljalac nije pronađena u ovoj simulaciji.' ||
+    message === 'Država primalac nije pronađena u ovoj simulaciji.'
   ) {
     return 404;
   }
 
-  if (message.includes('nema dovoljno budzeta')) {
+  if (message.includes('nema dovoljno budžeta')) {
     return 409;
   }
 

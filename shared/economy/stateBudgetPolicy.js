@@ -71,7 +71,7 @@ function completeShares(shares) {
 function validateBudgetShares(input) {
   const shares = Object.fromEntries(BUDGET_KEYS.map((key) => [key, Number(input?.[key])]));
   const invalid = BUDGET_KEYS.find((key) => !Number.isInteger(shares[key]) || shares[key] < 0 || shares[key] > 100);
-  if (invalid) return { error: `Procenat za "${resolveBudgetLabel(invalid)}" mora biti ceo broj od 0 do 100.` };
+  if (invalid) return { error: `Procenat za "${resolveBudgetLabel(invalid)}" mora biti cijeli broj od 0 do 100.` };
   const total = BUDGET_KEYS.reduce((sum, key) => sum + shares[key], 0);
   if (total !== 100) return { error: `Zbir procenata mora biti 100 (sada ${total}).` };
   return { shares };

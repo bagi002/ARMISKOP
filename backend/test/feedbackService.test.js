@@ -29,12 +29,12 @@ test('markdown sadrzi tip, stranicu, problem i predlog', () => {
     simulationId: 3,
     createdAt: '2026-11-21T19:04:00.000Z'
   });
-  assert.match(md, /# \[Unapredjenje\] Brzi filter/);
+  assert.match(md, /# \[Unapređenje\] Brzi filter/);
   assert.match(md, /Stranica: \/simulations\/3\/armies/);
   assert.match(md, /Simulacija: 3/);
   assert.match(md, /## Problem\n\nLista je preduga\./);
-  assert.match(md, /## Predlog resenja\n\nDodaj pretragu\./);
-  assert.doesNotMatch(md, /## Konzola pregledaca/);
+  assert.match(md, /## Predlog rješenja\n\nDodaj pretragu\./);
+  assert.doesNotMatch(md, /## Konzola pregledača/);
 });
 
 test('bug markdown ukljucuje konzolu pregledaca', () => {
@@ -48,7 +48,7 @@ test('bug markdown ukljucuje konzolu pregledaca', () => {
     consoleLog: '[12:00:00.000] ERROR boom',
     createdAt: '2026-11-21T19:04:00.000Z'
   });
-  assert.match(md, /## Konzola pregledaca/);
+  assert.match(md, /## Konzola pregledača/);
   assert.match(md, /ERROR boom/);
 });
 
@@ -96,7 +96,7 @@ test('submitFeedback upisuje fajl i odbija los tip', async () => {
     });
     const bugPath = path.join(feedbackOpenDir(), bug.fileName);
     const bugMd = await fs.readFile(bugPath, 'utf8');
-    assert.match(bugMd, /## Konzola pregledaca/);
+    assert.match(bugMd, /## Konzola pregledača/);
     assert.match(bugMd, /TypeError: x/);
     await fs.unlink(bugPath);
 

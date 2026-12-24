@@ -47,7 +47,7 @@ function coordinationAction(world, membership, plan) {
   const names = [...plan.allies, ...plan.supporters].map((entry) => entry.name).join(', ');
   return {
     action: 'secession_coordination', confederationId: Number(membership.confederationId), confederationName: membership.name,
-    ...plan, reason: `Uskladjivanje koraka ka nezavisnosti: lobiranje kod ${names}`
+    ...plan, reason: `Usklađivanje koraka ka nezavisnosti: lobiranje kod ${names}`
   };
 }
 
@@ -79,7 +79,7 @@ async function executeSecessionCoordination(simulationId, world, action, turnNum
     }
     const lobbied = await applyDiplomacyEvent(simulationId, {
       stateAId: self, stateBId: ally.stateId, kind: 'secession_coordination', relationDelta: rules.partnerLobbyRelation,
-      note: 'Uskladjivanje koraka ka nezavisnosti', refKey: `secession_coordination:${self}:${ally.stateId}:${turnNumber}`, turn: turnNumber
+      note: 'Usklađivanje koraka ka nezavisnosti', refKey: `secession_coordination:${self}:${ally.stateId}:${turnNumber}`, turn: turnNumber
     });
     if (lobbied && ally.desireDelta) await applyMemberStanceDelta(simulationId, ally.stateId, { independenceDesire: ally.desireDelta });
     if (ally.newPact) {
@@ -93,7 +93,7 @@ async function executeSecessionCoordination(simulationId, world, action, turnNum
   for (const supporter of action.supporters) {
     await applyDiplomacyEvent(simulationId, {
       stateAId: self, stateBId: supporter.stateId, kind: 'secession_foreign_lobby', relationDelta: rules.foreignLobbyRelation,
-      note: 'Lobiranje za podrsku nezavisnosti', refKey: `secession_foreign_lobby:${self}:${supporter.stateId}:${turnNumber}`, turn: turnNumber
+      note: 'Lobiranje za podršku nezavisnosti', refKey: `secession_foreign_lobby:${self}:${supporter.stateId}:${turnNumber}`, turn: turnNumber
     });
   }
 }

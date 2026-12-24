@@ -21,7 +21,7 @@ function priceOptions(snapshot) {
     utility: pressureBoost,
     benefits: pressureBoost > 0 ? { growth: pressureBoost } : undefined,
     reason: pressureBoost > 0
-      ? `${product.adjustmentReason}; komercijalni pritisak (odbijanja/iskoriscenost)`
+      ? `${product.adjustmentReason}; komercijalni pritisak (odbijanja/iskorištenost)`
       : product.adjustmentReason
   }));
 }
@@ -37,7 +37,7 @@ function productionOptions(snapshot) {
       productName: product.name,
       recommended: Boolean(product.stopRecommended),
       utility: product.stopRecommended ? 0.05 : -0.02,
-      reason: product.stopRecommended ? 'nova proizvodnja nije isplativa ili naslednik preuzima prodaju' : 'proizvod u opadanju'
+      reason: product.stopRecommended ? 'nova proizvodnja nije isplativa ili nasljednik preuzima prodaju' : 'proizvod u opadanju'
     }));
 }
 

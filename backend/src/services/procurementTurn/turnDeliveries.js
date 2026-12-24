@@ -17,11 +17,11 @@ async function payLatePenalty(context, contract, batch, lateTurns) {
   batch.penaltyPaid += amount;
   if (amount <= 0.005) return;
 
-  await recordLedger({ simulationId, companyId: contract.companyId, turn: timeline.turn, entryType: 'penalty', amount: -amount, referenceType: 'contract', referenceId: contract.id, note: `Kasnjenje serije ${batch.seq} (${lateTurns} poteza)` });
+  await recordLedger({ simulationId, companyId: contract.companyId, turn: timeline.turn, entryType: 'penalty', amount: -amount, referenceType: 'contract', referenceId: contract.id, note: `Kašnjenje serije ${batch.seq} (${lateTurns} poteza)` });
   await run('UPDATE simulation_states SET starting_budget = starting_budget + ? WHERE id = ?;', [amount, contract.stateId]);
   await recordStateIncome(contract.stateId, STATE_INCOME.PROCUREMENT_PENALTY, amount);
   await applyContractMoney(contract.id, { penalties: amount });
-  await insertPayment({ contractId: contract.id, kind: 'penalty', amount, turn: timeline.turn, idempotencyKey: `penalty:${batch.id}:${lateTurns}:${timeline.turn}`, note: 'Penal kasnjenja' });
+  await insertPayment({ contractId: contract.id, kind: 'penalty', amount, turn: timeline.turn, idempotencyKey: `penalty:${batch.id}:${lateTurns}:${timeline.turn}`, note: 'Penal kašnjenja' });
 }
 
 // Kasnjenje za koje odgovara firma: ukupno kasnjenje umanjeno za poteze koje je izazvao kupac (REQ-SW-223).

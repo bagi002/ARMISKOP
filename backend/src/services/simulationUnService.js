@@ -20,32 +20,32 @@ function normalizeVotePayload(payload) {
   }
 
   return {
-    voterStateId: parsePositiveInteger(payload.voterStateId, 'ID clanice koja glasa'),
+    voterStateId: parsePositiveInteger(payload.voterStateId, 'ID članice koja glasa'),
     vote: normalizeVoteValue(payload.vote)
   };
 }
 
 async function createUnMembershipRequestRecord(simulationIdValue, payload) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const stateId = parsePositiveInteger(payload?.stateId, 'ID drzave kandidata');
+  const stateId = parsePositiveInteger(payload?.stateId, 'ID države kandidata');
   return createUnMembershipRequest(simulationId, { stateId });
 }
 
 async function voteUnMembershipRequestRecord(simulationIdValue, requestIdValue, payload) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const requestId = parsePositiveInteger(requestIdValue, 'ID UN zahteva');
+  const requestId = parsePositiveInteger(requestIdValue, 'ID UN zahtjeva');
   return voteUnMembershipRequest(simulationId, requestId, normalizeVotePayload(payload));
 }
 
 async function closeUnMembershipRequestRecord(simulationIdValue, requestIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const requestId = parsePositiveInteger(requestIdValue, 'ID UN zahteva');
+  const requestId = parsePositiveInteger(requestIdValue, 'ID UN zahtjeva');
   return closeUnMembershipRequestVoting(simulationId, requestId);
 }
 
 async function endUnMembershipRecord(simulationIdValue, stateIdValue, payload) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const stateId = parsePositiveInteger(stateIdValue, 'ID clanice');
+  const stateId = parsePositiveInteger(stateIdValue, 'ID članice');
   return endUnMembership(simulationId, stateId, { mode: payload?.mode });
 }
 
@@ -68,7 +68,7 @@ async function closeUnResolutionRecord(simulationIdValue, resolutionIdValue) {
 
 async function createUnBudgetTransferRecord(simulationIdValue, payload) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const fromStateId = parsePositiveInteger(payload?.fromStateId, 'ID drzave posiljaoca');
+  const fromStateId = parsePositiveInteger(payload?.fromStateId, 'ID države pošiljaoca');
   const amount = Number(payload?.amount);
 
   if (!Number.isFinite(amount) || amount <= 0) {
@@ -92,7 +92,7 @@ async function createUnArmyRecord(simulationIdValue, payload) {
     const { prepareUnArmyGenerals } = await import('./un/unArmyGeneralService.js');
     await prepareUnArmyGenerals(simulationId);
   } catch (error) {
-    console.error('UN general nije ukljucen pri kreiranju vojske:', error);
+    console.error('UN general nije uključen pri kreiranju vojske:', error);
   }
   return result;
 }
@@ -100,8 +100,8 @@ async function createUnArmyRecord(simulationIdValue, payload) {
 // Predlog MMF kredita: bilo koja drzava predlaze kredit bilo kojoj drzavi; odobrava ga rezolucija (REQ-SW-257).
 async function createUnImfLoanRecord(simulationIdValue, payload) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const proposerStateId = parsePositiveInteger(payload?.proposerStateId, 'ID drzave predlagaca');
-  const toStateId = parsePositiveInteger(payload?.toStateId, 'ID drzave korisnika');
+  const proposerStateId = parsePositiveInteger(payload?.proposerStateId, 'ID države predlagača');
+  const toStateId = parsePositiveInteger(payload?.toStateId, 'ID države korisnika');
   const principalAmount = Number(payload?.principalAmount);
   const interestPercent = Number(payload?.interestPercent);
   const installmentCount = parsePositiveInteger(payload?.installmentCount, 'Broj rata');
@@ -111,7 +111,7 @@ async function createUnImfLoanRecord(simulationIdValue, payload) {
   }
 
   if (!Number.isFinite(interestPercent) || interestPercent < 0) {
-    throw new Error('Kamatna stopa MMF kredita mora biti broj veci ili jednak 0.');
+    throw new Error('Kamatna stopa MMF kredita mora biti broj veći ili jednak 0.');
   }
 
   return proposeUnImfLoan(simulationId, { proposerStateId, toStateId, principalAmount, interestPercent, installmentCount });
@@ -120,7 +120,7 @@ async function createUnImfLoanRecord(simulationIdValue, payload) {
 async function withdrawUnImfLoanRecord(simulationIdValue, loanIdValue, payload) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const loanId = parsePositiveInteger(loanIdValue, 'ID MMF kredita');
-  const proposerStateId = parsePositiveInteger(payload?.proposerStateId, 'ID drzave predlagaca');
+  const proposerStateId = parsePositiveInteger(payload?.proposerStateId, 'ID države predlagača');
   return withdrawUnImfLoan(simulationId, loanId, proposerStateId);
 }
 

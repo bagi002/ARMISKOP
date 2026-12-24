@@ -18,7 +18,7 @@ async function ensureSimulationExists(simulationId) {
   );
 
   if (!simulationRow) {
-    throw new Error('Simulacija nije pronadjena.');
+    throw new Error('Simulacija nije pronađena.');
   }
 }
 
@@ -77,11 +77,11 @@ async function validateConfederationMembers(simulationId, confederationStateId, 
   const uniqueMemberStateIds = new Set(memberStateIds);
 
   if (uniqueMemberStateIds.size !== memberStateIds.length) {
-    throw new Error('Ista drzava je vise puta izabrana kao clanica konfederacije.');
+    throw new Error('Ista država je više puta izabrana kao članica konfederacije.');
   }
 
   if (uniqueMemberStateIds.has(confederationStateId)) {
-    throw new Error('Konfederacija ne moze biti clanica same sebe.');
+    throw new Error('Konfederacija ne može biti članica same sebe.');
   }
 
   const memberIds = [...uniqueMemberStateIds];
@@ -96,13 +96,13 @@ async function validateConfederationMembers(simulationId, confederationStateId, 
   );
 
   if (memberRows.length !== memberIds.length) {
-    throw new Error('Jedna ili vise izabranih clanica ne pripadaju ovoj simulaciji.');
+    throw new Error('Jedna ili više izabranih članica ne pripadaju ovoj simulaciji.');
   }
 
   const confederationMember = memberRows.find((memberRow) => Boolean(Number(memberRow.is_confederation)));
 
   if (confederationMember) {
-    throw new Error(`Drzava "${confederationMember.name}" je konfederacija i ne moze biti clanica.`);
+    throw new Error(`Država "${confederationMember.name}" je konfederacija i ne može biti članica.`);
   }
 
   const occupiedRows = await all(
@@ -123,7 +123,7 @@ async function validateConfederationMembers(simulationId, confederationStateId, 
     const occupied = occupiedRows[0];
     const occupiedMemberName = memberById.get(occupied.member_state_id)?.name ?? `#${occupied.member_state_id}`;
 
-    throw new Error(`Drzava "${occupiedMemberName}" je vec clanica konfederacije "${occupied.confederation_name}".`);
+    throw new Error(`Država "${occupiedMemberName}" je već članica konfederacije "${occupied.confederation_name}".`);
   }
 }
 

@@ -5,11 +5,11 @@ import {
 } from '../services/simulationStateService.js';
 
 function resolveStatusCode(message) {
-  if (message === 'Simulacija nije pronadjena.' || message === 'Drzava nije pronadjena u ovoj simulaciji.') {
+  if (message === 'Simulacija nije pronađena.' || message === 'Država nije pronađena u ovoj simulaciji.') {
     return 404;
   }
 
-  if (message.includes('ne moze biti obrisana')) {
+  if (message.includes('ne može biti obrisana')) {
     return 409;
   }
 

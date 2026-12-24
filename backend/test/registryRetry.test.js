@@ -93,7 +93,7 @@ test('vrsta greške: zabranjeno, nepostojeće i prolazno', () => {
   assert.deepEqual(failure({ status: 404 }), { kind: 'missing', title: 'Grad nije nađen', message: 'Ovaj grad više nije u partiji.', canRetry: false });
   assert.deepEqual([failure({ status: 403 }).kind, failure({ status: 403 }).canRetry, failure({ status: 403 }).message], ['denied', false, 'Razlog.']);
   assert.deepEqual([failure({ status: 409, code: 'state_unified' }).kind, failure({ status: 409, code: 'state_unified' }).message], ['missing', 'Razlog.']);
-  assert.equal(failure({ status: 400 }, 'Simulacija nije pronadjena.').kind, 'missing');
+  assert.equal(failure({ status: 400 }, 'Simulacija nije pronađena.').kind, 'missing');
   for (const status of [500, 503, 400]) assert.deepEqual([failure({ status }).kind, failure({ status }).canRetry], ['failed', true]);
   assert.equal(describeLoadFailure(new TypeError('Failed to fetch')).message, CONNECTION);
 });

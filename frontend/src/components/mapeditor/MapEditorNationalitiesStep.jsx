@@ -17,7 +17,7 @@ function MapEditorNationalitiesStep({ draft }) {
       <header className="me-scenario-intro">
         <h3>Nacionalnosti</h3>
         <p className="muted-text">
-          Katalog se slika u partiju i tokom igre se ne siri. Svaka država, i konfederacija, ima jednu titularnu
+          Katalog se slika u partiju i tokom igre se ne širi. Svaka država, i konfederacija, ima jednu titularnu
           nacionalnost; bez toga mapa može da se sačuva, ali partija ne može početi.
         </p>
         {draft.startProblem ? <p className="form-message error" role="status">{draft.startProblem}</p> : null}

@@ -33,7 +33,7 @@ test('niska zelja za nezavisnoscu ne proglasava ni zbog loseg odnosa ni zbog kin
     kinStates: [{ stateId: 9, name: 'Srbija', relation: 80 }]
   }, params);
   assert.equal(decision.action, null);
-  assert.match(decision.reason, /nisku zelju|nezavisnoscu/i);
+  assert.match(decision.reason, /nisku želju|nezavisnošću/i);
 });
 
 test('teznja ka KF (pozitivan bias) ne napusta zbog kin-drzave', () => {

@@ -46,7 +46,7 @@ async function proposeResolution(scenario, imfLoanIds) {
 
 test('predlog MMF kredita clanici bez krize ceka rezoluciju i ne isplacuje novac; drzava van UN ne moze', async () => {
   const scenario = await imfScenario();
-  await assert.rejects(() => proposeLoan(scenario, scenario.nonMemberStateId), /clanica UN/);
+  await assert.rejects(() => proposeLoan(scenario, scenario.nonMemberStateId), /članica UN/);
   const loan = await proposeLoan(scenario, scenario.outsiderStateId);
 
   assert.equal(loan.status, 'proposed');
@@ -64,7 +64,7 @@ test('usvojena rezolucija isplacuje navedene predloge, a odbijena ih vraca na ce
   const second = await proposeLoan(scenario, scenario.defenderStateId, 1000);
 
   const rejectedId = await proposeResolution(scenario, [first.id]);
-  await assert.rejects(() => proposeResolution(scenario, [first.id]), /vec u rezoluciji/);
+  await assert.rejects(() => proposeResolution(scenario, [first.id]), /već u rezoluciji/);
   await voteUnResolutionRecord(scenario.simulationId, rejectedId, { voterStateId: scenario.defenderStateId, vote: 'no' });
   await voteUnResolutionRecord(scenario.simulationId, rejectedId, { voterStateId: scenario.outsiderStateId, vote: 'no' });
   const [released] = await all('SELECT status, resolution_id FROM simulation_un_imf_loans WHERE id = ?;', [first.id]);
@@ -86,10 +86,10 @@ test('kredit bez pokrica u trezoru ostaje neisplacen, a predlagac moze povuci pr
 
   await assert.rejects(
     () => withdrawUnImfLoanRecord(scenario.simulationId, withdrawn.id, { proposerStateId: scenario.defenderStateId }),
-    /samo drzava predlagac/
+    /samo država predlagač/
   );
   await withdrawUnImfLoanRecord(scenario.simulationId, withdrawn.id, { proposerStateId: scenario.attackerStateId });
-  await assert.rejects(() => proposeResolution(scenario, [withdrawn.id]), /nije predlog na cekanju/);
+  await assert.rejects(() => proposeResolution(scenario, [withdrawn.id]), /nije predlog na čekanju/);
 
   const resolutionId = await proposeResolution(scenario, [tooBig.id]);
   await voteUnResolutionRecord(scenario.simulationId, resolutionId, { voterStateId: scenario.defenderStateId, vote: 'yes' });

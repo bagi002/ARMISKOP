@@ -24,7 +24,7 @@ function StateDevelopmentActions({ kind, state, cities = [], factories = [], lim
         <QuickPointsForm quickPoints={industry ? [10, 50, 100, 500] : [1, 5, 10, 25]} defaultPoints={industry ? 50 : 5}
           max={industry ? limits.maxFactoryXpPerAction : limits.maxInfrastructurePointsPerAction}
           budget={budget.amount} costOf={costOf} label={industry ? 'XP po fabrici' : 'Poeni po gradu'}
-          submitLabel={industry ? 'Ulozi u sve fabrike' : 'Ulozi u sve gradove'} isBusy={Boolean(busyAction)}
+          submitLabel={industry ? 'Uloži u sve fabrike' : 'Uloži u sve gradove'} isBusy={Boolean(busyAction)}
           onSubmit={industry ? onInvestFactories : onInvestInfrastructure} />
       </> : <EmptyState title={industry ? 'Nema fabrika' : 'Nema gradova'}
         message={industry ? 'Fabrike se grade na stranici grada.' : 'Osnuj grad da bi ulagao u infrastrukturu.'} />}

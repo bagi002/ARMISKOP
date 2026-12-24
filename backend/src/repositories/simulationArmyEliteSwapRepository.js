@@ -68,7 +68,7 @@ async function pullIntoUnit(simulationId, armyId, target, donorIds) {
 async function resolveTargetUnitIds(simulationId, armyId, rows, groupId) {
   if (groupId === null) return rows.filter((entry) => entry.group_type === 'unit' && Number(entry.is_default) !== 1).map((entry) => Number(entry.id));
   const row = rows.find((entry) => Number(entry.id) === Number(groupId));
-  if (!row) throw new Error('Grupa nije pronadjena u izabranoj vojsci.');
+  if (!row) throw new Error('Grupa nije pronađena u izabranoj vojsci.');
   if (Number(row.is_default) === 1) throw new Error('Rezerva nema elitnost.');
   return row.group_type === 'holding' ? findDescendantUnitGroupIds(simulationId, armyId, Number(row.id)) : [Number(row.id)];
 }

@@ -38,7 +38,7 @@ const COMPANY_METRICS = [
   { key: 'backlogUnits', label: 'Zaostale narudžbine', format: formatUnits, note: SNAPSHOT_NOTE },
   { key: 'capacityUnits', label: 'Kapacitet (kom/potez)', format: formatUnits, note: SNAPSHOT_NOTE },
   { key: 'openContracts', label: 'Otvoreni ugovori', format: formatRoundedNumber, note: SNAPSHOT_NOTE },
-  { key: 'onTimeRate', label: 'Isporuke na vrijeme', format: formatPercent, note: `Udio serija predatih bez kasnjenja u posljednjih 12 poteza. ${SNAPSHOT_NOTE}` },
+  { key: 'onTimeRate', label: 'Isporuke na vrijeme', format: formatPercent, note: `Udio serija predatih bez kašnjenja u posljednjih 12 poteza. ${SNAPSHOT_NOTE}` },
   { key: 'creditDrawn', label: 'Kredit', format: formatRoundedCurrency, note: 'Povučeni kredit na kraju poteza iz knjige firme.' }
 ];
 

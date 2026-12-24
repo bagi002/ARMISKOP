@@ -38,7 +38,7 @@ function cleanText(value, field, { required = true } = {}) {
     throw error;
   }
   if (text.length > MAX_TEXT) {
-    const error = new Error(`${field} je predugacko (max ${MAX_TEXT}).`);
+    const error = new Error(`${field} je predugačko (max ${MAX_TEXT}).`);
     error.statusCode = 400;
     throw error;
   }
@@ -86,7 +86,7 @@ async function submitFeedback(body = {}) {
 
   const consoleRaw = String(body.consoleLog ?? '').trim();
   if (consoleRaw.length > MAX_CONSOLE) {
-    const error = new Error(`Konzola je predugacka (max ${MAX_CONSOLE}).`);
+    const error = new Error(`Konzola je predugačka (max ${MAX_CONSOLE}).`);
     error.statusCode = 400;
     throw error;
   }
@@ -102,7 +102,7 @@ async function submitFeedback(body = {}) {
     type,
     title: cleanText(body.title, 'Naslov'),
     problem: cleanText(body.problem, 'Opis problema'),
-    solution: cleanText(body.solution, 'Predlog resenja', { required: false }),
+    solution: cleanText(body.solution, 'Predlog rješenja', { required: false }),
     pagePath: normalizePagePath(body.pagePath),
     simulationId: normalizeSimulationId(body.simulationId),
     consoleLog: type === 'bug' && consoleRaw ? consoleRaw : '',

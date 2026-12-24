@@ -43,7 +43,7 @@ test('plan lobiranja i talas saveznika iz dogovora', () => {
     partners: [{ stateId: 2, name: 'Slovenija', independenceDesire: 60 }, { stateId: 3, name: 'BiH', independenceDesire: 75, pact: true }],
     foreign: [
       { stateId: 7, name: 'Austrija', relation: 10 }, { stateId: 8, name: 'Italija', relation: -5 },
-      { stateId: 9, name: 'Njemacka', relation: 30 }, { stateId: 10, name: 'Madjarska', relation: 0 }, { stateId: 11, name: 'Grcka', relation: 1 }
+      { stateId: 9, name: 'Njemačka', relation: 30 }, { stateId: 10, name: 'Mađarska', relation: 0 }, { stateId: 11, name: 'Grčka', relation: 1 }
     ]
   });
   assert.deepEqual(plan.allies.map(({ stateId, newPact, desireDelta }) => [stateId, newPact, desireDelta]), [[2, true, 1], [3, false, 0]]);
@@ -98,7 +98,7 @@ test('slaba republika ceka saveznike, lobira i pokrece talas', async () => {
   const croatiaWorld = worldOf(croatia, 'Hrvatska');
   const waiting = await plan(croatiaWorld);
   assert.equal(waiting.actions.some(({ action }) => action === 'declare_independence'), false);
-  assert.match(waiting.notes.join(' '), /Otcjepljenje odlozeno: sansa \d+% \(sama \d+%, saveznici: Slovenija/);
+  assert.match(waiting.notes.join(' '), /Otcjepljenje odloženo: šansa \d+% \(sama \d+%, saveznici: Slovenija/);
   const coordination = waiting.actions.find(({ action }) => action === 'secession_coordination');
   assert.deepEqual(coordination.allies.map((ally) => ally.stateId), [slovenia]);
   assert.ok(coordination.supporters.some((entry) => entry.stateId === austria));
@@ -133,7 +133,7 @@ test('slaba republika ceka saveznike, lobira i pokrece talas', async () => {
   for (let turn = 4; turn <= 8; turn += 1) await execute(croatiaWorld, turn);
   const [declare] = (await plan(croatiaWorld)).actions;
   assert.equal(declare.action, 'declare_independence');
-  assert.match(declare.reason, /sansa \d+%.*saveznici: Slovenija/);
+  assert.match(declare.reason, /šansa \d+%.*saveznici: Slovenija/);
 
   await declareIndependence(simulationId, croatia);
   const [wave] = (await plan(worldOf(slovenia, 'Slovenija'))).actions;

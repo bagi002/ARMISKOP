@@ -17,7 +17,7 @@ async function insertSimulationWar(simulationId, payload) {
   );
 
   if (!simulation) {
-    throw notFoundError('Simulacija nije pronadjena.', 'simulation_not_found');
+    throw notFoundError('Simulacija nije pronađena.', 'simulation_not_found');
   }
 
   const states = await all(
@@ -33,7 +33,7 @@ async function insertSimulationWar(simulationId, payload) {
 
   if (participantIds.some((stateId) => !stateById.has(stateId))) {
     throw validationError(
-      'Jedan ili vise izabranih ucesnika ne pripadaju ovoj simulaciji.',
+      'Jedan ili više izabranih učesnika ne pripadaju ovoj simulaciji.',
       'participant_not_in_simulation'
     );
   }

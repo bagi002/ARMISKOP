@@ -32,7 +32,7 @@ async function decideUprisingSettlementConsent(simulationId, stateId, rawBody) {
   if (!role) return null;
   const [uprising] = await listConfederationUprisings(simulationId, { stateId: Number(terms.rebelStateId), activeOnly: true });
   if (!uprising || uprising.confederationId !== Number(terms.confederationId)) {
-    return { accept: false, reason: 'ustanak vise nije na teritoriji konfederacije' };
+    return { accept: false, reason: 'ustanak više nije na teritoriji konfederacije' };
   }
   return decideUprisingSettlement({ role, ...await assessUprisingStanding(uprising) });
 }

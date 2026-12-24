@@ -13,9 +13,9 @@ function resolveSecessionPeace({ crisis, memberIds = [], sides, fromId, toId }) 
   const principals = [Number(crisis.confederationStateId), Number(crisis.republicStateId)];
   const members = new Set(memberIds.map(Number));
   if (members.has(Number(fromId)) && !principals.includes(Number(fromId))) {
-    return { allowed: false, reason: 'o miru pregovara konfederacija, ne clanica' };
+    return { allowed: false, reason: 'o miru pregovara konfederacija, ne članica' };
   }
-  if (!principals.includes(Number(fromId)) || !principals.includes(Number(toId)) || Number(fromId) === Number(toId)) return { allowed: false, reason: 'o miru odlucuju samo konfederacija i republika koja se otcijepila' };
+  if (!principals.includes(Number(fromId)) || !principals.includes(Number(toId)) || Number(fromId) === Number(toId)) return { allowed: false, reason: 'o miru odlučuju samo konfederacija i republika koja se otcijepila' };
   return { allowed: true, reason: null };
 }
 

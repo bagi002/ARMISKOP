@@ -44,7 +44,7 @@ function resolveContractTerms(input) {
   }
 
   if (Number(input.loyaltyDiscount) > 0) {
-    parts.push({ value: -Number(input.loyaltyDiscount), label: 'postojeci korisnik' });
+    parts.push({ value: -Number(input.loyaltyDiscount), label: 'postojeći korisnik' });
   }
 
   if (Number(input.negotiatedDiscount) > 0) {

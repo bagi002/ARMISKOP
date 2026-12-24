@@ -2,20 +2,20 @@ import { normalizeHoldingDistributionPayload, parseOptionalPositiveInteger, pars
 
 function normalizeCrossArmyWeaponTransferPayload(payload) {
   if (!payload || typeof payload !== 'object') {
-    throw new Error('Podaci za prebacivanje naoruzanja u drugu vojsku su neispravni.');
+    throw new Error('Podaci za prebacivanje naoružanja u drugu vojsku su neispravni.');
   }
 
   return {
     targetArmyId: parsePositiveInteger(payload.targetArmyId, 'Ciljna vojska'),
     targetGroupId: parsePositiveInteger(payload.targetGroupId, 'Ciljna grupa'),
-    quantity: parsePositiveInteger(payload.quantity, 'Kolicina za prebacivanje'),
-    holdingDistribution: normalizeHoldingDistributionPayload(payload.holdingDistribution, 'Rucna raspodela za holding')
+    quantity: parsePositiveInteger(payload.quantity, 'Količina za prebacivanje'),
+    holdingDistribution: normalizeHoldingDistributionPayload(payload.holdingDistribution, 'Ručna raspodjela za holding')
   };
 }
 
 function normalizeCrossArmyWeaponBatchTransferPayload(payload) {
   if (!payload || typeof payload !== 'object' || !Array.isArray(payload.transfers) || payload.transfers.length === 0) {
-    throw new Error('Batch plan za prebacivanje naoruzanja mora sadrzati bar jedan stack.');
+    throw new Error('Batch plan za prebacivanje naoružanja mora sadržati bar jedan stack.');
   }
 
   const seenStackIds = new Set();
@@ -27,14 +27,14 @@ function normalizeCrossArmyWeaponBatchTransferPayload(payload) {
     const stackId = parsePositiveInteger(transfer.stackId, `ID stack-a #${index + 1}`);
 
     if (seenStackIds.has(stackId)) {
-      throw new Error('Batch plan ne sme sadrzati isti stack vise puta.');
+      throw new Error('Batch plan ne smije sadržati isti stack više puta.');
     }
 
     seenStackIds.add(stackId);
 
     return {
       stackId,
-      quantity: parsePositiveInteger(transfer.quantity, `Kolicina stack-a #${index + 1}`)
+      quantity: parsePositiveInteger(transfer.quantity, `Količina stack-a #${index + 1}`)
     };
   });
 
@@ -42,7 +42,7 @@ function normalizeCrossArmyWeaponBatchTransferPayload(payload) {
     targetArmyId: parsePositiveInteger(payload.targetArmyId, 'Ciljna vojska'),
     targetGroupId: parsePositiveInteger(payload.targetGroupId, 'Ciljna grupa'),
     transfers,
-    holdingDistribution: normalizeHoldingDistributionPayload(payload.holdingDistribution, 'Rucna raspodela za holding')
+    holdingDistribution: normalizeHoldingDistributionPayload(payload.holdingDistribution, 'Ručna raspodjela za holding')
   };
 }
 
@@ -53,7 +53,7 @@ function normalizeCrossArmyGroupTransferPayload(payload) {
 
   return {
     targetArmyId: parsePositiveInteger(payload.targetArmyId, 'Ciljna vojska'),
-    targetParentGroupId: parseOptionalPositiveInteger(payload.targetParentGroupId, 'ID nadredjene grupe u ciljnoj vojsci')
+    targetParentGroupId: parseOptionalPositiveInteger(payload.targetParentGroupId, 'ID nadređene grupe u ciljnoj vojsci')
   };
 }
 

@@ -41,11 +41,11 @@ async function insertInitialParameters(companyId, parameters, turn) {
 // Izmena vrednosti (uvek unutar logickih granica); zastareli predlog (verzija) ne prepisuje noviju izmenu.
 async function updateParameter(companyId, key, { value, source, reason, turn, expectedVersion = null, cooldownUntil }) {
   const [row] = await all('SELECT * FROM simulation_company_parameters WHERE company_id = ? AND param_key = ?;', [companyId, key]);
-  if (!row) throw new Error(`Parametar ${key} nije pronadjen.`);
+  if (!row) throw new Error(`Parametar ${key} nije pronađen.`);
   const current = normalizeParameterRow(row);
 
   if (expectedVersion !== null && Number(expectedVersion) !== current.version) {
-    const conflict = new Error('Parametar je u medjuvremenu promenjen; osvezi prikaz.');
+    const conflict = new Error('Parametar je u međuvremenu promijenjen; osvježi prikaz.');
     conflict.code = 'parameter_version_conflict';
     throw conflict;
   }

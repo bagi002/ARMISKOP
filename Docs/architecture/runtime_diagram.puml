@@ -8511,4 +8511,14 @@ else naredba je moguća
   Player910 -> Map910 : klik na cilj
   Map910 -> Repo910 : POST order
 end
+
+newpage Tekst sa kvačicama i pretraga bez njih (#873, REQ-SW-1437)
+actor "Igrač" as Player873
+participant "Spisak" as List873
+participant "searchText" as Search873
+Player873 -> List873 : kuca „nis“
+List873 -> Search873 : matchesSearch("nis", "Niš")
+Search873 -> Search873 : oba teksta bez kvačica i malim slovima
+Search873 --> List873 : odgovara
+List873 --> Player873 : Niš
 @enduml

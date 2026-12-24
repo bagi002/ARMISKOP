@@ -6,9 +6,9 @@ const ORDER_TYPES = Object.freeze(['move', 'attack', 'hold', 'join_battle', 'ret
 const ORDER_LABELS = Object.freeze({
   move: 'Kreni',
   attack: 'Napadni',
-  hold: 'Drzi poziciju',
-  join_battle: 'Pridruzi se bici',
-  retreat: 'Povlacenje',
+  hold: 'Drži poziciju',
+  join_battle: 'Pridruži se bici',
+  retreat: 'Povlačenje',
   garrison: 'Garnizon',
   patrol: 'Patrola',
   rebase: 'Premjesti u bazu'

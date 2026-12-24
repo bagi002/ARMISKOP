@@ -19,7 +19,7 @@ async function payFromCash(context, companyId, amount, entryType, note) {
 
 async function startLineInvestment(context, company, option) {
   const turn = context.timeline.turn;
-  await payFromCash(context, company.id, option.investment, 'investment', `Prosirenje ${option.category}`);
+  await payFromCash(context, company.id, option.investment, 'investment', `Proširenje ${option.category}`);
   const readyTurn = turn + CAPACITY_RULES.preparationTurns + 1;
   const lineId = await insertLine({ simulationId: context.simulationId, companyId: company.id, category: option.category, capacityPoints: option.addPoints, state: 'building', investmentValue: option.investment, readyTurn, createdTurn: turn });
   const categoryPoints = context.lines.filter((line) => line.companyId === company.id && line.category === option.category && line.state !== 'sold').reduce((sum, line) => sum + line.capacityPoints, 0);
@@ -75,7 +75,7 @@ async function allocateResearch(context, company, option) {
   const turn = context.timeline.turn;
   const competency = context.competencies.find((entry) => entry.companyId === company.id && entry.category === option.category);
   if (!competency) throw new Error('Firma nema kompetenciju u ovoj kategoriji.');
-  await payFromCash(context, company.id, option.amount, 'research', `Bazno istrazivanje ${option.category}`);
+  await payFromCash(context, company.id, option.amount, 'research', `Bazno istraživanje ${option.category}`);
   const gain = resolveResearchGain(competency.techLevel, option.amount, resolveReferenceProduct(option.category).quarterCost);
   const updated = applyTechGain(competency, gain, turn);
   await upsertCompetency(company.id, updated);

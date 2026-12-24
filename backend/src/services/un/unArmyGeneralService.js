@@ -117,7 +117,7 @@ async function prepareUnArmyGenerals(simulationId) {
     const stateId = Number(row.state_id);
     await enableUnArmyGeneral(simulationId, stateId, armyId, turnNumber);
     await syncUnArmyGoals(simulationId, stateId, armyId, turnNumber, plan);
-    notes.push(`${row.name}: AI general; ciljevi iz mandata (${plan.goals.filter((goal) => goal.kind === 'attack_state').length} napada); u miru tampon na zaristima.`);
+    notes.push(`${row.name}: AI general; ciljevi iz mandata (${plan.goals.filter((goal) => goal.kind === 'attack_state').length} napada); u miru tampon na žarištima.`);
   }
   return { armies: armies.length, enemyIds: plan.enemyIds, notes };
 }

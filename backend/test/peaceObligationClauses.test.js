@@ -35,13 +35,13 @@ async function budgetOf(stateId) {
 
 test('opste odredbe bez parametara se vise ne prihvataju', async () => {
   const scenario = await buildWarScenario({ attackerStacks: [strongTank], defenderStacks: [weakTank] });
-  await assert.rejects(() => peace(scenario, [{ type: 'general', title: 'Tekst', description: 'Bez posledica' }]), /opste odredbe/);
+  await assert.rejects(() => peace(scenario, [{ type: 'general', title: 'Tekst', description: 'Bez posledica' }]), /opšte odredbe/);
 });
 
 test('jednokratna isplata odmah prenosi budzet i odbija se bez pokrica', async () => {
   const scenario = await buildWarScenario({ attackerStacks: [strongTank], defenderStacks: [weakTank] });
   await assert.rejects(() => peace(scenario, [{ type: 'lump_sum_payment', payerParticipantId: scenario.defenderParticipantId,
-    payeeParticipantId: scenario.attackerParticipantId, amount: 5000000 }]), /budzeta/);
+    payeeParticipantId: scenario.attackerParticipantId, amount: 5000000 }]), /budžeta/);
 
   const detail = await peace(scenario, [{ type: 'lump_sum_payment', payerParticipantId: scenario.defenderParticipantId,
     payeeParticipantId: scenario.attackerParticipantId, amount: 250000 }]);
@@ -87,7 +87,7 @@ test('ogranicenje naoruzanja vazi za kupovinu, a danak se placa svaki potez', as
   const limit = await resolvePeaceArmsLimit(scenario.simulationId, scenario.defenderStateId, 'tanks');
   assert.deepEqual([limit.maxQuantity, limit.currentQuantity], [12, 10]);
   await ensurePeaceArmsLimitAllowsPurchase(scenario.simulationId, scenario.defenderStateId, 'tanks', 2);
-  await assert.rejects(() => ensurePeaceArmsLimitAllowsPurchase(scenario.simulationId, scenario.defenderStateId, 'tanks', 3), /jos 2/);
+  await assert.rejects(() => ensurePeaceArmsLimitAllowsPurchase(scenario.simulationId, scenario.defenderStateId, 'tanks', 3), /još 2/);
   await ensurePeaceArmsLimitAllowsPurchase(scenario.simulationId, scenario.defenderStateId, 'artillery', 100);
 
   await executeSimulationNextTurn(scenario.simulationId);

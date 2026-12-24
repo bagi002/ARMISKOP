@@ -23,9 +23,9 @@ import { loadJoinTally } from './joinVoteService.js';
 // mira trazi njihov prijem: ponuda, pa pritisak (odnosi), pa ultimatum (odbijanje daje povod za rat kao REQ-SW-368).
 
 const SUMMARIES = Object.freeze({
-  offer: (kf) => `${kf} nudi prijem u konfederaciju sa teritorijom koju drzite (doprinos iz vaseg pristupa konfederaciji).`,
-  pressure: (kf) => `${kf} ponovo trazi da udjete u konfederaciju i vrsi pritisak (odnos ${UPRISING_ADMISSION_PRESSURE_RELATION}).`,
-  ultimatum: (kf) => `Ultimatum: ${kf} trazi da udjete u konfederaciju. Odbijanje ili istek daje joj povod za rat (odnos ${RELATION_DELTAS.ultimatumRejected}).`
+  offer: (kf) => `${kf} nudi prijem u konfederaciju sa teritorijom koju držite (doprinos iz vašeg pristupa konfederaciji).`,
+  pressure: (kf) => `${kf} ponovo traži da udjete u konfederaciju i vrši pritisak (odnos ${UPRISING_ADMISSION_PRESSURE_RELATION}).`,
+  ultimatum: (kf) => `Ultimatum: ${kf} traži da udjete u konfederaciju. Odbijanje ili istek daje joj povod za rat (odnos ${RELATION_DELTAS.ultimatumRejected}).`
 });
 
 function offersFor(offers, confederationId, rebelId) {
@@ -83,7 +83,7 @@ async function pursueAdmission(simulationId, uprising, offers, turnNumber, ai) {
   // Ponuda ima smisla samo kada glasanje clanica na ponudu konfederacije moze proci (REQ-SW-797, REQ-SW-806).
   if (!(await loadJoinTally(simulationId, confederationId, rebelId, null, { initiative: true })).canPass) return null;
   const stage = resolveAdmissionStage(own);
-  const rebelName = (await findStateFlags(simulationId, rebelId))?.name ?? `Drzava ${rebelId}`;
+  const rebelName = (await findStateFlags(simulationId, rebelId))?.name ?? `Država ${rebelId}`;
   const decisionId = await sendOffer(simulationId, uprising, rebelName, stage, turnNumber);
   const answer = ai.has(rebelId) ? await answerAsAi(simulationId, uprising, decisionId, stage) : null;
   return { rebelId, confederationId, stage, decisionId, accepted: answer?.accept ?? null };

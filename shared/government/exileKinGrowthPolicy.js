@@ -37,8 +37,8 @@ function planExileKinGrowth({
     const points = affordablePoints(city, budget, costFactor);
     if (points > 0) {
       const reason = city.liveShare > threshold
-        ? `Rast nase nacije u gradu ${city.name} (vec iznad praga ustanka)`
-        : `Rast nase nacije u gradu ${city.name}: ${Math.round(city.liveShare * 100)}% ka pragu ustanka ${Math.round(threshold * 100)}%`;
+        ? `Rast naše nacije u gradu ${city.name} (već iznad praga ustanka)`
+        : `Rast naše nacije u gradu ${city.name}: ${Math.round(city.liveShare * 100)}% ka pragu ustanka ${Math.round(threshold * 100)}%`;
       return { cityId: city.id, points, reason };
     }
   }

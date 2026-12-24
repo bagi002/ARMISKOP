@@ -21,7 +21,7 @@ function findRevancheOpportunity({ targetWars = [], superiority = 0, pact = fals
   if (pact) return null;
   if (targetWars.length) return `meta je u ratu (${targetWars[0].name})`;
   const ratio = Number(superiority) > 0 ? 1 / Number(superiority) : Infinity;
-  if (ratio < REVANCHE.weakForceRatio) return `meta nije bar ${REVANCHE.weakForceRatio}x jaca (${ratio.toFixed(1)}x)`;
+  if (ratio < REVANCHE.weakForceRatio) return `meta nije bar ${REVANCHE.weakForceRatio}x jača (${ratio.toFixed(1)}x)`;
   return null;
 }
 

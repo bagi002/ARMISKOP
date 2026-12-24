@@ -35,19 +35,19 @@ function runPartialSurplusXp(plan, { xpToLevelUp, maxSteps }) {
       .sort((left, right) => left.uni.level - right.uni.level
         || left.uni.id - right.uni.id)[0];
     if (!best) break;
-    if (!plan.invest(best.uni, best.xp, SURPLUS_GOAL, `Visak kase: djelimicni XP ka nivou ${best.uni.level + 1}`)) break;
+    if (!plan.invest(best.uni, best.xp, SURPLUS_GOAL, `Višak kase: djelimični XP ka nivou ${best.uni.level + 1}`)) break;
   }
 }
 
 function runSurplus(plan, directive, runMoreGraduates, helpers) {
-  runWiderGrowth(plan, directive, SURPLUS_GOAL, 'Visak kase', runMoreGraduates);
+  runWiderGrowth(plan, directive, SURPLUS_GOAL, 'Višak kase', runMoreGraduates);
   if (plan.remaining >= UNIVERSITY_XP_POINT_COST) runPartialSurplusXp(plan, helpers);
 }
 
 // Manjak radnika (REQ-SW-522): bez nezaposlenih rast trazi inzenjere (racionalizacija, produktivnost), ne nove fabrike.
 function runLaborShortage(plan, goal, directive, runMoreGraduates) {
   if (plan.labor.residents <= 0 || plan.labor.unemploymentPercent > goal.threshold) {
-    plan.skip(goal.key, `Trziste rada: ${describeLabor(plan.labor)}, iznad praga ${goal.threshold}%.`);
+    plan.skip(goal.key, `Tržište rada: ${describeLabor(plan.labor)}, iznad praga ${goal.threshold}%.`);
     return;
   }
   runWiderGrowth(plan, directive, goal.key, `Manjak radnika (${describeLabor(plan.labor)})`, runMoreGraduates);

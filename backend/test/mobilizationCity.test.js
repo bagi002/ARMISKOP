@@ -55,13 +55,13 @@ test('igrac bira grad, a bez izbora jedinica nastaje u glavnom gradu', async () 
 test('tudji, okupirani i nas grad pod okupacijom se odbijaju bez stvaranja jedinice', async () => {
   const { simulationId, armyId, severId, jugId, other, foreign } = await setup();
   const attempt = (cityId) => createSimulationArmyGroupRecord(simulationId, armyId, unitPayload({ cityId }));
-  await assert.rejects(() => attempt(foreign.id), /ne moze mobilisati u gradu/);
+  await assert.rejects(() => attempt(foreign.id), /ne može mobilisati u gradu/);
   await occupyCity(simulationId, foreign, severId);
   await assert.rejects(() => attempt(foreign.id), /bez okupacije/);
   await assert.rejects(() => setArmyBaseCity(simulationId, armyId, { cityId: foreign.id }), /okupirani grad/);
   await occupyCity(simulationId, other, jugId);
   await assert.rejects(() => attempt(other.id), /bez okupacije/);
-  await assert.rejects(() => attempt(99999999), /nije pronadjen/);
+  await assert.rejects(() => attempt(99999999), /nije pronađen/);
   await assert.rejects(() => createSimulationArmyGroupsBulkRecord(simulationId, armyId, { ...unitPayload({ cityId: other.id }), count: 2 }), /bez okupacije/);
   assert.equal((await unitCells(armyId)).length, 0);
 });
@@ -84,7 +84,7 @@ test('jedinica u zoni Rezerve ne moze dobiti grad', async () => {
   const { simulationId, armyId, other } = await setup();
   const [reserve] = await all('SELECT id FROM simulation_army_groups WHERE army_id = ? AND is_default = 1;', [armyId]);
   await run("UPDATE simulation_army_groups SET group_type = 'holding' WHERE id = ?;", [reserve.id]);
-  await assert.rejects(() => createSimulationArmyGroupRecord(simulationId, armyId, unitPayload({ parentGroupId: Number(reserve.id), personnel: 0, cityId: other.id })), /Rezerve nema polozaj|ljudi/);
+  await assert.rejects(() => createSimulationArmyGroupRecord(simulationId, armyId, unitPayload({ parentGroupId: Number(reserve.id), personnel: 0, cityId: other.id })), /Rezerve nema položaj|ljudi/);
 });
 
 test('forma salje grad samo za novu jedinicu', () => {

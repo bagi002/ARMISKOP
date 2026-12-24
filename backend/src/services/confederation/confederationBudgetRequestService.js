@@ -11,7 +11,7 @@ import { buildMemberBudgetRequest, loadUniversityStats } from './budgetRequestPa
 // KF primijeni budzet ili rucno iz panela KF (REQ-SW-874). Preporuka je samo obavjestenje: upisuje se odmah kao
 // primljena (bez odluke na cekanju, bez prihvatanja/odbijanja i bez posljedica na odnos). AI premijer republike je
 // uvazava dok vazi (REQ-SW-856), a igrac je vidi na Ekonomiji republike (REQ-SW-880).
-const RECEIVED_NOTE = 'Preporuka KF primljena (obavjestenje, bez odgovora).';
+const RECEIVED_NOTE = 'Preporuka KF primljena (obavještenje, bez odgovora).';
 
 // Nova preporuka zamjenjuje raniju neprovjerenu preporuku iste KF istoj republici (provjera otpada).
 async function supersedeEarlier(simulationId, payload, turnNumber, known = null) {

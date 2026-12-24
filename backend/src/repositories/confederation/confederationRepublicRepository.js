@@ -38,7 +38,7 @@ async function createConfederationRepublic(simulationId, confederationStateId, {
     [simulationId, confederationStateId]
   );
   if (!confederation || Number(confederation.is_confederation) !== 1) {
-    throw new Error('Samo konfederacija moze formirati novu republiku.');
+    throw new Error('Samo konfederacija može formirati novu republiku.');
   }
   const trimmed = String(name ?? '').trim();
   if (!trimmed) throw new Error('Naziv nove republike je obavezan.');
@@ -46,7 +46,7 @@ async function createConfederationRepublic(simulationId, confederationStateId, {
   const nationalityId = await requireNationalityId(simulationId, nationalityValue, 'Nova republika');
   const wantedCells = [...new Set((cellIds ?? []).map(Number).filter((cell) => Number.isFinite(cell)))];
   if (!wantedCells.length) {
-    throw new Error('Obavezan je izbor bar jedne celije na mapi za novu republiku.');
+    throw new Error('Obavezan je izbor bar jedne ćelije na mapi za novu republiku.');
   }
 
   const map = await findSimulationMap(simulationId);
@@ -59,7 +59,7 @@ async function createConfederationRepublic(simulationId, confederationStateId, {
     if (!wanted.has(Number(cell))) return;
     const holder = Number(map.holders[local]);
     if (!allowedHolders.has(holder)) {
-      throw new Error('Izabrane celije moraju pripadati konfederaciji ili njenoj clanici.');
+      throw new Error('Izabrane ćelije moraju pripadati konfederaciji ili njenoj članici.');
     }
     if (!selectedByHolder.has(holder)) selectedByHolder.set(holder, []);
     selectedByHolder.get(holder).push(local);
@@ -67,7 +67,7 @@ async function createConfederationRepublic(simulationId, confederationStateId, {
 
   const selectedLocals = [...selectedByHolder.values()].flat();
   if (selectedLocals.length !== wantedCells.length) {
-    throw new Error('Neke izabrane celije nisu na mapi ili nisu dostupne konfederaciji.');
+    throw new Error('Neke izabrane ćelije nisu na mapi ili nisu dostupne konfederaciji.');
   }
 
   const usedColors = (await all(

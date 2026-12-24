@@ -27,7 +27,7 @@ function validateActiveSideEngagements(engagementRows, side, groupIds) {
   for (const groupId of groupIds) {
     if (!engagementByGroupId.has(groupId)) {
       throw validationError(
-        'Izabrana jedinica nije aktivno angazovana na trazenoj strani ove bitke.',
+        'Izabrana jedinica nije aktivno angažovana na traženoj strani ove bitke.',
         'unit_not_active_on_battle_side'
       );
     }

@@ -13,7 +13,7 @@ function UnResolutionVotesPanel({ resolutions, memberStates, majorityThreshold, 
     return (
       <div className="un-empty-state">
         <strong>Nema otvorenih glasanja</strong>
-        <p className="ui-muted">Kada članica predlozi rezoluciju, glasanje se pojavljuje ovde.</p>
+        <p className="ui-muted">Kada članica predloži rezoluciju, glasanje se pojavljuje ovdje.</p>
         {onCompose ? <GameButton variant="primary" onClick={onCompose}>Pripremi novi predlog</GameButton> : null}
       </div>
     );

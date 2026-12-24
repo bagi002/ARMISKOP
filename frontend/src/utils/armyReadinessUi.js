@@ -48,13 +48,13 @@ function resolveReadinessBadge(stack) {
     };
   }
   if (readiness === 'reserve') {
-    return { label, tone: READINESS_TONES.reserve, title: `Održavanje ${RESERVE_UPKEEP_DIVISOR}x manje, ali stari 50% brze.` };
+    return { label, tone: READINESS_TONES.reserve, title: `Održavanje ${RESERVE_UPKEEP_DIVISOR}x manje, ali stari 50% brže.` };
   }
   if (readiness === 'formation') {
     return {
       label,
       tone: READINESS_TONES.formation,
-      title: `Održavanje ${FORMATION_UPKEEP_DIVISOR}x manje, stari 10% brze, jedinica ne ide u bitke.`
+      title: `Održavanje ${FORMATION_UPKEEP_DIVISOR}x manje, stari 10% brže, jedinica ne ide u bitke.`
     };
   }
   return { label, tone: READINESS_TONES.active, title: 'Puno održavanje, normalno starenje.' };

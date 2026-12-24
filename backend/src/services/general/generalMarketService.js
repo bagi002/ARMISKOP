@@ -55,7 +55,7 @@ async function buyIntoReserve(simulationId, { stateId, armyId, reserveGroupId, p
     .sort((left, right) => left.totalValue - right.totalValue)[0];
   if (!variant) {
     await cancelContractNegotiation(simulationId, negotiation.id);
-    return { skipped: 'Nijedna varijanta ugovora ne staje u budzet.' };
+    return { skipped: 'Nijedna varijanta ugovora ne staje u budžet.' };
   }
   try {
     const contract = await signContractOffer(simulationId, negotiation.id, { variantId: variant.id, offerVersion: negotiation.offerVersion });

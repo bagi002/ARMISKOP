@@ -7,7 +7,7 @@ const sumOrdered = (categories, key) => (categories ?? []).reduce((sum, stats) =
 
 // Kartica „Pregled trzista“: javni podaci koje vide sve kompanije i GM (REQ-SW-171), uz ukupno naruceno (REQ-SW-800).
 function MarketOverviewTab({ overview }) {
-  if (!overview) return <EmptyState title="Pregled tržišta nije učitan" message="Osvjezi stranicu ili probaj ponovo za koji trenutak." />;
+  if (!overview) return <EmptyState title="Pregled tržišta nije učitan" message="Osvježi stranicu ili probaj ponovo za koji trenutak." />;
   const signals = overview.signals ?? {};
   const orderedFor = overview.orderedFor ?? null;
 

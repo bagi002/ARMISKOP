@@ -25,7 +25,7 @@ test('pobjednik trazi reparacije od gubitnika (reparationsPayer=receiver)', () =
   const params = { acceptReparationsPercent: 3, rejectKeepOccupied: true };
   const reject = evaluatePeaceTerms(victory, { weHold: 0, theyHold: 10, weLost: false }, params);
   assert.equal(reject.verdict, 'reject');
-  assert.match(reject.reason, /placamo reparacije/);
+  assert.match(reject.reason, /plaćamo reparacije/);
 });
 
 test('iscrpljenost iza nudi keep_occupied bez reparacija (prekida AI-AI pat)', () => {
@@ -86,7 +86,7 @@ test('ratna zelja vojske + invests; odbrambeni sektori traze rast', () => {
     offers: { small_arms: { price: 10, points: 1 } }, referencePrices: { small_arms: 10 },
     groups: [], reserveCounts: {}, pendingByCategory: {}
   }, world, { salary: 0, upkeep: 0, installments: 0 });
-  assert.ok(request.growthLines.some((line) => line.missingPoints > 0), 'odbrambeni sektor mora traziti rast');
+  assert.ok(request.growthLines.some((line) => line.missingPoints > 0), 'odbrambeni sektor mora tražiti rast');
 });
 
 test('vec u ratu snizava napetost za novi front', () => {
@@ -96,8 +96,8 @@ test('vec u ratu snizava napetost za novi front', () => {
   };
   const idle = computeWarTension({ ...base, activeWars: 0 });
   const busy = computeWarTension({ ...base, activeWars: 1 });
-  assert.ok(busy.value <= idle.value - 25, `ocekivano -30: idle=${idle.value} busy=${busy.value}`);
-  assert.ok(busy.parts.some((part) => part.label.startsWith('vec u ratu')));
+  assert.ok(busy.value <= idle.value - 25, `očekivano -30: idle=${idle.value} busy=${busy.value}`);
+  assert.ok(busy.parts.some((part) => part.label.startsWith('već u ratu')));
 });
 
 test('u ratu zaglavljeni visak industrije ide i Vojsci', () => {
@@ -152,9 +152,9 @@ test('odbrana ima prioritet nad neostvarivim napadom (REQ-SW-548)', () => {
     reserveSharePercent: 0, defenseFactor: 1.2, attackSuperiority: 1.5,
     peaceBorderWatch: true, airRatio: 1.2, reinforceRatio: 1.2, reinforceKm: 80, allowRetreat: true
   });
-  assert.ok(plan.notes.some((note) => /napad odlozen|nedostaje snage|Sektora bez/.test(note))
+  assert.ok(plan.notes.some((note) => /napad odložen|nedostaje snage|Sektora bez/.test(note))
     || plan.actions.some((action) => String(action.reason).includes('prijetnja')),
-  `ocekivana odbrana ili odlozeni napad: ${JSON.stringify(plan.notes)} / ${plan.actions.map((a) => a.reason).join(' | ')}`);
+  `očekivana odbrana ili odlozeni napad: ${JSON.stringify(plan.notes)} / ${plan.actions.map((a) => a.reason).join(' | ')}`);
   assert.ok(!plan.actions.some((action) => action.payload?.type === 'attack'),
     'neostvariv napad ne smije krenuti');
 });

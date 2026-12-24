@@ -42,7 +42,7 @@ async function loadContext(simulationId, payload) {
   const ids = [...ownIds, ...opponentIds];
   const [turnNumber, profiles] = await Promise.all([findTurnNumber(simulationId), loadStateProfiles(simulationId, ids)]);
   if (ids.some((stateId) => !profiles.has(stateId))) {
-    throw validationError('Jedan ili vise izabranih ucesnika ne pripadaju ovoj simulaciji.', 'participant_not_in_simulation');
+    throw validationError('Jedan ili više izabranih učesnika ne pripadaju ovoj simulaciji.', 'participant_not_in_simulation');
   }
   const own = ownIds.map((stateId) => profiles.get(stateId));
   const opponents = opponentIds.map((stateId) => profiles.get(stateId));

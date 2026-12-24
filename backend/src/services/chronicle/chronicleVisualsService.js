@@ -65,7 +65,7 @@ async function buildEditionVisuals(simulationId, edition, stories) {
       sectionCharts: buildSectionCharts(history, hiddenIds)
     };
   } catch (error) {
-    console.error(`[ARMISKOP] Slike uz Hroniku nisu izracunate (simulacija ${simulationId}):`, error);
+    console.error(`[ARMISKOP] Slike uz Hroniku nisu izračunate (simulacija ${simulationId}):`, error);
     return { map: null, storyCharts: {}, sectionCharts: {} };
   }
 }

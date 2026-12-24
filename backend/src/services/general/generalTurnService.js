@@ -74,7 +74,7 @@ async function runArmyGeneral(simulationId, stateId, armyId, turnNumber) {
       });
     } catch (error) {
       console.error(`General vojske ${armyId}, opcija ${key}:`, error);
-      plan = { available: 0, spent: 0, actions: [], skipped: [{ text: `Greska: ${error.message}` }] };
+      plan = { available: 0, spent: 0, actions: [], skipped: [{ text: `Greška: ${error.message}` }] };
     }
     if (key === 'general.reorganize' && branchPlan) {
       plan = { ...plan, actions: [...branchPlan.actions, ...plan.actions], skipped: [...branchPlan.skipped, ...plan.skipped] };

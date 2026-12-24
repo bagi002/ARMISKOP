@@ -1,14 +1,14 @@
 const aircraftFamilies = [
   {
-    key: 'air_f84', operators: ['Grcka', 'Turska', 'Jugoslavija'], serviceUntil: 1974,
+    key: 'air_f84', operators: ['Grčka', 'Turska', 'Jugoslavija'], serviceUntil: 1974,
     profile: { attack: -0.04, defense: -0.04, health: 0.01 },
     variants: [
-      { name: 'F-84G Tanderdzet', year: 1953 }, { name: 'RF-84F Tandrfles', year: 1957 },
+      { name: 'F-84G Tanderdžet', year: 1953 }, { name: 'RF-84F Tandrfles', year: 1957 },
       { name: 'F-84F Tandrfles', year: 1959 }
     ]
   },
   {
-    key: 'air_f86', operators: ['Grcka', 'Turska', 'Jugoslavija'], serviceUntil: 1978,
+    key: 'air_f86', operators: ['Grčka', 'Turska', 'Jugoslavija'], serviceUntil: 1978,
     profile: { attack: -0.02, defense: -0.01, health: -0.02 },
     variants: [
       { name: 'F-86E Sablja', year: 1954 }, { name: 'F-86D Sablja', year: 1958 },
@@ -24,7 +24,7 @@ const aircraftFamilies = [
     ]
   },
   {
-    key: 'air_f104', operators: ['Grcka', 'Turska'], serviceUntil: 1995,
+    key: 'air_f104', operators: ['Grčka', 'Turska'], serviceUntil: 1995,
     profile: { attack: 0.04, defense: -0.05, health: -0.04 },
     variants: [
       { name: 'F-104G Starfajter', year: 1964 }, { name: 'RF-104G Starfajter', year: 1965 },
@@ -32,7 +32,7 @@ const aircraftFamilies = [
     ]
   },
   {
-    key: 'air_f5', operators: ['Grcka', 'Turska'], serviceUntil: null,
+    key: 'air_f5', operators: ['Grčka', 'Turska'], serviceUntil: null,
     profile: { attack: 0, defense: -0.01, health: -0.03 },
     variants: [
       { name: 'F-5A Fridom fajter', year: 1965 }, { name: 'NF-5A Fridom fajter', year: 1972 },
@@ -56,7 +56,7 @@ const aircraftFamilies = [
     ]
   },
   {
-    key: 'air_f4', operators: ['Grcka', 'Turska'], serviceUntil: null,
+    key: 'air_f4', operators: ['Grčka', 'Turska'], serviceUntil: null,
     profile: { attack: 0.06, defense: 0, health: 0.03 },
     variants: [
       { name: 'F-4E Fantom II', year: 1974 }, { name: 'RF-4E Fantom II', year: 1978 },
@@ -88,7 +88,7 @@ const aircraftFamilies = [
     ]
   },
   {
-    key: 'air_su25', operators: ['Bugarska', 'Severna Makedonija'], serviceUntil: null,
+    key: 'air_su25', operators: ['Bugarska', 'Sjeverna Makedonija'], serviceUntil: null,
     profile: { attack: 0.07, defense: -0.02, health: 0.05 },
     variants: [
       { name: 'Su-25K', year: 1988 }, { name: 'Su-25UBK', year: 1988 },
@@ -96,14 +96,14 @@ const aircraftFamilies = [
     ]
   },
   {
-    key: 'air_mirage_f1', operators: ['Grcka'], serviceUntil: 2003,
+    key: 'air_mirage_f1', operators: ['Grčka'], serviceUntil: 2003,
     profile: { attack: 0.04, defense: 0, health: -0.02 },
     variants: [
       { name: 'Miraz F1CG', year: 1975 }, { name: 'Miraz F1BG', year: 1980 }
     ]
   },
   {
-    key: 'air_mirage2000', operators: ['Grcka'], serviceUntil: null,
+    key: 'air_mirage2000', operators: ['Grčka'], serviceUntil: null,
     profile: { attack: 0.06, defense: 0.03, health: -0.02 },
     variants: [
       { name: 'Miraz 2000EGM', year: 1988 }, { name: 'Miraz 2000BGM', year: 1988 },
@@ -111,7 +111,7 @@ const aircraftFamilies = [
     ]
   },
   {
-    key: 'air_f16', operators: ['Bugarska', 'Grcka', 'Rumunija', 'Turska'], serviceUntil: null,
+    key: 'air_f16', operators: ['Bugarska', 'Grčka', 'Rumunija', 'Turska'], serviceUntil: null,
     profile: { attack: 0.07, defense: 0.02, health: -0.02 },
     variants: [
       { name: 'F-16C/D Blok 30', year: 1987 }, { name: 'F-16C/D Blok 50+', year: 1997 },
@@ -135,7 +135,7 @@ const aircraftFamilies = [
     ]
   },
   {
-    key: 'air_rafale', operators: ['Grcka', 'Hrvatska', 'Srbija'], serviceUntil: null,
+    key: 'air_rafale', operators: ['Grčka', 'Hrvatska', 'Srbija'], serviceUntil: null,
     profile: { attack: 0.09, defense: 0.05, health: 0.01 },
     variants: [{ name: 'Rafal F3-R', year: 2021 }, { name: 'Rafal F4.1', year: 2028 }]
   },
@@ -148,7 +148,7 @@ const aircraftFamilies = [
     ]
   },
   {
-    key: 'air_f35', operators: ['Grcka', 'Rumunija'], serviceUntil: null,
+    key: 'air_f35', operators: ['Grčka', 'Rumunija'], serviceUntil: null,
     profile: { attack: 0.1, defense: 0.08, health: 0.02 },
     variants: [{ name: 'F-35A Lajtning II Blok 4', year: 2030 }]
   }

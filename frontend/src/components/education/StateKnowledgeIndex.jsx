@@ -15,7 +15,7 @@ const formatRule = (value) => value.toLocaleString('sr-RS', { maximumFractionDig
 // Pravilo bodova (Issue #350): inzenjer vrijedi srazmjerno nivou.
 const KNOWLEDGE_RULE = `Bodovi: univerzitet ${KNOWLEDGE_UNIVERSITY_BASE} + ${KNOWLEDGE_UNIVERSITY_PER_LEVEL} x nivo; `
   + `inženjer ${KNOWLEDGE_ENGINEER_BASE ? `${formatRule(KNOWLEDGE_ENGINEER_BASE)} + ` : ''}${formatRule(KNOWLEDGE_ENGINEER_PER_LEVEL)} x nivo `
-  + '(visi nivo vrijedi više: inženjer nivoa 10 donosi 5 puta više od inženjera nivoa 2).';
+  + '(viši nivo vrijedi više: inženjer nivoa 10 donosi 5 puta više od inženjera nivoa 2).';
 const SCALE_TICKS = [
   { percent: 0, label: '0' },
   { percent: 50, label: 'prag 50%' },
@@ -118,7 +118,7 @@ function StateKnowledgeIndex({ knowledge }) {
       <p className={`state-knowledge-effect ${tone}`}>
         {tone === 'bad'
           ? 'Ispod praga od 50% prosjeka: inženjeri traže obrazovanije države.'
-          : `Ponude poslova u ovoj državi vrede x${pull.toLocaleString('sr-RS', { maximumFractionDigits: 2 })} za inženjere iz drugih zemalja.`}
+          : `Ponude poslova u ovoj državi vrijede x${pull.toLocaleString('sr-RS', { maximumFractionDigits: 2 })} za inženjere iz drugih zemalja.`}
       </p>
     </section>
   );

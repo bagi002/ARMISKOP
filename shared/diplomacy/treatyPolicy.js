@@ -8,12 +8,12 @@ const TREATY_KINDS = Object.freeze({
 
 const PASSAGE_DIRECTIONS = Object.freeze({
   mutual: 'Obostrano',
-  to_sender: 'Samo posiljaocu',
+  to_sender: 'Samo pošiljaocu',
   to_receiver: 'Samo primaocu'
 });
 
 const ULTIMATUM_DEMANDS = Object.freeze({
-  cells: 'Granicne celije',
+  cells: 'Granične ćelije',
   city: 'Grad',
   money: 'Novac',
   leave_alliance: 'Izlazak iz saveza'

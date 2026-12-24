@@ -39,7 +39,7 @@ function clearLoads(state, tables = null) {
 }
 
 function rejectChange() {
-  throw new TypeError('Rezultat iz kesa poteza je zajednicki i ne smije se mijenjati.');
+  throw new TypeError('Rezultat iz kesa poteza je zajednički i ne smije se mijenjati.');
 }
 
 function freezeCollection(collection) {

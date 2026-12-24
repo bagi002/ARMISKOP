@@ -8,7 +8,7 @@ function applyReclaimBudget(world, input, armament) {
   const key = STATE_BUDGET.MILITARY;
   const factors = { ...input.situation.factors };
   factors[key] = Math.round((factors[key] ?? 1) * armament.budgetFactor * 100) / 100;
-  const reason = `protivnik drzi nase gradove (${armament.cityIds.length}): vojska x${armament.budgetFactor}`;
+  const reason = `protivnik drži naše gradove (${armament.cityIds.length}): vojska x${armament.budgetFactor}`;
   const adjusted = { ...input, situation: { ...input.situation, factors, reasons: [...(input.situation.reasons ?? []), reason] } };
   if (world.enemies?.size) return adjusted;
   const { cycleTurns, mandatoryNext, balances, proposals } = input;
