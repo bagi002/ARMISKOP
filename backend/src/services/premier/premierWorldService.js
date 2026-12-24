@@ -95,4 +95,4 @@ function buildBudgetSignature(world) {
   };
 }
 
-export { buildBudgetSignature, loadPremierWorld };
+export { buildBudgetSignature, loadNeighbors, loadPremierWorld };

@@ -10,14 +10,15 @@ import { announceChronicleOpened } from '../utils/turnTransitionUi';
 
 // Najnovije izdanje se otvara kada je novije od procitanog; prva poseta samo pamti trenutno izdanje.
 // Potez se objavljuje tek po zavrsenom obracunu, pa se novine otvaraju odmah (REQ-SW-665),
-// a kad potez ima promjene na mapi, čim se njihov prikaz završi (REQ-SW-1378). Već otvorene novine se ne sklanjaju.
+// a kad potez ima promjene na mapi, čim se njihov prikaz završi (REQ-SW-1378) i zatvori veliki trenutak (REQ-SW-1439). Već otvorene novine se ne sklanjaju.
 // Kad su zatvorene ili novog izdanja nema, javljaju izvještaju poteza da može da se otvori (REQ-SW-1383).
 function useChronicleAutoOpen(simulationId) {
   const multiplayer = useMultiplayer();
   const playerId = multiplayer.player?.id ?? null;
   const statusTurn = multiplayer.status?.turnNumber ?? null;
   const isReplayHolding = Boolean(useTurnReplayControls()?.isHolding);
-  const isHolding = Boolean(useTurnReportControls()?.isOpen) || isReplayHolding;
+  const report = useTurnReportControls();
+  const isHolding = Boolean(report?.isOpen || report?.isMomentHolding) || isReplayHolding;
   const run = useRef(0);
   const prevTurn = useRef(statusTurn);
   const [edition, setEdition] = useState(null);

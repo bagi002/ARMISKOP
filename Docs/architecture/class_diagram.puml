@@ -16370,4 +16370,37 @@ WizardStateDesk884 *-- WizardStateDossier884
 WizardStateDesk884 ..> newGameStateProfile884
 WizardStateDossier884 ..> startDifficulty884
 newGameStateProfile884 ..> startDifficulty884
+
+' REQ-SW-1439: Veliki trenuci partije (#890)
+class turnMomentService890 <<module>> {
+  +listTurnMoments(simulationId, turnNumber, stateIds) : TurnMoment890[]
+}
+class turnMomentText890 <<module>> {
+  +resolveMomentKind(event)
+  +resolveMomentSides(event, warSides)
+  +momentTitle(kind, event, sides)
+  +momentConsequence(kind, event, sides, scope)
+  +momentLink(kind, event, sides, ownIds)
+}
+class TurnMoment890 {
+  key
+  kind : war | capital | independence | peace | alliance
+  title
+  consequence
+  sides : {name, color, states}[2]
+  link : {kind, id}
+  isMine
+}
+class useBigMoment890 <<hook>> {
+  +expect()
+  +offer(report, isFreshTurn)
+  +close()
+  isHolding
+  shown
+}
+class BigMoment890 <<component>>
+turnMomentService890 ..> turnMomentText890
+turnMomentService890 ..> TurnMoment890
+useBigMoment890 ..> TurnMoment890
+BigMoment890 ..> TurnMoment890
 @enduml

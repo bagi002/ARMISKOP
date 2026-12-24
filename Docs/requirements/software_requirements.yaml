@@ -20813,3 +20813,19 @@
     mapa bez ciljeva dobija opšti prvi korak. Korak Scenarij se preskače kada je moguć samo jedan scenarij; povratak ga
     pokazuje. „Vodi ovu državu“ otvara pregled sa kratkim uvodom, a „Započni odmah“ pravi partiju sa imenom i godinom scenarija,
     pa partija počinje u najviše četiri klika od glavnog menija. Mrežna igra zadržava raspodjelu država po igračima.
+
+- id: REQ-SW-1439
+  name: Poseban ekran za velike trenutke partije
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #890. Dopuna REQ-SW-1378, REQ-SW-1382 i REQ-SW-1383. Objava rata, pad glavnog grada, nezavisnost, mir i savez otvaraju
+    se preko cijele igre, najviše jedan po potezu. Trenutak se prikazuje samo ako pominje igračevu državu, njenu članicu ili
+    konfederaciju kojoj pripada, ili susjeda na mapi. Prednost ima događaj moje države, pa redoslijed iz prve rečenice, pa
+    važnost u Hronici; mir i kraj istog rata su jedan trenutak, a izlazak države iz konfederacije zbog pripajanja nije
+    nezavisnost. Na ekranu su vrsta i datum, naslov, boje i imena strana, jedna rečenica posljedice i jedna radnja (ratna soba,
+    grad ili država). Ekran ide poslije prikaza na mapi, a prije Hronike i izvještaja. Enter, razmak, Esc i klik ga zatvaraju,
+    fokus se vraća, a zadržan taster ne radi ništa. Potez se pamti po partiji i igraču čim je trenutak ponuđen, pa ga
+    osvježavanje ne ponavlja; prva posjeta samo pamti zatečeni potez. Ulazak traje do 400 ms, a uz sistemsko smanjeno kretanje
+    ga nema. Ostali trenuci su u izvještaju poteza: moji pod „Kod nas“, a susjeda pod „Kod susjeda“. Hronika na podatak čeka
+    najviše 4 sekunde. Tutorijal i GM partija ekran ne otvaraju. Ilustracija nema.

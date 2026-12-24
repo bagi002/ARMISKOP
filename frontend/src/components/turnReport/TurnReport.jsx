@@ -31,7 +31,7 @@ function ReportBody({ view, tasks, onOpenTask }) {
       </div>
       <div className="tr-column">
         <ReportMetrics metrics={view.metrics} />
-        <ReportNews home={view.home} world={view.world} />
+        <ReportNews home={view.home} near={view.near} world={view.world} />
       </div>
     </div>
   );

@@ -103,6 +103,7 @@ function buildReportView(report, selectedKey = ALL_STATES) {
     expired: states.flatMap((state) => state.expired.map((item) => ({ key: `${item.type}-${item.id}`, title: item.title, state: showState ? state.name : null }))),
     metrics: buildMetricRows(states),
     home: selectHomeStories(report.chronicle, states, chosen?.id ?? null),
+    near: report.chronicle?.near ?? [],
     world: report.chronicle?.world ?? null
   };
 }

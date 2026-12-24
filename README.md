@@ -2714,6 +2714,10 @@ otvara **prikaz poteza** (REQ-SW-1378): jedinice klize do novih mjesta, osvojena
 istakne. Zatvara se sam, odmah uz Enter ili Esc, a klik na mapu prikazuje kraj i ostavlja mapu otvorenu. „Ponovi potez“ na
 traci alata mape pušta isti prikaz još jednom. Uz smanjeno kretanje prikaz se ne otvara sam.
 
+Rat, pad glavnog grada, nezavisnost, mir i savez tvoje države ili susjeda prije Hronike dobijaju **cijeli ekran**: boje strana,
+naslov, posljedicu i jednu radnju (REQ-SW-1439). Prikazuje se najviše jedan po potezu, a ostali su u izvještaju. Zatvaraju ga
+Enter, Esc i klik.
+
 Kada zatvoriš Hroniku, otvara se **izvještaj poteza** (REQ-SW-1382, REQ-SW-1383): stvarno i najavljeno stanje kase sa svakom
 stavkom (zbir je uvijek jednak stvarnoj promjeni), šta je propalo, šta traži odgovor, šta se desilo kod nas i jedna vijest iz
 svijeta. Ostaje otvoren dok ga ne zatvoriš. „Riješi zahtjeve“ otvara prvi zahtjev; depeše i pošta se za taj potez više ne

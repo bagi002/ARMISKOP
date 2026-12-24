@@ -4782,4 +4782,17 @@ Choice884 --> Layout884 : putanje, nazivi, susjedi
 Choice884 --> Difficulty884 : šablon, država, susjedi
 Choice884 --> Profile884
 Wizard884 --> Profile884 : uvod na pregledu
+
+' REQ-SW-1439: Veliki trenuci partije (#890)
+component "Događaji Hronike\n(simulation_chronicle_events)" as Events890
+component "Veliki trenuci poteza\n(turnMomentService, turnMomentText)" as Moments890
+component "Susjedi na mapi\n(premierWorldService.loadNeighbors)" as Near890
+component "Izvještaj poteza\n(turnReportService)" as Report890
+component "Redoslijed poslije poteza\n(useTurnFlow, useBigMoment)" as Flow890
+component "Ekran trenutka\n(BigMoment)" as Screen890
+Moments890 --> Events890
+Moments890 --> Near890 : samo kad događaj nije moj
+Report890 --> Moments890 : moment, near
+Flow890 --> Report890 : GET /multiplayer/turn-report
+Flow890 --> Screen890
 @enduml
