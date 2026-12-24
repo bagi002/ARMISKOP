@@ -139,6 +139,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Nabavka (REQ-SW-1458):** kartica „U toku“ spaja pregovore i tendere po roku, a izabrani red desno otvara detalj sa svim radnjama. Broj na kartici je ono što čeka odgovor. Adrese `?tab=negotiations` i `?tab=tenders` otvaraju isti spisak sa filterom.
 - **Statistika (REQ-SW-1459):** početni izbor su moja država i pet najjačih suparnika po pokazatelju; sačuvan izbor ima prednost. Oznake na grafikonu pokazuju početak i kraj rata i nezavisnost iz objavljene Hronike i mogu se isključiti.
 - **Biblioteka partija (REQ-SW-1460):** uz svaku partiju stoje moja država, kasa, potez, datum i vrijeme igranja, a izabrana pokazuje sadašnju kartu. Nova Samostalna igra predlaže ime po državi i godini, npr. „Jugoslavija 1945“.
+- **Editor mapa (REQ-SW-1461):** lijevo su koraci i svojstva mape, u sredini karta, desno alati ili izabrani predmet. U koracima Države, Nacionalnosti i Scenario uređuje se samo izabrana država, a izbor ostaje isti kroz korake. Popis alata i prečica je u [16-editor-mapa.md](Docs/analysis/ui-ux-2.18/16-editor-mapa.md).
 - Stilovi (REQ-SW-593, REQ-SW-620): sve boje su tokeni u `frontend/src/styles/ui-tokens.css`, tema "Roza" je
   `ui-theme-pink.css` (mijenja i nekadasnje stare ekrane); nijedan CSS fajl nema vise od 200 linija; stari
   tokeni nisu dozvoljeni van fajlova tokena (`stylesConsolidation.test.js`). Igra je namijenjena iskljucivo za PC.
@@ -289,10 +290,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   "Mape" (/maps) nudi Nova mapa, Uredi, Dupliraj i Obrisi za moje mape; ugradjena mapa se otvara kao osnova nove
   ("Uredi kao novu") i ostaje netaknuta, a moja mapa ima i "Sacuvaj kao novu". API: GET/POST /api/maps,
   GET/PUT/DELETE /api/maps/:id, POST /api/maps/:id/duplicate; moja mapa odmah je u izboru mape nove igre
-- **Editor mapa u Atlasu** (REQ-SW-1060, REQ-SW-1061): otvara se iz kataloga „Scenariji“ („Nova mapa“, „Uredi“,
+- **Okvir editora mapa** (REQ-SW-1060, REQ-SW-1061, izgled REQ-SW-1461): otvara se iz kataloga „Scenariji“ („Nova mapa“, „Uredi“,
   „Uredi kao novu“). Gore su putanja „Scenariji / Editor mapa“, ime mape, status čuvanja tekstom, „Sačuvaj“ (Ctrl+S) i
   „Izađi“ (Esc). Lijevo su koraci u grupama „Slojevi mape“, „Scenario“ i „Provjera“ (strelice, Home i End biraju
-  korak, Enter ga otvara), a desno „Svojstva mape“ sa greškama uz polje. Ako mapa još ne može da se sačuva, „Sačuvaj“
+  korak, Enter ga otvara), a ispod njih „Svojstva mape“ sa greškama uz polje. Ako mapa još ne može da se sačuva, „Sačuvaj“
   pokazuje prvu prepreku i dugme koje vodi na korak ili polje gdje se ispravlja. Esc u polju samo skida fokus.
   Izlazak sa nesačuvanim izmjenama, brisanje popunjene države i vraćanje generatora traže potvrdu.
   Potvrdu za nesačuvane izmjene traže i Nazad i Naprijed pregledača (REQ-SW-1201).

@@ -29,7 +29,7 @@ Tiketi nastali iz [UI/UX analize verzije 2.18.0](https://bagi002.github.io/ARMIS
 | [#881](https://github.com/bagi002/ARMISKOP/issues/881) | Mapa: animirati kretanje vojske, promjenu teritorije i borbu | Srednji | [05](05-animacije-i-prelazi.md) |
 | [#883](https://github.com/bagi002/ARMISKOP/issues/883) | Odnosi: sedam kartica svesti na Države, Pregovore i Arhivu | Srednji | [10](10-odnosi.md) |
 | [#884](https://github.com/bagi002/ARMISKOP/issues/884) | Nova igra: izbor države kao prva prava odluka | Srednji | [13](13-nova-igra.md) |
-| [#882](https://github.com/bagi002/ARMISKOP/issues/882) | Editor mapa prebaciti na Komandni sto | Nizak |  |
+| [#882](https://github.com/bagi002/ARMISKOP/issues/882) | Editor mapa prebaciti na Komandni sto | Nizak | [16](16-editor-mapa.md) |
 
 ## Težina III
 

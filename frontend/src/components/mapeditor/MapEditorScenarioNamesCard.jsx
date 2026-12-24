@@ -2,14 +2,14 @@ import { addNameChange, listNameChanges, nameEventOptions, removeNameChange, upd
 import { GameButton } from '../ui';
 
 // Istorijska imena drzave/clanice (REQ-SW-709): od godine i/ili posle dogadjaja, opciono i novo ime vojske.
-function MapEditorScenarioNamesCard({ target, scenario, startYear, onScenarioChange }) {
+function MapEditorScenarioNamesCard({ target, scenario, startYear, onScenarioChange, title = target.name }) {
   const changes = listNameChanges(scenario, target.name);
   const update = (index, patch) => onScenarioChange(updateNameChange(scenario, target.name, index, patch));
   return (
     <article className="me-scenario-card me-names-card">
       <header className="me-scenario-card-head">
         <div>
-          <h3>{target.name}</h3>
+          <h3>{title}</h3>
           <p className="ui-muted">Važi zadnja stavka čije su sve uslove ispunjene; ručno ime igrača se ne mijenja.</p>
         </div>
       </header>

@@ -16851,4 +16851,30 @@ class newGameName922 <<module>> {
   +suggestGameName({mode, template, control, startYear})
 }
 libraryUi922 ..> SavedGameEntry922
+
+' REQ-SW-1461: Editor mapa na Komandnom stolu (#882)
+class mapEditorDeskUi882 <<module>> {
+  +buildStatePicks(states, statesForSubmit)
+  +resolvePick(picks, key)
+  +describeStateRow(state, index, submitted)
+  +describeTitular(scenario, target)
+  +describeScenarioSetup(scenario, target)
+}
+class StatePick882 {
+  +key: "država" | "država.članica"
+  +name
+  +kind
+  +mapKeys
+}
+class MapEditorStatePicker882 <<component>> {
+  +picks
+  +selected
+  +onSelect(key)
+  +factOf(pick)
+}
+class useDraftStateRemoval882 <<hook>> {
+  +remove(index): bool
+}
+mapEditorDeskUi882 ..> StatePick882
+MapEditorStatePicker882 --> StatePick882
 @enduml

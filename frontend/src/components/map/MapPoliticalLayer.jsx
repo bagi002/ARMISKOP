@@ -27,6 +27,7 @@ function MapPoliticalLayer({
       {owners.map((owner) => (
         <path
           key={owner}
+          data-owner={owner}
           d={paths[owner]}
           fill={colorOf(owner)}
           fillRule="evenodd"

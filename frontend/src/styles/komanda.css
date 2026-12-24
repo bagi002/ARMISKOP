@@ -48,6 +48,9 @@
 @import './ks-entry-work.css';
 @import './ks-entry-state.css';
 @import './ks-entry-loading.css';
+@import './ks-map-editor.css';
+@import './ks-map-editor-panels.css';
+@import './ks-map-editor-states.css';
 @import './ks-world-relations-map.css';
 @import './ks-headquarters.css';
 @import './ks-headquarters-preview.css';

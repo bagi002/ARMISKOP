@@ -5067,4 +5067,24 @@ Library922 --> Detail922
 Detail922 --> Map922
 Map922 --> MapApi922 : samo izabrana partija
 Wizard922 --> Name922
+
+' REQ-SW-1461: Editor mapa na Komandnom stolu (#882)
+component "Editor mapa\n(MapEditorWorkspace)" as Editor882
+component "Izbor prikaza\n(uiModules: mapEditor)" as Module882
+component "Koraci i svojstva mape\n(ToolRail, Properties)" as Rail882
+component "Platno koraka\n(MapEditorStepView)" as Step882
+component "Države\n(MapEditorStatesDesk)" as States882
+component "Nacionalnosti\n(MapEditorNationalitiesDesk)" as Nations882
+component "Scenario\n(MapEditorScenarioDesk)" as Scenario882
+component "Izbor države\n(MapEditorStatePicker)" as Picker882
+component "Nacrt mape\n(useMapDraft)" as Draft882
+Module882 --> Editor882 : stil ekrana
+Editor882 --> Rail882
+Editor882 --> Step882
+Step882 --> States882
+Step882 --> Nations882
+Step882 --> Scenario882
+Nations882 --> Picker882
+Scenario882 --> Picker882
+Step882 --> Draft882 : isti nacrt i isti zapis
 @enduml

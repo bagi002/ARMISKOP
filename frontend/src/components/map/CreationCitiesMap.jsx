@@ -9,7 +9,7 @@ import { buildCityLabelObstacles } from '../../utils/mapLabelAvoidance.js';
 function CreationCitiesMap({ result, colorOf, nameOf, cityMarkers, onCityMove }) {
   const viewport = useMapViewport(result?.viewBox ?? null, result ? `${result.cells.length}|${result.viewBox.width}` : '');
   const drag = useCityMarkerDrag({ viewport, result, markers: cityMarkers, onMove: onCityMove });
-  if (!result) return <div className="map-frame map-frame-loading"><p>Generisem kontinent...</p></div>;
+  if (!result) return <div className="map-frame map-frame-loading"><p>Generišem kontinent...</p></div>;
   const showCityLabels = viewport.zoomRatio >= 2 || drag.draggingId !== null;
   const labelObstacles = buildCityLabelObstacles(drag.displayedMarkers, viewport.unitsPerPixel, showCityLabels);
 

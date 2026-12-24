@@ -59,7 +59,7 @@ function MapLayoutStateRow({ entry, editor, entries, colorOf, wishes, allowWishe
         className={`map-lock-button ${isLocked ? 'active' : ''}`}
         onClick={() => actions.toggleLock(entry.key)}
         aria-pressed={isLocked}
-        title={isLocked ? 'Otkljucaj (automatski raspored može da je pomjeri)' : 'Zaključaj položaj'}
+        title={isLocked ? 'Otključaj (automatski raspored može da je pomjeri)' : 'Zaključaj položaj'}
       >
         {isLocked ? '🔒' : '🔓'}
       </button>

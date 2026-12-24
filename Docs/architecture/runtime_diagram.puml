@@ -8898,4 +8898,22 @@ alt partija ima mapu
 else nema mape ili greška
   Library922 --> Player922 : ostaje početna karta ili neutralan pregled
 end
+
+newpage Editor mapa na Komandnom stolu (#882, REQ-SW-1461)
+actor "Autor mape" as Author882
+participant "Editor mapa" as Editor882
+participant "Izbor države" as Picker882
+participant "Nacrt mape" as Draft882
+Author882 -> Editor882 : otvara mapu
+Editor882 -> Draft882 : šablon u nacrt
+Author882 -> Editor882 : korak Nacionalnosti ili Scenario
+Editor882 --> Author882 : spisak, mala karta i izabrana država
+Author882 -> Picker882 : klik u spisku ili na karti
+Picker882 --> Editor882 : ključ izabrane države
+Author882 -> Editor882 : mijenja podatke izabrane države
+Editor882 -> Draft882 : ista izmjena kao u starom prikazu
+Author882 -> Editor882 : drugi korak
+Editor882 --> Author882 : ista izabrana država
+Author882 -> Editor882 : Ctrl+S
+Editor882 -> Draft882 : isti zapis mape
 @enduml
