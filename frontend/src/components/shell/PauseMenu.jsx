@@ -47,9 +47,9 @@ function PauseMain({ onResume, onSettings, onSupport, onTutorial, initialKey, de
 // Tutorijal (REQ-SW-682): ponovni first-play obilazak.
 // Povratak iz Podešavanja ili Podrške bira istu stavku, nacrt prijave ostaje do zatvaranja pauze, a fokus se po
 // zatvaranju vraća na element koji je pauzu otvorio (REQ-SW-1092).
-function PauseMenu({ onResume, pageContext, opener, onStartTutorial }) {
-  const [screen, setScreen] = useState('main');
-  const [returnKey, setReturnKey] = useState(null);
+function PauseMenu({ onResume, pageContext, opener, onStartTutorial, initialScreen = 'main' }) {
+  const [screen, setScreen] = useState(initialScreen);
+  const [returnKey, setReturnKey] = useState(initialScreen === 'main' ? null : initialScreen);
   const [feedbackDraft, setFeedbackDraft] = useState(EMPTY_FEEDBACK);
   const uiStyle = useUiStyle();
   const desk = uiStyle === 'komanda';

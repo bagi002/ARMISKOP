@@ -16403,4 +16403,36 @@ turnMomentService890 ..> turnMomentText890
 turnMomentService890 ..> TurnMoment890
 useBigMoment890 ..> TurnMoment890
 BigMoment890 ..> TurnMoment890
+
+' REQ-SW-1440: Brza pretraga cijele igre (#891)
+class useQuickSearch891 <<hook>> {
+  +useQuickSearchToggle(isBlocked)
+  +useSearchIndex(simulation)
+  +useRememberPlace(simulationId)
+}
+class quickSearchIndex891 <<module>> {
+  +buildSearchIndex(records, access) : SearchEntry891[]
+}
+class quickSearchMatch891 <<module>> {
+  +searchEntries(entries, query, limit)
+  +describeResults(groups, query)
+}
+class recentPlaces891 <<module>> {
+  +rememberPlace(simulationId, seat, href)
+  +resolveRecentEntries(places, entries, currentHref)
+}
+class SearchEntry891 {
+  group
+  label
+  detail
+  nearness : 0 moje | 1 susjed | 2 ostalo
+  to
+  action
+}
+class QuickSearch891 <<component>>
+QuickSearch891 ..> useQuickSearch891
+useQuickSearch891 ..> quickSearchIndex891
+useQuickSearch891 ..> recentPlaces891
+QuickSearch891 ..> quickSearchMatch891
+quickSearchIndex891 ..> SearchEntry891
 @enduml
