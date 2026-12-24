@@ -115,4 +115,4 @@ async function applyTurnEducationMutations(simulationId, turnNumber, turnIncomes
   await writeEducationStats(simulationId, turnNumber, stats, engineers);
 }
 
-export { applyTurnEducationMutations, buildMigrationStates };
+export { applyTurnEducationMutations, buildMarketFactories, buildMigrationStates };

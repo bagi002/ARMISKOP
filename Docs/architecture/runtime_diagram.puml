@@ -8696,4 +8696,18 @@ else prvi put
 end
 Map911 -> Canvas911 : initialCamera
 Canvas911 -> Camera911 : saveCamera() pri svakom pomjeranju
+
+newpage Raspored inženjera države (#912, REQ-SW-1448)
+actor "Igrač" as Player912
+participant "EngineerPlacement" as View912
+participant "stateEducationService" as Education912
+participant "engineerPlacementService" as Service912
+participant "Registar inženjera" as Registry912
+Player912 -> View912 : otvara Narod
+View912 -> Education912 : GET /states/:id/economy
+Education912 -> Service912 : buildEngineerPlacement()
+Service912 -> Service912 : krug zapošljavanja slobodnih,\nrazlika prihoda gradova
+Service912 --> View912 : brojevi, republike i dobitak
+Player912 -> View912 : Rasporedi
+View912 -> Registry912 : scope=mine, place=work, status=unemployed
 @enduml

@@ -20946,3 +20946,17 @@
     igra otvorena, pa se mapa poslije drugog ekrana ili obračuna otvara tamo gdje je ostala. Povratak iz dosijea i dalje vraća
     kameru iz adrese, a „Prikaži na mapi“ i dalje vodi na izabranu jedinicu. „Cijela mapa“ u traci alata i uz zum prikazuje
     cijeli svijet. GM, posmatrač i igrač bez polja na mapi kreću od cijele mape. Izgled mape se ne mijenja.
+
+- id: REQ-SW-1448
+  name: Raspored inženjera na ekranu Narod
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #912. Dopuna REQ-SW-1333, REQ-SW-1071 i REQ-SW-512. Ploča Obrazovanje na vrhu pokazuje gdje su inženjeri države: traka
+    i četiri broja, u vladi, u fabrikama, diplomate i slobodni. Svaki inženjer koji radi u državi je na tačno jednom mjestu,
+    istim pravilom kao u registru, pa je zbir jednak ukupnom broju. Kod konfederacije piše i koliko ih je u kojoj republici.
+    Klik na broj ili republiku otvara registar sa tim spiskom; novi filter `place=work` izostavlja državljane koji rade u
+    inostranstvu, pa spisak ima isti broj. Kad igrač ima slobodnih, piše koliko ih fabrike mogu primiti i koliko bi porastao
+    prihod po potezu, po istim pravilima kojima ih obračun zapošljava i računa prihod grada. Ako ih nijedna fabrika ne može
+    primiti, piše šta igrač može uraditi. „Rasporedi“ otvara registar sa filterom moji, slobodni. Bez inženjera piše kako se
+    dobijaju. Kod tuđe države nema računice ni dugmeta. Pravila zapošljavanja se ne mijenjaju.

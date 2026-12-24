@@ -16,6 +16,7 @@ import { listSimulationEngineers } from '../../repositories/simulationEngineerRe
 import { findSimulationMap } from '../../repositories/simulationMapRepository.js';
 import { listSimulationUniversities } from '../../repositories/simulationUniversityRepository.js';
 import { buildMigrationStates } from '../educationTurn/educationTurnService.js';
+import { buildEngineerPlacement } from './engineerPlacementService.js';
 import { loadStateKnowledge } from './knowledgeIndexService.js';
 
 const HISTORY_TURNS = 12;
@@ -70,6 +71,7 @@ async function buildStateEducation(simulationId, ownerIds, turnIncomes, turnNumb
     foreignCount: engineers.filter((engineer) => engineer.homeStateId !== engineer.workStateId).length,
     abroadCount: allEngineers.filter((engineer) => owners.has(engineer.homeStateId) && !owners.has(engineer.workStateId)).length,
     bySkill: Object.fromEntries(ENGINEER_SKILL_KEYS.map((key) => [key, engineers.filter((engineer) => engineer.skill === key).length])),
+    placement: await buildEngineerPlacement({ simulationId, ownerIds, engineers: allEngineers, cities, map }),
     history: groupHistory(history),
     knowledge: await buildStateKnowledge(simulationId, ownerIds),
     gdp: {

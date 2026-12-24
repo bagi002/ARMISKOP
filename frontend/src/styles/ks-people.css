@@ -54,6 +54,7 @@
 .ks-people-emp-bar .is-unemployed { background: var(--ks-los); opacity: 0.72; }
 
 .ks-people-facts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.ks-people-facts-grid.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ks-people-fact { min-width: 0; padding: 8px 10px; border: 1px solid var(--ks-crna); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
 .ks-people-fact dt { color: var(--ks-tih); font-size: 14px; }
 .ks-people-fact dd { margin: 2px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
