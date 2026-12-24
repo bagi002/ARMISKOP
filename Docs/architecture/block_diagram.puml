@@ -4896,4 +4896,20 @@ Placement912 --> PlacementUi912
 Placement912 ..> Education912 : education.placement
 Education912 --> PlacementService912
 PlacementService912 --> Market912 : runJobMarketRound()
+
+' REQ-SW-1449: Kasa kroz vrijeme i predlozi (#914)
+component "Kartica Novac\n(StateMoneyDesk)" as Money914
+component "Grafikon kase\n(StateCashHistory)" as Cash914
+component "Predlozi\n(StateSuggestions)" as Suggestions914
+component "Tačke, opis i tekst\n(cashHistoryUi)" as CashUi914
+component "Računica\n(resolveDeskSettlement)" as Settlement914
+component "Statistika\n(GET /statistics)" as Statistics914
+component "Računanje predloga\n(economySuggestionService)" as Service914
+Money914 --> Cash914
+Money914 --> Suggestions914
+Cash914 --> CashUi914
+Suggestions914 --> CashUi914
+CashUi914 ..> Settlement914 : procjena
+CashUi914 ..> Statistics914 : istorija kase
+Suggestions914 ..> Service914 : finances.suggestions
 @enduml

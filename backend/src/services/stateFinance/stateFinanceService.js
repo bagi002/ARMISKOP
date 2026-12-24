@@ -11,6 +11,7 @@ import { loadStateTurnIncomes } from '../../repositories/simulationStateIncomeRe
 import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { loadStateOrThrow } from '../simulationStateEconomyService.js';
 import { presentStateBudgets } from './stateBudgetPlanService.js';
+import { buildEconomySuggestions } from './economySuggestionService.js';
 import { loadStateDebts } from './stateDebtsLoader.js';
 import { buildStateExpenseTurns } from './stateExpenseTurns.js';
 import { buildStateIncomeForecast, toAmounts } from './stateIncomeForecast.js';
@@ -73,6 +74,7 @@ async function getStateFinanceRecord(simulationIdValue, stateIdValue) {
     un: { ...unStatus, paid: await sumStateUnPayments(simulation.id, state.id) },
     obligations,
     ministerForecast,
+    suggestions: await buildEconomySuggestions(simulation.id, state, debts),
     incomeForecast,
     budgets: await presentStateBudgets(simulation.id, state.id, { obligationItems: obligations.items, expectedIncome: incomeForecast.total }),
     // Potpisi na dokumentima obaveza (REQ-SW-1428): nosioci funkcija; prazno mjesto vodi vršilac dužnosti.

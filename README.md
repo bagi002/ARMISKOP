@@ -127,6 +127,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Država → Pregled i Teritorija (REQ-SW-1295):** Pregled otvara gradove, a kartica Narod prikazuje stanovništvo i obrazovanje izabrane države.
   U Teritoriji se biraju Gradovi ili Fabrike. Povratak iz dosijea zadržava državu, stavku i opseg registra.
 - **Narod → Gdje su inženjeri (REQ-SW-1448):** traka dijeli inženjere na vladu, fabrike, diplomate i slobodne. Klik otvara taj spisak, a „Rasporedi“ slobodne.
+- **Ekonomija → Novac (REQ-SW-1449):** grafikon pokazuje kasu kroz 12 poteza i procjenu sljedećeg. Ispod su do tri poteza koje možeš odmah platiti, sa dobitkom.
 - Stilovi (REQ-SW-593, REQ-SW-620): sve boje su tokeni u `frontend/src/styles/ui-tokens.css`, tema "Roza" je
   `ui-theme-pink.css` (mijenja i nekadasnje stare ekrane); nijedan CSS fajl nema vise od 200 linija; stari
   tokeni nisu dozvoljeni van fajlova tokena (`stylesConsolidation.test.js`). Igra je namijenjena iskljucivo za PC.

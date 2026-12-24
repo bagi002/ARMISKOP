@@ -163,7 +163,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Ekonomija → Konfederacija | doprinosi i procjena priliva, pravila republika i budžetske preporuke na posebnim karticama |
 | Odnosi → Arhiva | hronologija i završeni predmeti svih država na odvojenim pločama |
 | Svijet → Odnosi i sporazumi | karta javnih odnosa svih država sa skalom crvenih i zelenih nijansi i spiskom tačnih vrijednosti; zasebna kartica važećih sporazuma |
-| Ekonomija | kartice, nalaz i računica u jednoj traci; ispod tok novca i kase kao kartice; desno uzrok i sljedeći korak |
+| Ekonomija | kartice, nalaz i računica u jednoj traci; ispod tok novca i kase kao kartice; desno uzrok, kasa kroz 12 poteza i do tri izračunata predloga (REQ-SW-1449) |
 | Odbrana → Pregled | kasa sa trakom troškova i manjak opreme lijevo, glavna radnja „Naruči“ na dnu; ministar, mandat i posljednje odluke desno, a na njihovom mjestu otvoreni detalj (REQ-SW-1411) |
 | Odbrana → Mandat | nosilac i kasa u traci sa karticama, smjernice lijevo, pravila „Važi sada / Nacrt“ desno |
 
