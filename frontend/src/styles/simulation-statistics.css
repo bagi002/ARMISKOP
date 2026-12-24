@@ -42,7 +42,7 @@
 
 .stats-control-label {
   color: var(--ui-dim);
-  font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums;
+  font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -64,7 +64,7 @@
   background: transparent;
   padding: 0.4rem 0.8rem;
   color: var(--ui-dim);
-  font: 600 13px var(--ui-font-body);
+  font: 600 calc(13px * var(--ks-slovo)) var(--ui-font-body);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   cursor: pointer;
@@ -158,7 +158,7 @@
 .stats-chart { position: relative; }
 .stats-chart svg { display: block; width: 100%; height: auto; }
 .stats-grid-line { stroke: var(--ui-line); stroke-width: 1; opacity: 0.6; }
-.stats-axis-label { fill: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
+.stats-axis-label { fill: var(--ui-dim); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .stats-line { fill: none; stroke-width: 2; stroke-linejoin: round; }
 .stats-hover-line { stroke: var(--ui-dim); stroke-dasharray: 4 3; }
 .stats-hover-zone { fill: transparent; cursor: crosshair; }

@@ -25,8 +25,8 @@
 }
 
 .nationality-donut-arc:hover { stroke-width: 7; }
-.nationality-donut-value { fill: var(--ui-ink); font-size: 6px; font-weight: 800; text-anchor: middle; }
-.nationality-donut-label { fill: var(--ui-dim); font-size: 2.6px; text-anchor: middle; text-transform: uppercase; }
+.nationality-donut-value { fill: var(--ui-ink); font-size: calc(6px * var(--ks-slovo)); font-weight: 800; text-anchor: middle; }
+.nationality-donut-label { fill: var(--ui-dim); font-size: calc(2.6px * var(--ks-slovo)); text-anchor: middle; text-transform: uppercase; }
 
 .nationality-list {
   display: grid;
@@ -70,8 +70,8 @@
 .nationality-card.is-compact h2 { font-size: 1.05rem; }
 .nationality-card.is-compact .nationality-card-body { grid-template-columns: 96px minmax(0, 1fr); justify-items: stretch; gap: 0.9rem; }
 .nationality-card.is-compact .nationality-donut { max-width: 96px; }
-.nationality-card.is-compact .nationality-donut-value { font-size: 7px; }
-.nationality-card.is-compact .nationality-donut-label { font-size: 3.4px; }
+.nationality-card.is-compact .nationality-donut-value { font-size: calc(7px * var(--ks-slovo)); }
+.nationality-card.is-compact .nationality-donut-label { font-size: calc(3.4px * var(--ks-slovo)); }
 .nationality-card.is-compact .nationality-list { width: auto; max-height: 168px; }
 .nationality-card.is-compact .nationality-list li { grid-template-columns: 0.7rem minmax(0, 1fr) auto; gap: 0.5rem; font-size: 0.86rem; }
 .nationality-card.is-compact .nationality-count { display: none; }
@@ -86,8 +86,8 @@
 /* Ugradjena u karticu "Stanovnistvo" drzave: mali donut i lista jedno pored drugog. */
 .nationality-card.is-embedded .nationality-card-body { grid-template-columns: 84px minmax(0, 1fr); justify-items: stretch; gap: 0.9rem; }
 .nationality-card.is-embedded .nationality-donut { max-width: 84px; }
-.nationality-card.is-embedded .nationality-donut-value { font-size: 7px; }
-.nationality-card.is-embedded .nationality-donut-label { font-size: 3.4px; }
+.nationality-card.is-embedded .nationality-donut-value { font-size: calc(7px * var(--ks-slovo)); }
+.nationality-card.is-embedded .nationality-donut-label { font-size: calc(3.4px * var(--ks-slovo)); }
 .nationality-card.is-embedded .nationality-list { width: auto; max-height: 190px; }
 .nationality-card.is-embedded .nationality-list li { grid-template-columns: 0.7rem minmax(0, 1fr) auto; gap: 0.5rem; font-size: 0.84rem; }
 .nationality-card.is-embedded .nationality-count { display: none; }

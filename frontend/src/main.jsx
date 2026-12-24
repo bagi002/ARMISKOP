@@ -10,6 +10,7 @@ import { installGameMusic } from './utils/gameMusic';
 import { installGameSound } from './utils/gameSoundTriggers';
 import { installHistoryExitGuard } from './utils/historyExitGuard';
 import { installMultiplayerFetch } from './utils/multiplayerSeat';
+import { installScreenPreferences } from './utils/screenPreferences';
 import { installShortcutPreference } from './utils/shortcutPreference';
 import { installUiModules } from './utils/uiModules';
 import { applyUiVariant } from './utils/uiVariant';
@@ -20,6 +21,7 @@ installMultiplayerFetch();
 // Prije rutera, da Nazad pregledača ne odbaci nesačuvanu mapu (REQ-SW-1201).
 installHistoryExitGuard();
 installVisualTheme();
+installScreenPreferences();
 installShortcutPreference();
 installGameSound();
 installGameMusic();

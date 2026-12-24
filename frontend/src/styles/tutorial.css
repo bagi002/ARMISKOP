@@ -100,7 +100,7 @@
   border-radius: var(--ks-oblina);
   box-shadow: var(--ks-dubina-plocha);
 }
-[data-ui-style='komanda'].tutorial-root .tutorial-card-title { font: 700 28px/1.1 var(--ks-naslovi); }
+[data-ui-style='komanda'].tutorial-root .tutorial-card-title { font: 700 calc(28px * var(--ks-slovo))/1.1 var(--ks-naslovi); }
 [data-ui-style='komanda'].tutorial-root .tutorial-card-body { color: var(--ks-tekst); }
 [data-ui-style='komanda'].tutorial-root .tutorial-hole { outline-color: var(--ks-akcija); }
 
@@ -117,7 +117,7 @@
   border-radius: 50%;
   background: transparent;
   color: var(--ui-dim);
-  font: 700 15px/1 var(--ui-font-body);
+  font: 700 calc(15px * var(--ks-slovo))/1 var(--ui-font-body);
   cursor: pointer;
 }
 .screen-help:hover { color: var(--ui-ink); background: var(--ui-surface-raised); }

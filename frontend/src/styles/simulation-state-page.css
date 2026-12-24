@@ -29,7 +29,7 @@
   text-transform: var(--ui-title-case);
 }
 
-.dash-card-meta { color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em; }
+.dash-card-meta { color: var(--ui-dim); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em; }
 .dash-card-action { margin-left: auto; }
 .dash-card-action .ui-button { padding: 0.25rem 0.6rem; font-size: 0.82rem; }
 

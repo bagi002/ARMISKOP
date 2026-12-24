@@ -14,7 +14,7 @@
   box-shadow: var(--ks-dubina-plocha);
 }
 .ks-entry-wizard .ng-head { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
-.ks-entry-wizard .ng-head h1, .ks-entry-party .pe-head h1 { margin: 0; font: 700 clamp(24px, 3vw, 38px)/1.08 var(--ks-naslovi); }
+.ks-entry-wizard .ng-head h1, .ks-entry-party .pe-head h1 { margin: 0; font: 700 clamp(calc(24px * var(--ks-slovo)), 3vw, calc(38px * var(--ks-slovo)))/1.08 var(--ks-naslovi); }
 .ks-entry-wizard .ng-head :is(.ng-step-track, .ng-map-preset) { grid-column: 1 / -1; margin: 0; }
 .ks-entry-wizard .ng-step-track { gap: 5px; }
 .ks-entry-wizard .ng-step-track li { min-width: 0; }

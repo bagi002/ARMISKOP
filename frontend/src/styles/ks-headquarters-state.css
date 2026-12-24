@@ -3,8 +3,8 @@
 .ks-hq-side > .ks-hq-queue { flex: 0 1 auto; align-self: stretch; min-height: 0; }
 .ks-hq-state { flex: none; align-self: stretch; padding: 10px 12px 12px; }
 .ks-hq-state .ks-hq-panel-head { padding: 0; }
-.ks-hq-state .ks-hq-panel-head h2 { font-size: 22px; }
-.ks-hq-state .ks-hq-panel-head a { padding: 3px 6px; color: var(--ks-tih); font-size: 15px; text-decoration: none; white-space: nowrap; }
+.ks-hq-state .ks-hq-panel-head h2 { font-size: calc(22px * var(--ks-slovo)); }
+.ks-hq-state .ks-hq-panel-head a { padding: 3px 6px; color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); text-decoration: none; white-space: nowrap; }
 .ks-hq-indicators { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
 .ks-hq-indicators a {
   display: grid;
@@ -18,9 +18,9 @@
   color: var(--ks-tekst);
   text-decoration: none;
 }
-.ks-hq-indicators span { color: var(--ks-tih); font-size: 15px; grid-column: 1 / -1; }
-.ks-hq-indicators strong { font: 700 22px/1.1 var(--ks-naslovi); white-space: nowrap; grid-column: 1 / -1; }
-.ks-hq-state em { color: var(--ks-tih); font-style: normal; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.ks-hq-indicators span { color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); grid-column: 1 / -1; }
+.ks-hq-indicators strong { font: 700 calc(22px * var(--ks-slovo))/1.1 var(--ks-naslovi); white-space: nowrap; grid-column: 1 / -1; }
+.ks-hq-state em { color: var(--ks-tih); font-style: normal; font-size: calc(15px * var(--ks-slovo)); font-weight: 600; white-space: nowrap; }
 .ks-hq-state em.is-good { color: var(--ks-dobar); }
 .ks-hq-state em.is-bad { color: var(--ks-los); }
 .ks-hq-line { grid-column: 2; grid-row: 3; width: 60px; height: 20px; color: var(--ks-tih); }
@@ -34,5 +34,5 @@
 .ks-hq-state.is-compact .ks-hq-panel-head { display: none; }
 .is-compact > .ui-view > .ks-hq-indicators { grid-template-columns: repeat(4, minmax(0, auto)); margin: 0; }
 .ks-hq-state.is-compact .ks-hq-indicators a { padding: 4px 6px; }
-.ks-hq-state.is-compact .ks-hq-indicators strong { font-size: 19px; }
-.ks-hq-state.is-compact .ks-hq-indicators :is(span, em) { font-size: 14px; }
+.ks-hq-state.is-compact .ks-hq-indicators strong { font-size: calc(19px * var(--ks-slovo)); }
+.ks-hq-state.is-compact .ks-hq-indicators :is(span, em) { font-size: calc(14px * var(--ks-slovo)); }

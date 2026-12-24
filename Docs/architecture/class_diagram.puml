@@ -16750,4 +16750,24 @@ class WarSubject907 {
 }
 EditionSubjects907 --> WarSubject907
 paperReader907 ..> EditionSubjects907
+
+' REQ-SW-1456: Veličina teksta i otvaranje Hronike (#909)
+class Choice909 {
+  +values: string[]
+  +get(): string
+  +apply(value): string
+  +install(): string
+  +next(): string
+  +subscribe(listener): function
+}
+class screenPreferences909 <<module>> {
+  +textSize: Choice909
+  +chronicleOpening: Choice909
+  +installScreenPreferences()
+}
+class useChronicleAutoOpen909 <<hook>> {
+  +onNotice(edition)
+}
+screenPreferences909 --> Choice909
+useChronicleAutoOpen909 ..> screenPreferences909
 @enduml

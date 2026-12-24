@@ -11,7 +11,7 @@
   border: 1px solid var(--ui-line); border-top: 3px solid var(--gov-color); background: var(--ui-surface);
 }
 .gov-decision.is-urgent { background: linear-gradient(180deg, var(--ui-red-soft), transparent 55%), var(--ui-surface); }
-.gov-decision-head { display: flex; justify-content: space-between; gap: var(--ui-space-2); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em; }
+.gov-decision-head { display: flex; justify-content: space-between; gap: var(--ui-space-2); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em; }
 .gov-decision-from { color: var(--ui-dim); }
 .gov-decision-deadline { color: var(--ui-amber); white-space: nowrap; }
 .gov-decision.is-urgent .gov-decision-deadline { color: var(--ui-red); }
@@ -25,7 +25,7 @@
 .gov-decision-actions .rights-offer-preview { grid-column: 1 / -1; color: var(--ui-ink-soft); }
 .gov-decision-actions .rights-offer-preview.is-warning { color: var(--ui-gold); }
 .gov-decision-buttons { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
-.gov-decision-field { display: grid; gap: 4px; color: var(--ui-dim); font: 10px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.05em; }
+.gov-decision-field { display: grid; gap: 4px; color: var(--ui-dim); font: calc(10px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.05em; }
 .gov-decision-field input { width: 100%; }
 .member-weapon-limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--ui-space-2); margin: 8px 0 0; padding: 8px; border: 1px solid var(--ui-line); grid-column: 1 / -1; }
 .gov-decision-check {
@@ -60,13 +60,13 @@
   border: 2px solid var(--ui-bg); background: var(--ui-surface-raised); font-size: 0.78rem; font-style: normal;
 }
 .gov-seat.is-premier .gov-seat-avatar i { width: 30px; height: 30px; font-size: 0.95rem; }
-.gov-seat-role { margin-top: 4px; color: var(--ui-dim); font: 10px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.07em; }
+.gov-seat-role { margin-top: 4px; color: var(--ui-dim); font: calc(10px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.07em; }
 .gov-seat-name { max-width: 100%; overflow: hidden; font: 600 0.92rem var(--ui-font-body); letter-spacing: 0.02em; text-overflow: ellipsis; white-space: nowrap; }
 .gov-seat.is-premier .gov-seat-name { font-size: 1.15rem; }
-.gov-seat.is-vacant .gov-seat-name { color: var(--ui-gold); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.05em; }
+.gov-seat.is-vacant .gov-seat-name { color: var(--ui-gold); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.05em; }
 .gov-seat > .gov-seat-bar { width: 56px; height: 4px; }
 .gov-seat-competence { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; }
-.gov-seat-competence small { color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
+.gov-seat-competence small { color: var(--ui-dim); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .gov-seat-bar { display: block; height: 6px; background: var(--ui-bg-raised); border: 1px solid var(--ui-line); }
 .gov-seat-bar > span { display: block; height: 100%; background: var(--gov-color, var(--ui-gold)); }
 .gov-gives-row { display: grid; gap: 6px; padding-top: var(--ui-space-3); border-top: 1px solid var(--ui-line); }
@@ -84,7 +84,7 @@
 .gov-minister-name { color: var(--ui-ink); font: 600 1.2rem var(--ui-font-body); text-decoration: none; }
 .gov-minister-name:hover, .gov-minister-name:focus-visible { color: var(--ui-gold); }
 .gov-minister-actions { display: flex; gap: var(--ui-space-2); }
-.gov-perk-badge { display: inline-flex; padding: 2px 8px; border: 1px solid var(--gov-color); color: var(--ui-ink); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gov-perk-badge { display: inline-flex; padding: 2px 8px; border: 1px solid var(--gov-color); color: var(--ui-ink); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gov-perk-meaning { color: var(--ui-dim); font-size: 0.8rem; line-height: 1.35; }
 .gov-gives { display: grid; gap: 4px; margin: 0; padding-left: 1.1rem; font-size: 0.88rem; line-height: 1.4; }
 .gov-gives li::marker { color: var(--gov-color); }
@@ -111,7 +111,7 @@
 .gov-timeline li.tone-red::after { background: var(--ui-red); }
 .gov-timeline li.tone-blue::after { background: var(--ui-blue); }
 .gov-timeline li.tone-gold::after { background: var(--ui-gold); }
-.gov-timeline-turn { color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em; }
+.gov-timeline-turn { color: var(--ui-dim); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em; }
 .gov-timeline-body { display: grid; gap: 2px; padding-left: 14px; font-size: 0.86rem; }
 .gov-timeline-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .gov-timeline-body small { color: var(--ui-dim); font-size: 0.76rem; }
@@ -124,7 +124,7 @@
 .gov-picker-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); }
 .gov-picker-filter { display: inline-flex; align-items: center; gap: 6px; color: var(--ui-dim); font-size: 0.84rem; }
 .gov-picker-filter input { width: 5.5rem; }
-.gov-picker-count { margin-left: auto; color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
+.gov-picker-count { margin-left: auto; color: var(--ui-dim); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .gov-candidates { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .gov-candidate {
   display: grid; grid-template-columns: auto minmax(0, 1fr) 150px auto; align-items: center; gap: 6px var(--ui-space-3);
@@ -133,17 +133,17 @@
 .gov-candidate.is-matching { border-left-color: var(--ui-green); }
 .gov-candidate.is-best { border-color: var(--ui-gold); border-left-color: var(--ui-gold); background: linear-gradient(90deg, var(--ui-gold-soft), transparent 50%), var(--ui-surface); }
 .gov-candidate-who { display: grid; justify-items: start; gap: 4px; min-width: 0; }
-.gov-candidate-who em { margin-left: 6px; color: var(--ui-gold); font: normal 10px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.05em; }
+.gov-candidate-who em { margin-left: 6px; color: var(--ui-gold); font: normal calc(10px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.05em; }
 .gov-candidate-power { display: grid; gap: 4px; }
 .gov-candidate-power .gov-seat-bar > span { background: var(--ui-gold); }
-.gov-candidate-power small { color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
+.gov-candidate-power small { color: var(--ui-dim); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .gov-candidate-power b { color: var(--ui-ink); }
 .gov-candidate-gives { grid-column: 1 / -1; color: var(--ui-ink-soft); font-size: 0.84rem; }
 .gov-candidate-gives small { color: var(--ui-dim); }
 .gov-warning { grid-column: 1 / -1; color: var(--ui-red-bright); font-size: 0.78rem; }
 /* Penzija kandidata i ministra (REQ-SW-1183) */
-.gov-candidate-service { grid-column: 1 / -1; color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
-.gov-retirement { grid-column: 1 / -1; color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
+.gov-candidate-service { grid-column: 1 / -1; color: var(--ui-dim); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; }
+.gov-retirement { grid-column: 1 / -1; color: var(--ui-dim); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .gov-retirement.is-warning { color: var(--ui-gold); font-weight: 600; }
 
 @media (max-width: 1280px) {

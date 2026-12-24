@@ -3,6 +3,7 @@ import { fetchLatestChronicle } from '../api/simulationChronicleApi';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import { useTurnReplayControls } from '../context/TurnReplayContext';
 import { TURN_ADVANCED_EVENT, readChronicleMarker, writeChronicleMarker } from '../utils/chronicleUi';
+import { chronicleOpening } from '../utils/screenPreferences';
 import { invalidateSimulationCache, readSharedRecord, writeSharedRecord } from '../utils/simulationSharedCache';
 import { useTurnReportControls } from '../context/TurnReportContext';
 import { announceChronicleSettled } from '../utils/turnReport/turnReportFlow';
@@ -12,7 +13,10 @@ import { announceChronicleOpened } from '../utils/turnTransitionUi';
 // Potez se objavljuje tek po zavrsenom obracunu, pa se novine otvaraju odmah (REQ-SW-665),
 // a kad potez ima promjene na mapi, čim se njihov prikaz završi (REQ-SW-1378) i zatvori veliki trenutak (REQ-SW-1439). Već otvorene novine se ne sklanjaju.
 // Kad su zatvorene ili novog izdanja nema, javljaju izvještaju poteza da može da se otvori (REQ-SW-1383).
-function useChronicleAutoOpen(simulationId) {
+// Uz izbor „Samo obavijesti“ novine se ne otvaraju: `onNotice(edition)` dobija novo izdanje jednom (REQ-SW-1456).
+function useChronicleAutoOpen(simulationId, { onNotice } = {}) {
+  const notice = useRef(onNotice);
+  notice.current = onNotice;
   const multiplayer = useMultiplayer();
   const playerId = multiplayer.player?.id ?? null;
   const statusTurn = multiplayer.status?.turnNumber ?? null;
@@ -43,8 +47,16 @@ function useChronicleAutoOpen(simulationId) {
     if (id !== run.current) return;
     const marker = readChronicleMarker(simulationId, playerId);
     if (latest && marker === null) writeChronicleMarker(simulationId, playerId, latest.turnNumber);
-    if (latest && marker !== null && latest.turnNumber > marker) setEdition(latest);
-    else announceChronicleSettled(simulationId);
+    const isNew = Boolean(latest) && marker !== null && latest.turnNumber > marker;
+    if (isNew && chronicleOpening.get() === 'open') {
+      setEdition(latest);
+      return;
+    }
+    if (isNew) {
+      writeChronicleMarker(simulationId, playerId, latest.turnNumber);
+      notice.current?.(latest);
+    }
+    announceChronicleSettled(simulationId);
   }, [playerId, simulationId]);
 
   useEffect(() => {

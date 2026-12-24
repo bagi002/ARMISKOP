@@ -14,8 +14,8 @@
   box-shadow: var(--ks-dubina-udubljeno);
 }
 .ks-stream > section { display: contents; }
-.ks-stream h4 { grid-row: 1; display: flex; align-items: baseline; gap: 10px; font: 600 16px/1.3 var(--ui-font-body); color: var(--ks-tih); }
-.ks-stream h4 strong { color: var(--ks-tekst); font: 700 22px/1.1 var(--ks-naslovi); }
+.ks-stream h4 { grid-row: 1; display: flex; align-items: baseline; gap: 10px; font: 600 calc(16px * var(--ks-slovo))/1.3 var(--ui-font-body); color: var(--ks-tih); }
+.ks-stream h4 strong { color: var(--ks-tekst); font: 700 calc(22px * var(--ks-slovo))/1.1 var(--ks-naslovi); }
 .ks-stream .is-in > * { grid-column: 1; }
 .ks-stream .ks-stream-pots > * { grid-column: 3; }
 .ks-stream .is-out > * { grid-column: 5; }
@@ -36,7 +36,7 @@
   border-radius: 0;
   background: var(--ks-plocha);
   color: var(--ks-tekst);
-  font: 600 16px/1.2 var(--ui-font-body);
+  font: 600 calc(16px * var(--ks-slovo))/1.2 var(--ui-font-body);
   text-align: left;
 }
 .ks-stream .is-in li > button { border-right: 4px solid var(--ks-ivica); }
@@ -44,10 +44,10 @@
 .ks-stream li > button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ks-stream li.is-tall > button > span { white-space: normal; }
 .ks-stream li > button > strong { flex: none; font-variant-numeric: tabular-nums; }
-.ks-stream li small { color: var(--ks-tih); font-size: 14px; font-weight: 400; }
+.ks-stream li small { color: var(--ks-tih); font-size: calc(14px * var(--ks-slovo)); font-weight: 400; }
 .ks-stream li > button:hover { background: var(--ks-uzdignuto); }
 .ks-stream li > button[aria-pressed='true'] { border-color: var(--ks-akcija); background: var(--ks-uzdignuto); }
-.ks-stream-pots li > :is(button, span) { justify-content: center; border-right: 5px solid var(--ks-kasa, var(--ks-ivica)); border-left: 5px solid var(--ks-kasa, var(--ks-ivica)); text-align: center; font-size: 15px; }
+.ks-stream-pots li > :is(button, span) { justify-content: center; border-right: 5px solid var(--ks-kasa, var(--ks-ivica)); border-left: 5px solid var(--ks-kasa, var(--ks-ivica)); text-align: center; font-size: calc(15px * var(--ks-slovo)); }
 .ks-stream-pots li > button[aria-pressed='true'] { border-color: var(--ks-kasa); box-shadow: inset 0 0 0 2px var(--ks-akcija); }
 .ks-stream-pots .is-short > button { color: var(--ks-los); box-shadow: inset 0 0 0 2px var(--ks-los); }
 .ks-stream path { fill: var(--ks-kasa, var(--ks-tih)); stroke: var(--ks-kasa, var(--ks-tih)); stroke-width: 1; opacity: 0.4; pointer-events: auto; cursor: pointer; }
@@ -61,15 +61,15 @@
 .ks-pot-card.is-short { background: color-mix(in srgb, var(--ks-los) 16%, var(--ks-udubljeno)); box-shadow: inset 0 0 0 1px var(--ks-los); }
 .ks-pot-open { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 2px 7px; margin: 0 -12px; padding: 8px 12px 4px; border: 0; background: none; color: var(--ks-tekst); font: inherit; text-align: left; }
 .ks-pot-open:hover { background: var(--ks-plocha); }
-.ks-pot-name { overflow: hidden; grid-column: 1 / -1; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.ks-pot-open strong { font: 700 28px/1.05 var(--ks-naslovi); white-space: nowrap; }
-.ks-pot-open small { color: var(--ks-tih); font-size: 14px; }
-.ks-pot-card dl { display: grid; gap: 3px; margin: 0; font-size: 15px; }
+.ks-pot-name { grid-column: 1 / -1; font-weight: 600; }
+.ks-pot-open strong { font: 700 calc(28px * var(--ks-slovo))/1.05 var(--ks-naslovi); white-space: nowrap; }
+.ks-pot-open small { color: var(--ks-tih); font-size: calc(14px * var(--ks-slovo)); }
+.ks-pot-card dl { display: grid; gap: 3px; margin: 0; font-size: calc(15px * var(--ks-slovo)); }
 .ks-pot-card dl > div { display: flex; justify-content: space-between; gap: 8px; }
 .ks-pot-card dt, .ks-pot-share > span:first-child { color: var(--ks-tih); }
 .ks-pot-card dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ks-pot-card p { margin: 0; font-size: 15px; line-height: 1.3; }
-.ks-pot-share { display: grid; gap: 4px; margin-top: auto; padding-top: 7px; border-top: 1px solid var(--ks-linija); font-size: 14px; }
+.ks-pot-card p { margin: 0; font-size: calc(15px * var(--ks-slovo)); line-height: 1.3; }
+.ks-pot-share { display: grid; gap: 4px; margin-top: auto; padding-top: 7px; border-top: 1px solid var(--ks-linija); font-size: calc(14px * var(--ks-slovo)); }
 .ks-pot-share .ks-share { display: flex; gap: 6px; }
 .ks-pot-share .ks-share input[type='range'] { flex: 1; width: 0; min-width: 0; }
 .ks-pot-share .ks-share input[type='number'] { width: 58px; min-height: 33px; padding: 3px 6px; text-align: right; }

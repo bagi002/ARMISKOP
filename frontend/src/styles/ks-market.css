@@ -10,7 +10,7 @@
 .ks-market-screen { padding: 0 var(--ks-rub) var(--ks-rub); }
 /* Kupac, vojska, kasa i radnje su u traci modula (REQ-SW-1342, REQ-SW-1348). */
 .ks-market-bar .ks-bar-facts { margin-left: 4px; padding-left: 18px; border-left: 1px solid var(--ks-linija); }
-.ks-market-bar .ks-bar-facts dd { font-size: 18px; }
+.ks-market-bar .ks-bar-facts dd { font-size: calc(18px * var(--ks-slovo)); }
 .ks-market-panel {
   display: flex;
   flex: 1;
@@ -43,11 +43,11 @@
 .ks-market-register { display: flex; flex-direction: column; gap: 7px; padding: 8px; }
 /* Kategorije, filteri i karakteristike u redu (REQ-SW-1326, #806): bez vodoravnog skrola. */
 .ks-market-register .ks-market-categories { flex-wrap: wrap; gap: 2px 4px; margin: 0; }
-.ks-market-register .ks-market-categories > button { padding: 4px 9px; font-size: 16px; }
+.ks-market-register .ks-market-categories > button { padding: 4px 9px; font-size: calc(16px * var(--ks-slovo)); }
 .ks-market-categories > button:disabled { opacity: 0.45; cursor: default; }
 .ks-market-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .ks-market-filters .ks-search { flex: 1 1 12rem; min-width: 10rem; }
-.ks-market-field, .ks-market-toggle { display: flex; align-items: center; gap: 6px; color: var(--ks-tih); font-size: 15px; white-space: nowrap; }
+.ks-market-field, .ks-market-toggle { display: flex; align-items: center; gap: 6px; color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); white-space: nowrap; }
 .ks-market-field select { max-width: 15rem; }
 .ks-market-stat { display: inline-grid; justify-items: end; gap: 3px; min-width: 3.1rem; }
 .ks-market-stat svg { width: 100%; height: 4px; }
@@ -147,7 +147,7 @@ tr.is-selected .ks-market-stat .bar-fill { fill: var(--ks-tekst); }
 
 .ks-market-request .procurement-change-summary h4 {
   margin: 0 0 6px;
-  font: 700 24px/1.1 var(--ks-naslovi);
+  font: 700 calc(24px * var(--ks-slovo))/1.1 var(--ks-naslovi);
 }
 
 .ks-market-request .procurement-variant-facts {

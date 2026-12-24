@@ -100,29 +100,29 @@
   border: 1px solid var(--ui-line);
   background: var(--ui-surface);
 }
-.negotiation-side h4 { margin: 0; font: 700 25px/1.1 var(--ui-font-display); letter-spacing: 0; }
+.negotiation-side h4 { margin: 0; font: 700 calc(25px * var(--ks-slovo))/1.1 var(--ui-font-display); letter-spacing: 0; }
 .negotiation-side-scroll { display: grid; flex: 1 1 auto; grid-auto-rows: max-content; align-content: start; gap: 10px; min-height: 0; overflow: auto; }
 .negotiation-side > .co-actions { justify-content: flex-end; margin: 0; padding-top: 10px; border-top: 1px solid var(--ui-line); }
 .negotiation-side .procurement-company-message { padding: 8px 12px; }
-.negotiation-side .procurement-variant-head h4 { font-size: 21px; }
+.negotiation-side .procurement-variant-head h4 { font-size: calc(21px * var(--ks-slovo)); }
 .negotiation-side .co-fields.procurement-terms-grid { grid-template-columns: minmax(0, 1fr); }
 .negotiation-side .procurement-variant-card { gap: 10px; }
 .negotiation-side .procurement-variant-head > * { flex: 1 1 50%; min-width: 0; }
 .negotiation-side .procurement-variant-total { text-align: right; }
 .negotiation-side .procurement-variant-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .negotiation-side .procurement-variant-facts :is(dt, small),
-.negotiation-side .procurement-company-message cite { font-size: 14px; letter-spacing: 0; text-transform: none; }
+.negotiation-side .procurement-company-message cite { font-size: calc(14px * var(--ks-slovo)); letter-spacing: 0; text-transform: none; }
 .negotiation-side :is(p, dl) { margin: 0; }
 
 .negotiation-clock { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; padding: 8px 14px; border: 1px solid var(--ui-gold); background: var(--ui-gold-soft); }
-.negotiation-clock strong { color: var(--ui-gold); font: 700 24px/1.15 var(--ui-font-display); }
+.negotiation-clock strong { color: var(--ui-gold); font: 700 calc(24px * var(--ks-slovo))/1.15 var(--ui-font-display); }
 .negotiation-rounds { display: inline-flex; align-items: center; gap: 10px; }
 .negotiation-rounds i { display: inline-block; width: 22px; height: 8px; margin-right: 4px; border: 1px solid var(--ui-gold); }
 .negotiation-rounds i.is-used { background: var(--ui-gold); }
 
 .negotiation-variants { display: flex; flex-wrap: wrap; gap: 6px; }
 .negotiation-board .negotiation-variants .ui-button.ui-button { display: grid; flex: 1 1 10rem; align-content: start; justify-content: stretch; justify-items: start; gap: 2px; height: auto; padding: 6px 10px; line-height: 1.2; text-align: left; }
-.negotiation-variants small { font-size: 14px; }
+.negotiation-variants small { font-size: calc(14px * var(--ks-slovo)); }
 .negotiation-variants .ui-button[aria-pressed='true'] { border-color: var(--ui-gold); box-shadow: inset 0 -3px var(--ui-gold); }
 
 .negotiation-diff .ui-table :is(th, td) { padding: 8px 6px; font-weight: 400; vertical-align: baseline; }
@@ -132,7 +132,7 @@
 .negotiation-diff .ui-table .is-changed td:last-child { font-weight: 700; }
 .negotiation-diff .is-good { color: var(--ui-green); }
 .negotiation-diff .is-bad { color: var(--ui-red); }
-.negotiation-diff p { font-size: 15px; }
+.negotiation-diff p { font-size: calc(15px * var(--ks-slovo)); }
 
 /* Na niskom ekranu cijela ponuda klizi, a potpis ostaje na dnu. */
 @media (max-height: 900px) {

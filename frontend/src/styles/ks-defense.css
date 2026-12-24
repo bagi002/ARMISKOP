@@ -10,21 +10,21 @@
 .ks-defense-left { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 12px; min-height: 0; }
 .ks-defense-right { display: grid; grid-auto-rows: max-content; align-content: start; gap: 12px; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--ks-ivica) transparent; }
 :is(.ks-defense-right, .ks-defense-left) > .ks-plate, .ks-defense-work { padding: 13px 15px; }
-:is(.ks-defense-overview, .ks-defense-work) h4 { margin: 0 0 8px; font: 700 29px/1.1 var(--ks-naslovi); }
+:is(.ks-defense-overview, .ks-defense-work) h4 { margin: 0 0 8px; font: 700 calc(29px * var(--ks-slovo))/1.1 var(--ks-naslovi); }
 .ks-defense-overview h4 > strong { margin-left: 10px; }
-.ks-defense-overview h5 { margin: 14px 0 6px; font: 700 23px/1.1 var(--ks-naslovi); }
+.ks-defense-overview h5 { margin: 14px 0 6px; font: 700 calc(23px * var(--ks-slovo))/1.1 var(--ks-naslovi); }
 .ks-defense-overview .ks-scroll > h5:first-child, .ks-defense-report h5 { margin-top: 0; }
 :is(.ks-defense-overview, .ks-defense-work) p { margin: 5px 0 9px; }
-.ks-defense-overview small { display: block; color: var(--ks-tih); font-size: 15px; font-weight: 400; }
+.ks-defense-overview small { display: block; color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); font-weight: 400; }
 .ks-defense-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ks-defense-links { display: flex; flex-wrap: wrap; gap: 6px; }
 .ks-defense-work .ui-button + .ui-button { margin-left: 6px; }
-.ks-defense-holder a { font-size: 19px; font-weight: 700; }
+.ks-defense-holder a { font-size: calc(19px * var(--ks-slovo)); font-weight: 700; }
 
 /* Kasa i troškovi: boja u traci ima isti uzorak u legendi. */
 .ks-defense-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
-.ks-defense-flow dt { color: var(--ks-tih); font-size: 15px; }
-.ks-defense-flow dd { margin: 0; font-size: 20px; font-weight: 700; }
+.ks-defense-flow dt { color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); }
+.ks-defense-flow dd { margin: 0; font-size: calc(20px * var(--ks-slovo)); font-weight: 700; }
 .ks-defense-costs svg { height: 16px; }
 .ks-defense-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
 .ks-defense-legend i { width: 12px; height: 12px; border: 1px solid var(--ks-crna); }
@@ -65,8 +65,8 @@
 .ks-defense-report-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .ks-defense-detail .ks-defense-report-pair { grid-template-columns: minmax(0, 1fr); }
 .ks-defense-report-pair p { margin: 5px 0 9px; }
-.ks-defense-report-pair h5 { margin: 0; font: 700 26px/1.1 var(--ks-naslovi); }
-.ks-defense-detail .general-plan-list { font-size: 15px; }
+.ks-defense-report-pair h5 { margin: 0; font: 700 calc(26px * var(--ks-slovo))/1.1 var(--ks-naslovi); }
+.ks-defense-detail .general-plan-list { font-size: calc(15px * var(--ks-slovo)); }
 .ks-defense-report-pair section {
   padding: 9px 11px;
   border: 1px solid var(--ks-linija);
@@ -82,7 +82,7 @@
 .ks-defense-budget-balance {
   display: block;
   margin: 4px 0 2px;
-  font: 700 32px/1.1 var(--ks-naslovi);
+  font: 700 calc(32px * var(--ks-slovo))/1.1 var(--ks-naslovi);
   font-variant-numeric: tabular-nums;
 }
 .ks-defense-budget-rules { margin-top: 12px; color: var(--ks-tih); }
@@ -96,5 +96,5 @@
   align-content: start;
   gap: 12px;
 }
-.ks-defense-abroad :is(.ui-muted, .so-note) { color: var(--ks-tih); font-size: 16px; }
+.ks-defense-abroad :is(.ui-muted, .so-note) { color: var(--ks-tih); font-size: calc(16px * var(--ks-slovo)); }
 .ks-defense-abroad .so-note.is-error { color: var(--ks-los); }

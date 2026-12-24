@@ -18,7 +18,7 @@
   min-height: 0;
 }
 .ks-chronicle-register-head { display: flex; align-items: start; justify-content: space-between; gap: 6px; padding: 0 2px; }
-.ks-chronicle-register-head h2 { margin: 0; font: 700 27px/1.15 var(--ks-naslovi); }
+.ks-chronicle-register-head h2 { margin: 0; font: 700 calc(27px * var(--ks-slovo))/1.15 var(--ks-naslovi); }
 .ks-chronicle-register-head p, .ks-chronicle-filters-active { margin: 3px 0 0; color: var(--ks-tih); font-size: 0.85rem; }
 .ks-chronicle-archive .chronicle-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
 .ks-chronicle-archive .chronicle-filters input { grid-column: 1 / -1; }
@@ -60,7 +60,7 @@
 .ks-chronicle-results .ks-chronicle-current { font: 700 0.76rem var(--ui-font-body); color: var(--ks-akcija-jaca); }
 
 .ks-chronicle-reader .chronicle-reader-bar { padding: 0; }
-.ks-chronicle-reader .chronicle-reader-title { font: 700 25px/1.1 var(--ks-naslovi); }
+.ks-chronicle-reader .chronicle-reader-title { font: 700 calc(25px * var(--ks-slovo))/1.1 var(--ks-naslovi); }
 .ks-chronicle-reader .chronicle-reader-actions { gap: 4px; }
 .ks-chronicle-reader .chronicle-outside-filter { margin: 0; padding: 5px 8px; }
 .ks-chronicle-reader .chronicle-outside-filter p { flex: 1 1 18rem; }

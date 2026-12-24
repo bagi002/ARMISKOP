@@ -23,7 +23,7 @@
 .procurement-detail-facts > div { display: grid; gap: 1px; }
 .market-head-facts dt,
 .procurement-detail-facts dt {
-  color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums;
+  color: var(--ui-dim); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums;
   text-transform: uppercase; letter-spacing: 0.08em;
 }
 .market-head-facts dd,

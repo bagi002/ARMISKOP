@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import useChoice from './useChoice';
 import { buildPaperViews } from '../utils/newspaper/paperLayout';
 import { indexPages, paginatePaper } from '../utils/newspaper/paperPagination';
 import { isReaderStory, personalizeEdition } from '../utils/newspaper/paperReader';
 import { buildPaperPlan, listMeasuredBlocks } from '../utils/newspaper/paperPlan';
+import { textSize } from '../utils/screenPreferences';
 
 const EMPTY_PLACES = { storyPages: new Map(), continuationPages: new Map(), sectionPages: new Map(), ownPages: [] };
 const NO_VIEWS = [];
@@ -44,11 +46,13 @@ function preloadPhotos(pages) {
 function usePaperPages({ edition, simulationId, layout, ownsState }) {
   const measureRef = useRef(null);
   const areFontsReady = useFontsReady();
+  const letters = useChoice(textSize);
   const plan = useMemo(() => {
     if (!layout) return null;
     const isOwnStory = (story) => isReaderStory(story, ownsState, edition.subjects);
     return buildPaperPlan({ edition: personalizeEdition(edition, isOwnStory), simulationId, layout, isOwnStory });
-  }, [edition, layout, ownsState, simulationId]);
+    // Druga veličina slova traži novo mjerenje, iako je sadržaj isti (REQ-SW-1456).
+  }, [edition, layout, letters, ownsState, simulationId]);
   const blocks = useMemo(() => (plan ? listMeasuredBlocks(plan, layout) : null), [layout, plan]);
   const [result, setResult] = useState({ plan: null, pages: null });
   const isCurrent = result.plan === plan;

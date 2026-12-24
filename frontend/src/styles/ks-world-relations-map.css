@@ -17,8 +17,8 @@
 }
 .ks-world-diplomacy .ks-world-map-board { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
 .ks-world-diplomacy .ks-world-map-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
-.ks-world-diplomacy :is(.ks-world-map-head, .ks-world-report-heading) h2 { font: 700 30px/1.1 var(--ks-naslovi); margin: 0; overflow-wrap: anywhere; }
-.ks-world-diplomacy .ks-world-map-head span, .ks-world-diplomacy .ks-world-report-heading p { color: var(--ks-tih); font-size: 16px; margin-block: 0; }
+.ks-world-diplomacy :is(.ks-world-map-head, .ks-world-report-heading) h2 { font: 700 calc(30px * var(--ks-slovo))/1.1 var(--ks-naslovi); margin: 0; overflow-wrap: anywhere; }
+.ks-world-diplomacy .ks-world-map-head span, .ks-world-diplomacy .ks-world-report-heading p { color: var(--ks-tih); font-size: calc(16px * var(--ks-slovo)); margin-block: 0; }
 .ks-world-diplomacy .ks-world-map-board > .ui-view { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; }
 .ks-world-diplomacy .ks-world-map-board > .ui-view:has(> .ui-error) { grid-template-rows: auto minmax(0, 1fr); }
 .ks-world-diplomacy .ks-world-map-svg {
@@ -60,7 +60,7 @@
   font-weight: 700;
 }
 .ks-world-diplomacy .ks-world-relation-legend {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 5px 15px; color: var(--ks-tih); font-size: 15px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px 15px; color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo));
 }
 .ks-world-diplomacy .ks-world-legend-selected { display: inline-flex; align-items: center; gap: 5px; }
 .ks-world-diplomacy .ks-world-legend-selected i {
@@ -77,11 +77,11 @@
     color-mix(in srgb, var(--ks-odnos-zelen) 92%, var(--ks-rel-neutral)));
 }
 .ks-world-diplomacy .ks-world-relation-bar i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ks-okvir); }
-.ks-world-diplomacy .ks-world-relation-bands { display: grid; font-size: 14px; line-height: 1.15; color: var(--ks-tih); }
+.ks-world-diplomacy .ks-world-relation-bands { display: grid; font-size: calc(14px * var(--ks-slovo)); line-height: 1.15; color: var(--ks-tih); }
 .ks-world-diplomacy .ks-world-relation-band { min-width: 0; text-align: center; white-space: nowrap; padding-inline: 3px; }
 .ks-world-diplomacy .ks-world-relation-band + .ks-world-relation-band { border-left: 1px solid var(--ks-linija); }
 .ks-world-diplomacy .ks-world-relation-ticks {
-  position: relative; height: 16px; font-size: 13px; line-height: 16px; font-variant-numeric: tabular-nums; color: var(--ks-tih);
+  position: relative; height: 16px; font-size: calc(13px * var(--ks-slovo)); line-height: 16px; font-variant-numeric: tabular-nums; color: var(--ks-tih);
 }
 .ks-world-diplomacy .ks-world-relation-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
 .ks-world-diplomacy .ks-world-relation-ticks span.is-start { left: 0; transform: none; }
@@ -104,7 +104,7 @@
   min-height: 42px; border-bottom: 1px solid var(--ks-linija);
 }
 .ks-world-diplomacy .ks-world-relation-rows strong { overflow-wrap: anywhere; }
-.ks-world-diplomacy .ks-world-relation-rows small { display: block; color: var(--ks-tih); font-size: 14px; }
-.ks-world-diplomacy .ks-world-relation-rows b { color: var(--ks-rel-color); font: 700 25px/1 var(--ks-naslovi); }
+.ks-world-diplomacy .ks-world-relation-rows small { display: block; color: var(--ks-tih); font-size: calc(14px * var(--ks-slovo)); }
+.ks-world-diplomacy .ks-world-relation-rows b { color: var(--ks-rel-color); font: 700 calc(25px * var(--ks-slovo))/1 var(--ks-naslovi); }
 .ks-world-diplomacy .ks-world-relation-rows:focus-visible { outline-offset: -2px; }
 .ks-world-diplomacy .ks-world-report-actions { padding-top: 4px; }

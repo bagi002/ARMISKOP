@@ -5,12 +5,12 @@
 .ks-world-directory.is-states .ui-table :is(th, td).is-number { text-align: right; font-variant-numeric: tabular-nums; }
 .ks-world-directory.is-states .ui-table th.is-number .ui-table-sort { justify-content: flex-start; width: 100%; text-align: right; }
 .ks-world-directory.is-states .ui-table :is(th, td):first-child { min-width: 15ch; }
-.ks-world-directory.is-states .ui-table tr:has(> :nth-child(10)) > * { padding-inline: 5px; font-size: 15px; }
-.ks-world-directory.is-states .ui-table thead tr:has(> :nth-child(10)) > * { font-size: 14px; }
+.ks-world-directory.is-states .ui-table tr:has(> :nth-child(10)) > * { padding-inline: 5px; font-size: calc(15px * var(--ks-slovo)); }
+.ks-world-directory.is-states .ui-table thead tr:has(> :nth-child(10)) > * { font-size: calc(14px * var(--ks-slovo)); }
 .ks-state-name { display: flex; align-items: center; gap: 8px; }
 .ks-state-name.is-member { padding-left: 38px; }
 .ks-state-name small { display: block; color: var(--ks-tih); font-weight: 400; }
-.ks-state-toggle { display: grid; place-items: center; flex: none; width: 30px; height: 30px; padding: 0; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: var(--ks-uzdignuto); color: var(--ks-tekst); font-size: 18px; line-height: 1; cursor: pointer; }
+.ks-state-toggle { display: grid; place-items: center; flex: none; width: 30px; height: 30px; padding: 0; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: var(--ks-uzdignuto); color: var(--ks-tekst); font-size: calc(18px * var(--ks-slovo)); line-height: 1; cursor: pointer; }
 .ks-state-relation { font-weight: 700; }
 .ks-state-relation small { display: block; color: var(--ks-tih); font-weight: 400; }
 .ks-state-relation.tone-red { color: var(--ks-los); }

@@ -80,7 +80,7 @@ input[type='color'] { padding: 2px; min-height: 2.2rem; }
 .state-fieldset legend {
   padding: 0 0.35rem;
   color: var(--ui-dim);
-  font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums;
+  font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }

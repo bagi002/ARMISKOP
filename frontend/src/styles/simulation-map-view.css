@@ -29,7 +29,7 @@
 }
 .map-canvas-tooltip {
   position: absolute; max-width: 260px; padding: 0.3rem 0.55rem; border: 1px solid var(--ui-line); background: var(--ui-surface-raised);
-  color: var(--ui-ink); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; pointer-events: none; white-space: nowrap;
+  color: var(--ui-ink); font: calc(12px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; pointer-events: none; white-space: nowrap;
 }
 /* Izbor jedinica okvirom (Shift + prevlacenje, REQ-SW-351). */
 .map-select-box { position: absolute; border: 1px dashed var(--ui-blue-pale); background: color-mix(in srgb, var(--ui-blue-pale) 12%, transparent); pointer-events: none; }

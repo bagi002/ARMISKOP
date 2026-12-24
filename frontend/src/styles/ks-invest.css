@@ -1,8 +1,8 @@
 /* Klizač ulaganja sa učinkom (REQ-SW-1453). */
-.ks-invest { display: grid; gap: 7px; min-width: 0; font-size: 15px; }
+.ks-invest { display: grid; gap: 7px; min-width: 0; font-size: calc(15px * var(--ks-slovo)); }
 .ks-invest p { margin: 0; }
 .ks-invest-fund { color: var(--ks-tih); }
-.ks-invest-fund strong { color: var(--ks-tekst); font-size: 17px; }
+.ks-invest-fund strong { color: var(--ks-tekst); font-size: calc(17px * var(--ks-slovo)); }
 .ks-invest-need { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 7px 10px; border-left: 3px solid var(--ks-paznja); background: color-mix(in srgb, var(--ks-paznja) 9%, transparent); }
 .ks-invest-track { position: relative; padding-bottom: 9px; }
 .ks-invest-track input[type='range'] { display: block; width: 100%; height: 24px; margin: 0; accent-color: var(--ks-akcija); cursor: pointer; }
@@ -14,13 +14,13 @@
 .ks-invest-jumps button { display: grid; gap: 1px; padding: 5px 12px; border: 1px solid var(--ks-linija); background: transparent; color: var(--ks-tekst); font: inherit; text-align: left; cursor: pointer; }
 .ks-invest-jumps button:hover { border-color: var(--ks-ivica); background: var(--ks-uzdignuto); }
 .ks-invest-jumps button[aria-pressed='true'] { border-color: var(--ks-tekst); background: var(--ks-uzdignuto); }
-.ks-invest-jumps span { color: var(--ks-tih); font-size: 13px; }
+.ks-invest-jumps span { color: var(--ks-tih); font-size: calc(13px * var(--ks-slovo)); }
 .ks-invest-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .ks-invest-row label { color: var(--ks-tih); }
 .ks-invest-row input { width: 7.5rem; }
 .ks-invest-cost { flex: 1; min-width: 8rem; font-weight: 600; }
 .ks-invest-cost.is-bad { color: var(--ks-los); }
 .ks-invest-effect { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 14px; margin: 0; padding: 6px 10px; border: 1px solid var(--ks-linija); }
-.ks-invest-effect dt { color: var(--ks-tih); font-size: 13px; }
+.ks-invest-effect dt { color: var(--ks-tih); font-size: calc(13px * var(--ks-slovo)); }
 .ks-invest-effect dd { margin: 0; font-weight: 600; }
-.ks-invest-effect small { display: block; color: var(--ks-tih); font-size: 13px; }
+.ks-invest-effect small { display: block; color: var(--ks-tih); font-size: calc(13px * var(--ks-slovo)); }
