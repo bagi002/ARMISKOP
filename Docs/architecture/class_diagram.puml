@@ -16511,4 +16511,33 @@ class EmptyState898 <<component>> {
 ksPlateFill898 --|> ksPlate898
 WarRegistryDesk898 ..> EmptyState898
 WarRegistryDesk898 ..> ksPlate898
+
+' REQ-SW-1444: Trajna pravila za zahtjeve (#899)
+class demandRulePolicy899 <<module>> {
+  +normalizeDemandRule(input)
+  +selectDemandRule(rules, memberId)
+  +resolveDemandByRule(rule, demand)
+  +describeDemandRule(rule)
+}
+class demandRuleService899 <<service>> {
+  +getDemandRulesRecord(simulationId, stateId)
+  +saveDemandRules(simulationId, stateId, payload)
+  +toggleDemandRule(simulationId, stateId, ruleId, isActive)
+  +removeDemandRule(simulationId, stateId, ruleId)
+  +applyDemandRules(simulationId)
+}
+class demandRuleRepository899 <<repository>> {
+  +listDemandRules(simulationId, stateId)
+  +replaceDemandRule(rule)
+  +insertDemandRuleAnswer(answer)
+  +listDemandRuleAnswers(stateId, turnNumber)
+}
+class demandRulesUi899 <<module>> {
+  +draftFromAnswers(answers)
+  +validateRuleDraft(draft)
+  +buildRuleReportRows(answers)
+}
+demandRuleService899 ..> demandRulePolicy899
+demandRuleService899 ..> demandRuleRepository899
+demandRulesUi899 ..> demandRulePolicy899
 @enduml

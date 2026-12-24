@@ -6,6 +6,7 @@ import { describePendingDecision } from '../../utils/governmentCabinetUi';
 import { describeJointTitle } from '../../utils/jointDemandUi';
 import { CONTRIBUTION_BASIS_LABEL } from '../../utils/memberRightsUi';
 import { GameButton, GameModal } from '../ui';
+import DemandRuleOffer from './DemandRuleOffer';
 import JointDemandTable from './JointDemandTable';
 
 function describeIncome(value) {
@@ -56,6 +57,8 @@ function JointDemandDossier({ simulationId, decisions, position, total, onResolv
         <p className="so-note is-error" role="alert">{joint.details.error} Odgovor je i dalje moguć. <GameButton size="small" variant="ghost" onClick={joint.reload}>Pokušaj ponovo</GameButton></p>
       ) : null}
       <JointDemandTable rows={rows} draft={joint.draft} disabled={isSending} onAnswer={joint.setAnswer} />
+      <DemandRuleOffer simulationId={simulationId} stateId={earliest.stateId} disabled={isSending}
+        readAnswers={() => rows.map((row) => ({ memberId: row.memberId, requested: row.requested, ...joint.draft[row.id] }))} />
       {joint.error ? <p className="so-note is-error" role="alert">{joint.error}</p> : null}
     </GameModal>
   );

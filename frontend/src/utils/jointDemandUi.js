@@ -16,7 +16,7 @@ function demandRow(decision, details) {
   const changes = compareMemberDemand(rights ?? {}, { ...payload, contributionPercent: null })
     .filter((row) => !rights || row.current !== row.requested);
   return {
-    id: Number(decision.id), name: payload.memberName ?? `Republika #${payload.memberId}`, current, requested,
+    id: Number(decision.id), memberId: Number(payload.memberId), name: payload.memberName ?? `Republika #${payload.memberId}`, current, requested,
     rights: changes.map((row) => `${row.label}: ${row.requested}`),
     relation: details?.relation ?? null, grossIncome: details?.grossIncome ?? null, expiresTurn: decision.expiresTurn
   };

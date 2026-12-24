@@ -15,6 +15,7 @@
 @import './game-shell-rail.css';
 @import './game-shell-pause.css';
 @import './game-shell-dispatch.css';
+@import './demand-rules.css';
 @import './tutorial.css';
 @import './turn-processing.css';
 @import './turn-flow.css';

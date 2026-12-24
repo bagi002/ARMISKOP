@@ -4,6 +4,7 @@ import {
 import { EDUCATION_HANDLERS } from '../education/educationFocusHandler.js';
 import { FINANCE_BUDGET_HANDLERS } from '../finance/financeBudgetHandlers.js';
 import { FINANCE_CREDIT_HANDLERS } from '../finance/financeCreditHandlers.js';
+import { applyDemandRules } from '../confederation/demandRuleService.js';
 import { applyForeignConsent, planConsentPreview } from '../foreign/foreignConsentService.js';
 import { FOREIGN_SUPPORT_HANDLERS } from '../foreign/foreignSupportHandlers.js';
 import { TREATY_HANDLER } from '../foreign/foreignTreatyHandler.js';
@@ -100,6 +101,12 @@ async function applyCabinetTurns(simulationId, phase) {
     await applyExileKinGrowthTurn(simulationId);
   } catch (error) {
     console.error('Rast nacije vlada u egzilu nije odrađen:', error);
+  }
+  try {
+    // Trajna pravila igrača idu prije ministra: izričit odgovor ima prednost (REQ-SW-1444).
+    await applyDemandRules(simulationId);
+  } catch (error) {
+    console.error('Trajna pravila za zahtjeve republika nisu primijenjena:', error);
   }
   try {
     await applyForeignConsent(simulationId);

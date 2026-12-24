@@ -1,5 +1,6 @@
 import { buildCashReport, buildSpentRows } from '../../../../shared/turnReport/cashReport.js';
 import { all } from '../../config/database.js';
+import { listDemandRuleAnswers } from '../../repositories/confederation/demandRuleRepository.js';
 import { loadStateTurnIncomes } from '../../repositories/simulationStateIncomeRepository.js';
 import { loadStateStatisticsExtras } from '../../repositories/simulationStatisticsExtrasRepository.js';
 import { findSimulationTurn, loadCurrentSnapshots } from '../../repositories/simulationStatisticsRepository.js';
@@ -72,7 +73,7 @@ async function completeState(simulationId, { stateId, content }, turnNumber, met
   const { name, budget, ledger, announced, actions, openItems } = content;
   const after = await readBudget(stateId);
   const base = {
-    name, spent: buildSpentRows(ledger.expense), actions, expired: await listExpiredItems(openItems),
+    name, spent: buildSpentRows(ledger.expense), actions, expired: await listExpiredItems(openItems), ruleAnswers: await listDemandRuleAnswers(stateId, turnNumber),
     metrics: { before: content.metrics, after: metrics.get(stateId) ?? null }
   };
   // Pripojena ili ugašena država nema svoju kasu, pa ni račun koji bi se zatvorio.

@@ -8,7 +8,7 @@ import { ALL_STATES, buildReportView, selectTasks } from '../../utils/turnReport
 import { GameButton, GameModal, GameTabPanels, GameTabs, ViewState } from '../ui';
 import ReportCash from './ReportCash';
 import ReportNews from './ReportNews';
-import ReportTasks, { ReportExpired } from './ReportTasks';
+import ReportTasks, { ReportExpired, ReportRules } from './ReportTasks';
 
 function ReportMetrics({ metrics }) {
   if (!metrics.length) return null;
@@ -27,6 +27,7 @@ function ReportBody({ view, tasks, onOpenTask }) {
       <ReportCash view={view} />
       <div className="tr-column">
         <ReportExpired items={view.expired} />
+        <ReportRules rows={view.rules} />
         <ReportTasks tasks={tasks} rows={selectTasks(tasks.rows, view.stateId)} showState={view.showState} onOpen={onOpenTask} />
       </div>
       <div className="tr-column">

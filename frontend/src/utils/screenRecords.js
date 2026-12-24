@@ -2,6 +2,7 @@ import { fetchSimulationBattleDetail } from '../api/simulationBattlesApi.js';
 import { fetchChronicleArchive, fetchChronicleEdition, fetchLatestChronicle, fetchStateMilestones } from '../api/simulationChronicleApi.js';
 import { fetchCompany, fetchIndustry } from '../api/simulationCompaniesApi.js';
 import { fetchConfederationBudgetRequests } from '../api/confederationBudgetRequestApi.js';
+import { fetchDemandRules } from '../api/demandRulesApi.js';
 import { fetchDiplomacy, fetchStateComparison, fetchStateRelations, fetchStateThreats } from '../api/simulationDiplomacyApi.js';
 import { fetchSimulationCity, fetchSimulationEconomy, fetchSimulationFactories, fetchSimulationStateEconomy } from '../api/simulationEconomyApi.js';
 import { fetchSimulationEngineers, fetchSimulationUniversities } from '../api/simulationEducationApi.js';
@@ -60,6 +61,7 @@ const screenRecords = Object.freeze({
   mandate: define('smjernice', fetchMandate),
   directive: define('resor', fetchMinistryDirective),
   confederationRules: define('pravila-republika', fetchConfederationRules),
+  demandRules: define('trajna-pravila', fetchDemandRules),
   budgetRequests: define('preporuke-republikama', fetchConfederationBudgetRequests),
   pendingDecisions: define('odluke-drzave', (simulationId, stateId) => fetchStatePendingDecisions(simulationId, stateId)),
   armyBudgets: define('budzeti-vojski', fetchArmyBudgets),

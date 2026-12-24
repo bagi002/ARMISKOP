@@ -7,6 +7,7 @@ import { ErrorState, GameButton, GameTabPanels, GameTabs } from '../ui';
 import ConfederationBudgetRequestsCard from './ConfederationBudgetRequestsCard';
 import ConfederationContributionsCard from './ConfederationContributionsCard';
 import ConfederationRulesCard from './ConfederationRulesCard';
+import DemandRulesCard from './DemandRulesCard';
 
 const TABS = [
   { key: 'contributions', label: 'Doprinosi' },
@@ -28,7 +29,12 @@ function ConfederationEconomyDesk({ simulationId, stateId, record, onChanged, re
   }, { replace: true });
 
   const renderPanel = (key) => {
-    if (key === 'rules') return <ConfederationRulesCard simulationId={simulationId} stateId={stateId} selectedMemberId={memberId} />;
+    if (key === 'rules') return (
+      <>
+        <DemandRulesCard simulationId={simulationId} stateId={stateId} />
+        <ConfederationRulesCard simulationId={simulationId} stateId={stateId} selectedMemberId={memberId} />
+      </>
+    );
     if (key === 'recommendations') return <ConfederationBudgetRequestsCard desk simulationId={simulationId} stateId={stateId} selectedMemberId={memberId} />;
     return <ConfederationContributionsCard desk simulationId={simulationId} stateId={stateId} members={members}
       contributionsTotal={record.confederationContributionsTotal ?? 0} selectedMemberId={memberId} onChanged={onChanged} />;

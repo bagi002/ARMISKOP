@@ -1,3 +1,4 @@
+import { buildRuleReportRows } from '../demandRulesUi.js';
 import { resolveCurrentMonthName } from '../simulationDate.js';
 
 // Prikaz izvještaja poteza (REQ-SW-1382, REQ-SW-1383). Sa više država „Sve države“ sabira iste redove.
@@ -101,6 +102,7 @@ function buildReportView(report, selectedKey = ALL_STATES) {
     spent: sumRows(states.map((state) => state.spent), (row) => row.category, ['amount'])
       .sort((left, right) => right.amount - left.amount).map((row) => ({ key: row.category, label: row.label, amount: formatAmount(row.amount) })),
     expired: states.flatMap((state) => state.expired.map((item) => ({ key: `${item.type}-${item.id}`, title: item.title, state: showState ? state.name : null }))),
+    rules: buildRuleReportRows(states.flatMap((state) => state.ruleAnswers ?? [])),
     metrics: buildMetricRows(states),
     home: selectHomeStories(report.chronicle, states, chosen?.id ?? null),
     near: report.chronicle?.near ?? [],
