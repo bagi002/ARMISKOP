@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { METRIC_GROUPS, metricsOfGroup } from '../utils/statisticsExtraMetrics';
 import { STATE_METRICS, seriesValues } from '../utils/statisticsUi';
 import { resolveStatisticsMetric } from '../utils/statisticsNavigationUi';
-import { topIds } from '../utils/statisticsOverviewUi';
+import { rivalIds, topIds } from '../utils/statisticsOverviewUi';
+import { eventsOfStates } from '../utils/statisticsEventsUi';
 import { NATIONALITY_MODES, WORLD_KEY } from '../utils/statisticsNationalityUi';
 import {
   clearSavedStateIds, resolveSavedSelection, writeSavedStateIds
@@ -16,7 +17,6 @@ import StatisticsSegmented from './StatisticsSegmented';
 import StatisticsStateSelection from './StatisticsStateSelection';
 import StatisticsSummaryTable from './StatisticsSummaryTable';
 
-const DEFAULT_SELECTION = 8;
 const DEFAULT_COLOR = '#6b7a74';
 const BREAKDOWNS = [
   { key: 'states', label: 'Po državama' },
@@ -25,63 +25,48 @@ const BREAKDOWNS = [
 
 const metricReader = (key) => (point) => point[key];
 
-// Država iz adrese ulazi u početni izbor samo kada nema sačuvanog izbora; osvježavanje i link ga ne mijenjaju.
-function initialSelectedIds(states, metricKey, simulationId, stateId) {
-  const saved = resolveSavedSelection(states, simulationId);
-  const base = saved ?? topIds(states, metricReader(metricKey), DEFAULT_SELECTION);
-  const isAdded = !saved && !base.includes(stateId) && states.some((state) => state.id === stateId);
-  return isAdded ? [stateId, ...base] : base;
+// Bez izbora igrača prikaz prati pokazatelj (REQ-SW-1459); država iz adrese ulazi samo u taj početni izbor.
+function automaticIds(states, metricKey, stateId, owner) {
+  const base = rivalIds(states, metricReader(metricKey), owner);
+  return !base.includes(stateId) && states.some((state) => state.id === stateId) ? [stateId, ...base] : base;
 }
 
 // stateId/metric: država i pokazatelj iz adrese (REQ-SW-1080); izbor se vraća stranici, koja ga upisuje u adresu.
-// simulationId: cuva izbor i imenovane konfiguracije (REQ-SW-714, REQ-SW-716).
+// simulationId: cuva izbor i imenovane konfiguracije (REQ-SW-714, REQ-SW-716). owner: { ownState, ownedIds } za početni izbor.
 function StatisticsStatesPanel({
   simulationId, turns, states, nationalities, stateId = null, metric: requestedMetric = null,
-  onMetricChange, desk = false, compareIds = null, onCompareChange, viewState, populationOptions
+  onMetricChange, desk = false, compareIds = null, onCompareChange, viewState, populationOptions,
+  events, owner
 }) {
   const metricKey = resolveStatisticsMetric(requestedMetric);
   const [localBreakdown, setLocalBreakdown] = useState('states');
   const [localScope, setLocalScope] = useState(WORLD_KEY);
   const [localShareMode, setLocalShareMode] = useState('count');
-  const [localSelection, setLocalSelection] = useState(() => initialSelectedIds(states, metricKey, simulationId, stateId));
-  const [hasSavedSelection, setHasSavedSelection] = useState(() => Boolean(resolveSavedSelection(states, simulationId)));
-  const selectedIds = compareIds ?? localSelection;
+  // null: igrač još nije birao države.
+  const [chosenIds, setChosenIds] = useState(() => resolveSavedSelection(states, simulationId));
+  const selectedIds = compareIds ?? chosenIds ?? automaticIds(states, metricKey, stateId, owner);
   const breakdown = populationOptions ? (populationOptions.params.get('breakdown') === 'nationality' ? 'nationality' : 'states') : localBreakdown;
   const requestedScope = populationOptions?.params.get('scope');
   const scope = populationOptions ? (states.some((state) => String(state.id) === requestedScope) ? requestedScope : WORLD_KEY) : localScope;
   const shareMode = populationOptions ? (populationOptions.params.get('share') === 'share' ? 'share' : 'count') : localShareMode;
   const setPopulationOption = (key, value, fallback, setLocal) =>
     populationOptions ? populationOptions.setChoice(key, value, fallback) : setLocal(value);
-  const skipPersist = useRef(false);
   const metric = STATE_METRICS.find((item) => item.key === metricKey);
   const [groupKey, setGroupKey] = useState('all');
   const groupMetrics = metricsOfGroup(STATE_METRICS, groupKey);
-  useEffect(() => {
-    if (skipPersist.current) {
-      skipPersist.current = false;
-      return;
-    }
-    if (compareIds !== null) return;
-    writeSavedStateIds(simulationId, selectedIds);
-    setHasSavedSelection(selectedIds.length > 0 && Boolean(resolveSavedSelection(states, simulationId)));
-  }, [simulationId, selectedIds, states, compareIds]);
   const changeGroup = (key) => {
     setGroupKey(key);
     const visible = metricsOfGroup(STATE_METRICS, key);
     if (!visible.some((item) => item.key === metricKey)) onMetricChange(visible[0].key);
   };
   const changeSelection = (ids) => {
-    setLocalSelection(ids);
-    if (!desk) return;
+    setChosenIds(ids);
     writeSavedStateIds(simulationId, ids);
-    setHasSavedSelection(Boolean(resolveSavedSelection(states, simulationId)));
-    onCompareChange(ids);
+    if (desk) onCompareChange(ids);
   };
   const forgetSavedSelection = () => {
-    skipPersist.current = true;
     clearSavedStateIds(simulationId);
-    setHasSavedSelection(false);
-    setLocalSelection(topIds(states, metricReader(metricKey), DEFAULT_SELECTION));
+    setChosenIds(null);
     if (desk) onCompareChange(null);
   };
   const isPopulation = metricKey === 'population';
@@ -131,7 +116,7 @@ function StatisticsStatesPanel({
           </>
         ) : (
           <StatisticsStateSelection desk={desk} simulationId={simulationId} states={states} selectedIds={selectedIds}
-            onChange={changeSelection} presets={presets} hasSavedSelection={hasSavedSelection} onForget={forgetSavedSelection} />
+            onChange={changeSelection} presets={presets} hasSavedSelection={Boolean(chosenIds?.length)} onForget={forgetSavedSelection} />
         )}
       </div>
       {byNationality ? (
@@ -147,6 +132,7 @@ function StatisticsStatesPanel({
             unit={metric.unit}
             label={metric.label}
             emptyText="Izaberi bar jednu državu."
+            events={eventsOfStates(events, selectedIds)}
           />
           {selected.length > 0 ? (
             <div className="stats-insights">
