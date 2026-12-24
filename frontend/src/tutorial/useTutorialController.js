@@ -2,17 +2,20 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import useUiModule from '../hooks/useUiModule';
 import { useDeskShell } from '../hooks/useShellStyle';
 import { useNavigate } from 'react-router-dom';
-import { resolveNavHref } from '../utils/simulationNavigation';
 import { scrollToElement } from '../utils/scrollToElement';
 import {
   acceptTutorial,
   completeTutorial,
   declineTutorial,
+  findResumeIndex,
+  markOffered,
   markStep,
   restartTutorial,
   shouldOfferTutorial,
   skipTutorial
 } from './tutorialProgressUi';
+import { resolveScreenHelp } from './screenHelp';
+import { pathMatches, resolveStepPath } from './tutorialRoute';
 import { resolveTutorialSteps } from './tutorialSteps';
 import { findTutorialTarget, resolveTutorialPresentation, tutorialModule } from './tutorialPresentation';
 import { queryTourTarget, TOUR } from './tutorialTargets';
@@ -22,34 +25,8 @@ const TARGET_WAIT_MS = 3500;
 const OPTIONAL_TARGET_WAIT_MS = 1500;
 const TARGET_POLL_MS = 100;
 
-function resolveStepPath(simulationId, step, ownedStates) {
-  if (!step) return null;
-  if (step.routeKind === 'ownedState') {
-    const path = resolveNavHref(simulationId, { routeKind: 'ownedState' }, { ownedStates });
-    return step.stateTab ? `${path}?tab=${step.stateTab}` : path;
-  }
-  if (!('routeSuffix' in step)) return null;
-  return resolveNavHref(simulationId, { routeSuffix: step.routeSuffix ?? '' }, { ownedStates });
-}
-
-function pathMatches(pathname, search, targetPath) {
-  if (!targetPath) return true;
-  try {
-    const url = new URL(targetPath, globalThis.location?.origin ?? 'http://local');
-    if (url.pathname !== pathname) return false;
-    if (!url.search) return true;
-    const wanted = new URLSearchParams(url.search);
-    const current = new URLSearchParams(search);
-    for (const [key, value] of wanted.entries()) {
-      if (current.get(key) !== value) return false;
-    }
-    return true;
-  } catch {
-    return pathname === targetPath;
-  }
-}
-
-// State machine offer → running → idle (REQ-SW-682, REQ-SW-683).
+// State machine offer → running → idle (REQ-SW-682, REQ-SW-683). `screen` drži korake jednog ekrana (REQ-SW-1446): tada se
+// ne mijenja ekran, ne pamti napredak i nema potvrde pri zatvaranju.
 function useTutorialController({
   simulationId,
   navProfile,
@@ -61,7 +38,11 @@ function useTutorialController({
 }) {
   const navigate = useNavigate();
   const hasState = ownedStates.length > 0;
-  const steps = useMemo(() => resolveTutorialSteps(navProfile, { hasState }), [navProfile, hasState]);
+  const tour = useMemo(() => resolveTutorialSteps(navProfile, { hasState }), [navProfile, hasState]);
+  const screenSteps = useMemo(() => (enabled ? resolveScreenHelp({ simulationId, pathname, search, navProfile, ownedStates }) : []),
+    [enabled, navProfile, ownedStates, pathname, search, simulationId]);
+  const [screen, setScreen] = useState(null);
+  const steps = screen?.steps ?? tour;
   const [phase, setPhase] = useState('idle');
   const [index, setIndex] = useState(0);
   const [target, setTarget] = useState(null);
@@ -70,7 +51,7 @@ function useTutorialController({
   const shellDesk = navProfile === 'play' || publishedDesk;
   const moduleDesk = useUiModule(tutorialModule(baseStep));
   const step = useMemo(() => resolveTutorialPresentation(baseStep, { shellDesk, moduleDesk }), [baseStep, shellDesk, moduleDesk]);
-  const targetPath = resolveStepPath(simulationId, step, ownedStates);
+  const targetPath = screen ? null : resolveStepPath(simulationId, step, ownedStates);
   const visible = target?.step === step && target.path === pathname && target.search === search ? target : null;
   const isActive = phase === 'offer' || phase === 'running';
 
@@ -81,13 +62,14 @@ function useTutorialController({
     setPhase('idle');
     setIndex(0);
     setTarget(null);
+    setScreen(null);
   }, [simulationId]);
 
   const beginRunning = useCallback((startIndex = 0) => {
     setIndex(startIndex);
     setPhase('running');
-    acceptTutorial(simulationId, steps[startIndex]?.id ?? null);
-  }, [simulationId, steps]);
+    acceptTutorial(simulationId, tour[startIndex]?.id ?? null);
+  }, [simulationId, tour]);
 
   const accept = useCallback(() => beginRunning(0), [beginRunning]);
 
@@ -98,13 +80,34 @@ function useTutorialController({
     beginRunning(0);
   }, [beginRunning, simulationId]);
 
-  const skipAll = useCallback(() => finish('skipped'), [finish]);
+  const resumeIndex = useCallback(() => findResumeIndex(simulationId, tour), [simulationId, tour]);
+  const resume = useCallback(() => {
+    const saved = resumeIndex();
+    if (saved === null) restart();
+    else beginRunning(saved);
+  }, [beginRunning, restart, resumeIndex]);
+
+  const explainScreen = useCallback(() => {
+    if (isActive || !screenSteps.length) return;
+    setScreen({ steps: screenSteps, pathname, search });
+    setIndex(0);
+    setPhase('running');
+  }, [isActive, pathname, screenSteps, search]);
+
+  const skipAll = useCallback(() => finish(screen ? 'closed' : 'skipped'), [finish, screen]);
+
+  // Objašnjenje pripada ekranu na kojem je otvoreno.
+  useEffect(() => {
+    if (screen && (screen.pathname !== pathname || screen.search !== search)) finish('closed');
+  }, [finish, pathname, screen, search]);
 
   // Ponuda samo kad je partija spremna i jos nije rijesena.
   useEffect(() => {
     if (!enabled || !simulationId) return;
     if (phase !== 'idle') return;
-    if (shouldOfferTutorial(simulationId)) setPhase('offer');
+    if (!shouldOfferTutorial(simulationId)) return;
+    markOffered(simulationId);
+    setPhase('offer');
   }, [enabled, phase, simulationId]);
 
   // Navigacija + cekanje targeta za trenutni korak.
@@ -114,14 +117,14 @@ function useTutorialController({
       navigate(targetPath);
       return undefined;
     }
-    markStep(simulationId, step.id);
-    if (step.ensureRail && !shellDesk) onEnsureRail?.();
+    if (!screen) markStep(simulationId, step.id);
+    if (!screen && step.ensureRail && !shellDesk) onEnsureRail?.();
 
     let timer;
     const started = Date.now();
     const context = { step, path: pathname, search };
     const tick = () => {
-      const el = findTutorialTarget(step);
+      const el = findTutorialTarget(step) ?? (screen ? queryTourTarget(step.target) : null);
       if (el) {
         scrollToElement(el, { block: 'nearest', inline: 'nearest' });
         setTarget({ ...context, el, missing: false });
@@ -132,16 +135,16 @@ function useTutorialController({
     };
     timer = globalThis.setTimeout(tick, TARGET_POLL_MS);
     return () => globalThis.clearTimeout(timer);
-  }, [navigate, onEnsureRail, pathname, phase, search, shellDesk, simulationId, step, targetPath]);
+  }, [navigate, onEnsureRail, pathname, phase, screen, search, shellDesk, simulationId, step, targetPath]);
 
   const next = useCallback(() => {
     if (phase !== 'running') return;
     if (index >= steps.length - 1) {
-      finish('completed');
+      finish(screen ? 'closed' : 'completed');
       return;
     }
     setIndex((value) => value + 1);
-  }, [finish, index, phase, steps.length]);
+  }, [finish, index, phase, screen, steps.length]);
 
   const back = useCallback(() => {
     if (phase !== 'running' || index <= 0) return;
@@ -152,6 +155,9 @@ function useTutorialController({
     phase,
     isActive,
     shellDesk,
+    navProfile,
+    isScreenHelp: Boolean(screen),
+    hasScreenHelp: screenSteps.length > 0,
     steps,
     step,
     index,
@@ -164,7 +170,11 @@ function useTutorialController({
     next,
     back,
     skipAll,
-    restart
+    restart,
+    resume,
+    resumeIndex,
+    tourLength: tour.length,
+    explainScreen
   };
 }
 

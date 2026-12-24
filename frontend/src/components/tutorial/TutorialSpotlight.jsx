@@ -18,6 +18,7 @@ function restoreFocus(opener) {
 // kartici, a po zatvaranju fokus se vraća na raniji element; tekst prati izbor prečica (REQ-SW-1090).
 function TutorialSpotlight({
   uiStyle,
+  isScreenHelp = false,
   step,
   index,
   total,
@@ -94,18 +95,18 @@ function TutorialSpotlight({
       <div className={`tutorial-hole${hole ? ' is-visible' : ''}`} style={holeStyle} aria-hidden="true" />
 
       <div ref={setCardEl} className="tutorial-card" style={{ top: cardPos.top, left: cardPos.left }}>
-        <span className="ui-eyebrow">Tutorijal · {index + 1} / {total}</span>
+        <span className="ui-eyebrow">{isScreenHelp ? 'O ovom ekranu' : 'Tutorijal'}{total > 1 ? ` · ${index + 1} / ${total}` : ''}</span>
         <h2 id="tutorial-card-title" className="tutorial-card-title">{step.title}</h2>
         <div id="tutorial-card-body" className="tutorial-card-body" aria-live="polite">
           <p>{resolveStepBody(step, { shortcutMode })}</p>
           {targetMissing ? <p className="tutorial-target-note">{tutorialUnavailableMessage(step)}</p> : null}
         </div>
         <div className="tutorial-card-actions">
-          <GameButton variant="ghost" size="small" onClick={onSkip} shortcut="Esc">Preskoči</GameButton>
+          <GameButton variant="ghost" size="small" onClick={onSkip} shortcut="Esc">{isScreenHelp ? 'Zatvori' : 'Preskoči'}</GameButton>
           <div className="tutorial-card-nav">
-            <GameButton variant="ghost" size="small" onClick={onBack} disabled={index <= 0}>Nazad</GameButton>
+            {total > 1 ? <GameButton variant="ghost" size="small" onClick={onBack} disabled={index <= 0}>Nazad</GameButton> : null}
             <GameButton data-tutorial-next="" variant="primary" size="small" onClick={onNext}>
-              {isLast ? 'Završi' : 'Dalje'}
+              {!isLast ? 'Dalje' : isScreenHelp ? 'Razumijem' : 'Završi'}
             </GameButton>
           </div>
         </div>

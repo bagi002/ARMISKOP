@@ -103,3 +103,23 @@
 [data-ui-style='komanda'].tutorial-root .tutorial-card-title { font: 700 28px/1.1 var(--ks-naslovi); }
 [data-ui-style='komanda'].tutorial-root .tutorial-card-body { color: var(--ks-tekst); }
 [data-ui-style='komanda'].tutorial-root .tutorial-hole { outline-color: var(--ks-akcija); }
+
+/* Znak „?“ uz naziv ekrana (REQ-SW-1446): stoji u istom redu i ne mijenja njegovu visinu. */
+.screen-help {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  align-self: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ui-dim);
+  font: 700 15px/1 var(--ui-font-body);
+  cursor: pointer;
+}
+.screen-help:hover { color: var(--ui-ink); background: var(--ui-surface-raised); }
+.screen-help:focus-visible { outline: 2px solid var(--ui-selection); outline-offset: 1px; }
+.ks-destinations .screen-help { margin-inline: 2px 6px; }

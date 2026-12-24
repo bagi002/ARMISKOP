@@ -9,7 +9,7 @@ function TutorialOfferModal({ isOpen, onAccept, onDecline, uiStyle }) {
       isOpen={isOpen}
       eyebrow="Brifing"
       title="Želiš li tutorijal?"
-      subtitle={`Obilazak Središta, ${desk ? 'gornjeg komandnog menija' : 'lijeve navigacije'}, mape i kontrole poteza. Ponovo ga otvaraš iz menija pauze.`}
+      subtitle={`Obilazak Središta, ${desk ? 'gornjeg komandnog menija' : 'lijeve navigacije'}, mape i kontrole poteza. Kasnije ga otvaraš iz menija pauze, a znak „?“ objašnjava samo otvoreni ekran.`}
       onClose={onDecline}
       footer={(
         <>

@@ -4865,4 +4865,15 @@ database "simulation_state_turn_stats\nsimulation_relation_turn_stats" as Histor
 Indicators905 --> Service905 : GET states/:id/indicators
 Service905 --> Neighbors905
 Service905 --> History905 : listIndicatorHistory()
+
+' REQ-SW-1446: Znak „?“ i nastavak tutorijala (#908)
+component "Znak uz ekran\n(ScreenHelp)" as Help908
+component "Objašnjenja ekrana\n(screenHelp)" as Catalog908
+component "Obilazak\n(useTutorialController)" as Tour908
+component "Napredak obilaska\n(tutorialProgressUi)" as Progress908
+component "Meni pauze\n(PauseMenu)" as Pause908
+Help908 --> Tour908 : explainScreen()
+Tour908 --> Catalog908 : resolveScreenHelp()
+Tour908 --> Progress908 : markOffered(), findResumeIndex()
+Pause908 --> Tour908 : resume(), restart()
 @enduml

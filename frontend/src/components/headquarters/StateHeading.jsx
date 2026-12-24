@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { TOUR } from '../../tutorial/tutorialTargets';
 import { formatRoundedCurrency } from '../../utils/displayNumber';
+import ScreenHelp from '../tutorial/ScreenHelp';
 import { formatSignedCurrency } from '../../utils/stateCommandHeaderUi';
 
 // Izabrana drzava je naslov Sredista (REQ-SW-954). Ostale drzave igraca su linkovi sa brojem onoga sto ih ceka,
@@ -13,6 +14,7 @@ function StateHeading({ title, color = null, otherStates = [], settlement = null
           {color ? <span className="hq-state-dot" style={{ background: color }} aria-hidden="true" /> : null}
           {title}
         </h1>
+        <ScreenHelp />
         {otherStates.length ? (
           <ul className="hq-other-states" aria-label="Ostale države koje vodiš">
             {otherStates.map((state) => (

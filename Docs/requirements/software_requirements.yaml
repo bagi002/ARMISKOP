@@ -20918,3 +20918,18 @@
     potezu piše „trend poslije prvog poteza“. Država bez susjeda ima crticu i „nema susjeda“. Mapa zadržava svoju veličinu.
     Pokazatelje čita samo vlasnik države; greška njihovog učitavanja ima svoje „Pokušaj ponovo“ i ne dira spisak zadataka. Stari
     prikaz ostaje kakav je bio.
+
+- id: REQ-SW-1446
+  name: Tutorijal jednom, a poslije znak „?“ uz ekran
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #908. Dopuna REQ-SW-682, REQ-SW-1090 i REQ-SW-1310. Ponuda tutorijala se pamti čim se prikaže, pa se u istoj partiji
+    više ne otvara sama, bez obzira na to kako je zatvorena. Uz naziv otvorenog ekrana stoji znak „?“: na Središtu uz ime
+    države, na mapi u traci alata, a drugdje uz izabrano odredište druge trake. Znak ne dodaje novi red. GM ima isti znak u
+    gornjoj traci, jer njegovi ekrani nemaju drugu traku. Klik ili Enter objašnjava samo otvoreni ekran: koraci obilaska koji
+    pripadaju njemu, bez menija, trake i drugih ekrana. Sekcije države imaju svoja kratka objašnjenja. Objašnjenje ne mijenja
+    ekran ni karticu, ne dira napredak obilaska, zatvara se bez potvrde i vraća fokus na znak. Ekran bez objašnjenja nema ni
+    znak. Cijeli obilazak ostaje u meniju Pauza. Započet ili preskočen obilazak odatle se nastavlja od koraka na kojem je stao,
+    a „Tutorijal ispočetka“ ga vraća na početak; sam se ne otvara. Korak obilaska za „Šta se promijenilo kod mene“ ponovo
+    pokazuje na svoju traku.
