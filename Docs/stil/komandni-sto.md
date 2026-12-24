@@ -155,7 +155,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Grad | stalno zaglavlje sa identitetom, nezaposlenošću i kasom kartice; pregled stanovništva lijevo, gradske radnje desno; u registrima se lista i detalj pomjeraju odvojeno |
 | Država → Teritorija | registar gradova ili fabrika lijevo, pokazatelji i dostupne odluke desno; povratak iz dosijea zadržava registar, filter, sortiranje i fokus na stavci |
 | Odnosi | kartice Države, Pregovori i Arhiva; registar država lijevo (republike su jedan red koji se otvara), desno dosije sa skalom odnosa (REQ-SW-1450) i odjeljcima Odnos, Sporazumi, Ambasada, Sunarodnici i Istorija |
-| Vojska → Pregled | tri ploče: koga imam (jedinice po vrsti, ljudi po sastavu), šta mi fali (ima, treba, stvarno fali i jedno dugme), koliko vrijedi i košta |
+| Vojska → Pregled | tri ploče: koga imam (jedinice po vrsti, ljudi po sastavu), šta mi fali (ima, treba, stvarno fali i jedno dugme), koliko vrijedi (poeni po vidu i po vrsti naoružanja) i košta |
 | Vojska → Raspored | zaglavlje sa prikazom i vidom vojske, desno jedna ploča posla od 400 px. Stablo: organizacija lijevo, jednim klikom preko cijelog ekrana. Karta: preko cijele površine, a zaglavlje, ploča i alatke su na njoj. Spisak: jedinice po formacijama, pa mala karta |
 | Bitka | odnos snaga i odluke lijevo, mapa fronta desno; ispod tok bitke i gubici |
 | Tuđa država | odnos, radnja prema odnosu, grafikon i ambasada lijevo (za republiku iz konfederacije njeni uslovi); desno „Mi i oni“ i nacionalnosti; javni podaci u traci |
@@ -300,13 +300,16 @@ Potvrda ponavlja posljedice, nudi naziv i jedina ima opasnu radnju „Objavi rat
 Kupac, vojska i kasa su u istoj traci sa karticama. U istom redu ponude stoje dostupnost, karakteristike po jedinici (napad, odbrana,
 zdravlje, borbeni poeni), jedinična cijena i rok. Kategorije su prekidači registra koji se prelamaju, bez vodoravnog
 skrola, a svaka kolona se sortira klikom na zaglavlje.
-Slika u redu služi prepoznavanju kategorije, a veća slika pripada izabranom detalju.
+Slika u redu služi prepoznavanju kategorije, a veća slika pripada izabranom detalju. Siluete (REQ-SW-1464) imaju zagasit ton svoje
+kategorije sa prelivom na trupu; ikonica gubi sitne linije i sjenku. Boje su samo iz tokena.
 Tender, pregovor i ugovor prikazuju stanje, rok i iznos uz naziv. Radnja ostaje uz predmet kojem pripada.
-Ciljna vojska je uz kupca i kasu. Nacrt zahtjeva prikazuje količinu i uslove uz sažetak za kompaniju i
-orijentacioni iznos. Iz ponude se može otvoriti tender za istu kategoriju ili registar iste kompanije.
-Pregovor (REQ-SW-1386) ima tri strane u istom prozoru: ponuda kompanije, razlika i moja kontraponuda. Iznad njih su rok u boji
-pažnje i iskorišteni krugovi. Varijante su prekidači, a „Potpiši“ i „Pošalji kontraponudu“ stoje na dnu svoje strane i ne traže
-pomjeranje. Rok se piše kao „za 2 poteza (april 1952)“, a procijenjen iznos nosi znak ≈.
+Ciljna vojska je uz kupca i kasu. Zahtjev za ponudu (REQ-SW-1463) prvo traži količinu, sa prečicama „Sve sa stanja“ i „Najviše“, i
+vojsku; dodatni uslovi su sklopljeni, a orijentacioni iznos stoji desno. Iz ponude se može otvoriti tender za istu kategoriju ili registar iste kompanije.
+Pregovor (REQ-SW-1386, REQ-SW-1463) ima dvije strane u istom prozoru: lijevo varijante kompanije, desno moja kontraponuda sa razlikom
+odmah ispod polja. U zaglavlju su artikal sa siluetom, rok i iskorišteni krugovi. Varijanta je kartica sa cijenom, količinom i
+posljednjom isporukom, pa se varijante porede bez otvaranja; serije i raspored plaćanja su sklopljeni. Uslov kontraponude se bira
+jednim klikom, a razlika pokazuje samo ono što se mijenja, dok „Svi uslovi“ otvara cijelu tabelu. „Potpiši“ je jedina narandžasta
+radnja; „Potpiši“ i „Pošalji kontraponudu“ stoje na dnu svoje strane i ne traže pomjeranje. Rok se piše kao „za 2 poteza (april 1952)“, a procijenjen iznos nosi znak ≈.
 
 ### Registri Svijeta
 

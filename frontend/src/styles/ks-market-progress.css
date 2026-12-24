@@ -16,13 +16,10 @@
 .ks-progress-detail { container-type: inline-size; padding: 12px 16px 16px; }
 .ks-progress-detail:focus-visible { outline: 2px solid var(--ks-fokus); outline-offset: -2px; }
 .ks-progress-detail .tender-card { padding: 0; border: 0; background: none; box-shadow: none; }
-/* U koloni nema mjesta za tri strane pregovora jednu pored druge: ponuda je lijevo, a desno kontraponuda sa
-   slanjem i ispod nje razlika. */
-.ks-progress-detail .procurement-negotiation { display: grid; gap: 10px; }
+.ks-progress-detail .procurement-negotiation { display: grid; gap: 14px; }
 .ks-progress-detail .procurement-negotiation > .ui-button { justify-self: start; }
-.ks-progress-detail .negotiation-board:not(.is-closed) { grid-template: auto 1fr / minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
-.ks-progress-detail .negotiation-board > .negotiation-offer { grid-row: 1 / span 2; }
-.ks-progress-detail .negotiation-board > .negotiation-diff { grid-area: 2 / 2; }
+/* Predmet se ovdje pomjera kao cjelina, pa strane pregovora nemaju svoje klizanje. */
+.ks-progress-detail .negotiation-board { align-items: start; }
 .ks-progress-detail .negotiation-side { min-height: auto; }
 .ks-progress-detail .negotiation-side-scroll { overflow: visible; }
 

@@ -1,30 +1,28 @@
-import { formatInteger, formatMoney, formatTurn } from '../../utils/procurementUi';
-import { GameButton } from '../ui';
+import { useState } from 'react';
 import ContractVariantCard from './ContractVariantCard';
+import NegotiationVariants from './NegotiationVariants';
 
-// Ponuda kompanije: poruka, izbor varijante i izabrana varijanta sa potpisom na dnu (REQ-SW-1386).
+// Poruka se čita samo kad nešto dodaje: odgovor na kontraponudu, ponuda na inicijativu kompanije ili kraj pregovora.
+// Prvi odgovor na zahtjev samo ponavlja broj varijanti (REQ-SW-1463).
+function hasNews({ message, origin, round, status, lastCounter }) {
+  if (!message) return false;
+  if (origin === 'proactive' || status !== 'offered') return true;
+  return round > 1 && lastCounter?.accepted !== false;
+}
+
+// Ponuda kompanije: izbor varijante i izabrana varijanta sa potpisom na dnu (REQ-SW-1386, REQ-SW-1463).
 function NegotiationOffer({ negotiation, variant, onSelect, children, ...card }) {
-  const { variants } = negotiation;
+  const [showBatches, setShowBatches] = useState(false);
+  const isChoice = card.canSign && negotiation.variants.length > 1;
   return (
     <section className="negotiation-side negotiation-offer" aria-label="Ponuda kompanije">
-      <h4>Ponuda: {negotiation.companyName}</h4>
-      <blockquote className="procurement-company-message">
-        <p>{negotiation.message}</p>
-        <cite>{negotiation.origin === 'proactive' ? 'Ponuda na inicijativu kompanije' : 'Odgovor kompanije po pravilima i parametrima'}</cite>
-      </blockquote>
-      {variants.length > 1 ? (
-        <div className="negotiation-variants" role="group" aria-label="Varijante ponude">
-          {variants.map((entry) => (
-            <GameButton key={entry.id} size="small" aria-pressed={entry.id === variant?.id} onClick={() => onSelect(entry.id)}>
-              <span>{entry.label}</span>
-              <strong>{formatMoney(entry.totalValue)}</strong>
-              <small>{formatInteger(entry.quantity)} kom · {formatTurn(entry.lastDeliveryTurn, card.timeline)}</small>
-            </GameButton>
-          ))}
-        </div>
+      <h4>{isChoice ? 'Izaberi varijantu' : 'Ponuda kompanije'}</h4>
+      {hasNews(negotiation) ? (
+        <p className="negotiation-message">{negotiation.origin === 'proactive' ? <strong>Na inicijativu kompanije. </strong> : null}{negotiation.message}</p>
       ) : null}
+      <NegotiationVariants variants={negotiation.variants} selectedId={variant?.id} onSelect={onSelect} timeline={card.timeline} />
       {children}
-      {variant ? <ContractVariantCard key={variant.id} variant={variant} {...card} /> : null}
+      {variant ? <ContractVariantCard key={variant.id} variant={variant} showBatches={showBatches} onToggleBatches={setShowBatches} {...card} /> : null}
     </section>
   );
 }

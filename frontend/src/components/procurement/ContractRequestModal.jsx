@@ -12,7 +12,6 @@ function ContractRequestDialog({ simulationId, offer, existingNegotiation, buyer
   return (
     <GameModal
       isOpen
-      eyebrow="Nabavka"
       title={title}
       size={desk ? 'wide' : undefined}
       onClose={flow.isBusy ? undefined : onClose}

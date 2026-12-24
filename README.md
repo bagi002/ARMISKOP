@@ -203,8 +203,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   povlacenja i konverzije imaju pregled posljedice. Kupovina/tenderi nisu dirani. Potvrde idu kroz ConfirmDialog.
 - **Pregled vojske** (REQ-SW-1431): tri ploče odgovaraju na tri pitanja. „Koga imam“ broji jedinice po vrsti i ljude u aktivnom
   i rezervnom sastavu. „Šta mi fali“ za svaku kategoriju kaže ima, treba i stvarno fali, sa jednim dugmetom: „Popuni iz Rezerve“
-  ili „Naruči“. „Koliko vrijedi i košta“ daje poene, odnos KoV prema RV i PVO i trošak; klik na trošak otvara razradu i
-  spremnost. Sve jedinice su u Raspored → Spisak, gdje ih klik na zaglavlje kolone reda.
+  ili „Naruči“. „Koliko vrijedi i košta“ daje poene, odnos KoV prema RV i PVO, poene i udio svake vrste naoružanja
+  (REQ-SW-1462) i trošak; klik na trošak otvara razradu i spremnost. Sve jedinice su u Raspored → Spisak, gdje ih klik na zaglavlje kolone reda.
 - **Dosije vojske na Komandnom stolu** (REQ-SW-1302): Pregled vodi od manjka do registra kategorija.
   Sažeta tabela naoružanja već pokazuje poene po komadu (REQ-SW-1329).
   „Tehnički podaci“ širi tabelu napadom, odbranom i zdravljem, klik na red otvara dosije tipa,
@@ -254,13 +254,16 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Nabavka na Komandnom stolu** (REQ-SW-1304): u Vojska → Nabavka izaberi državu i vojsku, pa filtriraj ponude
   po kategoriji ili kompaniji. Iz dosijea modela zatraži ponudu ili raspiši tender za njegovu kategoriju.
   „Naruči naoružanje“ iz dosijea državne vojske otvara isti ekran sa tom vojskom već izabranom.
-  Pregovor (REQ-SW-1386) prikazuje ponudu i kontraponudu jednu pored druge, sa razlikom u cijeni i roku dok upisuješ,
-  rokom važenja i krugom na vrhu; potpis i slanje su uvijek vidljivi.
+  „Zatraži ponudu“ prvo pita za količinu (prečice „Sve sa stanja“ i „Najviše“) i vojsku, a dodatni uslovi su sklopljeni.
+  Pregovor (REQ-SW-1386, REQ-SW-1463) lijevo ima varijante kompanije kao kartice sa cijenom, količinom i rokom, a desno
+  kontraponudu: izaberi uslov, upiši vrijednost i odmah ispod vidi šta se mijenja. „Serije i plaćanja“ i „Svi uslovi“
+  otvaraju detalje. Rok važenja i krug su na vrhu; potpis i slanje su uvijek vidljivi.
   Poslije izbora artikla dosije pokazuje koliko se najviše može naručiti. Forma narudžbe prima svaki cijeli broj od 1 naviše; kapacitet ponude je upozorenje, ne fiksni limit 5000 (REQ-SW-1331).
   Kategorije su prekidači sa brojem ponuda koji se prelamaju u novi red (bez vodoravnog skrola). Registar u svakom
   redu pokazuje napad, odbranu i zdravlje po jedinici (sa trakom prema najjačem u kategoriji) i borbene poene; klik
   na zaglavlje kolone sortira, drugi klik okreće smjer, a izbor „Sortiraj“ prati istu vrijednost (REQ-SW-1326).
-  Silueta artikla ima tri varijante po kategoriji, pa npr. dvije artiljerije ne izgledaju isto (REQ-SW-1332).
+  Silueta artikla ima tri varijante po kategoriji, pa npr. dvije artiljerije ne izgledaju isto (REQ-SW-1332). Siluete su
+  crtane u zagasitim bojama kategorije, a u registru i detalju su veće nego ranije (REQ-SW-1464).
 - **Vojni market u varijanti Štab** (REQ-SW-1050..1052): zaglavlje „Vojni market“ sa izborom „Kupuješ za“ i
   činjenicama kupca, tabovi iznad jednog glavnog panela. Tenderi i pregovori su lista sa filterom (U toku / Završeni,
   Otvoreni / Zatvoreni) i detaljem; ponuda, tender i pregovor dijele isto zaglavlje detalja. Forme provjeravaju iste

@@ -7422,6 +7422,7 @@ participant "Inventar" as Inventory794
 participant "Dosije tipa ili postojeća radnja" as Action794
 Overview794 -> Overview794 : manjak - Rezerva - otvoreni ugovori = stvarno fali (REQ-SW-1335)
 Overview794 --> Player794 : koga imam, šta mi fali, koliko vrijedi i košta (REQ-SW-1431)
+Overview794 --> Player794 : poeni i udio svake kategorije naoružanja (REQ-SW-1462)
 Player794 -> Overview794 : klik na trošak
 Overview794 --> Player794 : plate, održavanje, rate i spremnost
 Player794 -> Overview794 : „Pokaži najslabije“
@@ -7454,7 +7455,7 @@ participant "Registar ponuda" as Market638
 participant "Pregovor ili tender" as Terms638
 participant "Nabavke vojske" as ArmyContracts638
 Player638 -> Market638 : izabere kupca, poredi ponude i bira artikl
-Market638 --> Player638 : kompaktna traka kupca i kase (REQ-SW-1342), dostupnost, karakteristike, cijena, rok, najveća količina narudžbe (REQ-SW-1331), silueta artikla (tri detaljne varijante po kategoriji, REQ-SW-1332, REQ-SW-1340) i sljedeća radnja
+Market638 --> Player638 : kompaktna traka kupca i kase (REQ-SW-1342), dostupnost, karakteristike, cijena, rok, najveća količina narudžbe (REQ-SW-1331), silueta artikla (tri detaljne varijante po kategoriji, REQ-SW-1332, REQ-SW-1340, REQ-SW-1464) i sljedeća radnja
 Player638 -> Market638 : kategorija (prekidač) ili klik na zaglavlje kolone (REQ-SW-1326)
 Market638 --> Player638 : ?category= / ?sort=polje_smjer; drugi klik okreće smjer, "Sortiraj" prati isto
 Player638 -> Market638 : promijeni kupca
@@ -8077,15 +8078,19 @@ Cabinet869 -> Supply869 : uslovi za rekonstrukciju
 Supply869 --> Player869 : sve što nedostaje
 @enduml
 
-newpage Ponuda i kontraponuda (#896, REQ-SW-1386)
+newpage Ponuda i kontraponuda (#896, #1082, REQ-SW-1386, REQ-SW-1463)
 actor "Igrač" as Player896
+participant "Zahtjev za ponudu" as Request1463
 participant "Pregovor" as Panel896
 participant "negotiationDiffUi" as Diff896
 participant "Kompanija (API)" as Company896
-Player896 -> Panel896 : izaberi varijantu
-Player896 -> Panel896 : upiši novu vrijednost uslova
+Player896 -> Request1463 : količina i vojska, po želji dodatni uslovi
+Request1463 -> Company896 : zahtjev za ponudu
+Company896 --> Panel896 : varijante
+Player896 -> Panel896 : uporedi kartice i izaberi varijantu
+Player896 -> Panel896 : izaberi uslov i upiši novu vrijednost
 Panel896 -> Diff896 : varijanta i nacrt kontraponude
-Diff896 --> Panel896 : razlika u cijeni i roku
+Diff896 --> Panel896 : samo uslovi koji se mijenjaju
 Player896 -> Panel896 : Pošalji kontraponudu
 Panel896 -> Company896 : jedan izmijenjen uslov
 Company896 --> Panel896 : nova ponuda ili odbijanje, krug + 1

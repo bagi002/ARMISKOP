@@ -87,7 +87,7 @@ test('kartica „U toku“ zamjenjuje Pregovore i Tendere, a red desno otvara de
   assert.deepEqual(cardLabels(container), ['Ponude0', 'U toku2', 'Pregled', 'Statistika', 'Arhiva0']);
   assert.ok(!document.body.querySelector('[role="dialog"]'), 'pregovor je na ekranu, ne u prozoru');
   const detail = () => container.querySelector('.ks-progress-detail');
-  assert.match(detail().textContent, /Zavod: Model 61.*Potpiši ovu varijantu/);
+  assert.match(detail().textContent, /Model 61Zavod · Republika traži 12 kom.*Potpiši ovu varijantu/);
   await click(findButton(container.querySelector('.ks-progress-head'), 'Sve'));
   await click(rowWith(container, '#46'));
   assert.match(detail().textContent, /Tender #46.*Kompanija razvija model/);

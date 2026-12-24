@@ -75,6 +75,19 @@
 .ks-army-line .ks-army-link { margin-inline-start: 12px; }
 .ks-army-line > span, .ks-army-line.is-note { color: var(--ks-tih); }
 
+/* Snaga po naoružanju (REQ-SW-1462): boja trake je vid kojem kategorija pripada, kao na odnosu iznad. */
+.ks-army-worth tbody :is(th, td) { height: 37px; white-space: nowrap; }
+.ks-army-worth-art { display: inline-grid; width: 44px; margin-inline-end: 9px; vertical-align: middle; }
+.ks-army-worth-art .weapon-art { width: 100%; height: 22px; }
+.ks-army-worth .is-share { width: 26%; }
+.ks-army-worth-bar { display: block; height: 8px; overflow: hidden; border-radius: var(--ks-oblina); background: var(--ks-udubljeno); }
+.ks-army-worth-bar i { display: block; height: 100%; background: var(--ks-dobar); }
+.ks-army-worth-bar i.is-air { background: var(--ks-fokus); }
+.ks-army-worth td strong { font: 700 calc(20px * var(--ks-slovo))/1 var(--ks-naslovi); }
+.ks-army-worth td small { margin-inline-start: 6px; color: var(--ks-paznja); font-size: calc(14px * var(--ks-slovo)); }
+.ks-army-worth .is-empty :is(th, td) { color: var(--ks-tih); font-weight: 400; }
+.ks-army-worth .is-empty .ks-army-worth-art { opacity: 0.45; }
+
 /* Trošak je dugme: klik otvara od čega se sastoji i spremnost. */
 .ks-army-cost {
   display: grid;

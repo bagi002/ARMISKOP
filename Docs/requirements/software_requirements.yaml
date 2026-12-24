@@ -20493,8 +20493,8 @@
     Broj jedinica ispod 70% popune i broj serija opreme za obnovu (stanje ispod 70% ili 20 godina bez modernizacije) stoje u dnu
     svoje ploče samo kada postoje. Prvi otvara Raspored → Spisak poredan od najslabije jedinice, a drugi Naoružanje sa
     uključenim izborom „Za obnovu“. Klik na zaglavlje kolone Spiska reda jedinice, drugi klik okreće redoslijed, a treći vraća
-    formacije; Spisak ima i kolone Komada i Poeni. Udjeli, poeni i broj tipova po kategoriji su u Naoružanju cijele vojske, a
-    ugovori na kartici Nabavke.
+    formacije; Spisak ima i kolone Komada i Poeni. Poeni i udio po kategoriji su na trećoj ploči (REQ-SW-1462), broj tipova i udio
+    sa naručenim u Naoružanju cijele vojske, a ugovori na kartici Nabavke.
 
 - id: REQ-SW-1432
   name: Karta vojske pokazuje stvarni prostor brigada, divizija ili armija
@@ -21140,3 +21140,42 @@
     ostaje isti pri prelasku između ta tri koraka, a poslije brisanja prelazi na susjednu. Sve radnje, prečice i podaci sa
     popisa u Docs/analysis/ui-ux-2.18/16-editor-mapa.md postoje i u novom prikazu. Način crtanja mape i format sačuvane mape se
     ne mijenjaju: mapa sačuvana iz starog prikaza otvara se bez nesačuvanih izmjena i čuva bez razlike.
+
+- id: REQ-SW-1462
+  name: Snaga po naoružanju na Pregledu vojske
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1081. Dopuna REQ-SW-1431 i REQ-SW-1339. Ploča „Koliko vrijedi i košta“ ispod odnosa vidova pokazuje svih sedam
+    kategorija naoružanja (puške, oklopna vozila, artiljerija, tenkovi, PVO, helikopteri i avioni): koliko borbenih poena nose i
+    koliki su procenat ukupnih poena. Računa se i oprema u Rezervi, pa je zbir isti kao u odnosu KoV prema RV i PVO, a brojevi su
+    isti kao u tabeli kategorija u Naoružanju. Traka udjela nosi boju vida kojem kategorija pripada. Udio manji od jedan posto
+    piše „<1%“, a kategorija koje vojska nema ostaje u tabeli sa crticom. Poeni naručenog naoružanja pišu uz poene samo kada
+    postoje. Klik na naziv otvara Naoružanje sa tom kategorijom.
+
+- id: REQ-SW-1463
+  name: Pregledan zahtjev za ponudu i pregovor o ugovoru
+  status: In Review
+  refines: REQ-015
+  description: >
+    Issue #1082. Dopuna REQ-SW-161, REQ-SW-178 i REQ-SW-1386; gdje se razlikuje raspored pregovora, važi ovaj zahtjev.
+    „Zatraži ponudu“ otvara zahtjev koji prvo traži količinu, sa prečicama „Sve sa stanja“ i „Najviše“, i vojsku. Avans,
+    popust, rok i dinamika su sklopljeni u „Dodatni uslovi“ i sami se otvaraju kada u njima ima greške. Desno stoje
+    orijentacioni iznos, cijena po komadu, kasa i samo oni uslovi koje je igrač zadao. Pregovor ima dvije strane umjesto tri.
+    Lijevo su varijante kao kartice sa ukupnom cijenom, količinom i posljednjom isporukom, a ispod njih uplata odmah, prosječna
+    cijena i prva isporuka izabrane varijante. Tabela serija i raspored plaćanja su sklopljeni u „Serije i plaćanja“. Desno je
+    kontraponuda: uslov se bira jednim klikom, a razlika odmah ispod polja pokazuje samo uslove koji se mijenjaju; „Svi
+    uslovi“ otvara cijelo poređenje. Kada kasa ne pokriva uplatu odmah, piše tačno koliko fali. Procjena uplate odmah polazi od
+    ponuđene uplate, pa neizmijenjeni uslovi nemaju razliku. Pravila pregovora i API se ne mijenjaju.
+
+- id: REQ-SW-1464
+  name: Uređene siluete naoružanja
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1083. Dopuna REQ-SW-256, REQ-SW-1332 i REQ-SW-1340. Svih 21 silueta (7 kategorija × 3 varijante) je nacrtano
+    ponovo unutar istog okvira `viewBox="0 0 120 60"`, sa prepoznatljivim dijelovima: drveni kundak i okvir puške, gusjenice sa
+    člancima i točkovima, kupola, raketni lanser, radar, rotori i podvješene rakete. Vozila, helikopteri i avioni gledaju udesno.
+    Trup ima preliv i tanku tamnu ivicu, a boje su zagasitije i izvedene samo iz tokena igre, pa rade u obje palete. Slika je
+    veća u redu registra, u detalju ponude i u zaglavlju zahtjeva i pregovora. Mala ikonica nema sitnih linija ni sjenke.
+    Izbor varijante po artiklu, animacije i poštovanje `prefers-reduced-motion` ostaju isti.
