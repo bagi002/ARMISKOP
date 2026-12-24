@@ -138,6 +138,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 - **Izmjena:** kolone „Važi sada“ i „Nacrt“ u istom redu. Izmijenjeno polje ima narandžast ton. Čuvanje ostaje vidljivo na dnu ploče.
 - **Potvrda:** pojavljuje se na mjestu radnje i nudi sljedeći korak ili povratak u Središte.
 - **Prazno stanje:** kaže da ništa ne čeka, koji je sljedeći rok i gdje se ide dalje. Ploča se skupi na svoj sadržaj.
+- **Visina ploče (REQ-SW-1443):** `.ks-plate` je visoka koliko i sadržaj, najviše koliko i red. Samo mapa, grafikon i strana novina dobijaju `is-fill`. Ekran ne upisuje svoju visinu ploče.
 
 - **Zajednička odluka:** isti zahtjevi više strana su jedna depeša i jedna tabela. Red nosi posljedicu oba odgovora i sam odgovor, a zbir i jedno slanje stoje na dnu (REQ-SW-1410).
 

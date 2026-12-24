@@ -20873,3 +20873,14 @@
     razdvaja republike od konfederacije. Pretraga nalazi sklopljenu republiku, otvara njenu grupu i bira nju, a isto važi za
     adresu sa izabranom republikom. Brojevi su poravnati desno, a nula je prigušena crtica koju čitač ekrana čita kao nulu. GM
     uvijek vidi sve kolone i počinje sa otvorenim grupama. Posmatrač bez države nema odnos i status.
+
+- id: REQ-SW-1443
+  name: Ploča visoka koliko i njen sadržaj
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #898. Ploča „Komandnog stola“ visoka je koliko i njen sadržaj, a najviše koliko i red u kojem stoji. Dug registar i
+    dalje zauzima cijeli red i pomjera se unutar ploče, a stranica nema svoj skrol. Mapa, grafikon razvoja i strana novina rastu
+    sa pločom, pa imaju oznaku is-fill i zadržavaju cijeli red. Ploče u istom redu poravnate su po vrhu, a dvije ploče jedna
+    ispod druge stoje jedna uz drugu. Pravilo stoji samo u ks-layout.css i nijedan ekran nema svoj izuzetak. Prazan registar
+    ratova nudi jednu radnju: „Očisti pretragu“ dok je pretraga upisana, a inače „Vidi prijetnje“ ako igrač ima svoju državu.

@@ -23,7 +23,7 @@ function StateDevelopmentCard({ simulationId, record, statistics, mapRecord, met
   const occupiedCount = useMemo(() => countLosses(mapRecord, state), [mapRecord, state]);
   const hasUprising = Boolean(state.isExile && state.canManage);
   return (
-    <GamePanel className="ks-plate ks-development" eyebrow={chart.isEmpty ? null : chart.summary} title={`Razvoj države: ${chart.label}`}>
+    <GamePanel className="ks-plate is-fill ks-development" eyebrow={chart.isEmpty ? null : chart.summary} title={`Razvoj države: ${chart.label}`}>
       <GameButton className="ks-dev-open" size="small" onClick={() => onOpenSection(chart.section)}>{SECTION_ACTIONS[chart.section]} ›</GameButton>
       <div className="ks-dev-body">
         {chart.isEmpty ? <p className="ks-dev-empty">Trend stiže poslije prvog poteza.</p> : <DevelopmentChart chart={chart} />}

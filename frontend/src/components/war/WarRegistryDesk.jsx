@@ -84,6 +84,9 @@ function WarRegistryDesk({ snapshot, scopedWars, visibleWars, controls, actions,
   const tabs = buildWarHubTabs(scopedWars).map((tab) => ({ ...tab, label: tab.key === 'completed' ? 'Arhiva' : tab.label }));
   const showsThreats = threatsStateId !== null && controls.activeTab === THREATS_TAB;
   if (threatsStateId !== null) tabs.push({ key: THREATS_TAB, label: 'Prijetnje' });
+  // Prazan registar nudi jednu radnju: vrati spisak ili pokaži prijetnje (REQ-SW-1443).
+  const threatsAction = threatsStateId === null ? null : <GameButton size="small" onClick={() => actions.setActiveTab(THREATS_TAB)}>Vidi prijetnje</GameButton>;
+  const emptyAction = controls.searchTerm.trim() ? <GameButton size="small" onClick={() => actions.setSearchTerm('')}>Očisti pretragu</GameButton> : threatsAction;
   const mineCount = snapshot.wars.reduce((count, war) => count + Number(controls.ownsWar(war)), 0);
   return (
     <div className="ks-wars-page" data-tour="page-wars">
@@ -106,7 +109,7 @@ function WarRegistryDesk({ snapshot, scopedWars, visibleWars, controls, actions,
               <ul className="ks-war-rows">
                 {visibleWars.map((war) => <WarRegistryRow key={war.id} war={war} playerId={playerId} selected={selected?.id === war.id} onSelect={select} />)}
               </ul>
-            ) : <EmptyState title={empty.title} message={empty.message} />}
+            ) : <EmptyState title={empty.title} message={empty.message} action={emptyAction} />}
             <details className="ks-war-rules">
               <summary>Pravila bitaka</summary>
               <BattleRulesPanel simulationId={snapshot.simulation.id} />
