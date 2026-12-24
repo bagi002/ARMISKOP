@@ -27,7 +27,7 @@ import {
   transferArmyWeaponStacksToArmy,
   transferArmyWeaponStackToArmy
 } from '../controllers/simulationArmyCrossTransferController.js';
-import { deleteGroupOrder, patchArmyBaseCity, postGroupOrder } from '../controllers/simulationMovementController.js';
+import { deleteGroupOrder, getGroupOrderPreview, patchArmyBaseCity, postGroupOrder } from '../controllers/simulationMovementController.js';
 import { previewMarketPrice } from '../controllers/simulationMarketController.js';
 import { listWeaponModernizationPresets } from '../controllers/simulationWeaponModernizationPresetController.js';
 import { getAirBases, getBattleRules, postAirBase, putBattleRules } from '../controllers/simulationContactBattleController.js';
@@ -51,6 +51,7 @@ function registerSimulationArmyRoutes(router) {
   router.post('/:simulationId/armies/:armyId/consolidate-weapons', consolidateArmyWeapons);
   router.post('/:simulationId/armies/:armyId/groups/:groupId/consolidate-weapons', consolidateArmyWeapons);
   router.post('/:simulationId/armies/:armyId/resort-by-elite', resortArmyByElite);
+  router.get('/:simulationId/armies/:armyId/groups/:groupId/order-preview', getGroupOrderPreview);
   router.post('/:simulationId/armies/:armyId/groups/:groupId/order', postGroupOrder);
   router.delete('/:simulationId/armies/:armyId/groups/:groupId/order', deleteGroupOrder);
   router.patch('/:simulationId/armies/:armyId/base-city', patchArmyBaseCity);
