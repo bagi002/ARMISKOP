@@ -8,6 +8,8 @@ import { drawUnitSprite } from './unitSpriteCache.js';
 const UNIT_SYMBOL_SCALE = 0.42;
 // Rub oko ekrana: sjenka, okvir izbora i gerilska znacka vire preko podloge.
 const CULL_MARGIN_PX = 12;
+// Providnost jedinica van bitke na karti bitke (REQ-SW-1452).
+const OUTSIDE_ALPHA = 0.35;
 const entriesCache = new WeakMap();
 
 function toEntry(entry, unit, byId) {
@@ -85,9 +87,11 @@ function paintUnitEntry(ctx, scene, view, entry, alpha = 1) {
   ctx.globalAlpha = 1;
 }
 
+// `focusBattle.unitIds` prigušuje sve ostale oznake; pogodak miša se ne mijenja.
 // Formacije se grupisu po nivou zuma, izabrane dobijaju svijetli okvir, sjenka odvaja oznaku od boje drzave (REQ-SW-616).
 function paintUnits(ctx, scene, view) {
-  for (const entry of resolveUnitEntries(scene, view)) paintUnitEntry(ctx, scene, view, entry);
+  const focus = view.focusBattle?.unitIds;
+  for (const entry of resolveUnitEntries(scene, view)) paintUnitEntry(ctx, scene, view, entry, !focus || isEntrySelected(entry, focus) ? 1 : OUTSIDE_ALPHA);
 }
 
 export { findUnitEntryAt, isEntryOnScreen, listUnitPlates, paintUnitEntry, paintUnits, resolveUnitEntries };

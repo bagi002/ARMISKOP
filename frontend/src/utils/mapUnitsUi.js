@@ -23,7 +23,7 @@ function symbolSpecOf(unit, color, hasEngagedDescendant) {
   };
 }
 
-function buildMapUnitNodes(map, units, states) {
+function buildMapUnitNodes(map, units, states, cellSpread = CELL_SPREAD) {
   if (!map || !units?.length) return [];
   const grid = createHexGrid(map.cols, map.rows);
   const colorById = new Map(states.map((state) => [Number(state.id), state.color]));
@@ -43,7 +43,7 @@ function buildMapUnitNodes(map, units, states) {
     const mates = byCell.get(unit.cell);
     const index = mates.indexOf(unit.id);
     const angle = (index / mates.length) * Math.PI * 2;
-    const radius = mates.length > 1 ? CELL_SPREAD : 0;
+    const radius = mates.length > 1 ? cellSpread : 0;
     return { ...node, x: cellCenterX(grid, unit.cell) + Math.cos(angle) * radius, y: cellCenterY(grid, unit.cell) + Math.sin(angle) * radius };
   });
 }

@@ -21005,3 +21005,16 @@
     gubitak je podebljan i čitač ekrana ga imenuje. Iznad kolona su učesnici svake strane sa vrstom, brojem vojski, datumima,
     izlaskom i gubicima, zatim UN mandat i gubici UN kontingenta. Boje strana su političke boje država sa mape. Prikaz van
     Komandnog stola se ne mijenja.
+
+- id: REQ-SW-1452
+  name: Karta bitke na radijusu i naziv „Ko je bliži porazu“
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #918. Dopuna REQ-SW-360, REQ-SW-627 i REQ-SW-490. Karta u ratnoj sobi se otvara na bitci: krug radijusa iz pravila
+    partije zauzima oko 60% visine karte, a najviše koliko dozvoljava najveće uvećanje mape. Bitka je u sredini kadra, pa je
+    cijela vidljiva i uz ivicu svijeta. Jedinice van bitke su prigušene, a mogu se izabrati kao i sada. Ikonica te bitke se ne
+    crta preko učesnika, a njen radijus je istaknutiji. Karta bitke pamti svoj nivo jedinica, odvojeno od glavne mape, i kreće
+    od bataljona. Jedinice istog polja na njoj stoje razmaknute. Ploča snage se zove „Ko je bliži porazu“, a ispod piše na
+    koliko početne snage koja strana gubi. Pragovi dolaze iz pravila te bitke i mogu biti različiti za napad i odbranu. Glavna
+    mapa se ne mijenja.

@@ -287,7 +287,7 @@ U registru su aktivni ratovi, pregovori i arhiva odvojeni. Izabrani predmet ima 
 U miru se ekran otvara na „Prijetnjama“ (REQ-SW-1441): lijevo susjedi po opasnosti, sa riječju, oznakom i razlogom, desno prijedlog sa jednom
 glavnom radnjom, saveznici i ugovori koji ističu. Ploče su visoke koliko i sadržaj.
 Pregled rata (REQ-SW-1451) počinje tokom po bitkama, a ispod je jedna tabela: strana lijevo, kategorija u sredini, strana desno.
-Odluke bitke, odnos snaga i mapa fronta su u prvom prikazu, iznad toka rundi. Završeni dokumenti se otvaraju iz arhive.
+Odluke bitke, odnos snaga i mapa fronta su u prvom prikazu, iznad toka rundi. Mapa fronta se otvara na radijusu bitke (REQ-SW-1452). Završeni dokumenti se otvaraju iz arhive.
 Povratak iz bitke koristi kameru mape ili prikaz vojske iz kojeg je bitka otvorena.
 Objava rata (REQ-SW-1392) ima dva koraka u istom prozoru. Procjena ima odnos snaga lijevo, a posljedice i povod za rat desno.
 Potvrda ponavlja posljedice, nudi naziv i jedina ima opasnu radnju „Objavi rat“. Igrač nikad ne vidi „Strana A/B“, nego

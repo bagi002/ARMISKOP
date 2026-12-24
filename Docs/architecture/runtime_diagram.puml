@@ -8751,4 +8751,17 @@ Held917 --> Read917 : km² po strani
 Read917 --> Detail917 : bitke, strane, gubici, zemlja
 Detail917 -> Ui917 : buildWarCourse(), buildLossRows()
 Ui917 --> Player917 : tok rata i jedna tabela
+
+newpage Karta bitke na radijusu borbe (#918, REQ-SW-1452)
+actor "Igrač" as Player918
+participant "SimulationBattleDetailView" as Detail918
+participant "BattleSurroundingsMap" as Map918
+participant "battleMapFrame" as Frame918
+participant "canvasMapRenderer" as Renderer918
+Player918 -> Detail918 : otvara bitku
+Detail918 -> Map918 : centar, radijus i učesnici
+Map918 -> Frame918 : resolveBattleBox()
+Frame918 --> Map918 : okvir sa krugom na 60%
+Map918 -> Renderer918 : početna kamera i focusBattle
+Renderer918 --> Player918 : bitka u sredini, ostale jedinice prigušene
 @enduml

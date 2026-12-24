@@ -19,7 +19,7 @@ function resolveFit(sceneRef, viewportRef) {
 // transition: { fromScene, areas, onEnd } pusta prelaz sa ranijeg stanja (REQ-SW-1378); null ga odmah gasi.
 function useCanvasMap(scene, {
   fitKey, highlightKey = null, showCities = true, showDecor = true, showCityBorders = false, onSelect = null, onHoverChange = null, tool = null, overlay = null,
-  minLayerRatio = 0, selectedUnitIds = null, onBoxSelect = null, onContextMenu = null, focus = null, airRangePoints = null,
+  minLayerRatio = 0, selectedUnitIds = null, focusBattle = null, onBoxSelect = null, onContextMenu = null, focus = null, airRangePoints = null,
   unitDepth = null, pickOptions = null, initialCamera = null, onCameraChange = null, zone = null, underlay = null, transition = null
 }) {
   const rendererRef = useRef(null);
@@ -119,9 +119,9 @@ function useCanvasMap(scene, {
   }, [fitKey]);
 
   useEffect(() => {
-    optionsRef.current = { highlightKey, showCities, showDecor, showCityBorders, hover, overlay, minLayerRatio, selectedUnitIds, airRangePoints, unitDepth, zone, underlay };
+    optionsRef.current = { highlightKey, showCities, showDecor, showCityBorders, hover, overlay, minLayerRatio, selectedUnitIds, focusBattle, airRangePoints, unitDepth, zone, underlay };
     rendererRef.current?.setOptions(optionsRef.current);
-  }, [highlightKey, showCities, showDecor, showCityBorders, hover, overlay, minLayerRatio, selectedUnitIds, airRangePoints, unitDepth, zone, underlay]);
+  }, [highlightKey, showCities, showDecor, showCityBorders, hover, overlay, minLayerRatio, selectedUnitIds, focusBattle, airRangePoints, unitDepth, zone, underlay]);
 
   useEffect(() => {
     if (!canvasElement) return undefined;

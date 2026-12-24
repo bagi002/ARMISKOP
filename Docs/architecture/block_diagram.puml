@@ -4940,4 +4940,16 @@ Table917 --> Ui917
 Detail917 ..> Read917 : GET /wars/:id
 Read917 --> Held917 : war.heldTerritory
 Held917 --> Maps917 : holders, officials
+
+' REQ-SW-1452: Karta bitke na radijusu borbe (#918)
+component "Karta bitke\n(BattleSurroundingsMap)" as Map918
+component "Kadar iz radijusa\n(battleMapFrame)" as Frame918
+component "Okvir karte\n(CanvasMapFrame)" as Canvas918
+component "Jedinice i radijus\n(mapUnitPainter, mapMarkerPainter)" as Painter918
+component "Snaga prema pragu\n(BattleFrontBand)" as Band918
+component "Tekst praga\n(battleRoomUi.buildContactSides)" as Sides918
+Map918 --> Frame918
+Map918 --> Canvas918 : initialCamera, focusBattle
+Canvas918 --> Painter918
+Band918 --> Sides918
 @enduml
