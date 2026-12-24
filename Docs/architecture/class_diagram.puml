@@ -16770,4 +16770,19 @@ class useChronicleAutoOpen909 <<hook>> {
 }
 screenPreferences909 --> Choice909
 useChronicleAutoOpen909 ..> screenPreferences909
+
+' REQ-SW-1457: Panel izabranog grada (#913)
+class peopleCityUi913 <<module>> {
+  +describeCityUniversity({city, path, canOpen, state, isStatePaying}): CityUniversity
+}
+class StatePeopleCityPanel913 <<component>> {
+  +city
+  +path
+  +university
+}
+class StatePeopleCitiesTable913 <<component>> {
+  +selectedCityId
+  +onSelectCity(cityId)
+}
+StatePeopleCityPanel913 ..> peopleCityUi913
 @enduml

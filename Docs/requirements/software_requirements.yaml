@@ -21069,3 +21069,15 @@
     odsječeni na 1920 x 1080. „Hronika poslije poteza“ je „Otvori sama“ ili „Samo obavijesti“: tada se novine ne otvaraju, nego
     stiže jedno obavještenje sa naslovom i vezom na izdanje, a izvještaj poteza slijedi odmah. Oba izbora važe odmah i pamte se
     na računaru; oštećen zapis vraća normalna slova i samostalno otvaranje. Izbor za kretanje se ne vraća.
+
+- id: REQ-SW-1457
+  name: Narod: panel izabranog grada umjesto dugmeta u redu
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #913. Dopuna REQ-SW-1333. U tabeli gradova na ekranu Narod red bira grad, klikom ili tasterima Enter i razmak, a ime i
+    dalje otvara grad. Kolona sa dugmetom „Za univ.“ i spisak gradova iznad izvještaja se ukidaju. Na ploči Obrazovanje stoji
+    panel izabranog grada: stanovnici sa promjenom, nezaposlenost, broj i ukupan nivo univerziteta, kasa Obrazovanje i radnja
+    „Izgradi univerzitet“ sa cijenom, koja otvara obrazac za gradnju u tom gradu. Kad grad već ima univerzitete, tu je i veza na
+    njih. Bira se svaki grad: okupiran ili tuđi pokazuje razlog zašto gradnja nije moguća, a kad u kasi nema dovoljno, piše
+    koliko nedostaje. Tabela ima pretragu po imenu, a izbor ostaje pri sortiranju i pretrazi (adresa universityCity).
