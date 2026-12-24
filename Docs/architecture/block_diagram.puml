@@ -5009,4 +5009,17 @@ Choices909 --> Letters909 : data-text-size
 Choices909 --> Paper909 : novo mjerenje
 Open909 --> Choices909
 Open909 --> Notice909 : samo obavijesti
+
+' REQ-SW-1457: Panel izabranog grada (#913)
+component "Narod\n(StatePeopleTab)" as People913
+component "Tabela gradova\n(StatePeopleCitiesTable)" as Table913
+component "Panel izabranog grada\n(StatePeopleCityPanel)" as Panel913
+component "Mogućnost gradnje\n(peopleCityUi)" as Rule913
+component "Cijena univerziteta\n(shared/education)" as Cost913
+component "Obrazac za gradnju u gradu\n(CityUniversitiesTab)" as Form913
+People913 --> Table913 : izbor reda
+People913 --> Panel913
+Panel913 --> Rule913
+Rule913 --> Cost913
+Panel913 --> Form913 : university=new
 @enduml

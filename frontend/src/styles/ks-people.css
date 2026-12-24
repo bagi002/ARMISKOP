@@ -26,15 +26,11 @@
 .ks-people-head, .ks-people-links { padding: 9px 14px; }
 .ks-people-head { border-bottom: 1px solid var(--ks-linija); }
 .ks-people-head h3 { margin: 0; font: 700 calc(29px * var(--ks-slovo))/1.05 var(--ks-naslovi); }
-.ks-people-title, .ks-people-university { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.ks-people-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .ks-people-title { justify-content: space-between; }
 .ks-people-cap { font-size: calc(15px * var(--ks-slovo)); color: var(--ks-tih); }
 .ks-people-cap a { color: var(--ks-tekst); text-decoration: underline; text-underline-offset: 3px; }
-.ks-people-university { margin-top: 8px; align-items: center; }
-.ks-people-university label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; flex: 1 1 15rem; min-width: 0; font-size: calc(15px * var(--ks-slovo)); color: var(--ks-tih); }
-.ks-people-university select { flex: 1 1 10rem; width: 0; min-height: 36px; }
 .ks-people-head > p { margin: 6px 0 0; }
-.ks-people-university .ui-button { min-height: 40px; }
 .ks-people-scroll { padding: 12px 14px 16px; }
 .ks-people-scroll:focus-visible { outline-offset: -3px; }
 .ks-people-links { border-top: 1px solid var(--ks-linija); }
@@ -81,7 +77,6 @@
 .ks-people-table tbody tr[aria-current='true'] { background: var(--ks-uzdignuto); box-shadow: inset 3px 0 var(--ks-akcija); }
 .ks-people-table tbody tr[aria-current='true'] :is(.ks-people-unemp.is-bad, .ks-people-delta.is-down) { display: inline-block; padding: 0 4px; border-radius: var(--ks-oblina); background: var(--ks-udubljeno); }
 .ks-people-table .is-num { text-align: right; white-space: nowrap; }
-.ks-people-table .is-action { width: 1%; white-space: nowrap; text-align: right; }
 .ks-people-sort { padding: 0; border: 0; background: none; color: var(--ks-tih); font: 600 calc(14px * var(--ks-slovo))/1.2 var(--ui-font-body); cursor: pointer; }
 .ks-people-sort:hover, .ks-people-sort.is-active { color: var(--ks-tekst); }
 .ks-people-city-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
@@ -98,9 +93,6 @@
 .ks-people-micro-bar i { display: block; height: 100%; background: var(--ks-dobar); }
 .ks-people-micro-bar i.is-warn { background: var(--ks-paznja); }
 .ks-people-micro-bar i.is-bad { background: var(--ks-los); }
-.ks-people-pick { min-height: 26px; padding: 2px 8px; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: var(--ks-plocha); color: var(--ks-tekst); font-size: calc(14px * var(--ks-slovo)); cursor: pointer; }
-.ks-people-pick:hover { background: var(--ks-uzdignuto); }
-.ks-people-pick.is-selected { border-color: var(--ks-akcija); background: var(--ks-udubljeno); color: var(--ks-akcija-jaca); font-weight: 600; }
 
 .ks-people-diag-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .ks-people-diag { padding: 7px 10px; border: 1px solid var(--ks-crna); border-left: 3px solid var(--ks-dobar); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
@@ -151,5 +143,5 @@
 .ks-people-hist-legend i.is-out, .ks-people-hist-svg .is-out { background: var(--ks-los); fill: var(--ks-los); }
 .ks-people-hist-legend small { margin-left: auto; }
 .ks-people-hist-svg { display: block; width: 100%; height: 84px; }
-.ks-people-table thead .ks-people-sort:focus-visible, .ks-people-pick:focus-visible, .ks-people-city-link:focus-visible { outline: 2px solid var(--ks-fokus); outline-offset: 2px; }
+.ks-people-table thead .ks-people-sort:focus-visible, .ks-people-city-link:focus-visible { outline: 2px solid var(--ks-fokus); outline-offset: 2px; }
 .ks-people-hist-axis { stroke: var(--ks-linija); stroke-width: 0.6; }

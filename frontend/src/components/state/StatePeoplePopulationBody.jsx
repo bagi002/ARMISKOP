@@ -31,7 +31,7 @@ function buildGdpDisplay(gdp) {
 
 // Sadržaj ploče Stanovništvo na Komandnom stolu: zaposlenost, 2×2 činjenice, nacionalnosti i gradovi (REQ-SW-1333).
 function StatePeoplePopulationBody({
-  simulationId, state, nationalities, gdp, cities, cityHref, canOpenCity, returnTo, selectedUniversityCityId, onSelectUniversityCity
+  simulationId, state, nationalities, gdp, cities, cityHref, canOpenCity, returnTo, selectedCityId, onSelectCity
 }) {
   const employedShare = resolveEmploymentShare(state.employed, state.unemployed);
   const workforce = Number(state.employed ?? 0) + Number(state.unemployed ?? 0);
@@ -73,8 +73,8 @@ function StatePeoplePopulationBody({
         cityHref={cityHref}
         canOpenCity={canOpenCity}
         returnTo={returnTo}
-        selectedUniversityCityId={selectedUniversityCityId}
-        onSelectUniversityCity={onSelectUniversityCity}
+        selectedCityId={selectedCityId}
+        onSelectCity={onSelectCity}
       />
     </div>
   );

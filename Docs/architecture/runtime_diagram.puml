@@ -8832,4 +8832,22 @@ alt samo obavijesti
 else otvori sama
   Open909 --> Player909 : novine preko cijelog ekrana
 end
+
+newpage Panel izabranog grada (#913, REQ-SW-1457)
+actor "Igrač" as Player913
+participant "Tabela gradova" as Table913
+participant "Narod" as People913
+participant "peopleCityUi" as Rule913
+participant "Panel grada" as Panel913
+Player913 -> Table913 : klik ili Enter na redu
+Table913 -> People913 : onSelectCity(id)
+People913 -> Rule913 : describeCityUniversity()
+Rule913 --> People913 : cijena, kasa, razlog
+People913 -> Panel913 : podaci grada
+alt gradnja je moguća
+  Player913 -> Panel913 : Izgradi univerzitet
+  Panel913 --> Player913 : obrazac za gradnju u gradu
+else okupiran ili tuđi grad
+  Panel913 --> Player913 : razlog
+end
 @enduml

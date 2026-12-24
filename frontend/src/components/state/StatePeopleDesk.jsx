@@ -9,7 +9,7 @@ import StatePeoplePopulationBody from './StatePeoplePopulationBody';
 // Kartica Narod na Komandnom stolu: pokazatelji sa trendom i dvije nezavisne ploče (REQ-SW-1311, REQ-SW-1333).
 function StatePeopleDesk({
   simulationId, state, nationalities, education, cities = [], trends, risk,
-  universityAction, cityHref, canOpenCity, returnTo, selectedUniversityCityId, onSelectUniversityCity
+  cityPanel, cityHref, canOpenCity, returnTo, selectedCityId, onSelectCity
 }) {
   const capitalHref = state.capital && cityHref && (!canOpenCity || canOpenCity(state.capital.stateId ?? state.id))
     ? withReturnPath(cityHref(simulationId, state.capital.id, state.capital.stateId ?? state.id), returnTo)
@@ -45,8 +45,8 @@ function StatePeopleDesk({
               cityHref={cityHref}
               canOpenCity={canOpenCity}
               returnTo={returnTo}
-              selectedUniversityCityId={selectedUniversityCityId}
-              onSelectUniversityCity={onSelectUniversityCity}
+              selectedCityId={selectedCityId}
+              onSelectCity={onSelectCity}
             />
           </div>
         </section>
@@ -58,7 +58,7 @@ function StatePeopleDesk({
                 <Chip tone={risk ? 'red' : 'green'}>{risk ? 'Rizik odliva mozgova' : 'Nema upozorenja na odliv'}</Chip>
               ) : null}
             </div>
-            {universityAction}
+            {cityPanel}
           </header>
           <div className="ks-scroll ks-people-scroll" tabIndex={0} role="region" aria-label="Izvještaj o obrazovanju">
             {education ? <StateEducationDeskReport simulationId={simulationId} state={state} education={education} />

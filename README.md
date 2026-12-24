@@ -135,6 +135,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Obrada poteza (REQ-SW-1454):** dok traju odluke, ekran piše koja se grupa obrađuje, a poslije 10 sekundi i da veliki svijet traje duže.
 - **Hronika (REQ-SW-1455):** na naslovnoj se izdvaja najvažnija priča o igraču, sa najviše jednom radnjom dok predmet traje („Otvori pregovor“, „Pogledaj rat“, „Otvori odnose“). Zapis izdanja je isti za sve.
 - **Podešavanja (REQ-SW-1456):** „Veličina teksta“ (normalna ili veća) i „Hronika poslije poteza“ (otvori sama ili samo obavijesti). Važe odmah i pamte se na računaru.
+- **Narod (REQ-SW-1457):** red u tabeli gradova bira grad, a panel na ploči Obrazovanje pokazuje njegove podatke i radnju „Izgradi univerzitet“ sa cijenom. Okupiran grad pokazuje razlog.
 - Stilovi (REQ-SW-593, REQ-SW-620): sve boje su tokeni u `frontend/src/styles/ui-tokens.css`, tema "Roza" je
   `ui-theme-pink.css` (mijenja i nekadasnje stare ekrane); nijedan CSS fajl nema vise od 200 linija; stari
   tokeni nisu dozvoljeni van fajlova tokena (`stylesConsolidation.test.js`). Igra je namijenjena iskljucivo za PC.
