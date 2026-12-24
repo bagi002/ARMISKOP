@@ -13,13 +13,14 @@ const MapCommand = forwardRef(function MapCommand({ active, onClick, children, .
   );
 });
 
-function MapDeskToolbar({ view, cityCount, hasConfederations, onToggleUnits, onBranchChange, airBaseBuilder, canBuildAirBase, fogLabel, onGoHome, finder }) {
+function MapDeskToolbar({ view, cityCount, hasConfederations, onToggleUnits, onBranchChange, airBaseBuilder, canBuildAirBase, fogLabel, onGoHome, onShowAll, finder }) {
   return (
     <div className="ks-map-toolbar" role="toolbar" aria-label="Alati mape" data-tour={TOUR.mapTools}>
       <div className="ks-map-control-group" role="group" aria-label="Snalaženje">
         <MapCommand ref={finder.openerRef} onClick={finder.toggle} aria-expanded={finder.isOpen} data-map-control="finder"
           aria-label="Pronađi" title="Pronađi državu ili grad tastaturom">Pronađi</MapCommand>
         {onGoHome ? <MapCommand onClick={onGoHome} title="Centriraj na glavni grad moje države">Moja država</MapCommand> : null}
+        <MapCommand onClick={onShowAll} title="Prikaži cijelu mapu">Cijela mapa</MapCommand>
         <MapReplayButton className="ks-map-command" />
       </div>
       <div className="ks-map-control-group">

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createCanvasMapRenderer } from '../utils/mapRenderer/canvasMapRenderer.js';
-import { BUTTON_ZOOM_FACTOR, WHEEL_ZOOM_FACTOR, canvasPoint, canvasViewport, clampCamera, fitCamera, zoomCameraAt } from '../utils/mapRenderer/mapCamera.js';
+import { BUTTON_ZOOM_FACTOR, WHEEL_ZOOM_FACTOR, canvasPoint, canvasViewport, clampCamera, fitCamera, resolveStartCamera, zoomCameraAt } from '../utils/mapRenderer/mapCamera.js';
 import { createCanvasMapPointerHandlers } from './canvasMapPointerHandlers.js';
 
 function resolveFit(sceneRef, viewportRef) {
@@ -11,6 +11,7 @@ function resolveFit(sceneRef, viewportRef) {
 // pokrece React render; stanje se azurira samo za nivo zuma i oblacic.
 // tool (editor detalja, REQ-SW-344): { onDown, onMove, onUp, onHover } sa tackom mape; lijevo dugme
 // koristi alat, a Shift + prevlacenje pomjera mapu. overlay, minLayerRatio i selectedUnitIds idu rendereru.
+// initialCamera je sačuvana kamera ili { box }, okvir koji prvi kadar mora obuhvatiti (REQ-SW-1447).
 // Jedinice (REQ-SW-351): onBoxSelect (Shift + okvir), onContextMenu (desni klik), focus { key, x, y }.
 // airRangePoints [{ x, y }]: baze izabrane avijacije ciji se domet uvijek crta (REQ-SW-357).
 // unitDepth: izabrana dubina jedinica (0-3 ili 'auto'), nezavisno od zuma (REQ-SW-490).
@@ -88,7 +89,7 @@ function useCanvasMap(scene, {
       const saved = initialCameraRef.current;
       if (nextFit && !camera && saved) {
         initialCameraRef.current = null;
-        applyCamera({ cx: saved.cx, cy: saved.cy, scale: saved.zoomRatio * nextFit.scale });
+        applyCamera(resolveStartCamera(saved, viewportRef.current, nextFit));
       } else {
         applyCamera(camera && previousFit && nextFit ? { ...camera, scale: (camera.scale / previousFit.scale) * nextFit.scale } : nextFit);
       }

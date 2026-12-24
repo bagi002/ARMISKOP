@@ -20933,3 +20933,16 @@
     znak. Cijeli obilazak ostaje u meniju Pauza. Započet ili preskočen obilazak odatle se nastavlja od koraka na kojem je stao,
     a „Tutorijal ispočetka“ ga vraća na početak; sam se ne otvara. Korak obilaska za „Šta se promijenilo kod mene“ ponovo
     pokazuje na svoju traku.
+
+- id: REQ-SW-1447
+  name: Mapa se otvara na mojoj državi
+  status: In Review
+  refines: REQ-040
+  description: >
+    Issue #911. Dopuna REQ-SW-335, REQ-SW-586 i REQ-SW-955. Kad igrač prvi put u partiji otvori mapu, kadar obuhvata njegovu
+    teritoriju i pojas susjeda oko nje, a u ratu i njegove bitke. U teritoriju ulaze članice konfederacije koju vodi, zemlja
+    koju drži i zvanična zemlja koju drži protivnik. Država na dva kraja mape vidi se cijela. Mala država zadržava okolinu od
+    najmanje trećine svijeta, a kadar nikad nije dalji od cijele mape. Posljednja kamera se pamti po partiji i igraču dok je
+    igra otvorena, pa se mapa poslije drugog ekrana ili obračuna otvara tamo gdje je ostala. Povratak iz dosijea i dalje vraća
+    kameru iz adrese, a „Prikaži na mapi“ i dalje vodi na izabranu jedinicu. „Cijela mapa“ u traci alata i uz zum prikazuje
+    cijeli svijet. GM, posmatrač i igrač bez polja na mapi kreću od cijele mape. Izgled mape se ne mijenja.

@@ -16581,4 +16581,21 @@ class useTutorialController908 <<hook>> {
 useTutorialController908 ..> screenHelp908
 useTutorialController908 ..> tutorialRoute908
 useTutorialController908 ..> tutorialProgressUi908
+
+' REQ-SW-1447: Početni kadar mape (#911)
+class useMapCamera911 <<hook>> {
+  +cameraRef
+  +startCamera
+  +saveCamera(camera)
+  +wholeMap()
+}
+class mapHomeView911 <<module>> {
+  +resolveHomeBox(input)
+  +readMapCamera(key)
+  +rememberMapCamera(key, camera)
+}
+class mapCamera911 <<module>> {
+  +resolveStartCamera(start, viewport, fitView)
+}
+useMapCamera911 ..> mapHomeView911
 @enduml

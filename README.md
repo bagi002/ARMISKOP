@@ -349,6 +349,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   za sljedeće imenovanje, a „Poništi filtere“ vraća sve kandidate.
 - **Mapa** (REQ-SW-1301) koristi sažetu traku komandi, zasebnu legendu i jedan desni inspektor. Izaberi sloj
   ili otvori Prikaz za gradove, opštine i detalje. Povratak iz dosijea zadržava kameru i vidljivu selekciju.
+  Mapa se prvi put otvara na tvojoj državi, a zatim tamo gdje si je ostavio; „Cijela mapa“ prikazuje sve (REQ-SW-1447).
 - **Vojska → Vojske** (REQ-SW-1302) čuva izbor, opseg i filter pri povratku iz detalja. Raspored i inventar
   zadržavaju izabranu jedinicu. Stablo se otvara preko cijelog ekrana, a iz putanje se direktno bira nadređena grupa.
 - **Ministarstvo odbrane** (REQ-SW-1298) otvori iz kartice Odbrana u Vojsci ili izborom resora u Vladi.

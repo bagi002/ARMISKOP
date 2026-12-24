@@ -14,6 +14,13 @@ function fitCamera(worldBox, viewport) {
   };
 }
 
+// Početni kadar: sačuvana kamera ili okvir koji mora stati cijel, nikad dalje od cijele mape.
+function resolveStartCamera(start, viewport, fitView) {
+  if (!start.box) return { cx: start.cx, cy: start.cy, scale: start.zoomRatio * fitView.scale };
+  const camera = fitCamera(start.box, viewport);
+  return camera.scale <= fitView.scale ? fitView : camera;
+}
+
 function clampCamera(camera, worldBox, fitScale) {
   const scale = Math.min(fitScale * MAX_ZOOM_RATIO, Math.max(fitScale * MIN_ZOOM_RATIO, camera.scale));
   return {
@@ -84,6 +91,7 @@ export {
   clampCamera,
   fitCamera,
   panCamera,
+  resolveStartCamera,
   screenToWorld,
   visibleWorldBox,
   worldToScreen,
