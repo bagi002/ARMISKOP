@@ -26,7 +26,7 @@ function StatisticsStateSelection({ simulationId, states, selectedIds, onChange,
       <p className="stats-selection-persist ui-muted">
         {hasSavedSelection
           ? 'Posljednji izbor se pamti za ovu partiju (ostaje poslije osvježavanja).'
-          : 'Označi države. Posljednji izbor se automatski čuva za ovu partiju.'}
+          : 'Prikazane su tvoja država i najjači suparnici po pokazatelju. Kad označiš države, izbor se čuva za ovu partiju.'}
         {hasSavedSelection ? (
           <>
             {' '}

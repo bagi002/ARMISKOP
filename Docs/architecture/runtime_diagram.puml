@@ -8865,4 +8865,20 @@ Player919 -> Detail919 : potpis, kontraponuda, izbor ponude ili otkaz
 Detail919 -> Api919 : radnja
 Api919 --> Progress919 : osvježeni pregovori i tenderi
 Progress919 --> Player919 : isti predmet, po potrebi među završenima
+
+newpage Suparnici i događaji na grafikonu (#921, REQ-SW-1459)
+actor "Igrač" as Player921
+participant "Statistika" as Stats921
+participant "Server statistike" as Server921
+participant "Hronika" as Chronicle921
+participant "Oznake" as Marks921
+Player921 -> Stats921 : otvara Statistiku
+Stats921 -> Server921 : GET /statistics
+Server921 -> Chronicle921 : objavljeni ratovi, mir i nezavisnost
+Chronicle921 --> Server921 : događaji završenih poteza
+Server921 --> Stats921 : serije i događaji vidljivih država
+Stats921 -> Stats921 : sačuvan izbor ili moja država i pet suparnika
+Stats921 -> Marks921 : događaji država na grafikonu
+Player921 -> Marks921 : prelaz mišem ili fokus
+Marks921 --> Player921 : datum i opis
 @enduml

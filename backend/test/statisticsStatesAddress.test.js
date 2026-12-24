@@ -85,7 +85,8 @@ test('nepoznat pokazatelj i izbačena država daju poene vojske i najjaču drža
   writeSavedStateIds(7, []);
   const view = await open('?tab=states&state=99&metric=nema');
   assert.equal(activeMetric(view), 'Poeni vojske');
-  assert.deepEqual(readSavedStateIds(7), [2, 3, 1]);
+  assert.deepEqual(view.container.querySelector('.stats-legend').querySelectorAll('button').map((button) => button.textContent.match(/Alfa|Beta|Gama/)[0]), ['Alfa', 'Beta', 'Gama']);
+  assert.equal(readSavedStateIds(7), null, 'početni izbor se ne čuva kao igračev (REQ-SW-1459)');
   await view.unmount();
   const categories = await open('?tab=categories&state=99');
   assert.ok(showsCategoriesOf(categories, 2));

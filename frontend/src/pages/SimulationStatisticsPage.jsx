@@ -13,7 +13,9 @@ import {
   statisticsMetricSearch, statisticsPeriodSearch, statisticsTabSearch
 } from '../utils/statisticsNavigationUi';
 import { ModuleBar, StyleScope } from '../components/komanda';
+import { useMultiplayer } from '../context/MultiplayerContext';
 import useUiModule from '../hooks/useUiModule';
+import { readActiveState, resolveActiveState } from '../utils/activeStateUi';
 import { usePublishDeskShell } from '../hooks/useShellStyle';
 import {
   carryStatisticsComparison, describeStatisticsPeriod, readStatisticsComparison, statisticsComparisonSearch, statisticsSearchValue
@@ -59,6 +61,11 @@ function StatisticsWorkspace({ simulationId, desk }) {
     setSearchParams((current) => carryStatisticsComparison(current, legacyMilitarySearch(current)), { replace: true });
   }, [searchParams, setSearchParams]);
 
+  const { ownedStates } = useMultiplayer();
+  const owner = {
+    ownState: resolveActiveState({ pathname: '', storedId: readActiveState(simulationId), ownedStates }),
+    ownedIds: (ownedStates ?? []).map((state) => state.id)
+  };
   const view = useMemo(() => (record ? applyPeriod(record, periodKey) : null), [record, periodKey]);
   // Puske se ne prikazuju u tabelama: vojnik je covjek sa puskom, pa se broje vojnici (REQ-SW-345).
   const tableCategories = (record?.categories ?? []).filter((category) => category.key !== 'small_arms');
@@ -129,6 +136,8 @@ function StatisticsWorkspace({ simulationId, desk }) {
                   nationalities={record.nationalities}
                   stateId={openedStateId}
                   metric={openedMetric}
+                  events={record.events}
+                  owner={owner}
                   onMetricChange={(key) => setSearchParams((current) => statisticsMetricSearch(current, key), { replace: true })}
                 />
               ) : null}

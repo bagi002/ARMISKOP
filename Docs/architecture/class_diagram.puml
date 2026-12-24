@@ -16808,4 +16808,25 @@ class useTenderDesk919 <<hook>> {
   +cancel(tenderId)
 }
 procurementProgressUi919 ..> ProgressRow919
+
+' REQ-SW-1459: Suparnici i događaji na grafikonu (#921)
+class statisticsEventsService921 <<module>> {
+  +loadStatisticsEvents(simulationId, {currentTurn, isVisible}): StatisticsEvent[]
+}
+class StatisticsEvent921 {
+  +key
+  +turnNumber
+  +kind: war | peace | independence
+  +title
+  +stateIds
+}
+class statisticsEventsUi921 <<module>> {
+  +eventsOfStates(events, stateIds)
+  +groupEventMarks(events, turns, xOf)
+}
+class statisticsOverviewUi921 <<module>> {
+  +rivalIds(states, readValue, {ownState, ownedIds, count}): id[]
+}
+statisticsEventsService921 ..> StatisticsEvent921
+statisticsEventsUi921 ..> StatisticsEvent921
 @enduml

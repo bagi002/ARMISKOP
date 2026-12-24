@@ -34,6 +34,16 @@ function topIds(items, readValue, count) {
     .sort((left, right) => right.value - left.value).slice(0, count).map((item) => item.id);
 }
 
+// Početni izbor (REQ-SW-1459): moja država i najjači suparnici po pokazatelju. Države bez vrijednosti ili sa nulom ne ulaze,
+// ni moja konfederacija i njene članice, jer su to iste brojke. Bez svoje države (GM) ulaze najjače.
+function rivalIds(states, readValue, { ownState = null, ownedIds = [], count = 5 } = {}) {
+  const mine = states.find((state) => state.id === Number(ownState?.id)) ?? null;
+  const owned = new Set(ownedIds.map(Number));
+  const isFamily = (state) => owned.has(state.id) || (mine && (state.id === mine.confederationId || state.confederationId === mine.id));
+  const rivals = states.filter((state) => state.id !== mine?.id && !isFamily(state) && latestChange(state.series, readValue)?.current);
+  return mine ? [mine.id, ...topIds(rivals, readValue, count)] : topIds(rivals, readValue, count + 1);
+}
+
 // Promjena u procentima za tabelu ispod grafikona (StatisticsSummaryTable).
 function formatPercent(value) {
   if (!hasValue(value) || !Number.isFinite(value)) return '';
@@ -41,4 +51,4 @@ function formatPercent(value) {
   return `${rounded > 0 ? '+' : ''}${rounded}%`;
 }
 
-export { PERIODS, applyPeriod, formatPercent, latestChange, topIds };
+export { PERIODS, applyPeriod, formatPercent, latestChange, rivalIds, topIds };

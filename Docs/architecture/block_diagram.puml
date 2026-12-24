@@ -5038,4 +5038,19 @@ Progress919 --> Register919
 Progress919 --> Negotiation919
 Progress919 --> Tender919
 Progress919 --> Desk919
+
+' REQ-SW-1459: Suparnici i događaji na grafikonu (#921)
+component "Statistika\n(StatisticsStatesPanel)" as Stats921
+component "Početni izbor\n(rivalIds)" as Rivals921
+component "Grafikon\n(StatisticsLineChart)" as Chart921
+component "Oznake\n(StatisticsEventMarks)" as Marks921
+component "Spajanje i opis oznaka\n(statisticsEventsUi)" as Rule921
+component "Događaji statistike\n(statisticsEventsService)" as Events921
+database "Događaji Hronike" as Chronicle921
+Stats921 --> Rivals921
+Stats921 --> Chart921
+Chart921 --> Rule921
+Chart921 --> Marks921
+Stats921 --> Events921 : /statistics
+Events921 --> Chronicle921
 @enduml

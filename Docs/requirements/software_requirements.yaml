@@ -21095,3 +21095,17 @@
     potpisa, izbora ponude ili otkaza predmet ostaje izabran i filter ide za njim. „Raspiši tender“ otvara formu na mjestu
     detalja. Broj na kartici su samo predmeti koji čekaju igrača: otvorene ponude i otvoreni tenderi sa bar jednom ponudom.
     Pokazatelj na Statistici tržišta bira se padajućim izborom.
+
+- id: REQ-SW-1459
+  name: Statistika: početni izbor suparnika i oznake velikih događaja
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #921. Dopuna REQ-SW-714 i REQ-SW-1080. Dok igrač ne izabere države, grafikon na kartici Države prikazuje njegovu
+    državu i pet najjačih suparnika po izabranom pokazatelju, pa se izbor mijenja sa pokazateljem. Države bez vrijednosti ili sa
+    nulom ne ulaze, ni igračeva konfederacija sa članicama. Bez svoje države (GM) ulazi šest najjačih. Početni izbor se ne čuva;
+    izbor koji igrač napravi čuva se i ima prednost, a „Zaboravi posljednji“ vraća početni. Iznad linija su oznake početka rata,
+    kraja rata i nezavisnosti (izlazak iz konfederacije ili njeno raspuštanje) za države na grafikonu. Vrstu nose oblik i slovo,
+    ne samo boja. Prelaz mišem ili fokus kaže datum i šta se desilo, a bliske oznake se spajaju u jednu sa brojem. Oznake se
+    mogu isključiti i taj izbor se pamti. Izvor je samo objavljena Hronika završenih poteza: djelimičan mir, pregovori i krize
+    koje nisu vijest ne šalju se, a događaj nosi samo države koje igrač vidi.

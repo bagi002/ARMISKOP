@@ -45,10 +45,13 @@ const textSize = createChoice({
   onChange: (value) => { if (globalThis.document?.documentElement?.dataset) document.documentElement.dataset.textSize = value; }
 });
 const chronicleOpening = createChoice({ storageKey: 'armiskop.chronicleOpening', values: ['open', 'notice'] });
+// Oznake velikih događaja na grafikonu Statistike (REQ-SW-1459).
+const statisticsEventMarks = createChoice({ storageKey: 'armiskop.statisticsEvents', values: ['on', 'off'] });
 
 function installScreenPreferences() {
   textSize.install();
   chronicleOpening.install();
+  statisticsEventMarks.install();
 }
 
-export { chronicleOpening, createChoice, installScreenPreferences, textSize };
+export { chronicleOpening, createChoice, installScreenPreferences, statisticsEventMarks, textSize };
