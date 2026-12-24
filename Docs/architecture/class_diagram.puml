@@ -14998,6 +14998,11 @@ class ShortagePart1018 <<React>> {
 class WorthPart1018 <<React>> {
   +poeni, odnos vidova, trošak sa razradom
 }
+class CategoryWorth1081 <<React>> {
+  +categories (buildCategorySummary): poeni i udio, REQ-SW-1462
+  +onOpenCategory(label)
+}
+WorthPart1018 *-- CategoryWorth1081
 class armyBriefUi1018 <<util>> {
   +summarizeForce(groups)
   +buildShortageBrief(army, shortage, formation)
@@ -15062,7 +15067,8 @@ class MarketOfferColumns1326 <<module>> {
   Artikl | Dostupnost | Napad | Odbrana | Zdravlje | BP | Cijena / kom | Rok
 }
 class WeaponCategoryArt1332 <<React>> {
-  +21 detaljna slojevita silueta (weaponArtParts, weaponArtSmallArmsTank, weaponArtGround, weaponArtAir, REQ-SW-1340)
+  +21 detaljna slojevita silueta (weaponArtParts i po jedan modul za svaku kategoriju, REQ-SW-1340, REQ-SW-1464)
+  +preliv trupa sa jedinstvenim id-om (useId)
   +tri siluete po kategoriji, izbor po id artikla
 }
 class MarketOfferDetail638 <<React>> {
@@ -15848,7 +15854,29 @@ class UseCounterDraft1386 <<hook>> {
   +value
 }
 NegotiationPanel1386 *-- NegotiationOffer1386 : varijante i potpis
-NegotiationPanel1386 *-- NegotiationDifference1386
+class NegotiationVariants1463 <<component>> {
+  kartice: cijena | količina | posljednja isporuka
+}
+class VariantBatches1463 <<component>> {
+  sklopljeno: serije | plaćanja | GM uvid
+}
+class NegotiationCounterForm1463 <<component>> {
+  +difference : razlika odmah ispod polja
+}
+class ContractRequestForm1463 <<component>> {
+  količina | vojska | Dodatni uslovi (sklopljeno) | orijentacioni iznos
+}
+class QuantityField1463 <<component>> {
+  Sve sa stanja | Najviše
+}
+class ProductArt1463 <<component>>
+NegotiationOffer1386 *-- NegotiationVariants1463
+NegotiationOffer1386 *-- VariantBatches1463
+NegotiationPanel1386 *-- NegotiationCounterForm1463
+NegotiationPanel1386 ..> ProductArt1463 : silueta u zaglavlju
+NegotiationCounterForm1463 o-- NegotiationDifference1386 : samo promjene ili svi uslovi
+ContractRequestForm1463 *-- QuantityField1463
+ContractRequestForm1463 ..> ProductArt1463
 NegotiationPanel1386 ..> UseCounterDraft1386 : nacrt dijele forma i razlika
 NegotiationDifference1386 ..> NegotiationDiffUi1386
 class StateDutiesUi1387 <<module>> {

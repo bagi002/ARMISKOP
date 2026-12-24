@@ -4312,10 +4312,10 @@ ArmyWorkspace794 --> ArmyCover826 : fali, naručeno, stvarno fali
 component "Odnos vidova\nArmyBranchBalanceBar" as ArmyBranch834
 ArmyWorkspace794 --> ArmyBranch834 : poeni KoV i RV i PVO (trenutno i sa naručenim)
 ' REQ-SW-1431: Pregled u tri pitanja (#1018)
-component "Pregled u tri pitanja\n(armyBriefUi; ForcePart, ShortagePart, WorthPart)" as ArmyBrief1018
+component "Pregled u tri pitanja\n(armyBriefUi; ForcePart, ShortagePart, WorthPart, CategoryWorth)" as ArmyBrief1018
 ArmyWorkspace794 --> ArmyBrief1018 : jedinice, manjak, poeni i trošak
 ArmyBrief1018 --> ArmyCover826 : isti račun kao Naoružanje i Nabavka
-ArmyBrief1018 --> ArmyBranch834 : odnos vidova
+ArmyBrief1018 --> ArmyBranch834 : odnos vidova i snaga po naoružanju (REQ-SW-1462)
 
 component "Registar ratova i dokumenata (#642, REQ-SW-1303)" as WarRegister642
 component "Radni prikazi rata, bitke i pregovora" as WarWork642
@@ -4324,7 +4324,7 @@ WarRegister642 --> WarWork642 : odabrani predmet i kartica
 WarWork642 --> WarReturns642 : provjeren izvor i povratak
 WarWork642 --> WarPages958 : postojeći podaci i dozvole
 
-component "Registar ponuda i izabrani artikl (#638, REQ-SW-1304;\nkategorije bez skrola, karakteristike u redu, sortiranje po koloni, REQ-SW-1326;\nnajveća količina narudžbe uz artikl, bez limita 5000, REQ-SW-1331;\ntri siluete po kategoriji, REQ-SW-1332; slojevite ilustracije naoružanja, #829, REQ-SW-1340; kompaktna gornja traka, #828, REQ-SW-1342)" as OfferDesk638
+component "Registar ponuda i izabrani artikl (#638, REQ-SW-1304;\nkategorije bez skrola, karakteristike u redu, sortiranje po koloni, REQ-SW-1326;\nnajveća količina narudžbe uz artikl, bez limita 5000, REQ-SW-1331;\ntri siluete po kategoriji, REQ-SW-1332; slojevite ilustracije naoružanja, #829, #1083, REQ-SW-1340, REQ-SW-1464; kompaktna gornja traka, #828, REQ-SW-1342)" as OfferDesk638
 component "Detalji pregovora, tendera i ugovora" as Procurement638
 MarketView1050 --> OfferDesk638 : filter, izbor i kupac
 OfferDesk638 --> OwnedRecord1203 : prikazuje odgovor trenutnog kupca
@@ -4589,8 +4589,8 @@ StateTrends872 --> DB : GET /statistics (završeni potezi) i sadašnji zapis dr�
 ' REQ-SW-1385: razlog kada nema kandidata za vladu (#869)
 component "Razlog bez kandidata\n(candidateSupplyUi, CandidateShortage)" as CandidateShortage869
 CandidateShortage869 --> DB : GET government (kandidati, funkcije, rekonstrukcija)
-' REQ-SW-1386: ponuda, razlika i kontraponuda (#896)
-component "Pregovor sa tri strane\n(NegotiationPanel, negotiationDiffUi)" as NegotiationDesk896
+' REQ-SW-1386, REQ-SW-1463: varijante lijevo, kontraponuda sa razlikom desno (#896, #1082)
+component "Zahtjev i pregovor o ugovoru\n(ContractRequestForm, NegotiationPanel, negotiationDiffUi)" as NegotiationDesk896
 NegotiationDesk896 --> DB : POST negotiations/:id/counter i /sign (nepromijenjeno)
 ' REQ-SW-1387: Ekonomija sa četiri kartice (#889)
 component "Ekonomija: Novac i Obaveze\n(StateMoneyDesk, StateDutiesDesk, stateDutiesUi, DutyDocument, dutyDocumentUi)\n(REQ-SW-1387, REQ-SW-1427, REQ-SW-1428)" as EconomyDesk889

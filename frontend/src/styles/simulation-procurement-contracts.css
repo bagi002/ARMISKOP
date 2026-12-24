@@ -79,8 +79,3 @@
 .army-procurement-detail { background: var(--ui-surface); }
 .army-procurement-detail-body { display: grid; gap: var(--ui-space-3); }
 .army-procurement-detail p { margin: 0; }
-
-@media (max-width: 640px) {
-  .procurement-variant-head { flex-direction: column; }
-  .procurement-variant-total { justify-items: start; }
-}

@@ -62,11 +62,14 @@
 .procurement-badge.status-healthy { color: var(--ui-green); }
 
 .ui-modal.procurement-modal { width: min(720px, calc(100% - 1rem)); }
-.ui-modal.procurement-modal.is-negotiation { width: min(1640px, calc(100% - 1rem)); }
+.ui-modal.procurement-modal.is-negotiation { width: min(1360px, calc(100% - 1rem)); }
 
 .procurement-negotiation,
 .procurement-variant-list,
 .procurement-contracts { display: grid; gap: var(--ui-space-3); }
+
+.procurement-variant-card,
+.procurement-contract-card { display: grid; gap: var(--ui-space-3); }
 
 .procurement-variant-head {
   display: flex;
@@ -76,29 +79,3 @@
 }
 
 .procurement-variant-head h4 { margin: 0 0 var(--ui-space-1); }
-
-.procurement-company-message {
-  margin: 0;
-  padding: var(--ui-space-3) var(--ui-space-4);
-  border: 1px solid var(--ui-line);
-  border-left: 3px solid var(--ui-green);
-  background: var(--ui-surface-raised);
-}
-
-.procurement-company-message p { margin: 0 0 var(--ui-space-1); }
-.procurement-company-message cite { color: var(--ui-dim); font: 0.72rem var(--ui-font-mono); font-variant-numeric: tabular-nums; }
-
-.procurement-variant-card,
-.procurement-contract-card { display: grid; gap: var(--ui-space-3); }
-
-.procurement-target-box,
-.procurement-counter-form {
-  display: grid;
-  gap: var(--ui-space-3);
-  padding: var(--ui-space-3) var(--ui-space-4);
-  border: 1px solid var(--ui-line);
-  background: var(--ui-surface);
-}
-
-.procurement-variant-total { display: grid; justify-items: end; gap: var(--ui-space-1); font-size: 1.05rem; }
-.procurement-variant-total strong { color: var(--ui-gold); font: 600 1.35rem var(--ui-font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0; }

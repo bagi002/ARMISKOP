@@ -1,0 +1,108 @@
+/* Zahtjev za ponudu i pregovor (REQ-SW-1386, REQ-SW-1463): lijevo ponuda, desno moja kontraponuda. Svaka strana se pomjera u sebi,
+   a potpis i slanje ostaju na dnu. Stilovi važe i za prozor naručivanja iz vojske. */
+.procurement-detail-art { display: grid; flex: none; place-items: center; width: 108px; height: 60px; padding: 4px; border: 1px solid var(--ui-line); background: var(--ui-bg); }
+.procurement-detail-art .weapon-art { width: 100%; height: 100%; }
+.procurement-detail-art + .procurement-detail-title { flex: 1 1 auto; }
+.procurement-detail-art + .procurement-detail-title .ui-title { font-size: calc(26px * var(--ks-slovo)); line-height: 1.15; }
+.procurement-form .procurement-detail-facts dt { font: 400 calc(15px * var(--ks-slovo))/1.35 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
+
+.ui-modal.army-purchase-modal.is-negotiation { width: min(1360px, 100%); max-height: calc(100dvh - 2rem); }
+.ui-modal.is-negotiation .ui-modal-body,
+.army-purchase-negotiation-body { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+.procurement-negotiation { display: flex; flex: 1 1 auto; flex-direction: column; gap: 16px; min-height: 0; }
+.procurement-negotiation > * { flex: none; }
+.procurement-negotiation .procurement-detail-identity { align-items: center; }
+.procurement-negotiation > .negotiation-board {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template: minmax(0, 1fr) / minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 14px;
+  min-height: 0;
+}
+.procurement-negotiation > .negotiation-board.is-closed { grid-template-columns: minmax(0, 1fr); }
+.negotiation-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--ui-line);
+  background: var(--ui-surface);
+}
+.negotiation-side h4 { margin: 0; font: 700 calc(25px * var(--ks-slovo))/1.1 var(--ui-font-display); letter-spacing: 0; }
+.negotiation-side-scroll { display: grid; flex: 1 1 auto; grid-auto-rows: max-content; align-content: start; gap: 14px; min-height: 0; overflow: auto; }
+.negotiation-side > .co-actions { justify-content: flex-end; margin: 0; padding-top: 12px; border-top: 1px solid var(--ui-line); }
+.negotiation-side :is(p, dl) { margin: 0; }
+.negotiation-side .ui-muted { font-size: calc(15px * var(--ks-slovo)); }
+.negotiation-message { padding-left: 12px; border-left: 3px solid var(--ui-green); }
+
+/* Rok i krugovi u zaglavlju. */
+.negotiation-clock { display: grid; justify-items: end; gap: 6px; }
+.negotiation-clock strong { font: 700 calc(22px * var(--ks-slovo))/1.15 var(--ui-font-display); }
+.negotiation-clock strong.is-urgent { color: var(--ui-gold); }
+.negotiation-rounds { display: inline-flex; align-items: center; gap: 10px; color: var(--ui-dim); font-size: calc(15px * var(--ks-slovo)); }
+.negotiation-rounds i { display: inline-block; width: 22px; height: 7px; margin-right: 4px; border: 1px solid var(--ui-line-strong); }
+.negotiation-rounds i.is-used { border-color: var(--ui-gold); background: var(--ui-gold); }
+
+/* Varijante su kartice istog rasporeda, pa se cijena, količina i rok porede red po red. */
+.negotiation-variants { display: grid; grid-template-rows: repeat(4, auto); grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 0 8px; }
+.negotiation-variant { display: grid; grid-row: span 4; grid-template-rows: subgrid; justify-items: start; gap: 3px; min-width: 0; padding: 10px 12px; border: 1px solid var(--ui-line); background: var(--ui-surface-raised); color: var(--ui-ink); font: inherit; line-height: 1.3; text-align: left; }
+button.negotiation-variant { cursor: pointer; }
+button.negotiation-variant:hover { border-color: var(--ui-line-strong); }
+.negotiation-variant[aria-pressed='true'] { border-color: var(--ui-gold); box-shadow: inset 0 3px var(--ui-gold); }
+.negotiation-variant strong { font: 700 calc(27px * var(--ks-slovo))/1.15 var(--ui-font-display); font-variant-numeric: tabular-nums; }
+.negotiation-variant small { color: var(--ui-dim); font-size: calc(15px * var(--ks-slovo)); }
+.negotiation-variant .is-short { color: var(--ui-gold); }
+.negotiation-variant-name { font-weight: 600; }
+
+.negotiation-side .procurement-variant-facts { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
+.negotiation-side .procurement-variant-facts :is(dt, small) { font: 400 calc(15px * var(--ks-slovo))/1.35 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
+.negotiation-side .procurement-variant-facts dd { margin-top: 2px; }
+.negotiation-side .procurement-variant-facts .is-main dd { font: 700 calc(23px * var(--ks-slovo))/1.15 var(--ui-font-display); }
+
+:is(.negotiation-batches, .procurement-optional) > summary { cursor: pointer; font-weight: 600; }
+:is(.negotiation-batches, .procurement-optional) > summary span { margin-left: 8px; color: var(--ui-dim); font-weight: 400; }
+:is(.negotiation-batches, .procurement-optional)[open] > summary { margin-bottom: 10px; }
+.negotiation-batches .ui-table :is(th, td) { padding: 6px; }
+.negotiation-batches .ui-table td { white-space: nowrap; }
+.negotiation-payments { display: grid; margin: 10px 0 0; padding: 0; list-style: none; }
+.negotiation-payments li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 6px; border-top: 1px solid var(--ui-line); font-variant-numeric: tabular-nums; }
+.negotiation-batches .procurement-internal { margin-top: 10px; }
+
+.negotiation-parameters { display: flex; flex-wrap: wrap; gap: 6px; }
+:is(.negotiation-parameters, .procurement-quantity) .ui-button[aria-pressed='true'] { border-color: var(--ui-gold); box-shadow: inset 0 -3px var(--ui-gold); }
+.negotiation-side .co-fields.procurement-terms-grid { grid-template-columns: minmax(0, 1fr); }
+
+.negotiation-diff { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid var(--ui-line); }
+.negotiation-diff header { display: flex; align-items: center; justify-content: space-between; }
+.negotiation-diff h5 { margin: 0; font: 700 calc(21px * var(--ks-slovo))/1.1 var(--ui-font-display); }
+.negotiation-diff header .ui-button[aria-pressed='true'] { text-decoration: underline; text-underline-offset: 4px; }
+.negotiation-diff .ui-table :is(th, td) { padding: 7px 5px; font-weight: 400; vertical-align: baseline; }
+.negotiation-diff .ui-table tbody > tr > :first-child { color: var(--ui-dim); }
+.negotiation-diff .ui-table td:last-child { white-space: nowrap; }
+.negotiation-diff .ui-table .is-changed td:last-child { font-weight: 700; }
+.negotiation-diff .is-good { color: var(--ui-green); }
+.negotiation-diff .is-bad { color: var(--ui-red); }
+
+.procurement-target-box { display: grid; gap: 8px; }
+
+/* Zahtjev: polja lijevo, iznos desno. */
+.procurement-quantity { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.procurement-quantity .ui-field { flex: 0 1 11rem; }
+.procurement-quantity input { width: 100%; min-width: 0; box-sizing: border-box; }
+.procurement-quantity .ui-button { min-height: 38px; }
+.procurement-estimate { display: grid; align-content: start; gap: 10px; padding: 14px 16px; border: 1px solid var(--ui-line); background: var(--ui-bg); }
+.procurement-estimate :is(h4, p, dl) { margin: 0; }
+.procurement-estimate h4 { color: var(--ui-dim); font: 400 calc(16px * var(--ks-slovo))/1.2 var(--ui-font-body); letter-spacing: 0; }
+.procurement-estimate > strong { font: 700 calc(38px * var(--ks-slovo))/1 var(--ui-font-display); font-variant-numeric: tabular-nums; }
+.procurement-estimate dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid var(--ui-line); }
+.procurement-estimate dt { color: var(--ui-dim); }
+.procurement-estimate dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.procurement-estimate .is-over dd { color: var(--ui-red); }
+.procurement-estimate .ui-muted { font-size: calc(15px * var(--ks-slovo)); }
+
+@media (max-width: 1100px) {
+  .procurement-negotiation > .negotiation-board { grid-template: none / minmax(0, 1fr); }
+  .negotiation-side-scroll { overflow: visible; }
+}

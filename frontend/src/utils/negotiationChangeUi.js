@@ -5,9 +5,9 @@ import { formatInteger, formatPercent, formatTurn } from './procurementUi';
 const COUNTER_PARAMETERS = Object.freeze([
   { value: 'quantity', label: 'Količina' },
   { value: 'advanceShare', label: 'Avans' },
-  { value: 'deliveryByTurn', label: 'Rok isporuke' },
+  { value: 'deliveryByTurn', label: 'Rok' },
   { value: 'requestedDiscount', label: 'Popust' },
-  { value: 'scheduleKind', label: 'Dinamika isporuke' }
+  { value: 'scheduleKind', label: 'Dinamika' }
 ]);
 
 const SCHEDULE_LABELS = Object.freeze({ standard: 'Serije kako se proizvedu', all_at_once: 'Sve odjednom' });
@@ -58,12 +58,9 @@ function deadlineLabel(terms, timeline) {
   return resolveDeadlineOptions(timeline, terms.deliveryByTurn).find((option) => Number(option.value) === Number(terms.deliveryByTurn))?.label ?? null;
 }
 
-// Pregled zahtjeva za ugovor: samo ono sto je kupac zadao; sve ostalo odredjuje kompanija.
-function summarizeRequestTerms(terms, armyName, timeline) {
-  const rows = [
-    { key: 'quantity', label: 'Količina', value: `${formatInteger(Number(terms.quantity) || 0)} kom` },
-    { key: 'army', label: 'Prima vojska', value: armyName || 'nije izabrana' }
-  ];
+// Dodatni uslovi koje je kupac zadao; sve ostalo određuje kompanija. Količina i vojska se vide u samim poljima (REQ-SW-1463).
+function summarizeRequestTerms(terms, timeline) {
+  const rows = [];
   if (terms.advancePercent !== '' && terms.advancePercent !== undefined) rows.push({ key: 'advance', label: 'Avans', value: `${terms.advancePercent}%` });
   if (terms.scheduleKind) rows.push({ key: 'schedule', label: 'Dinamika isporuke', value: SCHEDULE_LABELS[terms.scheduleKind] ?? terms.scheduleKind });
   const deadline = deadlineLabel(terms, timeline);

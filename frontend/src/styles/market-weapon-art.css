@@ -7,21 +7,41 @@
 .tone-helicopters { --weapon-tone: var(--ui-teal); }
 .tone-aircraft { --weapon-tone: var(--ui-steel); }
 
-.weapon-art { width: 158px; height: 79px; color: color-mix(in srgb, var(--weapon-tone) 60%, var(--ui-ink)); overflow: visible; }
-.weapon-art.chip { width: 34px; height: 17px; color: var(--weapon-tone); }
+.weapon-art { width: 158px; height: 79px; color: color-mix(in srgb, var(--weapon-tone) 58%, var(--ui-dim)); overflow: visible; }
+.weapon-art.chip { width: 34px; height: 17px; }
 .weapon-art :is(path, rect, ellipse, circle) { fill: currentColor; stroke-linejoin: round; stroke-linecap: round; }
-.weapon-art .wa-shadow { fill: color-mix(in srgb, var(--ui-black) 42%, transparent); }
-.weapon-art .wa-dark { fill: color-mix(in srgb, currentColor 42%, var(--ui-black)); }
-.weapon-art .wa-shade { fill: color-mix(in srgb, currentColor 68%, var(--ui-black)); }
-.weapon-art .wa-light { fill: color-mix(in srgb, currentColor 76%, var(--ui-white)); }
-.weapon-art .wa-hub { fill: color-mix(in srgb, currentColor 45%, var(--ui-white)); }
-.weapon-art .wa-glass { fill: color-mix(in srgb, var(--ui-cyan) 62%, var(--ui-black)); }
+/* Trup: preliv i tanka tamna ivica, da se dijelovi razlikuju i kad su iste boje (REQ-SW-1464). */
+.weapon-art .wa-hull { fill: var(--wa-hull); }
+.weapon-art .wa-wood { fill: var(--wa-wood); }
+.weapon-art :is(.wa-hull, .wa-wood, .wa-shade) { stroke: color-mix(in srgb, currentColor 28%, var(--ui-black)); stroke-width: 0.5; }
+.weapon-art .wa-stop-hull-top { stop-color: color-mix(in srgb, currentColor 92%, var(--ui-white)); }
+.weapon-art .wa-stop-hull-bottom { stop-color: color-mix(in srgb, currentColor 66%, var(--ui-black)); }
+.weapon-art .wa-stop-wood-top { stop-color: color-mix(in srgb, var(--ui-amber) 62%, var(--ui-black)); }
+.weapon-art .wa-stop-wood-bottom { stop-color: color-mix(in srgb, var(--ui-amber) 34%, var(--ui-black)); }
+.weapon-art .wa-shadow { fill: color-mix(in srgb, var(--ui-black) 48%, transparent); }
+.weapon-art :is(.wa-tire, .wa-arch) { fill: color-mix(in srgb, currentColor 16%, var(--ui-black)); }
+.weapon-art .wa-dark { fill: color-mix(in srgb, currentColor 34%, var(--ui-black)); }
+.weapon-art .wa-shade { fill: color-mix(in srgb, currentColor 55%, var(--ui-black)); }
+.weapon-art .wa-mid { fill: color-mix(in srgb, currentColor 78%, var(--ui-black)); }
+.weapon-art .wa-light { fill: color-mix(in srgb, currentColor 70%, var(--ui-white)); }
+.weapon-art .wa-hub { fill: color-mix(in srgb, currentColor 74%, var(--ui-white)); }
+.weapon-art .wa-glass { fill: color-mix(in srgb, var(--ui-cyan) 55%, var(--ui-black)); }
 .weapon-art .wa-accent { fill: var(--ui-gold-bright); }
-.weapon-art .wa-line { fill: none; stroke: color-mix(in srgb, currentColor 32%, var(--ui-black)); stroke-width: 0.9; stroke-linecap: round; }
-.weapon-art .wa-flash, .weapon-art .wa-flame { fill: var(--ui-gold-bright); opacity: 0; }
-.weapon-art .wa-tail-rotor { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-dasharray: 4 3; }
+.weapon-art .wa-lamp { fill: color-mix(in srgb, var(--ui-gold-bright) 60%, var(--ui-white)); }
+.weapon-art :is(.wa-line, .wa-strut, .wa-links, .wa-shine, .wa-glass-edge) { fill: none; }
+.weapon-art .wa-line { stroke: color-mix(in srgb, currentColor 30%, var(--ui-black)); stroke-width: 0.8; }
+.weapon-art .wa-strut { stroke: color-mix(in srgb, currentColor 46%, var(--ui-black)); stroke-width: 1.7; }
+.weapon-art .wa-links { stroke: color-mix(in srgb, currentColor 52%, var(--ui-black)); stroke-width: 1.1; stroke-dasharray: 1.5 1.3; }
+.weapon-art .wa-shine { stroke: color-mix(in srgb, var(--ui-white) 38%, transparent); stroke-width: 0.8; }
+.weapon-art .wa-glass-edge { stroke: color-mix(in srgb, var(--ui-cyan) 70%, var(--ui-black)); stroke-width: 1.3; }
+.weapon-art :is(.wa-flash, .wa-flame) { fill: var(--ui-gold-bright); opacity: 0; }
+.weapon-art .wa-tail-rotor { fill: none; stroke: color-mix(in srgb, currentColor 60%, transparent); stroke-width: 1.4; stroke-dasharray: 5 2.6; }
 
-.weapon-art.chip :is(.wa-shadow, .wa-line) { display: none; }
+/* Mala ikonica: bez sitnica i sjenke, sa svjetlijim trupom, da se silueta prepozna na 50 px. */
+.weapon-art.chip { color: color-mix(in srgb, var(--weapon-tone) 78%, var(--ui-ink)); }
+.weapon-art.chip :is(.wa-shadow, .wa-detail) { display: none; }
+.weapon-art.chip :is(.wa-hull, .wa-wood, .wa-shade) { stroke: none; }
+.weapon-art.chip .wa-dark { fill: color-mix(in srgb, currentColor 52%, var(--ui-black)); }
 .weapon-art .wa-body, .weapon-art .wa-gun, .weapon-art .wa-rotor, .weapon-art .wa-radar, .weapon-art .wa-tail-rotor {
   transform-box: fill-box; transform-origin: center;
 }

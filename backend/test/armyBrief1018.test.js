@@ -31,9 +31,10 @@ const incoming = { pvoCount: 1 };
 
 function makeProps(record = army, overrides = {}) {
   const index = buildArmyStructureIndex(record.groups);
+  const categories = buildCategorySummary(record, incoming);
   return {
     army: record, simulation: { currentYear: 1951 }, commandCenter: { index, rootNode: resolveArmyRootNode(record), stateColor: '#c00' },
-    branchBalance: buildBranchBalance(buildCategorySummary(record, incoming)), shortage: buildUnitShortage(record, incoming),
+    categories, branchBalance: buildBranchBalance(categories), shortage: buildUnitShortage(record, incoming),
     onOpenView: () => {}, onOpenCategory: () => {}, resolveOrderLink: (category) => `/nabavka?category=${category}`, ...overrides
   };
 }
@@ -85,6 +86,26 @@ test('tri ploče, jedno dugme po kategoriji, a trošak otvara razradu i spremnos
   await click(cost);
   assert.equal(cost.getAttribute('aria-expanded'), 'true');
   assert.match(container.querySelector('.ks-army-cost-details').textContent, /Plate vojnika.*Održavanje naoružanja.*Rate ugovora.*Spremnost i održavanje/);
+});
+
+test('snaga po naoružanju: poeni i procenat svih sedam kategorija, zbir kao odnos vidova (#1081)', async (t) => {
+  const strong = [stack(1, 'tanks', 10, { attack: 60, defense: 50, health: 30 }), stack(2, 'aircraft', 10, { attack: 60, defense: 50, health: 30 }), stack(3, 'small_arms', 1, { attack: 3, defense: 2, health: 1 })];
+  const opened = [];
+  const record = { ...army, weaponStacks: strong };
+  const view = await mount(h(Desk, makeProps(record, { onOpenCategory: (label) => opened.push(label) })));
+  t.after(() => view.unmount());
+  const table = view.container.querySelector('.ks-army-worth');
+  const rows = [...table.querySelector('tbody').querySelectorAll('tr')].map((entry) => entry.textContent);
+  assert.equal(rows.length, 7);
+  assert.match(rows.find((text) => text.startsWith('Tenkovi')), /^Tenkovi50%\d+/);
+  assert.match(rows.find((text) => text.startsWith('Avioni')), /^Avioni50%\d+/);
+  assert.match(rows.find((text) => text.startsWith('Puške')), /^Puške<1%/);
+  assert.equal(rows.find((text) => text.startsWith('PVO')), 'PVO——');
+  const categories = buildCategorySummary(record, incoming);
+  const { ground, air } = buildBranchBalance(categories);
+  assert.ok(Math.abs(categories.reduce((sum, { points }) => sum + points, 0) - ground.points - air.points) < 1e-6);
+  await click(findButton(table, 'Tenkovi'));
+  assert.deepEqual(opened, ['Tenkovi']);
 });
 
 test('prazna i popunjena vojska nemaju tabelu manjka', async (t) => {

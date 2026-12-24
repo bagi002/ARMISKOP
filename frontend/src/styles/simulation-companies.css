@@ -61,6 +61,7 @@
 .co-form { display: grid; gap: var(--ui-space-3); align-content: start; min-width: 0; }
 .co-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: var(--ui-space-2) var(--ui-space-3); }
 .co-fields label { display: grid; gap: 0.35rem; font-size: 0.82rem; }
+.co-fields .ui-field-label { display: block; }
 .co-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--ui-space-2); }
 .companies-policy-toggles { display: grid; gap: 0.4rem; }
 .companies-edit-row input { width: 100%; min-width: 70px; }
