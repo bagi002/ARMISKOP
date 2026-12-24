@@ -11,6 +11,7 @@ const { listWarRecords, previewWarRecord } = await import('../src/services/simul
 const { insertTreaty } = await import('../src/repositories/diplomacy/treatyRepository.js');
 const { listRelationRows, setRelationValue } = await import('../src/repositories/diplomacy/relationRepository.js');
 const { insertPeaceClause } = await import('../src/repositories/simulationWarPeaceClauseSharedRepository.js');
+const { getStateThreatsRecord } = await import('../src/services/diplomacy/threatService.js');
 const { resolveWarErrorResponse } = await import('../src/services/warErrors.js');
 const { authorizeMultiplayerRequest } = await import('../src/services/multiplayer/authorizationRules.js');
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/${path}`, import.meta.url)));
@@ -132,6 +133,7 @@ async function openWars(t, { id, mode, playerId }) {
     if (options.method === 'POST') sent.push([address.split('/').pop(), body]);
     try {
       const data = address.endsWith('/wars/preview') ? await previewWarRecord(id, body)
+        : address.endsWith('/threats') ? await getStateThreatsRecord(id, address.split('/').at(-2))
         : address.endsWith('/wars') ? (options.method === 'POST' ? await createWarRecord(id, body) : await listWarRecords(id))
           : address.endsWith('/status') ? { players: simulation.players, proposals: [] } : address === `/simulations/${id}` ? simulation : {};
       return new Response(JSON.stringify({ data }));

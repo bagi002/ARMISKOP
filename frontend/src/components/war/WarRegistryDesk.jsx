@@ -7,8 +7,9 @@ import { ModuleBar } from '../komanda';
 import { Chip, EmptyState, GameButton, GameTabs, ScopeSwitch } from '../ui';
 import { withReturnPath } from '../../utils/cityReturnPath';
 import { formatWarDate } from '../../utils/simulationWarsUi';
-import { buildWarHubTabs, describeWarPeace } from '../../utils/warHubUi';
+import { THREATS_TAB, buildWarHubTabs, describeWarPeace } from '../../utils/warHubUi';
 import { describeWarStatus } from '../../utils/warScreenUi';
+import ThreatsBoard from './ThreatsBoard';
 import { WAR_SORT_OPTIONS, warRegistryDestination } from '../../utils/warDeskUi';
 
 function formatSides(war) {
@@ -60,7 +61,7 @@ function WarRegistrySelection({ war, simulationId, playerId, returnTo, activeTab
   );
 }
 
-function WarRegistryDesk({ snapshot, scopedWars, visibleWars, controls, actions, playerId, title, empty, createAction }) {
+function WarRegistryDesk({ snapshot, scopedWars, visibleWars, controls, actions, playerId, title, empty, createAction, threatsStateId = null }) {
   const [params, setParams] = useSearchParams();
   const { pathname } = useLocation();
   const registry = useRef(null);
@@ -81,15 +82,17 @@ function WarRegistryDesk({ snapshot, scopedWars, visibleWars, controls, actions,
     return next;
   }, { replace: true });
   const tabs = buildWarHubTabs(scopedWars).map((tab) => ({ ...tab, label: tab.key === 'completed' ? 'Arhiva' : tab.label }));
+  const showsThreats = threatsStateId !== null && controls.activeTab === THREATS_TAB;
+  if (threatsStateId !== null) tabs.push({ key: THREATS_TAB, label: 'Prijetnje' });
   const mineCount = snapshot.wars.reduce((count, war) => count + Number(controls.ownsWar(war)), 0);
   return (
     <div className="ks-wars-page" data-tour="page-wars">
       <ModuleBar title={title} tabs={<GameTabs asFilter tabs={tabs} activeKey={controls.activeTab} onChange={actions.setActiveTab} label="Status rata" />}>
-        {controls.usesSeats ? <ScopeSwitch label="Opseg ratova" mineOnly={controls.mineOnly} onChange={actions.setMineOnly}
+        {controls.usesSeats && !showsThreats ? <ScopeSwitch label="Opseg ratova" mineOnly={controls.mineOnly} onChange={actions.setMineOnly}
           mineCount={mineCount} allCount={snapshot.wars.length} /> : null}
         {createAction}
       </ModuleBar>
-      <div className="ks-war-register-work">
+      {showsThreats ? <ThreatsBoard key={threatsStateId} simulationId={snapshot.simulation.id} stateId={threatsStateId} returnTo={`${pathname}?${new URLSearchParams({ tab: THREATS_TAB })}`} /> : <div className="ks-war-register-work">
         <section className="ks-plate ks-war-register" aria-label="Registar ratova">
           <div className="ks-war-register-tools">
             <input type="search" value={controls.searchTerm} aria-label="Pretraga ratova" placeholder="Naziv rata, strane ili učesnika"
@@ -114,7 +117,7 @@ function WarRegistryDesk({ snapshot, scopedWars, visibleWars, controls, actions,
           <WarRegistrySelection war={selected} simulationId={snapshot.simulation.id} playerId={playerId}
             returnTo={`${pathname}?${back}`} activeTab={controls.activeTab} usesSeats={controls.usesSeats} />
         </aside>
-      </div>
+      </div>}
     </div>
   );
 }

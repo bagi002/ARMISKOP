@@ -4806,4 +4806,19 @@ Shell891 --> Dialog891 : Ctrl+K, Cmd+K, lupa
 Dialog891 --> Index891
 Dialog891 --> Recent891
 Dialog891 --> Records891 : gradovi, fabrike, mapa, susjedi
+
+' REQ-SW-1441: Prijetnje i saveznici u miru (#893)
+component "Pravilo ocjene\n(shared/diplomacy/threatPolicy)" as Policy893
+component "Procjena susjeda\n(threatService)" as Service893
+component "Javni profil države\n(stateProfileService)" as Profile893
+component "Susjedi na mapi\n(premierWorldService.loadNeighbors)" as Near893
+component "Kartica Prijetnje\n(ThreatsBoard, threatsUi)" as Board893
+component "Registar ratova\n(WarRegistryDesk)" as Registry893
+component "Brza pretraga\n(useQuickSearch)" as Search893
+Registry893 --> Board893
+Board893 --> Service893 : GET /diplomacy/states/:id/threats
+Search893 --> Service893 : susjedi
+Service893 --> Policy893
+Service893 --> Profile893
+Service893 --> Near893
 @enduml

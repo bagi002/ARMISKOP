@@ -282,6 +282,8 @@ Pripadnost, bazni grad i povratak su u drugoj traci, a rjeđi pokazatelji pod �
 ### Ratovi i bitke
 
 U registru su aktivni ratovi, pregovori i arhiva odvojeni. Izabrani predmet ima strane, stanje i direktnu radnju.
+U miru se ekran otvara na „Prijetnjama“ (REQ-SW-1441): lijevo susjedi po opasnosti, sa riječju, oznakom i razlogom, desno prijedlog sa jednom
+glavnom radnjom, saveznici i ugovori koji ističu. Ploče su visoke koliko i sadržaj.
 Odluke bitke, odnos snaga i mapa fronta su u prvom prikazu, iznad toka rundi. Završeni dokumenti se otvaraju iz arhive.
 Povratak iz bitke koristi kameru mape ili prikaz vojske iz kojeg je bitka otvorena.
 Objava rata (REQ-SW-1392) ima dva koraka u istom prozoru. Procjena ima odnos snaga lijevo, a posljedice i povod za rat desno.

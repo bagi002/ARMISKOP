@@ -8582,4 +8582,18 @@ else
   Player891 -> Search891 : upis, strelice, Enter
   Search891 -> Player891 : ekran ili dugme, bez izmjene partije
 end
+
+newpage Prijetnje i saveznici u miru (#893, REQ-SW-1441)
+actor "Igrač" as Player893
+participant "Ratovi i bitke" as Wars893
+participant "threatService" as Service893
+Player893 -> Wars893 : otvori ekran
+alt u partiji nema aktivnog rata ili je izabrana kartica Prijetnje
+  Wars893 -> Service893 : GET /diplomacy/states/:id/threats
+  Service893 -> Service893 : susjedne sile, odnos, snaga, sporazumi
+  Service893 --> Wars893 : prijetnje, saveznici, ugovori, prijedlog
+  Player893 -> Wars893 : Ponudi pakt, Ojačaj odbranu ili Dosije
+else
+  Wars893 -> Player893 : registar ratova
+end
 @enduml

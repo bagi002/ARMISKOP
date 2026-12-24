@@ -8,7 +8,7 @@ import { readRecentPlaces, rememberPlace, resolveRecentEntries } from '../utils/
 import { loadScreenRecord, readScreenRecord } from '../utils/screenMemory';
 import { screenRecords } from '../utils/screenRecords';
 
-const SOURCES = ['cities', 'factories', 'map', 'relations'];
+const SOURCES = ['cities', 'factories', 'map', 'threats'];
 
 const isSearchKey = (event) => (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && (event.key?.toLowerCase() === 'k' || event.code === 'KeyK');
 
@@ -47,7 +47,7 @@ function useRememberPlace(simulationId) {
 
 // Zapisi ekrana koje igra već pamti prikazuju se odmah; ostali se dovlače pri otvaranju. Bez nekog od njih pretraga radi dalje.
 function useSearchRecords(simulationId, stateId) {
-  const sources = useMemo(() => SOURCES.map((name) => [name, name === 'relations' ? (stateId ? screenRecords.relations(simulationId, stateId) : null) : screenRecords[name](simulationId)])
+  const sources = useMemo(() => SOURCES.map((name) => [name, name === 'threats' ? (stateId ? screenRecords.threats(simulationId, stateId) : null) : screenRecords[name](simulationId)])
     .filter(([, source]) => source), [simulationId, stateId]);
   const [records, setRecords] = useState(() => Object.fromEntries(sources.map(([name, source]) => [name, readScreenRecord(source)])));
   const [pendingCount, setPendingCount] = useState(sources.length);
@@ -58,7 +58,7 @@ function useSearchRecords(simulationId, stateId) {
     setFailed(false);
     sources.forEach(([name, source]) => loadScreenRecord(source, { recent: true })
       .then((record) => isActive && setRecords((current) => (current[name] === record ? current : { ...current, [name]: record })),
-        () => isActive && name !== 'relations' && setFailed(true))
+        () => isActive && name !== 'threats' && setFailed(true))
       .finally(() => isActive && setPendingCount((count) => count - 1)));
     return () => { isActive = false; };
   }, [sources]);
@@ -72,7 +72,7 @@ function useSearchIndex({ simulationId, simulation, activeStateId, isPlay }) {
   const { records, isLoading, failed } = useSearchRecords(simulationId, isPlay ? activeStateId : null);
   const entries = useMemo(() => buildSearchIndex({
     simulationId, isPlay, activeStateId, simulation, cities: records.cities?.cities, factories: records.factories?.factories, units: records.map?.units,
-    neighborIds: (records.relations?.relations ?? []).filter((row) => row.isNeighbor).map((row) => row.stateId), access: { ownsState, canOpenCity, cityHref }
+    neighborIds: (records.threats?.threats ?? []).filter((row) => row.isNeighbor).map((row) => row.stateId), access: { ownsState, canOpenCity, cityHref }
   }), [activeStateId, isPlay, ownsState, records, simulation, simulationId]); // eslint-disable-line react-hooks/exhaustive-deps
   const recent = useMemo(() => resolveRecentEntries(readRecentPlaces(simulationId, player?.id ?? null), entries, `${pathname}${search}`),
     [entries, pathname, player?.id, search, simulationId]);

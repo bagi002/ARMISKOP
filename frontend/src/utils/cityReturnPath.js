@@ -35,7 +35,7 @@ function resolveDirectoryReturnPath(searchParams, simulationId, directory) {
 
 const DIRECTORY_BACK_LABELS = {
   universities: 'Nazad na univerzitete', factories: 'Nazad na fabrike', cities: 'Nazad na gradove',
-  states: 'Nazad na države', engineers: 'Nazad na inženjere'
+  states: 'Nazad na države', engineers: 'Nazad na inženjere', wars: 'Nazad na ratove'
 };
 
 // Registar iz kojeg je grad otvoren, sa istim filterima: { directory, to, label } ili null (REQ-SW-1194).

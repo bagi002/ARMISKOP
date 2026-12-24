@@ -59,7 +59,8 @@ function presentProfile(state, { closed, treaties, wars, names }) {
   };
 }
 
-async function loadStateProfiles(simulationId, stateIds) {
+// Bez spiska država vraća sve države partije.
+async function loadStateProfiles(simulationId, stateIds = null) {
   const [simulation, closed, treaties, wars, states] = await Promise.all([
     findSimulationById(simulationId),
     loadClosedTurnRows(simulationId),
@@ -68,9 +69,9 @@ async function loadStateProfiles(simulationId, stateIds) {
     listDiplomacyStates(simulationId)
   ]);
   const names = new Map(states.map((state) => [state.id, state.name]));
-  const wanted = new Set(stateIds.map(Number));
+  const wanted = stateIds ? new Set(stateIds.map(Number)) : null;
   return new Map((simulation?.states ?? [])
-    .filter((state) => wanted.has(Number(state.id)) && names.has(Number(state.id)))
+    .filter((state) => (!wanted || wanted.has(Number(state.id))) && names.has(Number(state.id)))
     .map((state) => [Number(state.id), presentProfile({ ...state, id: Number(state.id) }, { closed: closed.get(Number(state.id)), treaties, wars, names })]));
 }
 

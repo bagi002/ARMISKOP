@@ -1,0 +1,30 @@
+/* Ratovi u miru: susjedi po opasnosti, saveznici i ugovori koji ističu (REQ-SW-1441). */
+.ks-wars-page > .ui-view { display: flex; flex: 1; min-height: 0; flex-direction: column; }
+.ks-threats { align-items: start; }
+.ks-threats > .ks-plate { max-height: 100%; padding: 12px 14px; }
+.ks-threats h2 { margin: 0 0 10px; font: 700 30px/1.1 var(--ks-naslovi); }
+.ks-threats h3 { margin: 0 0 6px; font: 700 24px/1.1 var(--ks-naslovi); }
+.ks-threat-rows, .ks-threat-partners ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ks-threat-row {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1.1fr) minmax(12rem, 1fr) minmax(14rem, 1.2fr) auto;
+  align-items: center;
+  gap: 2px 14px;
+  padding: 9px 12px 9px 16px;
+  border: 1px solid var(--ks-linija);
+  border-radius: var(--ks-oblina);
+  background: var(--ks-udubljeno);
+  box-shadow: inset 6px 0 var(--threat-color, var(--ks-ivica));
+}
+.ks-threat-row > strong { font-size: 20px; overflow-wrap: anywhere; }
+.ks-threat-row small { color: var(--ks-tih); font-size: 15px; font-weight: 400; }
+.ks-threat-row > .ui-chip { justify-self: start; }
+.ks-threat-row > :nth-child(3) { font-weight: 600; }
+.ks-threat-row > :nth-child(4) { grid-area: 2 / 3; }
+.ks-threat-row > :nth-child(5) { grid-area: 2 / 1 / auto / span 2; }
+.ks-threat-row > .ui-button { grid-area: 1 / 4 / span 2; }
+.ks-threat-side > * + * { margin-top: 18px; }
+.ks-threat-side p { margin: 0 0 10px; }
+.ks-threat-partners li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 10px; padding: 7px 10px; background: var(--ks-udubljeno); }
+.ks-threat-partners li > span { grid-row: 2; color: var(--ks-tih); }
+.ks-threat-partners li > .ui-button { grid-area: 1 / 2 / span 2; }

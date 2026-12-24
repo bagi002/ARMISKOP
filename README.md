@@ -81,6 +81,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - GM multiplayer (REQ-SW-581): igraci dijele sve drzave mape; uz ime drzave (tabela, legenda mape, diplomatija) stoji
   cip vlasnika u boji igraca ("Ti" za tvoje drzave); u SP/MP nema cipa "AI" (REQ-SW-604), a u GM-u AI drzave i dalje nose cip "AI"
 - Ratovi i bitke (REQ-SW-1303) odvajaju aktivne predmete, pregovore i arhivu, s povratkom na mapu ili vojsku.
+  Kartica „Prijetnje“ (REQ-SW-1441) reda susjede po opasnosti sa razlogom i predlaže korak; u miru se ekran otvara na njoj.
 - Statistika (REQ-SW-1307) povezuje pokazatelj, period, izabrane države i iste podatke u grafikonu i tabeli.
 - UN (REQ-SW-1412) se otvara na Pregledu: glasanja sa posljedicom za tvoju državu, pravila koja važe za nju i eventualni
   prekršaji. Glasa se na kartici. Kad se ništa ne glasa, tu su novi predlog i posljednje odluke; nečlanica podnosi zahtjev za prijem.

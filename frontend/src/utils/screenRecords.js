@@ -2,7 +2,7 @@ import { fetchSimulationBattleDetail } from '../api/simulationBattlesApi.js';
 import { fetchChronicleArchive, fetchChronicleEdition, fetchLatestChronicle, fetchStateMilestones } from '../api/simulationChronicleApi.js';
 import { fetchCompany, fetchIndustry } from '../api/simulationCompaniesApi.js';
 import { fetchConfederationBudgetRequests } from '../api/confederationBudgetRequestApi.js';
-import { fetchDiplomacy, fetchStateComparison, fetchStateRelations } from '../api/simulationDiplomacyApi.js';
+import { fetchDiplomacy, fetchStateComparison, fetchStateRelations, fetchStateThreats } from '../api/simulationDiplomacyApi.js';
 import { fetchSimulationCity, fetchSimulationEconomy, fetchSimulationFactories, fetchSimulationStateEconomy } from '../api/simulationEconomyApi.js';
 import { fetchSimulationEngineers, fetchSimulationUniversities } from '../api/simulationEducationApi.js';
 import { fetchEmbassy } from '../api/simulationEmbassyApi.js';
@@ -53,6 +53,7 @@ const screenRecords = Object.freeze({
   industryStatistics: define('statistika-kompanija', fetchIndustryStatistics),
   milestones: define('dogadjaji-drzave', fetchStateMilestones),
   relations: define('odnosi', fetchStateRelations),
+  threats: define('prijetnje', fetchStateThreats),
   comparison: define('poredjenje', fetchStateComparison),
   diplomacy: define('diplomatija', (simulationId) => fetchDiplomacy(simulationId, { publicOnly: true })),
   government: define('vlada', fetchStateGovernment),

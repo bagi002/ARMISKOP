@@ -7,8 +7,15 @@ const WAR_HUB_TABS = Object.freeze([
   { key: 'completed', label: 'Istorija' }
 ]);
 
-function resolveWarHubTab(value) {
-  return WAR_HUB_TABS.some((tab) => tab.key === value) ? value : 'active';
+// Prijetnje (REQ-SW-1441) postoje samo za igrača sa državom; dok u partiji nema rata, ekran se otvara na njima.
+const THREATS_TAB = 'threats';
+
+function resolveDefaultWarTab(wars, { hasThreats = false } = {}) {
+  return hasThreats && !(wars ?? []).some((war) => war.status === 'active') ? THREATS_TAB : 'active';
+}
+
+function resolveWarHubTab(value, { hasThreats = false, fallback = 'active' } = {}) {
+  return WAR_HUB_TABS.some((tab) => tab.key === value) || (hasThreats && value === THREATS_TAB) ? value : fallback;
 }
 
 function isPeaceWar(war) {
@@ -75,6 +82,7 @@ function orderWarBattles(activeBattles, completedBattles, ownedStateIds = null) 
 }
 
 export {
+  THREATS_TAB,
   WAR_HUB_TABS,
   buildWarHubTabs,
   describeLastRound,
@@ -84,6 +92,7 @@ export {
   markMyWars,
   matchesHubTab,
   orderWarBattles,
+  resolveDefaultWarTab,
   resolveWarHubTab,
   scopeWars,
   summarizeWarHub
