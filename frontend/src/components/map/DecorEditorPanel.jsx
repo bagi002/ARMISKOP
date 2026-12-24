@@ -6,10 +6,10 @@ import { GameButton } from '../ui';
 // Lijevi panel koraka "Detalji mape" (REQ-SW-343, REQ-SW-344): parametri, alati i izabrana rijeka.
 const DECOR_TOOLS = [
   { key: 'select', label: 'Uredi rijeku', hint: 'Klikni rijeku, pa prevuci tačke. Klik na liniju dodaje tačku.' },
-  { key: 'river', label: 'Nacrtaj rijeku', hint: 'Drži lijevo dugme i crtaj od izvora ka usucu.' },
+  { key: 'river', label: 'Nacrtaj rijeku', hint: 'Drži lijevo dugme i crtaj od izvora ka ušću.' },
   { key: 'lake', label: 'Jezero', hint: 'Klik dodaje jezero izabrane veličine.' },
-  { key: 'forestAdd', label: 'Suma +', hint: 'Prevlačenjem dodaj šumu.' },
-  { key: 'forestErase', label: 'Suma −', hint: 'Prevlačenjem obriši šumu.' },
+  { key: 'forestAdd', label: 'Šuma +', hint: 'Prevlačenjem dodaj šumu.' },
+  { key: 'forestErase', label: 'Šuma −', hint: 'Prevlačenjem obriši šumu.' },
   { key: 'road', label: 'Put', hint: 'Klikni prvi, pa drugi grad da ih povežeš putem.' },
   { key: 'erase', label: 'Gumica', hint: 'Klik briše rijeku, jezero ili put (crveno istaknut).' }
 ];

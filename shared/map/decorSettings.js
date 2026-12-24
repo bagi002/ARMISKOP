@@ -7,7 +7,7 @@ const DECOR_PARAMS = Object.freeze({
   riverMinLength: { min: 4, max: 30, step: 1, fallback: 9, label: 'Najkraća rijeka (ćelija)' },
   riverMeander: { min: 0, max: 1, step: 0.05, fallback: 0.55, label: 'Vijugavost rijeka' },
   lakeShare: { min: 0, max: 1, step: 0.05, fallback: 0.2, label: 'Udio rijeka sa jezerom' },
-  forestShare: { min: 0, max: 0.6, step: 0.01, fallback: 0.22, label: 'Pokrivenost sumom' },
+  forestShare: { min: 0, max: 0.6, step: 0.01, fallback: 0.22, label: 'Pokrivenost šumom' },
   forestPatchSize: { min: 0.2, max: 1, step: 0.05, fallback: 0.6, label: 'Veličina šuma' },
   roadExtraLinks: { min: 0, max: 1, step: 1, fallback: 1, label: 'Dodatne veze puteva' },
   railwayPopulation: { min: 20000, max: 1000000, step: 10000, fallback: 100000, label: 'Pruga od stanovnika' }

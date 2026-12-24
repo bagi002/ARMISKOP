@@ -61,7 +61,7 @@ function MapLayoutEditor({ editor, entries, groups = [], allowWishes = true, all
           </MapSvgFrame>
         ) : (
           <div className="map-frame map-frame-loading">
-            <p>{editor.error || 'Generisem kontinent...'}</p>
+            <p>{editor.error || 'Generišem kontinent...'}</p>
           </div>
         )}
         {editor.error && result ? <p className="form-message error">{editor.error}</p> : null}

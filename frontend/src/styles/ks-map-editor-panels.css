@@ -1,0 +1,98 @@
+/* Platno editora mapa (REQ-SW-1461): karta popunjava sredinu, a ploča desno nosi alate i izabrani predmet koraka. */
+.ks-map-editor :is(.geo-editor, .map-layout-editor, .creation-cities-step, .decor-editor-step, .creation-preview) {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) 400px;
+  gap: 14px;
+  align-items: stretch;
+  min-height: 0;
+  height: 100%;
+}
+.ks-map-editor .geo-layout-wrap { gap: 10px; }
+.ks-map-editor :is(.geo-main, .map-layout-main) { gap: 8px; min-height: 0; }
+.ks-map-editor .map-layout-main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.ks-map-editor .map-frame { height: 100%; min-height: 0; border: 1px solid var(--ks-crna); border-radius: var(--ks-oblina); box-shadow: var(--ks-dubina-plocha); }
+.ks-map-editor .map-frame-hint { left: 10px; bottom: 10px; padding: 5px 10px; border: 1px solid var(--ks-crna); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); color: var(--ks-tekst); font-size: calc(15px * var(--ks-slovo)); }
+.ks-map-editor .map-zoom-controls { top: 10px; right: 10px; gap: 0; border: 1px solid var(--ks-crna); border-radius: var(--ks-oblina); background: var(--ks-plocha); box-shadow: var(--ks-dubina-dugme); }
+.ks-map-editor .map-zoom-controls button { width: 38px; height: 38px; border: 0; border-radius: 0; background: none; color: var(--ks-tekst); font-size: calc(20px * var(--ks-slovo)); }
+.ks-map-editor .map-zoom-controls button + button { border-top: 1px solid var(--ks-linija); }
+.ks-map-editor .map-zoom-controls button:hover { background: var(--ks-uzdignuto); }
+
+/* Ploča koraka: ista pozicija i isti izgled u svih sedam koraka, i kad je u kodu ispred karte. */
+.ks-map-editor :is(.geo-panel, .map-layout-panel, .creation-cities-list, .decor-editor-panel) {
+  align-self: start;
+  min-height: 0;
+  max-height: 100%;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--ks-crna);
+  border-radius: var(--ks-oblina);
+  background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha) 130px);
+  box-shadow: var(--ks-dubina-plocha);
+  overflow: hidden auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ks-ivica) transparent;
+}
+.ks-map-editor :is(.creation-cities-list, .decor-editor-panel) { order: 2; }
+.ks-map-editor .decor-editor-map { height: 100%; min-height: 0; }
+
+/* Raspored: ručna geografija. */
+.ks-map-editor .geo-panel { display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+.ks-map-editor .geo-section { flex: none; gap: 8px; }
+.ks-map-editor .geo-section:has(> .geo-territories) { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; }
+.ks-map-editor .geo-territories { min-height: 0; max-height: none; border: 1px solid var(--ks-crna); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); scrollbar-width: thin; scrollbar-color: var(--ks-ivica) transparent; }
+.ks-map-editor .geo-section-title { color: var(--ks-tih); font: 600 calc(15px * var(--ks-slovo))/1.3 var(--ui-font-body); }
+.ks-map-editor :is(.geo-hint, .geo-status) { color: var(--ks-tih); font: 400 calc(15px * var(--ks-slovo))/1.4 var(--ui-font-body); }
+.ks-map-editor .geo-note { margin: 0; padding: 8px 12px; border: 1px solid var(--ks-crna); border-left: 4px solid var(--ks-paznja); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); color: var(--ks-tekst); font-size: calc(15px * var(--ks-slovo)); }
+.ks-map-editor .geo-segmented { gap: 1px; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: var(--ks-linija); }
+.ks-map-editor .geo-segment { min-height: 38px; border: 0; background: var(--ks-plocha); color: var(--ks-tekst); font-size: calc(16px * var(--ks-slovo)); }
+.ks-map-editor .geo-segment:hover { background: var(--ks-uzdignuto); }
+.ks-map-editor .geo-segment.is-active { background: var(--ks-udubljeno); box-shadow: inset 0 -3px var(--ks-akcija), var(--ks-dubina-udubljeno); }
+.ks-map-editor .geo-territory { min-height: 34px; color: var(--ks-tekst); font-size: calc(16px * var(--ks-slovo)); }
+.ks-map-editor .geo-territory:hover { background: var(--ks-uzdignuto); }
+.ks-map-editor .geo-territory.is-active { border-color: transparent; background: var(--ks-uzdignuto); box-shadow: inset 3px 0 var(--ks-akcija); }
+.ks-map-editor .geo-swatch { width: 14px; height: 14px; border: 1px solid var(--ks-crna); transform: none; }
+.ks-map-editor .geo-territory-km2 { color: var(--ks-tih); font: 600 calc(15px * var(--ks-slovo)) var(--ui-font-body); }
+.ks-map-editor .geo-freeze-bar { padding: 6px 14px; border: 1px solid var(--ks-crna); border-radius: var(--ks-oblina); background: var(--ks-plocha); color: var(--ks-tekst); font-size: calc(16px * var(--ks-slovo)); }
+
+/* Raspored: generisani kontinent. */
+.ks-map-editor .map-panel-header h3 { font: 700 calc(21px * var(--ks-slovo))/1.1 var(--ks-naslovi); }
+.ks-map-editor :is(.map-panel-hint, .map-panel-status, .map-toolbar-status) { color: var(--ks-tekst); font-size: calc(15px * var(--ks-slovo)); }
+.ks-map-editor .map-panel-row { padding: 7px 0; border: 0; border-top: 1px solid var(--ks-linija); border-radius: 0; background: none; font-size: calc(16px * var(--ks-slovo)); }
+.ks-map-editor .map-panel-row.highlighted { background: var(--ks-uzdignuto); }
+.ks-map-editor .map-panel-row-title .muted-text { flex: none; white-space: nowrap; }
+.ks-map-editor .map-panel-group { padding: 8px 0 0; border: 0; border-top: 1px solid var(--ks-linija); border-radius: 0; }
+.ks-map-editor :is(.map-wish-chip, .map-panel-tag) { border-radius: var(--ks-oblina); color: var(--ks-tekst); font-size: calc(14px * var(--ks-slovo)); }
+.ks-map-editor .map-wish-select { min-height: 32px; font-size: calc(15px * var(--ks-slovo)); }
+.ks-map-editor .map-lock-button { border-radius: var(--ks-oblina); font-size: calc(16px * var(--ks-slovo)); }
+
+/* Gradovi: država je naslov, a red grada je samo linija. */
+.ks-map-editor .creation-cities-step { grid-template-columns: minmax(0, 1fr) 520px; }
+.ks-map-editor .creation-city-state { gap: 6px; padding: 8px 0 0; border: 0; border-top: 1px solid var(--ks-linija); border-radius: 0; }
+.ks-map-editor .creation-city-state legend { float: left; width: 100%; padding: 8px 0 4px; font: 700 calc(19px * var(--ks-slovo))/1.2 var(--ks-naslovi); }
+.ks-map-editor .creation-city-state legend .ui-muted { font: 400 calc(15px * var(--ks-slovo))/1.2 var(--ui-font-body); }
+.ks-map-editor .creation-city-row { clear: both; grid-template-columns: 92px minmax(0, 1fr) auto auto; }
+.ks-map-editor .creation-city-row input { min-height: 34px; padding-block: 2px; font-size: calc(16px * var(--ks-slovo)); }
+.ks-map-editor .city-rank-badge { padding: 0; border: 0; background: none; color: var(--ks-tih); font: 400 calc(15px * var(--ks-slovo))/1.2 var(--ui-font-body); letter-spacing: 0; text-align: left; text-transform: none; }
+.ks-map-editor .city-rank-badge.capital { color: var(--ks-tekst); font-weight: 600; }
+.ks-map-editor .creation-city-population { min-width: 78px; font-size: calc(15px * var(--ks-slovo)); text-align: right; }
+.ks-map-editor .creation-city-reset { border-color: var(--ks-ivica); border-radius: var(--ks-oblina); color: var(--ks-tekst); font-size: calc(14px * var(--ks-slovo)); }
+.ks-map-editor .creation-cities-list > p { font-size: calc(15px * var(--ks-slovo)); }
+
+/* Dekor. */
+.ks-map-editor .decor-editor-panel fieldset { gap: 9px; padding: 10px 0 0; border: 0; border-top: 1px solid var(--ks-linija); border-radius: 0; }
+.ks-map-editor .decor-editor-panel legend { float: left; padding: 0; color: var(--ks-tih); font: 600 calc(15px * var(--ks-slovo))/1.3 var(--ui-font-body); }
+.ks-map-editor .decor-editor-panel legend + * { clear: both; }
+.ks-map-editor .decor-editor-panel label { gap: 2px; font-size: calc(16px * var(--ks-slovo)); font-weight: 400; }
+.ks-map-editor .decor-editor-tool-grid button { min-height: 38px; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha)); color: var(--ks-tekst); font: 600 calc(16px * var(--ks-slovo))/1.2 var(--ui-font-body); }
+.ks-map-editor .decor-editor-tool-grid button.active { border-color: var(--ks-crna); background: var(--ks-udubljeno); box-shadow: inset 0 -3px var(--ks-akcija), var(--ks-dubina-udubljeno); color: var(--ks-tekst); }
+.ks-map-editor :is(.decor-editor-panel, .decor-editor-panel .muted-text) { font-size: calc(15px * var(--ks-slovo)); }
+
+/* Pregled: brojke i legenda su jedna ploča uz kartu. */
+.ks-map-editor .creation-preview { grid-template-rows: auto minmax(0, 1fr); gap: 0 14px; }
+.ks-map-editor .creation-preview-map { grid-area: 1 / 1 / 3 / 2; height: 100%; min-height: 0; }
+.ks-map-editor .creation-preview-summary { grid-area: 1 / 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 14px 16px; border: 1px solid var(--ks-crna); border-bottom: 0; border-radius: var(--ks-oblina) var(--ks-oblina) 0 0; background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha) 130px); }
+.ks-map-editor .creation-preview-tile { gap: 0; padding: 0; border: 0; border-radius: 0; background: none; font-size: calc(15px * var(--ks-slovo)); }
+.ks-map-editor .creation-preview-tile strong { font: 700 calc(23px * var(--ks-slovo))/1.15 var(--ks-naslovi); overflow-wrap: anywhere; }
+.ks-map-editor .creation-preview .map-legend-inline { grid-area: 2 / 2; flex-flow: column nowrap; align-self: start; gap: 0; max-height: 100%; margin: 0; padding: 6px 16px 14px; border: 1px solid var(--ks-crna); border-top: 0; border-radius: 0 0 var(--ks-oblina) var(--ks-oblina); background: var(--ks-plocha); overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--ks-ivica) transparent; }
+.ks-map-editor .creation-preview .map-legend-inline li { padding: 6px 0; border-top: 1px solid var(--ks-linija); border-radius: 0; font-size: calc(16px * var(--ks-slovo)); }
+.ks-map-editor .creation-preview .map-legend-inline .ui-muted { margin-left: auto; }

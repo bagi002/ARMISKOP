@@ -12,10 +12,11 @@ function describeSetup(setup) {
   return setup?.population ? `${shares} · ${setup.population.toLocaleString('sr')} st.` : shares;
 }
 
-// Gradovi po drzavi: sastav zivih i shema rodjenih (REQ-SW-644).
-function MapEditorNationalityCities({ draft }) {
+// Gradovi po drzavi: sastav zivih i shema rodjenih (REQ-SW-644); `mapKeys` suzava spisak na izabranu drzavu (REQ-SW-1461).
+function MapEditorNationalityCities({ draft, mapKeys = null }) {
   const [openSlot, setOpenSlot] = useState(null);
-  const { cityPlans, cityNationalities, setCityNationalities, scenario } = draft;
+  const { cityNationalities, setCityNationalities, scenario } = draft;
+  const cityPlans = mapKeys ? draft.cityPlans.filter((plan) => mapKeys.includes(plan.key)) : draft.cityPlans;
   const catalog = scenario.nationalities ?? [];
   if (!cityPlans.length) return <p className="muted-text">Gradovi se pojavljuju kada države imaju teritoriju.</p>;
   return cityPlans.map((plan) => (

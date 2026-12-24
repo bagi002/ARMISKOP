@@ -1,6 +1,7 @@
 import { CONTRIBUTION_BASIS_LABEL } from '../../utils/memberRightsUi';
 import { listScenarioTargets } from '../../utils/mapScenarioDraftUi';
 import MapEditorScenarioArmyCard from './MapEditorScenarioArmyCard';
+import MapEditorScenarioContributions from './MapEditorScenarioContributions';
 import MapEditorScenarioGoalsCard from './MapEditorScenarioGoalsCard';
 import MapEditorScenarioNamesCard from './MapEditorScenarioNamesCard';
 import MapEditorScenarioColorsCard from './MapEditorScenarioColorsCard';
@@ -12,14 +13,6 @@ function MapEditorScenarioStep({ draft }) {
   const confederations = draft.states
     .map((state, index) => ({ state, index }))
     .filter(({ state }) => state.type === 'confederation' && String(state.name ?? '').trim());
-
-  const updateMemberContribution = (stateIndex, memberIndex, value) => {
-    const state = draft.states[stateIndex];
-    const memberStates = (state.memberStates ?? []).map((member, index) => (
-      index === memberIndex ? { ...member, contributionPercent: value } : member
-    ));
-    draft.changeState(stateIndex, 'memberStates', memberStates);
-  };
 
   return (
     <div className="me-scenario">
@@ -35,26 +28,7 @@ function MapEditorScenarioStep({ draft }) {
         <section className="me-scenario-kf" aria-label="Konfederacije">
           <h4>Doprinosi članica ({CONTRIBUTION_BASIS_LABEL})</h4>
           {confederations.map(({ state, index }) => (
-            <article key={`kf-${index}`} className="me-scenario-card">
-              <h3>{state.name}</h3>
-              <div className="me-scenario-kf-grid">
-                {(state.memberStates ?? [])
-                  .filter((member) => String(member.name ?? '').trim())
-                  .map((member, memberIndex) => (
-                    <label key={`${member.name}-${memberIndex}`} className="me-field">
-                      {member.name}
-                      <input
-                        type="number"
-                        min="0"
-                        max="100"
-                        step="1"
-                        value={member.contributionPercent ?? ''}
-                        onChange={(event) => updateMemberContribution(index, memberIndex, event.target.value)}
-                      />
-                    </label>
-                  ))}
-              </div>
-            </article>
+            <MapEditorScenarioContributions key={`kf-${index}`} draft={draft} state={state} index={index} />
           ))}
         </section>
       ) : null}

@@ -1,0 +1,67 @@
+/* Editor mapa (REQ-SW-1461, #882): jedna gornja traka, lijevo koraci i svojstva mape, ostalo je platno koraka.
+   Ekran je tačno visok koliko i prozor; pomjera se samo spisak ili obrazac unutar svoje ploče. */
+.ks-map-editor { height: 100dvh; min-height: 0; overflow: hidden; }
+
+.ks-map-editor .me-topbar {
+  position: static;
+  flex: none;
+  flex-wrap: nowrap;
+  min-height: 54px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--ks-crna);
+  background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha));
+  box-shadow: inset 0 1px var(--ks-sjaj-ivice), 0 4px 12px var(--ks-sjena);
+}
+.ks-map-editor .me-topbar-title { display: flex; flex: 1 1 auto; align-items: baseline; gap: 14px; }
+.ks-map-editor .me-topbar-title h1 { flex: 0 1 auto; min-width: 6rem; font: 700 calc(25px * var(--ks-slovo))/1.2 var(--ks-naslovi); letter-spacing: -0.01em; }
+.ks-map-editor .me-crumbs { flex: none; gap: 8px; color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); }
+.ks-map-editor .me-crumb { color: var(--ks-tekst); text-decoration-color: var(--ks-ivica); }
+.ks-map-editor .me-based-on { overflow: hidden; flex: 1 1 0; min-width: 0; color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); text-overflow: ellipsis; white-space: nowrap; }
+.ks-map-editor .me-topbar-actions { flex: none; flex-wrap: nowrap; gap: 10px; }
+.ks-map-editor .me-topbar .ui-button { min-height: 38px; padding-block: 0; white-space: nowrap; }
+.ks-map-editor .me-status { min-width: 10rem; }
+
+.ks-map-editor .me-notice-slot { flex: none; padding: 0 14px; }
+.ks-map-editor .me-notice { margin-top: 10px; padding: 6px 14px; border: 1px solid var(--ks-crna); border-left: 4px solid var(--ks-paznja); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); font-size: calc(16px * var(--ks-slovo)); }
+.ks-map-editor .me-notice.is-error { border-left-color: var(--ks-los); }
+.ks-map-editor .me-notice.is-success { border-left-color: var(--ks-dobar); }
+
+.ks-map-editor .me-body {
+  grid-template: auto minmax(0, 1fr) / 268px minmax(0, 1fr);
+  grid-template-areas: 'tools canvas' 'props canvas';
+  gap: 12px 14px;
+  padding: 12px 14px 14px;
+}
+.ks-map-editor :is(.me-tools, .me-props) { border: 1px solid var(--ks-crna); border-radius: var(--ks-oblina); background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha) 130px); box-shadow: var(--ks-dubina-plocha); }
+
+.ks-map-editor .me-tools { grid-area: tools; gap: 8px; padding: 10px; }
+.ks-map-editor .me-tool-group-title { margin: 0; padding: 0 8px; color: var(--ks-tih); font: 600 calc(14px * var(--ks-slovo))/1.35 var(--ui-font-body); }
+.ks-map-editor .me-tool { min-height: 32px; padding: 2px 8px; border-radius: var(--ks-oblina); color: var(--ks-tekst); font: 600 calc(17px * var(--ks-slovo))/1.2 var(--ui-font-body); }
+.ks-map-editor .me-tool:hover:not(:disabled) { background: var(--ks-uzdignuto); }
+.ks-map-editor .me-tool.is-active { border-color: var(--ks-crna); background: var(--ks-udubljeno); box-shadow: inset 3px 0 var(--ks-akcija), var(--ks-dubina-udubljeno); }
+.ks-map-editor .me-tool:disabled { color: var(--ks-tih); }
+.ks-map-editor .me-tool-index { width: 23px; height: 23px; border-color: var(--ks-ivica); border-radius: var(--ks-oblina); color: var(--ks-tih); font: 700 calc(15px * var(--ks-slovo))/1 var(--ks-naslovi); }
+.ks-map-editor .me-tool.is-active .me-tool-index { border-color: var(--ks-tekst); background: none; color: var(--ks-tekst); }
+.ks-map-editor .me-tools-locked { padding: 0 8px; color: var(--ks-tekst); font-size: calc(15px * var(--ks-slovo)); line-height: 1.35; }
+
+/* Svojstva mape važe za sve korake, pa stoje uz njih, a desna strana ostaje izabranom predmetu. */
+.ks-map-editor .me-props { grid-area: props; align-self: start; gap: 12px; max-height: 100%; padding: 12px 12px 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--ks-ivica) transparent; }
+.ks-map-editor .me-props-panel { gap: 10px; padding: 0; border: 0; background: none; box-shadow: none; }
+.ks-map-editor .me-props-panel .ui-title { margin: 0; font-size: calc(21px * var(--ks-slovo)); line-height: 1.1; }
+.ks-map-editor .me-props-panel textarea { min-height: 62px; height: 72px; font-size: calc(16px * var(--ks-slovo)); line-height: 1.35; }
+.ks-map-editor .me-stats { grid-template-columns: minmax(0, 1fr); gap: 2px; padding-top: 8px; border-top: 1px solid var(--ks-linija); }
+.ks-map-editor .me-stats > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.ks-map-editor .me-stats dt { color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); }
+.ks-map-editor .me-stats dd { margin: 0; font: 700 calc(19px * var(--ks-slovo))/1.2 var(--ks-naslovi); }
+.ks-map-editor .me-ready { gap: 8px; border: 0; font-size: calc(15px * var(--ks-slovo)); line-height: 1.35; }
+.ks-map-editor .me-ready.is-ok { color: var(--ks-tekst); }
+.ks-map-editor .me-ready .ui-button { white-space: normal; text-align: left; }
+
+.ks-map-editor .me-canvas { grid-area: canvas; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 8px; min-height: 0; padding: 0; overflow: hidden; }
+.ks-map-editor .me-canvas-head { display: flex; align-items: baseline; gap: 14px; min-width: 0; margin: 0; }
+.ks-map-editor .me-canvas-head h2 { flex: none; font: 700 calc(25px * var(--ks-slovo))/1.2 var(--ks-naslovi); letter-spacing: -0.01em; }
+.ks-map-editor .me-canvas-head p { max-width: none; color: var(--ks-tih); font-size: calc(16px * var(--ks-slovo)); }
+.ks-map-editor :is(.muted-text, .ui-muted) { color: var(--ks-tih); }
+
+/* Spremnost za čuvanje je uvijek na dnu ploče, i kad se polja iznad nje pomjeraju. */
+.ks-map-editor .me-ready { position: sticky; bottom: 0; padding: 8px 0 12px; background: var(--ks-plocha); }

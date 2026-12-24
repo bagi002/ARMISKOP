@@ -408,6 +408,14 @@ i komandama za nastavak obilaska.
 Znak „?“ stoji uz naziv ekrana, u istom redu, i objašnjava samo taj ekran (REQ-SW-1446). Ekran bez objašnjenja nema znak. Ponuda
 obilaska prikazuje se jednom po partiji.
 
+### Editor mapa (REQ-SW-1461)
+
+Editor je preko cijelog ekrana, bez okvira partije. Ima jednu gornju traku (54 px) sa imenom mape, statusom i čuvanjem. Lijevo su
+koraci i svojstva mape, jer važe za sve korake. Desna ploča uvijek nosi alate ili izabrani predmet otvorenog koraka, a karta između
+njih popunjava ostatak ekrana. Korak koji ima podatke po državi nema dugu stranicu: spisak stoji lijevo, a uređuje se samo izabrana
+država, i taj izbor važi u svim koracima. Novi korak ili alat upisuje se i u popis
+[16-editor-mapa.md](../analysis/ui-ux-2.18/16-editor-mapa.md).
+
 ## Kako ekran prelazi na Komandni sto
 
 1. Dodaj modul u `UI_MODULES` ([uiModules.js](../../frontend/src/utils/uiModules.js)).

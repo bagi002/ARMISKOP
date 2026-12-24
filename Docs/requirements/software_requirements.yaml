@@ -21124,3 +21124,19 @@
     Stara partija bez igrača ili države prikazuje samo ono što ima. Pretraga obuhvata i ime države. Pri kreiranju Samostalne
     igre predlaže se ime po državi i početnoj godini bez skraćenice, npr. „Jugoslavija 1945“; predlog prati izbor dok igrač ne
     upiše svoje ime.
+
+- id: REQ-SW-1461
+  name: Editor mapa na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #882. Dopuna REQ-SW-1060 i REQ-SW-1061; kod razlike u izgledu važi ovaj zahtjev, a pravila čuvanja, prepreka,
+    tastature i izlaza ostaju ista. Editor je modul „Ulaz · Editor mapa“ i početno se prikazuje u Komandnom stolu; stari prikaz
+    ostaje iza razvojnog prekidača. Na 1920 × 1080 stranica nema skrol ni u jednom koraku, u obje palete i sa većim slovima;
+    pomjera se samo spisak ili obrazac unutar svoje ploče. Gornja traka je jedna. Lijevo su koraci i svojstva mape, u sredini
+    karta koraka, a desno alati ili izabrani predmet. Korak Države je tabela svih država (tip, budžet, teritorija i da li su
+    podaci popunjeni) sa obrascem izabrane države. Koraci Nacionalnosti i Scenario imaju spisak država i članica sa pretragom,
+    kratkim opisom onoga što je već zadato i malom kartom na kojoj se država takođe bira; uređuje se samo izabrana. Izbor države
+    ostaje isti pri prelasku između ta tri koraka, a poslije brisanja prelazi na susjednu. Sve radnje, prečice i podaci sa
+    popisa u Docs/analysis/ui-ux-2.18/16-editor-mapa.md postoje i u novom prikazu. Način crtanja mape i format sačuvane mape se
+    ne mijenjaju: mapa sačuvana iz starog prikaza otvara se bez nesačuvanih izmjena i čuva bez razlike.

@@ -16,6 +16,7 @@ const UI_MODULES = Object.freeze([
   Object.freeze({ key: 'defense', label: 'Vojska · Odbrana', defaultView: KOMANDA_VIEW }),
   Object.freeze({ key: 'relations', label: 'Odnosi', defaultView: KOMANDA_VIEW }),
   Object.freeze({ key: 'entry', label: 'Ulaz · Nova igra, Biblioteka i Čekaonica', defaultView: KOMANDA_VIEW }),
+  Object.freeze({ key: 'mapEditor', label: 'Ulaz · Editor mapa', defaultView: KOMANDA_VIEW }),
   Object.freeze({ key: 'chronicle', label: 'Svijet · Hronika', defaultView: KOMANDA_VIEW }),
   Object.freeze({ key: 'statistics', label: 'Svijet · Statistika', defaultView: KOMANDA_VIEW }),
   Object.freeze({ key: 'un', label: 'Svijet · UN', defaultView: KOMANDA_VIEW }),
