@@ -50,7 +50,10 @@ function useTutorial() {
       phase: 'idle',
       isActive: false,
       enabled: false,
+      hasScreenHelp: false,
       restart: () => {},
+      resume: () => {},
+      resumeIndex: () => null,
       registerRailExpand: () => {}
     };
   }

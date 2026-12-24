@@ -2,6 +2,7 @@ import { forwardRef } from 'react';
 import HudPopover from '../shell/HudPopover';
 import MapBranchFilter from './MapBranchFilter';
 import MapReplayButton from './MapReplayButton';
+import ScreenHelp from '../tutorial/ScreenHelp';
 import { TOUR } from '../../tutorial/tutorialTargets';
 
 const MapCommand = forwardRef(function MapCommand({ active, onClick, children, ...props }, ref) {
@@ -50,6 +51,7 @@ function MapDeskToolbar({ view, cityCount, hasConfederations, onToggleUnits, onB
       <div className="ks-map-control-group ks-map-legend-tools">
         {fogLabel ? <span className="ks-map-fog" title="Prikazuju se samo predmeti dostupni izabranom igraču">{fogLabel}</span> : null}
         <MapCommand active={view.isLegendVisible} onClick={view.toggleLegend} data-map-control="legend">Legenda</MapCommand>
+        <ScreenHelp />
       </div>
     </div>
   );

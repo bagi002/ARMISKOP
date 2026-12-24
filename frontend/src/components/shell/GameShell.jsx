@@ -131,6 +131,7 @@ function GameShell({ simulationId, children, overlay }) {
     setPauseContext(null);
   }, [pathname]);
 
+  const resumeIndex = isPaused ? tutorial.resumeIndex() : null;
   const activeKey = resolveActiveNavKey(pathname, search, { navProfile, ownsState: multiplayer.ownsState, ownsArmy: multiplayer.ownsArmy });
   // Portali okvira koriste stalni meni, a portali sadržaja stil aktivnog modula (REQ-SW-1285, REQ-SW-1292).
   return (
@@ -182,7 +183,8 @@ function GameShell({ simulationId, children, overlay }) {
           </main>
         </div>
         {overlay}
-        {isPaused ? <PauseMenu initialScreen={pauseScreen} onResume={closePause} pageContext={pauseContext} opener={pauseOpener.current} onStartTutorial={tutorial.restart} /> : null}
+        {isPaused ? <PauseMenu initialScreen={pauseScreen} onResume={closePause} pageContext={pauseContext} opener={pauseOpener.current} onStartTutorial={tutorial.resume} onRestartTutorial={tutorial.restart}
+          tutorialResume={resumeIndex === null ? null : `Nastavlja se od koraka ${resumeIndex + 1} od ${tutorial.tourLength}`} /> : null}
         <QuickSearch isOpen={quickSearch.isOpen} onClose={quickSearch.close} onPause={(screen) => openPause(null, screen)} simulationId={simulationId}
           simulation={simulation} activeStateId={activeState?.id} isPlay={play} />
         <TurnFlowLayers simulationId={simulationId} turnNumber={simulation?.turnNumber} flow={turnFlow} />

@@ -402,6 +402,9 @@ Podrška prikazuje stranicu s koje je otvorena i čuva nacrt dok je meni otvoren
 Tutorijal ističe kontrolu koja postoji na trenutnom ekranu. Kad kontrola nije dostupna, ostavlja korak s objašnjenjem
 i komandama za nastavak obilaska.
 
+Znak „?“ stoji uz naziv ekrana, u istom redu, i objašnjava samo taj ekran (REQ-SW-1446). Ekran bez objašnjenja nema znak. Ponuda
+obilaska prikazuje se jednom po partiji.
+
 ## Kako ekran prelazi na Komandni sto
 
 1. Dodaj modul u `UI_MODULES` ([uiModules.js](../../frontend/src/utils/uiModules.js)).

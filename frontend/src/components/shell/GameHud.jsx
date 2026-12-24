@@ -3,6 +3,7 @@ import { GameButton } from '../ui';
 import { TOUR } from '../../tutorial/tutorialTargets';
 import { formatRoundedCurrency } from '../../utils/displayNumber';
 import { resolveGameMode } from '../../utils/gameModeUi';
+import ScreenHelp from '../tutorial/ScreenHelp';
 import DeskDestinations from './DeskDestinations';
 import DeskNav from './DeskNav';
 import DeskTreasury from './DeskTreasury';
@@ -98,6 +99,7 @@ function GameHud({
       <div className="gs-hud-actions">
         <HudSearchButton onClick={onSearch} />
         <DispatchTray simulationId={simulationId} unDecisions={unDecisions} />
+        <ScreenHelp profile="full" />
         <GameButton size="small" className="gs-pause-button" onClick={onPause} shortcut="Esc" title={desk ? 'Meni pauze (Esc)' : undefined} data-tour={TOUR.pause}>
           {desk ? <svg viewBox="0 0 14 16" width="12" height="14" aria-hidden="true"><path d="M3 2v12M11 2v12" fill="none" stroke="currentColor" strokeWidth="2" /></svg> : null}
           <span data-tour={desk ? TOUR.railPause : undefined}>Pauza</span>

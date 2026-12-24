@@ -8662,4 +8662,21 @@ else
   Panel905 -> Player905 : vrijednost, promjena i linija
 end
 Player905 -> Panel905 : klik otvara Ekonomiju, Narod, Vojsku ili Odnose
+
+newpage Znak „?“ i nastavak tutorijala (#908, REQ-SW-1446)
+actor "Igrač" as Player908
+participant "ScreenHelp" as Help908
+participant "useTutorialController" as Tour908
+participant "PauseMenu" as Pause908
+Tour908 -> Tour908 : prva ponuda se odmah pamti
+Player908 -> Help908 : „?“ uz ekran
+Help908 -> Tour908 : explainScreen()
+Tour908 -> Player908 : koraci samo ovog ekrana
+Player908 -> Tour908 : Esc zatvara bez potvrde
+Player908 -> Pause908 : Tutorijal
+alt obilazak je započet
+  Pause908 -> Tour908 : resume() od sačuvanog koraka
+else
+  Pause908 -> Tour908 : restart()
+end
 @enduml

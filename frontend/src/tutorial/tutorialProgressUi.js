@@ -4,6 +4,7 @@ const KEY_PREFIX = 'armiskop:tutorial:v1:';
 
 const STATUS = Object.freeze({
   pending: 'pending',
+  offered: 'offered',
   declined: 'declined',
   completed: 'completed',
   skipped: 'skipped',
@@ -45,6 +46,19 @@ function writeProgress(simulationId, patch) {
   return next;
 }
 
+// Prikazana ponuda se odmah pamti (REQ-SW-1446): u istoj partiji se više ne otvara sama, ni kad na nju nije odgovoreno.
+function markOffered(simulationId) {
+  return writeProgress(simulationId, { status: STATUS.offered, stepId: null });
+}
+
+// Korak na kojem je započet obilazak stao; null kad nije započet, kad je završen ili kad je tek na početku.
+function findResumeIndex(simulationId, steps) {
+  const progress = readProgress(simulationId);
+  if (![STATUS.inProgress, STATUS.skipped].includes(progress?.status)) return null;
+  const index = steps.findIndex(({ id }) => id === progress.stepId);
+  return index > 0 ? index : null;
+}
+
 function shouldOfferTutorial(simulationId) {
   const progress = readProgress(simulationId);
   if (!progress) return true;
@@ -64,7 +78,7 @@ function completeTutorial(simulationId) {
 }
 
 function skipTutorial(simulationId) {
-  return writeProgress(simulationId, { status: STATUS.skipped, stepId: null });
+  return writeProgress(simulationId, { status: STATUS.skipped });
 }
 
 function restartTutorial(simulationId) {
@@ -79,6 +93,8 @@ export {
   TUTORIAL_CONTENT_VERSION,
   STATUS,
   readProgress,
+  findResumeIndex,
+  markOffered,
   shouldOfferTutorial,
   acceptTutorial,
   declineTutorial,

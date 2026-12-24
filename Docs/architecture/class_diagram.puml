@@ -16560,4 +16560,25 @@ class stateIndicatorsUi905 <<module>> {
 }
 stateIndicatorService905 ..> stateIndicatorRepository905
 stateIndicatorService905 ..> neighborPowers905
+
+' REQ-SW-1446: Znak „?“ i nastavak tutorijala (#908)
+class screenHelp908 <<module>> {
+  +resolveScreenHelp(screen)
+}
+class tutorialRoute908 <<module>> {
+  +resolveStepPath(simulationId, step, ownedStates)
+  +pathMatches(pathname, search, targetPath)
+}
+class tutorialProgressUi908 <<module>> {
+  +markOffered(simulationId)
+  +findResumeIndex(simulationId, steps)
+}
+class useTutorialController908 <<hook>> {
+  +explainScreen()
+  +resume()
+  +restart()
+}
+useTutorialController908 ..> screenHelp908
+useTutorialController908 ..> tutorialRoute908
+useTutorialController908 ..> tutorialProgressUi908
 @enduml

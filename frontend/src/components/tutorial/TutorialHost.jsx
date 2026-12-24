@@ -16,10 +16,14 @@ function TutorialHost() {
   const isCovered = useForeignDialogOpen(isRunning && !confirmingSkip);
 
   const requestSkip = useCallback(async () => {
+    if (tutorial.isScreenHelp) {
+      tutorial.skipAll();
+      return;
+    }
     setConfirmingSkip(true);
     const ok = await confirm({
       title: 'Preskočiti tutorijal?',
-      message: 'Obilazak će se zatvoriti. Ponovo ga otvaraš iz menija pauze: Esc ili dugme Pauza, pa Tutorijal.',
+      message: 'Obilazak će se zatvoriti. Od ovog koraka ga nastavljaš iz menija pauze: Esc ili dugme Pauza, pa Tutorijal.',
       confirmLabel: 'Preskoči',
       cancelLabel: 'Nastavi obilazak',
       uiStyle
@@ -41,6 +45,7 @@ function TutorialHost() {
       {isRunning && !confirmingSkip && !isCovered ? (
         <TutorialSpotlight
           uiStyle={uiStyle}
+          isScreenHelp={tutorial.isScreenHelp}
           step={tutorial.step}
           index={tutorial.index}
           total={tutorial.total}
