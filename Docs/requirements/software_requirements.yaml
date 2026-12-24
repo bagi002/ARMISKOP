@@ -21018,3 +21018,18 @@
     od bataljona. Jedinice istog polja na njoj stoje razmaknute. Ploča snage se zove „Ko je bliži porazu“, a ispod piše na
     koliko početne snage koja strana gubi. Pragovi dolaze iz pravila te bitke i mogu biti različiti za napad i odbranu. Glavna
     mapa se ne mijenja.
+
+- id: REQ-SW-1453
+  name: Jedan klizač za ulaganje sa prikazom učinka
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #920. Zamjenjuje dugme nivoa, brze iznose i odvojeno polje iz REQ-SW-635 na stranici grada, za fabriku, univerzitet i
+    infrastrukturu. Klizač ide od 0 do najvećeg broja poena koji kasa plaća, a najviše do granice po radnji. Radi mišem i
+    strelicama, a broj se može i upisati. Svaki nivo ima oznaku na klizaču; dugmad vode na tri sljedeća nivoa, na najviši
+    dostižni i na najveći iznos. Početni cilj je sljedeći nivo ako ga kasa plaća, inače 0. Iznad stoji stanje kase, a kad novca
+    nema za sljedeći nivo piše koliko nedostaje i vodi do prenosa u tu kasu. Cijena uključuje popuste vlade i inženjera. Za
+    fabriku se odmah vide nivo, radna mjesta, popunjenost i procjena dobiti po potezu, istim pravilima kojima obračun
+    raspoređuje radnike grada, i upozorenje ako nivo pada na kraju poteza. Rok povrata uračunava XP za održavanje, a prikazuje
+    se samo kad plaća vlasnik grada, grad nije okupiran, nivo raste i računica je pozitivna. Za univerzitet se vide diplomci i
+    održavanje, a za infrastrukturu nivo, privlačnost i pad.

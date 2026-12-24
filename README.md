@@ -131,6 +131,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Država → Odnosi (REQ-SW-1450):** dosije ima skalu od −100 do +100 sa nivoima i vrijednošću sljedećeg poteza. Republike su u registru jedan red koji se otvara.
 - **Vojska → Ratovi i bitke → rat (REQ-SW-1451):** pregled počinje tokom rata po bitkama i zemljom koju strane drže, a gubici obje strane su u jednoj tabeli.
 - **Ratna soba bitke (REQ-SW-1452):** karta se otvara na radijusu bitke, a jedinice van nje su prigušene. „Ko je bliži porazu“ kaže na kojoj snazi koja strana gubi.
+- **Grad → Fabrike, Univerziteti i Infrastruktura (REQ-SW-1453):** ulaže se jednim klizačem koji ide do onoga što kasa plaća. Odmah se vide cijena, novi nivo i učinak, a kad novca nema, i put do prenosa u kasu.
 - Stilovi (REQ-SW-593, REQ-SW-620): sve boje su tokeni u `frontend/src/styles/ui-tokens.css`, tema "Roza" je
   `ui-theme-pink.css` (mijenja i nekadasnje stare ekrane); nijedan CSS fajl nema vise od 200 linija; stari
   tokeni nisu dozvoljeni van fajlova tokena (`stylesConsolidation.test.js`). Igra je namijenjena iskljucivo za PC.
@@ -1413,8 +1414,8 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   - "Fabrike" i "Univerziteti": traka sa zbirom (kod Fabrika prva stavka je nezaposlenost grada: krupan procenat i
     broj ljudi bez posla, vidljivo i uz ulaganje i uz gradnju; REQ-SW-1324, REQ-SW-1327), pravilima u "?" oblacicu
     i dugmetom za gradnju sa cenom,
-    tabela levo (red se bira misem ili tastaturom) i detalj izabranog objekta desno (dugme "Podigni na nivo
-    L+1" kao glavna akcija, cinjenice, proizvoljno ulaganje, inzenjeri ili diplomci); posle gradnje se bira
+    tabela levo (red se bira misem ili tastaturom) i detalj izabranog objekta desno (klizač ulaganja
+    sa cijenom i učinkom, REQ-SW-1453, činjenice, inženjeri ili diplomci); posle gradnje se bira
     novoizgradjeni objekat.
   Posle svake akcije prikazuje se kratka potvrda. Grad koji nije glavni grad ni okupiran ima dugme "★ Glavni grad"
   (prethodni glavni grad drzave gubi oznaku).

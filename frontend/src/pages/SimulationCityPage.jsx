@@ -22,7 +22,7 @@ import CityUniversitiesTab from '../components/city/CityUniversitiesTab';
 import CityInfrastructureTab from '../components/city/CityInfrastructureTab';
 import { formatPopulation } from '../utils/cityEconomyUi';
 import { summarizeCityFactories } from '../utils/cityFactoryPanelUi';
-import { resolveCityTabBudget, resolveSpendAmount } from '../utils/stateBudgetSpendUi';
+import { resolveCityTabBudget, resolveSpendFund } from '../utils/stateBudgetSpendUi';
 import useActionToasts from '../hooks/useActionToasts';
 import { resolveUniversityFocusLock } from '../utils/universityControlUi';
 
@@ -88,7 +88,8 @@ function CityRecord({ simulationId, cityId, desk }) {
   }
 
   const { city, costs, simulation } = record;
-  const spend = (action) => resolveSpendAmount(record.stateBudgetPots, action, record.stateBudget);
+  const payerId = asConfederation ? record.confederationPayer.id : city.stateId;
+  const fundOf = (action) => resolveSpendFund({ pots: record.stateBudgetPots, action, total: record.stateBudget, simulationId, payerId });
   const universities = record.universities ?? [];
   const tabs = toGameTabs(cityTabs(city, universities));
   const navigation = <GameTabs tabs={tabs} groupId={groupId} activeKey={selection.tab} onChange={selection.selectTab} label="Sekcije grada" />;
@@ -131,7 +132,8 @@ function CityRecord({ simulationId, cityId, desk }) {
               desk={desk}
               city={city}
               costs={costs}
-              stateBudget={spend('factory')}
+              fund={fundOf('factory')}
+              isPayerOwner={!asConfederation}
               busyAction={busyAction}
               suggestedName={record.suggestedFactoryName}
               selectedId={selection.factoryId}
@@ -149,7 +151,7 @@ function CityRecord({ simulationId, cityId, desk }) {
               universities={universities}
               costs={record.universityCosts}
               suggestedName={record.suggestedUniversityName}
-              stateBudget={spend('university')}
+              fund={fundOf('university')}
               busyAction={busyAction}
               selectedId={selection.universityId}
               onSelect={selection.selectUniversity}
@@ -166,7 +168,7 @@ function CityRecord({ simulationId, cityId, desk }) {
               desk={desk}
               city={city}
               costs={costs}
-              stateBudget={spend('infrastructure')}
+              fund={fundOf('infrastructure')}
               isBusy={busyAction === 'infrastructure'}
               onInvest={actions.investInfrastructure}
               birthScheme={record.birthScheme}

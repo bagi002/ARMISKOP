@@ -53,10 +53,10 @@ function FactoryFacts({ factory }) {
   );
 }
 
-function CityFactoryDetail({ factory, otherNames, costs, stateBudget, busyAction, onInvest, onRename, desk = false }) {
+function CityFactoryDetail({ city, factory, otherNames, costs, fund, isPayerOwner, busyAction, onInvest, onRename, desk = false }) {
   const status = resolveFactoryStatus(factory);
   const isInvesting = busyAction === `invest-${factory.id}`;
-  const decisions = <CityFactoryDecisions factory={factory} costs={costs} stateBudget={stateBudget} isInvesting={isInvesting} onInvest={onInvest} />;
+  const decisions = <CityFactoryDecisions city={city} factory={factory} costs={costs} fund={fund} isPayerOwner={isPayerOwner} isInvesting={isInvesting} onInvest={onInvest} />;
 
   return (
     <GamePanel as="article" className="asset-detail" aria-label={`Fabrika ${factory.name}`}>

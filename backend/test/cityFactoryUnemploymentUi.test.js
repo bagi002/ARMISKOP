@@ -23,7 +23,7 @@ const costs = { factoryBuildCost: 50000, factoryInvestCost: 10000, factoryXpPerI
 
 async function renderTab(selectedId) {
   const tab = h(CityFactoriesTab, {
-    desk: true, city, costs, stateBudget: 900000, busyAction: '', suggestedName: 'Fabrika 2', selectedId,
+    desk: true, city, costs, fund: { label: 'Budžet: Industrija', amount: 900000, href: null }, isPayerOwner: true, busyAction: '', suggestedName: 'Fabrika 2', selectedId,
     onSelect() {}, onBuild() {}, onInvest() {}, onRename() {}
   });
   return mount(h(Routes, null, h(Route, { path: '/simulations/:simulationId/cities/:cityId', element: tab })),

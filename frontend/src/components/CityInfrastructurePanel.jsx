@@ -1,26 +1,21 @@
-import { useState } from 'react';
 import {
   INFRASTRUCTURE_DECAY_RATE,
   resolveInfrastructureAttraction,
   resolveInfrastructureInvestmentCost
 } from '../utils/economyEngine.js';
 import { formatEur, formatInfrastructure, formatMultiplier } from '../utils/cityEconomyUi';
-import { shortageText } from '../utils/stateBudgetSpendUi';
-import { GameButton, GamePanel, StatTile } from './ui';
-
+import { resolveAffordablePoints } from '../utils/investSliderUi';
+import InvestSlider, { InvestEffect } from './invest/InvestSlider';
+import { GamePanel, StatTile } from './ui';
 
 const QUICK_POINTS = [1, 5, 10, 25, 50];
 
-function CityInfrastructurePanel({ city, costs, stateBudget, isBusy, onInvest }) {
-  const [points, setPoints] = useState('5');
+function CityInfrastructurePanel({ city, costs, fund, isBusy, onInvest }) {
   const maxPoints = costs.maxInfrastructurePointsPerAction;
-  const parsedPoints = Number(points);
-  const isValid = Number.isInteger(parsedPoints) && parsedPoints >= 1 && parsedPoints <= maxPoints;
   const costFactor = city.governmentCostFactors?.infrastructure ?? 1;
   const costOf = (value) => costFactor * resolveInfrastructureInvestmentCost(city.infrastructure, city.population, value);
-  const cost = isValid ? costOf(parsedPoints) : 0;
-  const canAfford = cost <= stateBudget;
-  const nextLevel = city.infrastructure + (isValid ? parsedPoints : 0);
+  const affordable = resolveAffordablePoints({ max: maxPoints, budget: fund.amount, costOf });
+  const targets = QUICK_POINTS.filter((points) => points < affordable).map((points) => ({ points, label: `+${points}` }));
   const decay = city.infrastructure * INFRASTRUCTURE_DECAY_RATE;
 
   return (
@@ -40,47 +35,19 @@ function CityInfrastructurePanel({ city, costs, stateBudget, isBusy, onInvest })
         </details>
       </GamePanel>
 
-      <GamePanel as="form" className="city-panel city-invest-form" title="Odluke" aria-label="Ulaganje u infrastrukturu" onSubmit={(event) => {
-        event.preventDefault();
-        if (isValid && canAfford) onInvest(parsedPoints, cost);
-      }}>
-        <div className="city-quick-points" role="group" aria-label="Brzi izbor poena">
-          {QUICK_POINTS.map((value) => (
-            <button
-              key={value}
-              type="button"
-              className={`city-quick-point ${parsedPoints === value ? 'active' : ''} ${costOf(value) > stateBudget ? 'unaffordable' : ''}`}
-              onClick={() => setPoints(String(value))}
-            >
-              <strong>+{value}</strong>
-              <span>{formatEur(costOf(value))}</span>
-            </button>
-          ))}
-        </div>
-        <div className="city-infra-submit">
-          <label className="city-infra-points">
-            <span>Poeni</span>
-            <input type="number" min="1" max={maxPoints} step="1" value={points} onChange={(event) => setPoints(event.target.value)} />
-          </label>
-          <div className="city-infra-preview">
-            {isValid ? (
+      <GamePanel className="city-panel city-invest-form" title="Odluke">
+        <InvestSlider label="Ulaganje u infrastrukturu" unit="Poeni" stamp={city.infrastructure} max={maxPoints} fund={fund} costOf={costOf}
+          jumps={targets} goal={{ label: 'Za 1 poen', points: 1 }} isBusy={isBusy} onSubmit={onInvest}
+          renderEffect={(points) => {
+            const next = city.infrastructure + points;
+            return (
               <>
-                <span>
-                  {formatInfrastructure(city.infrastructure)} → <strong>{formatInfrastructure(nextLevel)}</strong>
-                  <span className="ui-muted"> · privlačnost {formatMultiplier(resolveInfrastructureAttraction(nextLevel))}</span>
-                </span>
-                <span className={`city-action-cost ${canAfford ? '' : 'negative'}`}>
-                  {formatEur(cost)}{canAfford ? '' : ` - ${shortageText('infrastructure').toLowerCase()}`}
-                </span>
+                <InvestEffect label="Infrastruktura" before={formatInfrastructure(city.infrastructure)} after={formatInfrastructure(next)} />
+                <InvestEffect label="Privlačnost" before={formatMultiplier(city.infrastructureAttraction)} after={formatMultiplier(resolveInfrastructureAttraction(next))} />
+                <InvestEffect label="Pad / potez" before={`−${formatInfrastructure(decay)}`} after={`−${formatInfrastructure(next * INFRASTRUCTURE_DECAY_RATE)}`} />
               </>
-            ) : (
-              <span className="city-action-cost negative">Unesi cio broj od 1 do {maxPoints}</span>
-            )}
-          </div>
-          <GameButton variant="primary" type="submit" disabled={!isValid || !canAfford || isBusy}>
-            {isBusy ? 'Ulaganje...' : 'Uloži'}
-          </GameButton>
-        </div>
+            );
+          }} />
       </GamePanel>
     </>
   );

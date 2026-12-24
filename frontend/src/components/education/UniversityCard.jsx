@@ -1,18 +1,15 @@
 import { Link } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
-import { formatEur, formatXp } from '../../utils/cityEconomyUi';
+import { formatXp } from '../../utils/cityEconomyUi';
 import { engineerPath, profileIcon, profileLabel } from '../../utils/educationUi';
 import FactoryNameEditor from '../FactoryNameEditor';
 import FactoryXpMeter from '../FactoryXpMeter';
-import QuickPointsForm from '../QuickPointsForm';
+import UniversityInvestSlider from '../invest/UniversityInvestSlider';
 import { LevelBadge, SkillChip } from './EducationBadges';
 import UniversityFocusEditor from './UniversityFocusEditor';
 import { UniversityOutput } from './UniversityOutput';
-import { shortageText } from '../../utils/stateBudgetSpendUi';
-import { EmptyState, GameButton, GamePanel } from '../ui';
+import { EmptyState, GamePanel } from '../ui';
 
-
-const QUICK_XP = [10, 50, 100, 250];
 
 function RecentGraduates({ simulationId, graduates }) {
   if (graduates.length === 0) {
@@ -34,12 +31,11 @@ function RecentGraduates({ simulationId, graduates }) {
 
 // Detalj univerziteta na kartici "Univerziteti" stranice grada.
 // managedByConfederation: grad članice otvoren kao grad konfederacije koju igrač vodi (REQ-SW-1322).
-function UniversityCard({ simulationId, university, otherNames, costs, stateBudget, busyAction, onInvest, onUpdate, stateId, focusLocked = false, guidance = null, managedByConfederation = false }) {
+function UniversityCard({ simulationId, university, otherNames, costs, fund, busyAction, onInvest, onUpdate, stateId, focusLocked = false, guidance = null, managedByConfederation = false }) {
   const { ownsState } = useMultiplayer();
   const canEdit = managedByConfederation || (ownsState ? ownsState(Number(stateId ?? university.stateId)) : true);
   const isInvesting = busyAction === `invest-university-${university.id}`;
   const isUpdating = busyAction === `update-university-${university.id}`;
-  const canReachNext = university.nextLevelCost <= stateBudget;
 
   return (
     <GamePanel as="article" chamfered={false} className={`asset-detail university-detail ${university.isClosed ? 'closed' : ''}`} aria-label={university.name}>
@@ -65,11 +61,8 @@ function UniversityCard({ simulationId, university, otherNames, costs, stateBudg
 
       <section className="asset-detail-primary">
         <FactoryXpMeter factory={university} />
-        <GameButton variant="primary" disabled={!canReachNext || isInvesting} title={canReachNext ? '' : shortageText('university')} onClick={() => onInvest(university.id, university.xpToNextLevel, university.nextLevelCost)}
-        >
-          {isInvesting ? 'Ulaganje…' : `Podigni na nivo ${university.level + 1} · ${formatEur(university.nextLevelCost)}`}
-        </GameButton>
-        <small className="ui-muted">još {formatXp(university.xpToNextLevel)} · pad −{formatXp(university.xpDecay)} po potezu</small>
+        <UniversityInvestSlider university={university} costs={costs} fund={fund} isBusy={isInvesting} onInvest={onInvest} />
+        <small className="ui-muted">pad −{formatXp(university.xpDecay)} po potezu</small>
       </section>
 
       <UniversityOutput university={university} />
@@ -81,20 +74,6 @@ function UniversityCard({ simulationId, university, otherNames, costs, stateBudg
         guidance={guidance}
         onSave={(skillWeights) => onUpdate(university.id, { skillWeights }, 'Usmjerenje univerziteta je sačuvano.')}
       />
-
-      <section className="asset-detail-section">
-        <h3>Proizvoljno ulaganje</h3>
-        <QuickPointsForm
-          quickPoints={QUICK_XP}
-          max={costs.maxXpPerAction}
-          budget={stateBudget}
-          costOf={(points) => points * costs.xpPointCost}
-          label="XP poeni"
-          submitLabel="Uloži"
-          isBusy={isInvesting}
-          onSubmit={(points, cost) => onInvest(university.id, points, cost)}
-        />
-      </section>
 
       <section className="asset-detail-section">
         <h3>Posljednji diplomci</h3>
