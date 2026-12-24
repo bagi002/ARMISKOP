@@ -4969,4 +4969,15 @@ Slider920 --> Marks920
 Factory920 --> Effect920
 Effect920 --> Economy920
 Slider920 ..> Fund920 : stanje i veza
+
+' REQ-SW-1454: Koraci obrade poteza (#904)
+component "Obračun poteza\n(aiTurnPhasesService)" as Phases904
+component "Stanje obrade\n(simulationTurnGuard)" as Guard904
+component "Stanje partije\n(GET multiplayer/status)" as Status904
+component "Ekran obrade\n(TurnProcessingOverlay)" as Overlay904
+component "Nazivi koraka\n(turnProcessingUi)" as Labels904
+Phases904 --> Guard904 : reportPhase('decisions', korak)
+Guard904 --> Status904 : processingStep
+Status904 --> Overlay904
+Overlay904 --> Labels904
 @enduml

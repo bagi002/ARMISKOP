@@ -21033,3 +21033,14 @@
     raspoređuje radnike grada, i upozorenje ako nivo pada na kraju poteza. Rok povrata uračunava XP za održavanje, a prikazuje
     se samo kad plaća vlasnik grada, grad nije okupiran, nivo raste i računica je pozitivna. Za univerzitet se vide diplomci i
     održavanje, a za infrastrukturu nivo, privlačnost i pad.
+
+- id: REQ-SW-1454
+  name: Koraci odluka na ekranu obrade
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #904. Dopuna REQ-SW-666. Dok traje faza „Odluke“, ekran obrade piše koja se grupa obrađuje: nabavka i kompanije, vlade
+    i budžeti, odbrana i generali, pa diplomatija. Server javlja korak kad grupa počne, redom kojim se zaista izvršava, pa
+    prikaz ne ide unazad. Stanje partije nosi samo ključ koraka (processingStep), bez imena država i odluka. Javljanje je upis u
+    memoriju, bez upita u bazu i bez češćeg pitanja sa klijenta. Poslije 10 sekundi stoji „Veliki svijet, obrada traje duže.“
+    Mjesto za oba reda je zauzeto od početka, a čitač ekrana ih ne izgovara.

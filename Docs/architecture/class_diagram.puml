@@ -16712,4 +16712,22 @@ class investSliderUi920 <<module>> {
 InvestSlider920 --> SpendFund920
 InvestSlider920 ..> investSliderUi920
 factoryInvestUi920 ..> InvestSlider920 : učinak za prikaz
+
+' REQ-SW-1454: Koraci obrade poteza (#904)
+class simulationTurnGuard904 <<module>> {
+  +runTurnExclusive(simulationId, expectedTurn, execute)
+  +readTurnActivity(simulationId): TurnActivity904
+}
+class TurnActivity904 {
+  +turnNumber: number
+  +processing: boolean
+  +processingPhase: calculation | decisions | chronicle | null
+  +processingStep: companies | governments | army | diplomacy | null
+}
+class turnProcessingUi904 <<module>> {
+  +TURN_PHASES
+  +describeDecisionStep(step): {position, total, label} | null
+}
+simulationTurnGuard904 --> TurnActivity904
+turnProcessingUi904 ..> TurnActivity904
 @enduml

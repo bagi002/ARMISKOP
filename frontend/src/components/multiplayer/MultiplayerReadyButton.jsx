@@ -25,7 +25,7 @@ function MultiplayerReadyButton() {
   };
   return (
     <TurnSlot error={control.error || ready.error}>
-      <TurnProcessingOverlay active={control.isProcessing} turnNumber={status?.turnNumber} phase={status?.processingPhase} />
+      <TurnProcessingOverlay active={control.isProcessing} turnNumber={status?.turnNumber} phase={status?.processingPhase} step={status?.processingStep} />
       <ReadinessSummary summary={control.summary} players={status?.players} playerId={player?.id} />
       {control.note ? <p className="gs-turn-note">{control.note}</p> : (
         <GameButton variant={control.action === 'withdraw' && !control.isProcessing ? 'secondary' : 'primary'} className="gs-turn-button" onClick={onClick}
