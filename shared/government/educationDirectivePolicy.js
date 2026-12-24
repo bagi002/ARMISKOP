@@ -4,39 +4,39 @@ import { clampNumber, createDirectivePolicy } from './ministryDirectiveCore.js';
 const EDUCATION_GOALS = Object.freeze([
   {
     key: 'keep_level',
-    label: 'Cuvanje nivoa',
-    description: 'Ulaze tacno onoliko XP-a koliko treba da univerzitet ne padne nivo; prvo najjaci univerziteti.'
+    label: 'Čuvanje nivoa',
+    description: 'Ulaže tačno onoliko XP-a koliko treba da univerzitet ne padne nivo; prvo najjači univerziteti.'
   },
   {
     key: 'finish_level',
-    label: 'Zavrsavanje nivoa',
-    description: 'Dovrsava univerzitete kojima do sledeceg nivoa fali malo XP-a.',
-    threshold: { label: 'Fali najvise (% nivoa)', value: 25, min: 1, max: 100 }
+    label: 'Završavanje nivoa',
+    description: 'Dovršava univerzitete kojima do sljedećeg nivoa fali malo XP-a.',
+    threshold: { label: 'Fali najviše (% nivoa)', value: 25, min: 1, max: 100 }
   },
   {
     key: 'more_graduates',
-    label: 'Vise diplomaca',
-    description: 'Dize nivoe gde svaki evro donosi najvise novih diplomaca, najvise do zadatog nivoa.',
-    threshold: { label: 'Najvise do nivoa', value: 10, min: 2, max: 40 }
+    label: 'Više diplomaca',
+    description: 'Diže nivoe gdje svaki evro donosi najviše novih diplomaca, najviše do zadatog nivoa.',
+    threshold: { label: 'Najviše do nivoa', value: 10, min: 2, max: 40 }
   },
   {
     key: 'labor_shortage',
     label: 'Manjak radnika',
-    description: 'Kada nezaposlenost drzave padne do praga, fabrikama vise trebaju inzenjeri nego radnici: dize univerzitete za diplomce preko praga cilja "Vise diplomaca" i gradi univerzitete i u manjim gradovima (REQ-SW-522).',
+    description: 'Kada nezaposlenost države padne do praga, fabrikama više trebaju inženjeri nego radnici: diže univerzitete za diplomce preko praga cilja "Više diplomaca" i gradi univerzitete i u manjim gradovima (REQ-SW-522).',
     threshold: { label: 'Nezaposlenost do (%)', value: 3, min: 0, max: 30 }
   },
   {
     key: 'new_university',
     label: 'Novi univerzitet',
-    description: 'Gradi najvise jedan univerzitet po potezu, u najvecem neokupiranom gradu bez univerziteta.',
+    description: 'Gradi najviše jedan univerzitet po potezu, u najvećem neokupiranom gradu bez univerziteta.',
     threshold: { label: 'Grad od (stanovnika)', value: 30000, min: 1000, max: 5000000 }
   }
 ]);
 
 const EDUCATION_STYLES = Object.freeze({
-  balanced: { label: 'Uravnotezen', hint: 'cuva, polako dize i gradi', budgetSharePercent: 75, goals: ['keep_level', 'finish_level', 'new_university', 'more_graduates', 'labor_shortage'] },
-  keeper: { label: 'Cuvar', hint: 'cuva nivoe univerziteta', budgetSharePercent: 30, goals: ['keep_level'] },
-  developer: { label: 'Razvoj', hint: 'sto vise diplomaca', budgetSharePercent: 95, goals: ['keep_level', 'labor_shortage', 'new_university', 'more_graduates', 'finish_level'] }
+  balanced: { label: 'Uravnotežen', hint: 'čuva, polako diže i gradi', budgetSharePercent: 75, goals: ['keep_level', 'finish_level', 'new_university', 'more_graduates', 'labor_shortage'] },
+  keeper: { label: 'Čuvar', hint: 'čuva nivoe univerziteta', budgetSharePercent: 30, goals: ['keep_level'] },
+  developer: { label: 'Razvoj', hint: 'što više diplomaca', budgetSharePercent: 95, goals: ['keep_level', 'labor_shortage', 'new_university', 'more_graduates', 'finish_level'] }
 });
 
 const EDUCATION_DIRECTIVE_POLICY = createDirectivePolicy({

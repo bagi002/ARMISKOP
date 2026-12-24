@@ -45,9 +45,9 @@ function hasMinority(world, context, targetId) {
 
 function collectCasusBelli(world, context, targetId) {
   const reasons = [];
-  if (hasMinority(world, context, targetId)) reasons.push('nasa nacionalnost u njihovom gradu');
+  if (hasMinority(world, context, targetId)) reasons.push('naša nacionalnost u njihovom gradu');
   const holdsOurs = world.cities.some((city) => city.officialStateId === world.stateId && city.holderStateId === targetId);
-  if (holdsOurs || context.peaceReceivers.has(targetId)) reasons.push('nasa teritorija');
+  if (holdsOurs || context.peaceReceivers.has(targetId)) reasons.push('naša teritorija');
   if (holdsClaimedCity(world, context.claimCityIds, targetId)) reasons.push('teritorijalna pretenzija');
   // Prvi cilj drzave je dodatni povod uz pretenziju (REQ-SW-770).
   if (holdsClaimedCity(world, context.reclaimCityIds, targetId)) reasons.push('teritorija izgubljena u ustanku');
@@ -57,7 +57,7 @@ function collectCasusBelli(world, context, targetId) {
   if (context.revancheStateIds.has(targetId)) reasons.push(REVANCHE.casusBelli);
   if (context.disputeStateIds?.has(targetId)) reasons.push(TERRITORIAL_DISPUTE.casusBelli);
   if (context.casusBelli.some((entry) => entry.againstStateId === targetId)) reasons.push('odbijen ultimatum');
-  if (context.broken.some((event) => event.stateAId === targetId && event.stateBId === world.stateId)) reasons.push('prekrsen sporazum');
+  if (context.broken.some((event) => event.stateAId === targetId && event.stateBId === world.stateId)) reasons.push('prekršen sporazum');
   return reasons;
 }
 
@@ -95,7 +95,7 @@ function tensionsForTargets(world, context, profile, targetIds) {
     return {
       targetId,
       superiority: superiority.value,
-      targetName: world.stateNames.get(targetId) ?? `Drzava ${targetId}`,
+      targetName: world.stateNames.get(targetId) ?? `Država ${targetId}`,
       tension: computeWarTension({
         relation: world.relationOf(world.stateId, targetId),
         casusBelli: collectCasusBelli(world, context, targetId),

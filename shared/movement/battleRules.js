@@ -7,10 +7,10 @@ const BATTLE_RULE_LIMITS = Object.freeze({
   battleRadiusKm: { label: 'Radijus bitke (km)', min: 10, max: 100, step: 1, fallback: 30 },
   cityRadiusKm: { label: 'Radijus grada (km)', min: 5, max: 50, step: 1, fallback: 10 },
   airBaseRadiusKm: { label: 'Domet vazduhoplovne baze (km)', min: 30, max: 600, step: 10, fallback: 150 },
-  attackerBreakRatio: { label: 'Prag poraza napadaca (udio snage)', min: 0.05, max: 0.95, step: 0.05, fallback: 0.4 },
+  attackerBreakRatio: { label: 'Prag poraza napadača (udio snage)', min: 0.05, max: 0.95, step: 0.05, fallback: 0.4 },
   defenderBreakRatio: { label: 'Prag poraza branioca (udio snage)', min: 0.05, max: 0.95, step: 0.05, fallback: 0.25 },
-  retreatKm: { label: 'Dubina povlacenja (km)', min: 10, max: 200, step: 5, fallback: 50 },
-  breakoutLossRatio: { label: 'Gubici pri proboju iz okruzenja', min: 0, max: 1, step: 0.05, fallback: 0.3 },
+  retreatKm: { label: 'Dubina povlačenja (km)', min: 10, max: 200, step: 5, fallback: 50 },
+  breakoutLossRatio: { label: 'Gubici pri proboju iz okruženja', min: 0, max: 1, step: 0.05, fallback: 0.3 },
   garrisonDefenseBonus: { label: 'Bonus odbrane garnizona', min: 0, max: 1, step: 0.05, fallback: 0.2 }
 });
 

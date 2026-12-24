@@ -13,7 +13,7 @@ async function resolveWeaponRelocationTarget(simulationId, targetArmyId, targetG
   const targetGroupRow = await ensureArmyGroupInSimulation(simulationId, targetArmyId, targetGroupId);
 
   if (targetGroupRow.group_type !== 'holding' && Array.isArray(holdingDistribution)) {
-    throw new Error('Rucna raspodela je dozvoljena samo kada je cilj holding grupa.');
+    throw new Error('Ručna raspodjela je dozvoljena samo kada je cilj holding grupa.');
   }
 
   const holdingUnitTargets =
@@ -80,7 +80,7 @@ function createHoldingDistributionAllocator(distributionPlan) {
     }
 
     if (remainingQuantity > 0) {
-      throw new Error('Raspodela ne pokriva celu kolicinu batch transfera.');
+      throw new Error('Raspodjela ne pokriva cijelu količinu batch transfera.');
     }
 
     return chunkDistribution;

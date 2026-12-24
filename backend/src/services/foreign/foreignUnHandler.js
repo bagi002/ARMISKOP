@@ -42,7 +42,7 @@ function planVotes(world, params, snapshot, wars) {
         enemyOfAlly: opposedInWar([...world.allies], applicantId),
         atWarWithApplicant: opposedInWar([...world.ownStates], applicantId)
       });
-      actions.push({ type: 'membershipVote', id: request.id, vote: verdict.vote, reason: `Clanstvo ${request.stateName}: ${verdict.vote === 'yes' ? 'za' : 'protiv'} (${verdict.reason})` });
+      actions.push({ type: 'membershipVote', id: request.id, vote: verdict.vote, reason: `Članstvo ${request.stateName}: ${verdict.vote === 'yes' ? 'za' : 'protiv'} (${verdict.reason})` });
     });
   // MMF krediti su vezani za rezoluciju preko resolution_id, a ne u samoj rezoluciji (REQ-SW-718).
   const imfByResolution = new Map();
@@ -57,7 +57,7 @@ function planVotes(world, params, snapshot, wars) {
       ...summarizeResolution(withLoans, world, un),
       proposerRelation: world.relationOf(world.stateId, resolution.proposerStateId)
     }, params);
-    if (verdict.vote === 'none') notes.push(`Rezolucija ${resolution.resolutionNumber}: uzdrzan (${verdict.reason}).`);
+    if (verdict.vote === 'none') notes.push(`Rezolucija ${resolution.resolutionNumber}: uzdržan (${verdict.reason}).`);
     else actions.push({ type: 'resolutionVote', id: resolution.id, vote: verdict.vote, reason: `Rezolucija ${resolution.resolutionNumber} "${resolution.title}": ${verdict.vote === 'yes' ? 'za' : 'protiv'} (${verdict.reason})` });
   });
   return { actions, notes };
@@ -77,15 +77,15 @@ async function planUnPolicy(world, params) {
   const member = snapshot.memberStates.some((entry) => entry.stateId === world.stateId);
   if (!member) {
     const pending = snapshot.membershipRequests.some((request) => request.stateId === world.stateId && request.status === 'pending');
-    if (!params.joinUn) return { actions: [], skipped: [], notes: ['Drzava nije clanica UN; trazenje clanstva nije ukljuceno.'] };
+    if (!params.joinUn) return { actions: [], skipped: [], notes: ['Država nije članica UN; traženje članstva nije uključeno.'] };
     // Konfederacija moze zabraniti republici clanstvo u UN (REQ-SW-611).
     const unDenial = await resolveStateUnDenial(world.simulationId, world.stateId);
     if (unDenial) return { actions: [], skipped: [unDenial], notes: [] };
-    if (pending) return { actions: [], skipped: [], notes: ['Zahtjev za clanstvo u UN ceka glasanje.'] };
+    if (pending) return { actions: [], skipped: [], notes: ['Zahtjev za članstvo u UN čeka glasanje.'] };
     if (params.leaveUn && world.unMeasureCount >= params.leaveUnMeasures) {
-      return { actions: [], skipped: [], notes: [`Ne trazi clanstvo dok na nas vazi ${world.unMeasureCount} mjera UN.`] };
+      return { actions: [], skipped: [], notes: [`Ne traži članstvo dok na nas važi ${world.unMeasureCount} mjera UN.`] };
     }
-    return { actions: [{ type: 'join', reason: 'Zahtjev za clanstvo u UN' }], skipped: [], notes: [] };
+    return { actions: [{ type: 'join', reason: 'Zahtjev za članstvo u UN' }], skipped: [], notes: [] };
   }
   const leave = planLeaveUn(world, params);
   if (leave) return { actions: [leave], skipped: [], notes: [] };
@@ -97,7 +97,7 @@ async function planUnPolicy(world, params) {
     const finance = await loadFinanceState(world.simulationId, world.stateId);
     const amount = finance ? roundDown(resolveSurplus(finance.foreignBalance, finance.foreignMandatory, params.contributionKeepTurns) * params.contributionPercent / 100) : 0;
     if (amount > 0) actions.push({ type: 'contribution', amount, reason: `Dobrovoljna uplata UN ${eur(amount)}` });
-    else notes.push(`Spoljna kasa nema visak iznad obaveza za ${params.contributionKeepTurns} poteza za uplatu UN.`);
+    else notes.push(`Spoljna kasa nema višak iznad obaveza za ${params.contributionKeepTurns} poteza za uplatu UN.`);
   }
   return { actions, skipped: [], notes: actions.length || notes.length ? notes : ['Nema glasanja ni uplata.'] };
 }

@@ -82,7 +82,7 @@ const trendTemplates = {
     }),
     (p) => ({
       title: p.direction === 'up' ? `Grad raste: ${p.city.name}` : `Grad se prazni: ${p.city.name}`,
-      body: `${p.city.name} (${p.state.name}) ${p.direction === 'up' ? 'premasio je' : 'spustio se ispod'} ${formatNumber(p.threshold)} stanovnika.`
+      body: `${p.city.name} (${p.state.name}) ${p.direction === 'up' ? 'premašio je' : 'spustio se ispod'} ${formatNumber(p.threshold)} stanovnika.`
     })
   ]
 };

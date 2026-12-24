@@ -48,7 +48,7 @@ test('regrutacija od pristiglih aviona pravi vazduhoplovnu jedinicu, a puske za 
   const waiting = applyForcePlan(army(['infantry'], { spendable: 1e9, reserveCounts: { small_arms: planned } }), null);
   const waitPlan = planRecruit(waiting, params);
   assert.equal(waitPlan.actions.filter((action) => action.kind === 'newUnit').length, 0);
-  assert.ok(waitPlan.skipped.some((text) => text.includes('ceka tesko naoruzanje')));
+  assert.ok(waitPlan.skipped.some((text) => text.includes('čeka teško naoružanje')));
 });
 
 // REQ-SW-515: puske preko vojnika planiranih rodova ne leze u Rezervi, nego postaju pjesadija.

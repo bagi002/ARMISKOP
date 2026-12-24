@@ -18,7 +18,7 @@ function resolvePriorityFloors(remaining, lines, incomeCycle) {
 // Napomena odluke: koliko je rezervisano, koliko fali i zasto uplata eventualno izostaje (REQ-SW-758).
 function describePriority({ label, priority }, floor, blocked = 'priliv ide na obaveze') {
   const reserve = priority.target ? `rezervisano ${eur(priority.reserved)} od ${eur(priority.target)}, ` : '';
-  const state = `${priority.label}, ${reserve}fali jos ${eur(priority.need)}`;
+  const state = `${priority.label}, ${reserve}fali još ${eur(priority.need)}`;
   return floor > 0
     ? `Prednost: ${label} dobija najmanje ${floor}% priliva (${state}).`
     : `Prednost: ${label} bez nove uplate, ${blocked}; rezerva se prenosi (${state}).`;

@@ -18,7 +18,7 @@ function resolveTargetStaffing(current, payload, zone) {
   const unitType = payload.unitType ?? current.unitType ?? null;
   if (zone.zone === ARMY_ZONE.RESERVE) {
     const personnel = payload.personnel ?? current.personnel;
-    if (personnel > 0) throw new Error('Jedinica sa ljudima ne moze u zonu Rezerve; prvo postavite 0 ljudi.');
+    if (personnel > 0) throw new Error('Jedinica sa ljudima ne može u zonu Rezerve; prvo postavite 0 ljudi.');
     return { unitType: isUnitType(unitType) ? unitType : null, personnel: 0 };
   }
   if (!isUnitType(unitType)) throw staffingError();

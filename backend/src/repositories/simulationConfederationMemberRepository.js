@@ -14,7 +14,7 @@ async function ensureStateCanBecomeConfederation(simulationId, stateId) {
 
   if (membershipRow) {
     throw new Error(
-      `Drzava je vec clanica konfederacije "${membershipRow.confederation_name}" i ne moze postati konfederacija.`
+      `Država je već članica konfederacije "${membershipRow.confederation_name}" i ne može postati konfederacija.`
     );
   }
 }

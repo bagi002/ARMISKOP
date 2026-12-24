@@ -23,7 +23,7 @@ async function repayDebtEarlyRecord(simulationIdValue, stateIdValue, payload = {
   const simulation = await loadEconomySimulation(simulationIdValue);
   const state = await loadStateOrThrow(simulation.id, stateIdValue);
   const kind = String(payload.kind ?? '');
-  if (kind !== 'imf' && kind !== 'state_credit') throw validationError('Prijevremeno se otplacuje kredit drzave ili MMF kredit.', 'invalid_debt_kind');
+  if (kind !== 'imf' && kind !== 'state_credit') throw validationError('Prijevremeno se otplaćuje kredit države ili MMF kredit.', 'invalid_debt_kind');
   const debtId = parsePositiveInteger(payload.id, 'ID duga');
   await withTransaction(() => repayDebtEarly(simulation.id, state.id, kind, debtId));
   return getStateFinanceRecord(simulation.id, state.id);

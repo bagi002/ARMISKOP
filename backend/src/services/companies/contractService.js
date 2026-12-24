@@ -29,8 +29,8 @@ const OPEN_BATCH = new Set(['pending', 'ready']);
 
 async function loadOpenContract(simulationId, contractIdValue) {
   const contract = await findContract(simulationId, parsePositiveInteger(contractIdValue, 'ID ugovora'));
-  if (!contract) throw notFoundError('Ugovor nije pronadjen.', 'contract_not_found');
-  if (['completed', 'cancelled'].includes(contract.status)) throw conflictError('Ugovor je zavrsen ili otkazan.', 'contract_closed');
+  if (!contract) throw notFoundError('Ugovor nije pronađen.', 'contract_not_found');
+  if (['completed', 'cancelled'].includes(contract.status)) throw conflictError('Ugovor je završen ili otkazan.', 'contract_closed');
   return contract;
 }
 
@@ -96,7 +96,7 @@ async function prepayContract(simulationIdValue, contractIdValue, payload = {}) 
 
   await withTransaction(async () => {
     const result = await run('UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE id = ? AND starting_budget >= ?;', [amount, contract.stateId, amount]);
-    if (Number(result.changes) !== 1) throw conflictError('Drzava nema dovoljno budzeta za raniju uplatu.', 'insufficient_budget');
+    if (Number(result.changes) !== 1) throw conflictError('Država nema dovoljno budžeta za raniju uplatu.', 'insufficient_budget');
     await recordStateExpense(contract.stateId, STATE_EXPENSE.WEAPON_PROCUREMENT, amount, budgetOptions);
     for (const installment of selected) {
       await updateInstallment(installment.id, { status: 'paid', paidTurn: turn });
@@ -115,7 +115,7 @@ async function annexContract(simulationIdValue, contractIdValue, payload) {
   const { shiftTurns } = parseAnnexRequest(payload);
   const { turn } = await loadTimeline(simulationId);
   const openBatches = contract.batches.filter((batch) => OPEN_BATCH.has(batch.status) && batch.dueTurn > turn);
-  if (openBatches.length === 0) throw conflictError('Nema preostalih serija koje se mogu pomeriti.', 'nothing_to_annex');
+  if (openBatches.length === 0) throw conflictError('Nema preostalih serija koje se mogu pomjeriti.', 'nothing_to_annex');
 
   await withTransaction(async () => {
     for (const batch of openBatches) {
@@ -134,7 +134,7 @@ async function annexContract(simulationIdValue, contractIdValue, payload) {
 async function listSimulationContracts(simulationIdValue, query = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   return listContracts(simulationId, {
-    stateId: query.stateId ? parsePositiveInteger(query.stateId, 'Drzava') : null,
+    stateId: query.stateId ? parsePositiveInteger(query.stateId, 'Država') : null,
     companyId: query.companyId ? parsePositiveInteger(query.companyId, 'Kompanija') : null,
     armyId: query.armyId ? parsePositiveInteger(query.armyId, 'Vojska') : null
   });
@@ -143,7 +143,7 @@ async function listSimulationContracts(simulationIdValue, query = {}) {
 async function getSimulationContract(simulationIdValue, contractIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const contract = await findContract(simulationId, parsePositiveInteger(contractIdValue, 'ID ugovora'));
-  if (!contract) throw notFoundError('Ugovor nije pronadjen.', 'contract_not_found');
+  if (!contract) throw notFoundError('Ugovor nije pronađen.', 'contract_not_found');
   return contract;
 }
 

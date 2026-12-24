@@ -77,7 +77,7 @@ function CompanyGoalsEditor({ simulationId, company, mission, editor }) {
         rowClassName={(key) => (key === weakestNext ? 'companies-row-highlight' : undefined)} />
       <p className={total > 0 ? 'so-note' : 'so-note is-error'} role={total > 0 ? undefined : 'alert'}>
         {total > 0
-          ? `Uneto ${total}%; svaki unos se najpre ograniči na ${MAX_WEIGHT}%, pa se zbir normalizuje na 100%. Najslabiji cilj: ${GOAL_LABELS[weakestNow]}${weakestNext !== weakestNow ? ` → poslije čuvanja ${GOAL_LABELS[weakestNext]}` : ''}; sljedeći eksperiment mijenja: ${formatLevers(mission.goalLevers?.[weakestNext])}.`
+          ? `Uneto ${total}%; svaki unos se najprije ograniči na ${MAX_WEIGHT}%, pa se zbir normalizuje na 100%. Najslabiji cilj: ${GOAL_LABELS[weakestNow]}${weakestNext !== weakestNow ? ` → poslije čuvanja ${GOAL_LABELS[weakestNext]}` : ''}; sljedeći eksperiment mijenja: ${formatLevers(mission.goalLevers?.[weakestNext])}.`
           : 'Bar jedan cilj mora imati težinu veću od nule.'}
       </p>
       <div className="co-actions">

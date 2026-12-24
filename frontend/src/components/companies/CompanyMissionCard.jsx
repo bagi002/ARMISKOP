@@ -31,7 +31,7 @@ function CompanyMissionCard({ mission }) {
         )}
       </div>
       <p className="so-note companies-note">
-        Misija nema slobodan tekst: pravila citaju samo fokus, pozicije, nagib parametara i težine ciljeva. GM mijenja težine ciljeva, a parametre agent dalje sam pomjera prema tržištu.
+        Misija nema slobodan tekst: pravila čitaju samo fokus, pozicije, nagib parametara i težine ciljeva. GM mijenja težine ciljeva, a parametre agent dalje sam pomjera prema tržištu.
       </p>
     </GamePanel>
   );

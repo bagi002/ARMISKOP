@@ -64,7 +64,7 @@ test('single_player: ownsState je false za AI drzave, true za svoju', async () =
   assert.equal(own.ownsState(sp.byName.Alfa.id), true);
   assert.equal(own.ownsState(sp.byName.Beta.id), false);
   assert.equal(own.ownsState(sp.byName.Gama.id), false);
-  assert.equal(own.ownedByOtherPlayer(sp.byName.Beta.id), false, 'AI drzava nije drugi igrac');
+  assert.equal(own.ownedByOtherPlayer(sp.byName.Beta.id), false, 'AI država nije drugi igrač');
   const noSeat = buildOwnershipPredicates(ownership, null);
   assert.equal(noSeat.ownsState(sp.byName.Alfa.id), false);
   const gm = buildOwnershipPredicates({ ...ownership, mode: 'gm' }, null);
@@ -75,7 +75,7 @@ test('single_player: GM endpointi i tudje drzave vracaju 403, svoja drzava prola
   const sp = await createSinglePlayer();
   const gmTool = await call('DELETE', `/${sp.id}/states/${sp.byName.Beta.id}`, { playerId: sp.ana.id });
   assert.equal(gmTool.status, 403);
-  assert.match(gmTool.json.message, /GM alati su iskljuceni u ovoj partiji/);
+  assert.match(gmTool.json.message, /GM alati su isključeni u ovoj partiji/);
   const rules = await call('PUT', `/${sp.id}/battle-rules`, { playerId: sp.ana.id, body: {} });
   assert.equal(rules.status, 403);
   const policy = await call('PUT', `/${sp.id}/market/policy`, { playerId: sp.ana.id, body: {} });

@@ -19,7 +19,7 @@ import { endDeployment } from './deploymentReturnService.js';
 // Slanje jedinice savezniku i povratak na zahtjev (REQ-SW-936, REQ-SW-939). Slanje ne upisuje ucesnika rata,
 // dogadjaj odnosa ni poziv saveznika: posiljalac ostaje van rata.
 function readIds(simulationIdValue, stateIdValue) {
-  return [parsePositiveInteger(simulationIdValue, 'ID simulacije'), parsePositiveInteger(stateIdValue, 'ID drzave')];
+  return [parsePositiveInteger(simulationIdValue, 'ID simulacije'), parsePositiveInteger(stateIdValue, 'ID države')];
 }
 
 async function loadSendableUnit(simulationId, senderId, groupId) {
@@ -30,9 +30,9 @@ async function loadSendableUnit(simulationId, senderId, groupId) {
      WHERE g.simulation_id = ? AND g.id = ?;`,
     [simulationId, groupId]
   );
-  if (!row) throw notFoundError('Jedinica nije pronadjena.', 'group_missing');
+  if (!row) throw notFoundError('Jedinica nije pronađena.', 'group_missing');
   const isDeployed = Number(row.is_allied_deployment) === 1;
-  if (!isDeployed && Number(row.state_id) !== senderId) throw validationError('Jedinica ne pripada ovoj drzavi.', 'group_wrong_state');
+  if (!isDeployed && Number(row.state_id) !== senderId) throw validationError('Jedinica ne pripada ovoj državi.', 'group_wrong_state');
   const zone = resolveGroupZone(resolveGroupZones(await listArmyGroupRows(simulationId, Number(row.army_id))), groupId);
   const blocker = resolveDeploymentUnitBlocker({
     isDeployed, type: row.group_type, isDefault: Number(row.is_default) === 1,
@@ -73,8 +73,8 @@ async function returnUnitFromAlly(simulationIdValue, stateIdValue, deploymentIdV
   const deploymentId = parsePositiveInteger(deploymentIdValue, 'Poslata jedinica');
   return runExclusive(async () => {
     const deployment = await findDeployment(simulationId, deploymentId);
-    if (!deployment || deployment.senderStateId !== senderId) throw notFoundError('Poslata jedinica nije pronadjena.', 'deployment_missing');
-    if (deployment.status !== 'active') throw conflictError('Ova jedinica je vec vracena ili unistena.', 'deployment_closed');
+    if (!deployment || deployment.senderStateId !== senderId) throw notFoundError('Poslata jedinica nije pronađena.', 'deployment_missing');
+    if (deployment.status !== 'active') throw conflictError('Ova jedinica je već vraćena ili uništena.', 'deployment_closed');
     const ended = await endDeployment(simulationId, deployment, 'manual');
     return { deployment: ended, units: await buildVisibleMapUnits(simulationId) };
   });

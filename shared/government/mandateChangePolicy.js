@@ -8,10 +8,10 @@ import { EDUCATION_PARAM_LABELS } from './educationFocusPolicy.js';
 // Istorija izmjena mandata (REQ-SW-375): koja polja opcije su promijenjena i ko je mijenjao.
 const MANDATE_ACTORS = Object.freeze({
   gm: 'GM',
-  player: 'Igrac',
+  player: 'Igrač',
   premier: 'Premijer',
   defense: 'Ministar odbrane',
-  interior: 'Ministar unutrasnjih poslova'
+  interior: 'Ministar unutrašnjih poslova'
 });
 
 const FIELD_LABELS = Object.freeze({
@@ -21,21 +21,21 @@ const FIELD_LABELS = Object.freeze({
   ...FINANCE_PARAM_LABELS,
   ...FOREIGN_PARAM_LABELS,
   ...EDUCATION_PARAM_LABELS,
-  enabled: 'Ukljuceno',
+  enabled: 'Uključeno',
   premierMayTune: 'Premijer smije mijenjati',
   style: 'Stil rada',
-  budgetSharePercent: 'Najvise % kase',
+  budgetSharePercent: 'Najviše % kase',
   reserve: 'Rezerva',
-  skipOccupied: 'Preskace okupirane gradove',
-  skipUprisingRisk: 'Preskace gradove sa rizikom ustanka',
+  skipOccupied: 'Preskače okupirane gradove',
+  skipUprisingRisk: 'Preskače gradove sa rizikom ustanka',
   uprisingRiskPercent: 'Prag rizika ustanka',
   priorityCityIds: 'Prioritetni gradovi',
-  excludedCityIds: 'Iskljuceni gradovi',
+  excludedCityIds: 'Isključeni gradovi',
   goals: 'Ciljevi',
-  maxPerFactory: 'Najvise po fabrici',
-  maxNewFactoryCost: 'Najvise za novu fabriku',
-  maxPerCity: 'Najvise po gradu',
-  maxPerUniversity: 'Najvise po univerzitetu'
+  maxPerFactory: 'Najviše po fabrici',
+  maxNewFactoryCost: 'Najviše za novu fabriku',
+  maxPerCity: 'Najviše po gradu',
+  maxPerUniversity: 'Najviše po univerzitetu'
 });
 
 const CHANGES_KEPT = 50;

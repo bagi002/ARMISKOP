@@ -97,9 +97,9 @@ const SAME_FACT = new Map([
   ['Ambasade', /role="tab"[^>]*>Ambasada/], ['Ambasade ove države u svijetu', /Ima ambasadu/], ['nivo 2 · diplomata 3', /Naša: nivo 2, diplomata 3/],
   // Strane ambasade se čitaju po državi: svaki dosije kaže ima li je ta država kod nas.
   ...['Ambasada: 0 · diplomata: 0', 'Strane ambasade u mojoj državi', 'Strane ambasade: Država 1', 'Nema stranih ambasada',
-    'Kada druga država izgradi ambasadu ovdje, vidjeces je sa njenim diplomatama.'].map((text) => [text, /nema ambasadu kod nas\./]),
+    'Kada druga država izgradi ambasadu ovdje, vidjećeš je sa njenim diplomatama.'].map((text) => [text, /nema ambasadu kod nas\./]),
   ['Vodi', /Učitavanje ambasade/], ['Odluke', /role="tab"[^>]*>Sunarodnici/], ['Sunarodnici u drugim državama', /role="tab"[^>]*>Sunarodnici/],
-  ['Izvjestaj', /Završeni predmeti/],
+  ['Izvještaj', /Završeni predmeti/],
   ['Države', /Odnosi/], ['Saveznici 1', /Saveznici 1/], ['Važno prvo', /title="Važno prvo: rat, rokovi, pa sporazumi"/],
   ['Najbolji odnos', /title="Najbolji ili najgori odnos prvo"/], ['Najgori odnos', /title="Najbolji ili najgori odnos prvo"/],
   ['Najveća promjena', /title="Najveća promjena prvo"/], ['Ime', /title="Poredaj po imenu"/],

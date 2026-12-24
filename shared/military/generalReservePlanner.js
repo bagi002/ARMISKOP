@@ -34,7 +34,7 @@ function planActivations(army, world, params, borderCells, readiness) {
       return;
     }
     readiness.ready += entry.strength;
-    actions.push({ kind: 'activate', groupId: entry.group.id, reason: near ? `${entry.group.name}: neprijatelj blize od ${params.activateKm} km` : `${entry.group.name}: sektor fronta ima manjak snage` });
+    actions.push({ kind: 'activate', groupId: entry.group.id, reason: near ? `${entry.group.name}: neprijatelj bliže od ${params.activateKm} km` : `${entry.group.name}: sektor fronta ima manjak snage` });
   });
   const byBorder = rest.map((entry) => ({ ...entry, km: Math.min(...entry.cells.map((cell) => minDistance(world, cell, borderCells)), Infinity) }))
     .sort((left, right) => left.km - right.km || right.strength - left.strength);
@@ -73,7 +73,7 @@ function planReserveMoves(army, world, params) {
   const readiness = resolveActiveTarget(world, [...byNeighbor.keys()], params);
   const notes = [
     `Spremna snaga ${formatStrength(readiness.ready)} od ${formatStrength(readiness.total)}, cilj ${formatStrength(readiness.target)}`
-    + (readiness.threat ? ` (najjaci susjed ${readiness.threat.name}: ${formatStrength(readiness.threat.strength)} spremno).` : '.')
+    + (readiness.threat ? ` (najjači susjed ${readiness.threat.name}: ${formatStrength(readiness.threat.strength)} spremno).` : '.')
   ];
   const activations = planActivations(army, world, params, borderCells, readiness);
   if (world.sectorDeficit || activations.length) return { actions: activations, notes };

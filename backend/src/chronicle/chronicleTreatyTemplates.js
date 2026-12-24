@@ -66,7 +66,7 @@ const treatyTemplates = {
     (p) => ({ title: `${p.first.name} drži riječ konfederaciji`, body: `${p.note}. Konfederacija ${p.second.name} je zadovoljna.` })
   ],
   diplo_confederation_budget_request_partial: [
-    (p) => ({ title: `${p.first.name} tek djelimicno slijedi zahtjev konfederacije`, body: `${p.note}. U konfederaciji ${p.second.name} traže više.` })
+    (p) => ({ title: `${p.first.name} tek djelimično slijedi zahtjev konfederacije`, body: `${p.note}. U konfederaciji ${p.second.name} traže više.` })
   ],
   diplo_confederation_budget_request_unfulfilled: [
     (p) => ({ title: `${p.first.name} ne ulaze kako je obećala konfederaciji`, body: `${p.note}. Odnosi sa konfederacijom ${p.second.name} su zahladili.` })
@@ -82,7 +82,7 @@ const treatyTemplates = {
   ],
   // Rat za nezavisnost (REQ-SW-906, REQ-SW-907); first je treca drzava, second strana kojoj pomaze.
   diplo_independence_aid: [
-    (p) => ({ title: `${p.first.name} salje pomoć državi ${p.second.name}`, body: `${p.note}. ${p.first.name} ne ulazi u rat, ali pomaže.` }),
+    (p) => ({ title: `${p.first.name} šalje pomoć državi ${p.second.name}`, body: `${p.note}. ${p.first.name} ne ulazi u rat, ali pomaže.` }),
     (p) => ({ title: `Pomoć iz inostranstva za ${p.second.name}`, body: `${p.note}.` })
   ],
   diplo_independence_volunteers: [

@@ -10,8 +10,8 @@ const RESTRICTED_OFFER_KINDS = Object.freeze(['non_aggression', 'passage', 'alli
 function exileDenial(self, other) {
   if (!self?.notYetEmerged) return null;
   if (self.patronIds?.includes(Number(other?.stateId))) return null;
-  const patron = self.patronName ? `sa maticnom drzavom ${self.patronName}` : 'sa maticnom drzavom (nema je)';
-  return `${self.name} jos nije stupila na scenu (vlada bez teritorije): sporazume sklapa samo ${patron}.`;
+  const patron = self.patronName ? `sa matičnom državom ${self.patronName}` : 'sa matičnom državom (nema je)';
+  return `${self.name} još nije stupila na scenu (vlada bez teritorije): sporazume sklapa samo ${patron}.`;
 }
 
 function sameConfederation(self, other) {
@@ -26,7 +26,7 @@ function autonomyDenial(self, other, kind) {
   if (foreignAutonomyAllows(self.foreignAutonomy, kind)) return null;
   const level = describeForeignAutonomy(self.foreignAutonomy).label.toLowerCase();
   return `${self.confederationName ?? 'Konfederacija'} ne dozvoljava republici ${self.name} da sama `
-    + `${kind === 'ultimatum' ? 'salje ultimatum' : `sklopi: ${OFFER_KIND_LABELS[kind] ?? kind}`} drzavi van konfederacije `
+    + `${kind === 'ultimatum' ? 'šalje ultimatum' : `sklopi: ${OFFER_KIND_LABELS[kind] ?? kind}`} državi van konfederacije `
     + `(autonomija u spoljnim poslovima: ${level}).`;
 }
 
@@ -42,12 +42,12 @@ function resolveOfferDenial(kind, from, to) {
 function describeDiplomacyStanding(standing) {
   if (!standing) return null;
   if (standing.notYetEmerged) {
-    return `Vlada bez teritorije (jos nije stupila na scenu): sporazume sklapa samo sa maticnom drzavom${standing.patronName ? ` ${standing.patronName}` : ''}.`;
+    return `Vlada bez teritorije (još nije stupila na scenu): sporazume sklapa samo sa matičnom državom${standing.patronName ? ` ${standing.patronName}` : ''}.`;
   }
   if (standing.confederationId) {
     return `${standing.confederationName ?? 'Konfederacija'} odobrava autonomiju u spoljnim poslovima: `
-      + `${describeForeignAutonomy(standing.foreignAutonomy).label}. Sporazumi sa KF i clanicama su uvijek dozvoljeni.`
-      + (nextForeignAutonomy(standing.foreignAutonomy) ? ' Visi nivo republika trazi u predlogu uslova konfederaciji.' : '');
+      + `${describeForeignAutonomy(standing.foreignAutonomy).label}. Sporazumi sa KF i članicama su uvijek dozvoljeni.`
+      + (nextForeignAutonomy(standing.foreignAutonomy) ? ' Viši nivo republika traži u predlogu uslova konfederaciji.' : '');
   }
   return null;
 }

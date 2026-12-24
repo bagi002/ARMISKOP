@@ -29,7 +29,7 @@ function CityFactoryDecisions({ factory, costs, stateBudget, isInvesting, onInve
           budget={stateBudget}
           costOf={(points) => resolveFactoryInvestmentCost(points, discount) * (factory.governmentXpCostFactor ?? 1)}
           label="XP poeni"
-          submitLabel="Ulozi"
+          submitLabel="Uloži"
           isBusy={isInvesting}
           onSubmit={(points, cost) => onInvest(factory.id, points, cost)}
         />

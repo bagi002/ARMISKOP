@@ -25,7 +25,7 @@ function normalizeCreateSimulationPayload(payload) {
   }
 
   if (!Array.isArray(payload.states) || payload.states.length === 0) {
-    throw new Error('Potrebno je uneti bar jednu drzavu.');
+    throw new Error('Potrebno je unijeti bar jednu državu.');
   }
 
   const normalizedStates = attachCreationColors(payload.states, payload.states.map(normalizeCreateSimulationStateDraft));
@@ -68,7 +68,7 @@ async function getSimulationRecordById(simulationIdValue) {
   const simulation = await findSimulationById(simulationId);
 
   if (!simulation) {
-    throw new Error('Simulacija nije pronadjena.');
+    throw new Error('Simulacija nije pronađena.');
   }
 
   const { byState } = await loadStateKnowledge(simulationId);

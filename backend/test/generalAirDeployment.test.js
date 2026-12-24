@@ -49,7 +49,7 @@ function buildWorld({ enemies = [], air = [] } = {}) {
     units: own, armyUnits: own,
     armyGroups: own.map((entry) => ({ id: entry.id, parentId: null, type: 'unit', isDefault: false })),
     battles: [], goals: [{ id: 1, kind: 'defend_state', priority: 1, params: { reserveSharePercent: 20 } }],
-    cellCounts: new Map(), stateNames: { 2: 'Sjeverna', 3: 'Juzna' }
+    cellCounts: new Map(), stateNames: { 2: 'Sjeverna', 3: 'Južna' }
   };
 }
 
@@ -65,9 +65,9 @@ test('u miru AI siri avijaciju po gradovima/bazama (rebase), ne ostavlja sve u p
   });
   const plan = planMoveFight(world, params);
   const rebases = plan.actions.filter((action) => action.payload.type === 'rebase');
-  assert.ok(rebases.length >= 2, `ocekivano bar 2 rebase, bilo ${rebases.length}`);
+  assert.ok(rebases.length >= 2, `očekivano bar 2 rebase, bilo ${rebases.length}`);
   const targets = new Set(rebases.map((action) => action.payload.targetCityId ?? `b${action.payload.targetBaseId}`));
-  assert.ok(targets.size >= 2, 'avijacija ide na vise lokacija');
+  assert.ok(targets.size >= 2, 'avijacija ide na više lokacija');
   assert.ok(plan.notes.some((note) => note.includes('avijacija po gradovima/bazama')));
 });
 
@@ -80,11 +80,11 @@ test('u ratu avijacija van dometa ide ka sektoru koji nema pokrica', () => {
   world.units.push(unit(50, 2, cellOf(22, 2), 900, { unitType: 'infantry' }));
   const plan = planMoveFight(world, params);
   const rebases = plan.actions.filter((action) => action.payload.type === 'rebase');
-  assert.ok(rebases.length >= 1, 'avijacija se premjesta ka frontu');
-  assert.ok(rebases[0].reason.includes('najblize sektoru') || rebases[0].reason.includes('Avijacija'));
+  assert.ok(rebases.length >= 1, 'avijacija se premješta ka frontu');
+  assert.ok(rebases[0].reason.includes('najbliže sektoru') || rebases[0].reason.includes('Avijacija'));
 });
 
-test('u ratu avijacija sa visak-pokrica ide ka deficitarnom sektoru (REQ-SW-547)', () => {
+test('u ratu avijacija sa višak-pokrića ide ka deficitarnom sektoru (REQ-SW-547)', () => {
   const northPost = cellOf(18, 5);
   const world = buildWorld({
     enemies: [2, 3],
@@ -98,6 +98,6 @@ test('u ratu avijacija sa visak-pokrica ide ka deficitarnom sektoru (REQ-SW-547)
   world.units.push(unit(51, 3, cellOf(22, 75), 800, { unitType: 'infantry' }));
   const plan = planMoveFight(world, params);
   const surplus = plan.actions.filter((action) => action.payload.type === 'rebase'
-    && String(action.reason).includes('visak-pokrica'));
-  assert.ok(surplus.length >= 1, `ocekivan rebalance sa visak-pokrica, bilo: ${plan.actions.map((a) => a.reason).join(' | ')}`);
+    && String(action.reason).includes('višak-pokrića'));
+  assert.ok(surplus.length >= 1, `očekivan rebalance sa višak-pokrića, bilo: ${plan.actions.map((a) => a.reason).join(' | ')}`);
 });

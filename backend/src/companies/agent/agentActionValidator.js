@@ -9,7 +9,7 @@ function validateValue(option, action) {
   if (option.type === 'SET_TARGET_ADJUSTMENT') {
     const value = Number(action.value);
     if (!Number.isFinite(value) || value < option.min - 1e-9 || value > option.max + 1e-9) {
-      return `Korekcija mora biti izmedju ${option.min} i ${option.max}.`;
+      return `Korekcija mora biti između ${option.min} i ${option.max}.`;
     }
   }
 
@@ -35,27 +35,27 @@ function validateBoardDecision(output, options, context) {
 
     if (!option) { results.push(reject(action, 'Opcija ne postoji u kontekstu sjednice.')); continue; }
     if (option.type !== action.type) { results.push(reject(action, 'Tip akcije ne odgovara opciji.')); continue; }
-    if (seen.has(option.optionId)) { results.push(reject(action, 'Opcija je vec izabrana.')); continue; }
+    if (seen.has(option.optionId)) { results.push(reject(action, 'Opcija je već izabrana.')); continue; }
 
     const valueError = validateValue(option, action);
     if (valueError) { results.push(reject(action, valueError)); continue; }
 
     if (CAPITAL_TYPES.has(option.type)) {
-      if (capitalUsed) { results.push(reject(action, 'Najvise jedan novi kapitalni ili razvojni projekat po potezu.')); continue; }
+      if (capitalUsed) { results.push(reject(action, 'Najviše jedan novi kapitalni ili razvojni projekat po potezu.')); continue; }
       if (option.affordable === false || Number(option.cashCost ?? option.cost ?? option.investment ?? 0) > context.capitalBudget + 1e-6) {
-        results.push(reject(action, 'Projekat prelazi raspolozivi novac firme.'));
+        results.push(reject(action, 'Projekat prelazi raspoloživi novac firme.'));
         continue;
       }
       capitalUsed = true;
     }
 
     if (option.type === 'ALLOCATE_RESEARCH') {
-      if (researchSpent + option.amount > context.researchBudget + 1e-6) { results.push(reject(action, 'Istrazivanje prelazi budzet razvojnog fonda.')); continue; }
+      if (researchSpent + option.amount > context.researchBudget + 1e-6) { results.push(reject(action, 'Istraživanje prelazi budžet razvojnog fonda.')); continue; }
       researchSpent += option.amount;
     }
 
     if (option.type === 'START_POLICY_EXPERIMENT') {
-      if (experimentStarted || context.hasRunningExperiment) { results.push(reject(action, 'Istovremeno moze teci samo jedan eksperiment.')); continue; }
+      if (experimentStarted || context.hasRunningExperiment) { results.push(reject(action, 'Istovremeno može teći samo jedan eksperiment.')); continue; }
       experimentStarted = true;
     }
 

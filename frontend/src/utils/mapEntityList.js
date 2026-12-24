@@ -1,16 +1,9 @@
+import { normalizeSearch } from './searchText.js';
+
 // Tastaturna lista i pretraga entiteta mape (REQ-SW-586): nudi samo drzave i gradove koje mapa vec prikazuje
 // (scene.states i scene.cities, gradovi samo kada je sloj gradova ukljucen), pa magla rata, skriveni slojevi
 // i nedostupni entiteti ostaju skriveni. Meta je isti objekat koji vraca izbor misem.
 const MAX_VISIBLE_OPTIONS = 50;
-
-function normalizeSearch(value) {
-  return String(value ?? '')
-    .toLowerCase()
-    .replaceAll('đ', 'dj')
-    .normalize('NFD')
-    .replaceAll(/[\u0300-\u036f]/g, '')
-    .trim();
-}
 
 function buildMapEntityOptions({ scene, showCities = true, states = [] }) {
   const stateNameById = new Map(states.map((state) => [String(state.id), state.name]));

@@ -86,11 +86,11 @@ function planGuerrillaMoves(world, params = {}) {
     threatened += 1;
     const target = pickSafeCity(world, cities, hostUnits);
     if (!target || distanceKm(world, block.cell, target.cell) <= ARRIVED_KM) return;
-    actions.push(moveAction(block, target.cell, `Gerila: izbjegava vojsku domacina, ide u ${target.name}${target.isRefuge ? ' (utociste)' : ''}`));
+    actions.push(moveAction(block, target.cell, `Gerila: izbjegava vojsku domaćina, ide u ${target.name}${target.isRefuge ? ' (utociste)' : ''}`));
   });
   const gather = planGather(world, calm, gatherCities(world, cities, hostUnits, threatKm));
   actions.push(...gather.actions);
-  const notes = [`Gerila: ${threatened} ugrozenih jedinica, ${cities.filter((city) => city.isRefuge).length} gradova utocista.`, gather.note];
+  const notes = [`Gerila: ${threatened} ugroženih jedinica, ${cities.filter((city) => city.isRefuge).length} gradova utočišta.`, gather.note];
   return { actions, notes, sectors: [] };
 }
 

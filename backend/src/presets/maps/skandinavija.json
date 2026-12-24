@@ -1,7 +1,7 @@
 {
   "id": "skandinavija",
   "name": "Skandinavija 2000",
-  "description": "Stvarna geografija (Natural Earth): Svedska, Norveska i Finska na kopnu Skandinavije i Fenoskandije. Fjordovi, Botnijski zaliv i jezera Finske su na stvarnim mjestima; povrsine su stvarne (1 celija = 100 km²), bez ostrva.",
+  "description": "Stvarna geografija (Natural Earth): Švedska, Norveška i Finska na kopnu Skandinavije i Fenoskandije. Fjordovi, Botnijski zaliv i jezera Finske su na stvarnim mjestima; povrsine su stvarne (1 celija = 100 km²), bez ostrva.",
   "suggestedStartYear": 2000,
   "recommendedPlayers": {
     "min": 1,
@@ -12,7 +12,7 @@
   "states": [
     {
       "key": "s0",
-      "name": "Svedska",
+      "name": "Švedska",
       "type": "standard",
       "startingBudgetEur": 1300000,
       "territoryKm2": 437800,
@@ -42,7 +42,7 @@
     },
     {
       "key": "s1",
-      "name": "Norveska",
+      "name": "Norveška",
       "type": "standard",
       "startingBudgetEur": 1100000,
       "territoryKm2": 316400,
@@ -28263,17 +28263,17 @@
   },
   "scenario": {
     "armies": {
-      "Svedska": [],
-      "Norveska": [],
+      "Švedska": [],
+      "Norveška": [],
       "Finska": []
     },
     "armyNames": {
-      "Svedska": [
-        "1. armija Svedske",
-        "2. armija Svedske"
+      "Švedska": [
+        "1. armija Švedske",
+        "2. armija Švedske"
       ],
-      "Norveska": [
-        "1. armija Norveske"
+      "Norveška": [
+        "1. armija Norveške"
       ],
       "Finska": [
         "1. armija Finske"
@@ -28283,15 +28283,15 @@
     "relations": [],
     "treaties": [],
     "nationalities": [
-      { "id": "sve", "name": "Svedjani", "color": "#2f6fb0" },
-      { "id": "nor", "name": "Norvezani", "color": "#b5363d" },
+      { "id": "sve", "name": "Šveđani", "color": "#2f6fb0" },
+      { "id": "nor", "name": "Norvežani", "color": "#b5363d" },
       { "id": "fin", "name": "Finci", "color": "#d8d2c2" },
       { "id": "ost", "name": "Ostali", "color": "#8a94a3" },
       { "id": "sam", "name": "Sami", "color": "#4fa3a0" }
     ],
     "stateNationalities": {
-      "Svedska": "sve",
-      "Norveska": "nor",
+      "Švedska": "sve",
+      "Norveška": "nor",
       "Finska": "fin"
     },
     "cities": {

@@ -42,7 +42,7 @@ function buildBuyerContext(context, buyer, contracts) {
 
 async function getMarketOffers(simulationIdValue, query = {}) {
   const context = await loadContextFor(simulationIdValue, { negotiationHolds: true });
-  const stateId = query.stateId ? parsePositiveInteger(query.stateId, 'Drzava') : null;
+  const stateId = query.stateId ? parsePositiveInteger(query.stateId, 'Država') : null;
   const buyer = stateId ? context.buyers.find((entry) => entry.id === stateId) ?? null : null;
   const companiesById = new Map(context.companies.map((company) => [company.id, company]));
   const contracts = buyer ? await listContracts(context.simulationId, { stateId: buyer.id, statuses: ['active', 'paused_payment', 'paused_delivery'] }) : [];
@@ -57,8 +57,8 @@ async function getMarketOffers(simulationIdValue, query = {}) {
           ? 'Sva roba je rezervisana u otvorenim pregovorima, a proizvodnja je obustavljena.'
           : 'Nema robe i proizvodnja je obustavljena.';
       }
-      if (buyer?.marketBan) unavailableReason = 'UN zabrana kupovine na marketu za ovu drzavu.';
-      else if (buyer?.blockedCategories.includes(product.category)) unavailableReason = 'UN zabrana ove kategorije za ovu drzavu.';
+      if (buyer?.marketBan) unavailableReason = 'UN zabrana kupovine na marketu za ovu državu.';
+      else if (buyer?.blockedCategories.includes(product.category)) unavailableReason = 'UN zabrana ove kategorije za ovu državu.';
       return { ...offer, unavailableReason };
     });
 
@@ -73,7 +73,7 @@ async function getMarketOffers(simulationIdValue, query = {}) {
 
 // Ukupno naruceno po tipu za cijelo trziste i, uz izabranog kupca, za njegovu drzavu (REQ-SW-800).
 async function loadOrdered(context, query) {
-  const stateId = query.stateId ? parsePositiveInteger(query.stateId, 'Drzava') : null;
+  const stateId = query.stateId ? parsePositiveInteger(query.stateId, 'Država') : null;
   const buyer = stateId ? context.buyers.find((entry) => entry.id === stateId) ?? null : null;
   const market = await loadOrderedWeaponsByCategory(context.simulationId);
   const state = buyer ? await loadOrderedWeaponsByCategory(context.simulationId, buyer.id) : null;

@@ -17,12 +17,12 @@ async function createDecision({ visibleTurn, ...decision }) {
 async function executeAdmissionOffer(simulationId, decision, turnNumber) {
   const { confederationId, confederationName, memberId, memberName } = decision.payload;
   const rebelId = Number(memberId);
-  if (await findConfederationMembership(simulationId, rebelId)) throw conflictError('Drzava je vec clanica konfederacije.', 'confederation_member_exists');
+  if (await findConfederationMembership(simulationId, rebelId)) throw conflictError('Država je već članica konfederacije.', 'confederation_member_exists');
   if (await areStatesAtWar(simulationId, Number(confederationId), rebelId)) {
-    throw conflictError('Drzava je u ratu sa konfederacijom.', 'confederation_at_war');
+    throw conflictError('Država je u ratu sa konfederacijom.', 'confederation_at_war');
   }
   const open = await listOpenDecisionsByKind(simulationId, 'confederation_join');
-  if (open.some((entry) => Number(entry.payload.memberId) === rebelId)) return 'Zahtjev za pristup vec ceka odgovor.';
+  if (open.some((entry) => Number(entry.payload.memberId) === rebelId)) return 'Zahtjev za pristup već čeka odgovor.';
   // Doprinos koji bi ustanici sami ponudili pri pristupu: ekonomska pravila se ne mijenjaju (kao REQ-SW-796).
   const option = await loadMandateOptionState(rebelId, 'foreign.confederation', 'foreign');
   const { contributionPercent } = normalizeMandateParams('foreign.confederation', option.params);
@@ -33,7 +33,7 @@ async function executeAdmissionOffer(simulationId, decision, turnNumber) {
     visibleTurn: turnNumber
   });
   await requestPlayerVotes(simulationId, { id: joinId, stateId: Number(confederationId), payload, visibleTurn: turnNumber }, createDecision);
-  return `Ponuda prihvacena: prijem u konfederaciju ${confederationName} ide na glasanje clanica.`;
+  return `Ponuda prihvaćena: prijem u konfederaciju ${confederationName} ide na glasanje članica.`;
 }
 
 export { executeAdmissionOffer };

@@ -23,19 +23,19 @@ function resolveCreditRepaymentPlan(amount, interestPercent, installmentCount) {
 
 async function ensureTransferStatesInSimulation(simulationId, fromStateId, toStateId) {
   if (fromStateId === toStateId) {
-    throw new Error('Drzava posiljalac i primalac ne mogu biti isti.');
+    throw new Error('Država pošiljalac i primalac ne mogu biti isti.');
   }
 
   const fromStateRow = await getStateInSimulation(simulationId, fromStateId);
 
   if (!fromStateRow) {
-    throw new Error('Drzava posiljalac nije pronadjena u ovoj simulaciji.');
+    throw new Error('Država pošiljalac nije pronađena u ovoj simulaciji.');
   }
 
   const toStateRow = await getStateInSimulation(simulationId, toStateId);
 
   if (!toStateRow) {
-    throw new Error('Drzava primalac nije pronadjena u ovoj simulaciji.');
+    throw new Error('Država primalac nije pronađena u ovoj simulaciji.');
   }
 }
 
@@ -53,7 +53,7 @@ async function applyTransferBudgets(simulationId, fromStateId, toStateId, amount
   );
 
   if (Number(debitResult.changes ?? 0) !== 1) {
-    throw new Error('Drzava posiljalac nema dovoljno budzeta za trazeni transfer.');
+    throw new Error('Država pošiljalac nema dovoljno budžeta za traženi transfer.');
   }
   await recordStateExpense(fromStateId, STATE_EXPENSE.BUDGET_TRANSFER, amount);
 

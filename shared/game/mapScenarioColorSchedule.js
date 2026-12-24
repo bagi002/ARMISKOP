@@ -19,22 +19,22 @@ function normalizeEntry(entry, stateName, index) {
     result.fromYear = year;
   }
   if (entry.event !== undefined && entry.event !== null && entry.event !== '') {
-    if (!NAME_EVENT_KEYS.has(entry.event)) return fail(`${label}: nepoznat dogadjaj "${entry.event}".`);
+    if (!NAME_EVENT_KEYS.has(entry.event)) return fail(`${label}: nepoznat događaj "${entry.event}".`);
     result.event = entry.event;
   }
-  if (result.fromYear === undefined && result.event === undefined) return fail(`${label}: treba godina ili dogadjaj.`);
+  if (result.fromYear === undefined && result.event === undefined) return fail(`${label}: treba godina ili događaj.`);
   if (typeof entry.note === 'string' && entry.note.trim()) result.note = entry.note.trim().slice(0, 160);
   return { entry: result };
 }
 
 function normalizeScenarioColorSchedules(raw, knownNames) {
   if (raw === undefined || raw === null) return { colorSchedule: {} };
-  if (typeof raw !== 'object' || Array.isArray(raw)) return fail('Promjene boje moraju biti zapis po imenu drzave.');
+  if (typeof raw !== 'object' || Array.isArray(raw)) return fail('Promjene boje moraju biti zapis po imenu države.');
   const colorSchedule = {};
   for (const [stateName, list] of Object.entries(raw)) {
-    if (!knownNames.has(stateName)) return fail(`Promjena boje za nepostojecu drzavu "${stateName}".`);
-    if (!Array.isArray(list)) return fail(`Promjene boje drzave "${stateName}" moraju biti lista.`);
-    if (list.length > MAX_COLOR_SCHEDULE_ENTRIES) return fail(`Drzava "${stateName}" ima najvise ${MAX_COLOR_SCHEDULE_ENTRIES} promjena boje.`);
+    if (!knownNames.has(stateName)) return fail(`Promjena boje za nepostojeću državu "${stateName}".`);
+    if (!Array.isArray(list)) return fail(`Promjene boje države "${stateName}" moraju biti lista.`);
+    if (list.length > MAX_COLOR_SCHEDULE_ENTRIES) return fail(`Država "${stateName}" ima najviše ${MAX_COLOR_SCHEDULE_ENTRIES} promjena boje.`);
     const entries = [];
     for (const [index, item] of list.entries()) {
       const normalized = normalizeEntry(item, stateName, index);

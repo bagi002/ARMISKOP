@@ -27,7 +27,7 @@ import { buildEditionVisuals } from './chronicleVisualsService.js';
 async function loadTurnOrThrow(simulationIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const turn = await findSimulationTurn(simulationId);
-  if (!turn) throw notFoundError('Simulacija nije pronadjena.', 'simulation_not_found');
+  if (!turn) throw notFoundError('Simulacija nije pronađena.', 'simulation_not_found');
   return { simulationId, turn };
 }
 
@@ -82,12 +82,12 @@ async function getChronicleEdition(simulationIdValue, turnValue) {
   const { simulationId, turn } = await loadTurnOrThrow(simulationIdValue);
   const turnNumber = Number(turnValue);
   if (!Number.isInteger(turnNumber) || turnNumber < 0) {
-    throw notFoundError('Izdanje hronike nije pronadjeno.', 'chronicle_edition_not_found');
+    throw notFoundError('Izdanje hronike nije pronađeno.', 'chronicle_edition_not_found');
   }
   const edition = turnNumber === turn.turnNumber
     ? await ensureCurrentEdition(simulationId, turnNumber)
     : await findChronicleEdition(simulationId, turnNumber);
-  if (!edition) throw notFoundError('Izdanje hronike nije pronadjeno.', 'chronicle_edition_not_found');
+  if (!edition) throw notFoundError('Izdanje hronike nije pronađeno.', 'chronicle_edition_not_found');
   return presentWithVisuals(simulationId, edition);
 }
 

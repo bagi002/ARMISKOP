@@ -60,7 +60,7 @@ async function ensureStateCapitals(simulationId, map) {
 
 async function ensureCityCanBeCapital(simulationId, city) {
   if (isCityOccupied(await findSimulationMap(simulationId), city)) {
-    throw conflictError(`${city.name} je okupiran grad i ne moze biti glavni grad dok se ne potpise mir.`, 'city_occupied');
+    throw conflictError(`${city.name} je okupiran grad i ne može biti glavni grad dok se ne potpiše mir.`, 'city_occupied');
   }
 }
 

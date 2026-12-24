@@ -121,7 +121,7 @@ async function executeAction(simulationId, stateId, action) {
     const sponsor = await loadSponsor(simulationId, stateId);
     const situation = await loadKinSituation(simulationId, sponsor);
     if (!assertHostCandidate(await listHostCandidates(simulationId, sponsor, situation.foreignCities), action.hostStateId)) {
-      return { skipped: 'Host vise nije validan za vladu u egzilu.' };
+      return { skipped: 'Host više nije validan za vladu u egzilu.' };
     }
     await foundExileGovernment(simulationId, stateId, {
       name: action.name,
@@ -157,7 +157,7 @@ async function applyFormStateGoalTurn(simulationId) {
     try {
       action = await planForState(simulationId, stateId);
     } catch (error) {
-      console.error(`Plan form_state za drzavu ${stateId} nije uspio:`, error);
+      console.error(`Plan form_state za državu ${stateId} nije uspio:`, error);
       continue;
     }
     if (!action) continue;
@@ -165,7 +165,7 @@ async function applyFormStateGoalTurn(simulationId) {
       const result = await executeAction(simulationId, stateId, action);
       if (result.done) updated.push({ stateId, ...action, note: result.done });
     } catch (error) {
-      console.error(`form_state akcija (${action.type}) za drzavu ${stateId} nije uspjela:`, error.message);
+      console.error(`form_state akcija (${action.type}) za državu ${stateId} nije uspjela:`, error.message);
     }
   }
   return { updated };

@@ -43,7 +43,7 @@ function KinUprisingSection({ record, form, busy, onLaunch }) {
     <div className="kin-section">
       <p className="ui-muted">
         Ustaju gradovi u kojima je tvoja nacija iznad {formatPercent(record.majorityPercent)} (Red i mir domaćina podiže prag).
-        Sto više sunarodnika u gradu, to veća teritorija ustanka. Rat vodi {movement?.name ?? (form.name.trim() || 'nova vlada u egzilu')},
+        Što više sunarodnika u gradu, to veća teritorija ustanka. Rat vodi {movement?.name ?? (form.name.trim() || 'nova vlada u egzilu')},
         ne tvoja država; postojeća vlada može odbiti ako je ekstremno slaba i u lošim odnosima sa tobom.
       </p>
       {record.uprisingBlocker ? <p className="ui-muted">{record.uprisingBlocker}</p> : null}

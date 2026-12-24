@@ -45,7 +45,7 @@ async function resolveSecessionOffer(ctx, war, history) {
   const { stateId, simulationId } = ctx.world;
   const { confederationStateId, republicStateId } = war.crisis;
   const targetId = stateId === confederationStateId ? republicStateId : confederationStateId;
-  if (!war.peaceRule(stateId, targetId).allowed) return { note: 'o miru odlucuju konfederacija i republika' };
+  if (!war.peaceRule(stateId, targetId).allowed) return { note: 'o miru odlučuju konfederacija i republika' };
   const members = await listMemberStateIds(simulationId, confederationStateId);
   const points = await cachedInPhase(`ownArmyPoints:${simulationId}`, () => loadOwnArmyPoints(simulationId));
   const front = assessSecessionFront(war, stateId, ctx.map, points, members);
@@ -79,7 +79,7 @@ async function resolveSecessionOffer(ctx, war, history) {
 async function resolveOffer(ctx, war, history, assessment) {
   if (war.crisis) return resolveSecessionOffer(ctx, war, history);
   const opponents = opponentsOf(ctx, war);
-  if (!opponents.length) return { note: 'o miru pregovara konfederacija, ne clanica' };
+  if (!opponents.length) return { note: 'o miru pregovara konfederacija, ne članica' };
   const decisive = hasDecisiveLead(ctx.points.get(ctx.world.stateId), opponents.reduce((sum, entry) => sum + entry.points, 0));
   const lossTarget = pickPeaceTarget(opponents, 'loss');
   // Ne nudi "izgubljen rat" dok se teritorija vraca ili dok drzimo prednost na terenu (REQ-SW-563).
@@ -125,12 +125,12 @@ async function planWar(ctx, war, out) {
   out.wars.push({ warId: war.warId, name: war.name, ...assessment, ceasefire: ctx.ceasefire.has(war.warId) });
   out.notes.push(lossNote(war, assessment));
   if (ctx.ceasefire.has(war.warId)) {
-    out.skipped.push(`${war.name}: prekid vatre vec vazi.`);
+    out.skipped.push(`${war.name}: prekid vatre već važi.`);
     return;
   }
   const inWar = (decision) => Number(decision.payload.warId) === war.warId;
   if (ctx.open.some((decision) => inWar(decision) && Number(decision.payload.fromStateId) === world.stateId)) {
-    out.skipped.push(`${war.name}: ponuda mira vec ceka odgovor.`);
+    out.skipped.push(`${war.name}: ponuda mira već čeka odgovor.`);
     return;
   }
   if (ctx.open.some((decision) => inWar(decision) && decision.stateId === world.stateId)) {
@@ -144,19 +144,19 @@ async function planWar(ctx, war, out) {
   }
   if (!offer.target) return;
   if (offer.kind !== 'loss' && isOfferCoolingDown(ctx.recent, { warId: war.warId, fromStateId: world.stateId, turnNumber: ctx.turnNumber })) {
-    out.skipped.push(`${war.name}: nasa ponuda je nedavno odbijena; nova posle ${OFFER_COOLDOWN_TURNS} poteza.`);
+    out.skipped.push(`${war.name}: naša ponuda je nedavno odbijena; nova poslije ${OFFER_COOLDOWN_TURNS} poteza.`);
     return;
   }
-  const targetName = world.stateNames.get(offer.target.stateId) ?? `Drzava ${offer.target.stateId}`;
+  const targetName = world.stateNames.get(offer.target.stateId) ?? `Država ${offer.target.stateId}`;
   out.actions.push({
     warId: war.warId, warName: war.name, targetId: offer.target.stateId, targetName, kind: offer.kind, terms: offer.terms, reasons: offer.reasons,
-    reason: `${war.name}: ${KIND_LABELS[offer.kind]}, ponuda drzavi ${targetName}: ${describePeaceTerms(offer.terms)}, jer ${offer.reasons.join('; ')}`
+    reason: `${war.name}: ${KIND_LABELS[offer.kind]}, ponuda državi ${targetName}: ${describePeaceTerms(offer.terms)}, jer ${offer.reasons.join('; ')}`
   });
 }
 
 async function planPremierPeace(world, params, turnNumber) {
   const wars = (await listActiveWarSides(world.simulationId)).filter((war) => sideOf(war, world.stateId));
-  if (!wars.length) return { actions: [], skipped: [], notes: ['Drzava nije u ratu.'], wars: [] };
+  if (!wars.length) return { actions: [], skipped: [], notes: ['Država nije u ratu.'], wars: [] };
   const ctx = {
     world, params, turnNumber,
     ceasefire: await listCeasefireWarIds(world.simulationId, turnNumber),
@@ -179,7 +179,7 @@ async function executePremierPeace({ simulationId, plan, report, turnNumber, wor
     // Drzava igraca dobija ponudu kao pregovor sa kontra-ponudama (REQ-SW-609), ne kao odluku na cekanju.
     const negotiation = await offerToPlayer(simulationId, world, action, turnNumber);
     if (negotiation) {
-      report.actions.push({ text: `${action.reason}; ${negotiation === 'cooldown' ? 'pregovor sa ovom drzavom je u toku ili skoro zavrsen' : 'otvoren pregovor, ceka igraca'}.` });
+      report.actions.push({ text: `${action.reason}; ${negotiation === 'cooldown' ? 'pregovor sa ovom državom je u toku ili skoro završen' : 'otvoren pregovor, čeka igrača'}.` });
       continue;
     }
     await withTransaction(() => createPendingDecision({
@@ -191,7 +191,7 @@ async function executePremierPeace({ simulationId, plan, report, turnNumber, wor
       summary: `${world.stateName} nudi: ${describePeaceTerms(action.terms)} u ratu ${action.warName} (${action.reasons.join('; ')}).`,
       visibleTurn: turnNumber
     }));
-    report.actions.push({ text: `${action.reason}; ceka odgovor.` });
+    report.actions.push({ text: `${action.reason}; čeka odgovor.` });
   }
 }
 

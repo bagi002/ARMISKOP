@@ -18,21 +18,21 @@ import { buildBudgetSignature } from './premierWorldService.js';
 function describeLine(line) {
   const change = line.currentShare === line.share ? `ostaje ${line.share}%` : `${line.currentShare}% -> ${line.share}%`;
   const reasons = line.reasons.length ? `; ${line.reasons.join(', ')}` : '';
-  return `${line.label}: ${change} (obavezno ${eur(line.mandatory)}, zeljeno ${eur(line.desired)}, tezina ${line.weight}${reasons})`;
+  return `${line.label}: ${change} (obavezno ${eur(line.mandatory)}, željeno ${eur(line.desired)}, težina ${line.weight}${reasons})`;
 }
 
 function cycleNote(trigger, cycle, params, turnNumber) {
   if (trigger.due) {
-    const lock = trigger.locked ? ' GM je zakljucao procente, pa je ovo samo predlog.' : '';
+    const lock = trigger.locked ? ' GM je zaključao procente, pa je ovo samo predlog.' : '';
     return `Ciklus u ovom potezu (${trigger.trigger}).${lock}`;
   }
-  return `Bez ciklusa do poteza ${resolveNextRegularTurn(cycle, params, turnNumber)} ili vanrednog okidaca.`;
+  return `Bez ciklusa do poteza ${resolveNextRegularTurn(cycle, params, turnNumber)} ili vanrednog okidača.`;
 }
 
 async function planPremierBudget(world, params, turnNumber) {
   const strategy = await loadStateStrategy(world.stateId);
   const input = await loadBudgetInput(world, params.cycleTurns, strategy.profile);
-  if (!input) return { actions: [], skipped: ['Drzava nema podijeljen budzet.'], notes: [] };
+  if (!input) return { actions: [], skipped: ['Država nema podijeljen budžet.'], notes: [] };
   const signature = buildBudgetSignature(world);
   const cycle = await loadBudgetCycleState(world.stateId);
   const trigger = resolveBudgetTrigger({
@@ -76,7 +76,7 @@ async function executePremierBudget({ simulationId, stateId, plan, report, turnN
       signature: plan.signature
     });
   });
-  report.actions.push({ text: plan.trigger.apply ? `Budzet primijenjen (${plan.trigger.trigger}).` : `Predlog budzeta bez primjene (${plan.trigger.trigger}).` });
+  report.actions.push({ text: plan.trigger.apply ? `Budžet primijenjen (${plan.trigger.trigger}).` : `Predlog budžeta bez primjene (${plan.trigger.trigger}).` });
   plan.actions.forEach((action) => report.actions.push({ text: action.reason }));
   if (plan.trigger.apply && plan.input.isConfederation) await sendBudgetRequests({ simulationId, stateId, plan, report, turnNumber });
 }

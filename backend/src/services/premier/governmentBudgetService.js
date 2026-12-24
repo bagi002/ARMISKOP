@@ -43,7 +43,7 @@ async function getGovernmentBudgetRecord(simulationIdValue, stateIdValue) {
 
 async function saveStrategyProfileRecord(simulationIdValue, stateIdValue, payload) {
   const { simulation, state } = await loadContext(simulationIdValue, stateIdValue);
-  if (!isStrategyProfile(payload?.profile)) throw validationError('Nepoznat strateski profil.', 'invalid_strategy_profile');
+  if (!isStrategyProfile(payload?.profile)) throw validationError('Nepoznat strateški profil.', 'invalid_strategy_profile');
   await saveGmStrategyProfile(state.id, payload.profile);
   return getGovernmentBudgetRecord(simulation.id, state.id);
 }
@@ -61,7 +61,7 @@ async function saveBudgetOverrideRecord(simulationIdValue, stateIdValue, payload
   const { simulation, state, turnNumber } = await loadContext(simulationIdValue, stateIdValue);
   if (payload?.active) {
     if ((await lockGovernmentBudget(state.id, turnNumber)) === null) {
-      throw conflictError('Premijer nema ukljucenu opciju budzeta.', 'premier_budget_disabled');
+      throw conflictError('Premijer nema uključenu opciju budžeta.', 'premier_budget_disabled');
     }
   } else {
     await saveBudgetOverride(state.id, null);

@@ -12,11 +12,11 @@ async function findTransferableWeaponStack(simulationId, armyId, stackId, quanti
   const sourceStack = await findArmyWeaponStackRow(simulationId, armyId, stackId);
 
   if (!sourceStack) {
-    throw new Error('Stack naoruzanja nije pronadjen u izabranoj vojsci.');
+    throw new Error('Stack naoružanja nije pronađen u izabranoj vojsci.');
   }
 
   if (quantity > Number(sourceStack.quantity)) {
-    throw new Error(`Kolicina za ${actionLabel} je veca od dostupne kolicine u stack-u.`);
+    throw new Error(`Količina za ${actionLabel} je veća od dostupne količine u stack-u.`);
   }
 
   return sourceStack;

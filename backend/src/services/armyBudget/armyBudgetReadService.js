@@ -51,7 +51,7 @@ async function loadBudgetState(simulationIdValue, stateIdValue) {
   const state = await loadStateOrThrow(simulation.id, stateIdValue);
   await syncStatePots(state.id);
   const balances = await loadPotBalances(state.id);
-  if (!balances) throw conflictError('Ova drzava nema podeljen budzet (UN vojske trose iz UN trezora).', 'budget_not_split');
+  if (!balances) throw conflictError('Ova država nema podijeljen budžet (UN vojske troše iz UN trezora).', 'budget_not_split');
   return { simulation, state, military: balances[STATE_BUDGET.MILITARY] };
 }
 

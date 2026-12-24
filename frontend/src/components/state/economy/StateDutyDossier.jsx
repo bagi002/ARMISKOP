@@ -31,7 +31,7 @@ function UpkeepTableButton({ upkeep }) {
 // Dosije izabrane obaveze kao službeni dokument (REQ-SW-1387, REQ-SW-1428). Održavanje i UN imaju izvještaj i kad nema dospjele stavke.
 function StateDutyDossier({ duty, filter, record, simulationId, stateId, timeline, returnTo, onChanged, onOpenLedger }) {
   const { ownsState } = useMultiplayer();
-  if (!duty && filter !== 'upkeep' && filter !== 'un') return <Dossier empty={{ title: 'Nema izabrane obaveze', message: 'Izaberi stavku u spisku ili drugi filter.' }} />;
+  if (!duty && filter !== 'upkeep' && filter !== 'un') return <Dossier empty={{ title: 'Nema izabrane obaveze', message: 'Izaberi štavku u spisku ili drugi filter.' }} />;
   const { debt, contract, incoming } = duty ?? {};
   const canRepay = debt && !incoming && ownsState(stateId) && debt.status === 'active' && REPAYABLE_KINDS.has(debt.kind);
   const contractLink = contract ? marketContractLink(simulationId, contract.armyId, contract.id, returnTo) : null;

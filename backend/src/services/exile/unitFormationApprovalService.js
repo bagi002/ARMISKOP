@@ -43,12 +43,12 @@ async function resolveExileFormation(simulationId, armyId) {
 }
 
 async function requestUnitFormation(simulationId, armyId, exile, payload) {
-  if (!exile.patron) throw conflictError('Vlada u egzilu nema maticnu drzavu koja moze odobriti formiranje jedinice.', 'formation_patron_missing');
+  if (!exile.patron) throw conflictError('Vlada u egzilu nema matičnu državu koja može odobriti formiranje jedinice.', 'formation_patron_missing');
   const { turnNumber } = await findSimulationTimeline(simulationId);
   const rejection = await findRecentRejection(simulationId, exile.state.id, exile.patron.stateId, turnNumber);
   if (rejection) {
     throw conflictError(
-      `${exile.patron.name} je odbila formiranje jedinice u potezu ${rejection.resolvedTurn}; novi zahtjev je moguc od poteza ${rejection.resolvedTurn + REJECTION_PAUSE_TURNS + 1}.`,
+      `${exile.patron.name} je odbila formiranje jedinice u potezu ${rejection.resolvedTurn}; novi zahtjev je moguć od poteza ${rejection.resolvedTurn + REJECTION_PAUSE_TURNS + 1}.`,
       'formation_recently_rejected'
     );
   }
@@ -59,7 +59,7 @@ async function requestUnitFormation(simulationId, armyId, exile, payload) {
     optionKey: 'foreign.consent',
     kind: UNIT_FORMATION_KIND,
     payload: { movementStateId: exile.state.id, movementName: exile.state.name, armyId, group: payload },
-    summary: `${exile.state.name} trazi odobrenje za formiranje jedinice (${payload.personnel ?? 0} vojnika).`,
+    summary: `${exile.state.name} traži odobrenje za formiranje jedinice (${payload.personnel ?? 0} vojnika).`,
     visibleTurn: turnNumber
   });
   return { pending: true, decisionId, patron: exile.patron };
@@ -70,7 +70,7 @@ async function executeUnitFormationApproval(simulationId, decision) {
   const { armyId, group, movementName } = decision.payload;
   const exile = await resolveExileFormation(simulationId, Number(armyId));
   if (exile && exile.patron?.stateId !== decision.stateId) {
-    throw conflictError('Odobrenje daje samo trenutna maticna drzava.', 'formation_patron_changed');
+    throw conflictError('Odobrenje daje samo trenutna matična država.', 'formation_patron_changed');
   }
   await createSimulationArmyGroup(simulationId, Number(armyId), { ...group, type: 'unit' }, { transactional: false });
   const [row] = await all(

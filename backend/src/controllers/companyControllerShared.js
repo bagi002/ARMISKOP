@@ -14,7 +14,7 @@ function respond(handler, successStatus = 200) {
         response.status(error.statusCode).json({ message: error.message, code: error.code });
         return;
       }
-      response.status(error.message === 'Simulacija nije pronadjena.' ? 404 : 400).json({ message: error.message });
+      response.status(error.message === 'Simulacija nije pronađena.' ? 404 : 400).json({ message: error.message });
     }
   };
 }

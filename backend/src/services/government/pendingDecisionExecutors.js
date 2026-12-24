@@ -21,11 +21,11 @@ async function executeDeclareWar(simulationId, decision) {
 async function executeJoinWar(simulationId, decision) {
   const { warId, side, friendId } = decision.payload;
   const war = (await listActiveWarSides(simulationId)).find((entry) => entry.warId === Number(warId));
-  if (!war || !war.sides[side]?.includes(Number(friendId))) throw conflictError('Prijatelj vise ne ratuje na toj strani.', 'join_war_stale');
-  if (war.participants.some((entry) => entry.stateId === decision.stateId)) throw conflictError('Drzava vec ucestvuje u ovom ratu.', 'already_at_war');
+  if (!war || !war.sides[side]?.includes(Number(friendId))) throw conflictError('Prijatelj više ne ratuje na toj strani.', 'join_war_stale');
+  if (war.participants.some((entry) => entry.stateId === decision.stateId)) throw conflictError('Država već učestvuje u ovom ratu.', 'already_at_war');
   await joinWarParticipants(simulationId, Number(warId), { side, participantIds: [decision.stateId], expectedVersion: undefined });
   await syncConfederationMemberWars(simulationId, { warId: Number(warId), allowDeclare: false });
-  return `Drzava je usla u rat "${war.name}".`;
+  return `Država je ušla u rat "${war.name}".`;
 }
 
 const TERRITORIAL_PRINCIPLE = Object.freeze({ status_quo: 'status_quo_ante', keep_occupied: 'uti_possidetis' });
@@ -64,7 +64,7 @@ async function executePeaceOffer(simulationId, decision) {
   const war = (await listActiveWarSides(simulationId)).find((entry) => entry.warId === Number(warId));
   const from = war?.participants.find((entry) => entry.stateId === Number(fromStateId));
   const to = war?.participants.find((entry) => entry.stateId === decision.stateId);
-  if (!from || !to || from.side === to.side) throw conflictError('Rat vise nije aktivan izmedju ove dvije drzave.', 'peace_offer_stale');
+  if (!from || !to || from.side === to.side) throw conflictError('Rat više nije aktivan između ove dvije države.', 'peace_offer_stale');
   await insertPeaceAgreementRecord(simulationId, Number(warId), buildPeacePayload(terms, from, to, `${fromStateName} - ${decision.stateName}`, await listExitingMembers(simulationId, war, from)));
   return `Potpisano: ${describePeaceTerms(terms)}.`;
 }

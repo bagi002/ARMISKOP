@@ -89,7 +89,7 @@ async function mergeStateAgreements(simulationId, { host, absorbed, turn }) {
   await mergeProcurement(simulationId, host.id, absorbed.id);
   await mergeTreaties(simulationId, host.id, absorbed.id, turn);
   await run(
-    `UPDATE simulation_treaty_offers SET status = 'withdrawn', resolved_turn = ?, result_note = 'Drzava se ujedinila'
+    `UPDATE simulation_treaty_offers SET status = 'withdrawn', resolved_turn = ?, result_note = 'Država se ujedinila'
      WHERE simulation_id = ? AND status = 'pending' AND (from_state_id = ? OR to_state_id = ?);`,
     [turn, simulationId, absorbed.id, absorbed.id]
   );

@@ -1,7 +1,7 @@
 import { listWeaponModernizationPresetRecords } from '../services/simulationWeaponModernizationPresetService.js';
 
 function resolveStatusCode(message) {
-  return message === 'Simulacija nije pronadjena.' ? 404 : 400;
+  return message === 'Simulacija nije pronađena.' ? 404 : 400;
 }
 
 async function listWeaponModernizationPresets(request, response) {

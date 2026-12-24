@@ -1,6 +1,7 @@
 import { resolveRelationLevel } from '../../../shared/diplomacy/index.js';
 import { TREATY_KINDS } from './diplomacyUi.js';
 import { summarizeKin } from './kinDossierUi.js';
+import { matchesSearch } from './searchText.js';
 
 // Redovi, filteri i sortiranje kartice Odnosi (REQ-SW-680). Ciste funkcije.
 const LEVEL_TONES = Object.freeze({ friendly: 'green', warm: 'green', neutral: 'neutral', cold: 'gold', hostile: 'red' });
@@ -104,10 +105,9 @@ function buildRelationRows(stateId, {
 function selectRelationRows(rows, { query = '', filter = 'all', sort = 'priority' } = {}) {
   const match = (RELATION_FILTERS.find((entry) => entry.key === filter) ?? RELATION_FILTERS[0]).match;
   const { compare } = RELATION_SORTS.find((entry) => entry.key === sort) ?? RELATION_SORTS[0];
-  const needle = query.trim().toLocaleLowerCase();
   // Uz sunarodnike je „važno prvo“ država u kojoj ih je najviše.
   const order = filter === 'kin' && sort === 'priority' ? (a, b) => b.kin.population - a.kin.population || compare(a, b) : compare;
-  return rows.filter((row) => match(row) && row.name.toLocaleLowerCase().includes(needle)).sort(order);
+  return rows.filter((row) => match(row) && matchesSearch(query, row.name)).sort(order);
 }
 
 // Prazni filteri se ne nude, osim ukljucenog i Rata (nula je tu odgovor).

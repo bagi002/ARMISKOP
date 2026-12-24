@@ -1,5 +1,6 @@
 import { matchesStateFilter } from './stateFilterUi.js';
 import { orientCompare, readSortDirection, withParam } from './educationDirectoryUi.js';
+import { matchesSearch } from './searchText.js';
 
 const STATUS_FILTERS = Object.freeze([
   { value: '', label: 'Svi' },
@@ -39,8 +40,7 @@ function matchesStatus(engineer, status) {
 }
 
 function matchesQuery(engineer, query) {
-  return !query || [engineer.fullName, engineer.factoryName, engineer.cityName, engineer.universityName]
-    .some((value) => String(value ?? '').toLocaleLowerCase('sr').includes(query));
+  return matchesSearch(query, engineer.fullName, engineer.factoryName, engineer.cityName, engineer.universityName);
 }
 
 // Država filtrira po državi u kojoj inženjer radi ili čije je državljanstvo.

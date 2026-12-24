@@ -31,7 +31,7 @@ function ensureMemberIsNotEnemy(member, participantRows, sideKey, roleLabel, con
   }
 
   throw conflictError(
-    `${roleLabel}: ${member.name} je aktivan ucesnik suprotne strane rata, pa njena teritorija ne moze biti nosilac za ${confederationName}.`,
+    `${roleLabel}: ${member.name} je aktivan učesnik suprotne strane rata, pa njena teritorija ne može biti nosilac za ${confederationName}.`,
     'territorial_actor_is_enemy'
   );
 }
@@ -56,14 +56,14 @@ async function resolveTerritorialActor({
 
   if (members.length === 0) {
     throw validationError(
-      `${roleLabel}: konfederacija ${participantRow.state_name_snapshot} nema nijednu clanicu koja bi nosila teritoriju.`,
+      `${roleLabel}: konfederacija ${participantRow.state_name_snapshot} nema nijednu članicu koja bi nosila teritoriju.`,
       'confederation_without_members'
     );
   }
 
   if (territorialStateId === null || territorialStateId === undefined) {
     throw validationError(
-      `${roleLabel}: za konfederaciju ${participantRow.state_name_snapshot} mora se izabrati clanica koja nosi teritoriju.`,
+      `${roleLabel}: za konfederaciju ${participantRow.state_name_snapshot} mora se izabrati članica koja nosi teritoriju.`,
       'territorial_actor_required'
     );
   }
@@ -72,7 +72,7 @@ async function resolveTerritorialActor({
 
   if (!member) {
     throw validationError(
-      `${roleLabel}: izabrana drzava nije clanica konfederacije ${participantRow.state_name_snapshot}.`,
+      `${roleLabel}: izabrana država nije članica konfederacije ${participantRow.state_name_snapshot}.`,
       'territorial_actor_not_member'
     );
   }
@@ -82,12 +82,12 @@ async function resolveTerritorialActor({
   const stateRow = await findPlainStateRow(simulationId, member.stateId);
 
   if (!stateRow) {
-    throw notFoundError(`${roleLabel}: teritorijalni nosilac nije pronadjen u ovoj simulaciji.`, 'state_not_found');
+    throw notFoundError(`${roleLabel}: teritorijalni nosilac nije pronađen u ovoj simulaciji.`, 'state_not_found');
   }
 
   if (Number(stateRow.is_confederation) === 1) {
     throw validationError(
-      `${roleLabel}: teritorijalni nosilac mora biti obicna drzava, a ne konfederacija.`,
+      `${roleLabel}: teritorijalni nosilac mora biti obična država, a ne konfederacija.`,
       'territorial_actor_not_state'
     );
   }

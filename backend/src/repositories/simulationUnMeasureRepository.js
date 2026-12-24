@@ -24,7 +24,7 @@ function mapMeasureRow(row) {
     warStatus: row.war_status ?? null,
     warSide: row.war_side ?? null,
     warSideName: row.war_side === 'A' ? row.war_side_a_name : row.war_side === 'B' ? row.war_side_b_name : null,
-    states: stateIds.map((stateId, index) => ({ stateId, stateName: stateNames[index] ?? `Drzava #${stateId}` })),
+    states: stateIds.map((stateId, index) => ({ stateId, stateName: stateNames[index] ?? `Država #${stateId}` })),
     amountPerState: row.amount_per_state === null ? null : Number(row.amount_per_state),
     installmentCount: row.installment_count === null ? null : Number(row.installment_count),
     paidInstallments: Number(row.paid_installments ?? 0),
@@ -78,7 +78,7 @@ async function listMeasuresByResolutionId(simulationId, resolutionId) {
 async function loadMeasureStateNames(simulationId, stateIds) {
   const names = [];
   for (const stateId of stateIds) {
-    await ensureActiveUnMember(simulationId, stateId, 'Sve drzave obuhvacene merom moraju biti aktivne clanice UN.');
+    await ensureActiveUnMember(simulationId, stateId, 'Sve države obuhvaćene mjerom moraju biti aktivne članice UN.');
     const [row] = await all('SELECT name FROM simulation_states WHERE simulation_id = ? AND id = ?;', [
       simulationId,
       stateId
@@ -93,8 +93,8 @@ async function ensureWarMeasureAllowed(simulationId, measure, stateNames) {
     simulationId,
     measure.warId
   ]);
-  if (!warRow) throw new Error('Rat za meru UN nije pronadjen u ovoj simulaciji.');
-  if (warRow.status !== 'active') throw new Error('Mera UN o ratu moze se doneti samo za aktivan rat.');
+  if (!warRow) throw new Error('Rat za mjeru UN nije pronađen u ovoj simulaciji.');
+  if (warRow.status !== 'active') throw new Error('Mjera UN o ratu može se donijeti samo za aktivan rat.');
   if (measure.measureType === 'war_entry' && await findUnUprising(simulationId, measure.warId)) {
     throw new Error('UN ne može obavezati članice da uđu u rat nastao ustankom.');
   }
@@ -106,7 +106,7 @@ async function ensureWarMeasureAllowed(simulationId, measure, stateNames) {
   measure.stateIds.forEach((stateId, index) => {
     const participant = participants.find((row) => Number(row.state_id) === stateId);
     if (participant) {
-      throw new Error(`${stateNames[index]} vec aktivno ucestvuje u ovom ratu (strana ${participant.side}).`);
+      throw new Error(`${stateNames[index]} već aktivno učestvuje u ovom ratu (strana ${participant.side}).`);
     }
   });
 }

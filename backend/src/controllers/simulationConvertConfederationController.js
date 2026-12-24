@@ -11,8 +11,8 @@ async function postConvertToConfederation(request, response) {
     const simulation = await findSimulationById(request.params.simulationId);
     response.status(200).json({ data: simulation });
   } catch (error) {
-    const status = error.message === 'Drzava nije pronadjena u ovoj simulaciji.'
-      || error.message === 'Simulacija nije pronadjena.'
+    const status = error.message === 'Država nije pronađena u ovoj simulaciji.'
+      || error.message === 'Simulacija nije pronađena.'
       ? 404
       : 400;
     response.status(status).json({ message: error.message });

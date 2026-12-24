@@ -9,7 +9,7 @@ import { isAiControlledState } from './aiStateControl.js';
 // createArmy: false kada scenario mape odredjuje vojske drzave (REQ-SW-606), npr. republika bez vojske.
 async function bootstrapAiState(simulationId, stateId, { createArmy = true } = {}) {
   if (!(await isAiControlledState(simulationId, stateId))) {
-    throw Object.assign(new Error('Drzava nije AI drzava u ovoj partiji.'), { statusCode: 400 });
+    throw Object.assign(new Error('Država nije AI država u ovoj partiji.'), { statusCode: 400 });
   }
   const [state] = await all('SELECT name FROM simulation_states WHERE simulation_id = ? AND id = ?;', [simulationId, stateId]);
   const armies = await all('SELECT id FROM simulation_armies WHERE simulation_id = ? AND state_id = ? AND is_allied_deployment = 0;', [simulationId, stateId]);

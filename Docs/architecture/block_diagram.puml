@@ -4745,4 +4745,16 @@ ScreenPreload1007 --> ScreenMemory1007
 Screens1007 --> ScreenRecords1007
 Screens1007 --> ScreenMemory1007 : odmah posljednji, pa novi podaci
 Clear1007 --> ScreenMemory1007 : briše zapise partije
+
+' REQ-SW-1437: Tekst sa kvačicama i pretraga bez njih (#873)
+component "Tekstovi servera i pravila\n(backend/src, shared)" as Texts873
+component "Ugrađene mape i njihovi izvori\n(presets/maps, scripts/maps)" as Maps873
+component "Pretraga bez kvačica\n(searchText)" as Search873
+component "Spiskovi i birači\n(država, grad, jedinica, ponuda)" as Lists873
+component "Provjera teksta\n(playerTextScanner)" as Scanner873
+Lists873 --> Search873
+Texts873 --> Lists873 : nazivi i poruke
+Maps873 --> Lists873 : nazivi u novoj partiji
+Scanner873 ..> Texts873 : riječ bez kvačica obara test
+Scanner873 ..> Maps873
 @enduml

@@ -36,20 +36,20 @@ function RelationsArchive({ record, names, cityNames, access, desk = false }) {
   }
   return (
     <div className="diplomacy-columns">
-      <GamePanel chamfered={false} eyebrow="Izvjestaj" title="Istorija odnosa">
+      <GamePanel chamfered={false} eyebrow="Izvještaj" title="Istorija odnosa">
         <DiplomacyEventList events={record.events} names={names} />
       </GamePanel>
       <div className="sc-stack rel-archive-side">
-        <GamePanel chamfered={false} eyebrow="Izvjestaj" title="Povodi za rat">
+        <GamePanel chamfered={false} eyebrow="Izvještaj" title="Povodi za rat">
           <CasusBelliList entries={record.casusBelli} names={names} />
         </GamePanel>
-        <GamePanel chamfered={false} eyebrow="Izvjestaj" title="Završeni sporazumi">
+        <GamePanel chamfered={false} eyebrow="Izvještaj" title="Završeni sporazumi">
           <TreatyList treaties={record.treaties.filter((treaty) => treaty.status !== 'active')} names={names} access={access}
             emptyText="Nema završenih sporazuma." />
         </GamePanel>
-        <GamePanel chamfered={false} eyebrow="Izvjestaj" title="Riješene ponude">
+        <GamePanel chamfered={false} eyebrow="Izvještaj" title="Riješene ponude">
           <OfferList offers={record.offers.filter(closed)} names={names} cityNames={cityNames} access={access}
-            emptyText="Nema rijesenih ponuda." />
+            emptyText="Nema riješenih ponuda." />
           {unifications.length ? <UnificationOfferList offers={unifications} access={access} /> : null}
         </GamePanel>
       </div>

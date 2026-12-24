@@ -7,22 +7,22 @@ import { parseOptionalPositiveInteger, parsePositiveInteger } from './simulation
 
 function normalizeWeaponSalePayload(payload) {
   if (!payload || typeof payload !== 'object') {
-    throw new Error('Podaci za prodaju naoruzanja su neispravni.');
+    throw new Error('Podaci za prodaju naoružanja su neispravni.');
   }
 
-  const quantity = parsePositiveInteger(payload.quantity, 'Kolicina za prodaju');
+  const quantity = parsePositiveInteger(payload.quantity, 'Količina za prodaju');
 
   if (payload.buyerType === 'third_party') {
     return { buyerType: 'third_party', quantity };
   }
 
   if (payload.buyerType !== 'state') {
-    throw new Error('Kupac mora biti "third_party" (treca strana) ili "state" (druga drzava).');
+    throw new Error('Kupac mora biti "third_party" (treća strana) ili "state" (druga država).');
   }
 
   if (!isValidStateSaleFactor(payload.factorPercent)) {
     throw new Error(
-      `Cena prodaje drugoj drzavi mora biti ceo procenat od ${STATE_SALE_FACTOR_MIN_PERCENT} do ${STATE_SALE_FACTOR_MAX_PERCENT}% trzisne cene.`
+      `Cijena prodaje drugoj državi mora biti cijeli procenat od ${STATE_SALE_FACTOR_MIN_PERCENT} do ${STATE_SALE_FACTOR_MAX_PERCENT}% tržišne cijene.`
     );
   }
 

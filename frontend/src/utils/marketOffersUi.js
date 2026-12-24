@@ -1,4 +1,5 @@
 import { categoryLabel } from './procurementUi';
+import { matchesSearch } from './searchText.js';
 
 // Filter i sortiranje ponuda marketa (REQ-SW-160). Ključ sortiranja je `polje_smjer`; kolone registra u Nabavci
 // sortiraju isto polje kao izbor "Sortiraj" (REQ-SW-1326).
@@ -64,13 +65,11 @@ function compareOffers(left, right, { field, direction }) {
 }
 
 function filterAndSortOffers(offers, { search = '', category = 'all', companyId = 'all', onlyAvailable = false, sortKey = DEFAULT_SORT }) {
-  const term = search.trim().toLowerCase();
   const filtered = offers.filter((offer) => {
     if (category !== 'all' && offer.category !== category) return false;
     if (companyId !== 'all' && Number(offer.companyId) !== Number(companyId)) return false;
     if (onlyAvailable && offer.unavailableReason) return false;
-    if (!term) return true;
-    return [offer.name, offer.family, offer.companyName, categoryLabel(offer.category)].some((text) => String(text ?? '').toLowerCase().includes(term));
+    return matchesSearch(search, offer.name, offer.family, offer.companyName, categoryLabel(offer.category));
   });
   const sort = parseOfferSort(sortKey);
   return [...filtered].sort((left, right) => compareOffers(left, right, sort) || left.name.localeCompare(right.name));

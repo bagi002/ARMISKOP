@@ -1,15 +1,15 @@
 const notFoundMessages = new Set([
-  'Simulacija nije pronadjena.',
-  'Vojska nije pronadjena u ovoj simulaciji.',
-  'Ciljna vojska nije pronadjena u ovoj simulaciji.',
-  'Drzava ove vojske nije pronadjena u simulaciji.',
-  'Grupa nije pronadjena u izabranoj vojsci.',
-  'Stack naoruzanja nije pronadjen u izabranoj vojsci.',
-  'Trazeno naoruzanje sa marketa nije pronadjeno.'
+  'Simulacija nije pronađena.',
+  'Vojska nije pronađena u ovoj simulaciji.',
+  'Ciljna vojska nije pronađena u ovoj simulaciji.',
+  'Država ove vojske nije pronađena u simulaciji.',
+  'Grupa nije pronađena u izabranoj vojsci.',
+  'Stack naoružanja nije pronađen u izabranoj vojsci.',
+  'Traženo naoružanje sa marketa nije pronađeno.'
 ]);
 
 function resolveStatusCode(message) {
-  if (message.includes('ne moze biti obrisana dok ima naoruzanje') || message.includes('vec postoji u simulaciji')
+  if (message.includes('ne može biti obrisana dok ima naoružanje') || message.includes('već postoji u simulaciji')
     || message.includes('preko formacijske tablice') || message.includes('nivoa ispod sebe')) {
     return 409;
   }

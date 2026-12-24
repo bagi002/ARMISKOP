@@ -36,7 +36,7 @@ function runBestReturn(plan, goal) {
       .filter((entry) => entry.payback <= goal.threshold && plan.canInvest(entry.factory, entry.xp))
       .sort((left, right) => byPriority(plan, left, right) || left.payback - right.payback)[0];
     if (!best) return;
-    const reason = `povracaj oko ${Math.ceil(best.payback)} poteza (+${Math.round(best.gain)} EUR po potezu)`;
+    const reason = `povraćaj oko ${Math.ceil(best.payback)} poteza (+${Math.round(best.gain)} EUR po potezu)`;
     plan.invest(best.city, best.factory, best.xp, 'best_return', reason, { jobs: levelUpJobs(best.factory), gain: best.gain });
   }
 }
@@ -59,11 +59,11 @@ function runNewFactory(plan, goal) {
   candidates.forEach(({ city, unemployed, percent }) => {
     const cost = resolveFactoryBuildCost(city.factories.length);
     const jobs = Math.min(FACTORY_BASE_WORKERS, unemployed);
-    if (!plan.build(city, cost, 'new_factory', `${city.name}: nezaposlenost ${percent.toFixed(1)}%, nova fabrika otvara ${jobs} mesta`, { jobs })) {
+    if (!plan.build(city, cost, 'new_factory', `${city.name}: nezaposlenost ${percent.toFixed(1)}%, nova fabrika otvara ${jobs} mjesta`, { jobs })) {
       unaffordable += 1;
     }
   });
-  if (unaffordable > 0) plan.skip('new_factory', `${unaffordable} gradova ceka novu fabriku: nema dovoljno novca u ovom potezu.`);
+  if (unaffordable > 0) plan.skip('new_factory', `${unaffordable} gradova čeka novu fabriku: nema dovoljno novca u ovom potezu.`);
 }
 
 export { MAX_STEPS, citiesByUnemployment, runBestReturn, runNewFactory };

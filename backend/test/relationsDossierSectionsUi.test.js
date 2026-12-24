@@ -109,7 +109,7 @@ test('ambasada se gradi iz dosijea i osvježava Odnose', async (t) => {
   const embassy = { sender: { id: 1, name: 'Država 1' }, host: { id: 2, name: 'Država 2' }, blocker: null, level: 2, invested: 1, capacity: 2, multiplier: 1.25, upgradeCost: 45000, budget: 90000, relation: 20, forecast: null, diplomats: [], candidates: [] };
   await page.answer('GET', '/embassies/2', { data: embassy });
   assert.match(page.text(), /Ambasada nivoa 2/);
-  await click(findButton(page.view.container, 'Ulozi u ambasadu'));
+  await click(findButton(page.view.container, 'Uloži u ambasadu'));
   await page.answer('POST', '/embassies/2/invest', { data: { ...embassy, level: 3 } });
   assert.match(page.text(), /Ambasada nivoa 3/);
   assert.equal(page.reloads(), 1);

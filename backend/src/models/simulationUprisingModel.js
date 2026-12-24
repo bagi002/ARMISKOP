@@ -55,10 +55,10 @@ function planUprisingTerritory({ domain, holders, allCities, uprisingCities, tar
 
 // Razlog zbog kojeg drzava ne moze da pokrene ustanak, ili null.
 function resolveUprisingBlocker({ state, isExile, inActiveWar }) {
-  if (!state) return 'Drzava nije pronadjena.';
-  if (state.isConfederation || state.isUnEntity) return 'Ustanak moze pokrenuti samo drzava (ne konfederacija ni UN).';
-  if (!isExile) return 'Ustanak moze pokrenuti samo vlada u egzilu (drzava bez ijedne celije teritorije).';
-  if (inActiveWar) return 'Drzava jos ucestvuje u aktivnom ratu; ustanak je moguc tek kada se rat zavrsi.';
+  if (!state) return 'Država nije pronađena.';
+  if (state.isConfederation || state.isUnEntity) return 'Ustanak može pokrenuti samo država (ne konfederacija ni UN).';
+  if (!isExile) return 'Ustanak može pokrenuti samo vlada u egzilu (država bez ijedne ćelije teritorije).';
+  if (inActiveWar) return 'Država još učestvuje u aktivnom ratu; ustanak je moguć tek kada se rat završi.';
   return null;
 }
 

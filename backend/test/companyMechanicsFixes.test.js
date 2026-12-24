@@ -77,10 +77,10 @@ test('a category is harvested only without share, contract work, projects and li
 test('mothballed lines are sold after 8 idle turns in harvest, at once in crisis, never the last live line', () => {
   const line = { idleTurns: 5 };
   assert.equal(lineSaleReason(line, { redundant: false, harvested: true, inCrisis: false }), null);
-  assert.equal(lineSaleReason({ idleTurns: 8 }, { redundant: false, harvested: true, inCrisis: false }), 'kategorija u zetvi');
-  assert.equal(lineSaleReason(line, { redundant: false, harvested: true, inCrisis: true }), 'krizni rezim');
+  assert.equal(lineSaleReason({ idleTurns: 8 }, { redundant: false, harvested: true, inCrisis: false }), 'kategorija u žetvi');
+  assert.equal(lineSaleReason(line, { redundant: false, harvested: true, inCrisis: true }), 'krizni režim');
   assert.equal(lineSaleReason({ idleTurns: 30 }, { redundant: false, harvested: false, inCrisis: true }), null);
-  assert.equal(lineSaleReason({ idleTurns: 12 }, { redundant: true, harvested: false, inCrisis: false }), 'visak kapaciteta u kategoriji');
+  assert.equal(lineSaleReason({ idleTurns: 12 }, { redundant: true, harvested: false, inCrisis: false }), 'višak kapaciteta u kategoriji');
 });
 
 test('category entry may be funded by selling only as many harvested lines as needed (REQ-SW-188)', () => {

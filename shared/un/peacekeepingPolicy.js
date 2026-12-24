@@ -12,7 +12,7 @@ function normalizePeacekeepingMission(value) {
   const durationTurns = Number.isInteger(raw) ? raw : PEACEKEEPING_LIMITS.defaultDurationTurns;
   if (durationTurns < PEACEKEEPING_LIMITS.minDurationTurns || durationTurns > PEACEKEEPING_LIMITS.maxDurationTurns) {
     throw new Error(
-      `Trajanje mirovne misije mora biti ceo broj od ${PEACEKEEPING_LIMITS.minDurationTurns} do ${PEACEKEEPING_LIMITS.maxDurationTurns} poteza.`
+      `Trajanje mirovne misije mora biti cijeli broj od ${PEACEKEEPING_LIMITS.minDurationTurns} do ${PEACEKEEPING_LIMITS.maxDurationTurns} poteza.`
     );
   }
   if (value.warId == null || value.warId === '') return { durationTurns };
@@ -23,7 +23,7 @@ function normalizePeacekeepingMission(value) {
 
 function describePeacekeepingMission(mission) {
   if (!mission) return '';
-  return `Mirovna misija: clanice mogu poslati bataljon u UN vojsku na ${mission.durationTurns} poteza.`;
+  return `Mirovna misija: članice mogu poslati bataljon u UN vojsku na ${mission.durationTurns} poteza.`;
 }
 
 export { PEACEKEEPING_LIMITS, describePeacekeepingMission, normalizePeacekeepingMission };

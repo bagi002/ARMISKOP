@@ -9,11 +9,11 @@ function scoreCandidate(product, state) {
 
   if (state.existingFamilies?.includes(product.family)) {
     score += 2;
-    reasons.push('postojeci korisnik porodice');
+    reasons.push('postojeći korisnik porodice');
   }
   if (state.atWar && WAR_CATEGORIES.has(product.category)) {
     score += 2;
-    reasons.push('drzava u ratu');
+    reasons.push('država u ratu');
   }
   if (Number(product.excessStock) > 0) {
     score += 1;

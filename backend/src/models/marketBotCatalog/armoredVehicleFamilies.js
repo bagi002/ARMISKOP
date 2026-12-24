@@ -28,7 +28,7 @@ const armoredVehicleFamilies = [
     ]
   },
   {
-    key: 'afv_m113', operators: ['BiH', 'Grcka', 'Hrvatska', 'Severna Makedonija', 'Turska'], serviceUntil: null,
+    key: 'afv_m113', operators: ['BiH', 'Grčka', 'Hrvatska', 'Sjeverna Makedonija', 'Turska'], serviceUntil: null,
     profile: { attack: -0.03, defense: 0.02, health: 0.04 },
     variants: [
       { name: 'M113A1', year: 1964 }, { name: 'M113A2', year: 1979 },
@@ -41,12 +41,12 @@ const armoredVehicleFamilies = [
     variants: [{ name: 'OT M-60P', year: 1965 }, { name: 'OT M-60PB', year: 1970 }]
   },
   {
-    key: 'afv_bmp1', operators: ['Bugarska', 'Grcka', 'Rumunija', 'Severna Makedonija'], serviceUntil: null,
+    key: 'afv_bmp1', operators: ['Bugarska', 'Grčka', 'Rumunija', 'Sjeverna Makedonija'], serviceUntil: null,
     profile: { attack: 0.04, defense: -0.01, health: 0.02 },
     variants: [{ name: 'BMP-1', year: 1969 }, { name: 'BMP-1P', year: 1979 }, { name: 'MLI-84', year: 1985 }]
   },
   {
-    key: 'afv_bmp2', operators: ['Bugarska', 'Severna Makedonija'], serviceUntil: null,
+    key: 'afv_bmp2', operators: ['Bugarska', 'Sjeverna Makedonija'], serviceUntil: null,
     profile: { attack: 0.05, defense: 0, health: 0.02 },
     variants: [{ name: 'BMP-2', year: 1982 }, { name: 'BMP-2D', year: 1985 }]
   },
@@ -64,22 +64,22 @@ const armoredVehicleFamilies = [
     variants: [{ name: 'BOV-VP', year: 1983 }, { name: 'BOV-3', year: 1985 }, { name: 'BOV KIV', year: 2020 }]
   },
   {
-    key: 'afv_leonidas', operators: ['Grcka'], serviceUntil: null,
+    key: 'afv_leonidas', operators: ['Grčka'], serviceUntil: null,
     profile: { attack: -0.01, defense: 0.02, health: 0.03 },
     variants: [{ name: 'Leonidas I', year: 1982 }, { name: 'Leonidas II', year: 1987 }]
   },
   {
-    key: 'afv_hmmwv', operators: ['Albanija', 'BiH', 'Hrvatska', 'Rumunija', 'Severna Makedonija', 'Srbija'], serviceUntil: null,
+    key: 'afv_hmmwv', operators: ['Albanija', 'BiH', 'Hrvatska', 'Rumunija', 'Sjeverna Makedonija', 'Srbija'], serviceUntil: null,
     profile: { attack: -0.01, defense: 0.01, health: 0 },
     variants: [{ name: 'HMMWV M1114', year: 2000 }, { name: 'HMMWV M1151A1', year: 2008 }]
   },
   {
-    key: 'afv_jltv', operators: ['Crna Gora', 'Hrvatska', 'Kosovo', 'Rumunija', 'Severna Makedonija', 'Slovenija'], serviceUntil: null,
+    key: 'afv_jltv', operators: ['Crna Gora', 'Hrvatska', 'Kosovo', 'Rumunija', 'Sjeverna Makedonija', 'Slovenija'], serviceUntil: null,
     profile: { attack: 0, defense: 0.04, health: 0.03 },
     variants: [{ name: 'Oshkosh JLTV M1278', year: 2019 }, { name: 'Oshkosh JLTV M1280', year: 2021 }]
   },
   {
-    key: 'afv_patria', operators: ['Hrvatska', 'Severna Makedonija', 'Slovenija'], serviceUntil: null,
+    key: 'afv_patria', operators: ['Hrvatska', 'Sjeverna Makedonija', 'Slovenija'], serviceUntil: null,
     profile: { attack: 0.03, defense: 0.04, health: 0.06 },
     variants: [{ name: 'Patria AMV 8x8', year: 2008 }, { name: 'Patria AMV XP', year: 2017 }]
   },
@@ -99,7 +99,7 @@ const armoredVehicleFamilies = [
     variants: [{ name: 'M2A2 ODS Bredli', year: 2023 }, { name: 'M2A2 ODS-SA Bredli', year: 2025 }]
   },
   {
-    key: 'afv_stryker', operators: ['Bugarska', 'Severna Makedonija'], serviceUntil: null,
+    key: 'afv_stryker', operators: ['Bugarska', 'Sjeverna Makedonija'], serviceUntil: null,
     profile: { attack: 0.04, defense: 0.04, health: 0.05 },
     variants: [{ name: 'Strajker M1126 ICV', year: 2022 }, { name: 'Strajker Dragun M1296', year: 2026 }]
   },

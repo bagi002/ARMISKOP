@@ -67,7 +67,7 @@ function opposingSecessionFront(front) {
 // context = { duration, lobbySupport }: potezi rata i podrska republici (Issue #322).
 function decideSecessionOutcome(crisis, stateId, outcome, front, params, context = {}) {
   if (outcome === outcomeForWinner(crisis, stateId)) {
-    return { accept: true, reason: 'ponuda priznaje nas cilj rata' };
+    return { accept: true, reason: 'ponuda priznaje naš cilj rata' };
   }
   if (secessionRole(crisis, stateId) === 'confederation') {
     const fatigue = assessConfederationFatigue(front, params, context);
@@ -75,7 +75,7 @@ function decideSecessionOutcome(crisis, stateId, outcome, front, params, context
   }
   const loss = assessSecessionLossFor(crisis, stateId, front, params, context.duration ?? 0);
   if (loss.losing) return { accept: true, reason: 'gubimo dovoljno teritorije da prihvatimo ishod' };
-  return { accept: false, reason: loss.reason ?? 'na terenu jos nema uslova da odustanemo od cilja rata' };
+  return { accept: false, reason: loss.reason ?? 'na terenu još nema uslova da odustanemo od cilja rata' };
 }
 
 export {

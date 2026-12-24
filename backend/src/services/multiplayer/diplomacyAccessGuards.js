@@ -4,8 +4,8 @@ import { findUnification } from '../../repositories/unification/unificationRepos
 import { findStatePlayer } from '../../repositories/simulationOwnershipRepository.js';
 
 // Diplomatija za vlasnika drzave (REQ-SW-576): posiljalac ponude, primalac ponude i strana sporazuma moraju biti moji.
-const NOT_OWNER = 'Ovim upravlja drugi igrac.';
-const NOT_FOUND_OFFER = 'Ponuda nije pronadjena.';
+const NOT_OWNER = 'Ovim upravlja drugi igrač.';
+const NOT_FOUND_OFFER = 'Ponuda nije pronađena.';
 
 async function ownsStateId(ctx, stateId) {
   return Number.isInteger(stateId) && stateId > 0 && (await findStatePlayer(ctx.simulationId, stateId)) === ctx.playerId;
@@ -18,14 +18,14 @@ function paramOffer(side) {
     if (!offer) return NOT_FOUND_OFFER;
     const stateId = side === 'from' ? offer.fromStateId : offer.toStateId;
     if (await ownsStateId(ctx, Number(stateId))) return null;
-    return side === 'from' ? 'Ponudu povlaci samo drzava koja ju je poslala.' : 'Na ponudu odgovara samo drzava kojoj je upucena.';
+    return side === 'from' ? 'Ponudu povlači samo država koja ju je poslala.' : 'Na ponudu odgovara samo država kojoj je upućena.';
   };
 }
 
 // Raskid najavljuje strana saveza; bez stateId u tijelu servis uzima prvu stranu, pa mora biti i ona moja.
 async function paramTreaty(ctx) {
   const treaty = await findTreaty(ctx.simulationId, Number(ctx.params.treatyId));
-  if (!treaty) return 'Sporazum nije pronadjen.';
+  if (!treaty) return 'Sporazum nije pronađen.';
   const byStateId = Number(ctx.body?.stateId ?? treaty.stateAId);
   if (![treaty.stateAId, treaty.stateBId].includes(byStateId)) return 'Raskid najavljuje strana sporazuma.';
   return (await ownsStateId(ctx, byStateId)) ? null : NOT_OWNER;

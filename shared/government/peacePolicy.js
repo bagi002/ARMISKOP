@@ -26,7 +26,7 @@ function assessWar(input, params) {
   const territorial = [];
   if (streak >= params.losingTurns) territorial.push(`gubi teritoriju ${streak} poteza zaredom`);
   if (lostPercent > params.lostTerritoryPercent) {
-    territorial.push(`izgubljeno ${Math.round(lostPercent)}% teritorije od pocetka rata`);
+    territorial.push(`izgubljeno ${Math.round(lostPercent)}% teritorije od početka rata`);
   }
   const cashStrained = input.militaryBalance < 0;
   const reasons = cashStrained ? [...territorial, 'kasa Vojska je u minusu'] : [...territorial];
@@ -71,17 +71,17 @@ function decideCeasefireOffer({ history, assessment, weHold = 0, theyHold = 0, o
   if (hasMeaningfulLead(holdUs, holdThem)) {
     return {
       accept: false,
-      reason: `drzimo prednost na terenu (${holdUs} prema ${holdThem} celija); cekamo bolje uslove`
+      reason: `držimo prednost na terenu (${holdUs} prema ${holdThem} ćelija); čekamo bolje uslove`
     };
   }
   if (hasForceLead(ourPoints, theirPoints) && holdUs >= holdThem) {
     return {
       accept: false,
-      reason: `vojna nadmoc (${Math.round(ourPoints)} prema ${Math.round(theirPoints)} poena); cekamo bolje uslove`
+      reason: `vojna nadmoć (${Math.round(ourPoints)} prema ${Math.round(theirPoints)} poena); čekamo bolje uslove`
     };
   }
   if (hasDecisiveLead(ourPoints, theirPoints)) {
-    return { accept: false, reason: `visestruko smo jaci (${Math.round(ourPoints)} prema ${Math.round(theirPoints)} poena); rat nije izgubljen` };
+    return { accept: false, reason: `višestruko smo jači (${Math.round(ourPoints)} prema ${Math.round(theirPoints)} poena); rat nije izgubljen` };
   }
   if (assessment.lost) return { accept: true, reason: `i sami gubimo rat (${assessment.reasons.join('; ')})` };
   if (!isGainingTerritory(history, params.losingTurns)) {

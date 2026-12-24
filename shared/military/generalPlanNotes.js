@@ -63,7 +63,7 @@ function groundNotes(branch, loose, world, params) {
   if (brigades.length) {
     const full = brigades.every((node) => node.children.length >= MAX_CHILDREN);
     return [full
-      ? `Kopnena vojska: brigade pune (${brigades.length}); ${loose.length} jedinica ceka partnera za novu brigadu.`
+      ? `Kopnena vojska: brigade pune (${brigades.length}); ${loose.length} jedinica čeka partnera za novu brigadu.`
       : `Kopnena vojska: ${loose.length} jedinica ne staje u brigade (${brigades.length}): predaleko su ili im sastav ne odgovara.`];
   }
   if (maneuver.length < MIN_BRIGADE_MANEUVER) return [`Kopnena vojska: ${maneuver.length}/${MIN_BRIGADE_MANEUVER} manevarskih jedinica za brigadu.`];
@@ -77,7 +77,7 @@ function groundNotes(branch, loose, world, params) {
 
 // Napomene o jedinicama koje su ostale direktno pod vidom; actions su vec planirane radnje ovog poteza.
 function explainHierarchy(army, world, params, actions) {
-  if (params.group === false) return ['Grupisanje je iskljuceno.'];
+  if (params.group === false) return ['Grupisanje je isključeno.'];
   const planned = plannedIds(actions);
   const notes = [];
   let anyLoose = false;
@@ -89,7 +89,7 @@ function explainHierarchy(army, world, params, actions) {
     anyLoose = true;
     notes.push(...(branch.branchKind === 'air' ? airNotes(loose) : branch.branchKind === 'ground' ? groundNotes(branch, loose, world, params) : []));
   });
-  if (!anyLoose && !actions.length && !notes.length) return ['Struktura je vec sredjena: nema slobodnih jedinica za grupisanje.'];
+  if (!anyLoose && !actions.length && !notes.length) return ['Struktura je već sređena: nema slobodnih jedinica za grupisanje.'];
   return notes;
 }
 

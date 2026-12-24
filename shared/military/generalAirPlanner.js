@@ -170,7 +170,7 @@ function planWarAirRebase(world, airBlocks, sectors) {
     surplus.sort((left, right) => right.strength - left.strength || left.id - right.id).forEach((block) => {
       const target = pickNeediestFront(under, coverage);
       if (!target || coverage.get(target) >= Math.max(1, target.threat)) return;
-      const moved = rebaseToward(block, target, 'Avijacija sa visak-pokrica');
+      const moved = rebaseToward(block, target, 'Avijacija sa višak-pokrića');
       if (moved) {
         fronts.forEach((sector) => {
           if (coversSector(world, block, sector, radius) && sector !== target) {
@@ -183,7 +183,7 @@ function planWarAirRebase(world, airBlocks, sectors) {
 
   return {
     actions,
-    notes: actions.length ? [`Rat: premjestaj avijacije ka sektorima (${actions.length}).`] : []
+    notes: actions.length ? [`Rat: premještaj avijacije ka sektorima (${actions.length}).`] : []
   };
 }
 

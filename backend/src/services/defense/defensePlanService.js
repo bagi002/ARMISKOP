@@ -45,7 +45,7 @@ function resolveBudgetDue(cycle, turnNumber, params, signs, input, newGovernment
   if (!cycle) return 'prva raspodjela';
   if (turnNumber - cycle.lastCycleTurn >= params.cycleTurns) return 'redovan ciklus';
   if (!params.rebalanceOnEvents) return null;
-  if (newGovernmentBudget && cycle.lastCycleTurn < turnNumber) return 'rebalans: novi budzet vlade';
+  if (newGovernmentBudget && cycle.lastCycleTurn < turnNumber) return 'rebalans: novi budžet vlade';
   if (cycle.enemySignature !== signs.enemySignature) return 'rebalans: promjena ratova';
   if (cycle.armySignature !== signs.armySignature) return 'rebalans: promjena vojski';
   if (input.armies.some((army) => army.balance < army.obligations)) return 'rebalans: vojska ne pokriva obaveze';
@@ -56,8 +56,8 @@ async function planBudgets(world, options) {
   const params = options['defense.armyBudgets'].params;
   const airPlan = options['defense.airBases'].enabled && world.hasMap ? planAirBases(world, options['defense.airBases'].params) : null;
   const input = await loadDefenseBudgetInput(world, (airPlan?.actions.length ?? 0) * AIR_BASE_CONSTRUCTION_COST);
-  if (!input) return { actions: [], skipped: ['Drzava nema podijeljen budzet.'], notes: [] };
-  if (!input.armies.length) return { actions: [], skipped: ['Drzava nema vojsku.'], notes: [] };
+  if (!input) return { actions: [], skipped: ['Država nema podijeljen budžet.'], notes: [] };
+  if (!input.armies.length) return { actions: [], skipped: ['Država nema vojsku.'], notes: [] };
   const plan = planArmyBudgets(input, params);
   const turnNumber = await findSimulationTurnNumber(world.simulationId);
   const signs = signatures(world);
@@ -67,13 +67,13 @@ async function planBudgets(world, options) {
     ...plan.lines.map((line) => ({
       kind: 'share',
       reason: `${line.name}: ${line.percent}% priliva (~${eur(line.perTurn)}/potez; zahtjev: obavezno ${eur(line.request.mandatory)}, `
-        + `popuna ${eur(line.request.fill)}, rast ${eur(line.request.growth)}; tezina ${line.weight})`
+        + `popuna ${eur(line.request.fill)}, rast ${eur(line.request.growth)}; težina ${line.weight})`
     })),
-    ...plan.transfers.map((transfer) => ({ kind: 'transfer', reason: `Prenos ${eur(transfer.amount)} iz nerasporedjenog u ${transfer.name}` }))
+    ...plan.transfers.map((transfer) => ({ kind: 'transfer', reason: `Prenos ${eur(transfer.amount)} iz neraspoređenog u ${transfer.name}` }))
   ];
   const nextTurn = cycle ? cycle.lastCycleTurn + params.cycleTurns : turnNumber;
   const notes = [
-    `Ocekivani vojni priliv ${eur(input.income)}/potez; nerasporedjeno ${plan.unassignedPercent}% (stanje ${eur(input.unassignedBalance)}).`,
+    `Očekivani vojni priliv ${eur(input.income)}/potez; neraspoređeno ${plan.unassignedPercent}% (stanje ${eur(input.unassignedBalance)}).`,
     due ? `Raspodjela u ovom potezu (${due}).` : `Bez izmjena do poteza ${nextTurn} ili rebalansa.`
   ];
   return { actions, skipped: [], notes, budgetPlan: plan, due, turnNumber, signs };
@@ -108,7 +108,7 @@ async function planDefenseOption(key, loadedWorld, options) {
     case 'defense.armyBalance': {
       // Poslije izlaska iz KF formacije postepeno prelaze u glavnu vojsku (REQ-SW-752); tada nema obicnog rasporeda.
       const consolidation = await planMemberFormationConsolidation(world);
-      if (consolidation.length) return { actions: consolidation, skipped: [], notes: ['Gasenje formacija iz vremena federacije.'] };
+      if (consolidation.length) return { actions: consolidation, skipped: [], notes: ['Gašenje formacija iz vremena federacije.'] };
       // Automatski napravljen visak vojski vraca se u glavnu vojsku i u ratu (REQ-SW-766).
       const surplus = await planSurplusArmies(world);
       if (surplus) return { ...surplus, skipped: [] };
@@ -121,7 +121,7 @@ async function planDefenseOption(key, loadedWorld, options) {
     case 'defense.generals': {
       if (!world.armies.length) {
         const denial = await resolveStateArmyDenial(world.simulationId, world.stateId);
-        return { actions: [], skipped: [denial || 'Drzava nema vojsku.'], notes: [] };
+        return { actions: [], skipped: [denial || 'Država nema vojsku.'], notes: [] };
       }
       const generals = planEnableGenerals(world, params).map((action) => ({ ...action, kind: 'enable' }));
       const goalBias = await loadStateGoalBias(world.simulationId, world.stateId);
@@ -154,7 +154,7 @@ async function buildDefensePreview(simulationId, stateId) {
         notes: plan.notes ?? []
       };
     } catch (error) {
-      preview[key] = { actions: [], skipped: [`Greska pregleda: ${error.message}`], notes: [] };
+      preview[key] = { actions: [], skipped: [`Greška pregleda: ${error.message}`], notes: [] };
     }
   }
   return preview;

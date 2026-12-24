@@ -26,7 +26,7 @@ function LedgerTransactions({ transactions, kind }) {
 }
 
 function LedgerDetail({ record, item, period, kind, views, onOpenRelated }) {
-  if (!item) return <EmptyState title="Izaberi stavku" message="Otvori red za knjiženi iznos, procjenu i povezane podatke." announce={false} />;
+  if (!item) return <EmptyState title="Izaberi štavku" message="Otvori red za knjiženi iznos, procjenu i povezane podatke." announce={false} />;
   const target = resolveRelatedLedgerView(views, kind, item.key);
   const selectedTurn = period.ledger.turnNumber;
   const last = record.expenses?.last;

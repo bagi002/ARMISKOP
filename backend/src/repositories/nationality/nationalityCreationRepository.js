@@ -11,7 +11,7 @@ async function seedStateNationalities(simulationId, setup) {
   const titular = new Map();
   for (const state of states) {
     const nationalityId = idByKey.get(setup.stateNationalities[state.name]);
-    if (!nationalityId) throw new Error(`Drzava "${state.name}" nema titularnu nacionalnost.`);
+    if (!nationalityId) throw new Error(`Država "${state.name}" nema titularnu nacionalnost.`);
     await setTitularNationality(state.id, nationalityId);
     titular.set(Number(state.id), nationalityId);
   }

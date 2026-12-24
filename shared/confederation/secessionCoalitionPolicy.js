@@ -65,7 +65,7 @@ function assessSecessionChance({ republicPoints = 0, federalPoints = 0, partners
   const chance = Math.min(rules.chanceMax, Math.round(shareOf(own + allied, federal) + bonus));
   const alone = Math.round(shareOf(own, federal));
   const names = partners.map((partner) => partner.name).join(', ');
-  const reason = `sansa ${chance}% (sama ${alone}%${names ? `, saveznici: ${names}` : ', bez saveznika'}, strana podrska ${positive(foreignSupport)})`;
+  const reason = `šansa ${chance}% (sama ${alone}%${names ? `, saveznici: ${names}` : ', bez saveznika'}, strana podrška ${positive(foreignSupport)})`;
   return { chance, alone, ready: chance >= rules.chanceMin, reason };
 }
 

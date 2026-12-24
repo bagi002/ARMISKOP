@@ -46,7 +46,7 @@ async function breakTreatiesOnWar(simulationId, aggressorIds, targetIds, turn) {
       await endTreaty(treaty.id, 'broken', turn, 'war');
       const applied = await applyDiplomacyEvent(simulationId, {
         turn, stateAId: aggressor, stateBId: target, kind: 'treaty_broken',
-        reputationDelta: REPUTATION_DELTAS.treatyBroken, note: `${label} prekrsen objavom rata`, refKey: `treaty_broken:${treaty.id}`
+        reputationDelta: REPUTATION_DELTAS.treatyBroken, note: `${label} prekršen objavom rata`, refKey: `treaty_broken:${treaty.id}`
       });
       if (!applied) continue;
       everyone = everyone ?? (await listDiplomacyStates(simulationId));

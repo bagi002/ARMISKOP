@@ -2,15 +2,15 @@ import { nameKey } from '../naming/uniqueNames.js';
 
 // Podrazumevana imena fabrika: vrsta + naziv (npr. Celicana Iskra, Rafinerija Zora).
 const FACTORY_NAME_TYPES = Object.freeze([
-  'Celicana', 'Livnica', 'Rafinerija', 'Elektrana', 'Cementara', 'Staklara', 'Brodogradiliste',
-  'Fabrika municije', 'Fabrika oruzja', 'Fabrika traktora', 'Fabrika automobila', 'Fabrika aviona',
-  'Fabrika elektronike', 'Fabrika obuce', 'Tekstilni kombinat', 'Hemijska industrija',
-  'Masinska industrija', 'Duvanska industrija', 'Rudnik', 'Mlin', 'Pivara', 'Papirnica', 'Ciglana', 'Kablovi'
+  'Čeličana', 'Livnica', 'Rafinerija', 'Elektrana', 'Cementara', 'Staklara', 'Brodogradilište',
+  'Fabrika municije', 'Fabrika oružja', 'Fabrika traktora', 'Fabrika automobila', 'Fabrika aviona',
+  'Fabrika elektronike', 'Fabrika obuće', 'Tekstilni kombinat', 'Hemijska industrija',
+  'Mašinska industrija', 'Duvanska industrija', 'Rudnik', 'Mlin', 'Pivara', 'Papirnica', 'Ciglana', 'Kablovi'
 ]);
 const FACTORY_NAME_EPITHETS = Object.freeze([
-  'Iskra', 'Zora', 'Sloboda', 'Napredak', 'Jedinstvo', 'Polet', 'Buducnost', 'Pobeda', 'Snaga', 'Sever',
+  'Iskra', 'Zora', 'Sloboda', 'Napredak', 'Jedinstvo', 'Polet', 'Budućnost', 'Pobjeda', 'Snaga', 'Sjever',
   'Jug', 'Istok', 'Zapad', 'Sokol', 'Orao', 'Munja', 'Grom', 'Kristal', 'Dijamant', 'Titan',
-  'Vulkan', 'Kosmos', 'Galeb', 'Javor', 'Hrast', 'Planina', 'Dolina', 'Ravnica', 'Obala', 'Zvezda'
+  'Vulkan', 'Kosmos', 'Galeb', 'Javor', 'Hrast', 'Planina', 'Dolina', 'Ravnica', 'Obala', 'Zvijezda'
 ]);
 const FACTORY_NAME_POOL = Object.freeze(
   FACTORY_NAME_TYPES.flatMap((type) => FACTORY_NAME_EPITHETS.map((epithet) => `${type} ${epithet}`))

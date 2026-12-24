@@ -19,7 +19,7 @@ function StateFieldset({ index, stateDraft, onChange, onDelete, canDelete }) {
             type="text"
             value={stateDraft.name}
             onChange={(event) => updateField('name', event.target.value)}
-            placeholder="npr. Federacija Sever"
+            placeholder="npr. Federacija Sjever"
           />
         </label>
 

@@ -1,7 +1,7 @@
 // Zahtjevi stvorenim drzavama (REQ-SW-914, Issue #397): tekstovi akcija i boja procjene.
 const KIN_REQUEST_ACTIONS = Object.freeze([
   { kind: 'uprising', label: 'Digni ustanak', area: 'Unutrašnja', pick: 'uprising', hint: 'Sopstveni ustanak bez tvoje uplate; odluku donosi ona.' },
-  { kind: 'military', label: 'Ulozi u vojsku', area: 'Unutrašnja', pick: null, hint: 'Pola civilnih kasa (obrazovanje, industrija, infrastruktura) ide u vojsku.' },
+  { kind: 'military', label: 'Uloži u vojsku', area: 'Unutrašnja', pick: null, hint: 'Pola civilnih kasa (obrazovanje, industrija, infrastruktura) ide u vojsku.' },
   { kind: 'war', label: 'Uđi u rat', area: 'Spoljna', pick: 'war', hint: 'Ulazi u tvoj rat ili sama objavljuje rat drugoj državi; ti u njen rat ne ulaziš.' },
   { kind: 'alliance', label: 'Ponudi nam savez', area: 'Spoljna', pick: null, hint: 'Šalje ti ponudu saveza; prihvataš je u Odnosima.' },
   { kind: 'stance_hostile', label: 'Zahladi odnose', area: 'Spoljna', pick: 'state', hint: 'Njen odnos sa izabranom državom pada za 15.' },

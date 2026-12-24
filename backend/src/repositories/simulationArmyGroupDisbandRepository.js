@@ -19,7 +19,7 @@ import { ensureGroupIdentityNotEngaged } from './simulationBattleLockRepository.
 async function moveAllWeaponsToReserve(simulationId, armyId, groupId) {
   const reserveGroupId = await findArmyReserveGroupId(simulationId, armyId);
   if (!reserveGroupId) throw new Error('Vojska nema grupu Rezerva.');
-  if (Number(reserveGroupId) === Number(groupId)) throw new Error('Rezerva se ne moze raspustiti.');
+  if (Number(reserveGroupId) === Number(groupId)) throw new Error('Rezerva se ne može raspustiti.');
 
   const rows = await listCapacityGroupRows(simulationId, armyId);
   const zones = resolveGroupZones(rows);
@@ -54,10 +54,10 @@ async function disbandSimulationArmyUnit(simulationId, armyId, groupId) {
   const groupRow = await ensureArmyGroupInSimulation(simulationId, armyId, groupId);
 
   if (Boolean(Number(groupRow.is_default ?? 0))) {
-    throw new Error('Default grupa "Rezerva" ne moze biti raspustena.');
+    throw new Error('Default grupa "Rezerva" ne može biti raspuštena.');
   }
   if (groupRow.group_type !== 'unit') {
-    throw new Error('Raspustiti se moze samo jedinica (ne holding).');
+    throw new Error('Raspustiti se može samo jedinica (ne holding).');
   }
 
   const [childCountRow] = await all(
@@ -66,7 +66,7 @@ async function disbandSimulationArmyUnit(simulationId, armyId, groupId) {
     [simulationId, armyId, groupId]
   );
   if (Number(childCountRow?.child_count ?? 0) > 0) {
-    throw new Error('Jedinica sa podgrupama se ne moze raspustiti.');
+    throw new Error('Jedinica sa podgrupama se ne može raspustiti.');
   }
 
   await ensureGroupIdentityNotEngaged(groupId);

@@ -79,7 +79,7 @@ function selectReturnedLocals({ holders, officials, stateIds, isStillOpposed }) 
 function describeAidPackage({ money = 0, weapons = 0, volunteers = null }) {
   const parts = [];
   if (money > 0) parts.push(`${Math.round(money).toLocaleString('sr-RS')} EUR`);
-  if (weapons > 0) parts.push(`${weapons} kom. naoruzanja`);
+  if (weapons > 0) parts.push(`${weapons} kom. naoružanja`);
   if (volunteers) parts.push(`dobrovoljci (${volunteers})`);
   return parts.join(', ');
 }

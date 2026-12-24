@@ -42,19 +42,19 @@ async function resolveBaseName(simulationId, grid, cell, cities) {
 async function insertAirBase(simulationId, stateId, cell) {
   const context = await loadMovementMap(simulationId);
   if (!context) throw baseError('Simulacija nema mapu.');
-  if (Number(context.holderByCell.get(cell)) !== Number(stateId)) throw baseError('Baza se gradi samo na celiji koju drzava drzi.');
+  if (Number(context.holderByCell.get(cell)) !== Number(stateId)) throw baseError('Baza se gradi samo na ćeliji koju država drži.');
   const cities = await listMovementCities(simulationId);
-  if (cities.some((city) => Number(city.map_cell) === cell)) throw baseError('Svaki grad je vec baza; izaberi celiju van grada.');
+  if (cities.some((city) => Number(city.map_cell) === cell)) throw baseError('Svaki grad je već baza; izaberi ćeliju van grada.');
   const [existing] = await all('SELECT id FROM simulation_air_bases WHERE simulation_id = ? AND map_cell = ?;', [simulationId, cell]);
-  if (existing) throw baseError('Na ovoj celiji vec postoji vazduhoplovna baza.', 409);
+  if (existing) throw baseError('Na ovoj ćeliji već postoji vazduhoplovna baza.', 409);
   if (!(await hasBudgetFor(stateId, STATE_EXPENSE.AIR_BASE_CONSTRUCTION, AIR_BASE_CONSTRUCTION_COST))) {
-    throw baseError(`Izgradnja kosta ${AIR_BASE_CONSTRUCTION_COST.toLocaleString('sr-RS')} EUR. ${budgetShortageMessage(STATE_EXPENSE.AIR_BASE_CONSTRUCTION)}`, 409);
+    throw baseError(`Izgradnja košta ${AIR_BASE_CONSTRUCTION_COST.toLocaleString('sr-RS')} EUR. ${budgetShortageMessage(STATE_EXPENSE.AIR_BASE_CONSTRUCTION)}`, 409);
   }
   const updated = await run(
     'UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE simulation_id = ? AND id = ? AND starting_budget >= ?;',
     [AIR_BASE_CONSTRUCTION_COST, simulationId, stateId, AIR_BASE_CONSTRUCTION_COST]
   );
-  if (Number(updated.changes ?? 0) !== 1) throw baseError('Drzava nema dovoljno budzeta za izgradnju baze.', 409);
+  if (Number(updated.changes ?? 0) !== 1) throw baseError('Država nema dovoljno budžeta za izgradnju baze.', 409);
   await recordStateExpense(stateId, STATE_EXPENSE.AIR_BASE_CONSTRUCTION, AIR_BASE_CONSTRUCTION_COST);
   const name = await resolveBaseName(simulationId, context.grid, cell, cities);
   const result = await run(

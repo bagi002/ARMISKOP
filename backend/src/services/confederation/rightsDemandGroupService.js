@@ -17,7 +17,7 @@ const MAX_ANSWERS = 100;
 // Podaci za uporednu tabelu: vazeca prava, odnos i procijenjeni bruto prihod republike (osnovica doprinosa).
 async function getRightsDemandsRecord(simulationIdValue, stateIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const stateId = parsePositiveInteger(stateIdValue, 'ID drzave');
+  const stateId = parsePositiveInteger(stateIdValue, 'ID države');
   const { pending } = await listStatePendingDecisions(stateId);
   const demands = pending.filter((decision) => decision.simulationId === simulationId && decision.kind === RIGHTS_DEMAND_KIND);
   if (!demands.length) return { demands: [] };
@@ -78,14 +78,14 @@ async function answerOne(simulationId, stateId, entry) {
     const failed = after.status === PENDING_DECISION_STATUS.FAILED;
     return { decisionId, status: failed ? 'failed' : 'answered', isOpen: false, message: after.resultNote ?? null };
   } catch (error) {
-    if (!(error instanceof WarError)) console.error(`Odgovor na zahtjev republike #${decisionId} nije izvrsen.`, error);
+    if (!(error instanceof WarError)) console.error(`Odgovor na zahtjev republike #${decisionId} nije izvršen.`, error);
     return { decisionId, status: 'failed', isOpen: true, message: error instanceof WarError ? error.message : 'Odgovor nije sačuvan. Pokušaj ponovo.' };
   }
 }
 
 async function answerRightsDemands(simulationIdValue, stateIdValue, payload) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const stateId = parsePositiveInteger(stateIdValue, 'ID drzave');
+  const stateId = parsePositiveInteger(stateIdValue, 'ID države');
   const answers = normalizeAnswers(payload);
   // Katanac drzi cijelu grupu, pa ponovljeno slanje vidi vec rijesene odluke.
   return runExclusive(async () => {

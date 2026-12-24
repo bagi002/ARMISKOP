@@ -24,7 +24,7 @@ async function snapshotSecessionMembership(simulationId, republicId) {
 
 function validateSecessionSettlement(crisis, payload, participants) {
   if (!crisis) {
-    if (payload.secessionOutcome) throw validationError('Ishod nezavisnosti vazi samo za rat za nezavisnost.', 'unexpected_secession_outcome');
+    if (payload.secessionOutcome) throw validationError('Ishod nezavisnosti važi samo za rat za nezavisnost.', 'unexpected_secession_outcome');
     return;
   }
   const principals = [crisis.confederationStateId, crisis.republicStateId];
@@ -35,7 +35,7 @@ function validateSecessionSettlement(crisis, payload, participants) {
   }
   if (payload.scope === 'ceasefire') {
     if (payload.secessionOutcome || payload.clauses.length) {
-      throw validationError('Primirje u ratu za nezavisnost uredjuje samo trajanje prekida vatre.', 'secession_ceasefire_terms');
+      throw validationError('Primirje u ratu za nezavisnost uređuje samo trajanje prekida vatre.', 'secession_ceasefire_terms');
     }
     return;
   }
@@ -44,7 +44,7 @@ function validateSecessionSettlement(crisis, payload, participants) {
   }
   if (payload.territorialPrinciple !== 'status_quo_ante' || payload.occupationDecisions.length
     || payload.clauses.some((clause) => SECESSION_BORDER_CLAUSES.has(clause.type))) {
-    throw validationError('Trajni mir vraca okupirane zone zvanicnim vlasnicima i primjenjuje izabrani status republike.', 'secession_borders');
+    throw validationError('Trajni mir vraća okupirane zone zvaničnim vlasnicima i primjenjuje izabrani status republike.', 'secession_borders');
   }
 }
 
@@ -55,7 +55,7 @@ async function loadSecessionSettlement(simulationId, warId, payload, participant
   if (!crisis || payload.scope === 'ceasefire') return crisis;
   const membership = await findConfederationMembership(simulationId, crisis.republicStateId);
   if (membership && (payload.secessionOutcome === 'reintegration') !== (membership.confederationId === crisis.confederationStateId)) {
-    throw conflictError('Trenutno clanstvo republike nije spojivo sa izabranim ishodom.', 'secession_membership_conflict');
+    throw conflictError('Trenutno članstvo republike nije spojivo sa izabranim ishodom.', 'secession_membership_conflict');
   }
   return crisis;
 }

@@ -23,15 +23,15 @@ async function validateUltimatumDemand(simulationId, offer) {
   if (terms.demand === 'cells') {
     const map = await findSimulationMap(simulationId);
     if (!map || !doOwnersBorder(createMapDomain(map), map.holders, Number(fromStateId), Number(toStateId))) {
-      throw validationError('Za granicne celije drzave moraju imati zajednicku granicu.', 'ultimatum_no_border');
+      throw validationError('Za granične ćelije države moraju imati zajedničku granicu.', 'ultimatum_no_border');
     }
   } else if (terms.demand === 'city') {
     const city = await findCity(simulationId, terms.cityId);
-    if (!city || Number(city.state_id) !== Number(toStateId)) throw validationError('Trazeni grad ne pripada drzavi kojoj je ultimatum upucen.', 'ultimatum_city');
-    if (Number(city.is_capital) === 1) throw validationError('Ultimatum ne moze traziti glavni grad.', 'ultimatum_capital');
+    if (!city || Number(city.state_id) !== Number(toStateId)) throw validationError('Traženi grad ne pripada državi kojoj je ultimatum upućen.', 'ultimatum_city');
+    if (Number(city.is_capital) === 1) throw validationError('Ultimatum ne može tražiti glavni grad.', 'ultimatum_capital');
   } else if (terms.demand === 'leave_alliance') {
     if (!(await findActiveTreaty(simulationId, 'alliance', toStateId, terms.allyStateId))) {
-      throw validationError('Drzava nema aktivan savez sa izabranom drzavom.', 'ultimatum_no_alliance');
+      throw validationError('Država nema aktivan savez sa izabranom državom.', 'ultimatum_no_alliance');
     }
   }
 }
@@ -48,11 +48,11 @@ async function transferBorderCells(simulationId, offer) {
     simulationId, fromStateId: Number(offer.toStateId), toStateId: Number(offer.fromStateId),
     recognized: true, map, exactKm2: offer.terms.cellCount * map.cellKm2
   });
-  if (cells.length === 0) throw validationError('Nema granicnih celija koje mogu preci posiljaocu.', 'ultimatum_no_cells');
+  if (cells.length === 0) throw validationError('Nema graničnih ćelija koje mogu preći pošiljaocu.', 'ultimatum_no_cells');
   await saveMapOwnership(map);
   await moveKm2(offer.toStateId, offer.fromStateId, cells.length * map.cellKm2);
   await syncSimulationCities(simulationId);
-  return `${cells.length} celija`;
+  return `${cells.length} ćelija`;
 }
 
 async function transferCity(simulationId, offer) {
@@ -77,7 +77,7 @@ async function transferMoney(simulationId, offer) {
     'UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE simulation_id = ? AND id = ? AND starting_budget >= ?;',
     [amount, simulationId, offer.toStateId, amount]
   );
-  if (Number(debit.changes ?? 0) !== 1) throw validationError('Drzava nema dovoljno budzeta za trazeni iznos.', 'ultimatum_budget');
+  if (Number(debit.changes ?? 0) !== 1) throw validationError('Država nema dovoljno budžeta za traženi iznos.', 'ultimatum_budget');
   await run('UPDATE simulation_states SET starting_budget = starting_budget + ? WHERE simulation_id = ? AND id = ?;', [amount, simulationId, offer.fromStateId]);
   await recordStateExpense(offer.toStateId, STATE_EXPENSE.BUDGET_TRANSFER, amount);
   await recordStateIncome(offer.fromStateId, STATE_INCOME.BUDGET_TRANSFER, amount);

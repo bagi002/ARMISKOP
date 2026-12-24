@@ -48,7 +48,7 @@ function ConfederationSplitMap({ simulationId, stateId, baseColor, members, onLa
     <section className="confederation-split-map">
       <div className="map-panel-header">
         <h3>Raspored članica na mapi</h3>
-        <span className="muted-text">Članice dele teritoriju koju država trenutno drži.</span>
+        <span className="muted-text">Članice dijele teritoriju koju država trenutno drži.</span>
       </div>
       {territorial.length === 0 ? (
         <p className="map-panel-hint">Unesi teritoriju članica da bi ih rasporedio na mapi.</p>

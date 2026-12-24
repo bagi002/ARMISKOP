@@ -14,7 +14,7 @@ async function ensureSimulationExists(simulationId) {
   );
 
   if (!simulationRow) {
-    throw new Error('Simulacija nije pronadjena.');
+    throw new Error('Simulacija nije pronađena.');
   }
 }
 

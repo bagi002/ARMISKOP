@@ -6,7 +6,7 @@ function ConfederationMembersReadonly({ members = [] }) {
         <h3>Članice konfederacije</h3>
       </div>
       <p className="ui-muted">
-        Procenat budžeta članica ureduje se na kartici Ekonomija. Nova članica se prima na
+        Procenat budžeta članica uređuje se na kartici Ekonomija. Nova članica se prima na
         Upravljanju (Primi članicu) ili formiranjem republike; izlazak ide preko nezavisnosti.
       </p>
       {members.length === 0 ? (

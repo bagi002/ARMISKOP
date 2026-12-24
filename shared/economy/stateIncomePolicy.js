@@ -6,24 +6,24 @@ const STATE_INCOME_CATEGORIES = Object.freeze([
   { key: 'city_tax', label: 'Porez gradova', group: 'regular' },
   { key: 'factory_profit', label: 'Profit fabrika', group: 'regular' },
   { key: 'diaspora_tax', label: 'Porez dijaspore', group: 'regular' },
-  { key: 'confederation_contribution', label: 'Doprinosi clanica konfederacije', group: 'regular' },
-  { key: 'budget_transfer', label: 'Transferi od drugih drzava', group: 'foreign' },
+  { key: 'confederation_contribution', label: 'Doprinosi članica konfederacije', group: 'regular' },
+  { key: 'budget_transfer', label: 'Transferi od drugih država', group: 'foreign' },
   { key: 'state_credit_repayment', label: 'Naplata datih kredita', group: 'foreign' },
   { key: 'war_reparations', label: 'Primljene ratne reparacije', group: 'foreign' },
   { key: 'peace_tribute', label: 'Primljeni danak iz mira', group: 'foreign' },
   { key: 'peace_payment', label: 'Jednokratne isplate iz mira', group: 'foreign' },
-  { key: 'weapon_sale', label: 'Prodaja naoruzanja drzavama', group: 'foreign' },
-  { key: 'state_credit_received', label: 'Primljeni krediti drzava', group: 'loans' },
+  { key: 'weapon_sale', label: 'Prodaja naoružanja državama', group: 'foreign' },
+  { key: 'state_credit_received', label: 'Primljeni krediti država', group: 'loans' },
   { key: 'imf_loan_received', label: 'Isplata MMF kredita', group: 'loans' },
-  { key: 'un_aid', label: 'Ekonomska pomoc UN', group: 'loans' },
-  { key: 'procurement_penalty', label: 'Penali firmi za kasnjenje', group: 'other' },
+  { key: 'un_aid', label: 'Ekonomska pomoć UN', group: 'loans' },
+  { key: 'procurement_penalty', label: 'Penali firmi za kašnjenje', group: 'other' },
   { key: 'procurement_refund', label: 'Povrat novca pri otkazu ugovora', group: 'other' }
 ]);
 
 const STATE_INCOME_GROUPS = Object.freeze([
   { key: 'regular', label: 'Redovni prihodi' },
-  { key: 'foreign', label: 'Od drugih drzava' },
-  { key: 'loans', label: 'Krediti i pomoc' },
+  { key: 'foreign', label: 'Od drugih država' },
+  { key: 'loans', label: 'Krediti i pomoć' },
   { key: 'other', label: 'Ostalo' }
 ]);
 

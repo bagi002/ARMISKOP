@@ -5,7 +5,7 @@ import { cleanName, fail } from './mapScenarioNames.js';
 const NAME_EVENTS = Object.freeze([
   { key: 'independence', label: 'Izlazak iz konfederacije' },
   { key: 'confederation_membership', label: 'Članstvo u konfederaciji' },
-  { key: 'federation_rump', label: 'Federacija sa najvise 2 clanice' }
+  { key: 'federation_rump', label: 'Federacija sa najviše 2 članice' }
 ]);
 const NAME_EVENT_KEYS = new Set(NAME_EVENTS.map((entry) => entry.key));
 const FEDERATION_RUMP_MAX_MEMBERS = 2;
@@ -24,10 +24,10 @@ function normalizeEntry(entry, stateName, index) {
     result.fromYear = year;
   }
   if (entry.event !== undefined && entry.event !== null && entry.event !== '') {
-    if (!NAME_EVENT_KEYS.has(entry.event)) return fail(`${label}: nepoznat dogadjaj "${entry.event}".`);
+    if (!NAME_EVENT_KEYS.has(entry.event)) return fail(`${label}: nepoznat događaj "${entry.event}".`);
     result.event = entry.event;
   }
-  if (result.fromYear === undefined && result.event === undefined) return fail(`${label}: treba godina ili dogadjaj.`);
+  if (result.fromYear === undefined && result.event === undefined) return fail(`${label}: treba godina ili događaj.`);
   const armyName = cleanName(entry.armyName);
   if (armyName) {
     if (armyName.length > MAX_SCHEDULED_NAME) return fail(`${label}: ime vojske je predugo.`);
@@ -39,12 +39,12 @@ function normalizeEntry(entry, stateName, index) {
 
 function normalizeScenarioNameSchedules(raw, knownNames) {
   if (raw === undefined || raw === null) return { nameSchedule: {} };
-  if (typeof raw !== 'object' || Array.isArray(raw)) return fail('Promjene imena moraju biti zapis po imenu drzave.');
+  if (typeof raw !== 'object' || Array.isArray(raw)) return fail('Promjene imena moraju biti zapis po imenu države.');
   const nameSchedule = {};
   for (const [stateName, list] of Object.entries(raw)) {
-    if (!knownNames.has(stateName)) return fail(`Promjena imena za nepostojecu drzavu "${stateName}".`);
-    if (!Array.isArray(list)) return fail(`Promjene imena drzave "${stateName}" moraju biti lista.`);
-    if (list.length > MAX_NAME_SCHEDULE_ENTRIES) return fail(`Drzava "${stateName}" ima najvise ${MAX_NAME_SCHEDULE_ENTRIES} promjena imena.`);
+    if (!knownNames.has(stateName)) return fail(`Promjena imena za nepostojeću državu "${stateName}".`);
+    if (!Array.isArray(list)) return fail(`Promjene imena države "${stateName}" moraju biti lista.`);
+    if (list.length > MAX_NAME_SCHEDULE_ENTRIES) return fail(`Država "${stateName}" ima najviše ${MAX_NAME_SCHEDULE_ENTRIES} promjena imena.`);
     const entries = [];
     for (const [index, item] of list.entries()) {
       const normalized = normalizeEntry(item, stateName, index);

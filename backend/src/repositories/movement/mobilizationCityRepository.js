@@ -48,8 +48,8 @@ async function resolveMobilizationCell(simulationId, armyId, cityId) {
   const city = cities.find((entry) => entry.id === Number(cityId));
   if (city) return city.cell;
   const [row] = await all('SELECT name FROM simulation_cities WHERE simulation_id = ? AND id = ?;', [simulationId, cityId]);
-  if (!row) throw new Error('Grad za mobilizaciju nije pronadjen u ovoj simulaciji.');
-  throw new Error(`Jedinica se ne moze mobilisati u gradu ${row.name}: grad mora zvanicno pripadati drzavi i biti pod njenom kontrolom (bez okupacije).`);
+  if (!row) throw new Error('Grad za mobilizaciju nije pronađen u ovoj simulaciji.');
+  throw new Error(`Jedinica se ne može mobilisati u gradu ${row.name}: grad mora zvanično pripadati državi i biti pod njenom kontrolom (bez okupacije).`);
 }
 
 export { loadArmyMobilization, resolveMobilizationCell };

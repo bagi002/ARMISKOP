@@ -33,7 +33,7 @@ async function runStateAction(simulationIdValue, stateIdValue, action, { allowCo
   const simulation = await loadEconomySimulation(simulationIdValue);
   const state = await loadStateOrThrow(simulation.id, stateIdValue);
   if ((state.isConfederation && !allowConfederation) || state.isUnEntity) {
-    throw conflictError('Grupne akcije su dostupne samo drzavama koje poseduju gradove.', 'state_not_manageable');
+    throw conflictError('Grupne akcije su dostupne samo državama koje posjeduju gradove.', 'state_not_manageable');
   }
   await withTransaction(async () => action(state, await listStateCities(simulation.id, state), simulation));
   return buildStateRecord(simulation, await loadStateOrThrow(simulation.id, state.id));
@@ -50,7 +50,7 @@ async function chargeState(stateId, amount, actionLabel, expenseCategory) {
 function investStateInfrastructure(simulationId, stateId, payload) {
   const points = normalizeInfrastructurePoints(payload, MAX_INFRASTRUCTURE_POINTS_PER_ACTION);
   return runStateAction(simulationId, stateId, async (state, cities) => {
-    if (cities.length === 0) throw conflictError('Drzava nema gradove.', 'state_has_no_cities');
+    if (cities.length === 0) throw conflictError('Država nema gradove.', 'state_has_no_cities');
     const factor = resolveGovernmentCostFactors(await loadStateGovernmentBonuses(state.id)).infrastructure;
     const cost = factor * cities.reduce(
       (sum, city) => sum + resolveInfrastructureInvestmentCost(city.infrastructure, city.population, points),
@@ -66,7 +66,7 @@ async function investStateFactories(simulationId, stateId, payload) {
   const points = normalizeFactoryXpPoints(payload, MAX_FACTORY_XP_PER_ACTION);
   return runStateAction(simulationId, stateId, async (state, cities) => {
     const factories = cities.flatMap((city) => city.factories);
-    if (factories.length === 0) throw conflictError('Drzava nema fabrike.', 'state_has_no_factories');
+    if (factories.length === 0) throw conflictError('Država nema fabrike.', 'state_has_no_factories');
     const factor = resolveGovernmentCostFactors(await loadStateGovernmentBonuses(state.id)).factoryXp;
     const costs = factories.map((factory) => resolveFactoryInvestmentCost(points, factory.engineerEffects?.development ?? 0) * factor);
     const cost = costs.reduce((sum, value) => sum + value, 0);
@@ -82,8 +82,8 @@ async function investStateFactories(simulationId, stateId, payload) {
 async function changeConfederationCapital(simulation, state, cityId) {
   const cities = await listStateCities(simulation.id, state);
   const city = cities.find((candidate) => candidate.id === cityId);
-  if (!city) throw conflictError('Izabrani grad ne pripada nijednoj clanici konfederacije.', 'city_not_in_state');
-  if (city.isCapital) throw conflictError(`${city.name} je vec glavni grad konfederacije.`, 'city_already_capital');
+  if (!city) throw conflictError('Izabrani grad ne pripada nijednoj članici konfederacije.', 'city_not_in_state');
+  if (city.isCapital) throw conflictError(`${city.name} je već glavni grad konfederacije.`, 'city_already_capital');
   await ensureCityCanBeCapital(simulation.id, city);
   await setConfederationCapitalCity(state.id, city.id);
   return buildStateRecord(simulation, await loadStateOrThrow(simulation.id, state.id));
@@ -96,8 +96,8 @@ async function changeStateCapital(simulationId, stateId, payload) {
   if (state.isConfederation) return changeConfederationCapital(simulation, state, cityId);
   return runStateAction(simulationId, stateId, async (state, cities, simulation) => {
     const city = cities.find((candidate) => candidate.id === cityId);
-    if (!city) throw conflictError('Izabrani grad ne pripada ovoj drzavi.', 'city_not_in_state');
-    if (city.isCapital) throw conflictError(`${city.name} je vec glavni grad.`, 'city_already_capital');
+    if (!city) throw conflictError('Izabrani grad ne pripada ovoj državi.', 'city_not_in_state');
+    if (city.isCapital) throw conflictError(`${city.name} je već glavni grad.`, 'city_already_capital');
     await ensureCityCanBeCapital(simulation.id, city);
     await setStateCapitalCity(state.id, city.id);
   });

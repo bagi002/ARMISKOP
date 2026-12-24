@@ -48,7 +48,7 @@ async function applyCabinetTurns(simulationId, phase) {
       // Samoinicijativni ustupci AI KF po politici, prije zahtjeva republika (REQ-SW-850).
       await applyConfederationPolicyGrants(simulationId);
     } catch (error) {
-      console.error('Ustupci po politici KF nisu odradjeni:', error);
+      console.error('Ustupci po politici KF nisu odrađeni:', error);
     }
     try {
       // AI KF daje republikama bez vojske najmanju teritorijalnu odbranu (REQ-SW-915).
@@ -69,47 +69,47 @@ async function applyCabinetTurns(simulationId, phase) {
     // Raspored stava AI clanica i godisnji stav KF prije odluka saglasnosti (REQ-SW-670 / REQ-SW-671).
     await applyMemberStanceTurn(simulationId);
   } catch (error) {
-    console.error('Raspored stava clanica nije odradjen:', error);
+    console.error('Raspored stava članica nije odrađen:', error);
   }
   try {
     // Istorijska imena drzava po godini ili dogadjaju (REQ-SW-709).
     await applyStateNameScheduleTurn(simulationId);
   } catch (error) {
-    console.error('Promjena imena drzava nije odradjena:', error);
+    console.error('Promjena imena država nije odrađena:', error);
   }
   try {
     // Promjena boje drzava na mapi po godini ili dogadjaju (REQ-SW-743).
     await applyStateColorScheduleTurn(simulationId);
   } catch (error) {
-    console.error('Promjena boje drzava nije odradjena:', error);
+    console.error('Promjena boje država nije odrađena:', error);
   }
   try {
     // Nacionalni ciljevi po godini (tezina ka nezavisnosti / form_state) — REQ-SW-704.
     await applyStateGoalScheduleTurn(simulationId);
   } catch (error) {
-    console.error('Raspored nacionalnih ciljeva nije odradjen:', error);
+    console.error('Raspored nacionalnih ciljeva nije odrađen:', error);
   }
   try {
     // AI form_state / protect_kin preko vlade u egzilu (REQ-SW-705).
     await applyFormStateGoalTurn(simulationId);
   } catch (error) {
-    console.error('AI potjera form_state nije odradjena:', error);
+    console.error('AI potjera form_state nije odrađena:', error);
   }
   try {
     // AI vlada u egzilu ulaze u rast svoje nacije u jurisdikciji (REQ-SW-707).
     await applyExileKinGrowthTurn(simulationId);
   } catch (error) {
-    console.error('Rast nacije vlada u egzilu nije odradjen:', error);
+    console.error('Rast nacije vlada u egzilu nije odrađen:', error);
   }
   try {
     await applyForeignConsent(simulationId);
   } catch (error) {
-    console.error('Saglasnost ministara spoljnih poslova nije odradjena:', error);
+    console.error('Saglasnost ministara spoljnih poslova nije odrađena:', error);
   }
   try {
     await createPlayerRightsProposals(simulationId);
   } catch (error) {
-    console.error('Predlozi uslova igrac-clanica nisu kreirani:', error);
+    console.error('Predlozi uslova igrač-clanica nisu kreirani:', error);
   }
 }
 

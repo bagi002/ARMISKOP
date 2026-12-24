@@ -55,7 +55,7 @@ test('GM: rucne drzave bez AI, Full AI drzava dobija vojsku i mandate; podrazumi
   const setup = await stateSetup(Number(result.json.data.id));
   assert.deepEqual(setup['Kraljevstvo Sjevera'], { player: null, armies: 0, mandates: 0 });
   assert.ok(setup['Zapadne Zemlje'].armies === 1 && setup['Zapadne Zemlje'].mandates > 0);
-  assert.equal(setup['Rijecne Zemlje'].mandates, 0, 'bez vrijednosti je rucna');
+  assert.equal(setup['Riječne Zemlje'].mandates, 0, 'bez vrijednosti je ručna');
 });
 
 test('Single player: tacno jedna igracka drzava; AI drzave imaju vojsku i mandate, igracka nijedan mandat', async () => {
@@ -68,7 +68,7 @@ test('Single player: tacno jedna igracka drzava; AI drzave imaju vojsku i mandat
   assert.ok(setup['Kraljevstvo Sjevera'].player !== null);
   assert.equal(setup['Kraljevstvo Sjevera'].armies, 1);
   assert.equal(setup['Kraljevstvo Sjevera'].mandates, 0);
-  for (const name of ['Zapadne Zemlje', 'Rijecne Zemlje', 'Reach', 'Olujne Zemlje', 'Dorne']) {
+  for (const name of ['Zapadne Zemlje', 'Riječne Zemlje', 'Reach', 'Olujne Zemlje', 'Dorne']) {
     assert.equal(setup[name].player, null);
     assert.ok(setup[name].armies === 1 && setup[name].mandates > 0, name);
   }
@@ -84,7 +84,7 @@ test('Multiplayer: 2-8 igraca, svaki sa drzavom; AI drzave dobijaju vojske i man
   assert.equal(setup['FNR Jugoslavija'].mandates, 0);
   assert.equal(setup['NR Bugarska'].mandates, 0);
   // Scenario ugradjene mape (REQ-SW-608) pocinje bez vojski; AI drzave ipak dobijaju mandate.
-  for (const name of ['NR Rumunija', 'Kraljevina Grcka', 'NR Albanija']) {
+  for (const name of ['NR Rumunija', 'Kraljevina Grčka', 'NR Albanija']) {
     assert.ok(setup[name].armies === 0 && setup[name].mandates > 0, name);
   }
   // Republike KF su AI kada igrac vodi samo FNR (REQ-SW-612).

@@ -114,7 +114,7 @@ test('nespremna republika se priprema i proglasava tek poslije roka pripreme', a
   await run('UPDATE simulation_states SET starting_budget = 0 WHERE id = ?;', [croatia]);
   const first = await plan();
   assert.equal(first.actions.some(({ action }) => action === 'declare_independence'), false);
-  assert.match(first.notes.join(' '), /Otcjepljenje odlozeno: spremnost \d+%.*republika se priprema/);
+  assert.match(first.notes.join(' '), /Otcjepljenje odloženo: spremnost \d+%.*republika se priprema/);
   assert.ok(first.actions.some(({ action }) => action === 'secession_preparation'));
 
   // Dva izvrsenja istog poteza zapisuju jedan potez pripreme.

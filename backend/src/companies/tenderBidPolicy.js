@@ -36,7 +36,7 @@ function decline(reason) {
 function resolveDevelopmentBid({ tender, competencies, cash, turn }) {
   const entry = resolveCategoryEntry(competencies, tender.category);
   const stats = resolveDesignStats(tender.category, resolveProductLevel(entry.level, 'standard'), 'balanced');
-  if (!meetsTenderCriteria(stats, tender)) return decline('model koji moze da razvije ne ispunjava trazene statistike');
+  if (!meetsTenderCriteria(stats, tender)) return decline('model koji može da razvije ne ispunjava tražene statistike');
 
   const reference = resolveReferenceProduct(tender.category);
   const entryCost = resolveProjectCost('category', tender.category, entry.costMultiplier) + reference.moduleInvestment * CAPACITY_RULES.entryModuleShare;

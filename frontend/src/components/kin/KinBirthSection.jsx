@@ -63,7 +63,7 @@ function KinBirthSection({ record, busy, onInvest }) {
               {' · '}{formatEur(cost)}{canAfford ? '' : ' · nedovoljno u kasi Spoljne obaveze'}
             </span>
           ) : null}
-          <GameButton type="submit" variant="primary" disabled={busy || !valid || !canAfford}>Ulozi</GameButton>
+          <GameButton type="submit" variant="primary" disabled={busy || !valid || !canAfford}>Uloži</GameButton>
         </form>
       ) : null}
     </div>

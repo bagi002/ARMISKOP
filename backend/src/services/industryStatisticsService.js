@@ -20,7 +20,7 @@ import { notFoundError } from './warErrors.js';
 async function getIndustryStatisticsRecord(simulationIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const simulation = await findSimulationEconomyHeader(simulationId);
-  if (!simulation) throw notFoundError('Simulacija nije pronadjena.', 'simulation_not_found');
+  if (!simulation) throw notFoundError('Simulacija nije pronađena.', 'simulation_not_found');
   const currentTurn = (await findSimulationTurn(simulationId))?.turnNumber ?? 0;
   const companies = await listIndustryCompanies(simulationId);
   const categories = COMPANY_CATEGORIES.map((key) => ({ key, label: armyCategoryLabelByValue[key] ?? key }));

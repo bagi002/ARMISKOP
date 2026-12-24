@@ -9,7 +9,7 @@ function buildWarTimeline(war, battles, peaceAgreements) {
       war.startTurnNumber,
       war.startYear,
       war.startMonth,
-      `Rat "${war.name}" je zapocet`,
+      `Rat "${war.name}" je započet`,
       `${war.sideAName} protiv ${war.sideBName}`
     )
   ];
@@ -49,7 +49,7 @@ function buildWarTimeline(war, battles, peaceAgreements) {
         battle.createdTurnNumber,
         battle.createdYear,
         battle.createdMonth,
-        `Zapoceta bitka "${battle.name}"`,
+        `Započeta bitka "${battle.name}"`,
         `${battle.attackerStateName} napada ${battle.defenderStateName} na ${battle.targetTerritory} km²`
       )
     );
@@ -61,8 +61,8 @@ function buildWarTimeline(war, battles, peaceAgreements) {
           battle.endTurnNumber,
           battle.endYear,
           battle.endMonth,
-          `Zavrsena bitka "${battle.name}"`,
-          `${battle.outcomeLabel ?? 'Ishod nije zabelezen'} - ${battle.completionReasonLabel ?? ''} (${battle.territoryTransfer} km²)`
+          `Završena bitka "${battle.name}"`,
+          `${battle.outcomeLabel ?? 'Ishod nije zabilježen'} - ${battle.completionReasonLabel ?? ''} (${battle.territoryTransfer} km²)`
         )
       );
     }
@@ -71,7 +71,7 @@ function buildWarTimeline(war, battles, peaceAgreements) {
   for (const agreement of peaceAgreements) {
     const consequence =
       agreement.scope === 'ceasefire'
-        ? `Vazi do poteza ${agreement.ceasefireUntilTurnNumber}; odredbi: ${agreement.clauses.length}`
+        ? `Važi do poteza ${agreement.ceasefireUntilTurnNumber}; odredbi: ${agreement.clauses.length}`
         : `Izlaze: ${agreement.exitedParticipants.map((party) => party.stateName).join(', ') || 'nema'}; odredbi: ${agreement.clauses.length}`;
 
     events.push(
@@ -93,8 +93,8 @@ function buildWarTimeline(war, battles, peaceAgreements) {
         war.endTurnNumber,
         war.endYear,
         war.endMonth,
-        `Rat "${war.name}" je zavrsen`,
-        war.completionReasonLabel ?? 'Zavrsetak rata'
+        `Rat "${war.name}" je završen`,
+        war.completionReasonLabel ?? 'Završetak rata'
       )
     );
   }

@@ -16317,4 +16317,16 @@ screenPreload1007 ..> screenRecords1007
 screenPreload1007 ..> screenMemory1007
 useScreenRecord1007 ..> screenMemory1007
 useScreenRecord1007 ..> screenRecords1007
+
+' REQ-SW-1437: Tekst sa kvačicama i pretraga bez njih (#873)
+class searchText873 <<module>> {
+  +normalizeSearch(value)
+  +matchesSearch(query, ...texts)
+}
+class playerTextScanner873 <<test>> {
+  +collectPlayerTexts() : {text, file, line}[]
+  +findPlainWords(texts, skipFile)
+}
+class DirectoryFilters873 <<module>>
+DirectoryFilters873 ..> searchText873
 @enduml

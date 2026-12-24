@@ -9,11 +9,11 @@ import { normalizeStanceSchedule } from '../confederation/memberStanceSchedulePo
 // Kljuc mora biti clanica konfederacije; armyLimit je najvise vojnika (prazne vojske scenarija ne krse limit).
 function normalizeScenarioConfederationRules(raw, memberNames, armies = {}) {
   if (raw === undefined || raw === null) return { confederationRules: {} };
-  if (typeof raw !== 'object' || Array.isArray(raw)) return { error: 'Pravila konfederacije u scenariju moraju biti zapis po imenu clanice.' };
+  if (typeof raw !== 'object' || Array.isArray(raw)) return { error: 'Pravila konfederacije u scenariju moraju biti zapis po imenu članice.' };
   const members = new Set(memberNames);
   const confederationRules = {};
   for (const [name, entry] of Object.entries(raw)) {
-    if (!members.has(name)) return { error: `Scenario: "${name}" nije clanica konfederacije, pa nema pravila konfederacije.` };
+    if (!members.has(name)) return { error: `Scenario: "${name}" nije članica konfederacije, pa nema pravila konfederacije.` };
     const result = normalizeMemberRules(entry);
     if (result.error) return { error: `Scenario: ${name}: ${result.error}` };
     const list = armies[name] ?? [];

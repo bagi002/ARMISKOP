@@ -50,7 +50,7 @@ test('AI drzava odgovara u sljedecem potezu i igrac dobija tacno jednu depesu', 
   assert.equal(answer.payload.outcome, offer.status);
 
   const card = load('utils/governmentCabinetUi.js').describePendingDecision(answer, { turnNumber: offer.resolvedTurn });
-  assert.match(card.consequence, /Pakt o nenapadanju drzavi NR Hrvatska/);
+  assert.match(card.consequence, /Pakt o nenapadanju državi NR Hrvatska/);
   const actions = renderInRouter(React.createElement(load('components/government/PendingDecisionActions.jsx').default, {
     decision: answer, canEdit: true, onAnswer() {}
   }));

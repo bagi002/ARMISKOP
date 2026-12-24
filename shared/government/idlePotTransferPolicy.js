@@ -59,7 +59,7 @@ function planIdleInvestTransfers({
     const amount = Math.max(0, resolveIdleAmount(working[from], mandatoryNext[from], keepSpentByKey[from])
       - money(extraReserveByKey[from]));
     if (amount < Math.max(1, money(minAmountByKey[from]))) {
-      notes.push(`${labels[from] ?? from}: nema zaglavljenog viska iznad rezerve za cuvanje.`);
+      notes.push(`${labels[from] ?? from}: nema zaglavljenog viška iznad rezerve za čuvanje.`);
       return;
     }
     let left = amount;
@@ -75,7 +75,7 @@ function planIdleInvestTransfers({
         from,
         to,
         amount: share,
-        reason: `${labels[from] ?? from} -> ${labels[to] ?? to}: ${Math.round(share)} EUR (zaglavljeni visak; cuvanje ostaje u rezervi)`
+        reason: `${labels[from] ?? from} -> ${labels[to] ?? to}: ${Math.round(share)} EUR (zaglavljeni višak; čuvanje ostaje u rezervi)`
       });
     });
   });

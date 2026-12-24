@@ -36,14 +36,14 @@ function planUnTax(world, snapshot, params) {
   return {
     type: 'un_tax',
     percent,
-    reason: `Predlog rezolucije: UN taksa ${percent}% za sve clanice (UN trezor ${Math.round(treasury).toLocaleString('de-DE')} EUR, bez prihoda)`
+    reason: `Predlog rezolucije: UN taksa ${percent}% za sve članice (UN trezor ${Math.round(treasury).toLocaleString('de-DE')} EUR, bez prihoda)`
   };
 }
 
 function buildUnTaxPayload(world, action) {
   return {
-    title: `Budzet UN: taksa ${action.percent}%`,
-    description: `${world.stateName} predlaze UN taksu od ${action.percent}% za sve clanice, da UN ima prihod za pomoc, mirovne misije i MMF.`,
+    title: `Budžet UN: taksa ${action.percent}%`,
+    description: `${world.stateName} predlaže UN taksu od ${action.percent}% za sve članice, da UN ima prihod za pomoć, mirovne misije i MMF.`,
     proposerStateId: world.stateId,
     resolutionKind: 'new',
     targetScope: 'global',

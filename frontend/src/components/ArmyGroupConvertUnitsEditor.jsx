@@ -72,7 +72,7 @@ function ArmyGroupConvertUnitsEditor({
         <GameButton variant="ghost" onClick={onEvenDistribution} disabled={isSaving || units.length === 0} title="Ljudi na jednake dijelove, pa naoružanje do tablice svake jedinice">
           Ravnomerno rasporedi
         </GameButton>
-        <GameButton variant="ghost" onClick={onCapacityDistribution} disabled={isSaving || units.length === 0} title="Zadrzi upisane ljude i tipove; naoružanje rasporedi do tablice">
+        <GameButton variant="ghost" onClick={onCapacityDistribution} disabled={isSaving || units.length === 0} title="Zadrži upisane ljude i tipove; naoružanje rasporedi do tablice">
           Rasporedi po tablici
         </GameButton>
       </div>

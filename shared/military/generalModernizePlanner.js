@@ -31,7 +31,7 @@ function planModernize(army, params) {
       reason: `${stack.name} x${quantity}: cijena po poenu ${Math.round(ratio * 100)}% novog`
     });
   }
-  if (unaffordable > 0) skipped.push(`${unaffordable} isplativih modernizacija ceka budzet (raspolozivo ${Math.round(Math.max(0, army.spendable))})`);
+  if (unaffordable > 0) skipped.push(`${unaffordable} isplativih modernizacija čeka budžet (raspoloživo ${Math.round(Math.max(0, army.spendable))})`);
   return { actions, skipped };
 }
 

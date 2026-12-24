@@ -22,7 +22,7 @@ const COLUMNS = [
 
 // Stari katalog povucenog oruzja (pre kompanija) kao tabela kita.
 function SimulationMarketWithdrawnTable({ weapons }) {
-  return <DataTable label="Povučeno naoružanje starog marketa" columns={COLUMNS} rows={weapons} emptyTitle="Nema povucenog naoružanja" emptyMessage="Trenutno nema povucenog naoružanja." />;
+  return <DataTable label="Povučeno naoružanje starog marketa" columns={COLUMNS} rows={weapons} emptyTitle="Nema povučenog naoružanja" emptyMessage="Trenutno nema povučenog naoružanja." />;
 }
 
 export default SimulationMarketWithdrawnTable;

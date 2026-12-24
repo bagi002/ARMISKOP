@@ -17,9 +17,9 @@ async function listSeats(simulationId, clientId, now = Date.now()) {
 async function claimSeat(simulationId, playerId, clientId, { force = false } = {}, now = Date.now()) {
   requireClient(clientId);
   const seat = (await listSeats(simulationId, clientId, now)).find((entry) => entry.id === Number(playerId));
-  if (!seat) throw Object.assign(new Error('Igrac nije pronadjen.'), { statusCode: 404 });
+  if (!seat) throw Object.assign(new Error('Igrač nije pronađen.'), { statusCode: 404 });
   if (seat.claim.state === 'busy' && !force) {
-    throw Object.assign(new Error(`Sjediste "${seat.name}" je zauzeto (aktivan prije ${seat.claim.secondsAgo} s).`), {
+    throw Object.assign(new Error(`Sjedište "${seat.name}" je zauzeto (aktivan prije ${seat.claim.secondsAgo} s).`), {
       statusCode: 409, code: 'seat_busy', details: seat.claim
     });
   }

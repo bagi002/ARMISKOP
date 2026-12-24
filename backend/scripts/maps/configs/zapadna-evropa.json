@@ -1,7 +1,7 @@
 {
   "id": "zapadna-evropa",
   "name": "Zapadna Evropa 2000",
-  "description": "Stvarna geografija (Natural Earth): Francuska, Spanija, Portugal, Belgija, Holandija, Luksemburg i Svicarska. Pirineji su prava granica, a Sena, Loara, Rona, Ebro i Taho teku stvarnim tokom; povrsine su stvarne (1 celija = 100 km²), bez Korzike i ostrva.",
+  "description": "Stvarna geografija (Natural Earth): Francuska, Španija, Portugal, Belgija, Holandija, Luksemburg i Švicarska. Pirineji su prava granica, a Sena, Loara, Rona, Ebro i Taho teku stvarnim tokom; površine su stvarne (1 ćelija = 100 km²), bez Korzike i ostrva.",
   "suggestedStartYear": 2000,
   "seed": "natural-earth-zapadna-evropa",
   "bbox": [-9.8, 35.8, 10.6, 53.7],
@@ -9,17 +9,17 @@
   "states": [
     { "name": "Francuska", "iso": ["FRA"], "color": "#2f5fa8", "startingBudgetEur": 2800000,
       "cities": [["Pariz", 48.86, 2.35], ["Marselj", 43.30, 5.37], ["Lion", 45.76, 4.84], ["Tuluz", 43.60, 1.44], ["Nica", 43.70, 7.27], ["Nant", 47.22, -1.55], ["Strazbur", 48.57, 7.75], ["Bordo", 44.84, -0.58], ["Lil", 50.63, 3.06], ["Ren", 48.11, -1.68], ["Monpelje", 43.61, 3.88]] },
-    { "name": "Spanija", "iso": ["ESP"], "color": "#d39a2c", "startingBudgetEur": 1800000,
+    { "name": "Španija", "iso": ["ESP"], "color": "#d39a2c", "startingBudgetEur": 1800000,
       "cities": [["Madrid", 40.42, -3.70], ["Barselona", 41.39, 2.17], ["Valensija", 39.47, -0.38], ["Sevilja", 37.39, -5.98], ["Saragosa", 41.65, -0.89], ["Malaga", 36.72, -4.42], ["Bilbao", 43.26, -2.93], ["Valjadolid", 41.65, -4.72], ["La Korunja", 43.36, -8.41], ["Mursija", 37.99, -1.13]] },
     { "name": "Portugal", "iso": ["PRT"], "color": "#2e7d4f", "startingBudgetEur": 600000,
       "cities": [["Lisabon", 38.72, -9.14], ["Porto", 41.15, -8.61], ["Koimbra", 40.21, -8.43], ["Faro", 37.02, -7.93], ["Braga", 41.55, -8.42]] },
     { "name": "Belgija", "iso": ["BEL"], "color": "#a83a3a", "startingBudgetEur": 800000,
-      "cities": [["Brisel", 50.85, 4.35], ["Antverpen", 51.22, 4.40], ["Gent", 51.05, 3.72], ["Lijez", 50.63, 5.57]] },
+      "cities": [["Brisel", 50.85, 4.35], ["Antverpen", 51.22, 4.40], ["Gent", 51.05, 3.72], ["Lijež", 50.63, 5.57]] },
     { "name": "Holandija", "iso": ["NLD"], "color": "#e07b39", "startingBudgetEur": 1200000,
       "cities": [["Amsterdam", 52.37, 4.90], ["Roterdam", 51.92, 4.48], ["Hag", 52.08, 4.30], ["Utreht", 52.09, 5.12], ["Ajndhoven", 51.44, 5.47], ["Groningen", 53.22, 6.57]] },
     { "name": "Luksemburg", "iso": ["LUX"], "color": "#62a3c8", "startingBudgetEur": 150000,
       "cities": [["Luksemburg", 49.61, 6.13]] },
-    { "name": "Svicarska", "iso": ["CHE"], "color": "#7d5ba6", "startingBudgetEur": 1000000,
-      "cities": [["Bern", 46.95, 7.45], ["Cirih", 47.37, 8.54], ["Zeneva", 46.20, 6.14], ["Bazel", 47.56, 7.59], ["Lozana", 46.52, 6.63]] }
+    { "name": "Švicarska", "iso": ["CHE"], "color": "#7d5ba6", "startingBudgetEur": 1000000,
+      "cities": [["Bern", 46.95, 7.45], ["Cirih", 47.37, 8.54], ["Ženeva", 46.20, 6.14], ["Bazel", 47.56, 7.59], ["Lozana", 46.52, 6.63]] }
   ]
 }

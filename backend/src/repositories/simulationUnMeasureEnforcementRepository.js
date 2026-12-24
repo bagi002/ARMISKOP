@@ -23,7 +23,7 @@ async function ensureNoUnWarEntryBan(simulationId, warId, stateIds) {
   const hit = findCoveredState(measures, stateIds);
   if (hit) {
     throw conflictError(
-      `${hit.state.stateName} ne moze uci u ovaj rat: UN rezolucija #${hit.measure.resolutionNumber} zabranjuje ulazak.`,
+      `${hit.state.stateName} ne može ući u ovaj rat: UN rezolucija #${hit.measure.resolutionNumber} zabranjuje ulazak.`,
       'un_war_entry_banned'
     );
   }
@@ -33,7 +33,7 @@ async function ensureNoUnArmsTradeEmbargo(simulationId, stateIds, actionLabel) {
   const hit = findCoveredState(await listActiveUnMeasures(simulationId, 'arms_trade_embargo'), stateIds);
   if (hit) {
     throw new Error(
-      `${actionLabel} nije dozvoljena: ${hit.state.stateName} je pod UN embargom na trgovinu oruzjem (rezolucija #${hit.measure.resolutionNumber}).`
+      `${actionLabel} nije dozvoljena: ${hit.state.stateName} je pod UN embargom na trgovinu oružjem (rezolucija #${hit.measure.resolutionNumber}).`
     );
   }
 }

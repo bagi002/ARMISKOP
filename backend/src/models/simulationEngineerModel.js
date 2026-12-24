@@ -85,7 +85,7 @@ function attachFactoryEngineers(factories, engineerRows) {
 //   nationalityById?: Map(id -> { name, color }), confederationOf?: Map(memberStateId -> confederationId) }.
 function presentEngineer(engineer, context) {
   const factory = engineer.factoryId === null ? null : context.factoryById.get(engineer.factoryId) ?? null;
-  const state = (id) => context.stateById.get(id) ?? { name: 'Nepoznata drzava', color: null };
+  const state = (id) => context.stateById.get(id) ?? { name: 'Nepoznata država', color: null };
   const governmentPost = context.postByEngineerId?.get(engineer.id) ?? null;
   const scopeOf = (id) => context.confederationOf?.get(id) ?? id;
   const confederationId = context.confederationOf?.get(engineer.workStateId) ?? null;

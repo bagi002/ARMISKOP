@@ -1,7 +1,7 @@
 {
   "id": "srednja-evropa",
   "name": "Srednja Evropa 2000",
-  "description": "Stvarna geografija (Natural Earth): Njemacka, Poljska, Ceska, Slovacka, Austrija, Madjarska i Svicarska. Granice, gradovi, Rajna, Laba, Odra, Visla i Dunav su na stvarnim mjestima; povrsine su stvarne (1 celija = 100 km²), bez ostrva.",
+  "description": "Stvarna geografija (Natural Earth): Njemačka, Poljska, Češka, Slovačka, Austrija, Mađarska i Švicarska. Granice, gradovi, Rajna, Laba, Odra, Visla i Dunav su na stvarnim mjestima; povrsine su stvarne (1 celija = 100 km²), bez ostrva.",
   "suggestedStartYear": 2000,
   "recommendedPlayers": {
     "min": 1,
@@ -12,7 +12,7 @@
   "states": [
     {
       "key": "s0",
-      "name": "Njemacka",
+      "name": "Njemačka",
       "type": "standard",
       "startingBudgetEur": 3000000,
       "territoryKm2": 354100,
@@ -54,13 +54,13 @@
       "territoryKm2": 311400,
       "color": "#c8363d",
       "cities": [
-        "Varsava",
+        "Varšava",
         "Krakov",
-        "Lodz",
+        "Lođ",
         "Vroclav",
         "Poznanj",
         "Gdanjsk",
-        "Scecin",
+        "Šćećin",
         "Lublin",
         "Bjalistok"
       ],
@@ -78,7 +78,7 @@
     },
     {
       "key": "s2",
-      "name": "Ceska",
+      "name": "Češka",
       "type": "standard",
       "startingBudgetEur": 700000,
       "territoryKm2": 78100,
@@ -98,15 +98,15 @@
     },
     {
       "key": "s3",
-      "name": "Slovacka",
+      "name": "Slovačka",
       "type": "standard",
       "startingBudgetEur": 400000,
       "territoryKm2": 48000,
       "color": "#6f8fc9",
       "cities": [
         "Bratislava",
-        "Kosice",
-        "Zilina",
+        "Košice",
+        "Žilina",
         "Banska Bistrica"
       ],
       "cityCells": [
@@ -124,7 +124,7 @@
       "territoryKm2": 83400,
       "color": "#d9763f",
       "cities": [
-        "Bec",
+        "Beč",
         "Grac",
         "Linc",
         "Salcburg",
@@ -140,18 +140,18 @@
     },
     {
       "key": "s5",
-      "name": "Madjarska",
+      "name": "Mađarska",
       "type": "standard",
       "startingBudgetEur": 600000,
       "territoryKm2": 93100,
       "color": "#4f8f5a",
       "cities": [
-        "Budimpesta",
+        "Budimpešta",
         "Debrecin",
         "Segedin",
-        "Miskolc",
-        "Pecuj",
-        "Djer"
+        "Miškolc",
+        "Pečuj",
+        "Đer"
       ],
       "cityCells": [
         13304,
@@ -164,7 +164,7 @@
     },
     {
       "key": "s6",
-      "name": "Svicarska",
+      "name": "Švicarska",
       "type": "standard",
       "startingBudgetEur": 1000000,
       "territoryKm2": 40800,
@@ -172,7 +172,7 @@
       "cities": [
         "Bern",
         "Cirih",
-        "Zeneva",
+        "Ženeva",
         "Bazel",
         "Lozana"
       ],
@@ -4698,7 +4698,7 @@
           },
           {
             "id": "r38",
-            "name": "Mures",
+            "name": "Mureš",
             "points": [
               [
                 189.8,
@@ -10154,7 +10154,7 @@
           },
           {
             "id": "r110",
-            "name": "Luzicka Nisa",
+            "name": "Lužička Nisa",
             "points": [
               [
                 124.39,
@@ -30549,38 +30549,38 @@
   },
   "scenario": {
     "armies": {
-      "Njemacka": [],
+      "Njemačka": [],
       "Poljska": [],
-      "Ceska": [],
-      "Slovacka": [],
+      "Češka": [],
+      "Slovačka": [],
       "Austrija": [],
-      "Madjarska": [],
-      "Svicarska": []
+      "Mađarska": [],
+      "Švicarska": []
     },
     "armyNames": {
-      "Njemacka": [
-        "1. korpus Njemacke",
-        "2. korpus Njemacke",
-        "3. korpus Njemacke"
+      "Njemačka": [
+        "1. korpus Njemačke",
+        "2. korpus Njemačke",
+        "3. korpus Njemačke"
       ],
       "Poljska": [
         "1. korpus Poljske",
         "2. korpus Poljske"
       ],
-      "Ceska": [
-        "1. korpus Ceske"
+      "Češka": [
+        "1. korpus Češke"
       ],
-      "Slovacka": [
-        "1. korpus Slovacke"
+      "Slovačka": [
+        "1. korpus Slovačke"
       ],
       "Austrija": [
         "1. korpus Austrije"
       ],
-      "Madjarska": [
-        "1. korpus Madjarske"
+      "Mađarska": [
+        "1. korpus Mađarske"
       ],
-      "Svicarska": [
-        "1. korpus Svicarske"
+      "Švicarska": [
+        "1. korpus Švicarske"
       ]
     },
     "startingInfrastructure": 50,
@@ -30589,11 +30589,11 @@
     "nationalities": [
       { "id": "nem", "name": "Njemci", "color": "#5a5f68" },
       { "id": "polj", "name": "Poljaci", "color": "#c8363d" },
-      { "id": "ces", "name": "Cesi", "color": "#2c5e9e" },
+      { "id": "ces", "name": "Česi", "color": "#2c5e9e" },
       { "id": "slk", "name": "Slovaci", "color": "#6f8fc9" },
       { "id": "aut", "name": "Austrijanci", "color": "#d9763f" },
-      { "id": "mad", "name": "Madjari", "color": "#62a35a" },
-      { "id": "svi", "name": "Svajcarci", "color": "#b8a24a" },
+      { "id": "mad", "name": "Mađari", "color": "#62a35a" },
+      { "id": "svi", "name": "Švajcarci", "color": "#b8a24a" },
       { "id": "tur", "name": "Turci", "color": "#b23a48" },
       { "id": "ost", "name": "Ostali", "color": "#8a94a3" },
       { "id": "ita", "name": "Italijani", "color": "#9bc46b" },
@@ -30605,13 +30605,13 @@
       { "id": "hr", "name": "Hrvati", "color": "#2c5aa0" }
     ],
     "stateNationalities": {
-      "Njemacka": "nem",
+      "Njemačka": "nem",
       "Poljska": "polj",
-      "Ceska": "ces",
-      "Slovacka": "slk",
+      "Češka": "ces",
+      "Slovačka": "slk",
       "Austrija": "aut",
-      "Madjarska": "mad",
-      "Svicarska": "svi"
+      "Mađarska": "mad",
+      "Švicarska": "svi"
     },
     "cities": {
       "Berlin": {
@@ -30662,7 +30662,7 @@
         "nationalities": { "nem": 84, "tur": 7, "polj": 2, "ost": 7 },
         "birthNationalities": { "nem": 80.6, "tur": 9.4, "polj": 1.9, "ost": 8.1 }
       },
-      "Varsava": {
+      "Varšava": {
         "nationalities": { "polj": 97, "ukr": 0.7, "ost": 2.3 },
         "birthNationalities": { "polj": 96.6, "ukr": 0.7, "ost": 2.7 }
       },
@@ -30670,7 +30670,7 @@
         "nationalities": { "polj": 98.5, "ost": 1.5 },
         "birthNationalities": { "polj": 98.2, "ost": 1.8 }
       },
-      "Lodz": {
+      "Lođ": {
         "nationalities": { "polj": 98.5, "ost": 1.5 },
         "birthNationalities": { "polj": 98.2, "ost": 1.8 }
       },
@@ -30686,7 +30686,7 @@
         "nationalities": { "polj": 97.5, "ukr": 0.5, "ost": 2 },
         "birthNationalities": { "polj": 97.1, "ukr": 0.5, "ost": 2.4 }
       },
-      "Scecin": {
+      "Šćećin": {
         "nationalities": { "polj": 97, "ukr": 1, "ost": 2 },
         "birthNationalities": { "polj": 96.6, "ukr": 1, "ost": 2.4 }
       },
@@ -30718,11 +30718,11 @@
         "nationalities": { "slk": 91, "mad": 4, "ces": 2, "ost": 3 },
         "birthNationalities": { "slk": 90.4, "mad": 4, "ces": 2, "ost": 3.6 }
       },
-      "Kosice": {
+      "Košice": {
         "nationalities": { "slk": 89, "mad": 4, "rom": 3.5, "ces": 1, "ost": 2.5 },
         "birthNationalities": { "slk": 86.4, "mad": 3.9, "rom": 5.8, "ces": 1, "ost": 2.9 }
       },
-      "Zilina": {
+      "Žilina": {
         "nationalities": { "slk": 97, "ces": 1.2, "ost": 1.8 },
         "birthNationalities": { "slk": 96.6, "ces": 1.2, "ost": 2.2 }
       },
@@ -30730,7 +30730,7 @@
         "nationalities": { "slk": 94.5, "rom": 2, "ces": 1, "ost": 2.5 },
         "birthNationalities": { "slk": 92.7, "rom": 3.3, "ces": 1, "ost": 3 }
       },
-      "Bec": {
+      "Beč": {
         "nationalities": { "aut": 80, "srb": 4, "tur": 3, "nem": 1.5, "ost": 11.5 },
         "birthNationalities": { "aut": 77.3, "srb": 3.9, "tur": 4.1, "nem": 1.4, "ost": 13.3 }
       },
@@ -30750,7 +30750,7 @@
         "nationalities": { "aut": 86, "nem": 3, "tur": 2.5, "ost": 8.5 },
         "birthNationalities": { "aut": 83.8, "nem": 2.9, "tur": 3.4, "ost": 9.9 }
       },
-      "Budimpesta": {
+      "Budimpešta": {
         "nationalities": { "mad": 95, "rom": 1.5, "nem": 0.8, "ost": 2.7 },
         "birthNationalities": { "mad": 93.5, "rom": 2.5, "nem": 0.8, "ost": 3.2 }
       },
@@ -30762,15 +30762,15 @@
         "nationalities": { "mad": 97, "rom": 0.9, "srb": 0.4, "ost": 1.7 },
         "birthNationalities": { "mad": 96.1, "rom": 1.5, "srb": 0.4, "ost": 2 }
       },
-      "Miskolc": {
+      "Miškolc": {
         "nationalities": { "mad": 93, "rom": 5, "ost": 2 },
         "birthNationalities": { "mad": 89.5, "rom": 8.2, "ost": 2.3 }
       },
-      "Pecuj": {
+      "Pečuj": {
         "nationalities": { "mad": 92, "nem": 3.5, "hr": 1.5, "rom": 1.5, "ost": 1.5 },
         "birthNationalities": { "mad": 90.8, "nem": 3.4, "hr": 1.5, "rom": 2.5, "ost": 1.8 }
       },
-      "Djer": {
+      "Đer": {
         "nationalities": { "mad": 96.5, "nem": 1, "rom": 0.6, "ost": 1.9 },
         "birthNationalities": { "mad": 95.7, "nem": 1, "rom": 1, "ost": 2.3 }
       },
@@ -30782,7 +30782,7 @@
         "nationalities": { "svi": 71, "ita": 5, "nem": 4, "srb": 3, "ost": 17 },
         "birthNationalities": { "svi": 68.7, "ita": 4.8, "nem": 3.9, "srb": 2.9, "ost": 19.7 }
       },
-      "Zeneva": {
+      "Ženeva": {
         "nationalities": { "svi": 56, "ita": 7, "ost": 37 },
         "birthNationalities": { "svi": 52.2, "ita": 6.5, "ost": 41.3 }
       },

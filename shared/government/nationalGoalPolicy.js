@@ -9,11 +9,11 @@ const NATIONAL_GOAL_KINDS = Object.freeze([
   { key: 'unify_with', label: 'Ujedinjenje', completable: true },
   // Teritorijalna pretenzija (REQ-SW-711): trajna; vazi za trazene gradove koje drzava trenutno ne drzi.
   { key: 'control_cities', label: 'Teritorijalna pretenzija', completable: false },
-  { key: 'form_state', label: 'Formiranje drzave', completable: true },
-  { key: 'protect_kin', label: 'Zastita sunarodnika', completable: false },
+  { key: 'form_state', label: 'Formiranje države', completable: true },
+  { key: 'protect_kin', label: 'Zaštita sunarodnika', completable: false },
   { key: 'status_quo', label: 'Status quo', completable: false },
   { key: 'economic_power', label: 'Ekonomska snaga', completable: false },
-  { key: 'alliance_with', label: 'Saveznistvo', completable: true }
+  { key: 'alliance_with', label: 'Savezništvo', completable: true }
 ]);
 
 const KIND_BY_KEY = new Map(NATIONAL_GOAL_KINDS.map((entry) => [entry.key, entry]));

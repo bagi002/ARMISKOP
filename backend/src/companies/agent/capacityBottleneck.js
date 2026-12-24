@@ -61,7 +61,7 @@ function resolveBottleneck(snapshot, category, products, load, params) {
     const product = backlogged.length > 0
       ? heaviestProduct(backlogged, (entry) => Number(entry.backlogUnits) * Number(entry.workPoints || 0))
       : heaviestProduct(producible, (entry) => Number(entry.price || 0) - Number(entry.unitCost || 0));
-    return { product, reason: `nestasica na trzistu: slobodno ${market.deliverableUnits} kom. u ${PLANNING_HORIZON_TURNS} poteza, traznja ${market.demand4} kom. za 4 poteza` };
+    return { product, reason: `nestašica na tržištu: slobodno ${market.deliverableUnits} kom. u ${PLANNING_HORIZON_TURNS} poteza, tražnja ${market.demand4} kom. za 4 poteza` };
   }
 
   const soldOut = products.find((product) => Number(product.soldOutTurns) >= 3);
@@ -76,7 +76,7 @@ function resolveBottleneck(snapshot, category, products, load, params) {
 
   const requested = products.find((product) => Number(product.demandBoost) > 0
     && (waiting || Number(product.forecast || 0) + Number(product.demandBoost) > Number(product.unitsPerTurn || 0) * params.targetUtilization));
-  if (requested) return { product: requested, reason: `${requested.name}: neispunjena traznja ${requested.unmetDemand4} kom. iz ${requested.demandSignalCount} signala kupaca` };
+  if (requested) return { product: requested, reason: `${requested.name}: neispunjena tražnja ${requested.unmetDemand4} kom. iz ${requested.demandSignalCount} signala kupaca` };
 
   const workLoad = sum(products, (product) => Number(product.forecast || 0) * Number(product.workPoints || 0));
   const utilization = load.categoryPoints > 0 ? workLoad / load.categoryPoints : 0;
@@ -85,7 +85,7 @@ function resolveBottleneck(snapshot, category, products, load, params) {
   const demandRising = Number(stats.ordersLast4 || 0) > Number(stats.ordersPrev4 || 0) || load.unmetDemand > 0;
   if (utilization < params.targetUtilization || !demandRising) return null;
   const busiest = heaviestProduct(products, (entry) => entry.forecast * entry.workPoints);
-  return busiest ? { product: busiest, reason: `opterecenje linija ${percent(utilization)} (cilj ${percent(params.targetUtilization)}) uz rast traznje` } : null;
+  return busiest ? { product: busiest, reason: `opterećenje linija ${percent(utilization)} (cilj ${percent(params.targetUtilization)}) uz rast tražnje` } : null;
 }
 
 // Velicina i dozvola prosirenja (REQ-SW-225, REQ-SW-226): dok se linija gradi, nova tek ako ni sa njom zaostatak nije pokriven.

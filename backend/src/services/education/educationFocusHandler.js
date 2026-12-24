@@ -28,21 +28,21 @@ async function planEducationFocus(world, params) {
   }
   const coveredStateIds = [...await loadGovernmentWorkStateIds(world.simulationId, world.stateId)];
   const universities = await listStateUniversities(world.simulationId, coveredStateIds);
-  if (!universities.length) return { actions: [], skipped: [], notes: ['Drzava nema univerzitet.'] };
+  if (!universities.length) return { actions: [], skipped: [], notes: ['Država nema univerzitet.'] };
   const controlOf = await loadControlOf(world.simulationId, coveredStateIds.filter((id) => id !== Number(world.stateId)));
   const { target, factoryCount, labor, rationalizationFactor } = await resolveEducationTarget(world.simulationId, world.stateId, params);
   const notes = [
-    `Potrebne tezine: ${describeWeights(target)} (${factoryCount} fabrika).`,
-    `Trziste rada: ${describeLabor(labor)}; korist racionalizacije x${rationalizationFactor.toFixed(2)}.`
+    `Potrebne težine: ${describeWeights(target)} (${factoryCount} fabrika).`,
+    `Tržište rada: ${describeLabor(labor)}; korist racionalizacije x${rationalizationFactor.toFixed(2)}.`
   ];
   const { planned, autonomous } = planUniversityWeights(universities, target, controlOf);
   if (autonomous) notes.push(`Autonomni univerziteti republika (${autonomous}) se ne diraju.`);
   const actions = planned.filter(({ university, weights }) => weightsDiffer(university.skillWeights, weights, params.changeThreshold))
     .map(({ university, weights, guided }) => ({
       universityId: university.id, cityId: university.cityId, skillWeights: weights,
-      reason: `${university.name}: tezine ${describeWeights(university.skillWeights)} -> ${describeWeights(weights)}${guided ? ' (smjernice KF)' : ''}`
+      reason: `${university.name}: težine ${describeWeights(university.skillWeights)} -> ${describeWeights(weights)}${guided ? ' (smjernice KF)' : ''}`
     }));
-  if (!actions.length) notes.push('Svi univerziteti su vec usmjereni prema potrebama.');
+  if (!actions.length) notes.push('Svi univerziteti su već usmjereni prema potrebama.');
   return { actions, skipped: [], notes };
 }
 

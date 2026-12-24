@@ -39,7 +39,7 @@ function resolveStackDistribution(groupStackRows, units) {
   units.forEach((unit, unitIndex) => {
     for (const allocation of unit.stacks) {
       if (!stackRowsById.has(allocation.stackId)) {
-        throw new Error(`Raspodela jedinice #${unitIndex + 1} sadrzi naoruzanje koje ne pripada ovoj jedinici.`);
+        throw new Error(`Raspodjela jedinice #${unitIndex + 1} sadrži naoružanje koje ne pripada ovoj jedinici.`);
       }
       assignedByStackId.set(allocation.stackId, (assignedByStackId.get(allocation.stackId) ?? 0) + allocation.quantity);
     }
@@ -50,7 +50,7 @@ function resolveStackDistribution(groupStackRows, units) {
     const assignedQuantity = assignedByStackId.get(Number(stackRow.id)) ?? 0;
     if (assignedQuantity > Number(stackRow.quantity)) {
       throw new Error(
-        `Naoruzanje "${stackRow.name}" je rasporedjeno preko kolicine (rasporedjeno ${assignedQuantity} od ${stackRow.quantity}).`
+        `Naoružanje "${stackRow.name}" je raspoređeno preko količine (raspoređeno ${assignedQuantity} od ${stackRow.quantity}).`
       );
     }
     const remainder = Number(stackRow.quantity) - assignedQuantity;
@@ -76,7 +76,7 @@ async function convertUnitToHoldingGroup(simulationId, armyId, groupRow, payload
   const stackRows = await listArmyWeaponStackRows(simulationId, armyId);
   const groupStackRows = stackRows.filter((stackRow) => Number(stackRow.group_id) === Number(groupRow.id));
   if (groupStackRows.length > 0 && payload.units.length === 0) {
-    throw new Error('Jedinica sa naoruzanjem se moze pretvoriti u holding grupu samo uz bar jednu novu jedinicu za raspodelu.');
+    throw new Error('Jedinica sa naoružanjem se može pretvoriti u holding grupu samo uz bar jednu novu jedinicu za raspodjelu.');
   }
   const { stackRowsById, reserveAllocations } = resolveStackDistribution(groupStackRows, payload.units);
   const groupRows = await listArmyGroupRows(simulationId, armyId);
@@ -88,7 +88,7 @@ async function convertUnitToHoldingGroup(simulationId, armyId, groupRow, payload
   const { units, recruits } = resolveSplitStaffing(groupRow, payload.units, zone);
   const reserveGroupId = reserveAllocations.length > 0 ? await findArmyReserveGroupId(simulationId, armyId) : null;
   if (reserveAllocations.length > 0 && (!reserveGroupId || units.length === 0)) {
-    throw new Error('Naoruzanje mora biti u celosti rasporedjeno: vojska nema Rezervu ili nema novih jedinica.');
+    throw new Error('Naoružanje mora biti u cjelosti raspoređeno: vojska nema Rezervu ili nema novih jedinica.');
   }
   const transitSource = { zone: { ...zone, phase: null }, currentTurn: await findSimulationTurnNumber(simulationId) };
   const mapCell = await findGroupMapCell([Number(groupRow.id)]);
@@ -173,10 +173,10 @@ async function convertSimulationArmyGroupType(simulationId, armyId, groupId, pay
   const groupRow = await ensureArmyGroupInSimulation(simulationId, armyId, groupId);
 
   if (groupRow.group_type === payload.targetType) {
-    throw new Error('Izabrani cvor je vec trazenog tipa.');
+    throw new Error('Izabrani čvor je već traženog tipa.');
   }
   if (Number(groupRow.is_default) === 1) {
-    throw new Error('Grupa "Rezerva" ne moze promijeniti tip.');
+    throw new Error('Grupa "Rezerva" ne može promijeniti tip.');
   }
 
   if (payload.targetType === 'holding') {

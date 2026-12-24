@@ -16,7 +16,7 @@ function normalizeModernizationLevelFilter(value) {
   const parsed = Number(value);
 
   if (!Number.isInteger(parsed) || parsed < 0 || parsed > MAX_SOURCE_MODERNIZATION_LEVEL) {
-    throw new Error(`Nivo modernizacije mora biti ceo broj u opsegu 0-${MAX_SOURCE_MODERNIZATION_LEVEL}.`);
+    throw new Error(`Nivo modernizacije mora biti cijeli broj u opsegu 0-${MAX_SOURCE_MODERNIZATION_LEVEL}.`);
   }
 
   return parsed;

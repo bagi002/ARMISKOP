@@ -13,7 +13,7 @@ async function bootstrapServer() {
   const contact = await runContactBattleMigration();
   if (contact?.closedBattles) console.log(`Prelaz na bitke susreta: zatvoreno ${contact.closedBattles} bitaka starog modela.`);
   const released = await releaseStuckContractFunds();
-  if (released > 0) console.log(`Uplate kupaca prenete firmama za ${released} ugovora.`);
+  if (released > 0) console.log(`Uplate kupaca prenesene firmama za ${released} ugovora.`);
 
   app.listen(PORT, () => {
     console.log(`ARMISKOP backend listening on port ${PORT}`);

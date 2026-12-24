@@ -21,23 +21,23 @@ import { parseOfferRequest } from './procurementValidation.js';
 async function validateArmyTarget(simulationId, request) {
   const [army] = await all('SELECT id, state_id FROM simulation_armies WHERE simulation_id = ? AND id = ?;', [simulationId, request.armyId]);
   if (!army || Number(army.state_id) !== request.stateId) {
-    throw validationError('Vojska mora pripadati drzavi koja kupuje.', 'army_state_mismatch');
+    throw validationError('Vojska mora pripadati državi koja kupuje.', 'army_state_mismatch');
   }
   if (request.groupId) {
     const [group] = await all('SELECT id, group_type FROM simulation_army_groups WHERE army_id = ? AND id = ?;', [request.armyId, request.groupId]);
     if (!group) throw validationError('Grupa ne pripada izabranoj vojsci.', 'group_not_found');
     if (group.group_type !== 'holding' && request.holdingDistribution) {
-      throw validationError('Rucna raspodela je dozvoljena samo za holding grupu.', 'invalid_distribution');
+      throw validationError('Ručna raspodjela je dozvoljena samo za holding grupu.', 'invalid_distribution');
     }
   }
 }
 
 function resolveParticipants(context, productId, stateId) {
   const product = context.productViews.find((entry) => entry.id === productId);
-  if (!product) throw notFoundError('Proizvod nije pronadjen u ovoj simulaciji.', 'product_not_found');
+  if (!product) throw notFoundError('Proizvod nije pronađen u ovoj simulaciji.', 'product_not_found');
   const company = context.companies.find((entry) => entry.id === product.companyId);
   const buyer = context.buyers.find((entry) => entry.id === stateId);
-  if (!buyer) throw notFoundError('Drzava kupac nije pronadjena.', 'state_not_found');
+  if (!buyer) throw notFoundError('Država kupac nije pronađena.', 'state_not_found');
   return { product, company, buyer };
 }
 
@@ -68,9 +68,9 @@ async function requestContractOffer(simulationIdValue, payload, options = {}) {
 
 async function loadOpenNegotiation(simulationId, negotiationIdValue) {
   const negotiation = await findNegotiation(simulationId, parsePositiveInteger(negotiationIdValue, 'ID pregovora'));
-  if (!negotiation) throw notFoundError('Pregovor nije pronadjen.', 'negotiation_not_found');
-  if (negotiation.status !== 'offered') throw conflictError('Pregovor vise nije otvoren.', 'negotiation_closed');
-  if (negotiation.origin === 'tender') throw conflictError('Ponuda je deo tendera; izaberi je ili otkazi tender na kartici Tenderi.', 'tender_offer');
+  if (!negotiation) throw notFoundError('Pregovor nije pronađen.', 'negotiation_not_found');
+  if (negotiation.status !== 'offered') throw conflictError('Pregovor više nije otvoren.', 'negotiation_closed');
+  if (negotiation.origin === 'tender') throw conflictError('Ponuda je dio tendera; izaberi je ili otkaži tender na kartici Tenderi.', 'tender_offer');
   return negotiation;
 }
 
@@ -87,7 +87,7 @@ async function cancelContractNegotiation(simulationIdValue, negotiationIdValue, 
 async function listContractNegotiations(simulationIdValue, query = {}, options = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const negotiations = await listNegotiations(simulationId, {
-    stateId: query.stateId ? parsePositiveInteger(query.stateId, 'Drzava') : null,
+    stateId: query.stateId ? parsePositiveInteger(query.stateId, 'Država') : null,
     companyId: query.companyId ? parsePositiveInteger(query.companyId, 'Kompanija') : null
   });
   return sanitizeNegotiationsForViewer(negotiations, options.player);
@@ -96,7 +96,7 @@ async function listContractNegotiations(simulationIdValue, query = {}, options =
 async function getContractNegotiation(simulationIdValue, negotiationIdValue, options = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const negotiation = await findNegotiation(simulationId, parsePositiveInteger(negotiationIdValue, 'ID pregovora'));
-  if (!negotiation) throw notFoundError('Pregovor nije pronadjen.', 'negotiation_not_found');
+  if (!negotiation) throw notFoundError('Pregovor nije pronađen.', 'negotiation_not_found');
   return sanitizeNegotiationForViewer(negotiation, options.player);
 }
 

@@ -39,7 +39,7 @@ function applyEngineerMarket({
     const engineer = byId.get(change.engineerId);
     const factory = factoryById.get(change.toFactoryId);
     note(engineer, turnNumber, change.fromFactoryId === null ? 'hired' : 'switched',
-      change.fromFactoryId === null ? `Zaposlen u fabrici ${factory.name}` : `Presao u fabriku ${factory.name}`);
+      change.fromFactoryId === null ? `Zaposlen u fabrici ${factory.name}` : `Prešao u fabriku ${factory.name}`);
     hire(engineer, factory, turnNumber);
     engineer.workStateId = change.toStateId ?? engineer.workStateId;
   });
@@ -49,7 +49,7 @@ function applyEngineerMarket({
     const engineer = byId.get(move.engineerId);
     const factory = factoryById.get(move.toFactoryId);
     const target = states.find((state) => state.id === move.toStateId);
-    note(engineer, turnNumber, 'migrated', `Odselio se u drzavu ${target?.name ?? ''} (fabrika ${factory.name})`.trim());
+    note(engineer, turnNumber, 'migrated', `Odselio se u državu ${target?.name ?? ''} (fabrika ${factory.name})`.trim());
     hire(engineer, factory, turnNumber);
     engineer.workStateId = move.toStateId;
     engineer.arrivedStateTurn = turnNumber;

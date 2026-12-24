@@ -28,11 +28,11 @@ async function hidesPrivateEvents(simulationId, stateId, player) {
 
 async function getStateRelationsRecord(simulationIdValue, stateIdValue, { player } = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const stateId = parsePositiveInteger(stateIdValue, 'ID drzave');
+  const stateId = parsePositiveInteger(stateIdValue, 'ID države');
   const record = await loadStateRelations(simulationId, stateId, {
     hidePrivate: await hidesPrivateEvents(simulationId, stateId, player)
   });
-  if (!record) throw notFoundError('Drzava nije pronadjena u diplomatiji ove simulacije.', 'state_not_found');
+  if (!record) throw notFoundError('Država nije pronađena u diplomatiji ove simulacije.', 'state_not_found');
   const context = await loadRelationContext(simulationId, stateId, {
     states: record.states,
     relations: await withRelationDetails(simulationId, stateId, record.relations),

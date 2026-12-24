@@ -68,10 +68,10 @@ async function insertResolutionRecord(simulationId, payload, resolutionNumber, t
 
 async function createUnResolution(simulationId, payload) {
   await ensureSimulationExists(simulationId);
-  await ensureActiveUnMember(simulationId, payload.proposerStateId, 'Predlagac mora biti aktivna clanica UN.');
+  await ensureActiveUnMember(simulationId, payload.proposerStateId, 'Predlagač mora biti aktivna članica UN.');
 
   for (const targetStateId of listUnRuleTargetStateIds(payload.rules)) {
-    await ensureActiveUnMember(simulationId, targetStateId, 'Ciljna clanica pravila mora biti aktivna clanica UN.');
+    await ensureActiveUnMember(simulationId, targetStateId, 'Ciljna članica pravila mora biti aktivna članica UN.');
   }
 
   const timelineRow = await findSimulationTimeline(simulationId);

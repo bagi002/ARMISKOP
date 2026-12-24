@@ -43,7 +43,7 @@ async function decideCredit(simulationId, stateId, payload) {
 // AI drzava kao saveznik u ratu: pravilo poziva saveznika (odnos prema strani i puna vojna kasa).
 async function decideJoinWar(simulationId, stateId, payload) {
   const war = (await listActiveWarSides(simulationId)).find((entry) => entry.warId === Number(payload.warId));
-  if (!war) return { accept: false, reason: 'rat vise nije aktivan' };
+  if (!war) return { accept: false, reason: 'rat više nije aktivan' };
   const friends = war.sides[payload.side] ?? [];
   const relations = await Promise.all(friends.map((id) => relationOf(simulationId, stateId, id)));
   const relation = relations.length ? Math.max(...relations) : -100;
@@ -54,7 +54,7 @@ async function decideJoinWar(simulationId, stateId, payload) {
 // Mir: odgovor premijera na prekid vatre, pa provjera ustupaka (teritorija, novac, razoruzanje).
 async function decidePeace(simulationId, stateId, payload) {
   const war = (await listActiveWarSides(simulationId)).find((entry) => entry.warId === Number(payload.warId));
-  if (!war) return { accept: false, reason: 'rat vise nije aktivan' };
+  if (!war) return { accept: false, reason: 'rat više nije aktivan' };
   // Rjesenje konfederacije sa prijemom ustanika (REQ-SW-796): ustanici i napadnuta clanica odlucuju po legitimitetu.
   const settlement = await decideUprisingSettlementConsent(simulationId, stateId, payload.body);
   if (settlement) return settlement;

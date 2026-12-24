@@ -75,7 +75,7 @@ function BattleWithdrawalModal({ battle, side, engagements, canWithdraw = () => 
         </p>
 
         <div className="battle-withdrawal-toolbar">
-          <span>Aktivno angazovano: {selectableEngagements.length}</span>
+          <span>Aktivno angažovano: {selectableEngagements.length}</span>
           <GameButton variant="ghost" size="small" onClick={() => {
               setSelectedGroupIds(selectableEngagements.map((engagement) => engagement.groupId));
               setLocalError('');

@@ -71,7 +71,7 @@ test('vremenska linija resora: izmjene smjernica i riješene odluke samo te funk
     ]
   });
   assert.deepEqual(timeline.map((entry) => entry.key), ['d9', 'c1']);
-  assert.equal(timeline[0].tag, 'Potvrdjena');
+  assert.equal(timeline[0].tag, 'Potvrđena');
   assert.equal(timeline[0].tone, 'green');
   assert.equal(timeline[0].text, 'Kupljeno.');
   assert.equal(timeline[1].tag, 'Smjernica');

@@ -16,10 +16,10 @@ const tiny = { cols: 4, rows: 3, landCells: [0, 1, 4, 5, 6], holders: ['s0', 's0
 
 test('geografija se provjerava: celije u mrezi, bez ponavljanja, svaka sa poznatom drzavom', () => {
   assert.deepEqual(normalizeFixedGeography(tiny, new Set(['s0', 's1'])).holders, tiny.holders);
-  assert.throws(() => normalizeFixedGeography({ ...tiny, landCells: [0, 1, 4, 5, 99] }), /van mreze/);
+  assert.throws(() => normalizeFixedGeography({ ...tiny, landCells: [0, 1, 4, 5, 99] }), /van mreže/);
   assert.throws(() => normalizeFixedGeography({ ...tiny, landCells: [0, 0, 4, 5, 6] }), /ponavlja/);
-  assert.throws(() => normalizeFixedGeography({ ...tiny, holders: ['s0'] }), /svaka celija/);
-  assert.throws(() => normalizeFixedGeography(tiny, new Set(['s0'])), /nepoznata drzava "s1"/);
+  assert.throws(() => normalizeFixedGeography({ ...tiny, holders: ['s0'] }), /svaka ćelija/);
+  assert.throws(() => normalizeFixedGeography(tiny, new Set(['s0'])), /nepoznata država "s1"/);
   assert.deepEqual([...geographyKm2(tiny)], [['s0', 200], ['s1', 300]]);
   const anchors = computeGeographyAnchors(tiny);
   assert.ok(anchors.get('s0').x < anchors.get('s1').x || anchors.get('s0').y < anchors.get('s1').y);
@@ -58,7 +58,7 @@ test('cetka: dodijeli drzavi samo kopno, dodaj kopno iz mora, napravi more', () 
   assert.deepEqual(tiny.landCells, [0, 1, 4, 5, 6], 'original se ne mijenja');
   const big = { cols: 10, rows: 10, landCells: [55], holders: ['s0'] };
   assert.equal(brushCellsAt(big, { x: 9.5, y: 8.5 }, 1).length, 7);
-  assert.ok(brushCellsAt(big, { x: 0.8, y: 1 }, 0).length === 0, 'ivica mreze ostaje more');
+  assert.ok(brushCellsAt(big, { x: 0.8, y: 1 }, 0).length === 0, 'ivica mreže ostaje more');
 });
 
 test('brisanje i promjena drzava preslikavaju kljuceve celija', () => {
@@ -95,5 +95,5 @@ test('generisani raspored se zamrzava, a nacrt i cuvanje nose geografiju; server
   assert.deepEqual(template.states.map((state) => state.territoryKm2), [200, 300]);
   assert.deepEqual(template.geography.holders, tiny.holders);
   assert.throws(() => buildTemplateFromEditor({ name: 'T', states, map: { seed: 'x', geography: { ...tiny, holders: ['s0', 's0', 's1', 's1', 's7'] } } }, 'moja-1'),
-    /nepoznata drzava/);
+    /nepoznata država/);
 });

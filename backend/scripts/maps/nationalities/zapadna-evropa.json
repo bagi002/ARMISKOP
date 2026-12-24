@@ -3,12 +3,12 @@
   "note": "Procjene oko 2000.",
   "nationalities": [
     {"id": "fra", "name": "Francuzi", "color": "#2f5fa8"},
-    {"id": "spa", "name": "Spanci", "color": "#d39a2c"},
+    {"id": "spa", "name": "Španci", "color": "#d39a2c"},
     {"id": "por", "name": "Portugalci", "color": "#2e7d4f"},
     {"id": "bel", "name": "Belgijanci", "color": "#a83a3a"},
-    {"id": "hol", "name": "Holandjani", "color": "#e07b39"},
-    {"id": "lux", "name": "Luksemburzani", "color": "#62a3c8"},
-    {"id": "svi", "name": "Svajcarci", "color": "#b8a24a"},
+    {"id": "hol", "name": "Holanđani", "color": "#e07b39"},
+    {"id": "lux", "name": "Luksemburžani", "color": "#62a3c8"},
+    {"id": "svi", "name": "Švajcarci", "color": "#b8a24a"},
     {"id": "mag", "name": "Magrebljani", "color": "#8b6f4e"},
     {"id": "ost", "name": "Ostali", "color": "#8a94a3"},
     {"id": "ita", "name": "Italijani", "color": "#9bc46b"},
@@ -23,12 +23,12 @@
   "fertility": {"mag": 1.5, "tur": 1.4, "sur": 1.2, "ost": 1.2},
   "stateNationalities": {
     "Francuska": "fra",
-    "Spanija": "spa",
+    "Španija": "spa",
     "Portugal": "por",
     "Belgija": "bel",
     "Holandija": "hol",
     "Luksemburg": "lux",
-    "Svicarska": "svi"
+    "Švicarska": "svi"
   },
   "cities": {
     "Pariz": {"fra": 76, "mag": 8, "por": 3, "ost": 13},
@@ -60,7 +60,7 @@
     "Brisel": {"bel": 62, "mag": 11, "fra": 4, "tur": 3, "ita": 4, "ost": 16},
     "Antverpen": {"bel": 82, "mag": 7, "hol": 3, "tur": 2, "ost": 6},
     "Gent": {"bel": 90, "tur": 5, "mag": 1.5, "ost": 3.5},
-    "Lijez": {"bel": 80, "ita": 8, "mag": 4, "ost": 8},
+    "Lijež": {"bel": 80, "ita": 8, "mag": 4, "ost": 8},
     "Amsterdam": {"hol": 63, "sur": 10, "mag": 8, "tur": 5, "ost": 14},
     "Roterdam": {"hol": 64, "sur": 9, "tur": 7, "mag": 6, "ost": 14},
     "Hag": {"hol": 67, "sur": 9, "tur": 6, "mag": 5, "ost": 13},
@@ -70,7 +70,7 @@
     "Luksemburg": {"lux": 49, "por": 15, "fra": 8, "ita": 6, "bel": 4, "ost": 18},
     "Bern": {"svi": 80, "ita": 4, "nem": 3, "ost": 13},
     "Cirih": {"svi": 71, "ita": 5, "nem": 4, "ost": 20},
-    "Zeneva": {"svi": 56, "fra": 8, "ita": 6, "por": 6, "ost": 24},
+    "Ženeva": {"svi": 56, "fra": 8, "ita": 6, "por": 6, "ost": 24},
     "Bazel": {"svi": 72, "ita": 5, "nem": 5, "ost": 18},
     "Lozana": {"svi": 64, "fra": 5, "ita": 7, "por": 6, "ost": 18}
   }

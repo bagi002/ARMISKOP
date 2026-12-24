@@ -30,12 +30,12 @@ async function ensureContributorBattalion(simulationId, contributorStateId, army
     `,
     [simulationId, armyId]
   );
-  if (!army) throw conflict('Vojska nije pronadjena.', 'army_missing');
+  if (!army) throw conflict('Vojska nije pronađena.', 'army_missing');
   if (Number(army.state_id) !== Number(contributorStateId)) {
-    throw conflict('Vojska ne pripada izabranoj drzavi.', 'army_wrong_state');
+    throw conflict('Vojska ne pripada izabranoj državi.', 'army_wrong_state');
   }
   if (Number(army.is_allied_deployment) === 1) throw conflict('Jedinica koju je poslao saveznik ne ide u mirovnu misiju.', 'allied_deployment_locked');
-  if (Number(army.is_un) === 1) throw conflict('UN vojska ne salje kontingent samoj sebi.', 'un_self');
+  if (Number(army.is_un) === 1) throw conflict('UN vojska ne šalje kontingent samoj sebi.', 'un_self');
 
   const [group] = await all(
     `
@@ -45,12 +45,12 @@ async function ensureContributorBattalion(simulationId, contributorStateId, army
     `,
     [simulationId, groupId]
   );
-  if (!group) throw conflict('Jedinica nije pronadjena.', 'group_missing');
+  if (!group) throw conflict('Jedinica nije pronađena.', 'group_missing');
   if (Number(group.army_id) !== Number(armyId)) throw conflict('Jedinica ne pripada toj vojsci.', 'group_wrong_army');
   if (group.group_type !== 'unit') throw conflict('U mirovnu misiju ide bataljon (unit), ne holding.', 'not_battalion');
-  if (Number(group.is_default) === 1) throw conflict('Default Rezerva ne moze u mirovnu misiju.', 'default_reserve');
+  if (Number(group.is_default) === 1) throw conflict('Default Rezerva ne može u mirovnu misiju.', 'default_reserve');
   if (await findActiveContingentByGroup(simulationId, groupId)) {
-    throw conflict('Ta jedinica je vec u aktivnoj mirovnoj misiji.', 'already_on_mission');
+    throw conflict('Ta jedinica je već u aktivnoj mirovnoj misiji.', 'already_on_mission');
   }
   return { army, group };
 }
@@ -64,7 +64,7 @@ async function ensureUnTargetArmy(simulationId, unArmyId) {
   const target = unArmyId
     ? mapped.find((army) => army.id === Number(unArmyId))
     : mapped[0];
-  if (!target) throw conflict('Ciljna UN vojska nije pronadjena.', 'un_army_missing');
+  if (!target) throw conflict('Ciljna UN vojska nije pronađena.', 'un_army_missing');
   return target;
 }
 
@@ -74,10 +74,10 @@ async function contributePeacekeepingBattalion(simulationId, payload = {}) {
   const armyId = Number(payload.armyId);
   const groupId = Number(payload.groupId);
   if (![contributorStateId, armyId, groupId].every((id) => Number.isInteger(id) && id > 0)) {
-    throw conflict('Drzava, vojska i bataljon su obavezni.', 'invalid_payload');
+    throw conflict('Država, vojska i bataljon su obavezni.', 'invalid_payload');
   }
 
-  await ensureActiveUnMember(simulationId, contributorStateId, 'Samo aktivna clanica UN moze slati snage u mirovnu misiju.');
+  await ensureActiveUnMember(simulationId, contributorStateId, 'Samo aktivna članica UN može slati snage u mirovnu misiju.');
   const resolutionId = payload.resolutionId == null ? null : Number(payload.resolutionId);
   if (resolutionId !== null && !(Number.isInteger(resolutionId) && resolutionId > 0)) {
     throw conflict('Izaberi važeću rezoluciju o mirovnoj misiji.', 'invalid_payload');

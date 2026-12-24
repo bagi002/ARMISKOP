@@ -29,7 +29,7 @@ async function resolveForecastIncome(simulation, stateId, forecast) {
   const params = normalizeMandateParams('finance.forecast', option.params);
   const series = await loadRegularIncomeSeries(stateId, simulation.turnNumber + 1, params.lookbackTurns);
   const trend = forecastByTrend(series, params);
-  if (!trend) return { enabled: true, base, expectedIncome: base, notes: ['Knjiga prihoda jos nema poteza; vazi sadasnja prognoza.'] };
+  if (!trend) return { enabled: true, base, expectedIncome: base, notes: ['Knjiga prihoda još nema poteza; važi sadašnja prognoza.'] };
   const expectedIncome = Math.max(0, base - regularPart(forecast) + trend.forecast);
   return {
     enabled: true, base, trend, expectedIncome,

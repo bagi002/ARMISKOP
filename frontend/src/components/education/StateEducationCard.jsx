@@ -105,7 +105,7 @@ function StateEducationCard({ simulationId, stateId, education, embedded = false
     </>
   );
   return embedded ? <div className="ks-people-education-report">{content}</div> : (
-    <GamePanel chamfered={false} eyebrow="Izvjestaj" className="state-education-card">
+    <GamePanel chamfered={false} eyebrow="Izvještaj" className="state-education-card">
       {content}
       <StateEducationLinks simulationId={simulationId} stateId={stateId} />
     </GamePanel>

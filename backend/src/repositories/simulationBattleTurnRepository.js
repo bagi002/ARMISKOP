@@ -24,7 +24,7 @@ async function hasResolvedRound(battleId, resolvedTurnNumber) {
 function resolveApprovedRoundResult(computation, approval) {
   if (approval.snapshotToken !== resolveRoundSnapshotToken(computation.battle, computation.attackerStacks, computation.defenderStacks)) {
     throw conflictError(
-      'Stanje bitke se promenilo posle pripreme predloga kruga. Ucitaj predlog ponovo i odobri ga.',
+      'Stanje bitke se promijenilo poslije pripreme predloga kruga. Učitaj predlog ponovo i odobri ga.',
       'battle_round_stale'
     );
   }
@@ -51,7 +51,7 @@ function resolveRoundResult(battleRow, computation, battleApprovals) {
 
   if (!approval) {
     throw conflictError(
-      `Obracun bitke "${battleRow.name}" za ovaj potez nije odobren.`,
+      `Obračun bitke "${battleRow.name}" za ovaj potez nije odobren.`,
       'battle_round_approval_missing'
     );
   }
@@ -138,7 +138,7 @@ async function resolveSimulationBattleTurn(simulationId, simulation, { battleApp
 
   for (const approvedBattleId of battleApprovals?.keys() ?? []) {
     if (!pendingBattleIds.has(approvedBattleId)) {
-      throw conflictError('Odobren je obracun bitke koja se ne obradjuje u ovom potezu.', 'battle_round_approval_unknown');
+      throw conflictError('Odobren je obračun bitke koja se ne obrađuje u ovom potezu.', 'battle_round_approval_unknown');
     }
   }
 

@@ -33,7 +33,7 @@ test('normalize stateGoals: validacija i max 4', () => {
       Srbija: [1, 2, 3, 4, 5].map((priority) => ({ kind: 'status_quo', priority, params: {} }))
     }
   }, names);
-  assert.match(tooMany.error, /najvise 4/);
+  assert.match(tooMany.error, /najviše 4/);
 });
 
 test('bias: unify_with favorira RS i izbjegava agresiju na BiH', () => {
@@ -207,19 +207,19 @@ test('Balkanika: KF doprinos 100, univerziteti pod KF, bez UN/vojske, rasporedi 
     Number(state.startingBudgetEur),
     ...(state.memberStates ?? []).map((member) => Number(member.startingBudgetEur))
   ]);
-  assert.ok(budgets.every((budget) => budget === 0), 'svi startni budzeti su 0');
-  const madjarska = template.states.find((state) => state.name === 'Madjarska');
+  assert.ok(budgets.every((budget) => budget === 0), 'svi startni budžeti su 0');
+  const madjarska = template.states.find((state) => state.name === 'Mađarska');
   assert.ok(madjarska);
-  assert.ok(madjarska.cities.length >= 15, 'Madjarska ima detaljne gradove');
-  assert.ok(madjarska.cities.includes('Budimpesta'));
+  assert.ok(madjarska.cities.length >= 15, 'Mađarska ima detaljne gradove');
+  assert.ok(madjarska.cities.includes('Budimpešta'));
   assert.ok(madjarska.cities.includes('Gyor'));
-  assert.equal(template.scenario.stateNationalities.Madjarska, 'mad');
+  assert.equal(template.scenario.stateNationalities.Mađarska, 'mad');
   assert.ok(template.scenario.cities.Gyor?.nationalities?.mad >= 90);
-  assert.equal(template.scenario.stateGoals.Madjarska[0].kind, 'protect_kin');
-  assert.ok(template.scenario.stateGoals.Madjarska.some((goal) => goal.kind === 'control_cities'));
+  assert.equal(template.scenario.stateGoals.Mađarska[0].kind, 'protect_kin');
+  assert.ok(template.scenario.stateGoals.Mađarska.some((goal) => goal.kind === 'control_cities'));
   const srbija = yu.memberStates.find((member) => member.name === 'NR Srbija');
   assert.ok(srbija.territoryKm2 >= 85000, 'Kosovo i Metohija su u NR Srbiji, ne more');
-  assert.ok(srbija.cities.includes('Pristina'));
+  assert.ok(srbija.cities.includes('Priština'));
   const hrMember = yu.memberStates.find((member) => member.name === 'NR Hrvatska');
   assert.ok(hrMember.cities.includes('Knin'));
   assert.ok(template.scenario.cities.Knin.nationalities.srb >= 50);
@@ -245,7 +245,7 @@ test('Balkanika: KF doprinos 100, univerziteti pod KF, bez UN/vojske, rasporedi 
     const goal = band.goals.find(hercegBosna);
     assert.ok(goal, `Herceg Bosna u rasponu od ${band.fromYear}`);
     assert.equal(goal.params.hostStateName, 'NR Bosna i Hercegovina');
-    assert.deepEqual(goal.params.cityNames, ['Mostar', 'Siroki Brijeg', 'Livno']);
+    assert.deepEqual(goal.params.cityNames, ['Mostar', 'Široki Brijeg', 'Livno']);
   }
   const bih = template.scenario.stateGoals['NR Bosna i Hercegovina'];
   assert.ok(bih.goalSchedule.some((band) => band.fromYear === 1985 && band.goals[0].kind === 'independence'));
@@ -257,7 +257,7 @@ test('Balkanika: KF doprinos 100, univerziteti pod KF, bez UN/vojske, rasporedi 
   const rs = band1990.goals.find((goal) => goal.kind === 'form_state' && goal.params.formedStateName === 'Republika Srpska');
   const rsk = band1990.goals.find((goal) => goal.kind === 'form_state' && goal.params.formedStateName === 'Republika Srpska Krajina');
   assert.ok(rs);
-  assert.deepEqual(rs.params.cityNames, ['Banja Luka', 'Bijeljina', 'Prijedor', 'Foca']);
+  assert.deepEqual(rs.params.cityNames, ['Banja Luka', 'Bijeljina', 'Prijedor', 'Foča']);
   assert.ok(rsk);
   assert.deepEqual(rsk.params.cityNames, ['Knin', 'Glina', 'Benkovac', 'Vukovar']);
   // Na startu 1950 jos nije independence — teznja krece kasnije.

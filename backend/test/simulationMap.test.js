@@ -84,7 +84,7 @@ test('bitka na mapi zahteva deo granice i prenosi celije uz srafuru do mira', as
   await createArmyWithUnit(scenario.simulationId, scenario.defenderStateId, 'Rezerva', 'Rezervna brigada', [
     { name: 'Tenk R', category: 'tanks', attack: 5, defense: 5, health: 20, quantity: 2 }
   ]);
-  await assert.rejects(() => createStandardBattle(scenario, { targetTerritory: 400, backlineTerritory: 400 }), /deo granice/);
+  await assert.rejects(() => createStandardBattle(scenario, { targetTerritory: 400, backlineTerritory: 400 }), /dio granice/);
 
   const anchor = findBorderPoint(map, scenario.attackerStateId, scenario.defenderStateId);
   await createStandardBattle(scenario, { targetTerritory: 400, backlineTerritory: 400, mapPlacement: { ...anchor, widthFactor: 1.4 } });
@@ -133,7 +133,7 @@ test('mir sa prenosom teritorije odmah priznaje celije', async () => {
 
 test('druga mapa za istu simulaciju nije dozvoljena', async () => {
   const { scenario } = await buildMappedScenario();
-  await assert.rejects(() => createSimulationMapRecord(scenario.simulationId, { seed: 'drugi' }), /vec ima mapu/);
+  await assert.rejects(() => createSimulationMapRecord(scenario.simulationId, { seed: 'drugi' }), /već ima mapu/);
 });
 
 test('pretvaranje u konfederaciju deli celije drzave na clanice', async () => {

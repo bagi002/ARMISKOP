@@ -134,7 +134,7 @@ async function deleteSimulation(simulationId) {
   );
 
   if (deleteResult.changes === 0) {
-    throw new Error('Simulacija nije pronadjena.');
+    throw new Error('Simulacija nije pronađena.');
   }
 }
 

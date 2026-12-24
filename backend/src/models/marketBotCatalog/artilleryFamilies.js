@@ -1,6 +1,6 @@
 const artilleryFamilies = [
   {
-    key: 'art_m101', operators: ['Grcka', 'Hrvatska', 'Turska', 'Jugoslavija'], serviceUntil: null,
+    key: 'art_m101', operators: ['Grčka', 'Hrvatska', 'Turska', 'Jugoslavija'], serviceUntil: null,
     profile: { attack: -0.02, defense: -0.06, health: -0.04 },
     variants: [{ name: 'M101A1 haubica 105 mm', year: 1950 }]
   },
@@ -10,7 +10,7 @@ const artilleryFamilies = [
     variants: [{ name: 'M-56 haubica 105 mm', year: 1956 }, { name: 'M-56A1 haubica 105 mm', year: 1970 }]
   },
   {
-    key: 'art_m114', operators: ['Grcka', 'Hrvatska', 'Turska', 'Jugoslavija'], serviceUntil: null,
+    key: 'art_m114', operators: ['Grčka', 'Hrvatska', 'Turska', 'Jugoslavija'], serviceUntil: null,
     profile: { attack: 0, defense: -0.05, health: -0.02 },
     variants: [{ name: 'M114 haubica 155 mm', year: 1953 }, { name: 'M114A1 haubica 155 mm', year: 1964 }]
   },
@@ -25,7 +25,7 @@ const artilleryFamilies = [
     variants: [{ name: 'D-20 haubica 152 mm', year: 1956 }, { name: 'M84 NORA-A 152 mm', year: 1984 }]
   },
   {
-    key: 'art_d30', operators: ['Albanija', 'BiH', 'Bugarska', 'Hrvatska', 'Rumunija', 'Srbija', 'Severna Makedonija'], serviceUntil: null,
+    key: 'art_d30', operators: ['Albanija', 'BiH', 'Bugarska', 'Hrvatska', 'Rumunija', 'Srbija', 'Sjeverna Makedonija'], serviceUntil: null,
     profile: { attack: 0.01, defense: -0.05, health: -0.02 },
     variants: [{ name: 'D-30 haubica 122 mm', year: 1963 }, { name: 'D-30A haubica 122 mm', year: 1978 }]
   },
@@ -35,7 +35,7 @@ const artilleryFamilies = [
     variants: [{ name: '2S1 Gvozdika', year: 1972 }, { name: '2S1M Gvozdika', year: 2003 }]
   },
   {
-    key: 'art_m109', operators: ['Grcka', 'Hrvatska', 'Turska'], serviceUntil: null,
+    key: 'art_m109', operators: ['Grčka', 'Hrvatska', 'Turska'], serviceUntil: null,
     profile: { attack: 0.05, defense: 0.01, health: 0.04 },
     variants: [
       { name: 'M109A1', year: 1973 }, { name: 'M109A3GEA2', year: 1992 },
@@ -63,7 +63,7 @@ const artilleryFamilies = [
     variants: [{ name: 'M-87 Orkan', year: 1987 }, { name: 'Orkan II', year: 2000 }]
   },
   {
-    key: 'art_pzh2000', operators: ['Grcka', 'Hrvatska'], serviceUntil: null,
+    key: 'art_pzh2000', operators: ['Grčka', 'Hrvatska'], serviceUntil: null,
     profile: { attack: 0.07, defense: 0.04, health: 0.04 },
     variants: [{ name: 'PzH 2000', year: 2003 }, { name: 'PzH 2000HR', year: 2015 }]
   },
@@ -91,7 +91,7 @@ const artilleryFamilies = [
     variants: [{ name: 'CAESAR Mk II Hrvatska', year: 2029 }]
   },
   {
-    key: 'art_m270', operators: ['Grcka', 'Turska'], serviceUntil: null,
+    key: 'art_m270', operators: ['Grčka', 'Turska'], serviceUntil: null,
     profile: { attack: 0.09, defense: -0.04, health: 0 },
     variants: [{ name: 'M270 MLRS', year: 1995 }, { name: 'M270A1 MLRS', year: 2002 }]
   }

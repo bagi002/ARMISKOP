@@ -33,7 +33,7 @@ function resolveDesignStats(category, level, mix = 'balanced') {
   const constraints = marketWeaponCategoryConstraints[category];
 
   if (!constraints) {
-    throw new Error(`Nepoznata kategorija naoruzanja: ${category}.`);
+    throw new Error(`Nepoznata kategorija naoružanja: ${category}.`);
   }
 
   const shares = resolveDesignShares(level, mix);
@@ -77,14 +77,14 @@ function validateStatsWithinCategory(category, stats) {
   const constraints = marketWeaponCategoryConstraints[category];
 
   if (!constraints) {
-    return `Nepoznata kategorija naoruzanja: ${category}.`;
+    return `Nepoznata kategorija naoružanja: ${category}.`;
   }
 
   for (const key of STAT_KEYS) {
     const value = Number(stats[key]);
     const range = constraints[key];
     if (!Number.isFinite(value) || value < range.min || value > range.max) {
-      return `${key.toUpperCase()} za ${constraints.label} mora biti izmedju ${range.min} i ${range.max}.`;
+      return `${key.toUpperCase()} za ${constraints.label} mora biti između ${range.min} i ${range.max}.`;
     }
   }
 

@@ -78,11 +78,11 @@ async function createSimulationBattle(simulationId, warId, payload) {
     await ensureBattleCooldown(warRow, simulation);
 
     const participantRows = await listWarParticipantRows(warId);
-    const attacker = resolveLeadingParticipant(participantRows, payload.attackerParticipantId, 'Vodeci napadac');
-    const defender = resolveLeadingParticipant(participantRows, payload.defenderParticipantId, 'Ciljana odbrambena drzava');
+    const attacker = resolveLeadingParticipant(participantRows, payload.attackerParticipantId, 'Vodeći napadač');
+    const defender = resolveLeadingParticipant(participantRows, payload.defenderParticipantId, 'Ciljana odbrambena država');
 
     if (attacker.side === defender.side) {
-      throw validationError('Vodeci akteri moraju biti na suprotnim stranama rata.', 'leading_actors_same_side');
+      throw validationError('Vodeći akteri moraju biti na suprotnim stranama rata.', 'leading_actors_same_side');
     }
 
     const leadingActors = { attacker, defender };
@@ -94,7 +94,7 @@ async function createSimulationBattle(simulationId, warId, payload) {
         participantRows,
         territorialStateId: payload.attackerTerritorialStateId,
         membersByConfederationId,
-        roleLabel: 'Vodeci napadac'
+        roleLabel: 'Vodeći napadač'
       }),
       defender: await resolveTerritorialActor({
         simulationId,
@@ -108,7 +108,7 @@ async function createSimulationBattle(simulationId, warId, payload) {
 
     if (territorialActors.attacker.stateId === territorialActors.defender.stateId) {
       throw validationError(
-        'Teritorijalni nosilac napada i odbrane ne moze biti ista drzava.',
+        'Teritorijalni nosilac napada i odbrane ne može biti ista država.',
         'territorial_actors_equal'
       );
     }

@@ -10,10 +10,10 @@ import { bonusesOf, loadSimulationGovernmentBonuses } from '../../repositories/s
 
 const REGULAR_DETAILS = Object.freeze({
   [STATE_INCOME.TERRITORY_INCOME]: 'po km² teritorije',
-  [STATE_INCOME.CITY_TAX]: 'porez stanovnistva gradova',
-  [STATE_INCOME.FACTORY_PROFIT]: 'profit drzavnih fabrika',
-  [STATE_INCOME.DIASPORA_TAX]: 'nasa nacionalnost u drugim drzavama',
-  [STATE_INCOME.CONFEDERATION_CONTRIBUTION]: 'doprinosi clanica'
+  [STATE_INCOME.CITY_TAX]: 'porez stanovništva gradova',
+  [STATE_INCOME.FACTORY_PROFIT]: 'profit državnih fabrika',
+  [STATE_INCOME.DIASPORA_TAX]: 'naša nacionalnost u drugim državama',
+  [STATE_INCOME.CONFEDERATION_CONTRIBUTION]: 'doprinosi članica'
 });
 
 function item(key, amount, detail, isEstimate) {
@@ -52,8 +52,8 @@ async function buildStateIncomeForecast({ simulation, stateId, turnIncomes, debt
       `rate datih kredita (${countActive(debts.creditsGiven)})`,
       false
     ),
-    item(STATE_INCOME.WAR_REPARATIONS, reparationAmount, 'rata reparacija koje nam placaju', false),
-    item(STATE_INCOME.PEACE_TRIBUTE, tributeAmount, 'procenat prihoda drzave koja placa danak', true)
+    item(STATE_INCOME.WAR_REPARATIONS, reparationAmount, 'rata reparacija koje nam plaćaju', false),
+    item(STATE_INCOME.PEACE_TRIBUTE, tributeAmount, 'procenat prihoda države koja plaća danak', true)
   ].filter((entry) => entry.amount > 0).sort((left, right) => right.amount - left.amount);
   return { items, total: items.reduce((sum, entry) => sum + entry.amount, 0) };
 }

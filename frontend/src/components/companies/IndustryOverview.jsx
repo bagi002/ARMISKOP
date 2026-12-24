@@ -8,6 +8,7 @@ import CompanyMetrics from './CompanyMetrics';
 import IndustryCompanyCard from './IndustryCompanyCard';
 import IndustryRankingTable from './IndustryRankingTable';
 import MarketPolicyEditor from './MarketPolicyEditor';
+import { matchesSearch } from '../../utils/searchText';
 
 // Kartica „Industrija“: sve firme na jednom mestu, trzisni signali i globalna politika (REQ-SW-172, REQ-SW-175).
 function IndustryOverview({ simulationId, industry, companyPath, onPolicyChanged }) {
@@ -17,7 +18,7 @@ function IndustryOverview({ simulationId, industry, companyPath, onPolicyChanged
   const status = params.get('status') ?? '';
   const visible = industry.companies.filter((company) => (
     (!status || company.status === status)
-    && company.name.toLocaleLowerCase('sr').includes(query.trim().toLocaleLowerCase('sr'))
+    && matchesSearch(query, company.name)
   ));
   const setFilter = (key, value) => setParams((current) => withParam(current, key, value), { replace: true });
   const { canUseGmTools } = useMultiplayer();

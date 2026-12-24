@@ -8,8 +8,8 @@ function presentNegotiation(negotiation, names, playerId) {
     ...negotiation,
     rounds: negotiation.rounds.map((round) => ({
       ...round,
-      senderStateName: names.get(round.senderStateId) ?? `Drzava ${round.senderStateId}`,
-      requiredAiStates: round.requiredAiStateIds.map((id) => ({ id, name: names.get(id) ?? `Drzava ${id}`, approved: round.aiApprovedStateIds.includes(id) }))
+      senderStateName: names.get(round.senderStateId) ?? `Država ${round.senderStateId}`,
+      requiredAiStates: round.requiredAiStateIds.map((id) => ({ id, name: names.get(id) ?? `Država ${id}`, approved: round.aiApprovedStateIds.includes(id) }))
     })),
     actions: describeNegotiationActions(negotiation, playerId)
   };

@@ -1,4 +1,5 @@
 import { categoryLabelByValue } from './simulationUnUi';
+import { matchesSearch } from './searchText.js';
 
 // Prikaz clanica UN (REQ-SW-208): inicijali, oznake ogranicenja, sortiranje i pretraga.
 const UN_MEMBER_SORTS = Object.freeze([
@@ -52,9 +53,8 @@ function formatExpulsionResolutionList(resolutionNumbers = []) {
 }
 
 function arrangeMembers(members, complianceByStateId, sortKey, query) {
-  const normalizedQuery = String(query ?? '').trim().toLowerCase();
   return (members ?? [])
-    .filter((member) => !normalizedQuery || String(member.stateName ?? '').toLowerCase().includes(normalizedQuery))
+    .filter((member) => matchesSearch(query, member.stateName))
     .map((member) => ({ member, complianceRow: complianceByStateId.get(Number(member.stateId)) }))
     .sort((left, right) => {
       if (sortKey === 'name') return String(left.member.stateName).localeCompare(String(right.member.stateName));

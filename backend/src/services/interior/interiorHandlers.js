@@ -18,7 +18,7 @@ import { createOccupiedHandler } from './interiorOccupiedHandler.js';
 
 async function planSuccessor(world, params, turnNumber) {
   const posts = await listStateGovernmentPosts(world.stateId);
-  if (posts.some((entry) => entry.post === PREMIER_POST)) return { actions: [], skipped: [], notes: ['Drzava ima premijera.'] };
+  if (posts.some((entry) => entry.post === PREMIER_POST)) return { actions: [], skipped: [], notes: ['Država ima premijera.'] };
   const busy = params.allowMinisters ? new Set() : new Set(posts.map((entry) => entry.engineer?.id));
   const pool = await loadCabinetCandidatePool(world.simulationId, world.stateId, { busyIds: busy });
   // Lokalni prvo; rezerva konfederacije samo kada nema lokalnog slobodnog kandidata (REQ-SW-725).
@@ -37,7 +37,7 @@ async function planSuccessor(world, params, turnNumber) {
       score: projectAppointment(posts, PREMIER_POST, engineer, turnNumber).coordination - 1
     }))
     .sort((left, right) => right.score - left.score || compareRemainingService(left, right, turnNumber) || (right.level ?? 0) - (left.level ?? 0) || left.id - right.id);
-  if (!candidates.length) return { actions: [], skipped: ['Drzava nema slobodnog inzenjera za premijera.'], notes: [] };
+  if (!candidates.length) return { actions: [], skipped: ['Država nema slobodnog inženjera za premijera.'], notes: [] };
   const pick = candidates[0];
   const via = pool.source === 'confederation' ? ' iz konfederacije' : '';
   return {
@@ -75,7 +75,7 @@ async function planUprising(world, params) {
   }, params);
   if (!pick) return { actions: [], skipped, notes: ['Nijedna meta ne ispunjava uslove ustanka.'] };
   return {
-    actions: [{ targetId: pick.target.stateId, reason: `Ustanak u drzavi ${pick.target.name}: ${pick.target.cities.length} gradova, ${pick.population} stanovnika (${pick.reason})` }],
+    actions: [{ targetId: pick.target.stateId, reason: `Ustanak u državi ${pick.target.name}: ${pick.target.cities.length} gradova, ${pick.population} stanovnika (${pick.reason})` }],
     skipped, notes: []
   };
 }

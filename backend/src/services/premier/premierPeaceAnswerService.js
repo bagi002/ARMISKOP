@@ -26,7 +26,7 @@ async function combineWithTerms(simulationId, decision, assessment, verdict) {
   const occupation = countOccupation(await findSimulationMap(simulationId), decision.stateId, Number(decision.payload.fromStateId));
   const terms = evaluatePeaceTerms(decision.payload.terms, { ...occupation, weLost: assessment.lost }, params);
   if (terms.verdict === 'reject') return { accept: false, reason: `ministar odbija uslove: ${terms.reason}` };
-  if (terms.verdict === 'favorable') return { accept: true, reason: `ministar preporucuje uslove: ${terms.reason}` };
+  if (terms.verdict === 'favorable') return { accept: true, reason: `ministar preporučuje uslove: ${terms.reason}` };
   return { ...verdict, reason: `${verdict.reason}; uslovi: ${terms.reason}` };
 }
 
@@ -44,9 +44,9 @@ function hasOwnVictoryOffer(offers, decision) {
 
 async function decideOffer(simulationId, decision, war, params, { offers, settled, points }) {
   if (settled.has(pairKey(war.warId, decision.stateId, Number(decision.payload.fromStateId)))) {
-    return { accept: false, reason: 'u ovom potezu je vec prihvacena druga ponuda za ovaj rat' };
+    return { accept: false, reason: 'u ovom potezu je već prihvaćena druga ponuda za ovaj rat' };
   }
-  if (hasOwnVictoryOffer(offers, decision)) return { accept: false, reason: 'cekamo odgovor na nasu pobjednicku ponudu' };
+  if (hasOwnVictoryOffer(offers, decision)) return { accept: false, reason: 'čekamo odgovor na našu pobjedničku ponudu' };
   const fromId = Number(decision.payload.fromStateId);
   const rule = (await loadSecessionPeaceRule(simulationId, war))(fromId, decision.stateId);
   if (!rule.allowed) return { accept: false, reason: rule.reason };
@@ -103,7 +103,7 @@ async function answerPeaceOffers(simulationId, { forceStateIds = null } = {}) {
     const verdict = await decideOffer(simulationId, decision, war, params, { offers, settled, points });
     const record = await answerPendingDecision(simulationId, decision.stateId, decision.id, verdict.accept ? 'confirm' : 'reject', `Premijer: ${verdict.reason}.`);
     if (verdict.accept && isExecuted(record, decision.id)) settled.add(pairKey(war.warId, decision.stateId, Number(decision.payload.fromStateId)));
-    const text = `Ponuda drzave ${decision.payload.fromStateName}: ${verdict.accept ? 'prihvacena' : 'odbijena'} (${verdict.reason})`;
+    const text = `Ponuda države ${decision.payload.fromStateName}: ${verdict.accept ? 'prihvacena' : 'odbijena'} (${verdict.reason})`;
     answered.set(decision.stateId, [...(answered.get(decision.stateId) ?? []), text]);
   }
   return answered;

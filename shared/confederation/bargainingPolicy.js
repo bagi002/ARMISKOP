@@ -111,8 +111,8 @@ function assessBargaining({
 }
 
 function describeConcessionTier(tier) {
-  if (tier === CONCESSION_TIER.ARMY) return 'budzet i vojska u malom koraku';
-  if (tier === CONCESSION_TIER.BUDGET) return 'samo budzet';
+  if (tier === CONCESSION_TIER.ARMY) return 'budžet i vojska u malom koraku';
+  if (tier === CONCESSION_TIER.BUDGET) return 'samo budžet';
   return 'nista';
 }
 

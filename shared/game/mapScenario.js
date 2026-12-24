@@ -33,14 +33,14 @@ const MAX_SCENARIO_ARMIES_PER_STATE = 12;
 
 function normalizeUnMembers(raw, knownNames) {
   if (raw === undefined || raw === null) return { unMembers: [] };
-  if (!Array.isArray(raw)) return fail('Pocetne clanice UN u scenariju moraju biti lista imena.');
+  if (!Array.isArray(raw)) return fail('Početne članice UN u scenariju moraju biti lista imena.');
   const seen = new Set();
   const unMembers = [];
   for (const entry of raw) {
     const name = cleanName(entry);
-    if (!knownNames.has(name)) return fail(`Scenario: UN clanica "${name || '?'}" ne postoji na mapi.`);
+    if (!knownNames.has(name)) return fail(`Scenario: UN članica "${name || '?'}" ne postoji na mapi.`);
     const key = name.toLocaleLowerCase('sr');
-    if (seen.has(key)) return fail(`Scenario: UN clanica "${name}" je zadata dvaput.`);
+    if (seen.has(key)) return fail(`Scenario: UN članica "${name}" je zadata dvaput.`);
     seen.add(key);
     unMembers.push(name);
   }
@@ -49,25 +49,25 @@ function normalizeUnMembers(raw, knownNames) {
 
 function normalizeArmies(raw, knownNames) {
   if (raw === undefined || raw === null) return { armies: {} };
-  if (typeof raw !== 'object' || Array.isArray(raw)) return fail('Vojske scenarija moraju biti zapis po imenu drzave.');
+  if (typeof raw !== 'object' || Array.isArray(raw)) return fail('Vojske scenarija moraju biti zapis po imenu države.');
   const armies = {};
   const usedNames = new Set();
   for (const [stateName, list] of Object.entries(raw)) {
-    if (!knownNames.has(stateName)) return fail(`Scenario: drzava "${stateName}" ne postoji na mapi.`);
-    if (!Array.isArray(list)) return fail(`Scenario: vojske drzave "${stateName}" moraju biti lista.`);
-    if (list.length > MAX_SCENARIO_ARMIES_PER_STATE) return fail(`Scenario: drzava "${stateName}" moze imati najvise ${MAX_SCENARIO_ARMIES_PER_STATE} vojski.`);
+    if (!knownNames.has(stateName)) return fail(`Scenario: država "${stateName}" ne postoji na mapi.`);
+    if (!Array.isArray(list)) return fail(`Scenario: vojske države "${stateName}" moraju biti lista.`);
+    if (list.length > MAX_SCENARIO_ARMIES_PER_STATE) return fail(`Scenario: država "${stateName}" može imati najviše ${MAX_SCENARIO_ARMIES_PER_STATE} vojski.`);
     let shareSum = 0;
     armies[stateName] = [];
     for (const entry of list) {
       const name = cleanName(entry?.name);
-      if (!name || name.length > MAX_SCENARIO_ARMY_NAME) return fail(`Scenario: vojska drzave "${stateName}" mora imati ime do ${MAX_SCENARIO_ARMY_NAME} znakova.`);
+      if (!name || name.length > MAX_SCENARIO_ARMY_NAME) return fail(`Scenario: vojska države "${stateName}" mora imati ime do ${MAX_SCENARIO_ARMY_NAME} znakova.`);
       const key = name.toLocaleLowerCase('sr');
       if (usedNames.has(key)) return fail(`Scenario: ime vojske "${name}" se ponavlja.`);
       usedNames.add(key);
       const army = { name };
       if (entry.budgetSharePercent !== undefined && entry.budgetSharePercent !== null) {
         const share = Number(entry.budgetSharePercent);
-        if (!Number.isInteger(share) || share < 0 || share > 100) return fail(`Scenario: udio budzeta vojske "${name}" je cijeli broj 0-100.`);
+        if (!Number.isInteger(share) || share < 0 || share > 100) return fail(`Scenario: udio budžeta vojske "${name}" je cijeli broj 0-100.`);
         shareSum += share;
         army.budgetSharePercent = share;
       }
@@ -81,11 +81,11 @@ function normalizeArmies(raw, knownNames) {
         if (!isUnitType(unitType)) return fail(`Scenario: tip jedinice vojske "${name}" nije poznat.`);
         army.unitType = unitType;
       } else if (entry.unitType !== undefined && entry.unitType !== null) {
-        return fail(`Scenario: tip jedinice vojske "${name}" trazi i ljudstvo (personnel).`);
+        return fail(`Scenario: tip jedinice vojske "${name}" traži i ljudstvo (personnel).`);
       }
       armies[stateName].push(army);
     }
-    if (shareSum > 100) return fail(`Scenario: udjeli budzeta vojski drzave "${stateName}" zajedno prelaze 100%.`);
+    if (shareSum > 100) return fail(`Scenario: udjeli budžeta vojski države "${stateName}" zajedno prelaze 100%.`);
   }
   return { armies };
 }
@@ -97,8 +97,8 @@ function pairKey(a, b) {
 function readPair(entry, knownNames, label) {
   const a = cleanName(entry?.a);
   const b = cleanName(entry?.b);
-  if (!knownNames.has(a) || !knownNames.has(b)) return fail(`Scenario: ${label} povezuje drzavu koja ne postoji na mapi (${a || '?'} - ${b || '?'}).`);
-  if (a === b) return fail(`Scenario: ${label} mora povezati dvije razlicite drzave (${a}).`);
+  if (!knownNames.has(a) || !knownNames.has(b)) return fail(`Scenario: ${label} povezuje državu koja ne postoji na mapi (${a || '?'} - ${b || '?'}).`);
+  if (a === b) return fail(`Scenario: ${label} mora povezati dvije različite države (${a}).`);
   return { a, b };
 }
 

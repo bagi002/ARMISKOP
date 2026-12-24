@@ -49,7 +49,7 @@ async function insertCompany(simulationId, profile, { goals, cash, turn }) {
       '', JSON.stringify(goals), 0, turn]
   );
   const companyId = Number(result.lastID);
-  await recordLedger({ simulationId, companyId, turn, entryType: 'initial_capital', amount: cash, note: 'Pocetni kapital' });
+  await recordLedger({ simulationId, companyId, turn, entryType: 'initial_capital', amount: cash, note: 'Početni kapital' });
   return companyId;
 }
 

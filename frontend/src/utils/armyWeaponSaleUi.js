@@ -11,7 +11,7 @@ const disposalModeOptions = [
   { value: 'retire', label: 'Povuci iz upotrebe', hint: 'Naoružanje se uklanja bez naknade.' },
   {
     value: 'third_party',
-    label: 'Prodaj trecoj strani',
+    label: 'Prodaj trećoj strani',
     hint: `Naoružanje izlazi iz igre; država dobija fiksnih ${THIRD_PARTY_SALE_FACTOR_PERCENT}% tržišne cijene po komadu.`
   },
   {

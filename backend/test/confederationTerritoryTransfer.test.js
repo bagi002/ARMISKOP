@@ -35,7 +35,7 @@ test('predaja federalne i oduzimanje republici van mira (REQ-SW-544)', async () 
     .map((holder, local) => (Number(holder) === severId ? local : -1))
     .filter((local) => local >= 0)
     .slice(0, 4);
-  assert.ok(severLocals.length >= 4, 'treba bar 4 celije Severa');
+  assert.ok(severLocals.length >= 4, 'treba bar 4 ćelije Severa');
 
   const federalLocal = severLocals[0];
   const federalCell = Number(map.landCells[federalLocal]);
@@ -75,7 +75,7 @@ test('predaja federalne i oduzimanje republici van mira (REQ-SW-544)', async () 
   const takeLocal = severLocals.find((local) => (
     local !== federalLocal && local !== occupiedLocal && Number(afterOcc.holders[local]) === severId
   ));
-  assert.ok(takeLocal !== undefined, 'treba preostalu celiju Severa');
+  assert.ok(takeLocal !== undefined, 'treba preostalu ćeliju Severa');
   const takeCell = Number(afterOcc.landCells[takeLocal]);
   assert.equal(Number(afterOcc.holders[takeLocal]), severId);
 
@@ -93,7 +93,7 @@ test('predaja federalne i oduzimanje republici van mira (REQ-SW-544)', async () 
   assert.equal(Number(afterTake.officials[takeLocal]), federationId);
 
   const stillSeverLocal = severLocals.find((local) => Number(afterTake.holders[local]) === severId);
-  assert.ok(stillSeverLocal !== undefined, 'treba celija koja jos drzi Sever');
+  assert.ok(stillSeverLocal !== undefined, 'treba ćelija koja još drži Sjever');
   const stillSeverCell = Number(afterTake.landCells[stillSeverLocal]);
   await assert.rejects(
     () => transferConfederationTerritory(simulationId, federationId, {
@@ -101,6 +101,6 @@ test('predaja federalne i oduzimanje republici van mira (REQ-SW-544)', async () 
       direction: DIRECTION_TO_MEMBER,
       cellIds: [stillSeverCell]
     }),
-    /samo celije koje direktno drzi konfederacija/
+    /samo ćelije koje direktno drži konfederacija/
   );
 });

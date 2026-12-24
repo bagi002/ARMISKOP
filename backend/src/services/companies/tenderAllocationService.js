@@ -10,12 +10,12 @@ import { validateArmyTarget } from './procurementService.js';
 async function allocateTender(simulationIdValue, tenderIdValue, payload = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const tender = await findTender(simulationId, parsePositiveInteger(tenderIdValue, 'ID tendera'));
-  if (!tender) throw notFoundError('Tender nije pronadjen.', 'tender_not_found');
+  if (!tender) throw notFoundError('Tender nije pronađen.', 'tender_not_found');
   if (tender.contractId) {
     await allocateContract(simulationId, tender.contractId, payload);
     return findTender(simulationId, tender.id);
   }
-  if (tender.status !== 'development') throw conflictError('Tender jos nije dodeljen ili je zatvoren.', 'tender_not_awarded');
+  if (tender.status !== 'development') throw conflictError('Tender još nije dodeljen ili je zatvoren.', 'tender_not_awarded');
 
   const groupId = parsePositiveInteger(payload.groupId, 'Jedinica');
   const holdingDistribution = parseHoldingDistribution(payload.holdingDistribution);

@@ -1,8 +1,8 @@
 import { matchesStateFilter, resolveStateFilterIds } from './stateFilterUi';
+import { matchesSearch } from './searchText.js';
 
 function matchesQuery(factory, query) {
-  return !query || [factory.name, factory.cityName, factory.stateName]
-    .some((value) => String(value ?? '').toLocaleLowerCase('sr').includes(query));
+  return matchesSearch(query, factory.name, factory.cityName, factory.stateName);
 }
 
 function filterFactories(factories, { states, stateFilter, query }) {

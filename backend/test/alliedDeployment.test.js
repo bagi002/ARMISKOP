@@ -35,12 +35,12 @@ test('slanje: jedinica se racuna kao jedinica primaoca, a posiljalac nije ucesni
   assert.equal(onMap.stateId, severId);
   assert.equal(onMap.deployment.senderStateId, savezId);
   const [capital] = await all('SELECT map_cell FROM simulation_cities WHERE simulation_id = ? AND state_id = ? AND is_capital = 1;', [simulationId, severId]);
-  assert.equal(onMap.cell, Number(capital.map_cell), 'stize u glavni grad saveznika');
+  assert.equal(onMap.cell, Number(capital.map_cell), 'stiže u glavni grad saveznika');
   const participants = await all('SELECT state_id FROM simulation_war_participants WHERE simulation_id = ?;', [simulationId]);
   assert.deepEqual(participants.map((entry) => Number(entry.state_id)).sort(), [severId, jugId].sort());
   assert.equal((await all('SELECT id FROM simulation_relation_events WHERE simulation_id = ?;', [simulationId])).length, eventsBefore.length);
   assert.equal((await all('SELECT id FROM simulation_treaty_offers WHERE simulation_id = ?;', [simulationId])).length, offersBefore.length);
-  await assert.rejects(() => send(scenario), /vec poslata/);
+  await assert.rejects(() => send(scenario), /već poslata/);
 });
 
 test('slanje je zabranjeno bez saveza, za rezervu i za tudju jedinicu', async () => {
@@ -70,7 +70,7 @@ test('povratak van bitke: isti ljudi i oruzje u staroj formaciji na teritoriji p
   const [capital] = await all('SELECT map_cell FROM simulation_cities WHERE simulation_id = ? AND state_id = ? AND is_capital = 1;', [simulationId, savezId]);
   assert.equal(units.find((entry) => entry.id === unit.groupId).cell, Number(capital.map_cell));
   assert.deepEqual(await all('SELECT id FROM simulation_armies WHERE simulation_id = ? AND is_allied_deployment = 1;', [simulationId]), []);
-  await assert.rejects(() => returnUnitFromAlly(simulationId, savezId, deployment.id), /vec vracena/);
+  await assert.rejects(() => returnUnitFromAlly(simulationId, savezId, deployment.id), /već vraćena/);
 });
 
 test('izvorna vojska vise ne postoji: jedinica se vraca u podrazumijevanu vojsku posiljaoca', async () => {
@@ -108,7 +108,7 @@ test('bitka se vodi na strani primaoca, a povratak iz bitke cuva prezivjele i os
   assert.equal(Number(after.army_id), unit.armyId);
   assert.equal(Number(after.personnel), Number(before.personnel));
   assert.equal(Number(after.weapons), Number(before.weapons));
-  assert.equal(await total(), weaponsBefore, 'nista nije izgubljeno ni duplirano');
+  assert.equal(await total(), weaponsBefore, 'ništa nije izgubljeno ni duplirano');
   assert.equal(after.map_order, null);
   assert.deepEqual(await all("SELECT id FROM simulation_battle_engagements WHERE group_id = ? AND status = 'active';", [unit.groupId]), []);
   const [finished] = await all('SELECT status, loser_role FROM simulation_battles WHERE id = ?;', [battle.id]);

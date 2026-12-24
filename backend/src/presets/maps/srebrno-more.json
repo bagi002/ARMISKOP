@@ -422,7 +422,7 @@
     },
     "nationalities": [
       { "id": "carski", "name": "Carski narod", "color": "#7b3fa0" },
-      { "id": "zlat", "name": "Zlatogradjani", "color": "#6a3590" },
+      { "id": "zlat", "name": "Zlatograđani", "color": "#6a3590" },
       { "id": "prim", "name": "Primorci", "color": "#8447ab" },
       { "id": "podg", "name": "Podgorci", "color": "#9a5cc0" },
       { "id": "dubr", "name": "Dubravci", "color": "#b07ad1" },

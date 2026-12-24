@@ -55,7 +55,7 @@ function normalizeBulkCreatePayload(payload) {
   }
   const count = Number(payload.count);
   if (!Number.isInteger(count) || count < 1 || count > MAX_BULK_GROUPS) {
-    throw new Error(`Broj jedinica mora biti ceo broj od 1 do ${MAX_BULK_GROUPS}.`);
+    throw new Error(`Broj jedinica mora biti cijeli broj od 1 do ${MAX_BULK_GROUPS}.`);
   }
   const template = normalizeCreateArmyGroupPayload({ ...payload, type: 'unit', branchKind: undefined, name: '', nameIsAuto: true });
   return { count, template };
@@ -66,7 +66,7 @@ async function createSimulationArmyGroupsBulkRecord(simulationIdValue, armyIdVal
   const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
   const { count, template } = normalizeBulkCreatePayload(payload);
   if (await resolveExileFormation(simulationId, armyId)) {
-    throw new Error('Vlada u egzilu formira jedinice pojedinacno, uz odobrenje maticne drzave.');
+    throw new Error('Vlada u egzilu formira jedinice pojedinačno, uz odobrenje matične države.');
   }
 
   const mapCell = await resolveMobilizationCell(simulationId, armyId, template.cityId);
@@ -94,7 +94,7 @@ async function ensureConversionAllowedDuringBattle(groupId, payload) {
 
   if (payload.units.length === 0) {
     throw new Error(
-      `Jedinica je angazovana u bitci "${engagement.battle_name}": pri pretvaranju u holding mora dobiti bar jednu novu jedinicu koja nastavlja borbu.`
+      `Jedinica je angažovana u bitci "${engagement.battle_name}": pri pretvaranju u holding mora dobiti bar jednu novu jedinicu koja nastavlja borbu.`
     );
   }
 }
@@ -163,7 +163,7 @@ async function setSimulationArmyGroupFormationRecord(simulationIdValue, armyIdVa
 
 function parseOptionalCategory(payload) {
   const category = payload?.category ?? null;
-  if (category !== null && !WEAPON_CATEGORY_ORDER.includes(category)) throw new Error('Kategorija naoruzanja je neispravna.');
+  if (category !== null && !WEAPON_CATEGORY_ORDER.includes(category)) throw new Error('Kategorija naoružanja je neispravna.');
   return category;
 }
 

@@ -12,7 +12,7 @@ test('osnivanje grada: prazna drzana celija, 0 stanovnika (REQ-SW-542)', async (
   const empty = record.map.landCells.find((cell, local) => (
     Number(record.map.holders[local]) === Number(stateId) && !cityCells.has(Number(cell))
   ));
-  assert.ok(empty !== undefined, 'treba prazna celija Severa');
+  assert.ok(empty !== undefined, 'treba prazna ćelija Severa');
 
   const founded = await createFoundedCity(simulationId, stateId, { name: 'Nova Tvrdjava', cell: Number(empty) });
   assert.equal(founded.name, 'Nova Tvrdjava');
@@ -29,6 +29,6 @@ test('osnivanje grada: prazna drzana celija, 0 stanovnika (REQ-SW-542)', async (
 
   await assert.rejects(
     () => createFoundedCity(simulationId, stateId, { name: 'Drugi', cell: Number(empty) }),
-    /vec postoji grad/
+    /već postoji grad/
   );
 });

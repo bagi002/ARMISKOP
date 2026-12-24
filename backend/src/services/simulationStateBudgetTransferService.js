@@ -4,7 +4,7 @@ function parsePositiveInteger(value, label) {
   const parsedValue = Number(value);
 
   if (!Number.isInteger(parsedValue) || parsedValue <= 0) {
-    throw new Error(`${label} mora biti pozitivan ceo broj.`);
+    throw new Error(`${label} mora biti pozitivan cijeli broj.`);
   }
 
   return parsedValue;
@@ -22,7 +22,7 @@ function parsePositiveNumber(value, label) {
 
 function normalizeTransferMode(modeValue) {
   if (modeValue !== 'grant' && modeValue !== 'credit') {
-    throw new Error('Rezim transfera mora biti "grant" ili "credit".');
+    throw new Error('Režim transfera mora biti "grant" ili "credit".');
   }
 
   return modeValue;
@@ -35,8 +35,8 @@ function normalizeTransferPayload(payload) {
 
   const mode = normalizeTransferMode(payload.mode);
   const amount = parsePositiveNumber(payload.amount, 'Iznos transfera');
-  const fromStateId = parsePositiveInteger(payload.fromStateId, 'Drzava posiljalac');
-  const toStateId = parsePositiveInteger(payload.toStateId, 'Drzava primalac');
+  const fromStateId = parsePositiveInteger(payload.fromStateId, 'Država pošiljalac');
+  const toStateId = parsePositiveInteger(payload.toStateId, 'Država primalac');
 
   if (mode === 'grant') {
     return {
@@ -52,13 +52,13 @@ function normalizeTransferPayload(payload) {
   const interestPercent = Number(payload.interestPercent);
 
   if (!Number.isFinite(interestPercent) || interestPercent < 0 || interestPercent > 1000) {
-    throw new Error('Kamata mora biti broj izmedju 0 i 1000.');
+    throw new Error('Kamata mora biti broj između 0 i 1000.');
   }
 
   const installmentCount = Number(payload.installmentCount);
 
   if (!Number.isInteger(installmentCount) || installmentCount < 1 || installmentCount > 240) {
-    throw new Error('Broj rata mora biti ceo broj izmedju 1 i 240.');
+    throw new Error('Broj rata mora biti cijeli broj između 1 i 240.');
   }
 
   return {

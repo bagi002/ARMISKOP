@@ -26,10 +26,10 @@ test('bez ulagaca viska priliv preko zelja ide civilnim ministarstvima, ne Vojsc
     }
   });
   // Neto zelja vojske ~20% (8000/40000); ostatak ne smije napuhati Vojsku/Spoljne.
-  assert.ok(plan.shares.military <= 25, `vojska ${plan.shares.military}% ne smije gutati visak`);
-  assert.ok(plan.shares.foreign <= 5, `spoljni ${plan.shares.foreign}% ne smije gutati visak`);
+  assert.ok(plan.shares.military <= 25, `vojska ${plan.shares.military}% ne smije gutati višak`);
+  assert.ok(plan.shares.foreign <= 5, `spoljni ${plan.shares.foreign}% ne smije gutati višak`);
   const civil = plan.shares.education + plan.shares.industry + plan.shares.infrastructure;
-  assert.ok(civil >= 70, `civilna ministarstva ${civil}% trebaju primiti visak`);
+  assert.ok(civil >= 70, `civilna ministarstva ${civil}% trebaju primiti višak`);
   assert.ok(plan.notes.some((note) => note.includes('civilnim ministarstvima')));
 });
 
@@ -64,6 +64,6 @@ test('obrazovanje u fazi viska trosi djelimicni XP kad pun nivo ne stane', () =>
       universities: [{ id: 7, name: 'UN', xp: 5000, level: 10 }]
     }]
   }, directive);
-  assert.ok(plan.spent > 1000, `ocekivana potrosnja viska, spent=${plan.spent}`);
-  assert.ok(plan.actions.some((action) => String(action.reason).includes('djelimicni XP')));
+  assert.ok(plan.spent > 1000, `očekivana potrošnja viška, spent=${plan.spent}`);
+  assert.ok(plan.actions.some((action) => String(action.reason).includes('djelimični XP')));
 });

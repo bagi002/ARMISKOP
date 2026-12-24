@@ -13,7 +13,7 @@ function CityBirthSummary({ scheme, onOpen }) {
       <p className="ui-muted">
         {scheme.entries.slice(0, SUMMARY_LIMIT).map((entry) => `${entry.name} ${formatPercent(entry.percent, 0)}`).join(' · ')}
       </p>
-      <GameButton size="small" onClick={onOpen}>Ulozi u udio rođenih</GameButton>
+      <GameButton size="small" onClick={onOpen}>Uloži u udio rođenih</GameButton>
     </GamePanel>
   );
 }

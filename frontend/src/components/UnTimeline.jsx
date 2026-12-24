@@ -43,7 +43,7 @@ function UnTimeline({ unOrganization, limit = 0, showFilters = true }) {
       ) : (
         <div className="un-empty-state">
           <strong>Još nema događaja</strong>
-          <p className="ui-muted">Prijemi, rezolucije i MMF krediti pojavljuju se ovde hronološki.</p>
+          <p className="ui-muted">Prijemi, rezolucije i MMF krediti pojavljuju se ovdje hronološki.</p>
         </div>
       )}
     </div>

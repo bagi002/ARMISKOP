@@ -7,10 +7,10 @@ const OCCUPIED_RULES = Object.freeze({
 
 // atWar: drzava je u ratu sa zvanicnim vlasnikom grada (grad se moze izgubiti).
 function classifyOccupiedCity({ sharePercent, atWar }, params) {
-  if (atWar) return { rule: 'excluded', reason: 'rat sa zvanicnim vlasnikom' };
-  if (sharePercent < params.excludeSharePercent) return { rule: 'excluded', reason: `nasa nacionalnost ${Math.round(sharePercent)}%` };
-  if (sharePercent >= params.prioritySharePercent) return { rule: 'priority', reason: `nasa nacionalnost ${Math.round(sharePercent)}%` };
-  return { rule: 'normal', reason: `nasa nacionalnost ${Math.round(sharePercent)}%` };
+  if (atWar) return { rule: 'excluded', reason: 'rat sa zvaničnim vlasnikom' };
+  if (sharePercent < params.excludeSharePercent) return { rule: 'excluded', reason: `naša nacionalnost ${Math.round(sharePercent)}%` };
+  if (sharePercent >= params.prioritySharePercent) return { rule: 'priority', reason: `naša nacionalnost ${Math.round(sharePercent)}%` };
+  return { rule: 'normal', reason: `naša nacionalnost ${Math.round(sharePercent)}%` };
 }
 
 function sameIds(left, right) {
@@ -50,12 +50,12 @@ function pickUprisingTarget(targets, { ourPoints, pointsOf, atWar, newlyIndepend
     const isNew = newlyIndependent.has(target.stateId);
     const needed = isNew ? Math.min(params.minStrengthPercent, NEW_STATE_STRENGTH_PERCENT) : params.minStrengthPercent;
     if (ratio < needed && !distracted) {
-      skipped.push(`${target.name}: nasi poeni ${Math.round(ratio)}% njihovih (treba ${needed}%).`);
+      skipped.push(`${target.name}: naši poeni ${Math.round(ratio)}% njihovih (treba ${needed}%).`);
       return;
     }
     // Snaga ustanka je broj sunarodnika, ne ukupno stanovnistvo grada (REQ-SW-707).
     const population = target.cities.reduce((sum, city) => sum + (Number(city.kinPopulation ?? city.population) || 0), 0);
-    ranked.push({ target, population, reason: distracted && ratio < params.minStrengthPercent ? 'meta je vec u ratu' : isNew && ratio < params.minStrengthPercent ? 'meta je tek proglasila nezavisnost' : `nasi poeni ${Number.isFinite(ratio) ? `${Math.round(ratio)}%` : 'bez otpora'} njihovih` });
+    ranked.push({ target, population, reason: distracted && ratio < params.minStrengthPercent ? 'meta je već u ratu' : isNew && ratio < params.minStrengthPercent ? 'meta je tek proglasila nezavisnost' : `naši poeni ${Number.isFinite(ratio) ? `${Math.round(ratio)}%` : 'bez otpora'} njihovih` });
   });
   ranked.sort((left, right) => right.population - left.population);
   return { pick: ranked[0] ?? null, skipped };

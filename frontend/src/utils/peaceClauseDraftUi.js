@@ -25,7 +25,7 @@ const clauseTypeOptions = [
   { value: 'arms_limitation', group: 'Vojska', label: 'Ograničenje naoružanja',
     effect: 'Država ne može kupiti naoružanje kategorije iznad zadate ukupne količine dok ograničenje traje.' },
   { value: 'non_aggression', group: 'Bezbjednost', label: 'Pakt o nenapadanju',
-    effect: 'Dve države ne mogu voditi bitku, objaviti rat niti uci u rat jedna protiv druge dok pakt traje.' },
+    effect: 'Dvije države ne mogu voditi bitku, objaviti rat niti ući u rat jedna protiv druge dok pakt traje.' },
   { value: 'confederation_withdrawal', group: 'Politika', label: 'Istupanje iz konfederacije',
     effect: 'Članica odmah napušta konfederaciju.' },
   { value: 'confederation_territory_assign', group: 'Politika', label: 'Raspodjela federalne teritorije',
@@ -113,7 +113,7 @@ const VALIDATORS = {
     return durationError(clause.durationMonths);
   },
   non_aggression: (clause) => (sameOrMissing(clause.firstParticipantId, clause.secondParticipantId)
-    ? 'Izaberi dve različite države pakta.' : durationError(clause.durationMonths)),
+    ? 'Izaberi dvije različite države pakta.' : durationError(clause.durationMonths)),
   confederation_withdrawal: (clause) => (clause.confederationParticipantId && clause.memberStateId ? '' : 'Izaberi konfederaciju i članicu koja istupa.'),
   confederation_territory_assign: (clause) => {
     if (!clause.confederationParticipantId || !clause.toParticipantId) return 'Izaberi konfederaciju i primaoca.';

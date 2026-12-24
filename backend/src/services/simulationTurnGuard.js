@@ -10,7 +10,7 @@ function parseExpectedTurnNumber(payloadValue) {
   if (value === undefined || value === null) return null;
   const turnNumber = Number(value);
   if (!Number.isInteger(turnNumber) || turnNumber < 0) {
-    throw validationError('expectedTurnNumber mora biti nenegativan ceo broj.', 'invalid_expected_turn');
+    throw validationError('expectedTurnNumber mora biti nenegativan cijeli broj.', 'invalid_expected_turn');
   }
   return turnNumber;
 }
@@ -20,7 +20,7 @@ async function ensureExpectedTurn(simulationId, expectedTurnNumber) {
   const currentTurnNumber = await findTurnNumber(simulationId);
   if (currentTurnNumber !== expectedTurnNumber) {
     throw conflictError(
-      `Potez ${expectedTurnNumber} je vec obracunat (trenutni potez je ${currentTurnNumber}).`,
+      `Potez ${expectedTurnNumber} je već obračunat (trenutni potez je ${currentTurnNumber}).`,
       'turn_already_processed'
     );
   }
@@ -28,7 +28,7 @@ async function ensureExpectedTurn(simulationId, expectedTurnNumber) {
 
 async function runTurnExclusive(simulationId, expectedTurnNumber, execute) {
   if (activeTurns.has(simulationId)) {
-    throw conflictError('Potez se vec obracunava; sacekaj da se zavrsi.', 'turn_in_progress');
+    throw conflictError('Potez se već obračunava; sačekaj da se završi.', 'turn_in_progress');
   }
   const activity = { turnNumber: null, phase: 'calculation' };
   activeTurns.set(simulationId, activity);

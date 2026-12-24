@@ -24,7 +24,7 @@ function normalizeGoalParams(kind, raw = {}, knownNames, cityNames) {
     case 'alliance_with': {
       const stateName = cleanName(source.stateName);
       if (!stateName || !knownNames.has(stateName)) {
-        return fail(`Cilj ${resolveNationalGoalLabel(kind)}: drzava "${stateName || '?'}" ne postoji.`);
+        return fail(`Cilj ${resolveNationalGoalLabel(kind)}: država "${stateName || '?'}" ne postoji.`);
       }
       return { params: { stateName } };
     }
@@ -43,20 +43,20 @@ function normalizeGoalParams(kind, raw = {}, knownNames, cityNames) {
         seen.add(key);
         cityNamesList.push(name);
       }
-      if (!cityNamesList.length) return fail('Cilj kontrole gradova trazi bar jedan grad.');
+      if (!cityNamesList.length) return fail('Cilj kontrole gradova traži bar jedan grad.');
       return { params: { cityNames: cityNamesList } };
     }
     case 'form_state': {
       const formedStateName = cleanName(source.formedStateName);
       const hostStateName = cleanName(source.hostStateName);
       if (!formedStateName || formedStateName.length > 60) {
-        return fail('Cilj formiranja drzave trazi ime nove drzave (do 60 znakova).');
+        return fail('Cilj formiranja države traži ime nove države (do 60 znakova).');
       }
       if (!hostStateName || !knownNames.has(hostStateName)) {
-        return fail(`Cilj formiranja drzave: host "${hostStateName || '?'}" ne postoji na mapi.`);
+        return fail(`Cilj formiranja države: host "${hostStateName || '?'}" ne postoji na mapi.`);
       }
       if (knownNames.has(formedStateName)) {
-        return fail(`Cilj formiranja drzave: "${formedStateName}" vec postoji kao drzava na mapi.`);
+        return fail(`Cilj formiranja države: "${formedStateName}" već postoji kao država na mapi.`);
       }
       const params = { formedStateName, hostStateName };
       const focusCities = Array.isArray(source.cityNames) ? source.cityNames : [];
@@ -67,7 +67,7 @@ function normalizeGoalParams(kind, raw = {}, knownNames, cityNames) {
           const name = cleanName(entry);
           if (!name) continue;
           if (cityNames instanceof Set && !cityNames.has(name)) {
-            return fail(`Cilj formiranja drzave: grad "${name}" ne postoji na mapi.`);
+            return fail(`Cilj formiranja države: grad "${name}" ne postoji na mapi.`);
           }
           const key = name.toLocaleLowerCase('sr');
           if (seen.has(key)) continue;
@@ -88,9 +88,9 @@ function normalizeGoalParams(kind, raw = {}, knownNames, cityNames) {
 }
 
 function normalizeStateGoalList(rawList, stateName, knownNames, cityNames) {
-  if (!Array.isArray(rawList)) return fail(`Scenario: ciljevi drzave "${stateName}" moraju biti lista.`);
+  if (!Array.isArray(rawList)) return fail(`Scenario: ciljevi države "${stateName}" moraju biti lista.`);
   if (rawList.length > MAX_GOALS_PER_STATE) {
-    return fail(`Scenario: drzava "${stateName}" moze imati najvise ${MAX_GOALS_PER_STATE} cilja.`);
+    return fail(`Scenario: država "${stateName}" može imati najviše ${MAX_GOALS_PER_STATE} cilja.`);
   }
   const goals = [];
   const usedPriority = new Set();
@@ -102,11 +102,11 @@ function normalizeStateGoalList(rawList, stateName, knownNames, cityNames) {
     }
     const priorityRaw = entry?.priority === undefined || entry?.priority === null ? index + 1 : Number(entry.priority);
     if (!Number.isInteger(priorityRaw) || priorityRaw < 1 || priorityRaw > MAX_GOALS_PER_STATE) {
-      goals.push({ error: `Scenario: prioritet cilja drzave "${stateName}" mora biti 1-${MAX_GOALS_PER_STATE}.` });
+      goals.push({ error: `Scenario: prioritet cilja države "${stateName}" mora biti 1-${MAX_GOALS_PER_STATE}.` });
       return;
     }
     if (usedPriority.has(priorityRaw)) {
-      goals.push({ error: `Scenario: drzava "${stateName}" ima dupli prioritet ${priorityRaw}.` });
+      goals.push({ error: `Scenario: država "${stateName}" ima dupli prioritet ${priorityRaw}.` });
       return;
     }
     usedPriority.add(priorityRaw);
@@ -116,7 +116,7 @@ function normalizeStateGoalList(rawList, stateName, knownNames, cityNames) {
       return;
     }
     if ((kind === 'unify_with' || kind === 'alliance_with') && params.params.stateName === stateName) {
-      goals.push({ error: `Scenario: ${stateName} ne moze imati cilj ka samoj sebi.` });
+      goals.push({ error: `Scenario: ${stateName} ne može imati cilj ka samoj sebi.` });
       return;
     }
     goals.push({ kind, priority: priorityRaw, params: params.params });
@@ -135,7 +135,7 @@ function normalizeStateGoalEntry(raw, stateName, knownNames, cityNames, startYea
     return { goals: normalized.goals, goalSchedule: [] };
   }
   if (!raw || typeof raw !== 'object') {
-    return fail(`Scenario: ciljevi drzave "${stateName}" moraju biti lista ili zapis sa goalSchedule.`);
+    return fail(`Scenario: ciljevi države "${stateName}" moraju biti lista ili zapis sa goalSchedule.`);
   }
 
   const schedule = normalizeGoalSchedule(raw.goalSchedule, (rawList, label) => listFor(rawList, `${stateName}/${label}`));
@@ -160,10 +160,10 @@ function normalizeStateGoalEntry(raw, stateName, knownNames, cityNames, startYea
 
 function normalizeScenarioStateGoals(raw, knownNames, cityNames = null, startYear = null) {
   if (raw === undefined || raw === null) return { stateGoals: {} };
-  if (typeof raw !== 'object' || Array.isArray(raw)) return fail('Ciljevi scenarija moraju biti zapis po imenu drzave.');
+  if (typeof raw !== 'object' || Array.isArray(raw)) return fail('Ciljevi scenarija moraju biti zapis po imenu države.');
   const stateGoals = {};
   for (const [stateName, entry] of Object.entries(raw)) {
-    if (!knownNames.has(stateName)) return fail(`Scenario: ciljevi za "${stateName}" — drzava ne postoji na mapi.`);
+    if (!knownNames.has(stateName)) return fail(`Scenario: ciljevi za "${stateName}" — država ne postoji na mapi.`);
     const normalized = normalizeStateGoalEntry(entry, stateName, knownNames, cityNames, startYear);
     if (normalized.error) return normalized;
     // Bez rasporeda ostaje legacy lista (kompatibilnost sa 1997 i testovima).

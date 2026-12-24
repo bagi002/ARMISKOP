@@ -36,13 +36,13 @@ test('kada kasa ne stize za novi univerzitet, ministar ne trosi visak i javlja S
   ];
   const pot = 114000;
   const plan = planMinistry('education', { pot, upkeep: 0, cities }, educationDirective());
-  assert.ok(plan.saveForUniversity, 'ocekivana rezervacija za univerzitet');
+  assert.ok(plan.saveForUniversity, 'očekivana rezervacija za univerzitet');
   assert.equal(plan.saveForUniversity.cityName, 'Sarajevo');
   assert.equal(plan.saveForUniversity.cost, 150000);
-  assert.ok(plan.remaining > 0, 'ostatak kase ostaje za sledece poteze');
+  assert.ok(plan.remaining > 0, 'ostatak kase ostaje za sljedeće poteze');
   assert.equal(plan.actions.filter((action) => action.goal === SURPLUS_GOAL).length, 0);
   assert.ok(plan.skipped.some((entry) => entry.goal === 'new_university'
-    && entry.text.includes('Stedi za univerzitet u gradu Sarajevo')
+    && entry.text.includes('Štedi za univerzitet u gradu Sarajevo')
     && entry.text.includes('od 150.000 EUR')));
   assert.equal(plan.actions.filter((action) => action.type === 'build').length, 0);
 });
@@ -94,7 +94,7 @@ test('savezni ministar gradi prvi univerzitet clanice bez univerziteta i ispod p
   const rich = planMinistry('education', { pot: 400000, upkeep: 0, cities }, educationDirective());
   const builds = rich.actions.filter((action) => action.type === 'build');
   assert.equal(builds.length, 1);
-  assert.equal(builds[0].cityName, 'Sarajevo', 'clanica bez univerziteta ima prednost pred drugim gradom iznad praga');
+  assert.equal(builds[0].cityName, 'Sarajevo', 'članica bez univerziteta ima prednost pred drugim gradom iznad praga');
 
   const poor = planMinistry('education', { pot: 100000, upkeep: 0, cities }, educationDirective());
   assert.equal(poor.saveForUniversity?.cityName, 'Sarajevo');
@@ -103,7 +103,7 @@ test('savezni ministar gradi prvi univerzitet clanice bez univerziteta i ispod p
 test('clanica koja vec ima univerzitet ne dobija drugi ispod praga', () => {
   const cities = [
     memberCity(1, 'Beograd', 800000, 10, [uni(1, 'UB')]),
-    memberCity(2, 'Nis', 25000, 10)
+    memberCity(2, 'Niš', 25000, 10)
   ];
   const plan = planMinistry('education', { pot: 400000, upkeep: 0, cities }, educationDirective());
   assert.equal(plan.actions.filter((action) => action.type === 'build').length, 0);

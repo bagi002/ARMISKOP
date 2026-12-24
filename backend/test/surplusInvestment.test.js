@@ -23,7 +23,7 @@ test('ministar industrije posle ciljeva ulaze visak, najvise udio kase po potezu
   const spent = surplusCost(plan);
   assert.ok(spent > 0);
   assert.ok(spent <= pot * SURPLUS_TURN_SHARE + 1);
-  assert.ok(plan.actions.some((action) => action.goal === SURPLUS_GOAL && action.goalLabel === 'Ulaganje viska'));
+  assert.ok(plan.actions.some((action) => action.goal === SURPLUS_GOAL && action.goalLabel === 'Ulaganje viška'));
   const off = planMinistry('industry', { pot, cities }, keeperOf('industry', { investSurplus: false }));
   assert.equal(surplusCost(off), 0);
 });
@@ -67,9 +67,9 @@ test('visak infrastrukture nije zarobljen maxPerCity kada su gradovi vec iznad r
     ]
   });
   const plan = planMinistry('infrastructure', { pot, cities }, directive);
-  assert.ok(plan.spent > cities.length * 50000, `spent ${Math.round(plan.spent)} mora preci ${cities.length * 50000}`);
+  assert.ok(plan.spent > cities.length * 50000, `spent ${Math.round(plan.spent)} mora preći ${cities.length * 50000}`);
   assert.ok(surplusCost(plan) > 100000);
-  assert.ok(Math.abs(surplusCost(plan) - pot * SURPLUS_TURN_SHARE) < 1, 'visak trosi do 25% kase');
+  assert.ok(Math.abs(surplusCost(plan) - pot * SURPLUS_TURN_SHARE) < 1, 'višak troši do 25% kase');
 });
 
 test('kasa sa viskom dobija manji udio novog priliva', () => {
@@ -81,7 +81,7 @@ test('kasa sa viskom dobija manji udio novog priliva', () => {
   };
   const plan = planStateBudget(input);
   assert.ok(plan.shares.industry < plan.shares.education);
-  assert.ok(plan.notes.some((note) => note.includes('visak u kasi')));
+  assert.ok(plan.notes.some((note) => note.includes('višak u kasi')));
 });
 
 test('priliv preko svih zelja ide ministarstvima koja ulazu, ne vojsci', () => {
@@ -99,7 +99,7 @@ test('priliv preko svih zelja ide ministarstvima koja ulazu, ne vojsci', () => {
   assert.equal(plan.shares.military, 10);
   assert.ok(plan.shares.industry > plan.shares.education);
   assert.ok(plan.shares.education >= 40);
-  assert.ok(plan.notes.some((note) => note.includes('ministarstvima koja ga ulazu')));
+  assert.ok(plan.notes.some((note) => note.includes('ministarstvima koja ga ulažu')));
 });
 
 test('ministar odbrane prenosi ostatak nerasporedjenog vojskama po tezini', () => {
@@ -136,7 +136,7 @@ test('visak industrije prvo gradi prvu fabriku u gradu bez fabrike, pa nadogradj
   assert.equal(surplus[0].cityId, 2);
   assert.match(surplus[0].reason, /prva fabrika/);
   assert.ok(!surplus.some((action) => action.type === 'build' && action.cityId === 3), 'premalo nezaposlenih za fabriku');
-  assert.ok(surplus.some((action) => action.type === 'invest'), 'ostatak viska i dalje ide u nadogradnje');
+  assert.ok(surplus.some((action) => action.type === 'invest'), 'ostatak viška i dalje ide u nadogradnje');
 });
 
 test('prva fabrika iz viska postuje ogranicenje cijene nove fabrike', () => {

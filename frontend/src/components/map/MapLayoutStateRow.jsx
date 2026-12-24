@@ -45,9 +45,9 @@ function MapLayoutStateRow({ entry, editor, entries, colorOf, wishes, allowWishe
                 className="map-wish-select"
                 value=""
                 onChange={(event) => event.target.value && actions.toggleWish(entry.key, event.target.value)}
-                aria-label={`Država sa kojom ${entry.name} mora graniciti`}
+                aria-label={`Država sa kojom ${entry.name} mora graničiti`}
               >
-                <option value="">+ mora graniciti sa...</option>
+                <option value="">+ mora graničiti sa...</option>
                 {candidates.map((other) => <option key={other.key} value={other.key}>{other.name}</option>)}
               </select>
             ) : null}

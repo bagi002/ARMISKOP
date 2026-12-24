@@ -3,6 +3,7 @@ import { resolveArmyGroupDisplayName } from './armyGroupNameUi.js';
 import { buildNodeFormation } from './armyNodeFormationUi.js';
 import { distanceKm, resolveSpread } from './armyFormationPositionsUi.js';
 import { armyCategoryLabels } from './simulationArmyDetailsUi.js';
+import { matchesSearch } from './searchText.js';
 
 // Spisak formacija i jedinica vojske (REQ-SW-1361): redovi stabla, izbor više redova i filteri.
 const FAR_FROM_FORMATION_KM = FAR_KM;
@@ -72,11 +73,11 @@ function buildBoardRows(index, positions = null) {
 
 // Redovi koje filter i pretraga pogađaju; null znači da ništa nije zadato.
 function matchBoardRows(rows, { filter = 'all', search = '' } = {}) {
-  const term = search.trim().toLocaleLowerCase('sr');
+  const term = search.trim();
   if (filter === 'all' && !term) return null;
   const { matches } = BOARD_FILTERS.find((entry) => entry.key === filter) ?? BOARD_FILTERS[0];
   return new Set(rows.filter((row) => (filter === 'all' || row.kind === 'unit') && matches(row)
-    && (!term || `${row.name} ${row.city}`.toLocaleLowerCase('sr').includes(term))).map((row) => row.id));
+    && matchesSearch(term, `${row.name} ${row.city}`)).map((row) => row.id));
 }
 
 // Filter i pretraga gledaju jedinice; formacije ostaju vidljive kao zaglavlja pogođenih jedinica.

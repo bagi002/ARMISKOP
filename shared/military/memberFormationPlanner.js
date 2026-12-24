@@ -18,7 +18,7 @@ function planMemberFormations({ formations, rules, stateArmyNames, takenNames })
     .find((formation) => !own.has(formation.name.toLowerCase()) && !taken.has(formation.name.toLowerCase()));
   if (!next) return [];
   const limit = rules.armyLimit === null || rules.armyLimit === undefined
-    ? 'bez ogranicenja vojnika'
+    ? 'bez ograničenja vojnika'
     : `limit ${Number(rules.armyLimit).toLocaleString('sr-RS')} vojnika`;
   return [{ name: next.name, reason: `${next.name}: KF dozvoljava ${limit}, republika formira novu formaciju` }];
 }

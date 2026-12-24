@@ -9,7 +9,7 @@ const DEFAULT_FOREIGN_AUTONOMY = FOREIGN_AUTONOMY.LIMITED;
 
 const FOREIGN_AUTONOMY_LABELS = Object.freeze({
   none: { label: 'Bez samostalne spoljne politike', short: 'spoljne poslove vodi KF', tone: 'red' },
-  limited: { label: 'Ogranicena (trgovina i nenapadanje)', short: 'spoljni poslovi: trgovina i nenapadanje', tone: 'gold' },
+  limited: { label: 'Ograničena (trgovina i nenapadanje)', short: 'spoljni poslovi: trgovina i nenapadanje', tone: 'gold' },
   full: { label: 'Puna autonomija', short: 'puna spoljna autonomija', tone: 'green' }
 });
 

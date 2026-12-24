@@ -41,9 +41,9 @@ async function listIncomingMail(simulationId, stateIds) {
       kind: offer.kind,
       title: OFFER_KIND_LABELS?.[offer.kind] ?? offer.kind,
       fromStateId: offer.fromStateId,
-      fromName: names.get(offer.fromStateId) ?? `Drzava #${offer.fromStateId}`,
+      fromName: names.get(offer.fromStateId) ?? `Država #${offer.fromStateId}`,
       toStateId: offer.toStateId,
-      toName: names.get(offer.toStateId) ?? `Drzava #${offer.toStateId}`,
+      toName: names.get(offer.toStateId) ?? `Država #${offer.toStateId}`,
       deadlineTurn: offer.deadlineTurn,
       terms: offer.terms ?? {},
       summary: offer.terms?.text || null
@@ -55,9 +55,9 @@ async function listIncomingMail(simulationId, stateIds) {
       kind: 'unification',
       title: 'Ponuda ujedinjenja',
       fromStateId: offer.hostStateId,
-      fromName: offer.hostName || names.get(offer.hostStateId) || `Drzava #${offer.hostStateId}`,
+      fromName: offer.hostName || names.get(offer.hostStateId) || `Država #${offer.hostStateId}`,
       toStateId: offer.absorbedStateId,
-      toName: offer.absorbedName || names.get(offer.absorbedStateId) || `Drzava #${offer.absorbedStateId}`,
+      toName: offer.absorbedName || names.get(offer.absorbedStateId) || `Država #${offer.absorbedStateId}`,
       deadlineTurn: offer.deadlineTurn,
       terms: {},
       summary: `${offer.hostName} nudi ujedinjenje sa ${offer.absorbedName}`

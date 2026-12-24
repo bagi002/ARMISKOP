@@ -16,7 +16,7 @@ async function ensureSimulationExists(simulationId) {
   );
 
   if (!simulationRow) {
-    throw new Error('Simulacija nije pronadjena.');
+    throw new Error('Simulacija nije pronađena.');
   }
 }
 
@@ -59,7 +59,7 @@ async function createSimulationArmy(simulationId, payload) {
   const stateRow = await getStateInSimulation(simulationId, payload.stateId);
 
   if (!stateRow) {
-    throw new Error('Drzava nije pronadjena u ovoj simulaciji.');
+    throw new Error('Država nije pronađena u ovoj simulaciji.');
   }
   // Pravila konfederacije: republika bez prava na vojsku ili preko limita ne dobija novu vojsku (REQ-SW-611).
   await ensureArmyAllowedByConfederation(simulationId, Number(payload.stateId));
@@ -69,7 +69,7 @@ async function createSimulationArmy(simulationId, payload) {
   try {
     const armyNames = await all('SELECT name FROM simulation_armies WHERE simulation_id = ?;', [simulationId]);
     if (isNameTaken(payload.name, armyNames.map((row) => row.name))) {
-      throw new Error(`Vojska sa nazivom "${payload.name}" vec postoji u simulaciji.`);
+      throw new Error(`Vojska sa nazivom "${payload.name}" već postoji u simulaciji.`);
     }
 
     const insertArmyResult = await run(
@@ -134,11 +134,11 @@ async function deleteSimulationArmy(simulationId, armyId) {
     const armyRow = await getArmyDeletionSnapshot(simulationId, armyId);
 
     if (!armyRow) {
-      throw new Error('Vojska nije pronadjena u ovoj simulaciji.');
+      throw new Error('Vojska nije pronađena u ovoj simulaciji.');
     }
 
     if (Boolean(Number(armyRow.has_weapons))) {
-      throw new Error(`Vojska "${armyRow.name}" ne moze biti obrisana dok ima naoruzanje.`);
+      throw new Error(`Vojska "${armyRow.name}" ne može biti obrisana dok ima naoružanje.`);
     }
 
     const staffedGroups = await all(
@@ -163,7 +163,7 @@ async function deleteSimulationArmy(simulationId, armyId) {
     );
 
     if (deleteResult.changes !== 1) {
-      throw new Error(`Vojska "${armyRow.name}" ne moze biti obrisana dok ima naoruzanje.`);
+      throw new Error(`Vojska "${armyRow.name}" ne može biti obrisana dok ima naoružanje.`);
     }
 
     await run('COMMIT;');

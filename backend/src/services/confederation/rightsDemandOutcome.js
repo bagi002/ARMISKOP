@@ -37,7 +37,7 @@ async function applyRightsDemandAccepted(simulationId, decision, previousRules, 
     stateBId: memberId,
     relationDelta: RELATION_DELTAS.rightsDemandAccepted,
     turn: turnNumber,
-    note: 'Prihvacen zahtjev republike za prava/budzet',
+    note: 'Prihvaćen zahtjev republike za prava/budžet',
     refKey: `rights-demand-accept:${decision.id}`
   });
   await applyRightsStanceDrift(simulationId, memberId, {
@@ -45,7 +45,7 @@ async function applyRightsDemandAccepted(simulationId, decision, previousRules, 
     hadCounter: extras.contributionPercent != null || extras.rules != null,
     grantedRights
   });
-  return `Odnos KF–clanica +${RELATION_DELTAS.rightsDemandAccepted}.`;
+  return `Odnos KF–članica +${RELATION_DELTAS.rightsDemandAccepted}.`;
 }
 
 async function applyRightsDemandRejected(simulationId, decision, turnNumber) {
@@ -57,11 +57,11 @@ async function applyRightsDemandRejected(simulationId, decision, turnNumber) {
     stateBId: memberId,
     relationDelta: RELATION_DELTAS.rightsDemandRejected,
     turn: turnNumber,
-    note: 'Odbijen zahtjev republike za prava/budzet',
+    note: 'Odbijen zahtjev republike za prava/budžet',
     refKey: `rights-demand-reject:${decision.id}`
   });
   await applyRightsStanceDrift(simulationId, memberId, { accepted: false });
-  return `Odnos KF–clanica ${RELATION_DELTAS.rightsDemandRejected}.`;
+  return `Odnos KF–članica ${RELATION_DELTAS.rightsDemandRejected}.`;
 }
 
 export { applyRightsDemandAccepted, applyRightsDemandRejected };

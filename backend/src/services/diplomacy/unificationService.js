@@ -21,18 +21,18 @@ const atomically = (task) => runExclusive(() => withTransaction(task));
 
 async function createUnificationOffer(simulationIdValue, payload = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const hostId = parsePositiveInteger(payload.fromStateId, 'Drzava domacin');
-  const absorbedId = parsePositiveInteger(payload.toStateId, 'Druga drzava');
+  const hostId = parsePositiveInteger(payload.fromStateId, 'Država domaćin');
+  const absorbedId = parsePositiveInteger(payload.toStateId, 'Druga država');
   return atomically(async () => {
     const world = await loadUnificationWorld(simulationId);
     if (!world.states.has(hostId) || !world.states.has(absorbedId)) {
-      throw validationError('Obje drzave moraju biti postojece drzave ove partije.', 'state_not_in_simulation');
+      throw validationError('Obje države moraju biti postojeće države ove partije.', 'state_not_in_simulation');
     }
     const blocker = world.blockerOf(hostId, absorbedId);
     if (blocker) throw conflictError(blocker, 'unification_not_allowed');
     const sides = [hostId, absorbedId];
     if ((await listPendingUnifications(simulationId)).some((offer) => sides.includes(offer.hostStateId) && sides.includes(offer.absorbedStateId))) {
-      throw conflictError('Ponuda ujedinjenja izmedju ovih drzava vec ceka odgovor.', 'unification_pending');
+      throw conflictError('Ponuda ujedinjenja između ovih država već čeka odgovor.', 'unification_pending');
     }
     const createdTurn = await findTurnNumber(simulationId);
     return insertUnification(simulationId, {
@@ -51,11 +51,11 @@ async function executeUnification(simulationId, offer) {
   const turn = await findTurnNumber(simulationId);
   await mergeStates(simulationId, { host, absorbed, turn });
   await run('UPDATE simulation_unifications SET absorbed_player_id = ? WHERE id = ?;', [absorbed.playerId, offer.id]);
-  await resolveUnification(offer.id, 'accepted', turn, `${absorbed.name} je usla u drzavu ${host.name}`);
+  await resolveUnification(offer.id, 'accepted', turn, `${absorbed.name} je ušla u državu ${host.name}`);
   await withdrawUnificationsOf(simulationId, absorbed.id, offer.id, turn);
   await applyDiplomacyEvent(simulationId, {
     turn, stateAId: host.id, stateBId: null, kind: 'unification',
-    note: `${absorbed.name} se ujedinila sa drzavom ${host.name}`, refKey: `unification:${offer.id}`
+    note: `${absorbed.name} se ujedinila sa državom ${host.name}`, refKey: `unification:${offer.id}`
   });
   // Svijet se bitno promijenio: svi igraci ponovo potvrdjuju spremnost za potez.
   await run('DELETE FROM simulation_turn_readiness WHERE simulation_id = ? AND turn_number = ?;', [simulationId, turn]);
@@ -66,11 +66,11 @@ async function answerUnificationOffer(simulationIdValue, idValue, answer) {
   const id = parsePositiveInteger(idValue, 'ID ponude');
   return atomically(async () => {
     const offer = await findUnification(simulationId, id);
-    if (!offer) throw notFoundError('Ponuda ujedinjenja nije pronadjena.', 'unification_not_found');
-    if (offer.status !== 'pending') throw conflictError('Na ovu ponudu je vec odgovoreno.', 'unification_resolved');
+    if (!offer) throw notFoundError('Ponuda ujedinjenja nije pronađena.', 'unification_not_found');
+    if (offer.status !== 'pending') throw conflictError('Na ovu ponudu je već odgovoreno.', 'unification_resolved');
     if (answer === 'accept') await executeUnification(simulationId, offer);
     else if (answer === 'reject') await resolveUnification(id, 'rejected', await findTurnNumber(simulationId), 'Odbijena');
-    else await resolveUnification(id, 'withdrawn', await findTurnNumber(simulationId), 'Povucena');
+    else await resolveUnification(id, 'withdrawn', await findTurnNumber(simulationId), 'Povučena');
     return id;
   });
 }

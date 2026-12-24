@@ -94,7 +94,7 @@ async function requestPlayerVotes(simulationId, joinDecision, createDecision) {
     await createDecision({
       simulationId, stateId: ballot.stateId, post: 'foreign', optionKey: 'foreign.consent', kind: JOIN_VOTE_KIND,
       payload: { joinDecisionId: joinDecision.id, confederationId: joinDecision.stateId, confederationName, memberId, memberName },
-      summary: `Glasanje: prijem drzave ${memberName} u konfederaciju ${confederationName} (nas odnos ${Math.round(ballot.relation)}; treba ${tally.needed} od ${tally.total} poslanika; ${describeSeats(ballot.seats)} nase republike).`,
+      summary: `Glasanje: prijem države ${memberName} u konfederaciju ${confederationName} (naš odnos ${Math.round(ballot.relation)}; treba ${tally.needed} od ${tally.total} poslanika; ${describeSeats(ballot.seats)} naše republike).`,
       visibleTurn: joinDecision.visibleTurn
     });
   }

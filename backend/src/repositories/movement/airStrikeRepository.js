@@ -20,13 +20,13 @@ async function joinAirUnitsToBattle({ simulationId, context, battleId, rows, mem
   if (!inRange.length) throw orderError(`Bitka je van dometa baze (${rules.airBaseRadiusKm} km).`);
   const participants = await listWarParticipantRows(Number(battle.war_id));
   const participant = resolveParticipant(participants, inRange[0].state_id, membersOf);
-  if (!participant) throw orderError('Drzava ove jedinice ne ucestvuje u ratu te bitke.');
+  if (!participant) throw orderError('Država ove jedinice ne učestvuje u ratu te bitke.');
   const role = participant.side === battle.attacker_side ? 'attacker' : 'defender';
   const simulation = { turnNumber: await findSimulationTurnNumber(simulationId) };
   const joined = await joinContactBattle({
     simulationId, simulation, battleId: Number(battle.id), role, groupIds: inRange.map((row) => Number(row.id)), membersOf
   });
-  if (!joined) throw orderError('Jedinica je vec u bici ili nema naoruzanja.');
+  if (!joined) throw orderError('Jedinica je već u bici ili nema naoružanja.');
   return joined;
 }
 

@@ -30,12 +30,12 @@ function resolveSupplyDemandSignal(input) {
 
   if (input.isClearance) return { value: -0.1, reason: 'rasprodaja' };
   if (input.isDormant && free > 0) return { value: -0.12, reason: 'likvidacija zalihe' };
-  if (free > 0 && (coverage > 4 || noSaleTurns >= 5)) return { value: -0.06 - Math.min(0.04, Math.max(0, noSaleTurns - 3) * 0.02), reason: 'visak zalihe' };
-  if (free > 0 && (coverage > 2 || noSaleTurns >= 2)) return { value: -0.03 - Math.min(0.03, Math.max(0, noSaleTurns - 2) * 0.01), reason: 'visak zalihe' };
+  if (free > 0 && (coverage > 4 || noSaleTurns >= 5)) return { value: -0.06 - Math.min(0.04, Math.max(0, noSaleTurns - 3) * 0.02), reason: 'višak zalihe' };
+  if (free > 0 && (coverage > 2 || noSaleTurns >= 2)) return { value: -0.03 - Math.min(0.03, Math.max(0, noSaleTurns - 2) * 0.01), reason: 'višak zalihe' };
   if (Number(input.soldOutTurns || 0) >= 4) return { value: 0.1, reason: 'trajna rasprodatost' };
-  if (Number(input.ordersRatio || 0) >= 1.3 && coverage < 1) return { value: 0.06, reason: 'visoka traznja' };
-  if (Number(input.ordersRatio || 0) >= 1.1 || Number(input.soldOutTurns || 0) >= 3) return { value: 0.03, reason: 'visoka traznja' };
-  return { value: 0, reason: 'uravnotezena prodaja' };
+  if (Number(input.ordersRatio || 0) >= 1.3 && coverage < 1) return { value: 0.06, reason: 'visoka tražnja' };
+  if (Number(input.ordersRatio || 0) >= 1.1 || Number(input.soldOutTurns || 0) >= 3) return { value: 0.03, reason: 'visoka tražnja' };
+  return { value: 0, reason: 'uravnotežena prodaja' };
 }
 
 // Konkurencija: -3% ako bar dve uporedive dostupne ponude imaju >= 5% bolji odnos moci i cene uz ne losiji rok.
@@ -46,15 +46,15 @@ function resolveCompetitionSignal(own, comparables) {
 
   const better = available.filter((offer) => offer.valueForMoney >= own.valueForMoney * 1.05
     && Number(offer.leadTimeTurns) <= Number(own.leadTimeTurns));
-  return better.length >= 2 ? { value: -0.03, reason: 'jaca konkurencija' } : { value: 0, reason: 'konkurencija neutralna' };
+  return better.length >= 2 ? { value: -0.03, reason: 'jača konkurencija' } : { value: 0, reason: 'konkurencija neutralna' };
 }
 
 // Trosak: odstupanje jedinicnog troska od 70% osnovice za najmanje 10%.
 function resolveCostSignal(unitCost, baseValue) {
   const ratio = Number(baseValue) > 0 ? Number(unitCost) / Number(baseValue) : 0.7;
-  if (ratio >= 0.77) return { value: 0.02, reason: 'visok trosak' };
+  if (ratio >= 0.77) return { value: 0.02, reason: 'visok trošak' };
   if (ratio <= 0.63) return { value: -0.02, reason: 'efikasna proizvodnja' };
-  return { value: 0, reason: 'trosak u okviru reference' };
+  return { value: 0, reason: 'trošak u okviru reference' };
 }
 
 function resolveObsolescenceSignal(input) {
@@ -66,7 +66,7 @@ function resolveObsolescenceSignal(input) {
 
 function resolveLaunchSignal(ageTurns, strategy) {
   if (Number(ageTurns) > 4 || !strategy || strategy === 'neutral') return { value: 0, reason: '' };
-  return strategy === 'penetration' ? { value: -0.03, reason: 'lansirna cena' } : { value: 0.03, reason: 'premium lansiranje' };
+  return strategy === 'penetration' ? { value: -0.03, reason: 'lansirna cijena' } : { value: 0.03, reason: 'premium lansiranje' };
 }
 
 // Donja granica ciljne korekcije: likvidacija uspavane ili rasprodajne zalihe sme do ukupne donje granice (REQ-SW-186).
@@ -87,7 +87,7 @@ function resolveTargetAdjustment(parts, limits, { liquidation = false } = {}) {
 // Firma u krizi pretvara slobodnu zalihu iznad jednog poteza prognoze u novac (REQ-SW-189).
 function resolveLiquiditySignal({ inCrisis, freeStock, forecast }) {
   return inCrisis && Number(freeStock || 0) > Math.ceil(Number(forecast || 0))
-    ? { value: -DORMANCY_RULES.crisisLiquidityDiscount, reason: 'potreba za likvidnoscu' }
+    ? { value: -DORMANCY_RULES.crisisLiquidityDiscount, reason: 'potreba za likvidnošću' }
     : { value: 0, reason: '' };
 }
 
@@ -100,7 +100,7 @@ function describeAdjustment(adjustment, parts) {
   const entries = Object.values(parts ?? {}).filter((part) => part && part.reason && Number(part.value) !== 0);
   entries.sort((left, right) => Math.abs(right.value) - Math.abs(left.value));
   const percent = `${adjustment > 0 ? '+' : ''}${Math.round(adjustment * 1000) / 10}%`;
-  return entries.length > 0 ? `${percent}: ${entries[0].reason}` : `${percent}: uravnotezeno trziste`;
+  return entries.length > 0 ? `${percent}: ${entries[0].reason}` : `${percent}: uravnoteženo tržište`;
 }
 
 function resolveTotalAdjustment(marketAdjustment, termsAdjustment, limits) {

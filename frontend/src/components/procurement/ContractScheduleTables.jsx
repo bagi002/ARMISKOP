@@ -34,7 +34,7 @@ function ContractScheduleTables({ contract, timeline }) {
     <div className="procurement-schedule-grid">
       <DataTable label="Serije isporuke" columns={batchColumns(timeline)} rows={contract.batches} emptyTitle="Nema serija isporuke" />
       <DataTable label="Rate ugovora" columns={installmentColumns(timeline)} rows={contract.installments}
-        emptyTitle="Plaćeno u celosti pri potpisu" />
+        emptyTitle="Plaćeno u cjelosti pri potpisu" />
     </div>
   );
 }

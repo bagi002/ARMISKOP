@@ -11,7 +11,7 @@ function buildHostCandidates(foreignCities, titularByState, names, sponsorNation
     if (titularByState.get(stateId) === sponsorNationalityId) continue;
     const entry = byState.get(stateId) ?? {
       stateId,
-      name: names.get(stateId) ?? `Drzava ${stateId}`,
+      name: names.get(stateId) ?? `Država ${stateId}`,
       color: city.stateColor ?? null,
       kinPopulation: 0,
       totalPopulation: 0,

@@ -35,21 +35,21 @@ async function loadGovernmentContext(simulationIdValue, stateIdValue) {
 // Samo premijer se zamjenjuje neposredno; popunjen resor ide kroz rekonstrukciju (REQ-SW-777). Premjestaj work_state pri imenovanju iz clanice.
 async function appointGovernmentMember(simulationIdValue, stateIdValue, payload) {
   const post = parsePost(payload?.post);
-  const engineerId = parsePositiveInteger(payload?.engineerId, 'ID inzenjera');
+  const engineerId = parsePositiveInteger(payload?.engineerId, 'ID inženjera');
   const { simulation, state, turnNumber } = await loadGovernmentContext(simulationIdValue, stateIdValue);
   const engineer = await findSimulationEngineer(simulation.id, engineerId);
-  if (!engineer) throw notFoundError('Inzenjer nije pronadjen u ovoj simulaciji.', 'engineer_not_found');
+  if (!engineer) throw notFoundError('Inženjer nije pronađen u ovoj simulaciji.', 'engineer_not_found');
   const localWorkIds = await loadGovernmentWorkStateIds(simulation.id, state.id);
   const peerWorkIds = await loadConfederationPeerWorkStateIds(simulation.id, state.id);
   const allowedWorkIds = new Set([...localWorkIds, ...peerWorkIds]);
   if (!allowedWorkIds.has(engineer.workStateId)) {
     throw conflictError(
-      'Clan vlade mora da radi u ovoj drzavi ili u drugoj clanici / savezu iste konfederacije.',
+      'Član vlade mora da radi u ovoj državi ili u drugoj članici / savezu iste konfederacije.',
       'engineer_not_in_state'
     );
   }
   if ((await loadDiplomatEngineerIds(simulation.id)).has(engineer.id)) {
-    throw conflictError('Inzenjer je diplomata; prvo ga opozovi iz ambasade.', 'engineer_is_diplomat');
+    throw conflictError('Inženjer je diplomata; prvo ga opozovi iz ambasade.', 'engineer_is_diplomat');
   }
   await runExclusive(() => withTransaction(async () => {
     const posts = await listStateGovernmentPosts(state.id);
@@ -80,9 +80,9 @@ async function dismissGovernmentMember(simulationIdValue, stateIdValue, payload)
   }
   await runExclusive(() => withTransaction(async () => {
     const holder = (await listStateGovernmentPosts(state.id)).find((entry) => entry.post === post);
-    if (!holder) throw conflictError('Ova funkcija je vec prazna.', 'post_empty');
+    if (!holder) throw conflictError('Ova funkcija je već prazna.', 'post_empty');
     await deleteGovernmentPost(state.id, post);
-    await releaseEngineer(holder.engineer, turnNumber, `Razresen sa funkcije: ${resolvePostLabel(post)}`);
+    await releaseEngineer(holder.engineer, turnNumber, `Razriješen sa funkcije: ${resolvePostLabel(post)}`);
   }));
   return getStateGovernmentRecord(simulation.id, state.id);
 }

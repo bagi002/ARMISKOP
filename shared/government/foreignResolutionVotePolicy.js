@@ -110,40 +110,40 @@ const money = (value) => `${Math.round(value).toLocaleString('de-DE')} EUR`;
 
 // Interes drzave bez obzira na predlagaca: null kada sadrzaj ne odlucuje.
 function decideByContent(summary, params) {
-  if (summary.targetsUs) return { vote: 'no', reason: 'mjera pogadja nas' };
-  if (summary.opposesUs) return { vote: 'no', reason: 'UN bi stao na stranu naseg protivnika u ratu' };
-  if (summary.targetsAlly || summary.opposesAlly) return { vote: 'no', reason: 'mjera pogadja saveznika' };
-  if (summary.aidToUs) return { vote: 'yes', reason: 'pomoc nama' };
+  if (summary.targetsUs) return { vote: 'no', reason: 'mjera pogađa nas' };
+  if (summary.opposesUs) return { vote: 'no', reason: 'UN bi stao na stranu našeg protivnika u ratu' };
+  if (summary.targetsAlly || summary.opposesAlly) return { vote: 'no', reason: 'mjera pogađa saveznika' };
+  if (summary.aidToUs) return { vote: 'yes', reason: 'pomoć nama' };
   if (summary.imfToUs) return { vote: 'yes', reason: 'MMF kredit nama' };
-  if (summary.imfToEnemy) return { vote: 'no', reason: 'MMF kredit drzavi sa kojom smo u ratu' };
-  if (summary.imfToNonMember) return { vote: 'no', reason: 'MMF kredit dobijaju samo clanice UN' };
+  if (summary.imfToEnemy) return { vote: 'no', reason: 'MMF kredit državi sa kojom smo u ratu' };
+  if (summary.imfToNonMember) return { vote: 'no', reason: 'MMF kredit dobijaju samo članice UN' };
   if (summary.hasImf && summary.treasuryBudget !== null && summary.imfTotal > summary.treasuryBudget) {
     return { vote: 'no', reason: `UN trezor (${money(summary.treasuryBudget)}) ne pokriva MMF kredit od ${money(summary.imfTotal)}` };
   }
-  if (summary.aidToEnemy) return { vote: 'no', reason: 'pomoc drzavi sa kojom smo u ratu' };
-  if (summary.globalOther) return { vote: 'no', reason: 'ogranicenje za sve clanice pogadja i nas' };
+  if (summary.aidToEnemy) return { vote: 'no', reason: 'pomoć državi sa kojom smo u ratu' };
+  if (summary.globalOther) return { vote: 'no', reason: 'ograničenje za sve članice pogađa i nas' };
   if (summary.globalTaxPercent > params.acceptUnTaxPercent) {
-    return { vote: 'no', reason: `UN taksa ${summary.globalTaxPercent}% je veca od prihvatljivih ${params.acceptUnTaxPercent}%` };
+    return { vote: 'no', reason: `UN taksa ${summary.globalTaxPercent}% je veća od prihvatljivih ${params.acceptUnTaxPercent}%` };
   }
   // Cista UN taksa u granici: UN treba prihod, odnos sa predlagacem ne odlucuje (REQ-SW-717).
   if (summary.globalTaxPercent > 0 && isPureTax(summary)) {
     return { vote: 'yes', reason: `UN taksa ${summary.globalTaxPercent}% je prihvatljiva (UN treba prihod)` };
   }
-  if (summary.targetsEnemy || summary.opposesEnemy) return { vote: 'yes', reason: 'mjera pogadja drzavu sa kojom smo u ratu' };
+  if (summary.targetsEnemy || summary.opposesEnemy) return { vote: 'yes', reason: 'mjera pogađa državu sa kojom smo u ratu' };
   if (summary.targetRelation !== null && summary.targetRelation >= params.resolutionVoteRelation) {
-    return { vote: 'no', reason: `mjera pogadja prijateljsku drzavu (odnos ${Math.round(summary.targetRelation)})` };
+    return { vote: 'no', reason: `mjera pogađa prijateljsku državu (odnos ${Math.round(summary.targetRelation)})` };
   }
   // Mirovna misija: u ratu za (stabilizacija), van rata samo ako nije los predlagac (odlucuje kasnije).
   if (summary.peacekeeping && summary.atWar) {
     return { vote: 'yes', reason: 'mirovna misija dok smo u ratu' };
   }
   if (summary.aidTotal <= 0) return null;
-  if (summary.aidToAlly || (summary.aidRelation ?? -Infinity) >= params.resolutionVoteRelation) return { vote: 'yes', reason: 'pomoc prijateljskoj drzavi' };
+  if (summary.aidToAlly || (summary.aidRelation ?? -Infinity) >= params.resolutionVoteRelation) return { vote: 'yes', reason: 'pomoć prijateljskoj državi' };
   if (summary.treasuryBudget !== null && summary.aidTotal > summary.treasuryBudget) {
-    return { vote: 'no', reason: `UN trezor (${money(summary.treasuryBudget)}) ne pokriva pomoc od ${money(summary.aidTotal)}` };
+    return { vote: 'no', reason: `UN trezor (${money(summary.treasuryBudget)}) ne pokriva pomoć od ${money(summary.aidTotal)}` };
   }
   if (summary.aidWealthRatio !== null && summary.aidWealthRatio >= params.aidMaxWealthRatio) {
-    return { vote: 'no', reason: `primalac je bogatiji od prosjeka clanica (${summary.aidWealthRatio.toFixed(1)}x), pomoc placaju clanice` };
+    return { vote: 'no', reason: `primalac je bogatiji od prosjeka članica (${summary.aidWealthRatio.toFixed(1)}x), pomoć plaćaju članice` };
   }
   return null;
 }
@@ -164,32 +164,32 @@ function hasSubstance(summary) {
 function decideResolutionVote(summary, params) {
   const relation = Math.round(summary.proposerRelation ?? 0);
   if (summary.unRuleBreach) return { vote: 'no', reason: summary.unRuleBreach };
-  if (summary.isOurs) return { vote: 'yes', reason: 'nasa rezolucija' };
-  if (summary.endsRuleBreach) return { vote: 'yes', reason: 'ukida mandat koji krsi pravila UN-a' };
+  if (summary.isOurs) return { vote: 'yes', reason: 'naša rezolucija' };
+  if (summary.endsRuleBreach) return { vote: 'yes', reason: 'ukida mandat koji krši pravila UN-a' };
   const byContent = decideByContent(summary, { aidMaxWealthRatio: 1, ...params });
   if (byContent) return byContent;
   if (summary.neutralWarPeacekeeping) return { vote: 'yes', reason: 'neutralna mirovna misija za aktivni rat' };
-  if (summary.defensiveMandate) return { vote: 'yes', reason: 'odbrambeni mandat UN: zastita civila, bez napada' };
-  if (relation >= params.resolutionVoteRelation) return { vote: 'yes', reason: `odnos sa predlagacem ${relation}` };
-  if (relation <= params.resolutionAgainstRelation) return { vote: 'no', reason: `los odnos sa predlagacem ${relation}` };
+  if (summary.defensiveMandate) return { vote: 'yes', reason: 'odbrambeni mandat UN: zaštita civila, bez napada' };
+  if (relation >= params.resolutionVoteRelation) return { vote: 'yes', reason: `odnos sa predlagačem ${relation}` };
+  if (relation <= params.resolutionAgainstRelation) return { vote: 'no', reason: `los odnos sa predlagačem ${relation}` };
   if (summary.targetRelation !== null && summary.targetRelation !== 0) {
     return summary.targetRelation > 0
-      ? { vote: 'no', reason: `mjera pogadja drzavu sa kojom imamo dobar odnos (${Math.round(summary.targetRelation)})` }
-      : { vote: 'yes', reason: `mjera pogadja drzavu sa kojom imamo los odnos (${Math.round(summary.targetRelation)})` };
+      ? { vote: 'no', reason: `mjera pogađa državu sa kojom imamo dobar odnos (${Math.round(summary.targetRelation)})` }
+      : { vote: 'yes', reason: `mjera pogađa državu sa kojom imamo los odnos (${Math.round(summary.targetRelation)})` };
   }
-  if (summary.aidTotal > 0) return { vote: 'yes', reason: 'pomoc siromasnijoj drzavi koju UN trezor moze da plati' };
+  if (summary.aidTotal > 0) return { vote: 'yes', reason: 'pomoć siromašnijoj državi koju UN trezor može da plati' };
   if (summary.globalTaxPercent > 0) return { vote: 'yes', reason: `UN taksa ${summary.globalTaxPercent}% je prihvatljiva` };
   if (summary.peacekeeping) return { vote: 'yes', reason: 'mirovna misija (nizak trošak, stabilizacija)' };
   if (summary.hasImf) {
     return relation >= 0
-      ? { vote: 'yes', reason: 'IMF kredit uz prihvatljiv odnos sa predlagacem' }
-      : { vote: 'no', reason: 'IMF kredit uz los odnos sa predlagacem' };
+      ? { vote: 'yes', reason: 'IMF kredit uz prihvatljiv odnos sa predlagačem' }
+      : { vote: 'no', reason: 'IMF kredit uz los odnos sa predlagačem' };
   }
   // Bez sadrzaja i bez jasnog odnosa: uzdrzan umjesto automatskog "za" (REQ-SW-565).
   if (!hasSubstance(summary) && relation > params.resolutionAgainstRelation && relation < params.resolutionVoteRelation) {
-    return { vote: 'none', reason: `nizak interes (odnos sa predlagacem ${relation})` };
+    return { vote: 'none', reason: `nizak interes (odnos sa predlagačem ${relation})` };
   }
-  return { vote: 'yes', reason: `ne pogadja nas ni saveznike (odnos sa predlagacem ${relation})` };
+  return { vote: 'yes', reason: `ne pogađa nas ni saveznike (odnos sa predlagačem ${relation})` };
 }
 
 export { decideResolutionVote, summarizeResolution };

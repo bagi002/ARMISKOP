@@ -16,18 +16,18 @@ function buildGithubIssueBody(entry = {}) {
     '',
     String(entry.problem ?? '').trim() || '(nema)',
     '',
-    '## Predlog resenja',
+    '## Predlog rješenja',
     '',
     solution,
     ''
   ];
   if (consoleLog) {
-    lines.push('## Konzola pregledaca', '', '```', consoleLog, '```', '');
+    lines.push('## Konzola pregledača', '', '```', consoleLog, '```', '');
   }
   lines.push(
     '---',
     '',
-    '_Ticket iz ARMISKOP Podrske. Rad: grana sa `dev`, jedan commit po Issue-u, PR u `dev`._'
+    '_Ticket iz ARMISKOP Podrške. Rad: grana sa `dev`, jedan commit po Issue-u, PR u `dev`._'
   );
   return lines.filter((line) => line != null).join('\n');
 }
@@ -40,8 +40,8 @@ function parseLegacyFeedbackMarkdown(markdown, fileName = '') {
   const simMatch = text.match(/^- Simulacija:\s*(\d+)/m);
   const dateMatch = text.match(/^- Datum:\s*(.+)$/m);
   const problemMatch = text.match(/## Problem\s*\n+([\s\S]*?)(?=\n## |\n*$)/);
-  const solutionMatch = text.match(/## Predlog resenja\s*\n+([\s\S]*?)(?=\n## |\n*$)/);
-  const consoleMatch = text.match(/## Konzola pregledaca\s*\n+```\n?([\s\S]*?)```/);
+  const solutionMatch = text.match(/## Predlog (?:rješenja|resenja)\s*\n+([\s\S]*?)(?=\n## |\n*$)/);
+  const consoleMatch = text.match(/## Konzola pregleda(?:č|c)a\s*\n+```\n?([\s\S]*?)```/);
 
   const typeFromFile = String(fileName).includes('_improvement_')
     ? 'improvement'

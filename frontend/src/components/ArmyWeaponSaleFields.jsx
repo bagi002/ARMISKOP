@@ -15,8 +15,8 @@ function ArmyWeaponSaleFields({ mode, draft, targets, quote, sellerBudget, buyer
             targetGroupId={draft.buyerGroupId}
             onTargetGroupChange={(value) => onFieldChange('buyerGroupId', value)}
             groupLabel="Grupa u vojsci kupca"
-            rootOptionLabel="Podrazumevana grupa kupca (rezerva)"
-            groupEmptyMessage="Vojska kupca nema grupe; naoružanje ide u njenu podrazumevanu grupu."
+            rootOptionLabel="Podrazumijevana grupa kupca (rezerva)"
+            groupEmptyMessage="Vojska kupca nema grupe; naoružanje ide u njenu podrazumijevanu grupu."
           />
           <label className="army-sale-factor">
             Cijena: {draft.factorPercent}% tržišne cijene

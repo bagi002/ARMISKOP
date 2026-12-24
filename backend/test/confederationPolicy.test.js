@@ -91,7 +91,7 @@ test('poslije odbijanja republika ublazi paket; lojalna republika trazi blag kor
   });
   assert.equal(softened.request.contributionPercent, 97);
   assert.equal(softened.request.rules.armyAllowed, false);
-  assert.match(softened.reason, /ublazeno poslije odbijanja/);
+  assert.match(softened.reason, /ublaženo poslije odbijanja/);
 
   const loyal = { unAllowed: false, armyAllowed: false, armyLimit: 0, universityControl: 'federal', powerBias: 25, independenceDesire: 10 };
   const bosnia = planMemberRightsDemand({ membership: { name: 'BiH', contributionPercent: 100 }, rules: loyal, desiredContributionPercent: 10, relation: 5 });

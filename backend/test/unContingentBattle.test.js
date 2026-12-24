@@ -30,7 +30,7 @@ test('usvojen mandat nudi UN vojske samo izabranoj strani, a UN ne postaje ucesn
   const unForce = detail.forces.find((force) => force.isUnContingent);
 
   assert.equal(mandate.status, 'adopted');
-  assert.ok(unForce, 'UN snage moraju biti ponudjene');
+  assert.ok(unForce, 'UN snage moraju biti ponuđene');
   assert.equal(unForce.mandateSide, 'B');
   assert.equal(unForce.participantId, null);
   assert.equal(unForce.armies.length, 2);
@@ -63,7 +63,7 @@ test('UN jedinice sa mandatom za odbranu podrzavaju odbranu i trpe gubitke kao U
   assert.equal(
     warDetail.sides.B.losses.quantity,
     participantLosses + warDetail.sides.B.unContingentLosses.quantity,
-    'gubici strane su zbir gubitaka ucesnika i UN kontingenta'
+    'gubici strane su zbir gubitaka učesnika i UN kontingenta'
   );
 });
 
@@ -92,7 +92,7 @@ test('novi mandat za drugu stranu gasi raniji, a UN i dalje ne moze pojacati sup
   });
   const battleId = await lastBattleId();
 
-  await assert.rejects(() => grantUnMandate(scenario, 'A'), /vec imaju mandat za ovu stranu/);
+  await assert.rejects(() => grantUnMandate(scenario, 'A'), /već imaju mandat za ovu stranu/);
 
   const secondMandate = await grantUnMandate(scenario, 'B');
   const [revokedRow] = await all('SELECT is_revoked, revoked_by_resolution_id FROM simulation_un_resolutions WHERE id = ?;', [
@@ -130,7 +130,7 @@ test('ukidanje mandata rezolucijom o ukidanju povlaci dozvolu UN vojskama', asyn
     () => proposeUnResolution(scenario, {
       resolutionKind: 'amendment', supersedesResolutionIds: [Number(mandate.id)], rules: [{ kind: 'restriction', type: 'market_embargo' }]
     }),
-    /vec prestala da vazi/
+    /već prestala da važi/
   );
 });
 

@@ -3,7 +3,7 @@ import { describeNationalityStartProblem, normalizeScenarioNationalities } from 
 // Svako kreiranje partije (REQ-SW-641) nosi katalog, titularne i opcione gradove; bez toga je 400.
 function normalizeNationalitySetup(raw, states) {
   const names = states.flatMap((state) => [state.name, ...(state.memberStates ?? []).map((member) => member.name)]);
-  if (new Set(names).size !== names.length) throw new Error('Imena drzava moraju biti jedinstvena.');
+  if (new Set(names).size !== names.length) throw new Error('Imena država moraju biti jedinstvena.');
   const result = normalizeScenarioNationalities(raw, names);
   if (result.error) throw new Error(result.error);
   const problem = describeNationalityStartProblem(result.fields, names);

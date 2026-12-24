@@ -79,7 +79,7 @@ function normalizeUnRuleTarget(rawRule, kind, defaultTarget) {
 
   const targetStateId = Number(rawRule?.targetScope ? rawRule.targetStateId : defaultTarget.targetStateId);
   if (!Number.isInteger(targetStateId) || targetStateId <= 0) {
-    throw new Error('Pravilo ciljano na clanicu mora imati izabranu clanicu.');
+    throw new Error('Pravilo ciljano na članicu mora imati izabranu članicu.');
   }
 
   return { targetScope: 'state', targetStateId };
@@ -91,11 +91,11 @@ function normalizeUnRule(rawRule, defaultTarget) {
   const definition = UN_RULE_DEFINITIONS[type];
 
   if (!definition) {
-    throw new Error(`Tip mere "${type}" nije podrzan u UN rezolucijama.`);
+    throw new Error(`Tip mjere "${type}" nije podržan u UN rezolucijama.`);
   }
 
   if (!definition.kinds.includes(kind)) {
-    throw new Error(`Mera "${type}" ne moze biti vrste "${kind}".`);
+    throw new Error(`Mjera "${type}" ne može biti vrste "${kind}".`);
   }
 
   let category = null;
@@ -104,7 +104,7 @@ function normalizeUnRule(rawRule, defaultTarget) {
     category = String(rawRule?.category ?? '').trim();
 
     if (!MARKET_CATEGORY_VALUES.includes(category)) {
-      throw new Error('Mera vezana za kategoriju naoruzanja mora imati validnu kategoriju.');
+      throw new Error('Mjera vezana za kategoriju naoružanja mora imati validnu kategoriju.');
     }
   }
 
@@ -114,15 +114,15 @@ function normalizeUnRule(rawRule, defaultTarget) {
     amount = Number(rawRule?.amount);
 
     if (!Number.isFinite(amount)) {
-      throw new Error('Mera mora imati brojcanu vrednost.');
+      throw new Error('Mjera mora imati brojčanu vrijednost.');
     }
 
     if (definition.minAmount !== undefined && amount < definition.minAmount) {
-      throw new Error(`Vrednost mere ne sme biti manja od ${definition.minAmount}.`);
+      throw new Error(`Vrijednost mjere ne smije biti manja od ${definition.minAmount}.`);
     }
 
     if (definition.maxAmount !== undefined && amount > definition.maxAmount) {
-      throw new Error(`Vrednost mere ne sme biti veca od ${definition.maxAmount}.`);
+      throw new Error(`Vrijednost mjere ne smije biti veća od ${definition.maxAmount}.`);
     }
   }
 
@@ -152,7 +152,7 @@ function normalizeUnRules(rawRules, defaultTarget = { targetScope: 'global', tar
       const singleKey = `${rule.kind}:${rule.type}:${resolveUnRuleTargetKey(rule)}`;
 
       if (singleKeys.has(singleKey)) {
-        throw new Error(`Mera "${rule.type}" moze biti navedena samo jednom po vrsti i cilju.`);
+        throw new Error(`Mjera "${rule.type}" može biti navedena samo jednom po vrsti i cilju.`);
       }
 
       singleKeys.add(singleKey);
@@ -163,7 +163,7 @@ function normalizeUnRules(rawRules, defaultTarget = { targetScope: 'global', tar
   }
 
   if (normalizedRules.some((rule) => rule.kind === 'sanction') && !normalizedRules.some((rule) => rule.kind === 'limit')) {
-    throw new Error('Sankcije se mogu definisati samo uz bar jednu obavezu (limit) clanice.');
+    throw new Error('Sankcije se mogu definisati samo uz bar jednu obavezu (limit) članice.');
   }
 
   return normalizedRules;

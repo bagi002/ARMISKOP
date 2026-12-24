@@ -22,7 +22,7 @@ test('pragovi formi su isti kao na serveru', () => {
   const tender = read('backend/src/services/companies/tenderValidation.js');
   assert.doesNotMatch(procurement, /MAX_QUANTITY/);
   assert.doesNotMatch(tender, /MAX_TENDER_QUANTITY/);
-  assert.match(procurement, new RegExp(`'Trazeni popust', ${MARKET_FORM_LIMITS.maxDiscountPercent / 100}\\)`));
+  assert.match(procurement, new RegExp(`'Traženi popust', ${MARKET_FORM_LIMITS.maxDiscountPercent / 100}\\)`));
 });
 
 test('zahtjev za ponudu: vojska, količina, avans i popust', () => {

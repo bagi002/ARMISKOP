@@ -27,7 +27,7 @@ function parseArmyRef(value) {
 async function resolveStateArmy(stateId, armyId) {
   if (armyId === null) return null;
   const army = await findBudgetArmy(armyId);
-  if (!army || army.stateId !== stateId) throw validationError('Vojska ne pripada ovoj drzavi.', 'invalid_army');
+  if (!army || army.stateId !== stateId) throw validationError('Vojska ne pripada ovoj državi.', 'invalid_army');
   return army;
 }
 
@@ -37,13 +37,13 @@ async function transferArmyBudget(simulationIdValue, stateIdValue, payload) {
   const fromId = parseArmyRef(payload?.fromArmyId);
   const toId = parseArmyRef(payload?.toArmyId);
   const amount = Math.round(Number(payload?.amount) * 100) / 100;
-  if (fromId === toId) throw validationError('Izvor i cilj prenosa moraju biti razliciti.', 'invalid_transfer');
+  if (fromId === toId) throw validationError('Izvor i cilj prenosa moraju biti različiti.', 'invalid_transfer');
   if (!Number.isFinite(amount) || amount <= 0) throw validationError('Iznos prenosa mora biti pozitivan.', 'invalid_amount');
   const fromArmy = await resolveStateArmy(state.id, fromId);
   const toArmy = await resolveStateArmy(state.id, toId);
   const available = fromArmy ? fromArmy.balance : await resolveUnassigned(state.id, military);
   if (Math.max(0, available) + BALANCE_TOLERANCE < amount) {
-    const source = fromArmy ? `budzetu vojske "${fromArmy.name}"` : 'nerasporedjenom dijelu kase "Vojska"';
+    const source = fromArmy ? `budžetu vojske "${fromArmy.name}"` : 'neraspoređenom dijelu kase "Vojska"';
     throw conflictError(`U ${source} nema dovoljno sredstava za prenos.`, 'insufficient_budget');
   }
   await withTransaction(async () => {

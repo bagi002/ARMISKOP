@@ -52,7 +52,7 @@ async function withdrawFromWars(simulationId, plan) {
       reported.add(stateId);
       await applyDiplomacyEvent(simulationId, {
         turn: simulation.turnNumber, stateAId: stateId, stateBId: rule.rebelStateId, kind: 'independence_withdrawal',
-        note: `Povlacenje iz rata "${rule.warName}"${cells ? `, vraceno ${cells} zauzetih polja` : ''}; dalje samo pomoc`,
+        note: `Povlačenje iz rata "${rule.warName}"${cells ? `, vraćeno ${cells} zauzetih polja` : ''}; dalje samo pomoć`,
         refKey: `independence_withdrawal:${rule.warId}:${stateId}`
       });
     }
@@ -83,7 +83,7 @@ async function withdrawForeignParticipantsBeforeBattles(simulationId) {
   try {
     return await withdrawForeignParticipants(simulationId);
   } catch (error) {
-    console.error('Trece drzave nisu povucene prije obracuna bitaka:', error);
+    console.error('Treće države nisu povučene prije obračuna bitaka:', error);
     return { withdrawn: [], returned: [] };
   }
 }

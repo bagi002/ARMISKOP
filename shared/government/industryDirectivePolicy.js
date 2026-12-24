@@ -4,45 +4,45 @@ import { clampNumber, createDirectivePolicy } from './ministryDirectiveCore.js';
 const INDUSTRY_GOALS = Object.freeze([
   {
     key: 'keep_level',
-    label: 'Cuvanje nivoa',
-    description: 'Ulaze onoliko XP-a koliko treba da fabrika posle poteza ne bude u padu nivoa (ni ovog ni sledeceg poteza); prvo fabrike koje bi izgubile najvise radnih mesta.'
+    label: 'Čuvanje nivoa',
+    description: 'Ulaže onoliko XP-a koliko treba da fabrika poslije poteza ne bude u padu nivoa (ni ovog ni sljedećeg poteza); prvo fabrike koje bi izgubile najviše radnih mjesta.'
   },
   {
     key: 'employment',
-    label: 'Zaposljavanje',
-    description: 'Dize nivo fabrika u gradovima sa nezaposlenoscu iznad praga, dok nova radna mesta ne pokriju nezaposlene.',
+    label: 'Zapošljavanje',
+    description: 'Diže nivo fabrika u gradovima sa nezaposlenošću iznad praga, dok nova radna mjesta ne pokriju nezaposlene.',
     threshold: { label: 'Nezaposlenost od (%)', value: 5, min: 0, max: 60 }
   },
   {
     key: 'best_return',
     label: 'Najbolji povrat',
-    description: 'Bira ulaganje sa najkracim povracajem (dodatni porez i profit po potezu prema ceni).',
-    threshold: { label: 'Povracaj najvise (poteza)', value: 40, min: 5, max: 300 }
+    description: 'Bira ulaganje sa najkraćim povraćajem (dodatni porez i profit po potezu prema cijeni).',
+    threshold: { label: 'Povraćaj najviše (poteza)', value: 40, min: 5, max: 300 }
   },
   {
     key: 'finish_level',
-    label: 'Zavrsavanje nivoa',
-    description: 'Dovrsava fabrike kojima do sledeceg nivoa fali malo XP-a.',
-    threshold: { label: 'Fali najvise (% nivoa)', value: 25, min: 1, max: 100 }
+    label: 'Završavanje nivoa',
+    description: 'Dovršava fabrike kojima do sljedećeg nivoa fali malo XP-a.',
+    threshold: { label: 'Fali najviše (% nivoa)', value: 25, min: 1, max: 100 }
   },
   {
     key: 'engineer_factories',
-    label: 'Fabrike sa inzenjerima',
-    description: 'Po jedan nivo fabrikama sa inzenjerima razvoja (jeftiniji XP) i produktivnosti (veci profit).'
+    label: 'Fabrike sa inženjerima',
+    description: 'Po jedan nivo fabrikama sa inženjerima razvoja (jeftiniji XP) i produktivnosti (veći profit).'
   },
   {
     key: 'new_factory',
     label: 'Nova fabrika',
-    description: 'Gradi najvise jednu fabriku po gradu u potezu, u gradovima sa visokom nezaposlenoscu (prvo grad bez fabrike), kada je to jeftinije po radnom mestu od dizanja nivoa.',
+    description: 'Gradi najviše jednu fabriku po gradu u potezu, u gradovima sa visokom nezaposlenošću (prvo grad bez fabrike), kada je to jeftinije po radnom mjestu od dizanja nivoa.',
     threshold: { label: 'Nezaposlenost od (%)', value: 10, min: 1, max: 80 }
   }
 ]);
 
 const INDUSTRY_STYLES = Object.freeze({
-  balanced: { label: 'Uravnotezen', hint: 'cuva, zaposljava, gradi, isplativo', budgetSharePercent: 80, goals: ['keep_level', 'employment', 'new_factory', 'best_return', 'finish_level'] },
-  keeper: { label: 'Cuvar', hint: 'cuva nivoe fabrika', budgetSharePercent: 30, goals: ['keep_level'] },
-  employer: { label: 'Zaposljavac', hint: 'smanjuje nezaposlenost', budgetSharePercent: 90, goals: ['keep_level', 'employment', 'new_factory', 'finish_level'] },
-  profiteer: { label: 'Profiter', hint: 'najveci prihod', budgetSharePercent: 90, goals: ['keep_level', 'best_return', 'finish_level'] }
+  balanced: { label: 'Uravnotežen', hint: 'čuva, zapošljava, gradi, isplativo', budgetSharePercent: 80, goals: ['keep_level', 'employment', 'new_factory', 'best_return', 'finish_level'] },
+  keeper: { label: 'Čuvar', hint: 'čuva nivoe fabrika', budgetSharePercent: 30, goals: ['keep_level'] },
+  employer: { label: 'Zapošljavač', hint: 'smanjuje nezaposlenost', budgetSharePercent: 90, goals: ['keep_level', 'employment', 'new_factory', 'finish_level'] },
+  profiteer: { label: 'Profiter', hint: 'najveći prihod', budgetSharePercent: 90, goals: ['keep_level', 'best_return', 'finish_level'] }
 });
 
 function prioritizeIndustryGoals(goals) {

@@ -25,24 +25,24 @@ function isSecessionThreat(stance) {
 function resolveMemberWarJoin({ stance, warKind, isRebel = false }) {
   const value = stanceOf(stance);
   if (isRebel) {
-    return { action: 'skip', reason: 'Clanica je strana u graduanskom ratu.' };
+    return { action: 'skip', reason: 'Članica je strana u graduanskom ratu.' };
   }
   if (warKind === 'civil') {
     if (isProStrongConfederation(value)) {
       return { action: 'join', reason: 'Orijentacija za jaku KF, bez sklonosti otcjepljenju.' };
     }
-    return { action: 'skip', reason: 'Nije dovoljno odana KF za gradjanski rat.' };
+    return { action: 'skip', reason: 'Nije dovoljno odana KF za građanski rat.' };
   }
   if (value.independenceDesire >= DECLARE_INDEPENDENCE_DESIRE_MIN) {
     return {
       action: 'declare_independence',
-      reason: `Vrlo visoka zelja za nezavisnoscu (${value.independenceDesire}%).`
+      reason: `Vrlo visoka želja za nezavisnošću (${value.independenceDesire}%).`
     };
   }
   if (value.independenceDesire >= SECESSION_DESIRE_MIN) {
     return {
       action: 'skip',
-      reason: `Visoka zelja za nezavisnoscu (${value.independenceDesire}%); ne ulazi u vanjski rat KF.`
+      reason: `Visoka želja za nezavisnošću (${value.independenceDesire}%); ne ulazi u vanjski rat KF.`
     };
   }
   return { action: 'join', reason: 'Ulazi u vanjski rat KF.' };

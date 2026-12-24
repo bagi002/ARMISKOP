@@ -27,13 +27,13 @@ async function voteUnMembershipRequest(simulationId, requestId, payload) {
   ensurePendingUnMembershipRequest(requestRow);
 
   if (Number(requestRow.state_id) === Number(payload.voterStateId)) {
-    throw new Error('Kandidat ne moze glasati o sopstvenom prijemu u UN.');
+    throw new Error('Kandidat ne može glasati o sopstvenom prijemu u UN.');
   }
 
   await ensureActiveUnMember(
     simulationId,
     payload.voterStateId,
-    'Samo aktivne clanice UN mogu glasati o prijemu novih clanica.'
+    'Samo aktivne članice UN mogu glasati o prijemu novih članica.'
   );
 
   const timelineRow = await findSimulationTimeline(simulationId);

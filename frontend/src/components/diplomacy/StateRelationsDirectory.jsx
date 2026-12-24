@@ -46,7 +46,7 @@ function StateRelationsDirectory({
           </ul>
         ) : (
           <EmptyState title="Nema država za ovaj izbor" message="Promijeni pretragu ili filter."
-            action={<GameButton size="small" onClick={() => update({ q: null, filter: null })}>Prikazi sve</GameButton>} />
+            action={<GameButton size="small" onClick={() => update({ q: null, filter: null })}>Prikaži sve</GameButton>} />
         )}
       </div>
       {selected ? (

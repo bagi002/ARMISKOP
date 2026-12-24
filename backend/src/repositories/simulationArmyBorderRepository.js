@@ -30,10 +30,10 @@ function assertAreas(rows, areas, ownCells) {
   const byId = new Map(rows.map((row) => [Number(row.id), row]));
   const entries = areas.map(({ groupId, area }) => {
     const row = byId.get(groupId);
-    if (!row) throw new Error('Grupa nije pronadjena u izabranoj vojsci.');
+    if (!row) throw new Error('Grupa nije pronađena u izabranoj vojsci.');
     if (row.group_type !== 'holding' || row.branch_kind || Number(row.is_default) === 1) throw new Error('Prostor se zadaje formaciji: brigadi, diviziji ili armiji.');
     const cells = listAreaCells(area);
-    if (cells.some((cell) => !ownCells.has(cell))) throw new Error(`Prostor formacije "${row.name}" izlazi van teritorije drzave. Osvjezi kartu i pokusaj ponovo.`);
+    if (cells.some((cell) => !ownCells.has(cell))) throw new Error(`Prostor formacije "${row.name}" izlazi van teritorije države. Osvježi kartu i pokušaj ponovo.`);
     return { groupId, name: row.name, area, cells: new Set(cells) };
   });
   entries.forEach((entry, index) => entries.slice(index + 1).forEach((other) => {
@@ -60,15 +60,15 @@ async function issueOrders({ simulationId, armyId, rows, orders }) {
   const engaged = orders.length ? await listLockedGroupIds(orders.map((order) => order.groupId)) : new Set();
   for (const { groupId, ...order } of orders) {
     const row = byId.get(groupId);
-    if (!row || row.group_type !== 'unit') throw new Error('Naredjenje uz granicu ide samo jedinici ove vojske.');
-    if (engaged.has(groupId)) throw new Error(`Jedinica "${row.name}" je u bici i ne moze promijeniti mjesto.`);
+    if (!row || row.group_type !== 'unit') throw new Error('Naređenje uz granicu ide samo jedinici ove vojske.');
+    if (engaged.has(groupId)) throw new Error(`Jedinica "${row.name}" je u bici i ne može promijeniti mjesto.`);
     let skipped;
     try {
       skipped = await issueGroupOrder(simulationId, armyId, groupId, order, { issuedBy: 'player', isNested: true });
     } catch (error) {
-      throw new Error(`Jedinica "${row.name}" ne moze na svoje mjesto: ${error.message}`);
+      throw new Error(`Jedinica "${row.name}" ne može na svoje mjesto: ${error.message}`);
     }
-    if (skipped.reserve || skipped.forced || skipped.air || skipped.noPath) throw new Error(`Jedinica "${row.name}" ne moze na svoje mjesto.`);
+    if (skipped.reserve || skipped.forced || skipped.air || skipped.noPath) throw new Error(`Jedinica "${row.name}" ne može na svoje mjesto.`);
   }
 }
 

@@ -45,10 +45,10 @@ test('citljiv opis preporuke: bez faktora i bez prihvatanja', () => {
     cycleTurns: 4, funding: { contributionPercent: 60, delegated: 0.4 }, currentShares: shares()
   });
   const text = describeBudgetRequest({ ...payload, baselineShares: shares() });
-  assert.match(text, /KF smanjuje svoja ulaganja: infrastruktura -60%, fabrike -60%, obrazovanje -32%; vojsku zadrzava/);
+  assert.match(text, /KF smanjuje svoja ulaganja: infrastruktura -60%, fabrike -60%, obrazovanje -32%; vojsku zadržava/);
   assert.match(text, /infrastruktura 15% -> \d+%/);
   assert.match(text, /samo preporuka/);
-  assert.doesNotMatch(text, /x1\.|trazi|preuzme/);
+  assert.doesNotMatch(text, /x1\.|traži|preuzme/);
   // Cilj provjere je preporucena raspodjela kasa.
   const evaluation = evaluateBudgetCompliance({
     pots: payload.pots, factors: payload.factors, baselineShares: shares(), currentShares: payload.recommendedShares, recommendedShares: payload.recommendedShares
@@ -65,7 +65,7 @@ test('preporuka za obrazovanje zavisi od upravljanja univerzitetima i od toga im
   const firstUniversity = recommendEducation({ universityControl: 'federal', universityCount: 0 });
   assert.deepEqual([firstUniversity.recommended, firstUniversity.boost], [true, 0.4]);
   assert.match(firstUniversity.note, /prvi univerzitet/);
-  assert.match(recommendEducation({ universityControl: 'guided', universityCount: 3, kfPaidUniversities: 1 }).note, /1 odrzava KF/);
+  assert.match(recommendEducation({ universityControl: 'guided', universityCount: 3, kfPaidUniversities: 1 }).note, /1 održava KF/);
 });
 
 test('zahtjev sa preporukom ukljucuje obrazovanje; rucni izbor kasa se provjerava', () => {

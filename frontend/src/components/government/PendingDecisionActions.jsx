@@ -69,7 +69,7 @@ function IndependenceActions({ busy, onAnswer, deferButton }) {
         value={draft.splitPercent} busy={busy} onChange={(splitPercent) => setDraft((prev) => ({ ...prev, splitPercent }))} />
       <div className="gov-decision-buttons">
         <GameButton variant="primary" disabled={busy || !canPeaceful} title={!canPeaceful ? 'Unesi broj poteza prolaza i procenat raspada' : undefined}
-          onClick={() => onAnswer('peaceful', { passageTurns: turns, splitPercent: percent })}>Mirno rjesenje</GameButton>
+          onClick={() => onAnswer('peaceful', { passageTurns: turns, splitPercent: percent })}>Mirno rješenje</GameButton>
         <GameButton variant="danger" disabled={busy} onClick={() => onAnswer('war')}>Objavi rat</GameButton>
         {deferButton}
       </div>

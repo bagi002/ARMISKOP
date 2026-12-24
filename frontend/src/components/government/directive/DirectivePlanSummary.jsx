@@ -28,7 +28,7 @@ function DirectivePlanSummary({ ministry, plan, emptyText }) {
       ) : null}
       {actions.length > 0 ? (
         <details className="ind-details">
-          <summary>Pojedinacna ulaganja ({actions.length})</summary>
+          <summary>Pojedinačna ulaganja ({actions.length})</summary>
           <DirectiveActionList ministry={ministry} actions={actions} />
         </details>
       ) : null}

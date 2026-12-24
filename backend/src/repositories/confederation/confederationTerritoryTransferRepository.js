@@ -24,22 +24,22 @@ async function transferConfederationTerritory(simulationId, confederationStateId
     [simulationId, confederationStateId]
   );
   if (!confederation || Number(confederation.is_confederation) !== 1) {
-    throw transferError('Samo konfederacija moze raspodjeljivati federalnu teritoriju.');
+    throw transferError('Samo konfederacija može raspodjeljivati federalnu teritoriju.');
   }
 
   const memberId = Number(memberStateId);
   if (!Number.isInteger(memberId) || memberId <= 0) {
-    throw transferError('Izaberi republiku clanicu.');
+    throw transferError('Izaberi republiku članicu.');
   }
   const members = await listMemberStateIds(simulationId, confederationStateId);
   if (!members.includes(memberId)) {
-    throw transferError('Ciljna drzava mora biti clanica ove konfederacije.');
+    throw transferError('Ciljna država mora biti članica ove konfederacije.');
   }
 
   const dir = direction === DIRECTION_FROM_MEMBER ? DIRECTION_FROM_MEMBER : DIRECTION_TO_MEMBER;
   const wantedCells = [...new Set((cellIds ?? []).map(Number).filter((cell) => Number.isFinite(cell)))];
   if (!wantedCells.length) {
-    throw transferError('Obavezan je izbor bar jedne celije na mapi.');
+    throw transferError('Obavezan je izbor bar jedne ćelije na mapi.');
   }
 
   const map = await findSimulationMap(simulationId);
@@ -54,14 +54,14 @@ async function transferConfederationTerritory(simulationId, confederationStateId
     if (Number(map.holders[local]) !== fromStateId) {
       throw transferError(
         dir === DIRECTION_TO_MEMBER
-          ? 'Predaja republici: biraj samo celije koje direktno drzi konfederacija.'
-          : 'Oduzimanje: biraj samo celije koje drzi izabrana republika.'
+          ? 'Predaja republici: biraj samo ćelije koje direktno drži konfederacija.'
+          : 'Oduzimanje: biraj samo ćelije koje drži izabrana republika.'
       );
     }
     selectedLocals.push(local);
   });
   if (selectedLocals.length !== wantedCells.length) {
-    throw transferError('Neke izabrane celije nisu na mapi.');
+    throw transferError('Neke izabrane ćelije nisu na mapi.');
   }
 
   const doRecognize = recognize !== false;

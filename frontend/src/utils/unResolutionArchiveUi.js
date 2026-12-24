@@ -1,4 +1,5 @@
 import { unMeasureTypeOptions } from './simulationUnMeasureUi';
+import { matchesSearch } from './searchText.js';
 
 const ARCHIVE_GROUPS = Object.freeze([
   {
@@ -91,17 +92,13 @@ function compareResolutions(sort) {
 }
 
 function matchesQuery(resolution, query) {
-  if (!query) {
-    return true;
-  }
-  const haystack = [
+  return matchesSearch(query, [
     `#${resolution.resolutionNumber}`,
     resolution.title,
     resolution.description,
     resolution.proposerStateName,
     ...(resolution.targetStateNames ?? [])
-  ].join(' ').toLowerCase();
-  return haystack.includes(query);
+  ].join(' '));
 }
 
 function filterArchiveResolutions(resolutions, { group, query, type, sort }) {

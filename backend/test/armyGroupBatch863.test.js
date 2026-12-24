@@ -114,7 +114,7 @@ test('popuna jedne kategorije uzima iz Rezerve samo nju', async () => {
   assert.deepEqual(a.map((id) => [count(rifles, id).smallArmsCount, count(rifles, id).armoredVehicleCount]), [[100, 0], [100, 0]]);
   const vehicles = await refillSimulationArmyGroupRecord(simulationId, armyId, first, { category: 'armored_vehicles' });
   assert.deepEqual(a.map((id) => count(vehicles, id).armoredVehicleCount), [2, 2]);
-  await assert.rejects(() => refillSimulationArmyGroupRecord(simulationId, armyId, first, { category: 'praćka' }), /Kategorija naoruzanja je neispravna/);
+  await assert.rejects(() => refillSimulationArmyGroupRecord(simulationId, armyId, first, { category: 'praćka' }), /Kategorija naoružanja je neispravna/);
 });
 
 test('rang i automatska popuna vaze za jedinice ispod izabrane formacije', async () => {
@@ -141,10 +141,10 @@ test('rezervni sastav: ulaze aktivne jedinice, a aktiviraju se samo nosioci iz i
 test('neispravan zahtjev i Rezerva se odbijaju', async () => {
   const { a, reserveId, first, batch } = await setup();
   await assert.rejects(() => batch({ action: 'nepoznato', groupIds: a }), /Nepoznata grupna radnja/);
-  await assert.rejects(() => batch({ action: 'constructor', groupIds: a }), /Nepoznata grupna radnja/);
+  await assert.rejects(() => batch({ action: 'function Object() { [native code] }', groupIds: a }), /Nepoznata grupna radnja/);
   await assert.rejects(() => batch({ action: 'refill', groupIds: [] }), /bar jednu/);
-  await assert.rejects(() => batch({ action: 'refill', groupIds: [a[0], a[0]] }), /vise puta/);
-  await assert.rejects(() => batch({ action: 'refill', groupIds: [999999] }), /nije pronadjena/);
+  await assert.rejects(() => batch({ action: 'refill', groupIds: [a[0], a[0]] }), /više puta/);
+  await assert.rejects(() => batch({ action: 'refill', groupIds: [999999] }), /nije pronađena/);
   await assert.rejects(() => batch({ action: 'elite', groupIds: a, eliteLevel: 9 }), /od 1 do 4/);
   await assert.rejects(() => batch({ action: 'move', moves: [{ groupId: reserveId, parentGroupId: first }] }), /Rezerva/);
   await assert.rejects(() => batch({ action: 'refill', groupIds: [reserveId] }), /Rezerva je izvor/);

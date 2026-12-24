@@ -34,7 +34,7 @@ async function findLender(world, amount, params, turnIncomes) {
     if (relation < params.minRelation) continue;
     const finance = await loadFinanceState(world.simulationId, id, turnIncomes);
     if (!finance || resolveSurplus(finance.foreignBalance, finance.foreignMandatory, LENDER_KEEP_TURNS) < amount) continue;
-    lenders.push({ id, name: world.stateNames.get(id) ?? `Drzava ${id}`, relation, interestPercent: resolveCreditInterest(relation) });
+    lenders.push({ id, name: world.stateNames.get(id) ?? `Država ${id}`, relation, interestPercent: resolveCreditInterest(relation) });
   }
   return lenders.sort((left, right) => left.interestPercent - right.interestPercent || left.id - right.id)[0] ?? null;
 }
@@ -42,30 +42,30 @@ async function findLender(world, amount, params, turnIncomes) {
 async function planBorrow(world, params) {
   const turnIncomes = await loadStateTurnIncomes(world.simulationId);
   const finance = await loadFinanceState(world.simulationId, world.stateId, turnIncomes);
-  if (!finance) return { actions: [], skipped: ['Drzava nema podijeljen budzet.'], notes: [] };
+  if (!finance) return { actions: [], skipped: ['Država nema podijeljen budžet.'], notes: [] };
   const shortfall = resolveShortfall(finance, params.coverTurns);
   if (shortfall <= 0) return { actions: [], skipped: [], notes: [`Kase pokrivaju obaveze za ${params.coverTurns} poteza.`] };
   if (openFor(await listOpenDecisionsByKind(world.simulationId, 'credit_request'), 'borrowerId', world.stateId)) {
-    return { actions: [], skipped: ['Zahtjev za kredit vec ceka odgovor.'], notes: [] };
+    return { actions: [], skipped: ['Zahtjev za kredit već čeka odgovor.'], notes: [] };
   }
   const amount = resolveBorrowAmount({ shortfall, expectedIncome: finance.expectedIncome, debtService: finance.debtService }, params);
-  if (amount <= 0) return { actions: [], skipped: [`Manjak ${eur(shortfall)}, ali rate bi presle ${params.maxDebtServicePercent}% priliva.`], notes: [] };
+  if (amount <= 0) return { actions: [], skipped: [`Manjak ${eur(shortfall)}, ali rate bi prešle ${params.maxDebtServicePercent}% priliva.`], notes: [] };
   const lender = await findLender(world, amount, params, turnIncomes);
   if (lender) {
     return {
-      actions: [{ type: 'request', lender, amount, reason: `Zahtjev za kredit ${eur(amount)} drzavi ${lender.name} (odnos ${Math.round(lender.relation)}, kamata ${lender.interestPercent}%, ${params.installmentCount} rata)` }],
+      actions: [{ type: 'request', lender, amount, reason: `Zahtjev za kredit ${eur(amount)} državi ${lender.name} (odnos ${Math.round(lender.relation)}, kamata ${lender.interestPercent}%, ${params.installmentCount} rata)` }],
       skipped: [], notes: [`Manjak kasa za ${params.coverTurns} poteza: ${eur(shortfall)}.`]
     };
   }
-  if (!params.useImf) return { actions: [], skipped: ['Nijedna drzava ne moze dati kredit, a MMF nije ukljucen.'], notes: [] };
-  if (await findProposedImfLoanId(world.simulationId, world.stateId)) return { actions: [], skipped: ['MMF predlog vec ceka rezoluciju.'], notes: [] };
+  if (!params.useImf) return { actions: [], skipped: ['Nijedna država ne može dati kredit, a MMF nije uključen.'], notes: [] };
+  if (await findProposedImfLoanId(world.simulationId, world.stateId)) return { actions: [], skipped: ['MMF predlog već čeka rezoluciju.'], notes: [] };
   // MMF kredit traze i dobijaju samo clanice UN (REQ-SW-719).
   if (!(await listUnMemberIds(world.simulationId)).has(world.stateId)) {
-    return { actions: [], skipped: ['Nijedna drzava ne moze dati kredit, a MMF kredit mogu traziti samo clanice UN.'], notes: [] };
+    return { actions: [], skipped: ['Nijedna država ne može dati kredit, a MMF kredit mogu tražiti samo članice UN.'], notes: [] };
   }
   return {
-    actions: [{ type: 'imf', amount, reason: `Zahtjev za MMF kredit ${eur(amount)} (kamata ${params.imfInterestPercent}%, ${params.installmentCount} rata; ceka paket MMF kredita u UN)` }],
-    skipped: [], notes: [`Nijedna drzava sa odnosom bar ${params.minRelation} nema visak za ${eur(amount)}.`]
+    actions: [{ type: 'imf', amount, reason: `Zahtjev za MMF kredit ${eur(amount)} (kamata ${params.imfInterestPercent}%, ${params.installmentCount} rata; čeka paket MMF kredita u UN)` }],
+    skipped: [], notes: [`Nijedna država sa odnosom bar ${params.minRelation} nema višak za ${eur(amount)}.`]
   };
 }
 
@@ -87,7 +87,7 @@ async function executeBorrow({ simulationId, world, plan, params, report, turnNu
           borrowerId: world.stateId, borrowerName: world.stateName, lenderId: action.lender.id, lenderName: action.lender.name,
           amount: action.amount, interestPercent: action.lender.interestPercent, installmentCount: params.installmentCount
         },
-        summary: `${world.stateName} trazi kredit ${eur(action.amount)} uz kamatu ${action.lender.interestPercent}% na ${params.installmentCount} rata.`,
+        summary: `${world.stateName} traži kredit ${eur(action.amount)} uz kamatu ${action.lender.interestPercent}% na ${params.installmentCount} rata.`,
         visibleTurn: turnNumber
       }));
     });
@@ -97,12 +97,12 @@ async function executeBorrow({ simulationId, world, plan, params, report, turnNu
 async function planLend(world, params, turnNumber) {
   const turnIncomes = await loadStateTurnIncomes(world.simulationId);
   const finance = await loadFinanceState(world.simulationId, world.stateId, turnIncomes);
-  if (!finance) return { actions: [], skipped: ['Drzava nema podijeljen budzet.'], notes: [] };
+  if (!finance) return { actions: [], skipped: ['Država nema podijeljen budžet.'], notes: [] };
   const surplus = resolveSurplus(finance.foreignBalance, finance.foreignMandatory, params.surplusTurns);
   const maxAmount = roundDown(surplus * params.maxLendPercent / 100);
-  if (maxAmount <= 0) return { actions: [], skipped: [], notes: [`Spoljna kasa nema visak iznad obaveza za ${params.surplusTurns} poteza.`] };
+  if (maxAmount <= 0) return { actions: [], skipped: [], notes: [`Spoljna kasa nema višak iznad obaveza za ${params.surplusTurns} poteza.`] };
   if (openFor(await listOpenDecisionsByKind(world.simulationId, 'credit_offer'), 'lenderId', world.stateId)) {
-    return { actions: [], skipped: ['Ponuda kredita vec ceka odgovor.'], notes: [] };
+    return { actions: [], skipped: ['Ponuda kredita već čeka odgovor.'], notes: [] };
   }
   const needy = [];
   for (const id of await listCounterparts(world)) {
@@ -110,9 +110,9 @@ async function planLend(world, params, turnNumber) {
     if (relation < params.minRelation) continue;
     const other = await loadFinanceState(world.simulationId, id, turnIncomes);
     const need = other ? resolveShortfall(other, NEED_TURNS) : 0;
-    if (need > 0) needy.push({ id, name: world.stateNames.get(id) ?? `Drzava ${id}`, relation, need });
+    if (need > 0) needy.push({ id, name: world.stateNames.get(id) ?? `Država ${id}`, relation, need });
   }
-  if (!needy.length) return { actions: [], skipped: [], notes: [`Nijedna drzava sa odnosom bar ${params.minRelation} nema manjak kasa.`] };
+  if (!needy.length) return { actions: [], skipped: [], notes: [`Nijedna država sa odnosom bar ${params.minRelation} nema manjak kasa.`] };
   // Jedna ponuda po primaocu (REQ-SW-674): zajmodavci idu redom, pa vide ponude koje su vec poslate u ovom potezu.
   const turn = Number(turnNumber ?? world.turnNumber) || 0;
   const goalBias = await loadStateGoalBias(world.simulationId, world.stateId);
@@ -125,12 +125,12 @@ async function planLend(world, params, turnNumber) {
     goalBias
   });
   if (!target) {
-    return { actions: [], skipped: blocked.map((entry) => `${entry.name}: ${entry.reason}.`), notes: ['Nema drzave kojoj sada ima smisla ponuditi kredit.'] };
+    return { actions: [], skipped: blocked.map((entry) => `${entry.name}: ${entry.reason}.`), notes: ['Nema države kojoj sada ima smisla ponuditi kredit.'] };
   }
   const amount = Math.min(maxAmount, Math.max(roundDown(target.need), 1000));
   return {
-    actions: [{ target, amount, reason: `Ponuda kredita ${eur(amount)} drzavi ${target.name} (odnos ${Math.round(target.relation)}, kamata ${params.interestPercent}%, ${params.installmentCount} rata)` }],
-    skipped: [], notes: [`Visak spoljne kase: ${eur(surplus)}.`]
+    actions: [{ target, amount, reason: `Ponuda kredita ${eur(amount)} državi ${target.name} (odnos ${Math.round(target.relation)}, kamata ${params.interestPercent}%, ${params.installmentCount} rata)` }],
+    skipped: [], notes: [`Višak spoljne kase: ${eur(surplus)}.`]
   };
 }
 

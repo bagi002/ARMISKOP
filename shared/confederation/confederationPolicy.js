@@ -23,7 +23,7 @@ const CONFEDERATION_POLICY = Object.freeze({
     grant: Object.freeze({ target: 'strong', contributionStep: 4, contributionFloor: 85, universityMax: UNIVERSITY_CONTROL.GUIDED })
   }),
   broad: Object.freeze({
-    label: 'Siroka decentralizacija', resistance: -0.15, contributionStepMin: 4, smallAskTolerance: 0.35,
+    label: 'Široka decentralizacija', resistance: -0.15, contributionStepMin: 4, smallAskTolerance: 0.35,
     universityMax: UNIVERSITY_CONTROL.AUTONOMOUS, territorialDefense: true,
     grant: Object.freeze({ target: 'all', contributionStep: 5, contributionFloor: 70, universityMax: UNIVERSITY_CONTROL.AUTONOMOUS })
   })

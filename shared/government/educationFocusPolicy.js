@@ -8,12 +8,12 @@ import { MAX_RATIONALIZATION_BOOST } from './laborMarketPolicy.js';
 const EDUCATION_OPTION_SPECS = Object.freeze([
   {
     key: 'education.focus',
-    label: 'Usmerenje univerziteta',
-    summary: 'Podesava tezine vjestina na univerzitetima drzave prema tome koja vjestina najvise fali fabrikama (zaposleni i nezaposleni inzenjeri drzave); racionalizaciju gasi dok ima nezaposlenih, a pri nezaposlenosti do 0,5% stavlja profil racionalizacije na maksimum (najjaci signal).',
+    label: 'Usmjerenje univerziteta',
+    summary: 'Podešava težine vještina na univerzitetima države prema tome koja vještina najviše fali fabrikama (zaposleni i nezaposleni inženjeri države); racionalizaciju gasi dok ima nezaposlenih, a pri nezaposlenosti do 0,5% stavlja profil racionalizacije na maksimum (najjači signal).',
     paramSpecs: [
-      numberSpec('minWeight', 'Najmanja tezina vjestine', 0, 10, 1, 1),
-      numberSpec('changeThreshold', 'Mijenja kada se tezina razlikuje bar', 1, 10, 1, 2),
-      flagSpec('includeUnemployed', 'Racuna i nezaposlene inzenjere', true),
+      numberSpec('minWeight', 'Najmanja težina vještine', 0, 10, 1, 1),
+      numberSpec('changeThreshold', 'Mijenja kada se težina razlikuje bar', 1, 10, 1, 2),
+      flagSpec('includeUnemployed', 'Računa i nezaposlene inženjere', true),
       numberSpec('rationalizationUnemploymentPercent', 'Racionalizacija tek ispod nezaposlenosti (0 = uvijek)', 0, 50, 1, 5, '%')
     ]
   }

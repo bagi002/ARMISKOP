@@ -67,7 +67,7 @@ test('demand boosts replenishment and expansion consideration without turning in
   let context = await loadIndustryContext(data.simulationId);
   await processOperations(context);
   const orders = await all('SELECT SUM(quantity) AS quantity FROM simulation_company_orders WHERE product_id = ? AND contract_batch_id IS NULL;', [data.product.id]);
-  assert.ok(orders[0].quantity > 0, 'upit pokrece dopunu zalihe');
+  assert.ok(orders[0].quantity > 0, 'upit pokreće dopunu zalihe');
   context = await loadIndustryContext(data.simulationId);
   const product = context.productViews.find((entry) => entry.id === data.product.id);
   assert.equal(product.forecast, 0, 'neobavezujuci upit ne postaje ostvarena prodaja');
@@ -79,9 +79,9 @@ test('demand boosts replenishment and expansion consideration without turning in
   const options = buildStrategicOptions(snapshot, snapshot.parameters, company.goals);
   const expansion = options.find((option) => option.type === 'START_LINE_INVESTMENT' && option.category === product.category);
   // Upit od 5000 komada je i nestasica cele kategorije (REQ-SW-226).
-  assert.match(expansion?.reason ?? '', /neispunjena traznja|nestasica na trzistu/);
+  assert.match(expansion?.reason ?? '', /neispunjena tražnja|nestašica na tržištu/);
   snapshot.finance.freeCash = 0;
   const withoutMoney = buildStrategicOptions(snapshot, snapshot.parameters, company.goals)
     .find((option) => option.type === 'START_LINE_INVESTMENT' && option.category === product.category);
-  assert.equal(withoutMoney.recommended, false, 'signal ne zaobilazi investicioni budzet');
+  assert.equal(withoutMoney.recommended, false, 'signal ne zaobilazi investicioni budžet');
 });

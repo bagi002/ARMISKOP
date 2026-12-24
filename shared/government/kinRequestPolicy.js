@@ -4,12 +4,12 @@ import { kinWarSituation } from './kinWarRequestPolicy.js';
 // Stvorena drzava (AI) nije marioneta: zahtjev ocjenjuje po zavisnosti, odnosu, cijeni i izgledima.
 const KIN_REQUEST_KINDS = Object.freeze({
   uprising: { label: 'Digni ustanak', cost: 20, area: 'internal' },
-  join_war: { label: 'Udji u nas rat', cost: 30, area: 'foreign' },
-  declare_war: { label: 'Objavi rat drzavi', cost: 30, area: 'foreign' },
+  join_war: { label: 'Uđi u naš rat', cost: 30, area: 'foreign' },
+  declare_war: { label: 'Objavi rat državi', cost: 30, area: 'foreign' },
   alliance: { label: 'Ponudi nam savez', cost: 0, area: 'foreign' },
-  stance_hostile: { label: 'Zahladi odnose sa drzavom', cost: 10, area: 'foreign' },
-  stance_friendly: { label: 'Popravi odnose sa drzavom', cost: 5, area: 'foreign' },
-  military: { label: 'Ulozi u vojsku', cost: 10, area: 'internal' }
+  stance_hostile: { label: 'Zahladi odnose sa državom', cost: 10, area: 'foreign' },
+  stance_friendly: { label: 'Popravi odnose sa državom', cost: 5, area: 'foreign' },
+  military: { label: 'Uloži u vojsku', cost: 10, area: 'internal' }
 });
 
 const KIN_REQUEST_LOYALTY = 20;
@@ -33,7 +33,7 @@ function strengthModifier(ours, theirs) {
   if (own <= 0) return { value: -40, note: 'nema vojsku' };
   const ratio = enemy > 0 ? own / enemy : Infinity;
   if (ratio >= 0.5) return { value: 10, note: 'ima izglede' };
-  if (ratio >= 0.2) return { value: 0, note: 'slabija je, ali moze' };
+  if (ratio >= 0.2) return { value: 0, note: 'slabija je, ali može' };
   if (ratio >= 0.1) return { value: -20, note: 'znatno je slabija' };
   return { value: -40, note: 'preslaba je' };
 }
@@ -44,11 +44,11 @@ function situationModifier(kind, context) {
   if (kind === 'declare_war') return kinWarSituation(context.war ?? {});
   if (kind === 'stance_hostile') {
     const relation = Number(context.thirdRelation) || 0;
-    return relation > 30 ? { value: -Math.round((relation - 30) / 2), note: 'cijeni odnos sa tom drzavom' } : { value: 0, note: null };
+    return relation > 30 ? { value: -Math.round((relation - 30) / 2), note: 'cijeni odnos sa tom državom' } : { value: 0, note: null };
   }
   if (kind === 'stance_friendly') {
-    if (context.atWarWithThird) return { value: -60, note: 'u ratu je sa tom drzavom' };
-    if (context.thirdIsHost) return { value: -25, note: 'od te drzave trazi slobodu' };
+    if (context.atWarWithThird) return { value: -60, note: 'u ratu je sa tom državom' };
+    if (context.thirdIsHost) return { value: -25, note: 'od te države traži slobodu' };
     return { value: 0, note: null };
   }
   if (kind === 'military') {
@@ -76,7 +76,7 @@ function decideKinRequest(kind, context = {}) {
   const accepted = score >= 0;
   const why = [
     `odnos ${Math.round(relation)}`,
-    context.isExile ? 'zavisi od maticne drzave' : 'drzi svoju teritoriju',
+    context.isExile ? 'zavisi od matične države' : 'drži svoju teritoriju',
     recent ? `${recent} skorih zahtjeva` : null,
     situation.note
   ].filter(Boolean).join(', ');

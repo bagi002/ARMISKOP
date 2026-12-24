@@ -76,7 +76,7 @@ function resolveManualChunks(contract, parts, units, target, useManualDistributi
 // parts: [{ quantity, stats, producedDate }] - svaka serija proizvodnje postaje zaseban stack.
 async function deliverToArmy(simulationId, contract, product, parts, { useManualDistribution }) {
   const target = await resolveDeliveryTarget(simulationId, contract);
-  if (!target) return { delivered: false, reason: 'Ciljna vojska vise ne postoji; potrebno je izabrati novi cilj.' };
+  if (!target) return { delivered: false, reason: 'Ciljna vojska više ne postoji; potrebno je izabrati novi cilj.' };
 
   const baseStats = { attack: product.attack, defense: product.defense, health: product.health };
   const units = target.groupType === 'holding' ? await findRequiredUnitTargetsForHolding(simulationId, target.armyId, target.groupId) : [];

@@ -12,7 +12,7 @@ import {
 const battleWizardSteps = [
   { key: 'basics', title: 'Osnovno', hint: 'Naziv i vodeći akteri' },
   { key: 'territory', title: 'Teritorija', hint: 'Cilj, zaleđe i skala fronta' },
-  { key: 'forces', title: 'Snage', hint: 'Jedinice obe strane' },
+  { key: 'forces', title: 'Snage', hint: 'Jedinice obje strane' },
   { key: 'review', title: 'Pregled', hint: 'Potvrda prije slanja' }
 ];
 

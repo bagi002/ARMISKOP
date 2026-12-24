@@ -35,7 +35,7 @@ function assessSecessionMilitaryPressure({
     const combinedPoints = federalPoints + loyalPoints;
     return {
       stateId: Number(member.stateId),
-      name: member.name ?? `Drzava ${member.stateId}`,
+      name: member.name ?? `Država ${member.stateId}`,
       independenceDesire: stance.independenceDesire,
       threatPoints,
       federalPoints,

@@ -28,11 +28,11 @@ function findSecessionOpportunity({ secessions = [], wars = [], forceRatio = nul
   const fresh = (turn) => returnedTurn === null || turn > returnedTurn;
   const other = secessions.find((entry) => fresh(entry.declaredTurn)
     && (entry.atWar || turnNumber - entry.declaredTurn <= SECESSION_OPPORTUNITY.recentSecessionTurns));
-  if (other) return `${other.name} ${other.atWar ? 'ratuje za nezavisnost' : 'je upravo otisla'}`;
+  if (other) return `${other.name} ${other.atWar ? 'ratuje za nezavisnost' : 'je upravo otišla'}`;
   const war = wars.find((entry) => fresh(entry.sinceTurn));
   if (war) return `konfederacija je u ratu (${war.name})`;
   if (weak) {
-    return `konfederacija je slaba (${forceRatio.toFixed(1)}x nase snage)`;
+    return `konfederacija je slaba (${forceRatio.toFixed(1)}x naše snage)`;
   }
   return null;
 }

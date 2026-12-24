@@ -43,7 +43,7 @@ test('GM multiplayer iz nove igre: igraci dijele sve drzave, nema AI drzava ni G
   assert.equal((await listAiControlledStateIds(game.id)).size, 0);
   assert.deepEqual(await applyAiStateTurn(game.id), { proposals: [], decisions: [] });
   const mandates = await all('SELECT COUNT(*) AS n FROM simulation_mandates WHERE simulation_id = ? AND enabled = 1;', [game.id]);
-  assert.equal(Number(mandates[0].n), 0, 'nijedna drzava nema AI mandat');
+  assert.equal(Number(mandates[0].n), 0, 'nijedna država nema AI mandat');
   const capabilities = resolvePlayCapabilities('gm_multiplayer', game.ana);
   assert.deepEqual(capabilities, { usesSeats: true, canUseGmTools: false, usesReadyTurn: true, autoSeat: false });
 });
@@ -52,7 +52,7 @@ test('vlasnistvo, GM alati i rucni potez su zakljucani kao ranije', async () => 
   const game = await createGame();
   const foreign = await call('POST', `/${game.id}/armies`, { playerId: game.ana.id, body: { stateId: game.ids['Zapadne Zemlje'], name: 'X' } });
   assert.equal(foreign.status, 403);
-  const own = await call('POST', `/${game.id}/armies`, { playerId: game.ana.id, body: { stateId: game.ids['Rijecne Zemlje'], name: 'Druga' } });
+  const own = await call('POST', `/${game.id}/armies`, { playerId: game.ana.id, body: { stateId: game.ids['Riječne Zemlje'], name: 'Druga' } });
   assert.notEqual(own.status, 403);
   for (const [method, url] of [['DELETE', `/states/${game.ids['Zapadne Zemlje']}`], ['PUT', '/battle-rules'], ['PUT', '/market/policy'], ['POST', '/next-turn']]) {
     assert.equal((await call(method, `/${game.id}${url}`, { playerId: game.boris.id, body: {} })).status, 403, `${method} ${url}`);
@@ -78,7 +78,7 @@ test('potez krece tek kada su svi spremni; predlozi i diplomatija idu izmedju ig
   assert.equal(second.json.data.executed, true);
   assert.equal(second.json.data.status.turnNumber, 1);
   const pendingOffers = await all("SELECT status FROM simulation_treaty_offers WHERE simulation_id = ?;", [game.id]);
-  assert.ok(pendingOffers.some((row) => row.status === 'pending'), 'ponudu drugom igracu ne rjesava AI');
+  assert.ok(pendingOffers.some((row) => row.status === 'pending'), 'ponudu drugom igraču ne rješava AI');
   for (const player of [game.ana, game.boris]) {
     assert.equal((await call('GET', `/${game.id}/pending-decisions/open`, { playerId: player.id })).status, 200);
   }
@@ -88,7 +88,7 @@ test('UI: cip vlasnika pokazuje igraca, a AI drzava ne postoji', async () => {
   const game = await createGame();
   const predicates = buildOwnershipPredicates(buildOwnership(game.simulation), game.ana);
   assert.equal(predicates.stateOwner(game.ids['Zapadne Zemlje']).name, 'Boris');
-  assert.equal(predicates.stateOwner(game.ids['Rijecne Zemlje']).name, 'Ana');
+  assert.equal(predicates.stateOwner(game.ids['Riječne Zemlje']).name, 'Ana');
   assert.equal(predicates.isAiState(game.ids['Zapadne Zemlje']), false);
   assert.equal(predicates.ownedByOtherPlayer(game.ids['Zapadne Zemlje']), true);
   const gm = buildOwnershipPredicates({ ...buildOwnership(game.simulation), mode: 'gm' }, null);

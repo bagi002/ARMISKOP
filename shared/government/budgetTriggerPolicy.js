@@ -2,10 +2,10 @@
 const DEFICIT_TRIGGER_GAP = 2;
 
 const SIGNATURE_TRIGGERS = Object.freeze([
-  { field: 'enemies', label: 'pocetak ili kraj rata' },
-  { field: 'capitalHeld', label: 'promjena drzaoca glavnog grada' },
+  { field: 'enemies', label: 'početak ili kraj rata' },
+  { field: 'capitalHeld', label: 'promjena držaoca glavnog grada' },
   { field: 'unMeasures', label: 'nove ili ukinute UN mjere' },
-  { field: 'obligations', label: 'nove ili zavrsene obaveze' },
+  { field: 'obligations', label: 'nove ili završene obaveze' },
   { field: 'premierId', label: 'novi premijer' },
   { field: 'armies', label: 'nova ili rasformirana vojska' }
 ]);
@@ -22,7 +22,7 @@ function eventTriggers(previous, signature) {
 function resolveBudgetTrigger({ cycle, signals, params, turnNumber, overrideUntil }) {
   const locked = overrideUntil !== null && overrideUntil !== undefined && turnNumber < overrideUntil;
   const result = (regular, trigger) => ({ due: true, regular, trigger, apply: !locked, locked });
-  if (!cycle || cycle.lastRegularTurn === null) return result(true, 'prvi budzet vlade');
+  if (!cycle || cycle.lastRegularTurn === null) return result(true, 'prvi budžet vlade');
   if (turnNumber - cycle.lastRegularTurn >= params.cycleTurns) return result(true, 'redovan ciklus');
   if (!params.rebalanceOnEvents) return { due: false, regular: false, trigger: null, apply: false, locked };
   const triggers = eventTriggers(cycle.signature, signals.signature);

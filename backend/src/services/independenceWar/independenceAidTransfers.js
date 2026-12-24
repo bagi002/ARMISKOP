@@ -45,7 +45,7 @@ async function sendWeaponAid(simulationId, { supporterId, recipientId, intensity
   const army = await findRecipientArmy(simulationId, recipientId);
   if (!army) return 0;
   try {
-    await ensureNoUnArmsTradeEmbargo(simulationId, [supporterId, recipientId], 'Pomoc u naoruzanju');
+    await ensureNoUnArmsTradeEmbargo(simulationId, [supporterId, recipientId], 'Pomoć u naoružanju');
   } catch {
     return 0;
   }

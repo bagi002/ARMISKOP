@@ -19,7 +19,7 @@ function EmbassyBuilding({ record, busy, onInvest }) {
       {upgradeCost === null ? <p className="ui-muted">Ambasada je na najvećem nivou.</p> : (
         <>
           <GameButton variant={level ? 'secondary' : 'primary'} disabled={busy || !canAfford || Boolean(record.blocker)} onClick={onInvest}>
-            {level ? 'Ulozi u ambasadu' : 'Izgradi ambasadu'} · {formatEur(upgradeCost)}
+            {level ? 'Uloži u ambasadu' : 'Izgradi ambasadu'} · {formatEur(upgradeCost)}
           </GameButton>
           <p className={canAfford ? 'ui-muted' : 'embassy-shortage'}>
             Kasa Spoljne obaveze: {formatEur(budget)}{canAfford ? '' : ' (nije dovoljno)'}

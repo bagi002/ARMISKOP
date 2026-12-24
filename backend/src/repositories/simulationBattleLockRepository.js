@@ -52,7 +52,7 @@ async function findStateWarLock(stateId) {
 
 function throwEngagementLock(lockRow) {
   throw new Error(
-    `Jedinica "${lockRow.group_name_snapshot}" je angazovana u aktivnoj bitci "${lockRow.battle_name}". Povucite je iz bitke pre brisanja, konverzije ili transfera cele grupe u drugu vojsku.`
+    `Jedinica "${lockRow.group_name_snapshot}" je angažovana u aktivnoj bitci "${lockRow.battle_name}". Povucite je iz bitke prije brisanja, konverzije ili transfera cijele grupe u drugu vojsku.`
   );
 }
 
@@ -84,7 +84,7 @@ async function ensureStateNotAtWar(stateId, actionLabel) {
   const lockRow = await findStateWarLock(stateId);
 
   if (lockRow) {
-    throw new Error(`${actionLabel} nije moguce dok drzava aktivno ucestvuje u ratu "${lockRow.war_name}".`);
+    throw new Error(`${actionLabel} nije moguće dok država aktivno učestvuje u ratu "${lockRow.war_name}".`);
   }
 }
 

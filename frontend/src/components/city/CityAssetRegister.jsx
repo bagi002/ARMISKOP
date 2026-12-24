@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { normalizeSearch } from '../../utils/mapEntityList';
+import { normalizeSearch } from '../../utils/searchText';
 import { EmptyState, GameButton } from '../ui';
 
 function CityAssetRegister({ desk, items, label, children }) {

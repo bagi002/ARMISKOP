@@ -28,7 +28,7 @@ async function createCatalog(run, all, simulationId, legacy) {
   const sources = new Map(states.filter((row) => Number(row.is_un_entity) !== 1).map((row) => [Number(row.id), row]));
   // Obrisana drzava ili UN na koje upucuju stari redovi dobijaju svoj zapis, da se stanovnici ne izgube.
   referenced.forEach((id) => {
-    if (!sources.has(id)) sources.set(id, states.find((row) => Number(row.id) === id) ?? { id, name: `Drzava #${id}`, color: null });
+    if (!sources.has(id)) sources.set(id, states.find((row) => Number(row.id) === id) ?? { id, name: `Država #${id}`, color: null });
   });
   for (const [stateId, source] of sources) {
     await run(

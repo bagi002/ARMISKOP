@@ -3,7 +3,7 @@ import { all } from '../config/database.js';
 // Provjere prije brisanja grupe/jedinice vojske.
 async function ensureGroupCanBeDeleted(simulationId, armyId, groupRow) {
   if (Boolean(Number(groupRow.is_default ?? 0))) {
-    throw new Error('Default grupa "Rezerva" ne moze biti obrisana.');
+    throw new Error('Default grupa "Rezerva" ne može biti obrisana.');
   }
 
   const [childCountRow] = await all(
@@ -18,7 +18,7 @@ async function ensureGroupCanBeDeleted(simulationId, armyId, groupRow) {
   const childCount = Number(childCountRow?.child_count ?? 0);
 
   if (groupRow.group_type === 'holding' && childCount > 0) {
-    throw new Error('Holding grupa koja ima podgrupe/jedinice ne moze biti obrisana.');
+    throw new Error('Holding grupa koja ima podgrupe/jedinice ne može biti obrisana.');
   }
 
   const [stackCountRow] = await all(
@@ -33,11 +33,11 @@ async function ensureGroupCanBeDeleted(simulationId, armyId, groupRow) {
   const stackCount = Number(stackCountRow?.stack_count ?? 0);
 
   if (groupRow.group_type === 'unit' && stackCount > 0) {
-    throw new Error('Jedinica koja ima naoruzanje ne moze biti obrisana.');
+    throw new Error('Jedinica koja ima naoružanje ne može biti obrisana.');
   }
 
   if (groupRow.group_type === 'holding' && stackCount > 0) {
-    throw new Error('Holding grupa koja ima direktno naoruzanje ne moze biti obrisana.');
+    throw new Error('Holding grupa koja ima direktno naoružanje ne može biti obrisana.');
   }
 }
 

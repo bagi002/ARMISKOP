@@ -37,7 +37,7 @@ async function executeCredit(simulationId, decision) {
       amount: Number(amount), interestPercent: Number(interestPercent), installmentCount: Number(installmentCount)
     });
   }, 'credit_failed');
-  return `Kredit ${lenderName} -> ${borrowerName} isplacen.`;
+  return `Kredit ${lenderName} -> ${borrowerName} isplaćen.`;
 }
 
 // decision.stateId je konfederacija koja prima clanicu.
@@ -45,9 +45,9 @@ async function executeConfederationJoin(simulationId, decision) {
   const { memberId, memberName, contributionPercent } = decision.payload;
   const confederation = await findStateFlags(simulationId, decision.stateId);
   const member = await findStateFlags(simulationId, Number(memberId));
-  if (!confederation?.isConfederation) throw conflictError('Drzava vise nije konfederacija.', 'confederation_missing');
-  if (!member || member.isConfederation) throw conflictError('Kandidat ne moze biti clanica.', 'confederation_member_invalid');
-  if (await findConfederationMembership(simulationId, member.id)) throw conflictError('Kandidat je vec clanica konfederacije.', 'confederation_member_exists');
+  if (!confederation?.isConfederation) throw conflictError('Država više nije konfederacija.', 'confederation_missing');
+  if (!member || member.isConfederation) throw conflictError('Kandidat ne može biti članica.', 'confederation_member_invalid');
+  if (await findConfederationMembership(simulationId, member.id)) throw conflictError('Kandidat je već članica konfederacije.', 'confederation_member_exists');
   if (await areStatesAtWar(simulationId, confederation.id, member.id)) throw conflictError('Kandidat je u ratu sa konfederacijom.', 'confederation_at_war');
   // Zastita na izvrsenju (REQ-SW-720, REQ-SW-733): isto pravilo vazi za AI, stari zahtjev i potvrdu GM-a.
   const uprisingBlock = await uprisingAccessionBlock(simulationId, confederation.id, member.id);
@@ -56,7 +56,7 @@ async function executeConfederationJoin(simulationId, decision) {
   if (!tally.uprising && !(await sharesConfederationNation(simulationId, member.id, confederation.id))
     && !(await isAtWar(simulationId, member.id)) && !tally.allFriendly) {
     throw conflictError(
-      `${memberName} je druge nacije od konfederacije ${confederation.name}: suverena drzava ne ulazi u nju u miru ako sve clanice nisu u dobrim odnosima sa njom.`,
+      `${memberName} je druge nacije od konfederacije ${confederation.name}: suverena država ne ulazi u nju u miru ako sve članice nisu u dobrim odnosima sa njom.`,
       'confederation_foreign_nation'
     );
   }
@@ -66,7 +66,7 @@ async function executeConfederationJoin(simulationId, decision) {
   const terms = tally.uprising ? await applyUprisingAdmissionTerms(simulationId, confederation.id, member.id, contributionPercent) : null;
   await applyStateNameScheduleTurn(simulationId, member.id);
   const contribution = terms?.contribution ?? contributionPercent;
-  const special = terms ? `; posebni uslovi: bez UN, vojska do ${terms.rules.armyLimit} vojnika, tesko naoruzanje zamrznuto, federalni univerziteti` : '';
+  const special = terms ? `; posebni uslovi: bez UN, vojska do ${terms.rules.armyLimit} vojnika, teško naoružanje zamrznuto, federalni univerziteti` : '';
   return `${memberName} je primljen u konfederaciju ${confederation.name} (doprinos ${contribution}%${special}; ${describeJoinVotes(tally)}).`;
 }
 
@@ -75,7 +75,7 @@ async function executeConfederationRightsDemand(simulationId, decision) {
   const { memberId, memberName, contributionPercent, rules } = decision.payload;
   const membership = await findConfederationMembership(simulationId, Number(memberId));
   if (!membership || membership.confederationId !== decision.stateId) {
-    throw conflictError('Republika vise nije clanica ove konfederacije.', 'confederation_member_missing');
+    throw conflictError('Republika više nije članica ove konfederacije.', 'confederation_member_missing');
   }
   const existingRules = await findMemberRules(simulationId, Number(memberId));
   let normalizedRules;
@@ -104,7 +104,7 @@ async function executeConfederationRightsDemand(simulationId, decision) {
     parts.push(describeRightsDemand({ rules: normalizedRules }));
   }
   if (!parts.length) throw conflictError('Zahtjev nema izmjena.', 'confederation_demand_empty');
-  return `Prihvacen zahtjev ${memberName}: ${parts.join('; ')}.`;
+  return `Prihvaćen zahtjev ${memberName}: ${parts.join('; ')}.`;
 }
 
 const CABINET_DECISION_EXECUTORS = Object.freeze({
@@ -122,9 +122,9 @@ const CABINET_DECISION_EXECUTORS = Object.freeze({
   confederation_rights_demand: executeConfederationRightsDemand,
   confederation_rights_propose: executeConfederationRightsPropose,
   // Depesa sa odgovorom KF samo se procita (REQ-SW-664).
-  confederation_rights_answer: async () => 'Odgovor procitan.',
+  confederation_rights_answer: async () => 'Odgovor pročitan.',
   // Depesa sa odgovorom na ponudu sporazuma samo se procita (REQ-SW-681).
-  treaty_offer_answer: async () => 'Odgovor procitan.',
+  treaty_offer_answer: async () => 'Odgovor pročitan.',
   // Depesa o penziji ministra samo se procita (REQ-SW-1181).
   [MINISTER_RETIRED_KIND]: async () => 'Obavještenje pročitano.'
 });

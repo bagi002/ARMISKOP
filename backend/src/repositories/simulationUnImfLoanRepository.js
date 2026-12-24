@@ -6,8 +6,8 @@ import { ensureSimulationExists, findSimulationTimeline } from './simulationUnSh
 // Predlog MMF kredita se samo cuva; novac se isplacuje tek kada ga usvojena rezolucija navede (REQ-SW-257).
 async function proposeUnImfLoan(simulationId, payload) {
   await ensureSimulationExists(simulationId);
-  await ensureImfLoanParty(simulationId, payload.proposerStateId, 'Drzava predlagac');
-  await ensureImfLoanParty(simulationId, payload.toStateId, 'Drzava korisnik');
+  await ensureImfLoanParty(simulationId, payload.proposerStateId, 'Država predlagač');
+  await ensureImfLoanParty(simulationId, payload.toStateId, 'Država korisnik');
 
   const timelineRow = await findSimulationTimeline(simulationId);
   const plan = resolveImfRepaymentPlan(payload.principalAmount, payload.interestPercent, payload.installmentCount);
@@ -42,9 +42,9 @@ async function withdrawUnImfLoan(simulationId, loanId, proposerStateId) {
   await ensureSimulationExists(simulationId);
   const loanRow = await findImfLoan(simulationId, loanId);
 
-  if (loanRow.status !== 'proposed') throw new Error('Povuci se moze samo predlog MMF kredita na cekanju.');
-  if (loanRow.resolution_id !== null) throw new Error('Predlog je u rezoluciji koja je na glasanju i ne moze se povuci.');
-  if (Number(loanRow.proposer_state_id) !== Number(proposerStateId)) throw new Error('Predlog MMF kredita moze povuci samo drzava predlagac.');
+  if (loanRow.status !== 'proposed') throw new Error('Povuci se može samo predlog MMF kredita na čekanju.');
+  if (loanRow.resolution_id !== null) throw new Error('Predlog je u rezoluciji koja je na glasanju i ne može se povuci.');
+  if (Number(loanRow.proposer_state_id) !== Number(proposerStateId)) throw new Error('Predlog MMF kredita može povuci samo država predlagač.');
 
   await run("UPDATE simulation_un_imf_loans SET status = 'withdrawn' WHERE simulation_id = ? AND id = ?;", [simulationId, loanId]);
   return findSimulationById(simulationId);

@@ -22,7 +22,7 @@ function requireRows(rows, groupIds) {
   const byId = new Map(rows.map((row) => [Number(row.id), row]));
   return groupIds.map((id) => {
     const row = byId.get(Number(id));
-    if (!row) throw new Error('Grupa nije pronadjena u izabranoj vojsci.');
+    if (!row) throw new Error('Grupa nije pronađena u izabranoj vojsci.');
     return row;
   });
 }
@@ -76,8 +76,8 @@ async function moveSimulationArmyGroups(simulationId, armyId, { moves, formation
   return runBatch(simulationId, armyId, async () => {
     const rows = await listArmyGroupRows(simulationId, armyId);
     const sources = requireRows(rows, moves.map((move) => move.groupId));
-    if (sources.some((row) => Number(row.is_default) === 1)) throw new Error('Grupa "Rezerva" ne moze se premjestiti u formaciju.');
-    if (sources.some((row) => row.branch_kind)) throw new Error('Vid vojske je uvijek na vrhu vojske (bez nadredjene grupe).');
+    if (sources.some((row) => Number(row.is_default) === 1)) throw new Error('Grupa "Rezerva" ne može se premjestiti u formaciju.');
+    if (sources.some((row) => row.branch_kind)) throw new Error('Vid vojske je uvijek na vrhu vojske (bez nadređene grupe).');
     const formationId = formation ? await createFormation(simulationId, armyId, formation, formation.parentGroupId === undefined ? resolveSharedParentId(rows, sources) : formation.parentGroupId) : null;
     let moved = 0;
     for (const [index, move] of moves.entries()) {
@@ -137,7 +137,7 @@ const ACTIONS = Object.freeze({
   formation: async ({ simulationId, armyId, rows, selected, formationAction }) => {
     const targets = resolveFormationTargets(rows, selected, formationAction);
     if (!targets.length) {
-      throw new Error(formationAction === 'reserve' ? 'U izboru nema aktivne jedinice.' : 'U izboru nema rezervnog sastava koji se moze aktivirati.');
+      throw new Error(formationAction === 'reserve' ? 'U izboru nema aktivne jedinice.' : 'U izboru nema rezervnog sastava koji se može aktivirati.');
     }
     for (const id of targets) await setSimulationArmyGroupFormation(simulationId, armyId, id, { action: formationAction });
     return { applied: targets.length, skipped: Math.max(0, expandToUnits(rows, selected).length - targets.length) };
@@ -158,7 +158,7 @@ async function runSimulationArmyGroupsAction(simulationId, armyId, { action, gro
   return runBatch(simulationId, armyId, async () => {
     const rows = await listArmyGroupRows(simulationId, armyId);
     const selected = requireRows(rows, groupIds);
-    if (selected.some((row) => Number(row.is_default) === 1)) throw new Error('Rezerva je izvor naoruzanja; izaberi jedinice ili formacije.');
+    if (selected.some((row) => Number(row.is_default) === 1)) throw new Error('Rezerva je izvor naoružanja; izaberi jedinice ili formacije.');
     return ACTIONS[action]({ simulationId, armyId, rows, selected, ...params });
   });
 }

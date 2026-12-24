@@ -30,25 +30,25 @@ function optionalId(value, label) {
 async function loadDirectedMovement(simulationId, sponsor, movementId) {
   const { movements } = await loadKinSituation(simulationId, sponsor);
   const movement = movements.find((entry) => entry.id === movementId);
-  if (!movement) throw conflictError('Ovu drzavu nije stvorila tvoja drzava.', 'movement_not_sponsored');
-  if (!movement.canDirect) throw conflictError('Ovu drzavu vodi drugi igrac; dogovor ide kroz diplomatiju.', 'movement_player_led');
+  if (!movement) throw conflictError('Ovu državu nije stvorila tvoja država.', 'movement_not_sponsored');
+  if (!movement.canDirect) throw conflictError('Ovu državu vodi drugi igrač; dogovor ide kroz diplomatiju.', 'movement_player_led');
   return movement;
 }
 
 async function evaluate(simulationId, sponsor, payload) {
   const kind = String(payload?.kind ?? '');
   if (!isKinRequestKind(kind)) throw validationError('Nepoznat zahtjev.', 'kin_request_kind_invalid');
-  const movement = await loadDirectedMovement(simulationId, sponsor, parsePositiveInteger(payload?.movementStateId, 'Stvorena drzava'));
+  const movement = await loadDirectedMovement(simulationId, sponsor, parsePositiveInteger(payload?.movementStateId, 'Stvorena država'));
   const world = await loadKinRequestWorld(simulationId, sponsor);
   const state = await loadMovementRequestState(world, movement);
   if (kind === 'declare_war') state.declareWar = await loadKinWarState(world, state);
-  const targetStateId = optionalId(payload?.targetStateId, 'Ciljna drzava');
+  const targetStateId = optionalId(payload?.targetStateId, 'Ciljna država');
   const warId = optionalId(payload?.warId, 'Rat');
   const war = warId === null ? null : (state.wars.find((entry) => entry.warId === warId) ?? null);
   const target = { targetStateId, war, targetName: world.states.find((entry) => entry.id === targetStateId)?.name ?? '' };
   assertRequestPossible(world, state, kind, target);
   if (kind === 'alliance' && await findPendingOfferBetween(simulationId, 'alliance', sponsor.id, movement.id)) {
-    throw conflictError('Ponuda saveza izmedju vas vec ceka odgovor.', 'kin_request_impossible');
+    throw conflictError('Ponuda saveza između vas već čeka odgovor.', 'kin_request_impossible');
   }
   const decision = decideKinRequest(kind, buildDecisionContext(world, state, kind, target));
   return { kind, movement, world, state, target, decision };
@@ -58,8 +58,8 @@ async function record(simulationId, sponsor, evaluation, outcome) {
   const { kind, movement, world, target, decision } = evaluation;
   const label = KIN_REQUEST_KINDS[kind].label;
   const note = decision.accepted
-    ? `${movement.name} je po zahtjevu drzave ${sponsor.name} ${outcome.note}`
-    : `${movement.name} odbija zahtjev drzave ${sponsor.name} (${label.toLowerCase()}): ${decision.reason}`;
+    ? `${movement.name} je po zahtjevu države ${sponsor.name} ${outcome.note}`
+    : `${movement.name} odbija zahtjev države ${sponsor.name} (${label.toLowerCase()}): ${decision.reason}`;
   const requestId = await insertKinRequest(simulationId, {
     sponsorStateId: sponsor.id, movementStateId: movement.id, kind, targetStateId: target.targetStateId,
     warId: outcome.warId ?? target.war?.warId ?? null, turnNumber: world.turnNumber, accepted: decision.accepted, reason: note

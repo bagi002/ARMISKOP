@@ -51,7 +51,7 @@ function IndependenceActions({ simulationId, state, canManage, onDone }) {
         <h3>Nova republika na federalnoj / članičkoj teritoriji</h3>
         <p className="muted-text">
           Otvori mapu i označi ćelije konfederacije ili članica. Formiranje je administrativno; nacionalnost
-          postojeceg stanovništva se ne mijenja.
+          postojećeg stanovništva se ne mijenja.
         </p>
         <GameButton variant="primary" disabled={busy} onClick={() => setShowFormRepublic(true)}>
           Formiraj republiku...

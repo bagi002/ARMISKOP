@@ -5,7 +5,7 @@ const PREMIER_OPTION_SPECS = Object.freeze([
   {
     key: 'premier.appoint',
     label: 'Imenovanje ministara',
-    summary: 'Popunjava prazna ministarstva najboljim inzenjerom drzave (bez lokalnih: iz konfederacije) i u rekonstrukciji mijenja najmanje dva ministra znatno boljim kandidatima.',
+    summary: 'Popunjava prazna ministarstva najboljim inženjerom države (bez lokalnih: iz konfederacije) i u rekonstrukciji mijenja najmanje dva ministra znatno boljim kandidatima.',
     paramSpecs: [
       flagSpec('fillEmpty', 'Popunjava prazna ministarstva', true),
       flagSpec('replaceBetter', 'Rekonstruiše vladu s boljim kandidatima', true),
@@ -15,57 +15,57 @@ const PREMIER_OPTION_SPECS = Object.freeze([
   },
   {
     key: 'premier.strategy',
-    label: 'Strateski profil',
-    summary: 'U ratu ili sa okupiranim gradom prelazi na Militaristicki profil; posle dugog mira vraca profil koji je izabrao GM.',
+    label: 'Strateški profil',
+    summary: 'U ratu ili sa okupiranim gradom prelazi na Militaristički profil; poslije dugog mira vraća profil koji je izabrao GM.',
     paramSpecs: [
-      numberSpec('calmTurns', 'Povratak profila posle mirnih', 1, 40, 1, 8, 'poteza'),
+      numberSpec('calmTurns', 'Povratak profila poslije mirnih', 1, 40, 1, 8, 'poteza'),
       numberSpec('relationFloor', 'Susjed ne smije imati odnos ispod', -100, 0, 5, -50)
     ]
   },
   {
     key: 'premier.budget',
-    label: 'Budzet vlade',
-    summary: 'Jednom u ciklusu i vanredno (rat, mir, manjak, pad glavnog grada, UN, nove obaveze, novi premijer) skuplja predloge ministara i odredjuje procente kasa po profilu.',
+    label: 'Budžet vlade',
+    summary: 'Jednom u ciklusu i vanredno (rat, mir, manjak, pad glavnog grada, UN, nove obaveze, novi premijer) skuplja predloge ministara i određuje procente kasa po profilu.',
     paramSpecs: [
-      numberSpec('cycleTurns', 'Ciklus budzeta', 1, 12, 1, 4, 'poteza'),
-      flagSpec('rebalanceOnEvents', 'Vanredni ciklus pri okidacima', true)
+      numberSpec('cycleTurns', 'Ciklus budžeta', 1, 12, 1, 4, 'poteza'),
+      flagSpec('rebalanceOnEvents', 'Vanredni ciklus pri okidačima', true)
     ]
   },
   {
     key: 'premier.tuneMinisters',
-    label: 'Podesava mandate ministara',
-    summary: 'Kod ministara kojima je dozvoljeno ("Premijer smije mijenjati") podesava parametre vec ukljucenih opcija prema profilu; ne pali nove AI opcije.',
+    label: 'Podešava mandate ministara',
+    summary: 'Kod ministara kojima je dozvoljeno ("Premijer smije mijenjati") podešava parametre već uključenih opcija prema profilu; ne pali nove AI opcije.',
     paramSpecs: [
-      flagSpec('tuneByProfile', 'Podesava po profilu', true)
+      flagSpec('tuneByProfile', 'Podešava po profilu', true)
     ]
   },
   {
     key: 'premier.war',
     label: 'Predlog objave rata',
-    summary: 'Racuna ratnu napetost prema susjedima i susjedima saveznika (slabija vojska i saveznici mete je smanjuju); kada je visoka, uz slucajni faktor odlucuje o ratu, ministar odbrane zadati broj poteza priprema vojsku na granici, pa predlaze rat koji GM potvrdjuje (ili ga sam objavljuje). Moze uci u tudji rat na strani prijatelja kada ta strana nije slabija.',
+    summary: 'Računa ratnu napetost prema susjedima i susjedima saveznika (slabija vojska i saveznici mete je smanjuju); kada je visoka, uz slučajni faktor odlučuje o ratu, ministar odbrane zadati broj poteza priprema vojsku na granici, pa predlaže rat koji GM potvrđuje (ili ga sam objavljuje). Može ući u tuđi rat na strani prijatelja kada ta strana nije slabija.',
     needsConfirmation: true,
     paramSpecs: [
       numberSpec('minTension', 'Prag napetosti', 0, 100, 5, 40),
-      numberSpec('chancePercent', 'Najveca sansa po potezu', 0, 100, 1, 25, '%'),
+      numberSpec('chancePercent', 'Najveća šansa po potezu', 0, 100, 1, 25, '%'),
       numberSpec('prepareTurns', 'Priprema vojske prije objave', 0, 8, 1, 2, 'poteza'),
       flagSpec('autoDeclare', 'Objavljuje rat bez potvrde GM-a', false),
-      flagSpec('joinWars', 'Ulazi u tudji rat na strani prijatelja', false),
+      flagSpec('joinWars', 'Ulazi u tuđi rat na strani prijatelja', false),
       numberSpec('joinRelation', 'Prijatelj sa odnosom bar', -100, 100, 5, 70),
       numberSpec('joinStrengthPercent', 'Strana prijatelja sa nama ima bar', 50, 300, 10, 100, '% snage protivnika')
     ]
   },
   {
     key: 'premier.peace',
-    label: 'Trazenje i prihvatanje mira',
-    summary: 'Kada je rat izgubljen nudi prekid vatre onome ko drzi najvise nase teritorije; kada protivnik gubi rat nudi mir "zadrzi okupirano"; kada front miruje ili rat predugo traje nudi prekid vatre. Odgovara na ponude mira koje stignu drzavi.',
+    label: 'Traženje i prihvatanje mira',
+    summary: 'Kada je rat izgubljen nudi prekid vatre onome ko drži najviše naše teritorije; kada protivnik gubi rat nudi mir "zadrži okupirano"; kada front miruje ili rat predugo traje nudi prekid vatre. Odgovara na ponude mira koje stignu državi.',
     paramSpecs: [
       numberSpec('losingTurns', 'Gubi teritoriju zaredom', 1, 20, 1, 4, 'poteza'),
-      numberSpec('lostTerritoryPercent', 'Ili izgubio od pocetka rata', 1, 100, 1, 20, '%'),
+      numberSpec('lostTerritoryPercent', 'Ili izgubio od početka rata', 1, 100, 1, 20, '%'),
       numberSpec('ceasefireTurns', 'Trajanje prekida vatre', 1, 40, 1, 8, 'poteza'),
       flagSpec('answerOffers', 'Sam odgovara na ponude mira', true),
-      numberSpec('stalemateTurns', 'Pat: front miruje (0 = iskljuceno)', 0, 40, 1, 8, 'poteza'),
-      numberSpec('exhaustionTurns', 'Iscrpljenost: rat traje (0 = iskljuceno)', 0, 100, 1, 24, 'poteza'),
-      flagSpec('offerVictoryPeace', 'Pobjednik nudi mir "zadrzi okupirano"', true),
+      numberSpec('stalemateTurns', 'Pat: front miruje (0 = isključeno)', 0, 40, 1, 8, 'poteza'),
+      numberSpec('exhaustionTurns', 'Iscrpljenost: rat traje (0 = isključeno)', 0, 100, 1, 24, 'poteza'),
+      flagSpec('offerVictoryPeace', 'Pobjednik nudi mir "zadrži okupirano"', true),
       numberSpec('victoryReparationsPercent', 'Reparacije u ponudi pobjednika', 0, 50, 1, 0, '%')
     ]
   }

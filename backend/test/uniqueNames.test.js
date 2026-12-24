@@ -105,7 +105,7 @@ test('dve vojske u simulaciji ne mogu imati isti naziv', async () => {
   await createSimulationArmyRecord(simulationId, { name: 'Prva armija', stateId: severId });
   await assert.rejects(
     createSimulationArmyRecord(simulationId, { name: 'prva  ARMIJA', stateId: jugId }),
-    /vec postoji u simulaciji/
+    /već postoji u simulaciji/
   );
   await createSimulationArmyRecord(simulationId, { name: 'Druga armija', stateId: jugId });
   const [row] = await all('SELECT COUNT(*) AS count FROM simulation_armies WHERE simulation_id = ?;', [simulationId]);

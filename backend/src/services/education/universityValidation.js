@@ -13,7 +13,7 @@ const MAX_UNIVERSITY_NAME_LENGTH = 80;
 function normalizeUniversityName(value, fallbackName = '') {
   const name = String(value ?? '').trim();
   if (name.length > MAX_UNIVERSITY_NAME_LENGTH) {
-    throw validationError(`Ime univerziteta moze imati najvise ${MAX_UNIVERSITY_NAME_LENGTH} karaktera.`, 'university_name_too_long');
+    throw validationError(`Ime univerziteta može imati najviše ${MAX_UNIVERSITY_NAME_LENGTH} karaktera.`, 'university_name_too_long');
   }
   return name || fallbackName;
 }
@@ -29,19 +29,19 @@ function normalizeProfileValue(value) {
 // Tezine usmerenja: ceo broj 0-10 za svaku vestinu, bar jedna veca od nule (REQ-SW-260).
 function normalizeSkillWeightsValue(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw validationError('Usmerenje mora imati tezinu za svaku vestinu.', 'invalid_university_weights');
+    throw validationError('Usmjerenje mora imati težinu za svaku vještinu.', 'invalid_university_weights');
   }
   const unknown = Object.keys(value).find((key) => !isEngineerSkill(key));
-  if (unknown) throw validationError(`Nepoznata vestina u usmerenju: ${unknown}.`, 'invalid_university_weights');
+  if (unknown) throw validationError(`Nepoznata vještina u usmjerenju: ${unknown}.`, 'invalid_university_weights');
   const weights = Object.fromEntries(ENGINEER_SKILL_KEYS.map((key) => {
     const weight = Number(value[key] ?? 0);
     if (!Number.isInteger(weight) || weight < 0 || weight > UNIVERSITY_SKILL_WEIGHT_MAX) {
-      throw validationError(`Tezina vestine mora biti ceo broj od 0 do ${UNIVERSITY_SKILL_WEIGHT_MAX}.`, 'invalid_university_weights');
+      throw validationError(`Težina vještine mora biti cijeli broj od 0 do ${UNIVERSITY_SKILL_WEIGHT_MAX}.`, 'invalid_university_weights');
     }
     return [key, weight];
   }));
   if (!Object.values(weights).some((weight) => weight > 0)) {
-    throw validationError('Bar jedna vestina mora imati tezinu vecu od nule.', 'university_weights_empty');
+    throw validationError('Bar jedna vještina mora imati težinu veću od nule.', 'university_weights_empty');
   }
   return weights;
 }
@@ -72,10 +72,10 @@ function normalizeUniversityUpdate(payload, university) {
 function normalizeUniversityXpPoints(payload, maxPoints) {
   const points = Number(ensureObjectPayload(payload).points);
   if (!Number.isInteger(points) || points < 1) {
-    throw validationError('Broj XP poena univerziteta mora biti pozitivan ceo broj.', 'invalid_university_points');
+    throw validationError('Broj XP poena univerziteta mora biti pozitivan cijeli broj.', 'invalid_university_points');
   }
   if (points > maxPoints) {
-    throw validationError(`Jednim ulaganjem univerzitet moze dobiti najvise ${maxPoints} XP poena.`, 'university_points_out_of_range');
+    throw validationError(`Jednim ulaganjem univerzitet može dobiti najviše ${maxPoints} XP poena.`, 'university_points_out_of_range');
   }
   return points;
 }

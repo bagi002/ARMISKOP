@@ -11,7 +11,7 @@ import { normalizeAnchors, normalizeOptionalColor } from './simulationMapPayload
 
 function normalizeCreateStatePayload(payload) {
   if (!payload || typeof payload !== 'object') {
-    throw new Error('Podaci drzave su neispravni.');
+    throw new Error('Podaci države su neispravni.');
   }
 
   const normalizedName = normalizeStateName(payload.name);
@@ -19,7 +19,7 @@ function normalizeCreateStatePayload(payload) {
   const memberBudgets = normalizeMemberBudgets(payload.memberBudgets);
 
   if (type === 'standard' && memberBudgets.length > 0) {
-    throw new Error('Obicna drzava ne moze imati clanice konfederacije.');
+    throw new Error('Obična država ne može imati članice konfederacije.');
   }
 
   return {
@@ -33,22 +33,22 @@ function normalizeCreateStatePayload(payload) {
 
 function normalizeUpdateStatePayload(payload) {
   if (!payload || typeof payload !== 'object') {
-    throw new Error('Podaci drzave su neispravni.');
+    throw new Error('Podaci države su neispravni.');
   }
 
   const type = payload.type === undefined ? undefined : normalizeStateType(payload.type);
   const memberBudgets = normalizeMemberBudgets(payload.memberBudgets, { optionalSkip: true });
   const conversionMembers = normalizeNewConfederationMemberDrafts(payload.conversionMembers, {
     required: false,
-    labelPrefix: 'Nova clanica konfederacije'
+    labelPrefix: 'Nova članica konfederacije'
   });
 
   if (type === 'standard' && memberBudgets !== null && memberBudgets.length > 0) {
-    throw new Error('Obicna drzava ne moze imati clanice konfederacije.');
+    throw new Error('Obična država ne može imati članice konfederacije.');
   }
 
   if (conversionMembers.length > 0 && type !== 'confederation') {
-    throw new Error('Nove clanice se mogu proslediti samo pri pretvaranju drzave u konfederaciju.');
+    throw new Error('Nove članice se mogu proslijediti samo pri pretvaranju države u konfederaciju.');
   }
 
   return {
@@ -57,7 +57,7 @@ function normalizeUpdateStatePayload(payload) {
     memberBudgets,
     conversionMembers: conversionMembers.map((member, index) => ({
       ...member,
-      color: normalizeOptionalColor(payload.conversionMembers?.[index]?.color, 'Boja clanice')
+      color: normalizeOptionalColor(payload.conversionMembers?.[index]?.color, 'Boja članice')
     })),
     conversionMapAnchors: normalizeAnchors(payload.conversionMapAnchors),
     color: normalizeOptionalColor(payload.color)
@@ -72,7 +72,7 @@ async function createSimulationStateRecord(simulationIdValue, payload) {
 
 async function updateSimulationStateRecord(simulationIdValue, stateIdValue, payload) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const stateId = parsePositiveInteger(stateIdValue, 'ID drzave');
+  const stateId = parsePositiveInteger(stateIdValue, 'ID države');
   const normalizedPayload = normalizeUpdateStatePayload(payload);
 
   return updateSimulationState(simulationId, stateId, normalizedPayload);
@@ -80,9 +80,9 @@ async function updateSimulationStateRecord(simulationIdValue, stateIdValue, payl
 
 async function deleteSimulationStateRecord(simulationIdValue, stateIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const stateId = parsePositiveInteger(stateIdValue, 'ID drzave');
+  const stateId = parsePositiveInteger(stateIdValue, 'ID države');
 
-  await ensureStateNotAtWar(stateId, 'Brisanje drzave');
+  await ensureStateNotAtWar(stateId, 'Brisanje države');
 
   return deleteSimulationState(simulationId, stateId);
 }

@@ -52,7 +52,7 @@ function buildCabinetSeat(post, { managed = false, showControl = false } = {}) {
     isPremier: Boolean(post.isPremier),
     vacant: !holder,
     initials: holder ? initialsOf(holder) : '',
-    name: holder?.fullName ?? (post.isPremier ? 'Bez premijera' : 'Upraznjeno'),
+    name: holder?.fullName ?? (post.isPremier ? 'Bez premijera' : 'Upražnjeno'),
     style: holder ? (holder.perkLabel ? `Perk ${holder.perkLabel}` : 'bez perka') : (managed ? 'vodi v.d. po mandatu' : 'resor ne daje bonus'),
     competence: holder ? { percent: level * 10, text: `${level}/10` } : null,
     effect: seatEffect(post),

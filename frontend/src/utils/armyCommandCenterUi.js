@@ -1,13 +1,8 @@
 import { buildChildrenByParent, resolveSubtreeGroupIds } from './armyWeaponTreeUi';
 import { resolveArmyGroupDisplayName } from './armyGroupNameUi';
+import { normalizeSearch as normalizeSearchTerm } from './searchText.js';
 
 const ARMY_ROOT_NODE_ID = 'army-root';
-
-function normalizeSearchTerm(value) {
-  return String(value ?? '')
-    .trim()
-    .toLocaleLowerCase('sr');
-}
 
 function buildArmyStructureIndex(groups) {
   const safeGroups = Array.isArray(groups) ? groups : [];

@@ -39,7 +39,7 @@ async function ensurePlayerJoinPending({
     decision.stateId === member.stateId
     && Number(decision.payload?.warId) === Number(war.warId)
   ));
-  if (already) return { action: 'pending', reason: 'Ulazak u rat vec ceka potvrdu.' };
+  if (already) return { action: 'pending', reason: 'Ulazak u rat već čeka potvrdu.' };
   await insertPendingDecision({
     simulationId,
     stateId: member.stateId,
@@ -54,11 +54,11 @@ async function ensurePlayerJoinPending({
       stateName: member.name,
       reason: 'confederation_member_sync'
     },
-    summary: `${member.name}: ulazak u rat "${war.name}" na strani ${confederationName} (clanica KF).`,
+    summary: `${member.name}: ulazak u rat "${war.name}" na strani ${confederationName} (članica KF).`,
     createdTurn: turnNumber,
     expiresTurn: resolvePendingExpiry(turnNumber)
   });
-  return { action: 'pending', reason: 'Igrac-clanica dobija potvrdu ulaska u rat.' };
+  return { action: 'pending', reason: 'Igrač-članica dobija potvrdu ulaska u rat.' };
 }
 
 async function applyMemberDecision({
@@ -69,32 +69,32 @@ async function applyMemberDecision({
     return { stateId: member.stateId, ...decision };
   }
   if (war.participants.some((entry) => Number(entry.stateId) === Number(member.stateId))) {
-    return { stateId: member.stateId, action: 'skip', reason: 'Clanica je vec ucesnik rata.' };
+    return { stateId: member.stateId, action: 'skip', reason: 'Članica je već učesnik rata.' };
   }
   const ai = await isAiControlledState(simulationId, member.stateId);
 
   if (decision.action === 'declare_independence') {
     if (!allowDeclare) {
-      return { stateId: member.stateId, action: 'deferred', reason: 'Proglasavanje nezavisnosti u fazi poteza.' };
+      return { stateId: member.stateId, action: 'deferred', reason: 'Proglašavanje nezavisnosti u fazi poteza.' };
     }
     if (!ai) {
-      return { stateId: member.stateId, action: 'skip', reason: 'Igrac bira nezavisnost rucno.' };
+      return { stateId: member.stateId, action: 'skip', reason: 'Igrač bira nezavisnost ručno.' };
     }
     const optionKey = 'foreign.confederation';
     const mandate = await loadMandateOptionState(member.stateId, optionKey);
     const params = mandate.enabled ? normalizeMandateParams(optionKey, mandate.params) : null;
     const demand = await planRightsDemand({ simulationId, stateId: member.stateId }, member, params);
     if (demand.pendingWindow === 'extraordinary' || (demand.window === 'extraordinary' && demand.action)) {
-      return { stateId: member.stateId, action: 'deferred', reason: 'Republika ceka ishod vanrednog zahtjeva.' };
+      return { stateId: member.stateId, action: 'deferred', reason: 'Republika čeka ishod vanrednog zahtjeva.' };
     }
     if ((await loadSecessionMoment(simulationId, confederationStateId, member.stateId)).waiting) {
-      return { stateId: member.stateId, action: 'skip', reason: 'Vracena republika ceka pogodan trenutak.' };
+      return { stateId: member.stateId, action: 'skip', reason: 'Vraćena republika čeka pogodan trenutak.' };
     }
     try {
       await declareIndependence(simulationId, member.stateId);
       return { stateId: member.stateId, action: 'declare_independence', reason: decision.reason };
     } catch (error) {
-      return { stateId: member.stateId, action: 'skip', reason: error.message || 'Nezavisnost nije proglasena.' };
+      return { stateId: member.stateId, action: 'skip', reason: error.message || 'Nezavisnost nije proglašena.' };
     }
   }
 

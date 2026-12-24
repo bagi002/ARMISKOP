@@ -34,7 +34,7 @@ async function applyExileBudgetTurn(simulationId) {
       });
       moved.push({ stateId, transfers });
     } catch (error) {
-      console.error(`Budzet vlade u egzilu ili ustanicke vlade ${stateId} nije usmjeren:`, error.message);
+      console.error(`Budžet vlade u egzilu ili ustaničke vlade ${stateId} nije usmjeren:`, error.message);
     }
   }
   return { moved };

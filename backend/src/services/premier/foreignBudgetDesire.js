@@ -22,7 +22,7 @@ async function foreignDesire(world, cap) {
   const un = await loadMandateOptionState(world.stateId, 'foreign.un', 'foreign');
   const neighbors = [...world.neighborsOf(world.stateId)]
     .filter((id) => !world.ownStates?.has(id) && !world.enemies?.has(id))
-    .map((id) => ({ stateId: id, name: world.stateNames?.get?.(id) ?? `Drzava ${id}`, relation: world.relationOf(world.stateId, id) }));
+    .map((id) => ({ stateId: id, name: world.stateNames?.get?.(id) ?? `Država ${id}`, relation: world.relationOf(world.stateId, id) }));
   const exileNames = await loadGoalExileNames(world.simulationId, world.stateId);
   return resolveForeignDesire({ cap, neighbors, grants, un, exileNames });
 }

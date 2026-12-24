@@ -10,7 +10,7 @@ function sendNextTurnError(response, error) {
     return;
   }
 
-  response.status(error.message === 'Simulacija nije pronadjena.' ? 404 : 400).json({ message: error.message });
+  response.status(error.message === 'Simulacija nije pronađena.' ? 404 : 400).json({ message: error.message });
 }
 
 async function getNextTurnBattlePreview(request, response) {

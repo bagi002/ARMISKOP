@@ -59,7 +59,7 @@ async function findRequiredUnitTargetsForHolding(simulationId, armyId, holdingGr
   const descendantUnitGroupIds = await findDescendantUnitGroupIds(simulationId, armyId, holdingGroupId);
 
   if (descendantUnitGroupIds.length === 0) {
-    throw new Error('Holding grupa nema nijednu jedinicu u koju se naoruzanje moze raspodeliti.');
+    throw new Error('Holding grupa nema nijednu jedinicu u koju se naoružanje može raspodijeliti.');
   }
 
   return descendantUnitGroupIds;
@@ -106,11 +106,11 @@ function resolveManualDistributionPlan(totalQuantity, unitGroupIds, requestedDis
     const quantity = Number(item.quantity);
 
     if (!allowedUnitIds.has(groupId)) {
-      throw new Error('Rucna raspodela sadrzi jedinicu van ciljnog holding podstabla.');
+      throw new Error('Ručna raspodjela sadrži jedinicu van ciljnog holding podstabla.');
     }
 
     if (seenUnitIds.has(groupId)) {
-      throw new Error('Rucna raspodela ne sme imati duplikate jedinica.');
+      throw new Error('Ručna raspodjela ne smije imati duplikate jedinica.');
     }
 
     seenUnitIds.add(groupId);
@@ -122,11 +122,11 @@ function resolveManualDistributionPlan(totalQuantity, unitGroupIds, requestedDis
   }
 
   if (plan.length === 0) {
-    throw new Error('Rucna raspodela mora imati bar jednu jedinicu sa kolicinom.');
+    throw new Error('Ručna raspodjela mora imati bar jednu jedinicu sa količinom.');
   }
 
   if (assignedTotal !== normalizedTotal) {
-    throw new Error('Zbir rucne raspodele mora biti jednak ukupnoj kolicini.');
+    throw new Error('Zbir ručne raspodjele mora biti jednak ukupnoj količini.');
   }
 
   return plan;

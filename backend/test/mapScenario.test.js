@@ -25,7 +25,7 @@ async function call(method, url, body) {
 
 const NORTH = 'Kraljevstvo Sjevera';
 const WEST = 'Zapadne Zemlje';
-const RIVER = 'Rijecne Zemlje';
+const RIVER = 'Riječne Zemlje';
 const NAMES = [NORTH, WEST, RIVER, 'Reach', 'Olujne Zemlje', 'Dorne'];
 
 const SCENARIO = {
@@ -49,7 +49,7 @@ test('validacija: nepoznata drzava, ponovljeno ime vojske, udjeli preko 100%, lo
   assert.match(normalizeMapScenario({ armies: { Narnija: [] } }, NAMES).error, /Narnija/);
   assert.match(normalizeMapScenario({ armies: { [NORTH]: [{ name: 'A' }], [WEST]: [{ name: ' a ' }] } }, NAMES).error, /ponavlja/);
   assert.match(normalizeMapScenario({ armies: { [NORTH]: [{ name: 'A', budgetSharePercent: 70 }, { name: 'B', budgetSharePercent: 40 }] } }, NAMES).error, /100%/);
-  assert.match(normalizeMapScenario({ relations: [{ a: NORTH, b: NORTH, value: 1 }] }, NAMES).error, /razlicite/);
+  assert.match(normalizeMapScenario({ relations: [{ a: NORTH, b: NORTH, value: 1 }] }, NAMES).error, /različite/);
   assert.match(normalizeMapScenario({ relations: [{ a: NORTH, b: WEST, value: 150 }] }, NAMES).error, /-100 do 100/);
   assert.match(normalizeMapScenario({ treaties: [{ kind: 'trade', a: NORTH, b: WEST }] }, NAMES).error, /traje od/);
   assert.match(normalizeMapScenario({ treaties: [{ kind: 'rat', a: NORTH, b: WEST }] }, NAMES).error, /Nepoznata/);
@@ -67,7 +67,7 @@ test('izmjena drzava u editoru: stavke obrisane drzave otpadaju', () => {
   const pruned = pruneMapScenario(SCENARIO, [NORTH, RIVER, 'Reach']);
   assert.deepEqual(Object.keys(pruned.armies), [NORTH]);
   assert.equal(pruned.relations.length, 1);
-  assert.equal(pruned.treaties.length, 1, 'sporazum sa obrisanom drzavom otpada');
+  assert.equal(pruned.treaties.length, 1, 'sporazum sa obrisanom državom otpada');
 });
 
 test('mapa cuva scenario; los scenario daje 400', async () => {
@@ -92,14 +92,14 @@ test('nova igra primjenjuje scenario: tacne vojske i udjeli, AI bez vojske, odno
   const armies = await all('SELECT a.name, a.state_id, sh.percent FROM simulation_armies a LEFT JOIN simulation_army_budget_shares sh ON sh.army_id = a.id WHERE a.simulation_id = ? ORDER BY a.id;', [simulationId]);
   const byState = (name) => armies.filter((army) => Number(army.state_id) === ids[name]);
   assert.deepEqual(byState(NORTH).map((army) => [army.name, Number(army.percent)]), [['Sjeverna vojska', 60], ['Nocna straza', 40]]);
-  assert.equal(byState(WEST).length, 0, 'scenario: drzava bez vojske, ni AI je ne dogeneriše');
-  assert.deepEqual(byState('Dorne').map((army) => army.name), ['Vojska Dorne'], 'drzava van scenarija dobija podrazumijevanu vojsku');
+  assert.equal(byState(WEST).length, 0, 'scenario: država bez vojske, ni AI je ne dogeneriše');
+  assert.deepEqual(byState('Dorne').map((army) => army.name), ['Vojska Dorne'], 'država van scenarija dobija podrazumijevanu vojsku');
   const [mandates] = await all('SELECT COUNT(*) AS total FROM simulation_mandates WHERE state_id = ? AND enabled = 1;', [ids[WEST]]);
-  assert.ok(Number(mandates.total) > 0, 'AI drzava bez vojske ipak dobija vladu');
+  assert.ok(Number(mandates.total) > 0, 'AI država bez vojske ipak dobija vladu');
 
   const [relation] = await all('SELECT value FROM simulation_relations WHERE simulation_id = ? AND state_a_id = ? AND state_b_id = ?;',
     [simulationId, Math.min(ids[NORTH], ids[RIVER]), Math.max(ids[NORTH], ids[RIVER])]);
-  assert.equal(Number(relation.value), 55, 'scenario zamjenjuje pocetnih -10 susjeda');
+  assert.equal(Number(relation.value), 55, 'scenario zamjenjuje početnih -10 susjeda');
   const treaties = await all("SELECT kind, end_turn FROM simulation_treaties WHERE simulation_id = ? AND status = 'active' ORDER BY id;", [simulationId]);
   assert.deepEqual(treaties.map((row) => [row.kind, row.end_turn === null ? null : Number(row.end_turn)]), [['alliance', null], ['non_aggression', 10]]);
 });

@@ -42,7 +42,7 @@ function planObsolete(army, params, takenIds) {
         surplus -= quantity;
         actions.push({
           stackId: stack.id, groupId: stack.groupId, quantity, name: stack.name, category,
-          reason: `${stack.name} x${quantity}: zastarjelo (${Math.round(stack.unitPoints)} poena < ${params.obsoletePercent}% od ${offer.name}), visak u Rezervi`
+          reason: `${stack.name} x${quantity}: zastarjelo (${Math.round(stack.unitPoints)} poena < ${params.obsoletePercent}% od ${offer.name}), višak u Rezervi`
         });
       });
   });
@@ -50,13 +50,13 @@ function planObsolete(army, params, takenIds) {
 }
 
 function obsoleteSkipNote(army, params) {
-  if (!params.retireObsolete) return 'povlacenje zastarjelog iz Rezerve je iskljuceno';
+  if (!params.retireObsolete) return 'povlačenje zastarjelog iz Rezerve je isključeno';
   if (army.reserveGroupId === null) return 'vojska nema grupu Rezerva';
   const best = bestOffer(army.offers);
-  if (!best) return 'nema ponude na marketu za poredjenje zastarjelosti';
+  if (!best) return 'nema ponude na marketu za poređenje zastarjelosti';
   const label = `${best.name} ${Math.round(best.points)} poena`;
   const inReserve = (army.stacks ?? []).some((stack) => stack.inReserve && !stack.inTransit && stack.quantity > 0);
-  if (!inReserve) return `u Rezervi nema naoruzanja (najbolja ponuda ${label})`;
+  if (!inReserve) return `u Rezervi nema naoružanja (najbolja ponuda ${label})`;
   return `zastarjelog u Rezervi nema (najbolja ponuda ${label})`;
 }
 
@@ -67,7 +67,7 @@ function planRetire(army, params) {
   if (actions.length) return { actions, skipped: [] };
   return {
     actions: [],
-    skipped: [`Nema naoruzanja ispod ${params.minConditionPercent}% stanja; ${obsoleteSkipNote(army, params)}.`]
+    skipped: [`Nema naoružanja ispod ${params.minConditionPercent}% stanja; ${obsoleteSkipNote(army, params)}.`]
   };
 }
 

@@ -31,7 +31,7 @@ test('bitka rezervise teritoriju i blokira drugu bitku istog poteza', async () =
   assert.equal(defenderAvailability.reserved, 100);
   assert.equal(defenderAvailability.available, 900);
 
-  await assert.rejects(() => createStandardBattle(scenario, { name: 'Druga bitka' }), /hladjenja/);
+  await assert.rejects(() => createStandardBattle(scenario, { name: 'Druga bitka' }), /hlađenja/);
 });
 
 test('sledeci potez izvrsava borbeni krug, nanosi gubitke i pomera front', async () => {
@@ -43,7 +43,7 @@ test('sledeci potez izvrsava borbeni krug, nanosi gubitke i pomera front', async
 
   assert.equal(detail.rounds.length, 1);
   assert.equal(detail.battle.roundsPlayed, 1);
-  assert.ok(detail.battle.frontPosition > 0, 'napadac sa jacim kopnenim fondom mora napredovati');
+  assert.ok(detail.battle.frontPosition > 0, 'napadač sa jačim kopnenim fondom mora napredovati');
   assert.ok(detail.defender.losses.quantity > 0, 'odbrana mora pretrpeti gubitke');
   assert.equal(detail.rounds[0].frontPositionBefore, 0);
   assert.equal(detail.rounds[0].frontPositionAfter, detail.battle.frontPosition);
@@ -70,10 +70,10 @@ test('cooldown dozvoljava novu bitku tek tri poteza posle prethodne', async () =
   await createStandardBattle(scenario);
 
   await executeSimulationNextTurn(scenario.simulationId);
-  await assert.rejects(() => createStandardBattle(scenario, { name: 'T+1' }), /hladjenja/);
+  await assert.rejects(() => createStandardBattle(scenario, { name: 'T+1' }), /hlađenja/);
 
   await executeSimulationNextTurn(scenario.simulationId);
-  await assert.rejects(() => createStandardBattle(scenario, { name: 'T+2' }), /hladjenja/);
+  await assert.rejects(() => createStandardBattle(scenario, { name: 'T+2' }), /hlađenja/);
 
   await executeSimulationNextTurn(scenario.simulationId);
   const detail = await getWarDetailRecord(scenario.simulationId, scenario.warId);
@@ -82,7 +82,7 @@ test('cooldown dozvoljava novu bitku tek tri poteza posle prethodne', async () =
   assert.equal(detail.war.cooldown.canCreateBattle, true);
   const { frontPosition, targetTerritory, backlineTerritory } = detail.activeBattles[0];
   assert.ok(Number.isInteger(frontPosition) && frontPosition <= targetTerritory && frontPosition >= -backlineTerritory,
-    'sreca kruga moze pomeriti izjednacen front, ali samo unutar cilja i zaledja');
+    'sreća kruga može pomeriti izjednacen front, ali samo unutar cilja i zaleđa');
   assert.equal(detail.activeBattles[0].roundsPlayed, 3);
 });
 
@@ -94,7 +94,7 @@ test('napadac zavrsava bitku tek na 50 procenata ciljane teritorije i teritorija
 
   await assert.rejects(
     () => concludeBattleRecord(scenario.simulationId, scenario.warId, battleId, { role: 'attacker' }),
-    /Napadac moze zavrsiti bitku/
+    /Napadač može završiti bitku/
   );
 
   await run('UPDATE simulation_battles SET front_position = 6 WHERE id = ?;', [battleId]);
@@ -158,7 +158,7 @@ test('pojacanja se dodaju aktivnoj bitci i ne mogu koristiti vec zakljucanu jedi
         side: 'attacker',
         groupIds: [scenario.attackerForce.groupId]
       }),
-    /vec angazovana/
+    /već angažovana/
   );
 });
 
@@ -171,7 +171,7 @@ test('bitka odbija cilj veci od raspolozive teritorije i strane bez kopnene komp
 
   await assert.rejects(
     () => createStandardBattle(scenario, { targetTerritory: 80, backlineTerritory: 80 }),
-    /prevazilazi raspolozivih/
+    /prevazilazi raspoloživih/
   );
 
   await assert.rejects(

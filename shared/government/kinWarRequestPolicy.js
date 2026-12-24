@@ -19,16 +19,16 @@ function round(value) {
 // enemies, allies, pactIds, landlessIds, joinableEnemyIds, foreignWarEnemyIds } (skupovi ID-jeva iz ugla stvorene drzave).
 function resolveKinWarTargetBlocker(input) {
   const target = Number(input.targetId);
-  if (target === input.movementId) return 'Drzava ne moze objaviti rat sama sebi.';
-  if (sameConfederationBloc(input.confederationOf, input.sponsorId, target)) return 'Meta je tvoja drzava ili je u tvojoj konfederaciji.';
+  if (target === input.movementId) return 'Država ne može objaviti rat sama sebi.';
+  if (sameConfederationBloc(input.confederationOf, input.sponsorId, target)) return 'Meta je tvoja država ili je u tvojoj konfederaciji.';
   if (sameConfederationBloc(input.confederationOf, input.movementId, target)) return 'Meta je u istoj konfederaciji sa njom.';
-  if (input.enemies.has(target)) return 'Vec je u ratu sa tom drzavom.';
-  if (input.joinableEnemyIds.has(target)) return 'Sa tom drzavom vec ratujes: trazi ulazak u taj rat.';
-  if (input.foreignWarEnemyIds?.has(target)) return 'Sa njom vodis rat za nezavisnost ili ustanak, a u njega trece drzave ne ulaze.';
-  if (input.landlessIds.has(target)) return 'Ta drzava nema teritoriju.';
+  if (input.enemies.has(target)) return 'Već je u ratu sa tom državom.';
+  if (input.joinableEnemyIds.has(target)) return 'Sa tom državom već ratuješ: traži ulazak u taj rat.';
+  if (input.foreignWarEnemyIds?.has(target)) return 'Sa njom vodiš rat za nezavisnost ili ustanak, a u njega treće države ne ulaze.';
+  if (input.landlessIds.has(target)) return 'Ta država nema teritoriju.';
   // Napad na clanicu uvodi njenu KF i clanice, pa savez sa bilo kojom od njih cini metu nemogucom.
-  if (resolveBlocStateIds(input.confederationOf, input.membersOf, target).some((id) => input.allies.has(id))) return 'Rat bi prekrsio njen savez.';
-  if (input.pactIds.has(target)) return 'Mirovni sporazum sa tom drzavom zabranjuje rat.';
+  if (resolveBlocStateIds(input.confederationOf, input.membersOf, target).some((id) => input.allies.has(id))) return 'Rat bi prekršio njen savez.';
+  if (input.pactIds.has(target)) return 'Mirovni sporazum sa tom državom zabranjuje rat.';
   return null;
 }
 
@@ -47,14 +47,14 @@ function kinWarSituation({ tensionParts = [], superiority = 0, targetRelation = 
   }
   if (!hasBorder) {
     value += KIN_WAR_REQUEST.NO_BORDER;
-    notes.push('nema zajednicku granicu');
+    notes.push('nema zajedničku granicu');
   }
   if (!sponsorAtWar) {
     value += KIN_WAR_REQUEST.SPONSOR_AT_PEACE;
-    notes.push('ti nisi u ratu sa tom drzavom');
+    notes.push('ti nisi u ratu sa tom državom');
   }
   // Odnos, nadmoc i slabost su vec opisani gore; ostaju povodi, pakt, UN, kasa i drugi ratovi.
-  tensionParts.filter((part) => part.value !== 0 && !/^(odnos|nadmoc|slabija vojska|bez povoda)/.test(part.label))
+  tensionParts.filter((part) => part.value !== 0 && !/^(odnos|nadmoć|slabija vojska|bez povoda)/.test(part.label))
     .forEach((part) => notes.push(part.label));
   return { value: Math.round(value), note: notes.join(', ') };
 }

@@ -8,8 +8,8 @@ const DECOR_TOOLS = [
   { key: 'select', label: 'Uredi rijeku', hint: 'Klikni rijeku, pa prevuci tačke. Klik na liniju dodaje tačku.' },
   { key: 'river', label: 'Nacrtaj rijeku', hint: 'Drži lijevo dugme i crtaj od izvora ka usucu.' },
   { key: 'lake', label: 'Jezero', hint: 'Klik dodaje jezero izabrane veličine.' },
-  { key: 'forestAdd', label: 'Suma +', hint: 'Prevlačenjem dodaj sumu.' },
-  { key: 'forestErase', label: 'Suma −', hint: 'Prevlačenjem obriši sumu.' },
+  { key: 'forestAdd', label: 'Suma +', hint: 'Prevlačenjem dodaj šumu.' },
+  { key: 'forestErase', label: 'Suma −', hint: 'Prevlačenjem obriši šumu.' },
   { key: 'road', label: 'Put', hint: 'Klikni prvi, pa drugi grad da ih povežeš putem.' },
   { key: 'erase', label: 'Gumica', hint: 'Klik briše rijeku, jezero ili put (crveno istaknut).' }
 ];
@@ -27,7 +27,7 @@ function DecorEditorPanel({ editor, toolKey, onToolChange, brushSize, onBrushSiz
   return (
     <aside className="decor-editor-panel">
       <div className="decor-editor-actions">
-        <GameButton onClick={editor.newLook} title="Novi raspored rijeka i suma (ručne izmjene ostaju)">Novi izgled</GameButton>
+        <GameButton onClick={editor.newLook} title="Novi raspored rijeka i šuma (ručne izmjene ostaju)">Novi izgled</GameButton>
         <GameButton variant="ghost" onClick={editor.undo} disabled={!editor.canUndo} title="Ctrl+Z">Poništi</GameButton>
         <GameButton variant="ghost" onClick={editor.redo} disabled={!editor.canRedo} title="Ctrl+Y">Ponovi</GameButton>
         <GameButton variant="ghost" onClick={editor.reset}>Podrazumijevano</GameButton>
