@@ -4,25 +4,26 @@ const CHRONICLE_SETTLED_EVENT = 'armiskop:chronicle-settled';
 // Bez znaka od Hronike (zahtjev visi) izvještaj se ipak otvara poslije ovog vremena.
 const CHRONICLE_DEADLINE_MS = 8000;
 
-const markerKey = (simulationId, playerId) => `armiskop.turn-report.read.${simulationId}.${playerId}`;
+const REPORT_MARKER = 'turn-report.read';
+const markerKey = (simulationId, playerId, name) => `armiskop.${name}.${simulationId}.${playerId}`;
 
 function announceChronicleSettled(simulationId) {
   globalThis.dispatchEvent?.(new CustomEvent(CHRONICLE_SETTLED_EVENT, { detail: { simulationId: Number(simulationId) } }));
 }
 
 // Potez čiji je izvještaj igrač zatvorio; null znači da ga na ovom računaru još nije vidio.
-function readReportMarker(simulationId, playerId) {
+function readReportMarker(simulationId, playerId, name = REPORT_MARKER) {
   try {
-    const raw = globalThis.localStorage?.getItem(markerKey(simulationId, playerId));
+    const raw = globalThis.localStorage?.getItem(markerKey(simulationId, playerId, name));
     return raw === null || raw === undefined || !Number.isInteger(Number(raw)) ? null : Number(raw);
   } catch {
     return null;
   }
 }
 
-function writeReportMarker(simulationId, playerId, turnNumber) {
+function writeReportMarker(simulationId, playerId, turnNumber, name = REPORT_MARKER) {
   try {
-    globalThis.localStorage?.setItem(markerKey(simulationId, playerId), String(turnNumber));
+    globalThis.localStorage?.setItem(markerKey(simulationId, playerId, name), String(turnNumber));
   } catch {
     // Bez skladišta izvještaj se poslije osvježavanja može otvoriti ponovo; nije greška.
   }

@@ -374,6 +374,10 @@ Poslije sata se redom otvaraju prikaz poteza, Hronika i izvještaj. Nikad nisu o
 dnu ploča sa spiskom promjena. Pokret na mapi uvijek prati i tekst. „Nastavi“ je jedina glavna radnja, a igra nikad ne čeka
 kraj animacije.
 
+**Veliki trenutak (REQ-SW-1439, #890)** je traka preko cijele igre, poslije prikaza na mapi i prije Hronike. Na krajevima su boje strana sa
+imenima ispod, a u sredini vrsta i datum, naslov od 68 px, jedna rečenica posljedice, „Nastavi“ i najviše jedna radnja. Bez ilustracija.
+Boje ulaze sa ivica, pa naslov, ukupno do 400 ms; uz smanjeno kretanje nema ulaska. Novi trenuci koriste isti ekran, najviše jedan po potezu.
+
 **Izvještaj poteza (REQ-SW-1383)** slijedi kada igrač zatvori Hroniku i ostaje dok ga ne zatvori. Lijevo je kasa: stvarno i najavljeno stanje
 jedno pored drugog, pa tabela sa oba iznosa po stavci i zbirom na dnu. U sredini je šta je propalo i šta traži odgovor, a desno
 pokazatelji države, vijesti kod nas i jedna iz svijeta. Na dnu su „Riješi zahtjeve“, „Otvori hroniku“ i „Na Središte“; glavna je ona
