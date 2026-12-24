@@ -15,11 +15,7 @@ import {
   resolveWizardStepIndex
 } from '../utils/newGameWizardUi';
 import {
-  applyConfederationExclusive,
-  applyModeChoice,
-  applyScenario,
-  describeWizardProblem,
-  initialPlayers
+  applyConfederationExclusive, applyModeChoice, applyScenario, applyWizardPatch, describeWizardProblem, initialPlayers
 } from '../utils/newGameWizardState';
 
 const CLEAR_ERROR = Object.freeze({ error: '', errorField: '' });
@@ -53,7 +49,7 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
     mountedRef.current = true;
     return () => { mountedRef.current = false; };
   }, []);
-  const update = useCallback((patch) => setWizard((current) => ({ ...current, ...(typeof patch === 'function' ? patch(current) : patch) })), []);
+  const update = useCallback((patch) => setWizard((current) => applyWizardPatch(current, typeof patch === 'function' ? patch(current) : patch)), []);
   const fail = useCallback((message, field = '') => update({ error: message, errorField: field, focusRequest: field ? { field } : null }), [update]);
 
   useEffect(() => {
@@ -165,7 +161,7 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
     }
   }, [navigate, update, wizard]);
 
-  // „Započni odmah“ (REQ-SW-1438): partija sa imenom i godinom scenarija, bez koraka Pregled.
+  // „Započni odmah“ (REQ-SW-1438): partija sa predloženim imenom i godinom scenarija, bez koraka Pregled.
   const startNow = useCallback(async () => {
     if (wizard.isSaving || !wizard.template) return;
     const problem = describeWizardProblem('states', wizard) ?? describeWizardProblem('briefing', wizard);

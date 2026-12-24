@@ -16829,4 +16829,26 @@ class statisticsOverviewUi921 <<module>> {
 }
 statisticsEventsService921 ..> StatisticsEvent921
 statisticsEventsUi921 ..> StatisticsEvent921
+
+' REQ-SW-1460: Biblioteka partija i predlog imena (#922)
+class libraryUi922 <<module>> {
+  +buildSavedGameFacts(entry)
+  +buildSavedGameMap(record, stateId)
+  +resolveEntryRole(entry)
+}
+class SavedGameEntry922 {
+  +myState: {id, name, treasury} | null
+  +turnNumber
+  +dateLabel
+  +lastPlayedLabel
+}
+class useSavedGameMap922 <<hook>> {
+  +record
+  +isLoading
+}
+class newGameName922 <<module>> {
+  +shortStateName(name)
+  +suggestGameName({mode, template, control, startYear})
+}
+libraryUi922 ..> SavedGameEntry922
 @enduml

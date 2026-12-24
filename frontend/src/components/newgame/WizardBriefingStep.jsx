@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { buildWizardSummary } from '../../utils/newGameSummaryUi';
+import { suggestGameName } from '../../utils/newGameName';
 import { fieldElementId } from '../../utils/newGameWizardState';
 import { useUiStyle } from '../../context/UiStyleContext';
 import { describeFirstGoal, findChosenSlot } from '../../utils/newGameStateProfile';
@@ -53,7 +54,7 @@ function StartIntro({ wizard, summary }) {
   );
 }
 
-// Korak 4 "Pregled" (REQ-SW-579, REQ-SW-961): ime partije (podrazumijevano ime scenarija), početna godina i
+// Korak 4 "Pregled" (REQ-SW-579, REQ-SW-961): ime partije (predlog po državi i godini, REQ-SW-1460), početna godina i
 // sažetak koji prikazuje tačno ono što se šalje: naziv, godinu, način igre, scenario i dodjelu država.
 function WizardBriefingStep({ wizard, actions }) {
   const desk = useUiStyle() === 'komanda';
@@ -61,7 +62,7 @@ function WizardBriefingStep({ wizard, actions }) {
   return (
     <div className="ng-briefing">
       <div className="ng-briefing-form">
-        <FormField label="Ime partije" help={`Prazno ime postaje „${wizard.template.name}“.`}>
+        <FormField label="Ime partije" help={`Prazno ime postaje „${suggestGameName(wizard)}“.`}>
           <input id={fieldElementId('name')} type="text" value={wizard.name} maxLength={120} onChange={(event) => actions.setName(event.target.value)} />
         </FormField>
         <FormField label="Početna godina" required help={`Od ${START_YEAR_MIN} do ${START_YEAR_MAX}.`} error={fieldError(wizard, 'startYear')}>

@@ -1,10 +1,11 @@
 import { listPlayableSlots } from '../../../shared/game/confederationPlay.js';
 import { resolveModeCapabilities } from '../../../shared/game/gameModes.js';
 import { isValidStartYear } from '../../../shared/game/index.js';
+import { suggestGameName } from './newGameName.js';
 import { resolveGameMode } from './gameModeUi.js';
 
 // Završni pregled nove igre (REQ-SW-961): isti naziv, godina i dodjela kao u zahtjevu koji se šalje
-// (buildWizardPayload): prazno ime postaje ime scenarija, a države bez igrača vode njihove vlade.
+// (buildWizardPayload): prazno ime postaje predloženo ime, a države bez igrača vode njihove vlade.
 
 function slotLabel(slot) {
   if (slot.kind === 'confederation') return `${slot.name} (konfederacija)`;
@@ -29,7 +30,7 @@ function buildWizardSummary(wizard) {
     modeTitle: resolveGameMode(wizard.mode)?.title ?? '',
     isSingle: capabilities.maxPlayers === 1,
     scenarioName: template?.name ?? '',
-    name: wizard.name.trim() || template?.name || '',
+    name: wizard.name.trim() || suggestGameName(wizard),
     startYear: isValidStartYear(year) ? String(year) : '',
     players
   };

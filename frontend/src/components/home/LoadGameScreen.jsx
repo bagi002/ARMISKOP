@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import useDeleteKey from '../../hooks/useDeleteKey';
 import useMenuKeyboard from '../../hooks/useMenuKeyboard';
 import useSavedGames from '../../hooks/useSavedGames';
+import { formatRoundedCurrency } from '../../utils/displayNumber';
 import { buildLoadGameEntries } from '../../utils/loadGameUi';
 import { readSeat } from '../../utils/multiplayerSeat';
 import { Chip, ConfirmDialog, GameButton, ViewState } from '../ui';
@@ -20,6 +21,7 @@ function SavedGameRow({ entry }) {
         <span className="mm-library-name" title={entry.name}>{entry.name}</span>
         <Chip tone={entry.mode.tone}>{entry.mode.title}</Chip>
       </span>
+      {entry.myState ? <span className="mm-library-meta is-state">{entry.myState.name} · {formatRoundedCurrency(entry.myState.treasury)}</span> : null}
       <span className="mm-library-meta">Potez {entry.turnNumber} · {entry.dateLabel} · {entry.lastPlayedLabel}</span>
     </>
   );
@@ -38,7 +40,7 @@ function LoadGameScreen({ onBack, desk = false }) {
     () => (simulations ? buildLoadGameEntries(simulations, { readSeat }) : NO_ENTRIES),
     [simulations]
   );
-  const items = useMemo(() => allItems.filter((entry) => matchesSearch(query, `${entry.name} ${entry.mapLabel} ${entry.mode.title}`)), [allItems, query]);
+  const items = useMemo(() => allItems.filter((entry) => matchesSearch(query, `${entry.name} ${entry.myState?.name ?? ''} ${entry.mapLabel} ${entry.mode.title}`)), [allItems, query]);
   const onActivate = useCallback((entry) => navigate(entry.to), [navigate]);
   const [selectedIndex, setSelectedIndex] = useMenuKeyboard(items, { onActivate, onBack, isPaused: Boolean(pendingDelete) });
   const selected = items[selectedIndex] ?? null;
@@ -67,7 +69,7 @@ function LoadGameScreen({ onBack, desk = false }) {
           <>
             {desk && allItems.length > 0 ? <label className="ks-library-search">
               <span>Pretraži partije</span>
-              <input type="search" value={query} placeholder="Naziv, mapa ili način igre" onChange={(event) => {
+              <input type="search" value={query} placeholder="Naziv, država, mapa ili način igre" onChange={(event) => {
                 setQuery(event.target.value);
                 setSelectedIndex(0);
               }} />

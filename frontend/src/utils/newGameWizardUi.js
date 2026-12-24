@@ -1,3 +1,4 @@
+import { suggestGameName } from './newGameName.js';
 import {
   chooseSingleOwnership,
   defaultOwnershipControl,
@@ -67,7 +68,7 @@ function validateWizardStep(stepKey, wizard) {
 function buildWizardPayload(wizard) {
   const usesSeats = resolveModeCapabilities(wizard.mode).usesSeats;
   return {
-    name: wizard.name.trim() || wizard.template.name,
+    name: wizard.name.trim() || suggestGameName(wizard),
     startYear: Number(wizard.startYear),
     mode: wizard.mode,
     mapTemplateId: wizard.template.id,

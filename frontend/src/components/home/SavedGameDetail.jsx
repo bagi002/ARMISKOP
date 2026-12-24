@@ -1,20 +1,25 @@
 import { useMemo } from 'react';
-import { buildSavedGameFacts, findScenarioForGame } from '../../utils/libraryUi';
+import useSavedGameMap from '../../hooks/useSavedGameMap';
+import { buildSavedGameFacts, buildSavedGameMap, findScenarioForGame } from '../../utils/libraryUi';
 import { Chip, GameButton } from '../ui';
 import LibraryFacts from './LibraryFacts';
 import LibraryPreview from './LibraryPreview';
 
-// Pregled izabrane sačuvane partije (REQ-SW-584, REQ-SW-960): karta scenarija ili neutralan pregled, naziv, mod,
-// datum, potez i uloga. "Nastavi" / "Uđi u partiju" vodi u postojeći tok; brisanje je odvojena radnja sa potvrdom.
+// Pregled izabrane sačuvane partije (REQ-SW-584, REQ-SW-960, REQ-SW-1460): sadašnja karta (do nje početna karta
+// scenarija ili neutralan pregled), naziv, mod, moja država, datum, potez i kasa. "Nastavi" / "Uđi u partiju" vodi u postojeći tok; brisanje je odvojena radnja sa potvrdom.
 function SavedGameDetail({ entry, catalog, onDelete, isDeleting, desk = false }) {
   const scenario = useMemo(() => findScenarioForGame(entry, catalog), [entry, catalog]);
   const facts = useMemo(() => buildSavedGameFacts(entry), [entry]);
+  const { record, isLoading: isMapLoading } = useSavedGameMap(entry.id);
+  const mini = useMemo(() => (record ? buildSavedGameMap(record, entry.myState?.id) : null), [record, entry.myState?.id]);
+  const current = mini ? { mini, label: `Sadašnja karta partije „${entry.name}“` } : null;
+  const startCaption = scenario ? `Početna karta scenarija „${scenario.name}“` : null;
   const isGm = entry.mode.key === 'gm' || entry.mode.key === 'gm_multiplayer';
   const resume = <GameButton variant="primary" to={entry.to} shortcut="Enter">{entry.actionLabel}</GameButton>;
   const remove = <GameButton variant="danger" onClick={onDelete} busy={isDeleting} busyLabel="Brisanje…" shortcut="Del">Obriši partiju</GameButton>;
   const preview = <LibraryPreview mapId={scenario?.id ?? null} version={scenario?.updatedAt ?? null}
-    caption={scenario ? `Početna karta scenarija „${scenario.name}“` : null}
-    neutralTitle={entry.mapLabel} neutralNote="Karta ove mape nije u katalogu scenarija." />;
+    current={current} caption={current ? `Sadašnja karta · ${entry.dateLabel}` : startCaption}
+    neutralTitle={entry.mapLabel} neutralNote={isMapLoading ? 'Učitavanje sadašnje karte…' : 'Ova partija nema kartu za prikaz.'} />;
   const factsAndPlayers = (
     <>
       <LibraryFacts facts={facts} />

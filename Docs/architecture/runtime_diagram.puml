@@ -8881,4 +8881,21 @@ Stats921 -> Stats921 : sačuvan izbor ili moja država i pet suparnika
 Stats921 -> Marks921 : događaji država na grafikonu
 Player921 -> Marks921 : prelaz mišem ili fokus
 Marks921 --> Player921 : datum i opis
+
+newpage Biblioteka partija i predlog imena (#922, REQ-SW-1460)
+actor "Igrač" as Player922
+participant "Biblioteka partija" as Library922
+participant "Server" as Server922
+Player922 -> Library922 : otvara biblioteku
+Library922 -> Server922 : GET /simulations
+Server922 --> Library922 : partije sa državama igrača i kasom
+Player922 -> Library922 : bira partiju
+Library922 --> Player922 : podaci i početna karta
+Library922 -> Server922 : GET /simulations/:id/map kad se izbor smiri
+alt partija ima mapu
+  Server922 --> Library922 : sadašnje vlasništvo
+  Library922 --> Player922 : sadašnja karta
+else nema mape ili greška
+  Library922 --> Player922 : ostaje početna karta ili neutralan pregled
+end
 @enduml
