@@ -1,0 +1,30 @@
+/* Nabavka „U toku“ (REQ-SW-1458): lijevo pregovori i tenderi po roku, desno detalj izabranog; svaka strana klizi u sebi. */
+.ks-market-panel-progress > .market-command-panel { height: 100%; min-height: 0; padding: 0; }
+.ks-market-panel-progress > .market-command-panel > div:not([hidden]) { height: 100%; min-height: 0; }
+.ks-progress { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr); height: 100%; min-height: 0; }
+.ks-progress-list { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--ks-crna); }
+.ks-progress-list > .ks-tone-quiet { margin: 0; padding: 0 14px 8px; }
+.ks-progress-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; padding: 8px 14px 6px; }
+.ks-progress-head .ui-tabs { border-bottom: 0; }
+.ks-progress-rows { flex: 1 1 auto; padding: 0 0 10px; }
+.ks-progress-rows .procurement-subline { display: block; font-size: calc(14px * var(--ks-slovo)); }
+.ks-progress-table td { vertical-align: top; }
+.ks-progress-table .ks-progress-turn { white-space: nowrap; }
+.ks-progress-kind { display: inline-block; padding: 1px 7px; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); font-size: calc(14px * var(--ks-slovo)); font-weight: 600; }
+.ks-progress-kind.is-tender { border-style: dashed; }
+
+.ks-progress-detail { container-type: inline-size; padding: 12px 16px 16px; }
+.ks-progress-detail:focus-visible { outline: 2px solid var(--ks-fokus); outline-offset: -2px; }
+.ks-progress-detail .tender-card { padding: 0; border: 0; background: none; box-shadow: none; }
+/* U koloni nema mjesta za tri strane pregovora jednu pored druge: ponuda je lijevo, a desno kontraponuda sa
+   slanjem i ispod nje razlika. */
+.ks-progress-detail .procurement-negotiation { display: grid; gap: 10px; }
+.ks-progress-detail .procurement-negotiation > .ui-button { justify-self: start; }
+.ks-progress-detail .negotiation-board:not(.is-closed) { grid-template: auto 1fr / minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+.ks-progress-detail .negotiation-board > .negotiation-offer { grid-row: 1 / span 2; }
+.ks-progress-detail .negotiation-board > .negotiation-diff { grid-area: 2 / 2; }
+.ks-progress-detail .negotiation-side { min-height: auto; }
+.ks-progress-detail .negotiation-side-scroll { overflow: visible; }
+
+.ks-market-screen .stats-metric-select { display: flex; align-items: center; gap: 8px; }
+.ks-market-screen .stats-metric-select select { min-width: 16rem; }

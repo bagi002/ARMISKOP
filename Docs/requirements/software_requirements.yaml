@@ -21081,3 +21081,17 @@
     „Izgradi univerzitet“ sa cijenom, koja otvara obrazac za gradnju u tom gradu. Kad grad već ima univerzitete, tu je i veza na
     njih. Bira se svaki grad: okupiran ili tuđi pokazuje razlog zašto gradnja nije moguća, a kad u kasi nema dovoljno, piše
     koliko nedostaje. Tabela ima pretragu po imenu, a izbor ostaje pri sortiranju i pretrazi (adresa universityCity).
+
+- id: REQ-SW-1458
+  name: Nabavka: pregovori i tenderi u spisku „U toku“
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #919. Dopuna REQ-SW-1050 i REQ-SW-1052 za Komandni sto. Kartice Pregovori i Tenderi zamjenjuje jedna kartica „U toku“.
+    Lijevo je spisak pregovora i tendera kupca sa oznakom vrste, rokom, najnižom ponuđenom vrijednošću i stanjem, poredan po
+    roku; bez roka je na kraju. Izabrani red desno otvara postojeći detalj pregovora ili tendera sa svim koracima, bez prozora.
+    Filter vrste nudi sve, pregovore ili tendere, a drugi filter predmete u toku ili završene, koji ostaju dostupni. Adrese
+    tab=negotiations i tab=tenders otvaraju isti spisak sa filterom vrste, a negotiation i tender biraju predmet. Poslije
+    potpisa, izbora ponude ili otkaza predmet ostaje izabran i filter ide za njim. „Raspiši tender“ otvara formu na mjestu
+    detalja. Broj na kartici su samo predmeti koji čekaju igrača: otvorene ponude i otvoreni tenderi sa bar jednom ponudom.
+    Pokazatelj na Statistici tržišta bira se padajućim izborom.

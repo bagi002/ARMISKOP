@@ -124,7 +124,7 @@ async function signContractOffer(simulationIdValue, negotiationIdValue, payload,
   const existing = await findContractByNegotiation(negotiationId);
   if (existing) return findContract(simulationId, existing.id);
   if (negotiation.status !== 'offered') throw conflictError('Ponuda više nije otvorena za potpis.', 'negotiation_closed');
-  if (negotiation.origin === 'tender' && !options.viaTender) throw conflictError('Ponuda je dio tendera; izaberi je na kartici Tenderi.', 'tender_offer');
+  if (negotiation.origin === 'tender' && !options.viaTender) throw conflictError('Ponuda je dio tendera; izaberi je u tom tenderu.', 'tender_offer');
   if (negotiation.offerVersion !== request.offerVersion) throw conflictError('Ponuda je u međuvremenu promijenjena; pregledaj novu verziju.', 'offer_version_changed');
 
   const context = await loadIndustryContext(simulationId, { negotiationHolds: true, excludeNegotiationId: negotiation.id });

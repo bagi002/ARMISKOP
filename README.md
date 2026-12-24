@@ -136,6 +136,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Hronika (REQ-SW-1455):** na naslovnoj se izdvaja najvažnija priča o igraču, sa najviše jednom radnjom dok predmet traje („Otvori pregovor“, „Pogledaj rat“, „Otvori odnose“). Zapis izdanja je isti za sve.
 - **Podešavanja (REQ-SW-1456):** „Veličina teksta“ (normalna ili veća) i „Hronika poslije poteza“ (otvori sama ili samo obavijesti). Važe odmah i pamte se na računaru.
 - **Narod (REQ-SW-1457):** red u tabeli gradova bira grad, a panel na ploči Obrazovanje pokazuje njegove podatke i radnju „Izgradi univerzitet“ sa cijenom. Okupiran grad pokazuje razlog.
+- **Nabavka (REQ-SW-1458):** kartica „U toku“ spaja pregovore i tendere po roku, a izabrani red desno otvara detalj sa svim radnjama. Broj na kartici je ono što čeka odgovor. Adrese `?tab=negotiations` i `?tab=tenders` otvaraju isti spisak sa filterom.
 - Stilovi (REQ-SW-593, REQ-SW-620): sve boje su tokeni u `frontend/src/styles/ui-tokens.css`, tema "Roza" je
   `ui-theme-pink.css` (mijenja i nekadasnje stare ekrane); nijedan CSS fajl nema vise od 200 linija; stari
   tokeni nisu dozvoljeni van fajlova tokena (`stylesConsolidation.test.js`). Igra je namijenjena iskljucivo za PC.
@@ -1029,8 +1030,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     otkup njihovih linija moze finansirati ulazak u novu kategoriju (ako fond i otkup pokrivaju trosak).
   - firma u krizi: dodatnih -3% cene za zalihu iznad poteza prognoze, proaktivne ponude samo sa zalihe i odmah
     prodaje konzervisanu liniju ako je visak ili kategorija u zetvi; poslednja linija kategorije sa prodajom ostaje.
-  - kartica **Pregovori**: moji pregovori i proaktivne ponude kompanija (za njih se pri potpisu bira vojska)
-  - kartica **Tenderi** (`?tab=tenders`, REQ-SW-287..292): drzava raspisuje tender (kategorija, kolicina, vojska,
+  - kartica **U toku** (REQ-SW-1458) spaja pregovore i tendere
+  - **Pregovori**: moji pregovori i proaktivne ponude kompanija (za njih se pri potpisu bira vojska)
+  - **Tenderi** (`?tab=tenders`, REQ-SW-287..292): drzava raspisuje tender (kategorija, kolicina, vojska,
     opciono rok "isporuka za najvise N poteza", minimalni napad/odbrana/zdravlje i min. poena po jedinici) i odmah dobija ponude svih
     kompanija; svaka ponuda pokazuje cenu po komadu, ukupnu cenu i avans zajedno i isporuku "za N-M poteza":
     - ponuda iz proizvodnje (REQ-SW-300): firma nudi iste varijante kao kad direktno trazis ponudu za njen model

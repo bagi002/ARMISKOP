@@ -91,13 +91,6 @@ tr.is-selected .ks-market-stat .bar-fill { fill: var(--ks-tekst); }
 }
 .ks-market-offer-facts dt { color: var(--ks-tih); }
 .ks-market-offer-facts dd { margin: 0; text-align: right; }
-.ks-market-tender-work {
-  display: grid;
-  grid-template-columns: minmax(16rem, 0.55fr) minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
-}
-.ks-market-tender-work > :only-child { grid-column: 1 / -1; }
 
 /* Nabavka (#800): izbor vojske u registru, nacrt i pregled prije slanja. */
 .ks-market-register-foot {

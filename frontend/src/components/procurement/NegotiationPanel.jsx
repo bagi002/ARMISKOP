@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { marketContractLink } from '../../utils/marketDeskUi';
+import { isProgressTab } from '../../utils/procurementProgressUi';
 import { toTargetPayload } from '../../utils/contractTermsUi';
 import useCounterDraft from '../../hooks/useCounterDraft';
 import { describeOfferDeadline } from '../../utils/negotiationDiffUi';
@@ -39,7 +40,7 @@ function NegotiationClock({ negotiation, timeline }) {
 function NegotiationPanel({ armies = [], negotiation, signedContract, timeline, isBusy, error, onSign, onCounter, onCancel, focusOnMount = false, simulationId, desk = false, buyerBudget }) {
   const { pathname, search } = useLocation();
   const origin = new URLSearchParams(search);
-  if (origin.get('tab') === 'negotiations') origin.set('negotiationScope', 'closed');
+  if (isProgressTab(origin.get('tab'))) origin.set('negotiation', negotiation.id);
   const contractId = signedContract?.id ?? negotiation.contractId;
   const contractLink = desk && contractId ? marketContractLink(simulationId, signedContract?.armyId ?? negotiation.armyId,
     contractId, `${pathname}?${origin}`) : null;

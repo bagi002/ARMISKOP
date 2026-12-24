@@ -46,7 +46,7 @@ test('sporo osvježavanje: tenderi prethodnog kupca se ne vide pod novim', async
   assert.match(market.text(), /#101/);
   await market.chooseBuyer(2);
   assert.doesNotMatch(market.text(), /#101/);
-  assert.match(market.text(), /Učitavanje tendera…/);
+  assert.match(market.text(), /Učitavanje pregovora i tendera…/);
   await market.answerTenders(2, [tender(202, 2)]);
   assert.match(market.text(), /#202/);
   await market.view.unmount();

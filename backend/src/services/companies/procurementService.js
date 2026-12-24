@@ -70,7 +70,7 @@ async function loadOpenNegotiation(simulationId, negotiationIdValue) {
   const negotiation = await findNegotiation(simulationId, parsePositiveInteger(negotiationIdValue, 'ID pregovora'));
   if (!negotiation) throw notFoundError('Pregovor nije pronađen.', 'negotiation_not_found');
   if (negotiation.status !== 'offered') throw conflictError('Pregovor više nije otvoren.', 'negotiation_closed');
-  if (negotiation.origin === 'tender') throw conflictError('Ponuda je dio tendera; izaberi je ili otkaži tender na kartici Tenderi.', 'tender_offer');
+  if (negotiation.origin === 'tender') throw conflictError('Ponuda je dio tendera; izaberi je u tom tenderu ili otkaži tender.', 'tender_offer');
   return negotiation;
 }
 

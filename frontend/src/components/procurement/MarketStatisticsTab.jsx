@@ -45,6 +45,7 @@ function MarketStatisticsTab({ simulationId }) {
       <MarketStatisticsSummary categories={record.market.categories} companies={record.companies} />
       <StatisticsMetricPanel
         title="Tržište po kategorijama"
+        metricSelect
         metrics={MARKET_METRICS}
         items={categories}
         turns={record.turns}
