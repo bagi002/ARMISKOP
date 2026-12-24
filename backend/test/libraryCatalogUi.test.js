@@ -33,10 +33,10 @@ test('SP, MP i GM partije na jednom spisku: "Nastavi" ili "Uđi u partiju" i ulo
   assert.deepEqual(list.map((entry) => entry.mode.key), ['single_player', 'multiplayer', 'gm', 'gm_multiplayer']);
   assert.deepEqual(list.map((entry) => entry.actionLabel), ['Nastavi', 'Nastavi kao Marko', 'Uđi u partiju', 'Uđi u partiju']);
   assert.deepEqual(list.map((entry) => entry.to), ['/simulations/4', '/simulations/7', '/simulations/9', '/simulations/11']);
-  assert.deepEqual(list.map(resolveEntryRole), ['Igrač Ana', 'Igrač Marko', 'Game master · sve države', 'Igrača biraš pri ulasku']);
+  assert.deepEqual(list.map(resolveEntryRole), [null, 'Marko', 'Game master · sve države', 'Igrača biraš pri ulasku']);
   assert.equal(resolveEntryRole(entries()[1]), 'Igrača biraš pri ulasku');
   assert.deepEqual(buildSavedGameFacts(list[0]).map((fact) => [fact.label, fact.value]),
-    [['Potez', 12], ['Datum', 'Mart 1951'], ['Države', 6], ['Uloga', 'Igrač Ana']]);
+    [['Potez', 12], ['Datum', 'Mart 1951'], ['Države', 6], ['Posljednje igranje', 'Prije 30 min']]);
 });
 
 test('karta partije je karta scenarija iz kataloga po imenu ili id-u; bez pogotka pregled je neutralan', () => {

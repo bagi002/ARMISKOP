@@ -21109,3 +21109,18 @@
     ne samo boja. Prelaz mišem ili fokus kaže datum i šta se desilo, a bliske oznake se spajaju u jednu sa brojem. Oznake se
     mogu isključiti i taj izbor se pamti. Izvor je samo objavljena Hronika završenih poteza: djelimičan mir, pregovori i krize
     koje nisu vijest ne šalju se, a događaj nosi samo države koje igrač vidi.
+
+- id: REQ-SW-1460
+  name: Biblioteka partija: moja država, kasa i sadašnja karta
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #922. Dopuna REQ-SW-960 i REQ-SW-961. Spisak partija i detalj prikazuju moju državu, datum u igri, potez, kasu i
+    vrijeme posljednjeg igranja. Moja država je ona koju je igrač posljednju vodio, inače prva. U Mrežnoj igri se zna tek kad
+    ovaj računar ima sjedište, a prije toga piše da se igrač bira pri ulasku. U Samostalnoj igri nema uloge ni imena igrača, a
+    dugme je „Nastavi“. Detalj pokazuje sadašnje vlasništvo na cijeloj mapi sa istaknutom mojom državom i njenim članicama. Ta
+    karta se učitava samo za izabranu partiju kad se izbor smiri; do tada stoji početna karta scenarija sa natpisom, a ako
+    partija nema mapu, početna karta ili neutralan pregled ostaju. Podaci svih partija stižu jednim upitom za igrače i države.
+    Stara partija bez igrača ili države prikazuje samo ono što ima. Pretraga obuhvata i ime države. Pri kreiranju Samostalne
+    igre predlaže se ime po državi i početnoj godini bez skraćenice, npr. „Jugoslavija 1945“; predlog prati izbor dok igrač ne
+    upiše svoje ime.

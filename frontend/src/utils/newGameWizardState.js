@@ -1,3 +1,4 @@
+import { suggestGameName } from './newGameName.js';
 import { chooseSingleOwnership, listPlayableSlots } from '../../../shared/game/confederationPlay.js';
 import { resolveModeCapabilities } from '../../../shared/game/gameModes.js';
 import { STATE_CONTROL } from '../../../shared/game/stateControl.js';
@@ -84,18 +85,26 @@ function carryControl(mode, previousTemplate, previousControl, template, playerC
 function applyScenario(current, template) {
   const previous = current.template;
   if (previous && previous.id === template.id) return { template, error: '', errorField: '' };
-  const nameIsDefault = !current.name.trim() || current.name === previous?.name;
+  const nameIsDefault = !current.name.trim() || current.name === suggestGameName(current);
   const yearIsDefault = !current.startYear || current.startYear === suggestedYear(previous);
+  const startYear = yearIsDefault ? suggestedYear(template) : current.startYear;
   const { control, notice } = carryControl(current.mode, previous, current.control, template, current.players.length);
   return {
     template,
-    name: nameIsDefault ? template.name : current.name,
-    startYear: yearIsDefault ? suggestedYear(template) : current.startYear,
+    name: nameIsDefault ? suggestGameName({ mode: current.mode, template, control, startYear }) : current.name,
+    startYear,
     control,
     notice,
     error: '',
     errorField: ''
   };
+}
+
+// Izmjena države, godine ili načina igre mijenja i ime dok ga igrač nije sam upisao (REQ-SW-1460).
+function applyWizardPatch(current, patch) {
+  const next = { ...current, ...patch };
+  const followsSuggestion = !('name' in patch) && current.template && current.name === suggestGameName(current);
+  return followsSuggestion ? { ...next, name: suggestGameName(next) } : next;
 }
 
 // Isti način igre čuva igrače i dodjelu; drugi način vraća dodjelu na početnu i to kaže.
@@ -137,6 +146,7 @@ export {
   applyConfederationExclusive,
   applyModeChoice,
   applyScenario,
+  applyWizardPatch,
   describeWizardProblem,
   fieldElementId,
   fitPlayersToMode,

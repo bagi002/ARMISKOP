@@ -5053,4 +5053,18 @@ Chart921 --> Rule921
 Chart921 --> Marks921
 Stats921 --> Events921 : /statistics
 Events921 --> Chronicle921
+
+' REQ-SW-1460: Biblioteka partija i predlog imena (#922)
+component "Biblioteka partija\n(LoadGameScreen)" as Library922
+component "Detalj partije\n(SavedGameDetail)" as Detail922
+component "Sadašnja karta\n(useSavedGameMap)" as Map922
+component "Spisak partija\n(simulationListRepository)" as List922
+component "Mapa partije\n(GET /map)" as MapApi922
+component "Predlog imena\n(newGameName)" as Name922
+component "Čarobnjak nove igre" as Wizard922
+Library922 --> List922 : /simulations
+Library922 --> Detail922
+Detail922 --> Map922
+Map922 --> MapApi922 : samo izabrana partija
+Wizard922 --> Name922
 @enduml

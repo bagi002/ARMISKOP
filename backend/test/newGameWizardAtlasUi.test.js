@@ -3,11 +3,12 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { React, loadFrontendModule, renderInRouter } from './frontendRenderHarness.js';
 import { GAME_MODES, describeQueryModeNotice, resolveCreationModeFromQuery } from '../../frontend/src/utils/gameModeUi.js';
+import { suggestGameName } from '../../frontend/src/utils/newGameName.js';
 import { buildWizardSummary } from '../../frontend/src/utils/newGameSummaryUi.js';
 import { buildWizardPayload, chooseSingleOwnership } from '../../frontend/src/utils/newGameWizardUi.js';
 import {
   applyModeChoice,
-  applyScenario,
+  applyScenario, applyWizardPatch,
   describeWizardProblem,
   fitPlayersToMode,
   isInlineField
@@ -29,7 +30,7 @@ const balkan = {
 const later = { id: 'balkan-97', name: 'Balkan 1997', suggestedStartYear: 1997, states: [{ name: 'Hrvatska' }, { name: 'Srbija' }, { name: 'Bugarska' }], scenario: nationalities(['Hrvatska', 'Srbija', 'Bugarska']) };
 const westeros = { id: 'westeros', name: 'Westeros', suggestedStartYear: 298, states: [{ name: 'Sjever' }, { name: 'Jug' }], scenario: nationalities(['Sjever', 'Jug']) };
 const empty = { stepIndex: 0, mode: null, template: null, players: [], control: {}, name: '', startYear: '', notice: '', error: '', errorField: '' };
-const step = (wizard, patch) => ({ ...wizard, ...patch });
+const step = applyWizardPatch;
 
 test('samostalna i mrežna igra su glavne kartice, GM ostaje pauziran', () => {
   const [sp, mp, gm, gmMp] = GAME_MODES;
@@ -65,13 +66,13 @@ test('povratak i ponovni izbor istog načina igre i scenarija čuvaju unos', () 
 test('promjena scenarija prenosi državu po imenu, a nevažeći izbor objašnjava', () => {
   let sp = step(empty, applyModeChoice(empty, 'single_player'));
   sp = step(sp, applyScenario(sp, balkan));
-  assert.equal(sp.name, 'Balkan');
+  assert.equal(sp.name, suggestGameName(sp));
   assert.equal(sp.startYear, '1950');
   sp = step(sp, { control: chooseSingleOwnership(balkan, 's0m0') });
   const moved = step(sp, applyScenario(sp, later));
   assert.equal(moved.control.s1, 0, 'Srbija ostaje izabrana i u novom scenariju');
   assert.equal(moved.notice, '');
-  assert.equal(moved.name, 'Balkan 1997', 'podrazumijevano ime prati scenarij');
+  assert.equal(moved.name, 'Srbija 1997', 'predloženo ime prati državu i godinu');
   assert.equal(moved.startYear, '1997');
   const lost = step(moved, applyScenario(moved, westeros));
   assert.match(lost.notice, /„Srbija“ ne postoji u scenariju „Westeros“.*više ne važi.*Izabrana je „Sjever“/);
