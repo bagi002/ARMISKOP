@@ -378,6 +378,10 @@ kraj animacije.
 imenima ispod, a u sredini vrsta i datum, naslov od 68 px, jedna rečenica posljedice, „Nastavi“ i najviše jedna radnja. Bez ilustracija.
 Boje ulaze sa ivica, pa naslov, ukupno do 400 ms; uz smanjeno kretanje nema ulaska. Novi trenuci koriste isti ekran, najviše jedan po potezu.
 
+**Brza pretraga (REQ-SW-1440, #891)** je prozor od 860 px pri vrhu ekrana: polje, red sa brojem rezultata, pa grupe po najviše pet redova
+(lijevo naziv, desno opis). Izabrani red ima crtu lijevo i udubljenu podlogu. Novi ekran se u nju dodaje preko glavnog menija, a radnja koja
+nešto troši ili završava potez samo vodi na svoje dugme.
+
 **Izvještaj poteza (REQ-SW-1383)** slijedi kada igrač zatvori Hroniku i ostaje dok ga ne zatvori. Lijevo je kasa: stvarno i najavljeno stanje
 jedno pored drugog, pa tabela sa oba iznosa po stavci i zbirom na dnu. U sredini je šta je propalo i šta traži odgovor, a desno
 pokazatelji države, vijesti kod nas i jedna iz svijeta. Na dnu su „Riješi zahtjeve“, „Otvori hroniku“ i „Na Središte“; glavna je ona

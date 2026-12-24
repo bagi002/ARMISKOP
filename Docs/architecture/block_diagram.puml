@@ -4795,4 +4795,15 @@ Moments890 --> Near890 : samo kad događaj nije moj
 Report890 --> Moments890 : moment, near
 Flow890 --> Report890 : GET /multiplayer/turn-report
 Flow890 --> Screen890
+
+' REQ-SW-1440: Brza pretraga cijele igre (#891)
+component "Ljuska igre\n(GameShell, HudSearchButton)" as Shell891
+component "Prozor pretrage\n(QuickSearch)" as Dialog891
+component "Indeks i rangiranje\n(quickSearchIndex, quickSearchMatch)" as Index891
+component "Posljednja mjesta\n(recentPlaces, localStorage)" as Recent891
+component "Pamćenje ekrana\n(screenMemory, screenRecords)" as Records891
+Shell891 --> Dialog891 : Ctrl+K, Cmd+K, lupa
+Dialog891 --> Index891
+Dialog891 --> Recent891
+Dialog891 --> Records891 : gradovi, fabrike, mapa, susjedi
 @enduml

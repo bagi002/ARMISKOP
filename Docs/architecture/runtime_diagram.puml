@@ -8565,4 +8565,21 @@ alt trenutak postoji i potez nije viđen
 end
 Moment890 -> Paper890 : otvori novine
 Paper890 -> Player890 : Hronika, pa izvještaj poteza
+
+newpage Brza pretraga cijele igre (#891, REQ-SW-1440)
+actor "Igrač" as Player891
+participant "GameShell" as Shell891
+participant "QuickSearch" as Search891
+participant "screenMemory" as Memory891
+participant "Server" as Server891
+Player891 -> Shell891 : Ctrl+K
+alt otvoren je drugi prozor ili tutorijal
+  Shell891 -> Player891 : ništa se ne otvara
+else
+  Shell891 -> Search891 : otvori
+  Search891 -> Memory891 : gradovi, fabrike, mapa, susjedi
+  Memory891 -> Server891 : GET samo za ono što nije upravo stiglo
+  Player891 -> Search891 : upis, strelice, Enter
+  Search891 -> Player891 : ekran ili dugme, bez izmjene partije
+end
 @enduml

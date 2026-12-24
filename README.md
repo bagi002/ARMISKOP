@@ -429,6 +429,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       8 Hronika, 9 Statistika, M Mapa; K/N/G Kreni, Napadni i Garnizon za izabranu jedinicu (REQ-SW-1436); u Podešavanjima (REQ-SW-1091) biraš „Jednim tasterom“, „Uz Shift“ ili
       „Isključene“ (pamti se u localStorage `armiskop.shortcuts`), a Esc, Enter, strelice i Alt+broj rade uvijek;
       prečice ne reaguju dok kucaš u polje
+    - **Ctrl+K** (Cmd+K) ili lupa u gornjoj traci: pretraga država, gradova, vojski, fabrika, ekrana i radnji, i bez kvačica; bez
+      upisa nudi posljednja otvorena mjesta. Strelice biraju, Enter otvara, Esc zatvara (REQ-SW-1440)
     - **Esc** zatvara najviši otvoreni dijalog ili bočnu fioku. Kada nema otvorenog panela, otvara meni pauze: Nastavi, **Tutorijal** (ponovni vođeni obilazak), **Podrska** (bug / unapredjenje / predlog; pamti stranicu i kreira **GitHub Issue** preko `POST /api/feedback`, REQ-SW-636/724; vidi `CONTRIBUTING.md`), Podešavanja (tema, kretanje i prečice), Promijeni igrača (MP), Učitaj partiju, Glavni meni; nacrt prijave ostaje dok je pauza otvorena, a fokus se po zatvaranju vraća otvaraču (REQ-SW-1092)
     - **First-play tutorijal** (REQ-SW-682..684): pri prvom ulasku u partiju (ovaj pregledac je jos nije otvarao) nudi se vođeni spotlight obilazak Sredista, HUD-a, komandne trake i glavnih ekrana; odabir se pamti u localStorage po partiji; ModeGuide (pravila moda) ostaje odvojen
     - **Pauza i Podrška** (REQ-SW-1310): otvori Pauzu tipkom Esc ili dugmetom u gornjoj traci. „Podrška“ pamti stranicu i nacrt dok je pauza otvorena. „Tutorijal“ ponavlja obilazak, a korak bez vidljive kontrole prikazuje objašnjenje i dugme za nastavak.

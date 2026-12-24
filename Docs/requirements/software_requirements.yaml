@@ -20829,3 +20829,18 @@
     osvježavanje ne ponavlja; prva posjeta samo pamti zatečeni potez. Ulazak traje do 400 ms, a uz sistemsko smanjeno kretanje
     ga nema. Ostali trenuci su u izvještaju poteza: moji pod „Kod nas“, a susjeda pod „Kod susjeda“. Hronika na podatak čeka
     najviše 4 sekunde. Tutorijal i GM partija ekran ne otvaraju. Ilustracija nema.
+
+- id: REQ-SW-1440
+  name: Brza pretraga cijele igre
+  status: In Review
+  refines: REQ-001
+  description: >
+    Issue #891. Ctrl+K, Cmd+K i lupa u gornjoj traci otvaraju pretragu cijele partije. Rezultati su po grupama: države, gradovi,
+    vojske i jedinice, fabrike, ekrani i radnje, najviše pet po grupi, uz ukupan broj. Prvo ide početak naziva, pa početak
+    riječi, pa sadržaj, pa opis; unutar toga moje, susjedi, pa ostalo. Tekst se poredi bez kvačica, a đ se nalazi i kao dj i kao
+    d. Prije upisa se vide posljednja otvorena mjesta i ekrani; pamte se samo adrese, po partiji i mjestu za stolom. Strelice
+    biraju, Enter otvara, Esc zatvara i vraća fokus, a čitač ekrana dobija broj rezultata. Prečica radi i iz polja za kucanje;
+    ne otvara se preko drugog prozora, obrade poteza ni tutorijala. Koriste se zapisi koje igra već šalje ekranima igrača: tuđi
+    grad i fabrika vode u registar, a tuđe vojske i jedinice se ne navode. Radnje ne troše ništa: „Završi potez“ samo vodi na
+    dugme, „Naruči naoružanje“ na Nabavku, a tu su i „Prikaži na mapi“, Podešavanja i Podrška. Odziv je ispod 100 ms uz 253
+    fabrike. Prečice 1–9, M i K za naredbu jedinici ostaju iste.
