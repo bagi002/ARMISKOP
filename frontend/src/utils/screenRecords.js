@@ -14,7 +14,7 @@ import { fetchKinSupport } from '../api/simulationKinSupportApi.js';
 import { fetchSimulationMap } from '../api/simulationMapApi.js';
 import { fetchContracts, fetchMarketOffers, fetchMarketOverview, fetchNegotiations, fetchTenders } from '../api/simulationProcurementApi.js';
 import { fetchArmyBudgets, fetchArmyShortages, fetchConfederationRules, fetchStateFinances } from '../api/simulationStateFinanceApi.js';
-import { fetchIndustryStatistics, fetchSimulationStatistics } from '../api/simulationStatisticsApi.js';
+import { fetchIndustryStatistics, fetchSimulationStatistics, fetchStateIndicators } from '../api/simulationStatisticsApi.js';
 import { fetchStateUprising } from '../api/simulationUprisingApi.js';
 import { fetchSimulationWarDetail, fetchSimulationWars } from '../api/simulationWarsApi.js';
 import { fetchSimulationArmyById, fetchSimulationById } from '../api/simulationsApi.js';
@@ -51,6 +51,7 @@ const screenRecords = Object.freeze({
   foreignState: define('tudja-drzava', loadForeignState),
   finances: define('kasa', fetchStateFinances),
   statistics: define('statistika', fetchSimulationStatistics),
+  indicators: define('pokazatelji', fetchStateIndicators),
   industryStatistics: define('statistika-kompanija', fetchIndustryStatistics),
   milestones: define('dogadjaji-drzave', fetchStateMilestones),
   relations: define('odnosi', fetchStateRelations),

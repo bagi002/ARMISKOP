@@ -16540,4 +16540,24 @@ class demandRulesUi899 <<module>> {
 demandRuleService899 ..> demandRulePolicy899
 demandRuleService899 ..> demandRuleRepository899
 demandRulesUi899 ..> demandRulePolicy899
+
+' REQ-SW-1445: Stanje države na Središtu (#905)
+class stateIndicatorService905 <<service>> {
+  +getStateIndicatorsRecord(simulationId, stateId)
+}
+class stateIndicatorRepository905 <<repository>> {
+  +listIndicatorHistory(simulationId, stateId, neighborIds, beforeTurn, limit)
+}
+class neighborPowers905 <<module>> {
+  +resolvePowerOf(confederationOf)
+  +collectNeighborPowers(input)
+  +loadNeighborPowers(simulationId, stateId)
+}
+class stateIndicatorsUi905 <<module>> {
+  +buildStateIndicators(record, target)
+  +isIndicatorsCompact(taskCount)
+  +formatShort(value)
+}
+stateIndicatorService905 ..> stateIndicatorRepository905
+stateIndicatorService905 ..> neighborPowers905
 @enduml

@@ -20901,3 +20901,20 @@
     kojom promjenom odnosa. Spisak pravila je u „Ekonomija → Konfederacija → Pravila republika“; svako se gasi jednim klikom i
     može se obrisati. Novi igrač nema nijedno pravilo. Pravila čita i mijenja samo vlasnik konfederacije; pravilo republike koja
     je izašla ne važi.
+
+- id: REQ-SW-1445
+  name: Stanje države na Središtu
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #905. Dopuna REQ-SW-954, REQ-SW-1401 i REQ-SW-1423. Ispod spiska „Za ovaj potez“ stoji ploča „Stanje države“ sa četiri
+    pokazatelja vođene države: kasa, stanovništvo, vojna snaga i prosječan odnos sa susjedima. Svaki ima sadašnju vrijednost,
+    razliku prema kraju prošlog poteza i liniju posljednjih 12 poteza, po istom pravilu kao Pregled države (REQ-SW-1384), a klik
+    otvara Ekonomiju, Narod, Vojsku ili Odnose. Uz naslov stoji teritorija sa promjenom i vodi na mapu. Brojevi se time sele iz
+    trake „Šta se promijenilo kod mene“, koja zadržava domaće događaje i dugmad, pa nijedan broj ne stoji dvaput. Susjed je isti
+    kao u „Prijetnje i saveznici“ (REQ-SW-1441): umjesto članice broji se njena konfederacija, a konfederacija ima granice svih
+    svojih članica. Odnos 0 ulazi u prosjek, a potez u kojem odnosi nisu zabilježeni ne prikazuje se kao nula. Kad spisak ima
+    više od četiri reda, pokazatelji su jedan red sa skraćenim brojem i smjerom, a puna vrijednost ostaje u nazivu veze. U prvom
+    potezu piše „trend poslije prvog poteza“. Država bez susjeda ima crticu i „nema susjeda“. Mapa zadržava svoju veličinu.
+    Pokazatelje čita samo vlasnik države; greška njihovog učitavanja ima svoje „Pokušaj ponovo“ i ne dira spisak zadataka. Stari
+    prikaz ostaje kakav je bio.

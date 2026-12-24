@@ -8648,4 +8648,18 @@ loop svaki nov zahtjev konfederacije igrača
   end
 end
 Turn899 -> Player899 : izvještaj: šta je pravilo odgovorilo
+
+newpage Stanje države na Središtu (#905, REQ-SW-1445)
+actor "Igrač" as Player905
+participant "StateIndicators" as Panel905
+participant "stateIndicatorService" as Service905
+Player905 -> Panel905 : otvara Središte
+Panel905 -> Service905 : GET states/:id/indicators
+Service905 --> Panel905 : sadašnje stanje i završeni potezi
+alt više od četiri zadatka
+  Panel905 -> Player905 : jedan red sa smjerom
+else
+  Panel905 -> Player905 : vrijednost, promjena i linija
+end
+Player905 -> Panel905 : klik otvara Ekonomiju, Narod, Vojsku ili Odnose
 @enduml

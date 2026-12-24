@@ -6,6 +6,7 @@ import { listActiveWarSides } from '../../repositories/premier/premierWarReposit
 import { loadNeighbors } from '../premier/premierWorldService.js';
 import { notFoundError } from '../warErrors.js';
 import { parsePositiveInteger } from '../simulationWarValidation.js';
+import { collectNeighborPowers, resolvePowerOf } from './neighborPowers.js';
 import { loadStateProfiles } from './stateProfileService.js';
 
 // Prijetnje i saveznici u miru (REQ-SW-1441, Issue #893). Konfederacija je jedna sila: njena vojska i vojske članica
@@ -45,16 +46,14 @@ async function getStateThreatsRecord(simulationIdValue, stateIdValue) {
     loadConfederationOfMembers(simulationId), listRelationRows(simulationId), loadNeighbors(simulationId), findTurnNumber(simulationId),
     listActiveWarSides(simulationId), listActiveTreaties(simulationId)
   ]);
-  const powerOf = (id) => confederationOf.get(Number(id)) ?? Number(id);
+  const powerOf = resolvePowerOf(confederationOf);
   const powers = groupByPower(profiles, powerOf);
   const pointsOf = (id) => sumPoints(powers.get(powerOf(id)) ?? []);
   const ownPower = powerOf(stateId);
   const ownIds = [...new Set([stateId, ownPower])];
   const relations = listRelationsOf(relationRows, stateId);
   const agreements = listOwnTreaties(treaties, ownIds, profiles, turnNumber);
-  // Republika gleda svoju granicu, a konfederacija granice svih članica.
-  const borderIds = own.isConfederation ? powers.get(ownPower).map((profile) => profile.stateId) : [stateId];
-  const neighbors = new Set(borderIds.flatMap((id) => [...(neighborsOf.get(id) ?? [])]).map(powerOf));
+  const neighbors = collectNeighborPowers({ stateId, confederationOf, neighborsOf });
   const enemies = new Set(wars.flatMap(({ sides }) => ['A', 'B'].filter((side) => sides[side].some((id) => ownIds.includes(id)))
     .flatMap((side) => sides[side === 'A' ? 'B' : 'A'])).map(powerOf));
 
