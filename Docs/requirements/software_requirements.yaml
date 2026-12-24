@@ -20884,3 +20884,20 @@
     sa pločom, pa imaju oznaku is-fill i zadržavaju cijeli red. Ploče u istom redu poravnate su po vrhu, a dvije ploče jedna
     ispod druge stoje jedna uz drugu. Pravilo stoji samo u ks-layout.css i nijedan ekran nema svoj izuzetak. Prazan registar
     ratova nudi jednu radnju: „Očisti pretragu“ dok je pretraga upisana, a inače „Vidi prijetnje“ ako igrač ima svoju državu.
+
+- id: REQ-SW-1444
+  name: Trajna pravila za zahtjeve republika
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #899. Dopuna REQ-SW-1410. Igrač iz same odluke bira „Ubuduće odgovaraj ovako“ i dobija obrazac popunjen odgovorom koji
+    je upravo izabrao. Pravilo ima granicu doprinosa, odgovor na granici i iznad nje (prihvati ili pitaj me), odgovor ispod nje
+    (odbij, ponudi granicu ili pitaj me) i opseg: sve republike ili izabrane. Pravilo jedne republike ima prednost nad opštim, a
+    novo pravilo istog opsega zamjenjuje staro. Zaštita „pitaj me kad je odnos ispod 0“ je u početku uključena. Pravilo se
+    primjenjuje na serveru, u potezu u kojem zahtjev nastane, prije ministra spoljnih poslova i istim putem kao ručni odgovor,
+    pa su posljedice iste. Igraču i dalje stižu: zahtjev koji traži i prava, zahtjev koji pravilo ne pokriva, zahtjev koji je
+    igrač ostavio otvoren, zahtjev republike koju vodi igrač i ponuda koja ne bi smanjila doprinos. Nezavisnost, rat, mir i
+    pristup konfederaciji pravilo nikad ne pokriva. Izvještaj poteza navodi šta je pravilo odgovorilo, kojim republikama i s
+    kojom promjenom odnosa. Spisak pravila je u „Ekonomija → Konfederacija → Pravila republika“; svako se gasi jednim klikom i
+    može se obrisati. Novi igrač nema nijedno pravilo. Pravila čita i mijenja samo vlasnik konfederacije; pravilo republike koja
+    je izašla ne važi.

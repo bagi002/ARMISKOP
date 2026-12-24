@@ -6,6 +6,7 @@ import { MINISTER_RETIRED_KIND } from '../../../../shared/government/ministerRet
 import useUiModule from '../../hooks/useUiModule';
 import { ministryAppointHref } from '../../utils/governmentDeskUi';
 import { GameButton } from '../ui';
+import DemandRuleOffer from './DemandRuleOffer';
 import RightsProposeActions from './RightsProposeActions';
 
 // Depese koje se samo procitaju (REQ-SW-664, REQ-SW-681). Penzija ministra nudi i imenovanje (REQ-SW-1368).
@@ -78,7 +79,7 @@ function IndependenceActions({ busy, onAnswer, deferButton }) {
 }
 
 // Zahtjev republike (REQ-SW-614): Prihvati trazeni doprinos, Kontra sa drugim doprinosom ili Odbij.
-function RightsDemandActions({ decision, busy, onAnswer, deferButton }) {
+function RightsDemandActions({ decision, simulationId, busy, onAnswer, deferButton }) {
   const requested = decision.payload?.contributionPercent ?? null;
   const [counter, setCounter] = useState(null);
   const counterValid = counter !== null && counter !== '' && Number(counter) >= 0 && Number(counter) <= 100;
@@ -106,6 +107,8 @@ function RightsDemandActions({ decision, busy, onAnswer, deferButton }) {
         <GameButton variant="ghost" disabled={busy} onClick={() => onAnswer('reject')}>Odbij</GameButton>
         {deferButton}
       </div>
+      {requested === null ? null : <DemandRuleOffer simulationId={simulationId ?? decision.simulationId} stateId={decision.stateId} disabled={busy}
+        readAnswers={() => [{ memberId: decision.payload.memberId, requested, answer: counter === null ? '' : 'counter', percent: counter }]} />}
     </div>
   );
 }
@@ -134,7 +137,7 @@ function PendingDecisionActions({
     );
   }
   if (decision.kind === 'confederation_rights_demand') {
-    return <RightsDemandActions decision={decision} busy={busy} onAnswer={onAnswer} deferButton={deferButton} />;
+    return <RightsDemandActions decision={decision} simulationId={simulationId} busy={busy} onAnswer={onAnswer} deferButton={deferButton} />;
   }
   if (decision.kind === 'confederation_rights_propose') {
     return <RightsProposeActions decision={decision} busy={busy} onAnswer={onAnswer} deferButton={deferButton} />;

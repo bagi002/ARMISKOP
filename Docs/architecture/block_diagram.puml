@@ -4841,4 +4841,19 @@ component "Prazan registar ratova\n(WarRegistryDesk, EmptyState)" as Empty898
 Layout898 --> Plate898
 Layout898 --> Fill898
 Plate898 --> Empty898
+
+' REQ-SW-1444: Trajna pravila za zahtjeve (#899)
+component "Pravilo iz odluke\n(DemandRuleOffer, DemandRuleForm)" as Offer899
+component "Spisak pravila\n(DemandRulesCard)" as Card899
+component "Izvještaj poteza\n(ReportRules, demandRulesUi)" as Report899
+component "Trajna pravila\n(demandRuleService)" as Service899
+component "Odluka pravila\n(demandRulePolicy)" as Policy899
+component "Odgovor na odluku\n(pendingDecisionService)" as Answer899
+database "simulation_demand_rules\nsimulation_demand_rule_answers" as Rules899
+Offer899 --> Service899 : POST government/demand-rules
+Card899 --> Service899 : active, remove
+Service899 --> Policy899
+Service899 --> Answer899
+Service899 --> Rules899
+Report899 --> Rules899 : ruleAnswers
 @enduml

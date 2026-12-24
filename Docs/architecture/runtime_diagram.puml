@@ -8628,4 +8628,24 @@ else dug registar
 else mapa, grafikon ili novine
   Plate898 -> Player898 : cijeli red (is-fill)
 end
+
+newpage Trajna pravila za zahtjeve (#899, REQ-SW-1444)
+actor "Igrač" as Player899
+participant "Odluka" as Dossier899
+participant "demandRuleService" as Service899
+participant "Obračun poteza" as Turn899
+participant "pendingDecisionService" as Answer899
+Player899 -> Dossier899 : Ubuduće odgovaraj ovako
+Dossier899 -> Service899 : POST demand-rules (granica, odgovori, opseg)
+Turn899 -> Service899 : applyDemandRules() poslije novih zahtjeva
+loop svaki nov zahtjev konfederacije igrača
+  Service899 -> Service899 : resolveDemandByRule()
+  alt pravilo pokriva zahtjev
+    Service899 -> Answer899 : answerPendingDecision()
+    Service899 -> Service899 : zapiši odgovor za izvještaj
+  else pitaj igrača
+    Service899 -> Player899 : zahtjev stiže kao depeša
+  end
+end
+Turn899 -> Player899 : izvještaj: šta je pravilo odgovorilo
 @enduml

@@ -45,7 +45,7 @@ function ConfederationDemand({ simulationId, decision, member, turnNumber, onRes
         Ustupak može poboljšati odnos za +{RELATION_DELTAS.rightsDemandAccepted}. Odbijanje ga mijenja za {RELATION_DELTAS.rightsDemandRejected}.
         {decision.payload?.contributionPercent != null ? ' Protivponuda mijenja doprinos i prihvata ostala zatražena prava.' : null}
       </p>
-      <PendingDecisionActions decision={decision} busy={busy} onAnswer={answer} canEdit />
+      <PendingDecisionActions decision={decision} simulationId={simulationId} busy={busy} onAnswer={answer} canEdit />
       {error ? <p className="negative" role="alert">{error}</p> : null}
     </section>
   );

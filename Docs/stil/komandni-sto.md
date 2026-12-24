@@ -141,6 +141,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 - **Visina ploče (REQ-SW-1443):** `.ks-plate` je visoka koliko i sadržaj, najviše koliko i red. Samo mapa, grafikon i strana novina dobijaju `is-fill`. Ekran ne upisuje svoju visinu ploče.
 
 - **Zajednička odluka:** isti zahtjevi više strana su jedna depeša i jedna tabela. Red nosi posljedicu oba odgovora i sam odgovor, a zbir i jedno slanje stoje na dnu (REQ-SW-1410).
+- **Trajno pravilo:** pravi se iz same odluke, popunjeno izabranim odgovorom, i nikad se ne uključuje samo. Šta je pravilo uradilo piše u izvještaju poteza (REQ-SW-1444).
 
 ## Raspored usvojenih ekrana
 

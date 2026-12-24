@@ -289,6 +289,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   posljednjem potezu; pocetna partije je "Srediste".
 - **Zahtjevi republika** (REQ-SW-1410): zahtjevi iz istog poteza stižu kao jedna depeša. U tabeli se porede, „Prihvati sve“ ili
   „Odbij sve“ popuni odgovore, a za svaku republiku se može odabrati izuzetak ili kontraponuda prije jednog slanja.
+  „Ubuduće odgovaraj ovako“ (REQ-SW-1444) pravi trajno pravilo; spisak pravila je u „Ekonomija → Konfederacija → Pravila republika“.
 - **Središte** (REQ-SW-954): naslov je država koju vodiš. „Za ovaj potez“ (REQ-SW-1401) je jedan spisak u tri grupe:
   „Ističe sada“ (propada na kraju ovog poteza), „Čeka odluku“ (kasniji rokovi, ponude mira, predlozi, glasanja u UN-u,
   prazna mjesta u vladi, manjak opreme, kasa koja ide u minus) i „Može bolje“ (novac koji stoji, nezaposlenost, slobodni
