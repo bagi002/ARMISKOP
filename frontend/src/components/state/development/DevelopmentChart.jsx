@@ -49,11 +49,14 @@ function DevelopmentChart({ chart }) {
       </div>
       <div className="ks-dev-x" aria-hidden="true">{chart.xTicks.map((tick) => <span key={tick.key} style={{ left: `${tick.x}%` }}>{tick.text}</span>)}</div>
       <p className="visually-hidden" aria-live="polite">{point ? `${point.date}: ${point.text}. ${point.events.map((event) => event.title).join('. ')}` : ''}</p>
-      <table className="visually-hidden">
-        <caption>{chart.label} po potezima</caption>
-        <thead><tr><th scope="col">Potez</th><th scope="col">Vrijednost</th><th scope="col">Događaji</th></tr></thead>
-        <tbody>{points.map((row) => <tr key={row.turn}><th scope="row">{row.date}, potez {row.turn}</th><td>{row.text}</td><td>{row.events.map((event) => event.title).join('; ')}</td></tr>)}</tbody>
-      </table>
+      {/* Tabela se ne da suziti na 1 px, pa je skriva omotač. */}
+      <div className="visually-hidden">
+        <table>
+          <caption>{chart.label} po potezima</caption>
+          <thead><tr><th scope="col">Potez</th><th scope="col">Vrijednost</th><th scope="col">Događaji</th></tr></thead>
+          <tbody>{points.map((row) => <tr key={row.turn}><th scope="row">{row.date}, potez {row.turn}</th><td>{row.text}</td><td>{row.events.map((event) => event.title).join('; ')}</td></tr>)}</tbody>
+        </table>
+      </div>
     </div>
   );
 }

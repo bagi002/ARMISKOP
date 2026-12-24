@@ -1,0 +1,8 @@
+/* Veličina teksta iz Podešavanja (REQ-SW-1456). Sva slova u pikselima množe se sa --ks-slovo, a rem prati veličinu slova stranice. */
+:root { --ks-slovo: 1; }
+:root[data-text-size='large'] { --ks-slovo: 1.1; font-size: calc(16px * var(--ks-slovo)); }
+/* Trake pune do ruba: uz veća slova štede razmake, da nijedna rubrika ni iznos ne budu odsječeni. */
+:root[data-text-size='large'] .paper-tabs button { padding-inline: 5px; }
+/* Traka Nabavke nosi šest kartica, tri iznosa i dva izbora: njena slova ostaju normalna. */
+:root[data-text-size='large'] .ks-market-bar { --ks-slovo: 1; }
+:root[data-text-size='large'] .ks-market-bar .ks-bar-facts { column-gap: 12px; }

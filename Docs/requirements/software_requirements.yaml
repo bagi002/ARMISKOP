@@ -21057,3 +21057,15 @@
     pregovor, „Pogledaj rat“ dok igrač ratuje, ili „Otvori odnose“ za diplomatsku vijest iz posljednjeg izdanja, ako druga
     država postoji. Server uz pročitano izdanje šalje sadašnje stanje tih predmeta (subjects), van zapisa u bazi. Bez tog
     podatka i za staro izdanje list se čita bez radnje.
+
+- id: REQ-SW-1456
+  name: Veličina teksta i otvaranje Hronike u Podešavanjima
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #909. Dopuna REQ-SW-959. Podešavanja, iz glavnog menija i iz Pauze, dobijaju dva izbora. „Veličina teksta“ je normalna
+    ili veća (1,1 puta): sva slova u pikselima množe se sa --ks-slovo, a novine se odmah prelome ponovo. Izuzetak je traka
+    Nabavke, čija slova ostaju normalna, jer bi iznosi bili odsječeni. Uz veća slova stranica nema skrola, a natpisi nisu
+    odsječeni na 1920 x 1080. „Hronika poslije poteza“ je „Otvori sama“ ili „Samo obavijesti“: tada se novine ne otvaraju, nego
+    stiže jedno obavještenje sa naslovom i vezom na izdanje, a izvještaj poteza slijedi odmah. Oba izbora važe odmah i pamte se
+    na računaru; oštećen zapis vraća normalna slova i samostalno otvaranje. Izbor za kretanje se ne vraća.

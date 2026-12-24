@@ -32,7 +32,7 @@
   border-radius: var(--ks-oblina);
   background: var(--ks-okvir);
   color: var(--ks-tekst);
-  font: 600 16px/1.1 var(--ui-font-body);
+  font: 600 calc(16px * var(--ks-slovo))/1.1 var(--ui-font-body);
   white-space: nowrap;
 }
 .ks-map-command:hover, .ks-map-view-popover > .gs-popover-trigger:hover { background: var(--ks-uzdignuto); }
@@ -45,7 +45,7 @@
 .ks-map-view-popover .gs-popover { top: calc(100% + 5px); background: var(--ks-plocha); border-color: var(--ks-ivica); }
 .ks-map-view-options { display: grid; gap: 6px; padding: 7px; }
 .ks-map-view-options label { display: flex; gap: 7px; align-items: center; white-space: nowrap; }
-.ks-map-fog { color: var(--ks-tih); font-size: 15px; padding: 0 6px; }
+.ks-map-fog { color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); padding: 0 6px; }
 .ks-map-screen .map-hud { display: block; inset: 0; }
 .ks-map-screen .map-detail-slot {
   position: absolute;
@@ -70,9 +70,9 @@
   box-shadow: var(--ks-dubina-plocha);
   color: var(--ks-tekst);
 }
-.ks-map-screen .map-float-head .ui-title { font: 700 26px/1.1 var(--ks-naslovi); }
+.ks-map-screen .map-float-head .ui-title { font: 700 calc(26px * var(--ks-slovo))/1.1 var(--ks-naslovi); }
 .ks-map-screen .map-detail { gap: .45rem; padding: .65rem; }
-.ks-map-screen :is(.map-float-kind, .map-float-facts dt) { color: var(--ks-tih); font-size: 16px; }
+.ks-map-screen :is(.map-float-kind, .map-float-facts dt) { color: var(--ks-tih); font-size: calc(16px * var(--ks-slovo)); }
 .ks-map-screen .map-float-facts {
   padding: 7px 8px;
   background: var(--ks-udubljeno);
@@ -142,12 +142,12 @@
   background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha));
   box-shadow: var(--ks-dubina-dugme);
   color: var(--ks-tekst);
-  font: 700 19px/1.1 var(--ks-naslovi);
+  font: 700 calc(19px * var(--ks-slovo))/1.1 var(--ks-naslovi);
 }
 :is(.ks-map-screen, .ks-task) .map-unit-orders.is-primary button:not(:disabled, [aria-disabled='true']):hover { border-color: var(--ks-akcija); }
 :is(.ks-map-screen, .ks-task) .map-unit-orders.is-primary button.active { border-color: var(--ks-akcija); background: var(--ks-udubljeno); box-shadow: inset 0 -3px var(--ks-akcija), var(--ks-dubina-udubljeno); }
 :is(.ks-map-screen, .ks-task) .map-unit-orders.is-primary .ks-symbol { width: 33px; height: 22px; }
-:is(.ks-map-screen, .ks-task) .map-unit-orders.is-primary kbd { position: absolute; top: 3px; right: 5px; color: var(--ks-tih); font: 600 13px/1 var(--ui-font-body); }
+:is(.ks-map-screen, .ks-task) .map-unit-orders.is-primary kbd { position: absolute; top: 3px; right: 5px; color: var(--ks-tih); font: 600 calc(13px * var(--ks-slovo))/1 var(--ui-font-body); }
 :is(.ks-map-screen, .ks-task) .map-unit-orders button[aria-disabled='true'] { border-style: dashed; background: var(--ks-udubljeno); box-shadow: none; color: var(--ks-tih); cursor: not-allowed; }
-:is(.ks-map-screen, .ks-task) .map-unit-orders.is-secondary button { min-height: 32px; font-size: 15px; }
-:is(.ks-map-screen, .ks-task) .map-unit-lock { margin: 0; color: var(--ks-tih); font-size: 14px; line-height: 1.3; }
+:is(.ks-map-screen, .ks-task) .map-unit-orders.is-secondary button { min-height: 32px; font-size: calc(15px * var(--ks-slovo)); }
+:is(.ks-map-screen, .ks-task) .map-unit-lock { margin: 0; color: var(--ks-tih); font-size: calc(14px * var(--ks-slovo)); line-height: 1.3; }

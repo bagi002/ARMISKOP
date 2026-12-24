@@ -75,7 +75,7 @@
   text-transform: uppercase;
   color: var(--ui-gold);
 }
-.chronicle-timeline-when small { color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
+.chronicle-timeline-when small { color: var(--ui-dim); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 
 .chronicle-timeline-body {
   display: grid;

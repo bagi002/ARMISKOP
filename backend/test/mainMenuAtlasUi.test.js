@@ -55,10 +55,10 @@ test('MP pregled kaže kao koji igrač se nastavlja ili da se igrač bira pri ul
   assert.equal(open.seatNote, 'Igrača biraš pri ulasku');
 });
 
-test('podešavanja nude paletu boja i prečice sa vrijednošću u natpisu, bez teme i kretanja', () => {
-  assert.deepEqual(buildSettingsItems({ theme: 'pink' }).map((item) => item.label), ['Boje: Roza', 'Prečice: Jednim tasterom', 'Zvuk: 50', 'Nazad']);
-  assert.deepEqual(buildSettingsItems({ theme: 'standard', shortcuts: 'shift' }).map((item) => item.label), ['Boje: Standardne', 'Prečice: Uz Shift', 'Zvuk: 50', 'Nazad']);
-  assert.equal(buildSettingsItems({ theme: 'standard', shortcuts: 'off' })[1].label, 'Prečice: Isključene');
+test('podešavanja nude paletu boja, veličinu teksta, Hroniku i prečice sa vrijednošću u natpisu, bez teme i kretanja', () => {
+  assert.deepEqual(buildSettingsItems({ theme: 'pink' }).map((item) => item.label), ['Boje: Roza', 'Veličina teksta: Normalna', 'Hronika poslije poteza: Otvori sama', 'Prečice: Jednim tasterom', 'Zvuk: 50', 'Nazad']);
+  assert.deepEqual(buildSettingsItems({ theme: 'standard', textSize: 'large', chronicle: 'notice', shortcuts: 'shift' }).map((item) => item.label), ['Boje: Standardne', 'Veličina teksta: Veća', 'Hronika poslije poteza: Samo obavijesti', 'Prečice: Uz Shift', 'Zvuk: 50', 'Nazad']);
+  assert.equal(buildSettingsItems({ theme: 'standard', shortcuts: 'off' })[3].label, 'Prečice: Isključene');
 });
 
 test('meni iscrtava sekundarni red u istom navu, a pregled pravo ime, mod i potez', () => {

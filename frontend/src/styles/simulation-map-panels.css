@@ -34,7 +34,7 @@
 .map-legend-scale { margin: 0.5rem 0 0; color: var(--ui-dim); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
 .map-legend-battle {
   display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--ui-red-deep); color: var(--ui-ink); font-size: 11px;
+  background: var(--ui-red-deep); color: var(--ui-ink); font-size: calc(11px * var(--ks-slovo));
   box-shadow: -2px 0 0 0 var(--ui-red-bright), 2px 0 0 0 var(--ui-blue);
 }
 .map-legend-battle.is-guerrilla { border: 1px dashed var(--ui-orange); background: none; box-shadow: none; color: var(--ui-orange); }

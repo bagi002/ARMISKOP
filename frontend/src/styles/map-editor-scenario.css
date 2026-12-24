@@ -20,7 +20,7 @@
 .me-scenario-kf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
 .me-scenario-mode select {
   width: 100%; padding: 7px 9px; background: var(--ui-bg); color: var(--ui-ink); border: 1px solid var(--ui-line);
-  font: 14px var(--ui-font-body); text-transform: none; letter-spacing: 0;
+  font: calc(14px * var(--ks-slovo)) var(--ui-font-body); text-transform: none; letter-spacing: 0;
 }
 
 @media (max-width: 720px) {
@@ -45,7 +45,7 @@
 .me-goal-remove { margin-left: auto; }
 .me-field select {
   width: 100%; padding: 7px 9px; background: var(--ui-bg); color: var(--ui-ink); border: 1px solid var(--ui-line);
-  font: 14px var(--ui-font-body); text-transform: none; letter-spacing: 0;
+  font: calc(14px * var(--ks-slovo)) var(--ui-font-body); text-transform: none; letter-spacing: 0;
 }
 .me-field select:focus { border-color: var(--ui-focus); }
 .me-goal-band { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--ui-line); border-left: 3px solid var(--ui-gold); }

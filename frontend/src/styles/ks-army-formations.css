@@ -23,18 +23,18 @@
 .ks-formation-layouts .ui-tab { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 6px 18px 7px 14px; border-right: 1px solid var(--ks-linija); border-radius: 0; color: var(--ks-tih); text-align: left; }
 .ks-formation-layouts .ui-tab .ks-symbol { width: 39px; height: 26px; }
 .ks-formation-layouts .ui-tab > span { display: grid; }
-.ks-formation-layouts .ui-tab strong { font: 700 23px/1.05 var(--ks-naslovi); }
-.ks-formation-layouts .ui-tab small { font-size: 14px; font-weight: 400; line-height: 1.2; white-space: nowrap; }
+.ks-formation-layouts .ui-tab strong { font: 700 calc(23px * var(--ks-slovo))/1.05 var(--ks-naslovi); }
+.ks-formation-layouts .ui-tab small { font-size: calc(14px * var(--ks-slovo)); font-weight: 400; line-height: 1.2; white-space: nowrap; }
 .ks-formation-layouts .ui-tab:hover { background: var(--ks-uzdignuto); color: var(--ks-tekst); }
 .ks-formation-desk .ks-formation-layouts .ui-tab[aria-pressed='true'] { background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha-vrh)); box-shadow: none; color: var(--ks-tekst); }
 .ks-formation-layouts .ui-tab[aria-pressed='true'] .ks-symbol { color: var(--ks-akcija-jaca); }
 
 /* Vid vojske: prekidač uz naslov koji kaže šta je prikazano. */
 .ks-formation-scope { min-width: 200px; margin-left: 4px; }
-.ks-formation-scope h2 { margin: 0; font: 700 28px/1.05 var(--ks-naslovi); white-space: nowrap; }
-.ks-formation-scope p { margin: 0; color: var(--ks-tih); font-size: 14px; font-variant-numeric: tabular-nums; line-height: 1.25; white-space: nowrap; }
+.ks-formation-scope h2 { margin: 0; font: 700 calc(28px * var(--ks-slovo))/1.05 var(--ks-naslovi); white-space: nowrap; }
+.ks-formation-scope p { margin: 0; color: var(--ks-tih); font-size: calc(14px * var(--ks-slovo)); font-variant-numeric: tabular-nums; line-height: 1.25; white-space: nowrap; }
 :is(.ks-formation-branch, .ks-formation-levels) .ui-tabs { gap: 2px; margin: 0; padding: 3px; border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
-:is(.ks-formation-branch, .ks-formation-levels) .ui-tab { min-height: 32px; padding: 3px 13px; color: var(--ks-tih); font-size: 16px; font-weight: 600; white-space: nowrap; }
+:is(.ks-formation-branch, .ks-formation-levels) .ui-tab { min-height: 32px; padding: 3px 13px; color: var(--ks-tih); font-size: calc(16px * var(--ks-slovo)); font-weight: 600; white-space: nowrap; }
 :is(.ks-formation-branch, .ks-formation-levels) .ui-tab:hover { color: var(--ks-tekst); }
 .ks-formation-desk :is(.ks-formation-branch, .ks-formation-levels) .ui-tab[aria-pressed='true'] { background: linear-gradient(var(--ks-ivica), var(--ks-uzdignuto) 60%); box-shadow: var(--ks-dubina-dugme); color: var(--ks-tekst); }
 .ks-formation-desk :is(.ks-formation-branch, .ks-formation-levels, .ks-formation-filters) .ui-tab::after { content: none; }
@@ -47,11 +47,11 @@
 .ks-formation-filters { display: flex; align-items: center; gap: 6px; color: var(--ks-tih); }
 .ks-formation-filters > .ks-symbol { width: 33px; height: 22px; margin: 0 -6px; padding: 0; border: 0; background: none; color: var(--ks-tih); }
 .ks-formation-filters .ui-tabs { flex-wrap: wrap; gap: 4px; margin: 0; }
-.ks-formation-filters .ui-tab { min-height: 28px; padding: 1px 8px; border: 1px solid var(--ks-linija); color: var(--ks-tih); font-size: 15px; font-weight: 400; white-space: nowrap; }
+.ks-formation-filters .ui-tab { min-height: 28px; padding: 1px 8px; border: 1px solid var(--ks-linija); color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); font-weight: 400; white-space: nowrap; }
 .ks-formation-filters .ui-tab:hover { border-color: var(--ks-ivica); color: var(--ks-tekst); }
 .ks-formation-desk .ks-formation-filters .ui-tab[aria-pressed='true'] { border-color: var(--ks-tekst); background: var(--ks-udubljeno); box-shadow: none; color: var(--ks-tekst); }
 .ks-formation-filters .ui-tab[aria-pressed='true']::before { content: '✓'; margin-right: 5px; }
-.ks-formation-filters .ui-tab .ui-chip { margin-left: 6px; padding: 0; border: 0; background: none; color: inherit; font-size: 15px; font-weight: 700; }
+.ks-formation-filters .ui-tab .ui-chip { margin-left: 6px; padding: 0; border: 0; background: none; color: inherit; font-size: calc(15px * var(--ks-slovo)); font-weight: 700; }
 
 /* Karta: preko cijele površine, do ivica ekrana; alatke su na njoj kao na glavnoj mapi. */
 .ks-formation-map { position: relative; display: flex; flex-direction: column; padding: 4px; }
@@ -70,11 +70,11 @@
 .ks-formation-map .map-zoom-controls button { width: 36px; height: 30px; border: 0; border-radius: 0; background: transparent; }
 .ks-formation-map .map-zoom-controls button + button { border-left: 1px solid var(--ks-linija); }
 .ks-formation-map .map-zoom-controls button:hover { background: var(--ks-uzdignuto); }
-.ks-formation-map .map-zoom-level { top: auto; right: 8px; bottom: 8px; left: auto; width: 110px; padding: 1px; background: var(--ks-udubljeno); font-size: 13px; text-align: center; }
+.ks-formation-map .map-zoom-level { top: auto; right: 8px; bottom: 8px; left: auto; width: 110px; padding: 1px; background: var(--ks-udubljeno); font-size: calc(13px * var(--ks-slovo)); text-align: center; }
 .ks-formation-map .map-unit-depth { top: auto; right: 126px; bottom: 8px; left: auto; flex-direction: row; align-items: center; gap: 2px 5px; width: auto; border-color: var(--ks-ivica); background: var(--ks-plocha); transform: none; }
 .ks-formation-map .map-unit-depth button { min-width: 32px; min-height: 40px; align-content: center; padding: 2px 6px; }
-.ks-formation-map .map-unit-depth button strong { font-size: 14px; }
-.ks-formation-map .map-unit-depth-title { padding: 0 3px; font-size: 14px; }
+.ks-formation-map .map-unit-depth button strong { font-size: calc(14px * var(--ks-slovo)); }
+.ks-formation-map .map-unit-depth-title { padding: 0 3px; font-size: calc(14px * var(--ks-slovo)); }
 .ks-formation-map .map-unit-depth button small { display: none; }
 .is-map > .ks-formation-map .map-zoom-controls, .is-map > .ks-formation-map .map-zoom-level { right: 428px; bottom: 36px; }
 .is-map > .ks-formation-map .map-zoom-level { bottom: 14px; }
@@ -82,14 +82,14 @@
 .is-list .ks-formation-map-tools { bottom: 8px; left: 8px; }
 
 /* Šta igrač upravo radi na karti: crtanje prostora ili izbor cilja naređenja. */
-.ks-formation-map .map-frame-hint { top: 84px; bottom: auto; left: 14px; max-width: 1050px; padding: 8px 14px; border: 1px solid var(--ks-akcija); border-left-width: 4px; border-radius: var(--ks-oblina); background: var(--ks-udubljeno); color: var(--ks-tekst); font-size: 16px; }
-.is-list .ks-formation-map .map-frame-hint { top: 10px; left: 10px; max-width: calc(100% - 20px); font-size: 15px; }
+.ks-formation-map .map-frame-hint { top: 84px; bottom: auto; left: 14px; max-width: 1050px; padding: 8px 14px; border: 1px solid var(--ks-akcija); border-left-width: 4px; border-radius: var(--ks-oblina); background: var(--ks-udubljeno); color: var(--ks-tekst); font-size: calc(16px * var(--ks-slovo)); }
+.is-list .ks-formation-map .map-frame-hint { top: 10px; left: 10px; max-width: calc(100% - 20px); font-size: calc(15px * var(--ks-slovo)); }
 /* Čiji se prostor vidi: nivo, pa rod, pa bataljoni bez formacije tog nivoa. Uz uputstvo za crtanje prelazi u red ispod. */
 .ks-formation-levels { position: absolute; top: 84px; left: 14px; z-index: 2; display: flex; align-items: center; gap: 0 10px; padding: 4px 6px 4px 12px; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: var(--ks-plocha); box-shadow: var(--ks-dubina-dugme); }
 .map-frame-hint ~ .ks-formation-levels, .ks-army-map-stage ~ .ks-formation-levels { top: 136px; }
 .ks-formation-levels[inert] { opacity: 0.55; }
-.ks-formation-levels > span { font: 700 18px/1.1 var(--ks-naslovi); }
-.ks-formation-loose { display: flex; align-items: center; gap: 7px; min-height: 32px; padding: 3px 9px; border: 1px solid var(--ks-linija); border-radius: var(--ks-oblina); background: transparent; color: var(--ks-tekst); font: 400 15px/1.2 var(--ui-font-body); cursor: pointer; }
+.ks-formation-levels > span { font: 700 calc(18px * var(--ks-slovo))/1.1 var(--ks-naslovi); }
+.ks-formation-loose { display: flex; align-items: center; gap: 7px; min-height: 32px; padding: 3px 9px; border: 1px solid var(--ks-linija); border-radius: var(--ks-oblina); background: transparent; color: var(--ks-tekst); font: 400 calc(15px * var(--ks-slovo))/1.2 var(--ui-font-body); cursor: pointer; }
 .ks-formation-loose:hover { border-color: var(--ks-ivica); background: var(--ks-uzdignuto); }
 .ks-formation-loose > span { width: 30px; height: 6px; border: 1px solid var(--ks-crna); background: repeating-linear-gradient(90deg, var(--ks-tekst) 0 6px, var(--ks-crna) 6px 12px); }
 .ks-army-map-stage { position: absolute; top: 84px; left: 14px; z-index: 2; padding: 3px; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: var(--ks-plocha); box-shadow: var(--ks-dubina-dugme); }
@@ -109,12 +109,12 @@
 }
 .ks-formation-empty { padding: 18px; color: var(--ks-tih); }
 .ks-formation-foot { display: flex; align-items: center; gap: 4px 8px; }
-.ks-formation-foot > span { padding-left: 4px; font-size: 14px; }
+.ks-formation-foot > span { padding-left: 4px; font-size: calc(14px * var(--ks-slovo)); }
 .ks-formation-foot .ui-tabs { margin: 0 auto 0 0; }
-.ks-formation-foot .ui-tab { min-height: 30px; padding: 2px 10px; font-size: 15px; }
-.ks-formation-foot .ui-button { min-height: 30px; padding: 2px 9px; font-size: 15px; }
+.ks-formation-foot .ui-tab { min-height: 30px; padding: 2px 10px; font-size: calc(15px * var(--ks-slovo)); }
+.ks-formation-foot .ui-button { min-height: 30px; padding: 2px 9px; font-size: calc(15px * var(--ks-slovo)); }
 
-.ks-formation-table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.ks-formation-table { width: 100%; border-collapse: collapse; font-size: calc(15px * var(--ks-slovo)); font-variant-numeric: tabular-nums; }
 .ks-formation-table thead th {
   position: sticky;
   top: 0;
@@ -122,7 +122,7 @@
   padding: 5px 6px;
   background: var(--ks-plocha);
   color: var(--ks-tih);
-  font-size: 14px;
+  font-size: calc(14px * var(--ks-slovo));
   font-weight: 600;
   letter-spacing: 0;
   text-align: right;
@@ -142,7 +142,7 @@
 .ks-formation-table .is-city { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; }
 .ks-formation-table .is-branch { background: var(--ks-okvir); }
 .ks-formation-table :is(.is-branch, .is-formation) .ks-formation-pick { font-weight: 700; }
-.ks-formation-table .is-branch .ks-formation-pick { font: 700 19px/1 var(--ks-naslovi); }
+.ks-formation-table .is-branch .ks-formation-pick { font: 700 calc(19px * var(--ks-slovo))/1 var(--ks-naslovi); }
 .ks-formation-table tbody tr.is-within { background: color-mix(in srgb, var(--ks-akcija) 10%, var(--ks-udubljeno)); }
 .ks-formation-table tbody tr.is-selected { background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha-vrh)); box-shadow: inset 3px 0 var(--ks-akcija); }
 .ks-formation-table tbody tr.is-drop { outline: 2px dashed var(--ks-akcija-jaca); outline-offset: -2px; }
@@ -153,11 +153,11 @@
 .ks-formation-name.depth-3 { padding-left: 50px; }
 .ks-formation-name.depth-4 { padding-left: 68px; }
 .ks-formation-name > :is(svg, .ui-muted, .ks-formation-tag) { flex: none; }
-.ks-formation-name .ui-muted { font-size: 14px; }
-.ks-formation-toggle { flex: none; width: 20px; height: 24px; padding: 0; border: 0; background: none; color: var(--ks-tih); font-size: 14px; cursor: pointer; }
+.ks-formation-name .ui-muted { font-size: calc(14px * var(--ks-slovo)); }
+.ks-formation-toggle { flex: none; width: 20px; height: 24px; padding: 0; border: 0; background: none; color: var(--ks-tih); font-size: calc(14px * var(--ks-slovo)); cursor: pointer; }
 .ks-formation-toggle:hover { color: var(--ks-tekst); }
 .ks-formation-pick { min-width: 0; padding: 2px 0; overflow: hidden; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-overflow: ellipsis; cursor: pointer; }
-.ks-formation-tag { padding: 0 5px; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); color: var(--ks-tih); font-size: 13px; }
+.ks-formation-tag { padding: 0 5px; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); color: var(--ks-tih); font-size: calc(13px * var(--ks-slovo)); }
 .ks-formation-tag.is-battle { border-color: var(--ks-los); background: var(--ks-udubljeno); color: var(--ks-los); }
 .ks-formation-fill { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; }
 .ks-formation-fill .ui-fill-bar { width: 52px; min-width: 52px; }

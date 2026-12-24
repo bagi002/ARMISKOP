@@ -18,7 +18,7 @@
 .se-shortage span { color: var(--ui-ink-soft); }
 .se-shortage-mark {
   display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
-  background: var(--ui-red); color: var(--ui-bg); font: 700 15px var(--ui-font-mono); font-variant-numeric: tabular-nums;
+  background: var(--ui-red); color: var(--ui-bg); font: 700 calc(15px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums;
 }
 
 /* Tok novca: stize / placa se */
@@ -66,7 +66,7 @@
 .se-segmented { display: inline-flex; border: 1px solid var(--ui-line); background: var(--ui-surface); }
 .se-segmented button {
   padding: 6px 12px; border: 0; background: transparent; color: var(--ui-ink-soft); cursor: pointer;
-  font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em;
+  font: calc(12px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em;
 }
 .se-segmented button + button { border-left: 1px solid var(--ui-line); }
 .se-segmented button:focus-visible { outline-offset: -2px; }

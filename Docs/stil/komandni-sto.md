@@ -120,6 +120,8 @@ Ploče su razmaknute 10–14 px, a od ivice ekrana 14 px (`--ks-rub`). Ugao je z
 | Zaglavlje tabele, oznaka uz broj | 14–15 px |
 | Najmanje slovo | 13 px |
 
+Svaka veličina slova u pikselima piše se kao `calc(15px * var(--ks-slovo))`, da prati izbor „Veličina teksta“ iz Podešavanja (REQ-SW-1456). Uz veća slova (1,1) ekran i dalje mora stati bez skrola stranice i bez odsječenog sadržaja. Traka koja je već puna do ruba štedi razmake u `text-size.css`.
+
 Dugmad i natpisi nisu ispisani velikim slovima.
 
 ## Dijelovi

@@ -8812,4 +8812,24 @@ Reader907 -> Personal907 : personalizeEdition()
 Personal907 --> Reader907 : priča o igraču na vrhu
 Reader907 -> Personal907 : resolveStoryAction()
 Personal907 --> Player907 : najviše jedna radnja ispod glavne priče
+
+newpage Veličina teksta i otvaranje Hronike (#909, REQ-SW-1456)
+actor "Igrač" as Player909
+participant "Podešavanja" as Settings909
+participant "screenPreferences" as Choices909
+participant "useChronicleAutoOpen" as Open909
+participant "Obavještenja" as Toast909
+Player909 -> Settings909 : Veličina teksta: Veća
+Settings909 -> Choices909 : textSize.apply('large')
+Choices909 --> Player909 : slova su odmah veća
+Player909 -> Settings909 : Hronika: Samo obavijesti
+Settings909 -> Choices909 : chronicleOpening.apply('notice')
+...sljedeći potez...
+Open909 -> Choices909 : chronicleOpening.get()
+alt samo obavijesti
+  Open909 -> Toast909 : naslov i veza na izdanje
+  Open909 --> Player909 : izvještaj poteza slijedi odmah
+else otvori sama
+  Open909 --> Player909 : novine preko cijelog ekrana
+end
 @enduml

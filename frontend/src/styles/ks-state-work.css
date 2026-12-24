@@ -25,8 +25,8 @@
 }
 .ks-state-map-column .so-trend:hover { background: var(--ks-uzdignuto); }
 .ks-state-map-column .so-trend[aria-pressed='true'] { border-color: var(--ks-akcija); background: var(--ks-uzdignuto); }
-.ks-state-map-column .so-trend-value { font: 700 25px/1 var(--ks-naslovi); }
-.ks-state-map-column :is(.so-trend-label, .so-trend-hint) { font: 600 15px/1.2 var(--ui-font-body); text-transform: none; letter-spacing: 0; }
+.ks-state-map-column .so-trend-value { font: 700 calc(25px * var(--ks-slovo))/1 var(--ks-naslovi); }
+.ks-state-map-column :is(.so-trend-label, .so-trend-hint) { font: 600 calc(15px * var(--ks-slovo))/1.2 var(--ui-font-body); text-transform: none; letter-spacing: 0; }
 .ks-state-map-column .so-trend-hint { color: var(--ks-tih); }
 
 .ks-state-brief, .ks-territory-brief, .ks-territory-registry {
@@ -52,10 +52,10 @@
 .ks-state-brief .so-queue-item .ui-button { grid-column: 2; justify-self: start; }
 .ks-state-brief .so-queue-tag, .ks-state-brief .so-link, .ks-state-brief .so-equation small,
 .ks-state-brief .so-flow-head, .ks-state-brief .so-relation-label, .ks-state-brief .so-war-meta {
-  font: 600 15px/1.3 var(--ui-font-body); letter-spacing: 0; text-transform: none;
+  font: 600 calc(15px * var(--ks-slovo))/1.3 var(--ui-font-body); letter-spacing: 0; text-transform: none;
 }
-.ks-state-brief .so-equation b { font: 700 20px/1.25 var(--ks-naslovi); }
-.ks-state-brief .so-queue-text span, .ks-state-brief .so-note { font-size: 16px; }
+.ks-state-brief .so-equation b { font: 700 calc(20px * var(--ks-slovo))/1.25 var(--ks-naslovi); }
+.ks-state-brief .so-queue-text span, .ks-state-brief .so-note { font-size: calc(16px * var(--ks-slovo)); }
 .ks-state-brief .so-relation { grid-template-columns: auto minmax(0, 1fr) minmax(2.5rem, 20%) 2rem; }
 .ks-state-brief .so-link { display: inline-flex; min-height: 32px; align-items: center; }
 .ks-state-brief h4 { margin: 4px 0 8px; color: var(--ks-tih); }
@@ -70,7 +70,7 @@
 .ks-takeover-row summary {
   cursor: pointer;
   padding: 4px 2px;
-  font-size: 16px;
+  font-size: calc(16px * var(--ks-slovo));
   font-weight: 600;
   color: var(--ks-tih);
   list-style-position: inside;
@@ -90,25 +90,25 @@
   box-shadow: var(--ks-dubina-udubljeno);
   color: var(--ks-tekst);
 }
-.ks-takeover-body .player-state-takeover-copy { color: var(--ks-tih); font-size: 15px; line-height: 1.4; }
-.ks-takeover-body .player-state-takeover-label { display: grid; gap: 4px; max-width: 100%; font-size: 15px; }
+.ks-takeover-body .player-state-takeover-copy { color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); line-height: 1.4; }
+.ks-takeover-body .player-state-takeover-label { display: grid; gap: 4px; max-width: 100%; font-size: calc(15px * var(--ks-slovo)); }
 .ks-takeover-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.ks-takeover-confirm-copy { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ks-tekst); }
+.ks-takeover-confirm-copy { margin: 0; font-size: calc(16px * var(--ks-slovo)); line-height: 1.45; color: var(--ks-tekst); }
 
 .ks-state-work .ui-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--ks-linija); }
 .ks-state-work .ui-tab[aria-pressed='true'] {
   background: var(--ks-uzdignuto); color: var(--ks-tekst); box-shadow: inset 0 -3px var(--ks-akcija);
 }
 .ks-territory-registry > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
-.ks-territory-registry h2, .ks-territory-brief h2, .ks-territory-brief h3 { margin: 0; font: 700 29px/1.1 var(--ks-naslovi); }
-.ks-territory-brief h3 { margin-top: 12px; font-size: 25px; }
+.ks-territory-registry h2, .ks-territory-brief h2, .ks-territory-brief h3 { margin: 0; font: 700 calc(29px * var(--ks-slovo))/1.1 var(--ks-naslovi); }
+.ks-territory-brief h3 { margin-top: 12px; font-size: calc(25px * var(--ks-slovo)); }
 .ks-territory-brief { grid-template-rows: auto minmax(0, 1fr) auto; }
 .ks-territory-indicators { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
 .ks-territory-indicators .ui-stat {
   padding: 8px 10px; overflow-wrap: anywhere; background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno);
 }
-.ks-territory-indicators .ui-stat-value { font: 700 25px/1.1 var(--ks-naslovi); }
-.ks-territory-indicators .ui-stat-label { font: 600 15px/1.25 var(--ui-font-body); text-transform: none; letter-spacing: 0; }
+.ks-territory-indicators .ui-stat-value { font: 700 calc(25px * var(--ks-slovo))/1.1 var(--ks-naslovi); }
+.ks-territory-indicators .ui-stat-label { font: 600 calc(15px * var(--ks-slovo))/1.25 var(--ui-font-body); text-transform: none; letter-spacing: 0; }
 .ks-territory-brief .state-cities-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .ks-territory-links { display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--ks-linija); padding-top: 10px; }
 .ks-territory-cities {
@@ -118,11 +118,11 @@
   display: grid; min-height: 0; gap: 8px; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
 }
 .ks-territory-cities :is(.education-toolbar, .education-chips) { display: flex; flex-wrap: wrap; gap: 6px; }
-.ks-territory-cities .education-chip { font: 600 15px/1.2 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
+.ks-territory-cities .education-chip { font: 600 calc(15px * var(--ks-slovo))/1.2 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
 .ks-territory-cities .education-chip.active { background: var(--ks-uzdignuto); box-shadow: inset 0 -2px var(--ks-akcija); color: var(--ks-tekst); }
 .ks-territory-cities .education-search { min-width: 10rem; }
 .ks-state-territory .ui-table-wrap { min-height: 0; background: var(--ks-udubljeno); }
-.ks-state-territory .ui-table :is(th, td) { font-size: 16px; overflow-wrap: anywhere; }
+.ks-state-territory .ui-table :is(th, td) { font-size: calc(16px * var(--ks-slovo)); overflow-wrap: anywhere; }
 .ks-state-territory .ui-table tbody :is(td, th) { border-bottom: 1px solid var(--ks-linija); }
 .ks-state-work :is(button, a, input, select, [tabindex]):focus-visible { outline: 2px solid var(--ks-fokus); outline-offset: -2px; }
 .ks-state-report { padding: 16px; }

@@ -17,7 +17,7 @@
 .ks-city-head.ks-bar { margin-bottom: 0; box-shadow: inset 4px 0 var(--ks-drzava), inset 0 1px var(--ks-sjaj-ivice), 0 4px 12px var(--ks-sjena); }
 .ks-city-head .ks-bar-title { align-items: center; }
 .ks-city-head .ks-bar-title h1 { overflow: hidden; flex: 0 1 auto; max-width: 24rem; text-overflow: ellipsis; white-space: nowrap; }
-.ks-bar-facts dd small { margin-left: 7px; color: var(--ks-tih); font: 600 14px/1.2 var(--ui-font-body); }
+.ks-bar-facts dd small { margin-left: 7px; color: var(--ks-tih); font: 600 calc(14px * var(--ks-slovo))/1.2 var(--ui-font-body); }
 .ks-city-unemployment.tone-red dd { color: var(--ks-los); }
 .ks-city-unemployment.tone-green dd { color: var(--ks-dobar); }
 .ks-city-screen .city-factory-unemployment { min-width: 9rem; padding-right: 0.6rem; border-right: 1px solid var(--ks-linija); }

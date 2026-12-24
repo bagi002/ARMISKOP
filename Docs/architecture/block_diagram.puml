@@ -4994,4 +4994,19 @@ Service907 --> Reader907 : izdanje i subjects
 Reader907 --> Personal907 : personalizeEdition()
 Reader907 --> Story907
 Story907 --> Personal907 : resolveStoryAction()
+
+' REQ-SW-1456: Veličina teksta i otvaranje Hronike (#909)
+component "Podešavanja\n(SettingsScreen)" as Settings909
+component "Izbori na računaru\n(screenPreferences)" as Choices909
+database "localStorage" as Store909
+component "Veličina slova\n(text-size.css, --ks-slovo)" as Letters909
+component "Otvaranje Hronike\n(useChronicleAutoOpen)" as Open909
+component "Obavještenje sa vezom\n(ChroniclePopup, ToastProvider)" as Notice909
+component "Prelom novina\n(usePaperPages)" as Paper909
+Settings909 --> Choices909
+Choices909 --> Store909
+Choices909 --> Letters909 : data-text-size
+Choices909 --> Paper909 : novo mjerenje
+Open909 --> Choices909
+Open909 --> Notice909 : samo obavijesti
 @enduml

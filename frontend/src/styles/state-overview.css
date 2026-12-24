@@ -14,7 +14,7 @@
 .so-note.is-error { color: var(--ui-red); }
 .so-link {
   justify-self: start; padding: 0; border: 0; background: none; color: var(--ui-gold); cursor: pointer;
-  font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em; text-decoration: none;
+  font: calc(12px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em; text-decoration: none;
 }
 .so-link:hover, .so-link:focus-visible { color: var(--ui-gold-bright); text-decoration: underline; }
 
@@ -26,7 +26,7 @@
 }
 .so-queue-item.tone-bad { border-left-color: var(--ui-red); }
 .so-queue-item.tone-warn { border-left-color: var(--ui-amber); }
-.so-queue-tag { font: 10px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ui-blue); }
+.so-queue-tag { font: calc(10px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ui-blue); }
 .tone-bad .so-queue-tag { color: var(--ui-red); }
 .tone-warn .so-queue-tag { color: var(--ui-amber); }
 .so-queue-text { display: grid; gap: 2px; min-width: 0; }
@@ -44,7 +44,7 @@
 /* Novac ovog obracuna */
 .so-equation { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px; min-width: 0; }
 .so-equation span { display: grid; gap: 2px; }
-.so-equation small { color: var(--ui-dim); font: 10px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.06em; }
+.so-equation small { color: var(--ui-dim); font: calc(10px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.06em; }
 .so-equation b { font: 600 1.05rem var(--ui-font-mono); font-variant-numeric: tabular-nums; color: var(--ui-ink); white-space: nowrap; }
 .so-equation i { color: var(--ui-dim); font: 600 1.1rem var(--ui-font-mono); font-variant-numeric: tabular-nums; font-style: normal; padding-bottom: 1px; }
 .so-equation .is-in b { color: var(--ui-green); }
@@ -55,7 +55,7 @@
 .so-equation .is-result.is-negative { border-color: var(--ui-red); background: var(--ui-red-soft); }
 .so-equation .is-result.is-negative b { color: var(--ui-red); }
 .so-flow { display: grid; gap: 4px; }
-.so-flow-head { display: flex; justify-content: space-between; color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.05em; }
+.so-flow-head { display: flex; justify-content: space-between; color: var(--ui-dim); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.05em; }
 .so-flow-head strong { color: var(--ui-ink); font: 600 0.95rem var(--ui-font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .so-flow-track { height: 12px; background: var(--ui-bg-raised); border: 1px solid var(--ui-line); }
 .so-flow-fill { display: flex; gap: 2px; height: 100%; }
@@ -74,7 +74,7 @@
 .so-trend:hover, .so-trend:focus-visible { border-color: var(--ui-line-strong); background: var(--ui-surface-raised); }
 .so-trend.is-up { border-bottom-color: var(--ui-green); }
 .so-trend.is-down { border-bottom-color: var(--ui-red); }
-.so-trend-label { color: var(--ui-dim); font: 10px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.07em; }
+.so-trend-label { color: var(--ui-dim); font: calc(10px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.07em; }
 .so-trend-value { font: 600 1.45rem var(--ui-font-mono); font-variant-numeric: tabular-nums; line-height: 1.1; }
 .so-trend-hint { color: var(--ui-dim); font-size: 0.78rem; }
 .so-trend.is-up .so-trend-hint { color: var(--ui-green); }
@@ -110,9 +110,9 @@
 .so-war-name small { color: var(--ui-dim); font-weight: 400; }
 .so-war .ui-chip { grid-area: chip; }
 .so-war-front { grid-area: front; font: 600 0.95rem var(--ui-font-mono); font-variant-numeric: tabular-nums; }
-.so-war-meta { grid-area: meta; color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
+.so-war-meta { grid-area: meta; color: var(--ui-dim); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .so-relation { display: grid; grid-template-columns: 116px minmax(0, 1fr) 90px 40px; align-items: center; gap: 8px; font-size: 0.88rem; }
-.so-relation-label { color: var(--ui-dim); font: 10px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.06em; }
+.so-relation-label { color: var(--ui-dim); font: calc(10px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.06em; }
 .so-relation-name { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .so-relation-name i { width: 10px; height: 10px; flex: none; }
 .so-relation-track { position: relative; height: 6px; background: linear-gradient(90deg, var(--ui-red), var(--ui-muted) 50%, var(--ui-green)); }
