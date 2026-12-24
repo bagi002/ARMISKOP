@@ -20844,3 +20844,18 @@
     grad i fabrika vode u registar, a tuđe vojske i jedinice se ne navode. Radnje ne troše ništa: „Završi potez“ samo vodi na
     dugme, „Naruči naoružanje“ na Nabavku, a tu su i „Prikaži na mapi“, Podešavanja i Podrška. Odziv je ispod 100 ms uz 253
     fabrike. Prečice 1–9, M i K za naredbu jedinici ostaju iste.
+
+- id: REQ-SW-1441
+  name: Ratovi u miru prikazuju prijetnje i saveznike
+  status: In Review
+  refines: REQ-019
+  description: >
+    Issue #893. Ekran „Ratovi i bitke“ ima karticu „Prijetnje“ za igrača koji vodi državu. Dok u partiji nema aktivnog rata,
+    ekran se otvara na njoj; uz rat ostaje registar, a završeni ratovi su uvijek u Arhivi. Lijevo su susjedne sile poredane po
+    opasnosti, i protivnik u ratu koji nije susjed. Konfederacija je jedna sila: snage nje i članica se sabiraju, a kad je igrač
+    vodi, gledaju se granice svih članica. Ocjena je riječ (U ratu, Velika, Umjerena ili Mala prijetnja) sa razlogom: prvo
+    odnos, pa javna snaga prema našoj, a savez i pakt o nenapadanju je spuštaju. Snaga koja nije poznata tako i piše i ne ulazi
+    u ocjenu. Desno su prijedlog, saveznici i ugovori koji ističu u naredna četiri poteza. Prijedlog je „Ponudi pakt“ ili, uz
+    neprijateljski odnos, zaštitu ili rat, „Ojačaj odbranu“, i samo vodi na taj ekran. Svaki red vodi u dosije države. Bez
+    susjeda stoji prazno stanje sa putem na Odnose. Procjena koristi samo podatke koje igrači već vide u Svijetu i Odnosima.
+    Brza pretraga (REQ-SW-1440) uzima susjede iz iste procjene.

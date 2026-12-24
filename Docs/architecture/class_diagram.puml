@@ -16435,4 +16435,31 @@ useQuickSearch891 ..> quickSearchIndex891
 useQuickSearch891 ..> recentPlaces891
 QuickSearch891 ..> quickSearchMatch891
 quickSearchIndex891 ..> SearchEntry891
+
+' REQ-SW-1441: Prijetnje i saveznici u miru (#893)
+class threatPolicy893 <<module>> {
+  +assessThreat(relation, points, ownPoints, treatyKinds, isAtWar)
+  +compareStrength(points, ownPoints)
+  +compareThreats(left, right)
+  +suggestStep(threat) : pact | defense | null
+}
+class threatService893 <<module>> {
+  +getStateThreatsRecord(simulationId, stateId) : ThreatsRecord893
+}
+class ThreatsRecord893 {
+  threats[]
+  allies[]
+  expiring[]
+  step
+  ownPoints
+}
+class ThreatsBoard893 <<component>>
+class threatsUi893 <<module>> {
+  +describeThreat(threat, ownPoints)
+  +resolveThreatStep(record, simulationId, returnTo)
+}
+threatService893 ..> threatPolicy893
+threatService893 ..> ThreatsRecord893
+ThreatsBoard893 ..> ThreatsRecord893
+ThreatsBoard893 ..> threatsUi893
 @enduml

@@ -35,8 +35,10 @@ const mapSelection = (simulationId, kind, id) => simulationPath(simulationId, `/
 function buildSearchIndex({ simulationId, isPlay = false, activeStateId = null, simulation, cities = [], factories = [], units = [], neighborIds = [], access }) {
   const { ownsState, canOpenCity, cityHref } = access;
   const neighbors = new Set(neighborIds.map(Number));
-  const nearness = (stateId) => (ownsState(stateId) ? MINE : neighbors.has(Number(stateId)) ? NEIGHBOR : OTHER);
   const states = (simulation?.states ?? []).filter((state) => !state.isUnEntity);
+  // Susjed je cijela sila: i članica susjedne konfederacije.
+  const powerOf = new Map(states.map((state) => [Number(state.id), Number(state.confederationId ?? state.id)]));
+  const nearness = (stateId) => (ownsState(stateId) ? MINE : neighbors.has(powerOf.get(Number(stateId))) ? NEIGHBOR : OTHER);
   const hasMap = Boolean(simulation?.hasMap);
   const entries = [
     ...states.map((state) => ({
