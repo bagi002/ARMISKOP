@@ -16657,4 +16657,22 @@ class DataTableGroup915 {
   +onToggle()
 }
 relationGroupsUi915 ..> DataTableGroup915
+
+' REQ-SW-1451: Dosije rata: jedna tabela i tok rata (#917)
+class WarHeldTerritoryRepository917 <<repository>> {
+  +resolveHeldTerritory(simulationId, participants, confederationMembers): {A, B} | null
+}
+class warDossierUi917 <<module>> {
+  +buildLossRows(sides): LossRow[]
+  +buildWarCourse({battles, war}): WarCourseView
+  +describeParticipant(participant)
+}
+class LossRow917 {
+  +label: string
+  +A: {quantity, points}
+  +B: {quantity, points}
+  +better: A | B | null
+  +shareA: number | null
+}
+warDossierUi917 ..> LossRow917
 @enduml

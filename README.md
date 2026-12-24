@@ -129,6 +129,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Narod → Gdje su inženjeri (REQ-SW-1448):** traka dijeli inženjere na vladu, fabrike, diplomate i slobodne. Klik otvara taj spisak, a „Rasporedi“ slobodne.
 - **Ekonomija → Novac (REQ-SW-1449):** grafikon pokazuje kasu kroz 12 poteza i procjenu sljedećeg. Ispod su do tri poteza koje možeš odmah platiti, sa dobitkom.
 - **Država → Odnosi (REQ-SW-1450):** dosije ima skalu od −100 do +100 sa nivoima i vrijednošću sljedećeg poteza. Republike su u registru jedan red koji se otvara.
+- **Vojska → Ratovi i bitke → rat (REQ-SW-1451):** pregled počinje tokom rata po bitkama i zemljom koju strane drže, a gubici obje strane su u jednoj tabeli.
 - Stilovi (REQ-SW-593, REQ-SW-620): sve boje su tokeni u `frontend/src/styles/ui-tokens.css`, tema "Roza" je
   `ui-theme-pink.css` (mijenja i nekadasnje stare ekrane); nijedan CSS fajl nema vise od 200 linija; stari
   tokeni nisu dozvoljeni van fajlova tokena (`stylesConsolidation.test.js`). Igra je namijenjena iskljucivo za PC.
