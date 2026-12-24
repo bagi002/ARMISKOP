@@ -15853,7 +15853,29 @@ class UseCounterDraft1386 <<hook>> {
   +value
 }
 NegotiationPanel1386 *-- NegotiationOffer1386 : varijante i potpis
-NegotiationPanel1386 *-- NegotiationDifference1386
+class NegotiationVariants1463 <<component>> {
+  kartice: cijena | količina | posljednja isporuka
+}
+class VariantBatches1463 <<component>> {
+  sklopljeno: serije | plaćanja | GM uvid
+}
+class NegotiationCounterForm1463 <<component>> {
+  +difference : razlika odmah ispod polja
+}
+class ContractRequestForm1463 <<component>> {
+  količina | vojska | Dodatni uslovi (sklopljeno) | orijentacioni iznos
+}
+class QuantityField1463 <<component>> {
+  Sve sa stanja | Najviše
+}
+class ProductArt1463 <<component>>
+NegotiationOffer1386 *-- NegotiationVariants1463
+NegotiationOffer1386 *-- VariantBatches1463
+NegotiationPanel1386 *-- NegotiationCounterForm1463
+NegotiationPanel1386 ..> ProductArt1463 : silueta u zaglavlju
+NegotiationCounterForm1463 o-- NegotiationDifference1386 : samo promjene ili svi uslovi
+ContractRequestForm1463 *-- QuantityField1463
+ContractRequestForm1463 ..> ProductArt1463
 NegotiationPanel1386 ..> UseCounterDraft1386 : nacrt dijele forma i razlika
 NegotiationDifference1386 ..> NegotiationDiffUi1386
 class StateDutiesUi1387 <<module>> {

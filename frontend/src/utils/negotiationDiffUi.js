@@ -56,7 +56,9 @@ function buildNegotiationDiff({ negotiation, variant, parameter, value, timeline
   const unit = Number(variant.totalValue) / Math.max(1, Number(variant.quantity));
   const myUnit = unit * ((1 - mine.discount) / Math.max(EPSILON, 1 - offeredDiscount));
   const total = myUnit * mine.quantity;
-  const payNow = estimatePayNow(variant, myUnit, mine.quantity, mine.advanceShare);
+  // Serije nemaju istu cijenu, pa procjena po prosjeku odstupa od stvarne uplate; mjeri se samo promjena te procjene.
+  const offeredEstimate = estimatePayNow(variant, unit, Number(variant.quantity), Number(variant.advanceShare));
+  const payNow = Math.max(0, Number(variant.payNow) + estimatePayNow(variant, myUnit, mine.quantity, mine.advanceShare) - offeredEstimate);
   const lastTurn = Number(variant.lastDeliveryTurn);
   const batchTurns = new Set(variant.batches.map((batch) => batch.dueTurn)).size;
   const pieces = (amount) => `${formatInteger(amount)} kom`;

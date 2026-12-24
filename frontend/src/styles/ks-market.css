@@ -109,14 +109,14 @@ tr.is-selected .ks-market-stat .bar-fill { fill: var(--ks-tekst); }
 }
 
 [data-ui-style="komanda"] .ks-market-contract-dialog.procurement-modal:not(.is-negotiation) {
-  width: min(65rem, calc(100vw - 2rem));
+  width: min(58rem, calc(100vw - 2rem));
 }
 
 .ks-market-request .market-request-work {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(15rem, 1fr);
   align-items: start;
-  gap: 12px;
+  gap: 20px;
 }
 
 .ks-market-request .market-request-fields {
@@ -125,32 +125,10 @@ tr.is-selected .ks-market-stat .bar-fill { fill: var(--ks-tekst); }
   min-width: 0;
 }
 
-.ks-market-request .market-request-fields,
-.ks-market-request .procurement-change-summary {
-  margin: 0;
-  padding: 10px;
-  border: 1px solid var(--ks-linija);
-  background: var(--ks-udubljeno);
-  box-shadow: var(--ks-dubina-udubljeno);
-}
-
-.ks-market-request .market-request-fields .procurement-terms-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.ks-market-request .procurement-change-summary h4 {
-  margin: 0 0 6px;
-  font: 700 calc(24px * var(--ks-slovo))/1.1 var(--ks-naslovi);
-}
-
-.ks-market-request .procurement-variant-facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.ks-market-request .procurement-change-summary p { margin: 8px 0 0; }
-.ks-market-capacity { color: var(--ks-paznja); }
+.ks-market-request .market-request-fields { gap: 14px; }
+.ks-market-request .procurement-terms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ks-market-request .procurement-army-target select { max-width: none; }
+.ks-market-capacity { margin: 0; color: var(--ks-paznja); }
 
 .ks-market-tender-form {
   grid-template-columns: minmax(11rem, 1fr) minmax(0, 2.5fr);

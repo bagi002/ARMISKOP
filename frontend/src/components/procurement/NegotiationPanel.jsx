@@ -12,13 +12,14 @@ import ContractAllocationLoader from './ContractAllocationLoader';
 import NegotiationCounterForm from './NegotiationCounterForm';
 import NegotiationDifference from './NegotiationDifference';
 import NegotiationOffer from './NegotiationOffer';
+import ProductArt from './ProductArt';
 import { ErrorState, GameButton, useConfirm } from '../ui';
 import ProcurementDetailHead from './ProcurementDetailHead';
 import ProcurementNotice from './ProcurementNotice';
 
 const MAX_ROUNDS = 3;
 
-// Rok i iskorišteni krugovi su iznad ponude, jer poslije njih ponuda propada (REQ-SW-1386).
+// Rok i iskorišteni krugovi su u zaglavlju, jer poslije njih ponuda propada (REQ-SW-1386).
 function NegotiationClock({ negotiation, timeline }) {
   const deadline = describeOfferDeadline(negotiation.expiresTurn, timeline);
   const isFinal = negotiation.round >= MAX_ROUNDS;
@@ -27,7 +28,7 @@ function NegotiationClock({ negotiation, timeline }) {
       {deadline ? <strong className={deadline.urgent ? 'is-urgent' : undefined}>{deadline.text}</strong> : null}
       <span className="negotiation-rounds">
         <span aria-hidden="true">{Array.from({ length: MAX_ROUNDS }, (_, index) => <i key={index} className={index < negotiation.round ? 'is-used' : undefined} />)}</span>
-        Krug {negotiation.round} od {MAX_ROUNDS}{isFinal ? ' · posljednja ponuda' : ''}
+        {isFinal ? 'Posljednja ponuda' : `Krug ${negotiation.round} od ${MAX_ROUNDS}`}
       </span>
     </div>
   );
@@ -36,7 +37,7 @@ function NegotiationClock({ negotiation, timeline }) {
 // Pregovor sa jednom kompanijom: poruka kompanije, varijante, kontraponuda, potpis (REQ-SW-161, REQ-SW-162)
 // i raspored u jedinice posle potpisa (REQ-SW-205). REQ-SW-1050/1051: zajedničko zaglavlje detalja, odustajanje uz
 // potvrdu, a kad potpis ili odustajanje skloni dugme, fokus ide na naslov pregovora (`focusOnMount` i poslije zahtjeva).
-// REQ-SW-1386: lijevo ponuda, u sredini razlika, desno kontraponuda; potpis i slanje su na dnu svoje strane.
+// REQ-SW-1463: lijevo ponuda, desno kontraponuda sa razlikom ispod polja; potpis i slanje su na dnu svoje strane.
 function NegotiationPanel({ armies = [], negotiation, signedContract, timeline, isBusy, error, onSign, onCounter, onCancel, focusOnMount = false, simulationId, desk = false, buyerBudget }) {
   const { pathname, search } = useLocation();
   const origin = new URLSearchParams(search);
@@ -82,10 +83,11 @@ function NegotiationPanel({ armies = [], negotiation, signedContract, timeline, 
 
   return (
     <section className="procurement-negotiation procurement-detail">
-      <ProcurementDetailHead headingRef={headingRef} title={`${negotiation.companyName}: ${negotiation.productName}`} 
-        meta={`Kupac ${negotiation.stateName} · traženo ${formatInteger(negotiation.quantity)} kom`}
-        status={{ label: NEGOTIATION_STATUS_LABELS[negotiation.status] ?? negotiation.status, tone: statusTone(negotiation.status) }} />
-      {canCounter ? <NegotiationClock negotiation={negotiation} timeline={timeline} /> : null}
+      <ProcurementDetailHead headingRef={headingRef} title={negotiation.productName}
+        media={<ProductArt category={negotiation.category} productId={negotiation.productId} />}
+        meta={`${negotiation.companyName} · ${negotiation.stateName} traži ${formatInteger(negotiation.quantity)} kom`}
+        status={canCounter ? null : { label: NEGOTIATION_STATUS_LABELS[negotiation.status] ?? negotiation.status, tone: statusTone(negotiation.status) }}
+        actions={canCounter ? <NegotiationClock negotiation={negotiation} timeline={timeline} /> : null} />
 
       {signedContract ? (
         <ProcurementNotice tone="green">
@@ -102,14 +104,14 @@ function NegotiationPanel({ armies = [], negotiation, signedContract, timeline, 
           isSigned={negotiation.status === 'signed' || Boolean(signedContract)} installments={signedContract?.installments} isBusy={isBusy} onSign={handleSign}>
           {needsTarget ? (
             <div className="procurement-target-box">
-              <p className="ui-muted">Ovo je ponuda kompanije; prije potpisa izaberi vojsku koja prima opremu.</p>
+              <p className="ui-muted">Prije potpisa izaberi vojsku koja prima opremu.</p>
               <ArmyTargetFields armies={armies} stateId={negotiation.stateId} value={target} onChange={setTarget} />
             </div>
           ) : null}
         </NegotiationOffer>
-        {canCounter ? <NegotiationDifference negotiation={negotiation} variant={variant} parameter={draft.parameter} value={draft.value} timeline={timeline} /> : null}
         {canCounter ? (
-          <NegotiationCounterForm negotiation={negotiation} draft={draft} timeline={timeline} isBusy={isBusy} onCounter={onCounter}>
+          <NegotiationCounterForm negotiation={negotiation} draft={draft} timeline={timeline} isBusy={isBusy} onCounter={onCounter}
+            difference={<NegotiationDifference negotiation={negotiation} variant={variant} parameter={draft.parameter} value={draft.value} timeline={timeline} />}>
             <GameButton variant="ghost" disabled={isBusy} onClick={handleCancel}>Odustani od pregovora</GameButton>
           </NegotiationCounterForm>
         ) : null}

@@ -302,11 +302,13 @@ zdravlje, borbeni poeni), jedinična cijena i rok. Kategorije su prekidači regi
 skrola, a svaka kolona se sortira klikom na zaglavlje.
 Slika u redu služi prepoznavanju kategorije, a veća slika pripada izabranom detalju.
 Tender, pregovor i ugovor prikazuju stanje, rok i iznos uz naziv. Radnja ostaje uz predmet kojem pripada.
-Ciljna vojska je uz kupca i kasu. Nacrt zahtjeva prikazuje količinu i uslove uz sažetak za kompaniju i
-orijentacioni iznos. Iz ponude se može otvoriti tender za istu kategoriju ili registar iste kompanije.
-Pregovor (REQ-SW-1386) ima tri strane u istom prozoru: ponuda kompanije, razlika i moja kontraponuda. Iznad njih su rok u boji
-pažnje i iskorišteni krugovi. Varijante su prekidači, a „Potpiši“ i „Pošalji kontraponudu“ stoje na dnu svoje strane i ne traže
-pomjeranje. Rok se piše kao „za 2 poteza (april 1952)“, a procijenjen iznos nosi znak ≈.
+Ciljna vojska je uz kupca i kasu. Zahtjev za ponudu (REQ-SW-1463) prvo traži količinu, sa prečicama „Sve sa stanja“ i „Najviše“, i
+vojsku; dodatni uslovi su sklopljeni, a orijentacioni iznos stoji desno. Iz ponude se može otvoriti tender za istu kategoriju ili registar iste kompanije.
+Pregovor (REQ-SW-1386, REQ-SW-1463) ima dvije strane u istom prozoru: lijevo varijante kompanije, desno moja kontraponuda sa razlikom
+odmah ispod polja. U zaglavlju su artikal sa siluetom, rok i iskorišteni krugovi. Varijanta je kartica sa cijenom, količinom i
+posljednjom isporukom, pa se varijante porede bez otvaranja; serije i raspored plaćanja su sklopljeni. Uslov kontraponude se bira
+jednim klikom, a razlika pokazuje samo ono što se mijenja, dok „Svi uslovi“ otvara cijelu tabelu. „Potpiši“ je jedina narandžasta
+radnja; „Potpiši“ i „Pošalji kontraponudu“ stoje na dnu svoje strane i ne traže pomjeranje. Rok se piše kao „za 2 poteza (april 1952)“, a procijenjen iznos nosi znak ≈.
 
 ### Registri Svijeta
 

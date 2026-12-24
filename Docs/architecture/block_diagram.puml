@@ -4589,8 +4589,8 @@ StateTrends872 --> DB : GET /statistics (završeni potezi) i sadašnji zapis dr�
 ' REQ-SW-1385: razlog kada nema kandidata za vladu (#869)
 component "Razlog bez kandidata\n(candidateSupplyUi, CandidateShortage)" as CandidateShortage869
 CandidateShortage869 --> DB : GET government (kandidati, funkcije, rekonstrukcija)
-' REQ-SW-1386: ponuda, razlika i kontraponuda (#896)
-component "Pregovor sa tri strane\n(NegotiationPanel, negotiationDiffUi)" as NegotiationDesk896
+' REQ-SW-1386, REQ-SW-1463: varijante lijevo, kontraponuda sa razlikom desno (#896, #1082)
+component "Zahtjev i pregovor o ugovoru\n(ContractRequestForm, NegotiationPanel, negotiationDiffUi)" as NegotiationDesk896
 NegotiationDesk896 --> DB : POST negotiations/:id/counter i /sign (nepromijenjeno)
 ' REQ-SW-1387: Ekonomija sa četiri kartice (#889)
 component "Ekonomija: Novac i Obaveze\n(StateMoneyDesk, StateDutiesDesk, stateDutiesUi, DutyDocument, dutyDocumentUi)\n(REQ-SW-1387, REQ-SW-1427, REQ-SW-1428)" as EconomyDesk889

@@ -71,12 +71,12 @@ test('plaćanja: pri potpisu, rata po roku, a plaćena rata nosi plaćeno', () =
     ['plaćeno pri potpisu', 'plaćeno']);
 });
 
-test('pregovor: tri strane, krug, izbor varijante, potpis izabrane varijante i slanje', async () => {
+test('pregovor: ponuda i kontraponuda, krug, izbor varijante, potpis izabrane varijante i slanje', async () => {
   const calls = [];
   const props = { negotiation, timeline, armies: [], isBusy: false, onSign: (entry) => calls.push(entry.id), onCounter: (payload) => calls.push(payload), onCancel: () => {}, simulationId: 1 };
   const view = await mount(h(ConfirmProvider, null, h(NegotiationPanel, props)));
   const text = view.container.textContent;
-  assert.match(text, /Ističe na kraju sljedećeg poteza[\s\S]*Krug 2 od 3[\s\S]*Ponuda: Orion[\s\S]*Razlika[\s\S]*Moja kontraponuda/);
+  assert.match(text, /Ističe na kraju sljedećeg poteza[\s\S]*Krug 2 od 3[\s\S]*Izaberi varijantu[\s\S]*Moja kontraponuda[\s\S]*Razlika/);
   assert.ok(findButton(view.container, 'Odustani od pregovora'));
   await click(findButton(view.container, 'Sve odmah sa stanja'));
   await click(findButton(view.container, 'Potpiši ovu varijantu'));
@@ -87,7 +87,7 @@ test('pregovor: tri strane, krug, izbor varijante, potpis izabrane varijante i s
 
 test('zatvoren pregovor nema kontraponudu ni potpis, a ponuda ostaje', async () => {
   const view = await mount(h(ConfirmProvider, null, h(NegotiationPanel, { negotiation: { ...negotiation, status: 'expired' }, timeline, armies: [], simulationId: 1 })));
-  assert.match(view.container.textContent, /Ponuda: Orion/);
+  assert.match(view.container.textContent, /Orion · Srbija traži 10 kom[\s\S]*Ponuda kompanije/);
   assert.doesNotMatch(view.container.textContent, /Moja kontraponuda|Potpiši ovu varijantu|Krug 2/);
   view.unmount?.();
 });

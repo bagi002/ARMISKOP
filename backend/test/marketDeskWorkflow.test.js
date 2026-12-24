@@ -136,7 +136,7 @@ test('pregovor prikazuje isti iznos varijante i upozorenje za iznos pri potpisu'
   assert.match(container.textContent, /2\.100 EUR/);
   const detail = container.querySelector('.ks-progress-detail');
   assert.match(detail.textContent, /2\.100 EUR.*Plaća se odmah1\.700 EUR/);
-  assert.match(detail.textContent, /prikazana kasa kupca ima 1\.500 EUR/);
+  assert.match(detail.textContent, /Za uplatu odmah fali 200 EUR: u kasi je 1\.500 EUR/);
 });
 
 test('Market bez state parametra bira konfederaciju i kupuje za vojsku iz URL-a', async (t) => {
@@ -145,7 +145,7 @@ test('Market bez state parametra bira konfederaciju i kupuje za vojsku iz URL-a'
   assert.equal(new URLSearchParams(view.location.search).get('state'), '1');
   await click(findButton(container.querySelector('.ks-market-detail'), 'Zatraži ponudu'));
   let dialog = document.body.querySelector('[role="dialog"]');
-  assert.match(dialog.textContent, /Druga vojska.*Orijentaciona vrijednost225 EUR/);
+  assert.match(dialog.textContent, /Druga vojska.*Orijentaciona vrijednost.*225 EUR/);
   await React.act(async () => {
     dialog.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   });
@@ -153,7 +153,7 @@ test('Market bez state parametra bira konfederaciju i kupuje za vojsku iz URL-a'
     productId: 1, quantity: 1, stateId: 1, armyId: 12, desired: {}
   } });
   dialog = document.body.querySelector('[role="dialog"]');
-  assert.match(dialog.textContent, /Ponuda otvorena/);
+  assert.match(dialog.textContent, /Pregovor o ugovoru.*Artikl spreman.*Krug 1 od 3/);
 });
 
 test('dosije vojske otvara Market za tu vojsku, a artikal priprema tender u istoj kategoriji', async (t) => {

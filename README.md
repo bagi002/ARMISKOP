@@ -254,8 +254,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Nabavka na Komandnom stolu** (REQ-SW-1304): u Vojska → Nabavka izaberi državu i vojsku, pa filtriraj ponude
   po kategoriji ili kompaniji. Iz dosijea modela zatraži ponudu ili raspiši tender za njegovu kategoriju.
   „Naruči naoružanje“ iz dosijea državne vojske otvara isti ekran sa tom vojskom već izabranom.
-  Pregovor (REQ-SW-1386) prikazuje ponudu i kontraponudu jednu pored druge, sa razlikom u cijeni i roku dok upisuješ,
-  rokom važenja i krugom na vrhu; potpis i slanje su uvijek vidljivi.
+  „Zatraži ponudu“ prvo pita za količinu (prečice „Sve sa stanja“ i „Najviše“) i vojsku, a dodatni uslovi su sklopljeni.
+  Pregovor (REQ-SW-1386, REQ-SW-1463) lijevo ima varijante kompanije kao kartice sa cijenom, količinom i rokom, a desno
+  kontraponudu: izaberi uslov, upiši vrijednost i odmah ispod vidi šta se mijenja. „Serije i plaćanja“ i „Svi uslovi“
+  otvaraju detalje. Rok važenja i krug su na vrhu; potpis i slanje su uvijek vidljivi.
   Poslije izbora artikla dosije pokazuje koliko se najviše može naručiti. Forma narudžbe prima svaki cijeli broj od 1 naviše; kapacitet ponude je upozorenje, ne fiksni limit 5000 (REQ-SW-1331).
   Kategorije su prekidači sa brojem ponuda koji se prelamaju u novi red (bez vodoravnog skrola). Registar u svakom
   redu pokazuje napad, odbranu i zdravlje po jedinici (sa trakom prema najjačem u kategoriji) i borbene poene; klik

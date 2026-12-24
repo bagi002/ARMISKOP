@@ -4,18 +4,12 @@ import { FormField } from '../ui';
 
 // Zeljeni uslovi kupca: avans, dinamika isporuke, rok i trazeni popust (REQ-SW-161).
 // FormField sa pragom u pomoći i greškom uz polje (REQ-SW-1051); `errors` je opciono.
-function ContractTermsFields({ terms, onChange, timeline, showQuantity = false, errors = {} }) {
+function ContractTermsFields({ terms, onChange, timeline, errors = {} }) {
   const update = (key, value) => onChange({ ...terms, [key]: value }, key);
   const deadlineOptions = resolveDeadlineOptions(timeline, terms.deliveryByTurn);
 
   return (
     <div className="co-fields procurement-terms-grid">
-      {showQuantity ? (
-        <FormField label="Količina" required help="Cijeli broj, najmanje 1 kom." error={errors.quantity}>
-          <input type="number" min={1} step={1} inputMode="numeric" value={terms.quantity ?? ''}
-            onChange={(event) => update('quantity', event.target.value)} />
-        </FormField>
-      ) : null}
       <FormField label="Avans (%)" help={`0 do ${MARKET_FORM_LIMITS.maxAdvancePercent} %. Prazno: po ponudi.`} error={errors.advancePercent}>
         <input type="number" min={0} max={MARKET_FORM_LIMITS.maxAdvancePercent} step={5} inputMode="decimal" value={terms.advancePercent ?? ''} placeholder="po ponudi"
           onChange={(event) => update('advancePercent', event.target.value)} />

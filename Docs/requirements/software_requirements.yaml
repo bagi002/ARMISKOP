@@ -21152,3 +21152,18 @@
     isti kao u tabeli kategorija u Naoružanju. Traka udjela nosi boju vida kojem kategorija pripada. Udio manji od jedan posto
     piše „<1%“, a kategorija koje vojska nema ostaje u tabeli sa crticom. Poeni naručenog naoružanja pišu uz poene samo kada
     postoje. Klik na naziv otvara Naoružanje sa tom kategorijom.
+
+- id: REQ-SW-1463
+  name: Pregledan zahtjev za ponudu i pregovor o ugovoru
+  status: In Review
+  refines: REQ-015
+  description: >
+    Issue #1082. Dopuna REQ-SW-161, REQ-SW-178 i REQ-SW-1386; gdje se razlikuje raspored pregovora, važi ovaj zahtjev.
+    „Zatraži ponudu“ otvara zahtjev koji prvo traži količinu, sa prečicama „Sve sa stanja“ i „Najviše“, i vojsku. Avans,
+    popust, rok i dinamika su sklopljeni u „Dodatni uslovi“ i sami se otvaraju kada u njima ima greške. Desno stoje
+    orijentacioni iznos, cijena po komadu, kasa i samo oni uslovi koje je igrač zadao. Pregovor ima dvije strane umjesto tri.
+    Lijevo su varijante kao kartice sa ukupnom cijenom, količinom i posljednjom isporukom, a ispod njih uplata odmah, prosječna
+    cijena i prva isporuka izabrane varijante. Tabela serija i raspored plaćanja su sklopljeni u „Serije i plaćanja“. Desno je
+    kontraponuda: uslov se bira jednim klikom, a razlika odmah ispod polja pokazuje samo uslove koji se mijenjaju; „Svi
+    uslovi“ otvara cijelo poređenje. Kada kasa ne pokriva uplatu odmah, piše tačno koliko fali. Procjena uplate odmah polazi od
+    ponuđene uplate, pa neizmijenjeni uslovi nemaju razliku. Pravila pregovora i API se ne mijenjaju.
