@@ -4876,4 +4876,13 @@ Help908 --> Tour908 : explainScreen()
 Tour908 --> Catalog908 : resolveScreenHelp()
 Tour908 --> Progress908 : markOffered(), findResumeIndex()
 Pause908 --> Tour908 : resume(), restart()
+
+' REQ-SW-1447: Početni kadar mape (#911)
+component "Mapa partije\n(SimulationMapView)" as Map911
+component "Kamera mape\n(useMapCamera)" as Camera911
+component "Kadar moje države\n(mapHomeView)" as Home911
+component "Canvas mapa\n(useCanvasMap, mapCamera)" as Canvas911
+Map911 --> Camera911
+Camera911 --> Home911 : resolveHomeBox(), readMapCamera()
+Map911 --> Canvas911 : initialCamera
 @enduml

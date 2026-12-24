@@ -8679,4 +8679,21 @@ alt obilazak je započet
 else
   Pause908 -> Tour908 : restart()
 end
+
+newpage Početni kadar mape (#911, REQ-SW-1447)
+actor "Igrač" as Player911
+participant "SimulationMapView" as Map911
+participant "useMapCamera" as Camera911
+participant "useCanvasMap" as Canvas911
+Player911 -> Map911 : otvara mapu
+Map911 -> Camera911 : kamera iz adrese, igrač, scena
+alt povratak iz dosijea
+  Camera911 --> Map911 : kamera iz adrese
+else mapa je već otvarana
+  Camera911 --> Map911 : posljednja kamera
+else prvi put
+  Camera911 --> Map911 : okvir moje države, susjeda i fronta
+end
+Map911 -> Canvas911 : initialCamera
+Canvas911 -> Camera911 : saveCamera() pri svakom pomjeranju
 @enduml
