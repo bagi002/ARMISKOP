@@ -4952,4 +4952,21 @@ Map918 --> Frame918
 Map918 --> Canvas918 : initialCamera, focusBattle
 Canvas918 --> Painter918
 Band918 --> Sides918
+
+' REQ-SW-1453: Klizač ulaganja (#920)
+component "Klizač ulaganja\n(InvestSlider)" as Slider920
+component "Fabrika\n(FactoryInvestSlider)" as Factory920
+component "Univerzitet\n(UniversityInvestSlider)" as University920
+component "Infrastruktura\n(CityInfrastructurePanel)" as Infra920
+component "Učinak fabrike\n(factoryInvestUi)" as Effect920
+component "Granica i oznake\n(investSliderUi)" as Marks920
+component "Pravila privrede\n(shared/economy)" as Economy920
+component "Kasa i prenos\n(resolveSpendFund)" as Fund920
+Factory920 --> Slider920
+University920 --> Slider920
+Infra920 --> Slider920
+Slider920 --> Marks920
+Factory920 --> Effect920
+Effect920 --> Economy920
+Slider920 ..> Fund920 : stanje i veza
 @enduml

@@ -16688,4 +16688,28 @@ class mapUnitPainter918 <<module>> {
   +paintUnits(ctx, scene, view)
 }
 mapUnitPainter918 ..> FocusBattle918 : prigušuje ostale
+
+' REQ-SW-1453: Klizač ulaganja (#920)
+class InvestSlider920 <<component>> {
+  +max: number
+  +fund: SpendFund920
+  +costOf(points): number
+  +renderEffect(points, cost)
+  +onSubmit(points, cost)
+}
+class SpendFund920 {
+  +label: string
+  +amount: number
+  +href: string | null
+}
+class factoryInvestUi920 <<module>> {
+  +resolveFactoryInvestEffect({city, factory, points, cost, isPayerOwner})
+}
+class investSliderUi920 <<module>> {
+  +resolveAffordablePoints({max, budget, costOf}): number
+  +buildLevelMarks(xp, level, limit)
+}
+InvestSlider920 --> SpendFund920
+InvestSlider920 ..> investSliderUi920
+factoryInvestUi920 ..> InvestSlider920 : učinak za prikaz
 @enduml

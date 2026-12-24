@@ -8764,4 +8764,22 @@ Map918 -> Frame918 : resolveBattleBox()
 Frame918 --> Map918 : okvir sa krugom na 60%
 Map918 -> Renderer918 : početna kamera i focusBattle
 Renderer918 --> Player918 : bitka u sredini, ostale jedinice prigušene
+
+newpage Klizač ulaganja (#920, REQ-SW-1453)
+actor "Igrač" as Player920
+participant "FactoryInvestSlider" as Factory920
+participant "InvestSlider" as Slider920
+participant "factoryInvestUi" as Effect920
+participant "POST ulaganje u fabriku" as Api920
+Player920 -> Factory920 : otvara fabriku
+Factory920 -> Slider920 : kasa, cijena i oznake nivoa
+Player920 -> Slider920 : pomjera klizač ili upisuje broj
+Slider920 -> Effect920 : resolveFactoryInvestEffect()
+Effect920 --> Slider920 : nivo, radna mjesta, dobit, povrat
+alt kasa ne plaća sljedeći nivo
+  Slider920 --> Player920 : koliko nedostaje i veza do prenosa
+else
+  Player920 -> Slider920 : Uloži
+  Slider920 -> Api920 : isti broj poena
+end
 @enduml
