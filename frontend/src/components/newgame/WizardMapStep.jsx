@@ -11,13 +11,19 @@ import WizardScenarioDetail from './WizardScenarioDetail';
 // Korak 2 "Scenarij" (REQ-SW-578/579, REQ-SW-961, REQ-SW-1403): isti redoslijed i raspored kao katalog "Scenariji"
 // (spremni, moje mape koje traže dopunu, pa sklopljeno "Uskoro"). Nedostupan scenarij se može izabrati da se vidi razlog.
 // Dok se scenarij otvara (openingId, REQ-SW-1185), njegov red i pregled to kažu; spisak ostaje upotrebljiv.
-function WizardMapStep({ selectedId, openingId = null, onChoose, onBack }) {
+// Kad je moguć samo jedan scenarij, prvi ulazak ga bira sam (onlyChoiceRef, REQ-SW-1438); povratak pokazuje spisak.
+function WizardMapStep({ selectedId, openingId = null, onlyChoiceRef = null, onChoose, onBack }) {
   const { maps, error, isLoading, reload } = useScenarioCatalog();
   const [showSoon, setShowSoon] = useState(false);
   const groups = useMemo(() => groupScenariosByStatus(maps), [maps]);
   useEffect(() => {
     if (selectedId && groups.soon.some((map) => map.id === selectedId)) setShowSoon(true);
   }, [groups.soon, selectedId]);
+  useEffect(() => {
+    if (!maps || !onlyChoiceRef?.current) return;
+    onlyChoiceRef.current = false;
+    if (!selectedId && groups.ready.length === 1 && !groups.blocked.length) onChoose(groups.ready[0].id);
+  }, [maps, groups, onChoose, onlyChoiceRef, selectedId]);
   const items = useMemo(() => buildScenarioItems(groups, showSoon), [groups, showSoon]);
   const onActivate = useCallback((map) => {
     if (resolveScenarioStatus(map).canStart) onChoose(map.id);

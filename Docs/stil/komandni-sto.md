@@ -352,6 +352,10 @@ Tastatura prelazi direktno u čitač i nazad u arhivu, a u čitaču strelice, Pa
 
 ### Ulaz u igru
 
+**Nova igra (REQ-SW-1438, #884):** kartice načina igre popunjavaju ekran. Država se bira na karti preko lijevog dijela, a dugmad
+ispod karte nose isti izbor za tastaturu. Desni dosije ima redom: ime, težinu sa razlozima, činjenice, susjede, prvi cilj i radnje.
+Težina ima riječ, broj crtica i znak uz svaki razlog, pa ne zavisi od boje.
+
 Početni meni koristi kartu scenarija kao glavni vizuelni kadar. Brifing nastavka prikazuje partiju i poznatu ulogu.
 U Biblioteci je karta glavni kadar izabrane partije. Naslov i nastavak ostaju iznad karte i podataka.
 Zastor učitavanja prikazuje stvarnu fazu bez procjene trajanja. Greška nudi ponovni pokušaj i Biblioteku.

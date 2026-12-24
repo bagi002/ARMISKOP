@@ -20796,3 +20796,20 @@
     Ranije sačuvane prijave Podrške i dalje se čitaju. Pretraga u svim spiskovima ne razlikuje kvačice: „nis“ i „Niš“ daju isti
     rezultat. Automatska provjera čita sav tekst iz izvora i pada kada se riječ koja u igri postoji sa kvačicama negdje napiše
     bez njih, kao i kada se pojavi ekavski oblik.
+
+- id: REQ-SW-1438
+  name: Nova igra: izbor države na karti, težina početka i kratak uvod
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #884. Dopuna REQ-SW-569, REQ-SW-579 i REQ-SW-961. Kartice načina igre koriste cijeli ekran, a „Beta“ je mala oznaka uz
+    naslov. U Samostalnoj igri država se bira klikom na karti scenarija ili dugmetom ispod nje; sljedeći klik na izabranu
+    konfederaciju bira njenu republiku. Desno su težina, polazno stanje (stanovništvo, teritorija, gradovi, kasa, vojska,
+    nacionalnost), susjedi sa odnosom i prvi cilj. Težina (Lako, Srednje, Teško) je zbir poena iz podataka scenarija, a svaki
+    poen ima napisan razlog: znatno jači susjedi (ljudstvo vojski, pa stanovništvo, pa početna kasa, prema prvom podatku koji
+    imaju sve države), loši odnosi sa susjedima, prazna ili mala početna kasa u odnosu na prosjek scenarija, republike koje su
+    nezadovoljne ili kasnije traže nezavisnost i republika bez svoje vojske. Susjedi se čitaju sa karte. Bez karte ili bez
+    podatka o snazi ocjene nema, pa ekran radi i za korisničke mape. Prvi cilj je najvažniji cilj scenarija za početnu godinu;
+    mapa bez ciljeva dobija opšti prvi korak. Korak Scenarij se preskače kada je moguć samo jedan scenarij; povratak ga
+    pokazuje. „Vodi ovu državu“ otvara pregled sa kratkim uvodom, a „Započni odmah“ pravi partiju sa imenom i godinom scenarija,
+    pa partija počinje u najviše četiri klika od glavnog menija. Mrežna igra zadržava raspodjelu država po igračima.
