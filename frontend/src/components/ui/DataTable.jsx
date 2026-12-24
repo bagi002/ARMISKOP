@@ -29,11 +29,11 @@ function HeaderCell({ column, sort, onSort }) {
   );
 }
 
-// Naslov dijela tabele preko svih kolona, sa zbirom desno.
+// Naslov dijela tabele preko svih kolona, sa zbirom desno. Uz `onToggle` naslov je dugme koje otvara dio (`isOpen`).
 function GroupRow({ group, span }) {
   return (
     <tr className="ui-table-group">
-      <th scope="colgroup" colSpan={span}><span>{group.title}{group.extra ? <small>{group.extra}</small> : null}{group.note ? <b>{group.note}</b> : null}</span></th>
+      <th scope="colgroup" colSpan={span}><span>{group.onToggle ? <button type="button" className="ui-table-group-toggle" aria-expanded={Boolean(group.isOpen)} onClick={group.onToggle}>{group.title}</button> : group.title}{group.extra ? <small>{group.extra}</small> : null}{group.note ? <b>{group.note}</b> : null}</span></th>
     </tr>
   );
 }
