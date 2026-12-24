@@ -7,7 +7,8 @@ import StatisticsSeriesPicker from '../StatisticsSeriesPicker';
 import StatisticsSummaryTable from '../StatisticsSummaryTable';
 
 // Izbor pokazatelja + izbor serija + grafikon ili tabela po potezima + tabela promjena (REQ-SW-182, REQ-SW-631, REQ-SW-1080).
-function StatisticsMetricPanel({ title, metrics, items, turns, nameLabel, emptyText, defaultSelectedIds, toolbarExtra }) {
+// `metricSelect`: pokazatelji su padajući izbor umjesto reda kartica (REQ-SW-1458).
+function StatisticsMetricPanel({ title, metrics, items, turns, nameLabel, emptyText, defaultSelectedIds, toolbarExtra, metricSelect = false }) {
   const [metricKey, setMetricKey] = useState(metrics[0].key);
   const [selectedIds, setSelectedIds] = useState(() => defaultSelectedIds ?? items.map((item) => item.id));
   const metric = metrics.find((item) => item.key === metricKey) ?? metrics[0];
@@ -19,8 +20,20 @@ function StatisticsMetricPanel({ title, metrics, items, turns, nameLabel, emptyT
 
   return (
     <GamePanel className="economy-card stats-card" title={title}>
-      {toolbarExtra ? <div className="economy-toolbar">{toolbarExtra}</div> : null}
-      {metrics.length > 1 ? (
+      {toolbarExtra || metricSelect ? (
+        <div className="economy-toolbar">
+          {metricSelect ? (
+            <label className="stats-metric-select">
+              <span>Pokazatelj</span>
+              <select value={metric.key} onChange={(event) => setMetricKey(event.target.value)}>
+                {metrics.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
+              </select>
+            </label>
+          ) : null}
+          {toolbarExtra}
+        </div>
+      ) : null}
+      {metrics.length > 1 && !metricSelect ? (
         <StatisticsSegmented options={metrics} activeKey={metric.key} onChange={setMetricKey} label="Pokazatelj" className="is-wrapping" />
       ) : null}
       {metric.note ? <p className="so-note">{metric.note}</p> : null}

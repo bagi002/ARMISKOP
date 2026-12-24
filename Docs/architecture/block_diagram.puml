@@ -5022,4 +5022,20 @@ People913 --> Panel913
 Panel913 --> Rule913
 Rule913 --> Cost913
 Panel913 --> Form913 : university=new
+
+' REQ-SW-1458: Spisak nabavke U toku (#919)
+component "Nabavka\n(SimulationMarketView)" as Market919
+component "U toku\n(MarketProgressTab)" as Progress919
+component "Spisak\n(ProgressRegister)" as Register919
+component "Redoslijed, filter i izbor\n(procurementProgressUi)" as Rule919
+component "Detalj pregovora\n(NegotiationDetail, NegotiationPanel)" as Negotiation919
+component "Detalj tendera\n(TenderCard)" as Tender919
+component "Forma i radnje tendera\n(useTenderDesk)" as Desk919
+Market919 --> Rule919 : broj na kartici
+Market919 --> Progress919
+Progress919 --> Rule919
+Progress919 --> Register919
+Progress919 --> Negotiation919
+Progress919 --> Tender919
+Progress919 --> Desk919
 @enduml

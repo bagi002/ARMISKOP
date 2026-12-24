@@ -16785,4 +16785,27 @@ class StatePeopleCitiesTable913 <<component>> {
   +onSelectCity(cityId)
 }
 StatePeopleCityPanel913 ..> peopleCityUi913
+
+' REQ-SW-1458: Spisak nabavke U toku (#919)
+class procurementProgressUi919 <<module>> {
+  +buildProgressRows({negotiations, tenders, timeline}): ProgressRow[]
+  +countAwaiting(rows): number
+  +resolveProgress(rows, params): {scope, visible, selected}
+  +withProgress(params, {tab, scope, row}): URLSearchParams
+}
+class ProgressRow919 {
+  +key
+  +kind
+  +deadline
+  +value
+  +isActive
+  +isAwaiting
+}
+class useTenderDesk919 <<hook>> {
+  +openForm()
+  +submit(payload)
+  +award(tenderId, bidId)
+  +cancel(tenderId)
+}
+procurementProgressUi919 ..> ProgressRow919
 @enduml

@@ -8850,4 +8850,19 @@ alt gradnja je moguća
 else okupiran ili tuđi grad
   Panel913 --> Player913 : razlog
 end
+
+newpage Spisak nabavke U toku (#919, REQ-SW-1458)
+actor "Igrač" as Player919
+participant "U toku" as Progress919
+participant "procurementProgressUi" as Rule919
+participant "Detalj" as Detail919
+participant "API nabavke" as Api919
+Player919 -> Progress919 : ?tab=negotiations ili ?tab=tenders
+Progress919 -> Rule919 : resolveProgress(rows, adresa)
+Rule919 --> Progress919 : vidljivi redovi i izabrani predmet
+Progress919 -> Detail919 : pregovor ili tender
+Player919 -> Detail919 : potpis, kontraponuda, izbor ponude ili otkaz
+Detail919 -> Api919 : radnja
+Api919 --> Progress919 : osvježeni pregovori i tenderi
+Progress919 --> Player919 : isti predmet, po potrebi među završenima
 @enduml

@@ -7,10 +7,10 @@ import { GameButton } from '../ui';
 const TONES = { red: 'bad' };
 
 // Nabavka u jednom redu (REQ-SW-1342, REQ-SW-1348): kartice, kupac i vojska, pa kasa i obaveze. Povratak u dosije vojske
-// stoji u drugoj traci, a otvoreni pregovori su radnja samo dok čekaju odgovor.
+// stoji u drugoj traci, a šta čeka odgovor pokazuje broj na kartici „U toku“ (REQ-SW-1458).
 function MarketDeskBar({
-  simulationId, tabs, buyers, buyerStateId, buyer, armyTarget, armyReturn, isLoading = false, openNegotiations,
-  onBuyerChange, onArmyChange, onOpenNegotiations
+  simulationId, tabs, buyers, buyerStateId, buyer, armyTarget, armyReturn, isLoading = false,
+  onBuyerChange, onArmyChange
 }) {
   const facts = buildBuyerFacts(buyer).map((fact) => ({ ...fact, tone: TONES[fact.tone] }));
   const hint = isLoading && buyerStateId ? 'Učitavanje podataka kupca…' : 'Bez izabranog kupca ponude služe za pregled.';
@@ -20,7 +20,6 @@ function MarketDeskBar({
       <ModuleBar title="Nabavka" hideTitle tabs={tabs} facts={facts} factsLabel={buyer ? `Kupac: ${buyer.name ?? ''}`.trim() : undefined}
         className="ks-market-bar">
         {facts.length ? null : <p className="ks-tone-quiet">{hint}</p>}
-        {openNegotiations > 0 ? <GameButton size="small" onClick={onOpenNegotiations}>Otvoreni pregovori: {openNegotiations}</GameButton> : null}
         <label className="ks-bar-field">
           <span>Kupuješ za</span>
           <select value={buyerStateId ?? ''} onChange={(event) => onBuyerChange(event.target.value)}>
