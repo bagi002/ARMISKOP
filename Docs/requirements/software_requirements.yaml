@@ -20859,3 +20859,17 @@
     neprijateljski odnos, zaštitu ili rat, „Ojačaj odbranu“, i samo vodi na taj ekran. Svaki red vodi u dosije države. Bez
     susjeda stoji prazno stanje sa putem na Odnose. Procjena koristi samo podatke koje igrači već vide u Svijetu i Odnosima.
     Brza pretraga (REQ-SW-1440) uzima susjede iz iste procjene.
+
+- id: REQ-SW-1442
+  name: Registar država sa šest kolona i republikama pod konfederacijom
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #897. Registar „Države“ igraču prikazuje šest kolona: država, stanovništvo, teritorija, vojna snaga, odnos prema meni
+    i status. Odnos i status su iz ugla izabrane države igrača i iz istog zapisa kao ekran Odnosi. Status je U ratu, Saveznik,
+    pripadnost istoj konfederaciji, važeći sporazum, Bez sporazuma ili Moja država. „Prikaži budžet i vojsku“ dodaje budžet,
+    aktivne vojnike, rezervni sastav i broj oružja po kategorijama, a izbor se pamti u pregledaču. Republike su sklopljene pod
+    svojom konfederacijom; otvorene grupe se pamte po partiji. Sortiranje radi za svaku kolonu, važi i unutar grupe i ne
+    razdvaja republike od konfederacije. Pretraga nalazi sklopljenu republiku, otvara njenu grupu i bira nju, a isto važi za
+    adresu sa izabranom republikom. Brojevi su poravnati desno, a nula je prigušena crtica koju čitač ekrana čita kao nulu. GM
+    uvijek vidi sve kolone i počinje sa otvorenim grupama. Posmatrač bez države nema odnos i status.

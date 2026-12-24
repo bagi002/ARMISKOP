@@ -16462,4 +16462,33 @@ threatService893 ..> threatPolicy893
 threatService893 ..> ThreatsRecord893
 ThreatsBoard893 ..> ThreatsRecord893
 ThreatsBoard893 ..> threatsUi893
+
+' REQ-SW-1442: Registar država (#897)
+class useStatesRegistry897 <<hook>> {
+  +toggleDetails()
+  +toggleGroup(id)
+  isGm
+  standings
+  showsDetails
+  openIds
+}
+class statesTree897 <<module>> {
+  +buildStateRows(rows, all, columns, sort, openIds, isSearching)
+  +parentKey(state)
+}
+class statesStanding897 <<module>> {
+  +buildStandings(record, viewerId)
+  +statusRank(status)
+}
+class statesViewMemory897 <<module>> {
+  +readShowsDetails()
+  +readOpenGroups(simulationId)
+}
+class WorldStatesTable897 <<component>> {
+  +buildStateColumns(options)
+}
+WorldStatesTable897 ..> useStatesRegistry897
+WorldStatesTable897 ..> statesTree897
+useStatesRegistry897 ..> statesStanding897
+useStatesRegistry897 ..> statesViewMemory897
 @enduml

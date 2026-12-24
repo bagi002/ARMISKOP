@@ -105,7 +105,7 @@ function SimulationStatesView({
     </div>
   );
   const registry = desk ? (
-    <WorldStatesDesk states={states} visibleStates={visibleStates} query={query} params={searchParams} setParams={setSearchParams}
+    <WorldStatesDesk simulationId={simulationId} states={states} visibleStates={visibleStates} query={query} params={searchParams} setParams={setSearchParams}
       detailPath={detailPath} actions={actions} ledger={ledger} />
   ) : (
     <>
