@@ -20990,3 +20990,18 @@
     republika konfederacije su jedan red sa brojem, brojem zahtjeva koji čekaju i najnižim odnosom. Red se otvara klikom ili
     tastaturom, a stanje je u adresi i ne mijenja otvoreni dosije. Republika koja čeka odgovor, koja je u ratu ili ima povod za
     rat i republika koja je izabrana vide se i kad je red sklopljen. Mala traka u registru ostaje.
+
+- id: REQ-SW-1451
+  name: Dosije rata: jedna tabela i tok rata
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #917. Dopuna REQ-SW-958 i REQ-SW-1348. Kartica Pregled rata u Komandnom stolu počinje tokom rata: posljednjih osam
+    bitaka redom, sa stranom koja je pobijedila, datumom i vezom do bitke. Ranije bitke su u Arhivi. Bitka na frontu pokazuje i
+    prenesenu teritoriju, a bitka susreta ne, jer zemlju tada prenosi kretanje jedinica. Zato uz tok piše koliko zvanične zemlje
+    druge strane svaka strana drži na mapi, računajući i članice konfederacija u ratu. Isti broj koristi činjenica Teritorija u
+    zaglavlju aktivnog rata. Rat bez bitaka ima objašnjenje umjesto toka. Ispod je jedna tabela gubitaka: strana A lijevo,
+    kategorija u sredini, strana B desno, sa komadima i poenima obje strane, zbirom i trakom odnosa poena u svakom redu. Manji
+    gubitak je podebljan i čitač ekrana ga imenuje. Iznad kolona su učesnici svake strane sa vrstom, brojem vojski, datumima,
+    izlaskom i gubicima, zatim UN mandat i gubici UN kontingenta. Boje strana su političke boje država sa mape. Prikaz van
+    Komandnog stola se ne mijenja.

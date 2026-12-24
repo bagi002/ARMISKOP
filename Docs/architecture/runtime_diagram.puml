@@ -8737,4 +8737,18 @@ Player915 -> Registry915 : bira državu
 Registry915 -> Scale915 : vrijednost i procjena servera
 Scale915 --> Player915 : nivo, sljedeći potez, rastojanje
 Player915 -> Registry915 : otvara red republika (?republics=open)
+
+newpage Dosije rata: jedna tabela i tok rata (#917, REQ-SW-1451)
+actor "Igrač" as Player917
+participant "SimulationWarDetailView" as Detail917
+participant "simulationWarDetailReadRepository" as Read917
+participant "simulationWarHeldTerritoryRepository" as Held917
+participant "warDossierUi" as Ui917
+Player917 -> Detail917 : otvara rat
+Detail917 -> Read917 : GET /wars/:id
+Read917 -> Held917 : resolveHeldTerritory() dok rat traje
+Held917 --> Read917 : km² po strani
+Read917 --> Detail917 : bitke, strane, gubici, zemlja
+Detail917 -> Ui917 : buildWarCourse(), buildLossRows()
+Ui917 --> Player917 : tok rata i jedna tabela
 @enduml

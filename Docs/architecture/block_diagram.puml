@@ -4924,4 +4924,20 @@ Section915 --> Scale915
 Scale915 --> ScaleUi915
 ScaleUi915 ..> Policy915 : RELATION_LEVELS
 Registry915 --> Groups915
+
+' REQ-SW-1451: Dosije rata: jedna tabela i tok rata (#917)
+component "Detalj rata\n(SimulationWarDetailView)" as Detail917
+component "Tok rata\n(WarCourse)" as Course917
+component "Tabela obje strane\n(WarSidesTable)" as Table917
+component "Redovi, ishod i tekst\n(warDossierUi)" as Ui917
+component "Čitanje rata\n(simulationWarDetailReadRepository)" as Read917
+component "Zemlja druge strane\n(simulationWarHeldTerritoryRepository)" as Held917
+database "simulation_maps" as Maps917
+Detail917 --> Course917
+Detail917 --> Table917
+Course917 --> Ui917
+Table917 --> Ui917
+Detail917 ..> Read917 : GET /wars/:id
+Read917 --> Held917 : war.heldTerritory
+Held917 --> Maps917 : holders, officials
 @enduml

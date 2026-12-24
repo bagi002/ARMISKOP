@@ -8,9 +8,12 @@ import WarPeacePanel from './WarPeacePanel';
 import WarSidesPanel from './WarSidesPanel';
 import WarTimelinePanel from './WarTimelinePanel';
 import UprisingMediationPanel from './UprisingMediationPanel';
+import WarCourse from './war/WarCourse';
 import WarReports from './war/WarReports';
+import WarSidesTable from './war/WarSidesTable';
 import WarDetailModals from './war/WarDetailModals';
 import { formatWarDate } from '../utils/simulationWarsUi';
+import { resolveWarSideColor } from '../utils/warRoomUi';
 import { orderWarBattles } from '../utils/warHubUi';
 import { GamePanel, GameTabPanels } from './ui';
 
@@ -29,6 +32,7 @@ function SimulationWarDetailView({ detail, activeTab, modal, isSaving, actions, 
   const { simulation, war, sides, activeBattles, completedBattles, peaceAgreements, timeline } = detail;
   const groupId = useId();
   const multiplayer = useMultiplayer();
+  const sideColors = { A: resolveWarSideColor(sides.A.participants, 'A'), B: resolveWarSideColor(sides.B.participants, 'B') };
   const participants = [...sides.A.participants, ...sides.B.participants];
   const ownedStateIds = new Set((multiplayer.ownedStates ?? []).map((state) => Number(state.id)));
   const awaitingMe = (negotiations?.negotiations ?? []).filter((entry) => entry.status === 'open' && entry.actions?.awaitingMe).length;
@@ -58,7 +62,13 @@ function SimulationWarDetailView({ detail, activeTab, modal, isSaving, actions, 
         <GameTabPanels tabs={tabs} groupId={groupId} activeKey={tab} className="war-command-tabpanel">
           {tab === 'overview' ? (
             <>
-              <WarSidesPanel sides={sides} leadingSide={war.leadingSide} />
+              {desk ? (
+                <>
+                  <WarCourse simulationId={simulation.id} war={war} battles={detail.battles} colors={sideColors} emptyHint={battlesEmptyHint(war)}
+                    onOpenArchive={() => actions.setActiveTab('reports')} />
+                  <WarSidesTable sides={sides} leadingSide={war.leadingSide} colors={sideColors} />
+                </>
+              ) : <WarSidesPanel sides={sides} leadingSide={war.leadingSide} />}
               <UprisingMediationPanel mediation={detail.uprisingMediation} ownedStateIds={ownedStateIds}
                 isSaving={isSaving} error={modal.name ? '' : modal.error} onPropose={actions.mediateUprising} />
             </>

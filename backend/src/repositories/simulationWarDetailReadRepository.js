@@ -9,6 +9,7 @@ import {
   listWarCasualtyRows,
   summarizeWarCasualties
 } from './simulationWarStatisticsRepository.js';
+import { resolveHeldTerritory } from './simulationWarHeldTerritoryRepository.js';
 import { resolveConfederationMembersById } from './simulationConfederationWarRepository.js';
 import { findUnEntityState } from './simulationBattleUnContingentRepository.js';
 import { findActiveUnWarMandate } from './simulationUnWarMandateRepository.js';
@@ -109,6 +110,7 @@ async function findSimulationWarDetail(simulationId, warId) {
     pointsDestroyedBySideB: casualtyStats.bySide.A.points
   });
 
+  const heldTerritory = war.status === 'active' ? await resolveHeldTerritory(simulationId, war.participants, confederationMembers) : null;
   const activeParticipantStateIds = new Set(activeParticipants.map((participant) => participant.stateId));
   const activeCeasefire = findActiveCeasefire(peaceAgreements, simulation.turnNumber);
 
@@ -120,6 +122,7 @@ async function findSimulationWarDetail(simulationId, warId) {
       leadingSide,
       leadingSideName: leadingSide === 'A' ? war.sideAName : leadingSide === 'B' ? war.sideBName : 'Izjednačeno',
       netTerritoryForSideA,
+      heldTerritory,
       cooldown: resolveBattleCooldown(war, simulation.turnNumber),
       activeCeasefire,
       activeBattleCount: battles.filter((battle) => battle.status === 'active').length,
