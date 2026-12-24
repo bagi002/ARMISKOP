@@ -262,7 +262,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Kategorije su prekidači sa brojem ponuda koji se prelamaju u novi red (bez vodoravnog skrola). Registar u svakom
   redu pokazuje napad, odbranu i zdravlje po jedinici (sa trakom prema najjačem u kategoriji) i borbene poene; klik
   na zaglavlje kolone sortira, drugi klik okreće smjer, a izbor „Sortiraj“ prati istu vrijednost (REQ-SW-1326).
-  Silueta artikla ima tri varijante po kategoriji, pa npr. dvije artiljerije ne izgledaju isto (REQ-SW-1332).
+  Silueta artikla ima tri varijante po kategoriji, pa npr. dvije artiljerije ne izgledaju isto (REQ-SW-1332). Siluete su
+  crtane u zagasitim bojama kategorije, a u registru i detalju su veće nego ranije (REQ-SW-1464).
 - **Vojni market u varijanti Štab** (REQ-SW-1050..1052): zaglavlje „Vojni market“ sa izborom „Kupuješ za“ i
   činjenicama kupca, tabovi iznad jednog glavnog panela. Tenderi i pregovori su lista sa filterom (U toku / Završeni,
   Otvoreni / Zatvoreni) i detaljem; ponuda, tender i pregovor dijele isto zaglavlje detalja. Forme provjeravaju iste

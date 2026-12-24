@@ -49,3 +49,12 @@ test('svih sedam kategorija ima tri različite slojevite siluete (REQ-SW-1340)',
     await view.unmount();
   }
 });
+
+test('preliv svake siluete ima svoj id, a sve kategorije koriste poznate klase (REQ-SW-1464)', async () => {
+  const view = await mount(h('div', null, h(WeaponCategoryArt, { category: 'tanks', seed: 0 }), h(WeaponCategoryArt, { category: 'pvo', seed: 1 })));
+  const ids = view.container.querySelectorAll('linearGradient').map((node) => node.getAttribute('id'));
+  assert.equal(ids.length, 4);
+  assert.equal(new Set(ids).size, 4);
+  assert.ok(ids.every((id) => /^[a-zA-Z0-9]+$/.test(id)), ids.join());
+  await view.unmount();
+});

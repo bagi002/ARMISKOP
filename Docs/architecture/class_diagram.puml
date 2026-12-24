@@ -15067,7 +15067,8 @@ class MarketOfferColumns1326 <<module>> {
   Artikl | Dostupnost | Napad | Odbrana | Zdravlje | BP | Cijena / kom | Rok
 }
 class WeaponCategoryArt1332 <<React>> {
-  +21 detaljna slojevita silueta (weaponArtParts, weaponArtSmallArmsTank, weaponArtGround, weaponArtAir, REQ-SW-1340)
+  +21 detaljna slojevita silueta (weaponArtParts i po jedan modul za svaku kategoriju, REQ-SW-1340, REQ-SW-1464)
+  +preliv trupa sa jedinstvenim id-om (useId)
   +tri siluete po kategoriji, izbor po id artikla
 }
 class MarketOfferDetail638 <<React>> {

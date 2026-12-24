@@ -67,7 +67,7 @@ tr.is-selected .ks-market-stat .bar-fill { fill: var(--ks-tekst); }
 .ks-market-reason { color: var(--ks-tih); }
 .ks-market-reason.tone-red { color: var(--ks-los); }
 .ks-market-reason.tone-gold { color: var(--ks-paznja); }
-.ks-market-thumb.weapon-card-art { display: grid; flex: none; width: 45px; height: 28px; padding: 0; border: 1px solid var(--ks-linija); border-radius: var(--ks-oblina); }
+.ks-market-thumb.weapon-card-art { display: grid; flex: none; width: 60px; height: 34px; padding: 2px; border: 1px solid var(--ks-linija); border-radius: var(--ks-oblina); }
 .ks-market-thumb .weapon-art { width: 100%; height: 100%; }
 .ks-market-art.weapon-card-art {
   height: clamp(82px, 16vh, 165px);
@@ -80,7 +80,7 @@ tr.is-selected .ks-market-stat .bar-fill { fill: var(--ks-tekst); }
     var(--ks-udubljeno);
   box-shadow: var(--ks-dubina-udubljeno);
 }
-.ks-market-art .weapon-art { width: min(80%, 17rem); height: 100%; }
+.ks-market-art .weapon-art { width: min(88%, 20rem); height: 92%; }
 .ks-market-offer-facts { display: grid; gap: 4px; margin-bottom: 0; }
 .ks-market-offer-facts > div {
   display: flex;

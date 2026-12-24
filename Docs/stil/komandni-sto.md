@@ -300,7 +300,8 @@ Potvrda ponavlja posljedice, nudi naziv i jedina ima opasnu radnju „Objavi rat
 Kupac, vojska i kasa su u istoj traci sa karticama. U istom redu ponude stoje dostupnost, karakteristike po jedinici (napad, odbrana,
 zdravlje, borbeni poeni), jedinična cijena i rok. Kategorije su prekidači registra koji se prelamaju, bez vodoravnog
 skrola, a svaka kolona se sortira klikom na zaglavlje.
-Slika u redu služi prepoznavanju kategorije, a veća slika pripada izabranom detalju.
+Slika u redu služi prepoznavanju kategorije, a veća slika pripada izabranom detalju. Siluete (REQ-SW-1464) imaju zagasit ton svoje
+kategorije sa prelivom na trupu; ikonica gubi sitne linije i sjenku. Boje su samo iz tokena.
 Tender, pregovor i ugovor prikazuju stanje, rok i iznos uz naziv. Radnja ostaje uz predmet kojem pripada.
 Ciljna vojska je uz kupca i kasu. Zahtjev za ponudu (REQ-SW-1463) prvo traži količinu, sa prečicama „Sve sa stanja“ i „Najviše“, i
 vojsku; dodatni uslovi su sklopljeni, a orijentacioni iznos stoji desno. Iz ponude se može otvoriti tender za istu kategoriju ili registar iste kompanije.
