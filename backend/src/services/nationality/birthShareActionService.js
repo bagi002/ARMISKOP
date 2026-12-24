@@ -30,15 +30,15 @@ async function investCityBirthShare(simulationIdValue, cityIdValue, payload) {
     const city = await loadCityOrThrow(simulation.id, cityIdValue);
     const payerId = await resolveInvestmentPayer(simulation.id, city, payload);
     const nationalityId = await findTitularNationalityId(simulation.id, payerId);
-    if (!nationalityId) throw conflictError('Drzava koja ulaze nema titularnu nacionalnost.', 'nationality_missing');
+    if (!nationalityId) throw conflictError('Država koja ulaže nema titularnu nacionalnost.', 'nationality_missing');
     const shares = await loadCityBirthShares(city.id);
     const current = shares.get(nationalityId) ?? 0;
-    if (current >= FULL_SHARE) throw conflictError('Udio ove nacionalnosti u rodjenima je vec 100%.', 'birth_share_full');
+    if (current >= FULL_SHARE) throw conflictError('Udio ove nacionalnosti u rođenima je već 100%.', 'birth_share_full');
     const factor = resolveGovernmentCostFactors(await loadStateGovernmentBonuses(payerId)).infrastructure;
     const cost = resolveBirthShareInvestmentCost(current, city.population, points) * factor;
     const category = STATE_EXPENSE.INFRASTRUCTURE_INVESTMENT;
     if (!(await debitStateBudget(payerId, cost, category))) {
-      throw conflictError(`Nema dovoljno sredstava za ulaganje u udio rodjenih. ${budgetShortageMessage(category)}`, 'insufficient_budget');
+      throw conflictError(`Nema dovoljno sredstava za ulaganje u udio rođenih. ${budgetShortageMessage(category)}`, 'insufficient_budget');
     }
     await saveBirthShares(simulation.id, city.id, raiseBirthShare(shares, nationalityId, points));
   }));

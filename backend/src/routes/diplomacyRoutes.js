@@ -5,6 +5,7 @@ import {
   getDiplomacy,
   getStateComparison,
   getStateRelations,
+  getStateThreats,
   postOffer,
   postTreatyCancel,
   postUnification
@@ -15,6 +16,7 @@ const diplomacyRoutes = Router({ mergeParams: true });
 
 diplomacyRoutes.get('/diplomacy', getDiplomacy);
 diplomacyRoutes.get('/diplomacy/states/:stateId', getStateRelations);
+diplomacyRoutes.get('/diplomacy/states/:stateId/threats', getStateThreats);
 diplomacyRoutes.get('/diplomacy/states/:stateId/compare/:otherStateId', getStateComparison);
 diplomacyRoutes.post('/diplomacy/offers', postOffer);
 diplomacyRoutes.post('/diplomacy/offers/:offerId/accept', answerOffer('accept'));

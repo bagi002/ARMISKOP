@@ -34,7 +34,7 @@
 .map-preview .map-preview-coast { fill: none; stroke: var(--ui-gold-soft); stroke-width: 1.2; }
 .map-preview.is-loading { background: linear-gradient(90deg, var(--ui-surface), var(--ui-surface-raised), var(--ui-surface)); background-size: 200% 100%; animation: map-preview-pulse 1.4s linear infinite; }
 .map-preview.is-empty { display: grid; place-items: center; padding: 1rem; color: var(--ui-dim); font-size: 0.9rem; text-align: center; }
-.mm-map-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ui-dim); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
+.mm-map-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ui-dim); font: calc(12px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .mm-maps-loading { color: var(--ui-dim); font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 @keyframes map-preview-pulse { from { background-position: 200% 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .map-preview.is-loading { animation: none; } }

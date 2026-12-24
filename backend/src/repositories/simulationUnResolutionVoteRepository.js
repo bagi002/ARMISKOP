@@ -27,7 +27,7 @@ async function voteUnResolution(simulationId, resolutionId, payload) {
   await ensureActiveUnMember(
     simulationId,
     payload.voterStateId,
-    'Samo aktivne clanice UN mogu glasati o rezolucijama.'
+    'Samo aktivne članice UN mogu glasati o rezolucijama.'
   );
 
   const timelineRow = await findSimulationTimeline(simulationId);

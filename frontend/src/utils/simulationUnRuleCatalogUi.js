@@ -59,7 +59,7 @@ const unClauseGroups = [
   {
     kind: 'limit',
     title: 'Obaveze članice',
-    hint: 'Pragovi koje članica mora postovati; prekoračenje se prikazuje kao prekršaj.',
+    hint: 'Pragovi koje članica mora poštovati; prekoračenje se prikazuje kao prekršaj.',
     types: ['army_points_limit', 'territory_limit', 'category_quantity_limit']
   },
   {

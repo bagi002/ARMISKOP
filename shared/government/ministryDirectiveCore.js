@@ -2,7 +2,7 @@
 const CUSTOM_STYLE = 'custom';
 // Ulaganje viska (REQ-SW-506): posle ciljeva ministar ulaze ostatak kase, najvise ovaj udio kase po potezu.
 const SURPLUS_GOAL = 'invest_surplus';
-const SURPLUS_LABEL = 'Ulaganje viska';
+const SURPLUS_LABEL = 'Ulaganje viška';
 const SURPLUS_TURN_SHARE = 0.25;
 
 function clampNumber(value, min, max, fallback) {

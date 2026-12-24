@@ -11,32 +11,32 @@ const BORDER_ORDERS = new Set(['garrison', 'move', 'rebase']);
 
 function parseIdList(value, label) {
   if (!Array.isArray(value) || value.length === 0) throw new Error('Izaberi bar jednu jedinicu ili formaciju.');
-  if (value.length > MAX_BATCH_GROUPS) throw new Error(`Odjednom se mijenja najvise ${MAX_BATCH_GROUPS} grupa.`);
+  if (value.length > MAX_BATCH_GROUPS) throw new Error(`Odjednom se mijenja najviše ${MAX_BATCH_GROUPS} grupa.`);
   const ids = value.map((id) => parsePositiveInteger(id, label));
-  if (new Set(ids).size !== ids.length) throw new Error('Ista grupa je navedena vise puta.');
+  if (new Set(ids).size !== ids.length) throw new Error('Ista grupa je navedena više puta.');
   return ids;
 }
 
 function parseMoves(payload) {
-  if (!Array.isArray(payload.moves)) throw new Error('Premjestanje trazi listu grupa.');
+  if (!Array.isArray(payload.moves)) throw new Error('Premještanje traži listu grupa.');
   const ids = parseIdList(payload.moves.map((move) => move?.groupId), 'ID grupe');
-  return ids.map((groupId, index) => ({ groupId, parentGroupId: parseOptionalPositiveInteger(payload.moves[index].parentGroupId, 'ID nadredjene grupe') }));
+  return ids.map((groupId, index) => ({ groupId, parentGroupId: parseOptionalPositiveInteger(payload.moves[index].parentGroupId, 'ID nadređene grupe') }));
 }
 
 // Pomjerene granice (REQ-SW-1434): novi prostori formacija i naredjenja jedinicama koje zbog njih mijenjaju mjesto.
 function parseBorders(payload) {
-  if (!Array.isArray(payload.areas) || payload.areas.length < 2) throw new Error('Granica se pomjera izmedju bar dvije formacije.');
+  if (!Array.isArray(payload.areas) || payload.areas.length < 2) throw new Error('Granica se pomjera između bar dvije formacije.');
   const areaIds = parseIdList(payload.areas.map((entry) => entry?.groupId), 'ID grupe');
   const areas = areaIds.map((groupId, index) => {
     const area = normalizeAreaCells(payload.areas[index].area);
-    if (!area) throw new Error('Formacija ne moze ostati bez prostora.');
+    if (!area) throw new Error('Formacija ne može ostati bez prostora.');
     return { groupId, area };
   });
   const sent = Array.isArray(payload.orders) ? payload.orders : [];
   const orderIds = sent.length ? parseIdList(sent.map((order) => order?.groupId), 'ID grupe') : [];
   const orders = orderIds.map((groupId, index) => {
     const { type, targetCityId, targetCell } = sent[index];
-    if (!BORDER_ORDERS.has(type)) throw new Error('Nepoznato naredjenje uz pomjeranje granice.');
+    if (!BORDER_ORDERS.has(type)) throw new Error('Nepoznato naređenje uz pomjeranje granice.');
     return type === 'move' ? { groupId, type, targetCell } : { groupId, type, targetCityId };
   });
   return { areas, orders };
@@ -50,7 +50,7 @@ const PARSERS = Object.freeze({
     // Bez parentGroupId server bira mjesto uz dosadasnju nadredjenu; null je vrh vojske.
     formation: {
       name: String(payload.name ?? '').trim(),
-      parentGroupId: payload.parentGroupId === undefined ? undefined : parseOptionalPositiveInteger(payload.parentGroupId, 'ID nadredjene grupe')
+      parentGroupId: payload.parentGroupId === undefined ? undefined : parseOptionalPositiveInteger(payload.parentGroupId, 'ID nadređene grupe')
     },
     removeEmptied: payload.removeEmptied === true
   }),
@@ -61,7 +61,7 @@ const PARSERS = Object.freeze({
     return { eliteLevel: Number(payload.eliteLevel) };
   },
   autoRefill: (payload) => {
-    if (typeof payload.enabled !== 'boolean') throw new Error('Automatska popuna mora biti ukljucena ili iskljucena.');
+    if (typeof payload.enabled !== 'boolean') throw new Error('Automatska popuna mora biti uključena ili isključena.');
     return { enabled: payload.enabled };
   },
   formation: (payload) => {
@@ -71,7 +71,7 @@ const PARSERS = Object.freeze({
   // Prostor formacije (REQ-SW-1377); null ga uklanja.
   area: (payload) => {
     const area = payload.area === null ? null : normalizeAreaPoints(payload.area);
-    if (payload.area !== null && !area) throw new Error('Prostor mora biti zatvorena linija od 3 do 60 tacaka.');
+    if (payload.area !== null && !area) throw new Error('Prostor mora biti zatvorena linija od 3 do 60 tačaka.');
     return { area };
   }
 });

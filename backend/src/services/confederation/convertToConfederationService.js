@@ -14,11 +14,11 @@ import { normalizeOptionalColor } from '../simulationMapPayload.js';
 
 function uniquePositiveInts(values, label) {
   if (!Array.isArray(values) || values.length === 0) {
-    throw new Error(`${label}: obavezan je izbor bar jedne celije.`);
+    throw new Error(`${label}: obavezan je izbor bar jedne ćelije.`);
   }
   const ids = [...new Set(values.map(Number).filter((id) => Number.isInteger(id) && id >= 0))];
   if (ids.length !== values.length) {
-    throw new Error(`${label}: celije moraju biti jedinstveni brojevi.`);
+    throw new Error(`${label}: ćelije moraju biti jedinstveni brojevi.`);
   }
   return ids;
 }
@@ -51,10 +51,10 @@ async function loadConvertibleState(simulationId, stateId) {
      FROM simulation_states WHERE simulation_id = ? AND id = ?;`,
     [simulationId, stateId]
   );
-  if (!row) throw new Error('Drzava nije pronadjena u ovoj simulaciji.');
-  if (row.absorbed_into_state_id != null) throw new Error('Pripojena drzava se ne moze pretvoriti u konfederaciju.');
-  if (Number(row.is_un_entity) === 1) throw new Error('UN entitet se ne moze pretvoriti u konfederaciju.');
-  if (Number(row.is_confederation) === 1) throw new Error('Drzava je vec konfederacija.');
+  if (!row) throw new Error('Država nije pronađena u ovoj simulaciji.');
+  if (row.absorbed_into_state_id != null) throw new Error('Pripojena država se ne može pretvoriti u konfederaciju.');
+  if (Number(row.is_un_entity) === 1) throw new Error('UN entitet se ne može pretvoriti u konfederaciju.');
+  if (Number(row.is_confederation) === 1) throw new Error('Država je već konfederacija.');
   return row;
 }
 
@@ -63,16 +63,16 @@ function resolveCellLocals(map, stateId, members) {
   map.landCells.forEach((cell, local) => {
     if (Number(map.holders[local]) === Number(stateId)) localByCell.set(Number(cell), local);
   });
-  if (localByCell.size === 0) throw new Error('Drzava nema teritoriju na mapi za podjelu.');
+  if (localByCell.size === 0) throw new Error('Država nema teritoriju na mapi za podjelu.');
 
   const assigned = new Set();
   const membersWithLocals = members.map((member) => {
     const locals = [];
     for (const cellId of member.cellIds) {
       if (!localByCell.has(cellId)) {
-        throw new Error(`Celija ${cellId} ne pripada drzavi koja se pretvara.`);
+        throw new Error(`Ćelija ${cellId} ne pripada državi koja se pretvara.`);
       }
-      if (assigned.has(cellId)) throw new Error(`Celija ${cellId} je dodijeljena vise puta.`);
+      if (assigned.has(cellId)) throw new Error(`Ćelija ${cellId} je dodijeljena više puta.`);
       assigned.add(cellId);
       locals.push(localByCell.get(cellId));
     }
@@ -81,7 +81,7 @@ function resolveCellLocals(map, stateId, members) {
 
   if (assigned.size !== localByCell.size) {
     throw new Error(
-      `Podjela mora pokriti sve celije drzave (${localByCell.size}); dodijeljeno je ${assigned.size}.`
+      `Podjela mora pokriti sve ćelije države (${localByCell.size}); dodijeljeno je ${assigned.size}.`
     );
   }
   return membersWithLocals;
@@ -90,7 +90,7 @@ function resolveCellLocals(map, stateId, members) {
 // Pretvaranje obicne drzave u KF sa rucnom podjelom celija (REQ-SW-690).
 async function convertStateToConfederationRecord(simulationIdValue, stateIdValue, payload = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const stateId = parsePositiveInteger(stateIdValue, 'ID drzave');
+  const stateId = parsePositiveInteger(stateIdValue, 'ID države');
   const membersInput = normalizeConvertMembers(payload.members ?? payload.conversionMembers);
   const confederationName = payload.name != null && String(payload.name).trim()
     ? normalizeStateName(payload.name, 'Naziv konfederacije')
@@ -103,7 +103,7 @@ async function convertStateToConfederationRecord(simulationIdValue, stateIdValue
     if (!map) throw new Error('Simulacija nema mapu.');
 
     for (const member of membersInput) {
-      member.nationalityId = await requireNationalityId(simulationId, member.nationalityId, `Clanica "${member.name}"`);
+      member.nationalityId = await requireNationalityId(simulationId, member.nationalityId, `Članica "${member.name}"`);
     }
     const members = resolveCellLocals(map, stateId, membersInput);
     const usedColors = (await all(

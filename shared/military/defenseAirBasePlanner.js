@@ -92,9 +92,9 @@ function pickBestCell(world, uncovered, enemyCells, blocked) {
 }
 
 function emptyBorderNote(world, onlyAtWar) {
-  if (!onlyAtWar) return 'Drzava nema kopnenu granicu.';
+  if (!onlyAtWar) return 'Država nema kopnenu granicu.';
   if (world.enemies.size) return 'Nema granice prema neprijatelju.';
-  return 'Nema neprijateljski raspolozenog susjeda (odnos <= -20 ili rat u pripremi).';
+  return 'Nema neprijateljski raspoloženog susjeda (odnos <= -20 ili rat u pripremi).';
 }
 
 // Vraca { actions: [{ cell, covers, reason }], notes }.
@@ -109,10 +109,10 @@ function planAirBases(world, params) {
     const best = pickBestCell(world, uncovered, enemyCells, blocked);
     if (!best || best.covers.length < params.minUncoveredCells) break;
     blocked.add(best.cell);
-    actions.push({ cell: best.cell, covers: best.covers.length, reason: `Baza na celiji ${best.cell}: pokriva ${best.covers.length} granicnih celija` });
+    actions.push({ cell: best.cell, covers: best.covers.length, reason: `Baza na ćeliji ${best.cell}: pokriva ${best.covers.length} graničnih ćelija` });
     uncovered = uncovered.filter((cell) => !best.covers.includes(cell));
   }
-  const notes = [`Nepokrivenih granicnih celija: ${uncovered.length} od ${border.length}.`];
+  const notes = [`Nepokrivenih graničnih ćelija: ${uncovered.length} od ${border.length}.`];
   return { actions, notes };
 }
 

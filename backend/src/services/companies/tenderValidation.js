@@ -16,15 +16,15 @@ function parseOptionalMinimum(value, label) {
 
 function parseTenderRequest(payload, currentTurn) {
   const body = ensureObjectPayload(payload);
-  if (!COMPANY_CATEGORIES.includes(body.category)) throw validationError('Nepoznata kategorija naoruzanja za tender.', 'invalid_category');
-  const quantity = parsePositiveInteger(body.quantity, 'Kolicina');
+  if (!COMPANY_CATEGORIES.includes(body.category)) throw validationError('Nepoznata kategorija naoružanja za tender.', 'invalid_category');
+  const quantity = parsePositiveInteger(body.quantity, 'Količina');
   // Rok se zadaje kao broj poteza od sada (deadlineInTurns) ili kao apsolutni potez (deadlineTurn).
   const deadlineTurn = !isEmpty(body.deadlineInTurns)
     ? currentTurn + parsePositiveInteger(body.deadlineInTurns, 'Rok isporuke (broj poteza)')
     : isEmpty(body.deadlineTurn) ? null : parsePositiveInteger(body.deadlineTurn, 'Rok isporuke (potez)');
-  if (deadlineTurn !== null && deadlineTurn <= currentTurn) throw validationError('Rok isporuke mora biti posle tekuceg poteza.', 'invalid_deadline');
+  if (deadlineTurn !== null && deadlineTurn <= currentTurn) throw validationError('Rok isporuke mora biti poslije tekućeg poteza.', 'invalid_deadline');
   return {
-    stateId: parsePositiveInteger(body.stateId, 'Drzava'),
+    stateId: parsePositiveInteger(body.stateId, 'Država'),
     armyId: parsePositiveInteger(body.armyId, 'Vojska'),
     category: body.category,
     quantity,

@@ -30,7 +30,7 @@ function resolveForeignDesire({ cap = 0, neighbors = [], grants = null, un = nul
   }
   if (un?.enabled && Number(un.params?.contributionPercent) > 0) {
     desired += limit * UN_CONTRIBUTION_CAP_SHARE;
-    reasons.push(`dobrovoljna uplata UN (${un.params.contributionPercent}% viska)`);
+    reasons.push(`dobrovoljna uplata UN (${un.params.contributionPercent}% viška)`);
   }
   if (!reasons.length) reasons.push('nema susjeda za grant ni uplata UN: samo obaveze');
   return { desired: Math.round(Math.min(limit, desired)), reasons, invests: false };

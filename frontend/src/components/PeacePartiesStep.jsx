@@ -35,7 +35,7 @@ function PeacePartiesStep({ form, sideLabels, isBusy, onChanged }) {
             : 'Prekid vatre ne izvodi učesnike iz rata.'}
         </p>
       )}
-      {!consequences.hasBothSideSignatories ? <p className="so-note">Izaberi najmanje jednog potpisnika sa obe strane.</p> : null}
+      {!consequences.hasBothSideSignatories ? <p className="so-note">Izaberi najmanje jednog potpisnika sa obje strane.</p> : null}
       {!consequences.isCeasefire && draft.scope === 'partial' && consequences.effectiveExitingIds.length === 0
         ? <p className="so-note">Djelimični sporazum mora izvesti bar jednog učesnika.</p>
         : null}

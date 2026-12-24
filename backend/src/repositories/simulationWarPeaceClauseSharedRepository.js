@@ -5,7 +5,7 @@ function resolveBoundParticipant(participantRowById, signatoryIds, participantId
   const participant = participantRowById.get(Number(participantId));
 
   if (!participant || participant.status !== 'active') {
-    throw conflictError(`${label} vise nije aktivan ucesnik rata.`, 'peace_clause_participant_inactive');
+    throw conflictError(`${label} više nije aktivan učesnik rata.`, 'peace_clause_participant_inactive');
   }
 
   if (!signatoryIds.has(Number(participantId))) {
@@ -13,7 +13,7 @@ function resolveBoundParticipant(participantRowById, signatoryIds, participantId
   }
 
   if (participant.state_id === null) {
-    throw validationError(`${label} nema drzavni entitet nad kojim se odredba moze izvrsiti.`, 'peace_clause_actor_missing');
+    throw validationError(`${label} nema državni entitet nad kojim se odredba može izvršiti.`, 'peace_clause_actor_missing');
   }
 
   return participant;

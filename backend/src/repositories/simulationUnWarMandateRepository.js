@@ -68,11 +68,11 @@ async function ensureWarMandateCanBeProposed(simulationId, warId, { side, missio
   );
 
   if (!warRow) {
-    throw new Error('Rat za mandat UN vojske nije pronadjen u ovoj simulaciji.');
+    throw new Error('Rat za mandat UN vojske nije pronađen u ovoj simulaciji.');
   }
 
   if (warRow.status !== 'active') {
-    throw new Error('Mandat UN vojske moze se dati samo za aktivan rat.');
+    throw new Error('Mandat UN vojske može se dati samo za aktivan rat.');
   }
 
   const [pendingRow] = await all(
@@ -86,14 +86,14 @@ async function ensureWarMandateCanBeProposed(simulationId, warId, { side, missio
   );
 
   if (pendingRow) {
-    throw new Error('Za ovaj rat vec postoji otvoreno glasanje o mandatu UN vojske.');
+    throw new Error('Za ovaj rat već postoji otvoreno glasanje o mandatu UN vojske.');
   }
 
   const activeMandate = await findActiveUnWarMandate(simulationId, warId);
 
   if (activeMandate?.side === side) {
     throw new Error(
-      `UN vojske vec imaju mandat za ovu stranu rata (rezolucija #${activeMandate.resolutionNumber}).`
+      `UN vojske već imaju mandat za ovu stranu rata (rezolucija #${activeMandate.resolutionNumber}).`
     );
   }
 

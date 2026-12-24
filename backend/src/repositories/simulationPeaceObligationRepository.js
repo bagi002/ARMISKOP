@@ -83,8 +83,8 @@ async function ensurePeaceArmsLimitAllowsPurchase(simulationId, stateId, categor
   if (!limit || limit.currentQuantity + Number(quantity) <= limit.maxQuantity) return;
   const remaining = Math.max(0, limit.maxQuantity - limit.currentQuantity);
   throw new Error(
-    `Mirovni sporazum "${limit.agreementName}" ogranicava ovu kategoriju na ${limit.maxQuantity} komada ` +
-      `(sada ${limit.currentQuantity}, moze se kupiti jos ${remaining}) do ${limit.until}.`
+    `Mirovni sporazum "${limit.agreementName}" ograničava ovu kategoriju na ${limit.maxQuantity} komada ` +
+      `(sada ${limit.currentQuantity}, može se kupiti još ${remaining}) do ${limit.until}.`
   );
 }
 

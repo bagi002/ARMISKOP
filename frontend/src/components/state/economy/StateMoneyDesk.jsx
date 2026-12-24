@@ -6,8 +6,10 @@ import { GameButton, GameModal } from '../../ui';
 import ConfederationBudgetRecommendationCard from '../ConfederationBudgetRecommendationCard';
 import StateBudgetTransferForm from '../StateBudgetTransferForm';
 import { BudgetPotDetail, SettlementEntryDetail } from './StateMoneyInspector';
+import StateCashHistory from './StateCashHistory';
 import StateMoneyStream from './StateMoneyStream';
 import StatePotCards from './StatePotCards';
+import StateSuggestions from './StateSuggestions';
 import { StateConfirmedSettlement } from './StateSettlementSheet';
 
 function BudgetFooter({ draft }) {
@@ -22,7 +24,7 @@ function BudgetFooter({ draft }) {
 
 // Kartica „Novac“ (REQ-SW-1387, REQ-SW-1425): slika toka novca, ispod nje kase kao kartice sa raspodjelom,
 // a desno detalj izabrane kase ili stavke. `showsPot` otvara detalj kase (stara adresa ?view=budgets).
-function StateMoneyDesk({ record, settlement, draft, views, simulationId, stateId, isConfederation, canEdit, showsPot, onChanged, onOpenView, onOpenLedger, onReturnToLedger, refreshError, onRetry }) {
+function StateMoneyDesk({ record, statistics, settlement, draft, views, simulationId, stateId, isConfederation, canEdit, showsPot, onChanged, onOpenView, onOpenLedger, onReturnToLedger, refreshError, onRetry }) {
   const budgets = record?.budgets;
   const [entryId, setEntryId] = useState(null);
   const [isPot, setPot] = useState(showsPot);
@@ -93,6 +95,8 @@ function StateMoneyDesk({ record, settlement, draft, views, simulationId, stateI
           )}
         </section>
         <StateConfirmedSettlement record={record} onOpenLedger={onOpenLedger} />
+        {record?.simulation ? <StateCashHistory statistics={statistics} stateId={stateId} turnNumber={record.simulation.turnNumber} settlement={settlement} /> : null}
+        {canEdit ? <StateSuggestions simulationId={simulationId} suggestions={record?.suggestions} onOpenDuty={(duty) => onOpenView('debts', duty)} /> : null}
         {record && !isConfederation ? <ConfederationBudgetRecommendationCard simulationId={simulationId} stateId={stateId} /> : null}
       </aside>
       <GameModal isOpen={canEdit && transfer !== null} eyebrow="Raspodjela" title="Prenos između kasa" size="wide" onClose={isTransferring ? undefined : () => setTransfer(null)}>

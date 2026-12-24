@@ -4745,4 +4745,346 @@ ScreenPreload1007 --> ScreenMemory1007
 Screens1007 --> ScreenRecords1007
 Screens1007 --> ScreenMemory1007 : odmah posljednji, pa novi podaci
 Clear1007 --> ScreenMemory1007 : briše zapise partije
+
+' REQ-SW-1436: Glavne naredbe jedinice i pregled puta (#910)
+component "Naredbe jedinice\n(MapUnitOrderButtons, mapOrderLocks)" as Orders910
+component "Izbor jedinica i cilja\n(useMapUnits)" as MapUnits910
+component "Pregled cilja uz pokazivač\n(useOrderPreview, orderPreviewUi)" as Preview910
+component "Pregled naređenja\n(orderPreviewService)" as PreviewService910
+component "Izdavanje naređenja\n(unitOrderRepository)" as OrderRepo910
+component "Jedinice na mapi\n(mapUnitsService)" as UnitsService910
+Orders910 --> MapUnits910 : K, N, G ili klik
+MapUnits910 --> Preview910 : cilj pod pokazivačem
+Preview910 --> PreviewService910 : trajanje puta
+PreviewService910 --> OrderRepo910 : isti obračun bez upisa
+UnitsService910 --> MapUnits910 : vidljive jedinice, snaga, ima li neprijatelja
+
+' REQ-SW-1437: Tekst sa kvačicama i pretraga bez njih (#873)
+component "Tekstovi servera i pravila\n(backend/src, shared)" as Texts873
+component "Ugrađene mape i njihovi izvori\n(presets/maps, scripts/maps)" as Maps873
+component "Pretraga bez kvačica\n(searchText)" as Search873
+component "Spiskovi i birači\n(država, grad, jedinica, ponuda)" as Lists873
+component "Provjera teksta\n(playerTextScanner)" as Scanner873
+Lists873 --> Search873
+Texts873 --> Lists873 : nazivi i poruke
+Maps873 --> Lists873 : nazivi u novoj partiji
+Scanner873 ..> Texts873 : riječ bez kvačica obara test
+Scanner873 ..> Maps873
+
+' REQ-SW-1438: Izbor države u novoj igri (#884)
+component "Čarobnjak nove igre\n(CreateSimulationPage, useNewGameWizard)" as Wizard884
+component "Izbor države\n(WizardStateDesk, WizardStateMap, WizardStateDossier)" as Choice884
+component "Raspored karte\n(mapLayoutWorker)" as Layout884
+component "Težina početka\n(shared/game/startDifficulty)" as Difficulty884
+component "Dosije i prvi cilj\n(newGameStateProfile)" as Profile884
+Wizard884 --> Choice884 : samostalna igra
+Choice884 --> Layout884 : putanje, nazivi, susjedi
+Choice884 --> Difficulty884 : šablon, država, susjedi
+Choice884 --> Profile884
+Wizard884 --> Profile884 : uvod na pregledu
+
+' REQ-SW-1439: Veliki trenuci partije (#890)
+component "Događaji Hronike\n(simulation_chronicle_events)" as Events890
+component "Veliki trenuci poteza\n(turnMomentService, turnMomentText)" as Moments890
+component "Susjedi na mapi\n(premierWorldService.loadNeighbors)" as Near890
+component "Izvještaj poteza\n(turnReportService)" as Report890
+component "Redoslijed poslije poteza\n(useTurnFlow, useBigMoment)" as Flow890
+component "Ekran trenutka\n(BigMoment)" as Screen890
+Moments890 --> Events890
+Moments890 --> Near890 : samo kad događaj nije moj
+Report890 --> Moments890 : moment, near
+Flow890 --> Report890 : GET /multiplayer/turn-report
+Flow890 --> Screen890
+
+' REQ-SW-1440: Brza pretraga cijele igre (#891)
+component "Ljuska igre\n(GameShell, HudSearchButton)" as Shell891
+component "Prozor pretrage\n(QuickSearch)" as Dialog891
+component "Indeks i rangiranje\n(quickSearchIndex, quickSearchMatch)" as Index891
+component "Posljednja mjesta\n(recentPlaces, localStorage)" as Recent891
+component "Pamćenje ekrana\n(screenMemory, screenRecords)" as Records891
+Shell891 --> Dialog891 : Ctrl+K, Cmd+K, lupa
+Dialog891 --> Index891
+Dialog891 --> Recent891
+Dialog891 --> Records891 : gradovi, fabrike, mapa, susjedi
+
+' REQ-SW-1441: Prijetnje i saveznici u miru (#893)
+component "Pravilo ocjene\n(shared/diplomacy/threatPolicy)" as Policy893
+component "Procjena susjeda\n(threatService)" as Service893
+component "Javni profil države\n(stateProfileService)" as Profile893
+component "Susjedi na mapi\n(premierWorldService.loadNeighbors)" as Near893
+component "Kartica Prijetnje\n(ThreatsBoard, threatsUi)" as Board893
+component "Registar ratova\n(WarRegistryDesk)" as Registry893
+component "Brza pretraga\n(useQuickSearch)" as Search893
+Registry893 --> Board893
+Board893 --> Service893 : GET /diplomacy/states/:id/threats
+Search893 --> Service893 : susjedi
+Service893 --> Policy893
+Service893 --> Profile893
+Service893 --> Near893
+
+' REQ-SW-1442: Registar država (#897)
+component "Registar država\n(WorldStatesDesk, WorldStatesTable)" as Desk897
+component "Prikaz registra\n(useStatesRegistry)" as Hook897
+component "Redovi po konfederaciji\n(statesTree)" as Tree897
+component "Odnos i status\n(statesStanding, relationsUi)" as Standing897
+component "Pamćenje prikaza\n(statesViewMemory, localStorage)" as Memory897
+Desk897 --> Hook897
+Desk897 --> Tree897
+Hook897 --> Standing897 : GET /diplomacy/states/:id
+Hook897 --> Memory897
+
+' REQ-SW-1443: Visina ploče (#898)
+component "Zajednički stil ploča\n(ks-layout.css)" as Layout898
+component "Ploča po sadržaju\n(.ks-plate)" as Plate898
+component "Ploča koja puni red\n(.ks-plate.is-fill: mapa, grafikon, novine)" as Fill898
+component "Prazan registar ratova\n(WarRegistryDesk, EmptyState)" as Empty898
+Layout898 --> Plate898
+Layout898 --> Fill898
+Plate898 --> Empty898
+
+' REQ-SW-1444: Trajna pravila za zahtjeve (#899)
+component "Pravilo iz odluke\n(DemandRuleOffer, DemandRuleForm)" as Offer899
+component "Spisak pravila\n(DemandRulesCard)" as Card899
+component "Izvještaj poteza\n(ReportRules, demandRulesUi)" as Report899
+component "Trajna pravila\n(demandRuleService)" as Service899
+component "Odluka pravila\n(demandRulePolicy)" as Policy899
+component "Odgovor na odluku\n(pendingDecisionService)" as Answer899
+database "simulation_demand_rules\nsimulation_demand_rule_answers" as Rules899
+Offer899 --> Service899 : POST government/demand-rules
+Card899 --> Service899 : active, remove
+Service899 --> Policy899
+Service899 --> Answer899
+Service899 --> Rules899
+Report899 --> Rules899 : ruleAnswers
+
+' REQ-SW-1445: Stanje države na Središtu (#905)
+component "Stanje države\n(StateIndicators, stateIndicatorsUi)" as Indicators905
+component "Pokazatelji države\n(stateIndicatorService)" as Service905
+component "Susjedne sile\n(neighborPowers)" as Neighbors905
+database "simulation_state_turn_stats\nsimulation_relation_turn_stats" as History905
+Indicators905 --> Service905 : GET states/:id/indicators
+Service905 --> Neighbors905
+Service905 --> History905 : listIndicatorHistory()
+
+' REQ-SW-1446: Znak „?“ i nastavak tutorijala (#908)
+component "Znak uz ekran\n(ScreenHelp)" as Help908
+component "Objašnjenja ekrana\n(screenHelp)" as Catalog908
+component "Obilazak\n(useTutorialController)" as Tour908
+component "Napredak obilaska\n(tutorialProgressUi)" as Progress908
+component "Meni pauze\n(PauseMenu)" as Pause908
+Help908 --> Tour908 : explainScreen()
+Tour908 --> Catalog908 : resolveScreenHelp()
+Tour908 --> Progress908 : markOffered(), findResumeIndex()
+Pause908 --> Tour908 : resume(), restart()
+
+' REQ-SW-1447: Početni kadar mape (#911)
+component "Mapa partije\n(SimulationMapView)" as Map911
+component "Kamera mape\n(useMapCamera)" as Camera911
+component "Kadar moje države\n(mapHomeView)" as Home911
+component "Canvas mapa\n(useCanvasMap, mapCamera)" as Canvas911
+Map911 --> Camera911
+Camera911 --> Home911 : resolveHomeBox(), readMapCamera()
+Map911 --> Canvas911 : initialCamera
+
+' REQ-SW-1448: Raspored inženjera države (#912)
+component "Raspored inženjera\n(EngineerPlacement)" as Placement912
+component "Spiskovi i objašnjenje\n(engineerPlacementUi)" as PlacementUi912
+component "Računica rasporeda\n(engineerPlacementService)" as PlacementService912
+component "Izvještaj obrazovanja\n(stateEducationService)" as Education912
+component "Tržište inženjera\n(shared/education)" as Market912
+Placement912 --> PlacementUi912
+Placement912 ..> Education912 : education.placement
+Education912 --> PlacementService912
+PlacementService912 --> Market912 : runJobMarketRound()
+
+' REQ-SW-1449: Kasa kroz vrijeme i predlozi (#914)
+component "Kartica Novac\n(StateMoneyDesk)" as Money914
+component "Grafikon kase\n(StateCashHistory)" as Cash914
+component "Predlozi\n(StateSuggestions)" as Suggestions914
+component "Tačke, opis i tekst\n(cashHistoryUi)" as CashUi914
+component "Računica\n(resolveDeskSettlement)" as Settlement914
+component "Statistika\n(GET /statistics)" as Statistics914
+component "Računanje predloga\n(economySuggestionService)" as Service914
+Money914 --> Cash914
+Money914 --> Suggestions914
+Cash914 --> CashUi914
+Suggestions914 --> CashUi914
+CashUi914 ..> Settlement914 : procjena
+CashUi914 ..> Statistics914 : istorija kase
+Suggestions914 ..> Service914 : finances.suggestions
+
+' REQ-SW-1450: Skala odnosa i republike u jednom redu (#915)
+component "Dosije, odjeljak Odnos\n(DossierRelationSection)" as Section915
+component "Skala odnosa\n(RelationScale)" as Scale915
+component "Pojasevi i rastojanja\n(relationScaleUi)" as ScaleUi915
+component "Registar država\n(RelationsRegistry)" as Registry915
+component "Republike u jednom redu\n(relationGroupsUi)" as Groups915
+component "Nivoi odnosa\n(shared relationPolicy)" as Policy915
+Section915 --> Scale915
+Scale915 --> ScaleUi915
+ScaleUi915 ..> Policy915 : RELATION_LEVELS
+Registry915 --> Groups915
+
+' REQ-SW-1451: Dosije rata: jedna tabela i tok rata (#917)
+component "Detalj rata\n(SimulationWarDetailView)" as Detail917
+component "Tok rata\n(WarCourse)" as Course917
+component "Tabela obje strane\n(WarSidesTable)" as Table917
+component "Redovi, ishod i tekst\n(warDossierUi)" as Ui917
+component "Čitanje rata\n(simulationWarDetailReadRepository)" as Read917
+component "Zemlja druge strane\n(simulationWarHeldTerritoryRepository)" as Held917
+database "simulation_maps" as Maps917
+Detail917 --> Course917
+Detail917 --> Table917
+Course917 --> Ui917
+Table917 --> Ui917
+Detail917 ..> Read917 : GET /wars/:id
+Read917 --> Held917 : war.heldTerritory
+Held917 --> Maps917 : holders, officials
+
+' REQ-SW-1452: Karta bitke na radijusu borbe (#918)
+component "Karta bitke\n(BattleSurroundingsMap)" as Map918
+component "Kadar iz radijusa\n(battleMapFrame)" as Frame918
+component "Okvir karte\n(CanvasMapFrame)" as Canvas918
+component "Jedinice i radijus\n(mapUnitPainter, mapMarkerPainter)" as Painter918
+component "Snaga prema pragu\n(BattleFrontBand)" as Band918
+component "Tekst praga\n(battleRoomUi.buildContactSides)" as Sides918
+Map918 --> Frame918
+Map918 --> Canvas918 : initialCamera, focusBattle
+Canvas918 --> Painter918
+Band918 --> Sides918
+
+' REQ-SW-1453: Klizač ulaganja (#920)
+component "Klizač ulaganja\n(InvestSlider)" as Slider920
+component "Fabrika\n(FactoryInvestSlider)" as Factory920
+component "Univerzitet\n(UniversityInvestSlider)" as University920
+component "Infrastruktura\n(CityInfrastructurePanel)" as Infra920
+component "Učinak fabrike\n(factoryInvestUi)" as Effect920
+component "Granica i oznake\n(investSliderUi)" as Marks920
+component "Pravila privrede\n(shared/economy)" as Economy920
+component "Kasa i prenos\n(resolveSpendFund)" as Fund920
+Factory920 --> Slider920
+University920 --> Slider920
+Infra920 --> Slider920
+Slider920 --> Marks920
+Factory920 --> Effect920
+Effect920 --> Economy920
+Slider920 ..> Fund920 : stanje i veza
+
+' REQ-SW-1454: Koraci obrade poteza (#904)
+component "Obračun poteza\n(aiTurnPhasesService)" as Phases904
+component "Stanje obrade\n(simulationTurnGuard)" as Guard904
+component "Stanje partije\n(GET multiplayer/status)" as Status904
+component "Ekran obrade\n(TurnProcessingOverlay)" as Overlay904
+component "Nazivi koraka\n(turnProcessingUi)" as Labels904
+Phases904 --> Guard904 : reportPhase('decisions', korak)
+Guard904 --> Status904 : processingStep
+Status904 --> Overlay904
+Overlay904 --> Labels904
+
+' REQ-SW-1455: Naslovna priča prema igraču (#907)
+component "Čitanje izdanja\n(simulationChronicleService)" as Service907
+component "Stanje predmeta\n(chronicleSubjectsService)" as Subjects907
+database "Ratovi, pregovori, države" as Db907
+component "Novine\n(NewspaperReader, usePaperPages)" as Reader907
+component "Naslovna prema igraču\n(paperReader)" as Personal907
+component "Članak i radnja\n(PaperStory)" as Story907
+Service907 --> Subjects907
+Subjects907 --> Db907
+Service907 --> Reader907 : izdanje i subjects
+Reader907 --> Personal907 : personalizeEdition()
+Reader907 --> Story907
+Story907 --> Personal907 : resolveStoryAction()
+
+' REQ-SW-1456: Veličina teksta i otvaranje Hronike (#909)
+component "Podešavanja\n(SettingsScreen)" as Settings909
+component "Izbori na računaru\n(screenPreferences)" as Choices909
+database "localStorage" as Store909
+component "Veličina slova\n(text-size.css, --ks-slovo)" as Letters909
+component "Otvaranje Hronike\n(useChronicleAutoOpen)" as Open909
+component "Obavještenje sa vezom\n(ChroniclePopup, ToastProvider)" as Notice909
+component "Prelom novina\n(usePaperPages)" as Paper909
+Settings909 --> Choices909
+Choices909 --> Store909
+Choices909 --> Letters909 : data-text-size
+Choices909 --> Paper909 : novo mjerenje
+Open909 --> Choices909
+Open909 --> Notice909 : samo obavijesti
+
+' REQ-SW-1457: Panel izabranog grada (#913)
+component "Narod\n(StatePeopleTab)" as People913
+component "Tabela gradova\n(StatePeopleCitiesTable)" as Table913
+component "Panel izabranog grada\n(StatePeopleCityPanel)" as Panel913
+component "Mogućnost gradnje\n(peopleCityUi)" as Rule913
+component "Cijena univerziteta\n(shared/education)" as Cost913
+component "Obrazac za gradnju u gradu\n(CityUniversitiesTab)" as Form913
+People913 --> Table913 : izbor reda
+People913 --> Panel913
+Panel913 --> Rule913
+Rule913 --> Cost913
+Panel913 --> Form913 : university=new
+
+' REQ-SW-1458: Spisak nabavke U toku (#919)
+component "Nabavka\n(SimulationMarketView)" as Market919
+component "U toku\n(MarketProgressTab)" as Progress919
+component "Spisak\n(ProgressRegister)" as Register919
+component "Redoslijed, filter i izbor\n(procurementProgressUi)" as Rule919
+component "Detalj pregovora\n(NegotiationDetail, NegotiationPanel)" as Negotiation919
+component "Detalj tendera\n(TenderCard)" as Tender919
+component "Forma i radnje tendera\n(useTenderDesk)" as Desk919
+Market919 --> Rule919 : broj na kartici
+Market919 --> Progress919
+Progress919 --> Rule919
+Progress919 --> Register919
+Progress919 --> Negotiation919
+Progress919 --> Tender919
+Progress919 --> Desk919
+
+' REQ-SW-1459: Suparnici i događaji na grafikonu (#921)
+component "Statistika\n(StatisticsStatesPanel)" as Stats921
+component "Početni izbor\n(rivalIds)" as Rivals921
+component "Grafikon\n(StatisticsLineChart)" as Chart921
+component "Oznake\n(StatisticsEventMarks)" as Marks921
+component "Spajanje i opis oznaka\n(statisticsEventsUi)" as Rule921
+component "Događaji statistike\n(statisticsEventsService)" as Events921
+database "Događaji Hronike" as Chronicle921
+Stats921 --> Rivals921
+Stats921 --> Chart921
+Chart921 --> Rule921
+Chart921 --> Marks921
+Stats921 --> Events921 : /statistics
+Events921 --> Chronicle921
+
+' REQ-SW-1460: Biblioteka partija i predlog imena (#922)
+component "Biblioteka partija\n(LoadGameScreen)" as Library922
+component "Detalj partije\n(SavedGameDetail)" as Detail922
+component "Sadašnja karta\n(useSavedGameMap)" as Map922
+component "Spisak partija\n(simulationListRepository)" as List922
+component "Mapa partije\n(GET /map)" as MapApi922
+component "Predlog imena\n(newGameName)" as Name922
+component "Čarobnjak nove igre" as Wizard922
+Library922 --> List922 : /simulations
+Library922 --> Detail922
+Detail922 --> Map922
+Map922 --> MapApi922 : samo izabrana partija
+Wizard922 --> Name922
+
+' REQ-SW-1461: Editor mapa na Komandnom stolu (#882)
+component "Editor mapa\n(MapEditorWorkspace)" as Editor882
+component "Izbor prikaza\n(uiModules: mapEditor)" as Module882
+component "Koraci i svojstva mape\n(ToolRail, Properties)" as Rail882
+component "Platno koraka\n(MapEditorStepView)" as Step882
+component "Države\n(MapEditorStatesDesk)" as States882
+component "Nacionalnosti\n(MapEditorNationalitiesDesk)" as Nations882
+component "Scenario\n(MapEditorScenarioDesk)" as Scenario882
+component "Izbor države\n(MapEditorStatePicker)" as Picker882
+component "Nacrt mape\n(useMapDraft)" as Draft882
+Module882 --> Editor882 : stil ekrana
+Editor882 --> Rail882
+Editor882 --> Step882
+Step882 --> States882
+Step882 --> Nations882
+Step882 --> Scenario882
+Nations882 --> Picker882
+Scenario882 --> Picker882
+Step882 --> Draft882 : isti nacrt i isti zapis
 @enduml

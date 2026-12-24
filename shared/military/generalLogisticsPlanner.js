@@ -71,7 +71,7 @@ function planRecruit(army, params) {
     if (group.personnel > PERSONNEL_LIMITS.min && group.personnel > armedLimit) {
       const personnel = clampPersonnel(armedLimit);
       if (personnel < group.personnel) {
-        actions.push({ kind: 'staff', groupId: group.id, personnel, reason: `${group.name}: otpusteno ${group.personnel - personnel} nenaoruzanih` });
+        actions.push({ kind: 'staff', groupId: group.id, personnel, reason: `${group.name}: otpušteno ${group.personnel - personnel} nenaoružanih` });
       }
     }
   });
@@ -87,7 +87,7 @@ function planRecruit(army, params) {
     const affordable = Math.floor(salaryLeft / SOLDIER_SALARY.active);
     const count = Math.min(add, affordable);
     if (count <= 0) {
-      skipped.push(`${group.name}: nema budzeta za ${add} novih vojnika`);
+      skipped.push(`${group.name}: nema budžeta za ${add} novih vojnika`);
       return;
     }
     salaryLeft -= count * SOLDIER_SALARY.active;
@@ -128,7 +128,7 @@ function planNewUnits(army, params, salaryStart, result) {
     const waiting = !planned && !need && army.forceUnits?.length && !queue.includes('infantry');
     if (waiting && surplus < params.newUnitMinRifles) {
       if (!result.actions.some((action) => action.kind === 'newUnit')) {
-        result.skipped.push(`Nova jedinica: ${rifles} pusaka u Rezervi ceka tesko naoruzanje za ${queue.map(resolveUnitTypeLabel).join(', ')}`);
+        result.skipped.push(`Nova jedinica: ${rifles} pušaka u Rezervi čeka teško naoružanje za ${queue.map(resolveUnitTypeLabel).join(', ')}`);
       }
       break;
     }
@@ -136,14 +136,14 @@ function planNewUnits(army, params, salaryStart, result) {
     const rifleLimit = waiting ? surplus : rifles;
     const personnel = Math.min(resolveDefaultPersonnel(unitType, army.formationScale), rifleLimit, planned?.capacity ?? Infinity, Math.floor(salaryLeft / SOLDIER_SALARY.active));
     if (personnel < PERSONNEL_LIMITS.min) {
-      result.skipped.push('Nova jedinica: nema budzeta za plate');
+      result.skipped.push('Nova jedinica: nema budžeta za plate');
       break;
     }
     const typeLabel = resolveUnitTypeLabel(unitType);
     const label = typeLabel === typeLabel.toUpperCase() ? typeLabel : typeLabel.toLowerCase();
     const why = planned ? ', po sastavu vojske' : need ? `, za ${need.category} u Rezervi` : '';
     const eliteLevel = resolveNewUnitRank(army, unitType, result.actions.filter((action) => action.kind === 'newUnit'));
-    result.actions.push({ kind: 'newUnit', unitType, personnel, eliteLevel, reason: `Nova ${label} jedinica (rang: ${resolveEliteLabel(eliteLevel).toLowerCase()}): ${personnel} vojnika od ${rifles} pusaka u Rezervi${why}` });
+    result.actions.push({ kind: 'newUnit', unitType, personnel, eliteLevel, reason: `Nova ${label} jedinica (rang: ${resolveEliteLabel(eliteLevel).toLowerCase()}): ${personnel} vojnika od ${rifles} pušaka u Rezervi${why}` });
     rifles -= personnel;
     salaryLeft -= personnel * SOLDIER_SALARY.active;
     // Naoruzanje dodijeljeno ovoj jedinici ne trazi jos jednu jedinicu u istom potezu.
@@ -155,7 +155,7 @@ function planNewUnits(army, params, salaryStart, result) {
   }
   if ((army.forceRifles ?? 0) > 0 && rifles < params.newUnitMinRifles && !result.actions.some((action) => action.kind === 'newUnit')) {
     const pending = army.pendingByCategory?.small_arms ?? 0;
-    result.skipped.push(`Nova jedinica: u Rezervi ${rifles} pusaka (treba bar ${params.newUnitMinRifles}), u ugovorima ${pending}; vojska ceka puske za ${army.forceRifles} vojnika`);
+    result.skipped.push(`Nova jedinica: u Rezervi ${rifles} pušaka (treba bar ${params.newUnitMinRifles}), u ugovorima ${pending}; vojska čeka puške za ${army.forceRifles} vojnika`);
   }
   return result;
 }

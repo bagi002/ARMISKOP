@@ -25,10 +25,10 @@ import { assertOfferAllowed } from './diplomacyRestrictionService.js';
 
 // Radnje GM-a nad ponudama i sporazumima (REQ-SW-364, REQ-SW-367, REQ-SW-368, REQ-SW-370).
 async function ensureDiplomacyStates(simulationId, fromStateId, toStateId) {
-  if (fromStateId === toStateId) throw validationError('Ponuda mora biti upucena drugoj drzavi.', 'same_state');
+  if (fromStateId === toStateId) throw validationError('Ponuda mora biti upućena drugoj državi.', 'same_state');
   const known = new Set((await listDiplomacyStates(simulationId)).map((state) => state.id));
   if (!known.has(fromStateId) || !known.has(toStateId)) {
-    throw validationError('Obje drzave moraju biti drzave ove simulacije (bez UN entiteta).', 'state_not_in_simulation');
+    throw validationError('Obje države moraju biti države ove simulacije (bez UN entiteta).', 'state_not_in_simulation');
   }
 }
 
@@ -36,12 +36,12 @@ async function prepareTreatyOffer(simulationId, kind, fromStateId, toStateId, te
   const { terms, error } = normalizeTreatyTerms(kind, termsValue);
   if (error) throw validationError(error, 'invalid_treaty_terms');
   if (await areStatesAtWar(simulationId, fromStateId, toStateId)) {
-    throw conflictError('Drzave u medjusobnom ratu ne mogu sklapati sporazume.', 'states_at_war');
+    throw conflictError('Države u međusobnom ratu ne mogu sklapati sporazume.', 'states_at_war');
   }
   // Vlada van scene i autonomija clanice KF (REQ-SW-908 / REQ-SW-910): i pri slanju i pri prihvatanju.
   await assertOfferAllowed(simulationId, kind, fromStateId, toStateId);
   if (await findActiveTreaty(simulationId, kind, fromStateId, toStateId)) {
-    throw conflictError(`${TREATY_KINDS[kind].label} izmedju ovih drzava vec postoji.`, 'treaty_exists');
+    throw conflictError(`${TREATY_KINDS[kind].label} između ovih država već postoji.`, 'treaty_exists');
   }
   return { terms, deadlineTurns: OFFER_VALID_TURNS };
 }
@@ -56,15 +56,15 @@ async function prepareUltimatum(simulationId, fromStateId, toStateId, termsValue
 
 async function createDiplomacyOffer(simulationIdValue, payload = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const fromStateId = parsePositiveInteger(payload.fromStateId, 'Drzava posiljalac');
-  const toStateId = parsePositiveInteger(payload.toStateId, 'Drzava primalac');
+  const fromStateId = parsePositiveInteger(payload.fromStateId, 'Država pošiljalac');
+  const toStateId = parsePositiveInteger(payload.toStateId, 'Država primalac');
   const kind = String(payload.kind ?? '');
   if (!isTreatyKind(kind) && kind !== 'ultimatum') throw validationError('Nepoznata vrsta ponude.', 'invalid_offer_kind');
 
   return withTransaction(async () => {
     await ensureDiplomacyStates(simulationId, fromStateId, toStateId);
     if (await findPendingOfferBetween(simulationId, kind, fromStateId, toStateId)) {
-      throw conflictError('Ista ponuda izmedju ovih drzava vec ceka odgovor.', 'offer_pending');
+      throw conflictError('Ista ponuda između ovih država već čeka odgovor.', 'offer_pending');
     }
     const prepared = kind === 'ultimatum'
       ? await prepareUltimatum(simulationId, fromStateId, toStateId, payload.terms)
@@ -85,8 +85,8 @@ async function createDiplomacyOffer(simulationIdValue, payload = {}) {
 
 async function loadPendingOffer(simulationId, offerIdValue) {
   const offer = await findOffer(simulationId, parsePositiveInteger(offerIdValue, 'ID ponude'));
-  if (!offer) throw notFoundError('Ponuda nije pronadjena.', 'offer_not_found');
-  if (offer.status !== 'pending') throw conflictError('Na ovu ponudu je vec odgovoreno.', 'offer_resolved');
+  if (!offer) throw notFoundError('Ponuda nije pronađena.', 'offer_not_found');
+  if (offer.status !== 'pending') throw conflictError('Na ovu ponudu je već odgovoreno.', 'offer_resolved');
   return offer;
 }
 
@@ -96,13 +96,13 @@ async function answerDiplomacyOffer(simulationIdValue, offerIdValue, answer) {
     const offer = await loadPendingOffer(simulationId, offerIdValue);
     const turn = await findTurnNumber(simulationId);
     if (answer === 'withdraw') {
-      if (offer.kind === 'alliance_call') throw conflictError('Poziv saveznika u rat se ne povlaci.', 'offer_not_withdrawable');
-      await resolveOffer(offer.id, 'withdrawn', turn, 'Povucena');
+      if (offer.kind === 'alliance_call') throw conflictError('Poziv saveznika u rat se ne povlači.', 'offer_not_withdrawable');
+      await resolveOffer(offer.id, 'withdrawn', turn, 'Povučena');
       return offer.id;
     }
     if (offer.kind === 'alliance_call' && (await isAllianceCallStale(offer))) {
       // Pozivalac je izasao iz rata / sa strane poziva: odgovor nema efekta (bez kazne i bez ulaska u rat).
-      await resolveOffer(offer.id, 'expired', turn, 'Pozivalac vise nije na strani poziva');
+      await resolveOffer(offer.id, 'expired', turn, 'Pozivalac više nije na strani poziva');
       return offer.id;
     }
     if (answer === 'reject') {
@@ -111,8 +111,8 @@ async function answerDiplomacyOffer(simulationIdValue, offerIdValue, answer) {
       if (offer.kind === 'alliance_call') await refuseAllianceCall(simulationId, offer, turn);
       return offer.id;
     }
-    let note = 'Prihvacena';
-    if (offer.kind === 'ultimatum') note = `Prihvacen: ${await acceptUltimatum(simulationId, offer, turn)}`;
+    let note = 'Prihvaćena';
+    if (offer.kind === 'ultimatum') note = `Prihvaćen: ${await acceptUltimatum(simulationId, offer, turn)}`;
     else if (offer.kind === 'alliance_call') await acceptAllianceCall(simulationId, offer, turn);
     else {
       await prepareTreatyOffer(simulationId, offer.kind, offer.fromStateId, offer.toStateId, offer.terms);
@@ -129,16 +129,16 @@ async function cancelDiplomacyTreaty(simulationIdValue, treatyIdValue, payload =
   const treatyId = parsePositiveInteger(treatyIdValue, 'ID sporazuma');
   return withTransaction(async () => {
     const treaty = await findTreaty(simulationId, treatyId);
-    if (!treaty || treaty.status !== 'active') throw notFoundError('Aktivan sporazum nije pronadjen.', 'treaty_not_found');
+    if (!treaty || treaty.status !== 'active') throw notFoundError('Aktivan sporazum nije pronađen.', 'treaty_not_found');
     if (treaty.kind !== 'alliance') throw conflictError('Samo savez se raskida najavom; ostali sporazumi traju do isteka roka.', 'treaty_not_cancellable');
-    if (treaty.noticeTurn !== null) throw conflictError('Raskid ovog saveza je vec najavljen.', 'treaty_notice_exists');
+    if (treaty.noticeTurn !== null) throw conflictError('Raskid ovog saveza je već najavljen.', 'treaty_notice_exists');
     const byStateId = Number(payload.stateId ?? treaty.stateAId);
     if (byStateId !== treaty.stateAId && byStateId !== treaty.stateBId) throw validationError('Raskid najavljuje strana saveza.', 'not_treaty_party');
     const turn = await findTurnNumber(simulationId);
     await setTreatyNotice(treaty.id, turn, turn + ALLIANCE_NOTICE_TURNS);
     await applyDiplomacyEvent(simulationId, {
       turn, stateAId: byStateId, stateBId: byStateId === treaty.stateAId ? treaty.stateBId : treaty.stateAId,
-      kind: 'alliance_notice', note: `Najavljen raskid saveza (vazi do poteza ${turn + ALLIANCE_NOTICE_TURNS})`, refKey: `alliance_notice:${treaty.id}`
+      kind: 'alliance_notice', note: `Najavljen raskid saveza (važi do poteza ${turn + ALLIANCE_NOTICE_TURNS})`, refKey: `alliance_notice:${treaty.id}`
     });
     return treaty.id;
   });

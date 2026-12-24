@@ -79,7 +79,7 @@ async function closeAllianceCallsOfJoiner(simulationId, { warId, stateId, side, 
   for (const offer of await listPendingOffers(simulationId)) {
     if (offer.kind !== 'alliance_call' || offer.warId !== Number(warId) || offer.toStateId !== stateId) continue;
     if (offer.id === answeredOfferId || (offer.terms.side === 'A' ? 'A' : 'B') !== side) continue;
-    await resolveOffer(offer.id, 'accepted', turn, 'Drzava je vec usla u rat');
+    await resolveOffer(offer.id, 'accepted', turn, 'Država je već ušla u rat');
   }
 }
 
@@ -98,7 +98,7 @@ async function isAllianceCallStale(offer) {
 async function closeStaleAllianceCalls(warId, turn) {
   const rows = await all("SELECT * FROM simulation_treaty_offers WHERE war_id = ? AND kind = 'alliance_call' AND status = 'pending';", [Number(warId)]);
   for (const offer of rows.map(mapOfferRow)) {
-    if (await isAllianceCallStale(offer)) await resolveOffer(offer.id, 'expired', turn, 'Pozivalac vise nije na strani poziva');
+    if (await isAllianceCallStale(offer)) await resolveOffer(offer.id, 'expired', turn, 'Pozivalac više nije na strani poziva');
   }
 }
 

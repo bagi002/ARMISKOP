@@ -16,7 +16,7 @@ function normalizePeaceAgreementType(value) {
   const type = value === undefined ? 'partial' : value;
 
   if (!PEACE_TYPES.has(type)) {
-    throw validationError('Tip sporazuma nije podrzan.', 'invalid_peace_type');
+    throw validationError('Tip sporazuma nije podržan.', 'invalid_peace_type');
   }
 
   return type;
@@ -27,7 +27,7 @@ function normalizeCeasefireDurationMonths(value) {
 
   if (durationMonths % 3 !== 0 || durationMonths > 120) {
     throw validationError(
-      'Prekid vatre mora trajati od 3 do 120 meseci, u koracima od po 3 meseca.',
+      'Prekid vatre mora trajati od 3 do 120 mjeseci, u koracima od po 3 mjeseca.',
       'invalid_ceasefire_duration'
     );
   }
@@ -51,7 +51,7 @@ function normalizeTerritoryClause(clause) {
       clause.toTerritorialStateId,
       'Teritorijalni nosilac primaoca'
     ),
-    amountKm2: mapCells.length > 0 ? null : parsePositiveInteger(clause.amountKm2, 'Kolicina teritorije'),
+    amountKm2: mapCells.length > 0 ? null : parsePositiveInteger(clause.amountKm2, 'Količina teritorije'),
     mapAnchor: mapCells.length > 0 ? null : parseOptionalMapAnchor(clause.mapAnchor),
     mapCells
   };
@@ -70,13 +70,13 @@ function normalizeReparationClause(clause) {
   const installmentCount = parsePositiveInteger(clause.installmentCount, 'Broj rata reparacije');
 
   if (installmentCount > PEACE_CLAUSE_LIMITS.installments.max) {
-    throw validationError('Reparacija moze imati najvise 120 rata.', 'invalid_reparation_installments');
+    throw validationError('Reparacija može imati najviše 120 rata.', 'invalid_reparation_installments');
   }
 
   return {
     type: 'reparation',
-    debtorParticipantId: parsePositiveInteger(clause.debtorParticipantId, 'Duznik reparacije'),
-    creditorParticipantId: parsePositiveInteger(clause.creditorParticipantId, 'Poverilac reparacije'),
+    debtorParticipantId: parsePositiveInteger(clause.debtorParticipantId, 'Dužnik reparacije'),
+    creditorParticipantId: parsePositiveInteger(clause.creditorParticipantId, 'Povjerilac reparacije'),
     totalAmount: parsePositiveAmount(clause.totalAmount, 'Ukupan iznos reparacije'),
     installmentCount
   };
@@ -89,7 +89,7 @@ function normalizeConfederationClause(clause) {
       clause.confederationParticipantId,
       'Konfederacija iz odredbe'
     ),
-    memberStateId: parsePositiveInteger(clause.memberStateId, 'Clanica koja istupa')
+    memberStateId: parsePositiveInteger(clause.memberStateId, 'Članica koja istupa')
   };
 }
 
@@ -98,13 +98,13 @@ function normalizePeaceClause(value, index) {
 
   if (clause.type === 'general') {
     throw validationError(
-      `Odredba #${index + 1}: opste odredbe bez parametara vise nisu podrzane. Izaberi odredbu sa konkretnim posledicama.`,
+      `Odredba #${index + 1}: opšte odredbe bez parametara više nisu podržane. Izaberi odredbu sa konkretnim posljedicama.`,
       'peace_general_clause_removed'
     );
   }
 
   if (!CLAUSE_TYPES.has(clause.type)) {
-    throw validationError(`Tip odredbe #${index + 1} nije podrzan.`, 'invalid_peace_clause_type');
+    throw validationError(`Tip odredbe #${index + 1} nije podržan.`, 'invalid_peace_clause_type');
   }
 
   if (EXTENDED_CLAUSE_NORMALIZERS[clause.type]) return EXTENDED_CLAUSE_NORMALIZERS[clause.type](clause);
@@ -120,7 +120,7 @@ function normalizePeaceClauses(value) {
   }
 
   if (!Array.isArray(value) || value.length > MAX_PEACE_CLAUSES) {
-    throw validationError(`Sporazum moze imati najvise ${MAX_PEACE_CLAUSES} odredbi.`, 'invalid_peace_clauses');
+    throw validationError(`Sporazum može imati najviše ${MAX_PEACE_CLAUSES} odredbi.`, 'invalid_peace_clauses');
   }
 
   const clauses = value.map(normalizePeaceClause);
@@ -128,14 +128,14 @@ function normalizePeaceClauses(value) {
 
   if (restorationCount > 1) {
     throw validationError(
-      'Sporazum moze imati najvise jednu odredbu o ponistavanju teritorijalnih promena.',
+      'Sporazum može imati najviše jednu odredbu o poništavanju teritorijalnih promjena.',
       'duplicate_territory_restoration'
     );
   }
 
   const restoredIds = clauses.filter((clause) => clause.type === 'state_restoration').map((clause) => clause.restoredStateId);
   if (new Set(restoredIds).size !== restoredIds.length) {
-    throw validationError('Sporazum moze obnoviti istu drzavu samo jednom.', 'duplicate_state_restoration');
+    throw validationError('Sporazum može obnoviti istu državu samo jednom.', 'duplicate_state_restoration');
   }
 
   return clauses;

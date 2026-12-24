@@ -1,7 +1,7 @@
 {
   "id": "balkan-1997",
   "name": "Balkan 1997",
-  "description": "Stvarna geografija Balkana 1997 (Natural Earth 1:10m + dejtonski entiteti): nezavisne drzave bivse Jugoslavije, BiH kao konfederacija Republike Srpske i Federacije BiH (Brcko i koridor pod RS, Gorazde spojeno sa Federacijom), Madjarska, Bugarska, Grcka, Albanija i Rumunija. 1 celija = 100 km²; svaka teritorija je povezana, bez eksklava i udaljenih ostrva.",
+  "description": "Stvarna geografija Balkana 1997 (Natural Earth 1:10m + dejtonski entiteti): nezavisne drzave bivse Jugoslavije, BiH kao konfederacija Republike Srpske i Federacije BiH (Brčko i koridor pod RS, Goražde spojeno sa Federacijom), Mađarska, Bugarska, Grčka, Albanija i Rumunija. 1 celija = 100 km²; svaka teritorija je povezana, bez eksklava i udaljenih ostrva.",
   "suggestedStartYear": 1997,
   "recommendedPlayers": {
     "min": 1,
@@ -101,9 +101,9 @@
       "color": "#c8553d",
       "cities": [
         "Beograd",
-        "Pristina",
+        "Priština",
         "Novi Sad",
-        "Nis",
+        "Niš",
         "Kragujevac"
       ],
       "cityCells": [
@@ -123,7 +123,7 @@
       "color": "#8b5a3c",
       "cities": [
         "Podgorica",
-        "Niksic"
+        "Nikšić"
       ],
       "cityCells": [
         11231,
@@ -174,7 +174,7 @@
     },
     {
       "key": "s7",
-      "name": "Grcka",
+      "name": "Grčka",
       "type": "standard",
       "startingBudgetEur": 1400000,
       "territoryKm2": 111200,
@@ -205,7 +205,7 @@
       "color": "#8e2f66",
       "cities": [
         "Tirana",
-        "Drac",
+        "Drač",
         "Skadar"
       ],
       "cityCells": [
@@ -222,13 +222,13 @@
       "territoryKm2": 234300,
       "color": "#d08a2e",
       "cities": [
-        "Bukurest",
+        "Bukurešt",
         "Konstanca",
-        "Jasi",
-        "Temisvar",
-        "Kluz",
+        "Jaši",
+        "Temišvar",
+        "Kluž",
         "Galac",
-        "Brasov",
+        "Brašov",
         "Krajova"
       ],
       "cityCells": [
@@ -244,17 +244,17 @@
     },
     {
       "key": "s10",
-      "name": "Madjarska",
+      "name": "Mađarska",
       "type": "standard",
       "startingBudgetEur": 600000,
       "territoryKm2": 92500,
       "color": "#8f9e45",
       "cities": [
-        "Budimpesta",
+        "Budimpešta",
         "Debrecin",
-        "Miskolc",
+        "Miškolc",
         "Segedin",
-        "Pecuj"
+        "Pečuj"
       ],
       "cityCells": [
         2291,
@@ -325,7 +325,7 @@
       },
       {
         "a": "Makedonija",
-        "b": "Grcka",
+        "b": "Grčka",
         "value": -15
       },
       {
@@ -340,16 +340,16 @@
       },
       {
         "a": "Srbija",
-        "b": "Grcka",
+        "b": "Grčka",
         "value": 35
       },
       {
-        "a": "Grcka",
+        "a": "Grčka",
         "b": "Albanija",
         "value": -5
       },
       {
-        "a": "Grcka",
+        "a": "Grčka",
         "b": "Bugarska",
         "value": 20
       },
@@ -370,21 +370,21 @@
       },
       {
         "a": "Rumunija",
-        "b": "Madjarska",
+        "b": "Mađarska",
         "value": 15
       },
       {
-        "a": "Madjarska",
+        "a": "Mađarska",
         "b": "Srbija",
         "value": -10
       },
       {
-        "a": "Madjarska",
+        "a": "Mađarska",
         "b": "Hrvatska",
         "value": 25
       },
       {
-        "a": "Madjarska",
+        "a": "Mađarska",
         "b": "Slovenija",
         "value": 30
       },
@@ -417,10 +417,10 @@
       "Crna Gora": [],
       "Makedonija": [],
       "Bugarska": [],
-      "Grcka": [],
+      "Grčka": [],
       "Albanija": [],
       "Rumunija": [],
-      "Madjarska": []
+      "Mađarska": []
     },
     "armyNames": {
       "BiH": [
@@ -450,17 +450,17 @@
       "Bugarska": [
         "Bugarska armija"
       ],
-      "Grcka": [
-        "Grcka vojska"
+      "Grčka": [
+        "Grčka vojska"
       ],
       "Albanija": [
-        "Oruzane snage Albanije"
+        "Oružane snage Albanije"
       ],
       "Rumunija": [
         "Rumunska armija"
       ],
-      "Madjarska": [
-        "Madjarska vojska"
+      "Mađarska": [
+        "Mađarska vojska"
       ]
     },
     "confederationRules": {
@@ -487,10 +487,10 @@
       "BiH",
       "Makedonija",
       "Bugarska",
-      "Grcka",
+      "Grčka",
       "Albanija",
       "Rumunija",
-      "Madjarska"
+      "Mađarska"
     ],
     "nationalities": [
       {
@@ -515,7 +515,7 @@
       },
       {
         "id": "bos",
-        "name": "Bosnjaci",
+        "name": "Bošnjaci",
         "color": "#4f9a55"
       },
       {
@@ -550,7 +550,7 @@
       },
       {
         "id": "mad",
-        "name": "Madjari",
+        "name": "Mađari",
         "color": "#62a35a"
       },
       {
@@ -599,10 +599,10 @@
       "Crna Gora": "cg",
       "Makedonija": "mak",
       "Bugarska": "bug",
-      "Grcka": "gr",
+      "Grčka": "gr",
       "Albanija": "alb",
       "Rumunija": "rum",
-      "Madjarska": "mad"
+      "Mađarska": "mad"
     },
     "cities": {
       "Ljubljana": {
@@ -837,7 +837,7 @@
           "ost": 3
         }
       },
-      "Pristina": {
+      "Priština": {
         "nationalities": {
           "alb": 78,
           "srb": 16,
@@ -879,7 +879,7 @@
           "ost": 7.3
         }
       },
-      "Nis": {
+      "Niš": {
         "nationalities": {
           "srb": 94,
           "rom": 2,
@@ -931,7 +931,7 @@
           "ost": 4.3
         }
       },
-      "Niksic": {
+      "Nikšić": {
         "nationalities": {
           "cg": 70,
           "srb": 24,
@@ -1175,7 +1175,7 @@
           "ost": 0.4
         }
       },
-      "Drac": {
+      "Drač": {
         "nationalities": {
           "alb": 97.5,
           "gr": 0.5,
@@ -1203,7 +1203,7 @@
           "ost": 0.4
         }
       },
-      "Bukurest": {
+      "Bukurešt": {
         "nationalities": {
           "rum": 96.8,
           "rom": 1.5,
@@ -1231,7 +1231,7 @@
           "ost": 1.1
         }
       },
-      "Jasi": {
+      "Jaši": {
         "nationalities": {
           "rum": 98,
           "rom": 1,
@@ -1243,7 +1243,7 @@
           "ost": 1
         }
       },
-      "Temisvar": {
+      "Temišvar": {
         "nationalities": {
           "rum": 84,
           "mad": 8.5,
@@ -1261,7 +1261,7 @@
           "ost": 1
         }
       },
-      "Kluz": {
+      "Kluž": {
         "nationalities": {
           "rum": 78,
           "mad": 20,
@@ -1287,7 +1287,7 @@
           "ost": 1
         }
       },
-      "Brasov": {
+      "Brašov": {
         "nationalities": {
           "rum": 88,
           "mad": 9.5,
@@ -1313,7 +1313,7 @@
           "ost": 0.8
         }
       },
-      "Budimpesta": {
+      "Budimpešta": {
         "nationalities": {
           "mad": 95,
           "rom": 1.5,
@@ -1343,7 +1343,7 @@
           "ost": 1.4
         }
       },
-      "Miskolc": {
+      "Miškolc": {
         "nationalities": {
           "mad": 93.5,
           "rom": 4.5,
@@ -1371,7 +1371,7 @@
           "ost": 1.9
         }
       },
-      "Pecuj": {
+      "Pečuj": {
         "nationalities": {
           "mad": 92,
           "nem": 3.5,
@@ -1534,7 +1534,7 @@
           "params": {}
         }
       ],
-      "Grcka": [
+      "Grčka": [
         {
           "kind": "status_quo",
           "priority": 1,
@@ -1554,7 +1554,7 @@
             "formedStateName": "Republika Kosovo",
             "hostStateName": "Srbija",
             "cityNames": [
-              "Pristina"
+              "Priština"
             ]
           }
         },
@@ -1586,7 +1586,7 @@
           "params": {}
         }
       ],
-      "Madjarska": [
+      "Mađarska": [
         {
           "kind": "protect_kin",
           "priority": 1,
@@ -2438,7 +2438,7 @@
           },
           {
             "id": "r4",
-            "name": "Dunav (Sveti Djordje)",
+            "name": "Dunav (Sveti Đorđe)",
             "points": [
               [
                 222.08,

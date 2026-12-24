@@ -6,7 +6,7 @@ import { MINISTER_RETIRED_KIND, describeMinisterRetirement } from '../../../shar
 const KIND_CONSEQUENCE = Object.freeze({
   exile_unit_formation: 'Odobrenje formira jedinicu u vojsci vlade u egzilu (naoružanje iz njene Rezerve).',
   exile_uprising_approval: 'Odobrenje pokreće ustanak vlade u egzilu i otvara rat protiv države jurisdikcije.',
-  independence_response: 'Rat ili mir odlučuje glasanje članica (prosta većina, kod izjednačenja jače članice); tvoj izbor važi samo bez datih glasova. Mirno rjesenje traži prolaz jedinica i procenat raspada.',
+  independence_response: 'Rat ili mir odlučuje glasanje članica (prosta većina, kod izjednačenja jače članice); tvoj izbor važi samo bez datih glasova. Mirno rješenje traži prolaz jedinica i procenat raspada.',
   independence_vote: 'Odlučuje prosta većina datih glasova članica; kod izjednačenja prevladava strana jačih članica (vojna snaga). Glas bez odgovora do sljedećeg poteza se ne računa.',
   confederation_join: 'Prijem traži 2/3 glasova članica; država druge nacije u miru ulazi samo kad su sve članice sa njom u dobrim odnosima.',
   confederation_join_vote: 'Za prijem trebaju 2/3 svih članica. Glas bez odgovora do sljedećeg poteza računa se kao da nema podrške.',

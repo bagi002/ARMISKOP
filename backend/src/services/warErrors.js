@@ -31,13 +31,13 @@ function resolveWarErrorResponse(error) {
     return { statusCode: error.statusCode, body: { message: error.message, code: error.code, ...(error.preview ? { preview: error.preview } : {}) } };
   }
 
-  if (error.message === 'Simulacija nije pronadjena.') {
+  if (error.message === 'Simulacija nije pronađena.') {
     return { statusCode: 404, body: { message: error.message, code: 'simulation_not_found' } };
   }
 
   return {
     statusCode: 500,
-    body: { message: 'Neocekivana greska servera.', code: 'internal_error' }
+    body: { message: 'Neočekivana greška servera.', code: 'internal_error' }
   };
 }
 

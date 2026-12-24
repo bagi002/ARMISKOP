@@ -1,0 +1,101 @@
+/* Nova igra: kartice načina igre preko cijelog ekrana i izbor države na karti (REQ-SW-1438, Issue #884). */
+.ks-entry-wizard .ks-wizard-work.is-mode { align-content: stretch; }
+.ks-entry-home .mm-mode-tiles, .ks-entry-wizard .mm-mode-tiles { max-width: none; height: 100%; grid-template-rows: minmax(0, 1fr) auto; }
+.ks-entry-home .mm-new-game { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; min-height: 0; }
+.ks-entry-home .mm-mode-tiles .mm-tile:not(.is-disabled), .ks-entry-wizard .mm-mode-tiles .mm-tile:not(.is-disabled) {
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: 32px;
+  text-align: center;
+}
+.ks-entry-home .mm-mode-tiles .mm-tile:not(.is-disabled) .mm-mode-icon, .ks-entry-wizard .mm-mode-tiles .mm-tile:not(.is-disabled) .mm-mode-icon { width: 128px; height: 128px; }
+.ks-entry-home .mm-mode-tiles .mm-tile:not(.is-disabled) .mm-tile-title, .ks-entry-wizard .mm-mode-tiles .mm-tile:not(.is-disabled) .mm-tile-title { font-size: calc(44px * var(--ks-slovo)); }
+.ks-entry-home .mm-mode-tiles .mm-tile:not(.is-disabled) .mm-tile-players, .ks-entry-wizard .mm-mode-tiles .mm-tile:not(.is-disabled) .mm-tile-players { font-size: calc(17px * var(--ks-slovo)); }
+.ks-entry-home .mm-mode-tiles .mm-tile:not(.is-disabled) .mm-tile-summary, .ks-entry-wizard .mm-mode-tiles .mm-tile:not(.is-disabled) .mm-tile-summary { max-width: 34ch; font-size: calc(19px * var(--ks-slovo)); }
+.ks-entry-home .mm-tile-beta, .ks-entry-wizard .mm-tile-beta {
+  padding: 2px 7px;
+  border: 1px solid var(--ks-linija);
+  border-radius: var(--ks-oblina);
+  color: var(--ks-tih);
+  font: 600 calc(14px * var(--ks-slovo))/1.2 var(--ui-font-body);
+  vertical-align: middle;
+}
+
+.ks-entry-wizard .ks-wizard-work.is-states:has(.ng-state-desk) { overflow: hidden; }
+.ks-entry-wizard .ng-layout:has(.ng-state-desk) { width: min(100%, 1880px); }
+.ks-entry-wizard .ng-state-desk {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(380px, 470px);
+  gap: 8px;
+  min-height: 0;
+}
+.ks-entry-wizard .ng-state-desk > .ng-notice { grid-column: 1 / -1; }
+.ks-entry-wizard .ng-state-board, .ks-entry-wizard .ng-dossier { grid-row: 2; min-height: 0; border: 1px solid var(--ks-crna); background: var(--ks-plocha); }
+.ks-entry-wizard .ng-state-board { display: flex; flex-direction: column; gap: 8px; padding: 10px; }
+.ks-entry-wizard .ng-state-map, .ks-entry-wizard .ng-map-empty { flex: 1; min-height: 0; width: 100%; margin: 0; background: var(--ks-udubljeno); }
+.ks-entry-wizard .ng-map-empty { display: grid; place-items: center; }
+.ks-entry-wizard .ng-state-map path[data-territory] { cursor: pointer; opacity: 0.62; stroke: var(--ks-crna); stroke-width: 0.35; transition: opacity 0.15s ease; }
+.ks-entry-wizard .ng-state-map path[data-territory]:hover { opacity: 0.85; }
+.ks-entry-wizard .ng-state-map path.is-chosen { opacity: 1; stroke: var(--ks-tekst); stroke-width: 0.9; }
+.ks-entry-wizard .ng-state-map-coast { fill: none; stroke: var(--ks-crna); stroke-width: 0.5; pointer-events: none; }
+.ks-entry-wizard .ng-state-map-names { pointer-events: none; }
+.ks-entry-wizard .ng-state-map-names text {
+  fill: var(--ks-tekst);
+  stroke: var(--ks-crna);
+  stroke-width: 0.5;
+  paint-order: stroke;
+  font-family: var(--ks-naslovi);
+  font-weight: 700;
+  text-anchor: middle;
+}
+.ks-entry-wizard .ng-state-picks { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.ks-entry-wizard .ng-state-picks button {
+  padding: 6px 11px;
+  border: 1px solid var(--ks-linija);
+  border-left: 5px solid var(--ng-state-color, var(--ks-linija));
+  border-radius: var(--ks-oblina);
+  background: var(--ks-udubljeno);
+  color: var(--ks-tekst);
+  font: 600 calc(15px * var(--ks-slovo))/1.25 var(--ui-font-body);
+  cursor: pointer;
+}
+.ks-entry-wizard .ng-state-picks .is-member button { font-weight: 400; color: var(--ks-tih); }
+.ks-entry-wizard .ng-state-picks button[aria-pressed='true'] { background: var(--ks-uzdignuto); color: var(--ks-tekst); outline: 2px solid var(--ks-tekst); outline-offset: -1px; }
+
+.ks-entry-wizard .ng-dossier { display: flex; flex-direction: column; gap: 12px; padding: 16px; overflow: auto; }
+.ks-entry-wizard .ng-dossier :is(h2, h3, p, ul) { margin: 0; padding: 0; }
+.ks-entry-wizard .ng-dossier h2 { font: 700 calc(34px * var(--ks-slovo))/1.05 var(--ks-naslovi); }
+.ks-entry-wizard .ng-dossier h3 { font: 700 calc(19px * var(--ks-slovo))/1.2 var(--ks-naslovi); }
+.ks-entry-wizard .ng-dossier header { display: grid; gap: 4px; }
+.ks-entry-wizard .ng-dossier ul { display: grid; gap: 5px; list-style: none; }
+.ks-entry-wizard .ng-dossier .mm-library-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; padding: 10px 0; }
+.ks-entry-wizard .ng-dossier .mm-library-facts dt { font-size: calc(14px * var(--ks-slovo)); }
+.ks-entry-wizard .ng-difficulty { display: grid; gap: 7px; padding: 10px 12px; border-left: 4px solid var(--ks-linija); background: var(--ks-udubljeno); }
+.ks-entry-wizard .ng-difficulty.is-hard { border-color: var(--ks-los); }
+.ks-entry-wizard .ng-difficulty.is-medium { border-color: var(--ks-paznja); }
+.ks-entry-wizard .ng-difficulty.is-easy { border-color: var(--ks-dobar); }
+.ks-entry-wizard .ng-difficulty li { display: grid; grid-template-columns: 1.1em minmax(0, 1fr); gap: 6px; font-size: calc(15px * var(--ks-slovo)); line-height: 1.35; }
+.ks-entry-wizard .ng-difficulty .is-bad > span:first-child { color: var(--ks-los); }
+.ks-entry-wizard .ng-difficulty .is-good > span:first-child { color: var(--ks-dobar); }
+.ks-entry-wizard .ng-difficulty-marks { letter-spacing: 2px; }
+.ks-entry-wizard .ng-neighbors { display: grid; gap: 6px; }
+.ks-entry-wizard .ng-neighbors li { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 4px; border-bottom: 1px solid var(--ks-linija); font-size: calc(15px * var(--ks-slovo)); }
+.ks-entry-wizard .ng-neighbors :is(.is-cold, .is-hostile) { color: var(--ks-los); }
+.ks-entry-wizard .ng-neighbors :is(.is-warm, .is-friendly) { color: var(--ks-dobar); }
+.ks-entry-wizard .ng-first-goal { display: grid; gap: 4px; }
+.ks-entry-wizard .ng-dossier-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.ks-entry-wizard .ng-intro { display: grid; gap: 8px; font-size: calc(18px * var(--ks-slovo)); line-height: 1.45; }
+.ks-entry-wizard .ng-intro p { margin: 0; max-width: 72ch; }
+@media (max-width: 1100px) { .ks-entry-wizard .ng-state-desk { grid-template: auto minmax(260px, 1fr) auto / minmax(0, 1fr); overflow: auto; } .ks-entry-wizard .ng-dossier { grid-row: 3; } }
+@media (prefers-reduced-motion: reduce) { .ks-entry-wizard .ng-state-map path[data-territory] { transition: none; } }
+.ks-entry-home .mm-layout:has(.mm-new-game) { grid-template-rows: minmax(0, 1fr); }
+.ks-entry-home .mm-column:has(.mm-new-game) { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; }
+.ks-entry-wizard .ks-wizard-work.is-briefing { grid-template-rows: minmax(0, 1fr); }
+.ks-entry-wizard .ng-briefing { grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+.ks-entry-wizard .ng-briefing-form { align-content: start; padding: 20px; }
+.ks-entry-wizard .ng-summary { display: flex; flex-direction: column; gap: 14px; padding: 20px; min-height: 0; overflow: auto; border: 1px solid var(--ks-crna); }
+.ks-entry-wizard .ng-summary-title { font-size: calc(34px * var(--ks-slovo)); }
+.ks-entry-wizard .ng-summary .mm-library-preview { flex: 1; display: flex; flex-direction: column; min-height: 0; margin: 0; }
+.ks-entry-wizard .ng-summary .map-preview { flex: 1 1 0; height: 0; min-height: 0; max-height: none; }
+.ks-entry-wizard .ng-state-head span { font-size: calc(13px * var(--ks-slovo)); }

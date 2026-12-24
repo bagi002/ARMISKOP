@@ -18,7 +18,7 @@ function blocStrength(world, stateId, { readyOnly = false } = {}) {
 // Najjaci strani blok medju susjedima i neprijateljima: { key, name, strength } spremne snage.
 function strongestThreat(world, neighborIds) {
   const keys = new Set([...neighborIds, ...world.enemyStates].map((stateId) => blocKey(world, stateId)));
-  return [...keys].map((key) => ({ key, name: world.stateNames?.[key] ?? `drzava #${key}`, strength: blocStrength(world, key, { readyOnly: true }) }))
+  return [...keys].map((key) => ({ key, name: world.stateNames?.[key] ?? `država #${key}`, strength: blocStrength(world, key, { readyOnly: true }) }))
     .sort((left, right) => right.strength - left.strength || left.key - right.key)[0] ?? null;
 }
 

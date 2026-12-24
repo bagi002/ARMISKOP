@@ -63,7 +63,7 @@ async function listProcurementActions(simulationId, stateId, turnNumber) {
     category: 'weapon_procurement',
     label: row.army_name
       ? `Nabavka za ${row.army_name}${row.product_name ? ` (${row.product_name})` : ''}`
-      : (row.note || row.product_name || 'Nabavka naoruzanja'),
+      : (row.note || row.product_name || 'Nabavka naoružanja'),
     armyId: row.army_id == null ? null : Number(row.army_id),
     armyName: row.army_name ?? null,
     amount: Number(row.amount) || 0

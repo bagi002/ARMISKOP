@@ -20766,3 +20766,377 @@
     Prva numera poslije pokretanja ili promjene raspoloženja je nasumična. Datoteke idu uz igru i rade bez interneta. Igra ima
     četiri mirne i tri ratne numere iz igre 0 A.D. (Wildfire Games, CC BY-SA 3.0); „Sljedeća numera“ prikazuje naslov i autora,
     a licenca, izvor i izmjene su u `frontend/public/music/LICENSE.md`. Uz prazan spisak Podešavanja nemaju stavke muzike.
+
+- id: REQ-SW-1436
+  name: Tri glavne naredbe jedinice i pregled puta pri izboru cilja
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #910. Dopuna REQ-SW-351 i REQ-SW-1361. Panel izabrane jedinice na mapi i u rasporedu vojske ima u prvom redu velike
+    naredbe Kreni, Napadni i Garnizon sa simbolom i prečicom K, N i G; avijacija ima Premjesti u bazu (G) i Uključi u bitku.
+    Ostale naredbe, Otkaži naređenje i Odustani od cilja su u drugom redu. Naredba koja sada nije moguća ostaje na svom mjestu
+    zaključana, dostupna je tastaturi i kaže razlog: prinudno povlačenje, rezervni sastav, država nije u ratu a nema uočene
+    gerile, nema bitke u vidokrugu, nema naređenja. Prečica pritišće isto dugme, poštuje izbor „Jednim tasterom / Uz Shift /
+    Isključene“ i ne reaguje dok igrač kuca ili je otvoren dijalog. Dok se bira cilj, uz pokazivač stoje trajanje puta i odnos
+    snaga. Trajanje daje server (`GET /api/simulations/:id/armies/:armyId/groups/:groupId/order-preview`) istim obračunom kojim
+    se naređenje izdaje, bez upisa, a mogu ga tražiti samo oni koji komanduju jedinicom. Odnos snaga računa se samo iz jedinica
+    koje igrač vidi na mapi; kada protivnik na cilju nije vidljiv ili mu snaga nije poznata, to piše umjesto broja. Avijacija,
+    gerila, rezerva i mješovit izbor zadržavaju svoje naredbe, a desni klik i postojeće prečice rade isto.
+
+- id: REQ-SW-1437
+  name: Kvačice i ijekavica u svim tekstovima, Hronici i nazivima mapa
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #873. Dopuna REQ-SW-1233 i REQ-SW-1239. Svaki tekst koji igrač vidi ima č, ć, š, ž i đ i ijekavski oblik: stavke
+    obračuna, pregovori, poruke servera, izvještaji ministara i generala, Hronika, opisi opcija i ekrani. Države, gradovi,
+    vojske, nacije i opisi na ugrađenim mapama imaju ispravne nazive (Mađarska, Kraljevina Grčka, Paraćin, Uroševac), a iste
+    nazive imaju i izvori iz kojih se mape prave. Već započete partije zadržavaju nazive država i gradova i ranije upisane
+    zapise, jer ih je igrač mogao promijeniti i jer se na njih pozivaju sačuvani tekstovi; novi zapisi u njima su sa kvačicama.
+    Ranije sačuvane prijave Podrške i dalje se čitaju. Pretraga u svim spiskovima ne razlikuje kvačice: „nis“ i „Niš“ daju isti
+    rezultat. Automatska provjera čita sav tekst iz izvora i pada kada se riječ koja u igri postoji sa kvačicama negdje napiše
+    bez njih, kao i kada se pojavi ekavski oblik.
+
+- id: REQ-SW-1438
+  name: Nova igra: izbor države na karti, težina početka i kratak uvod
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #884. Dopuna REQ-SW-569, REQ-SW-579 i REQ-SW-961. Kartice načina igre koriste cijeli ekran, a „Beta“ je mala oznaka uz
+    naslov. U Samostalnoj igri država se bira klikom na karti scenarija ili dugmetom ispod nje; sljedeći klik na izabranu
+    konfederaciju bira njenu republiku. Desno su težina, polazno stanje (stanovništvo, teritorija, gradovi, kasa, vojska,
+    nacionalnost), susjedi sa odnosom i prvi cilj. Težina (Lako, Srednje, Teško) je zbir poena iz podataka scenarija, a svaki
+    poen ima napisan razlog: znatno jači susjedi (ljudstvo vojski, pa stanovništvo, pa početna kasa, prema prvom podatku koji
+    imaju sve države), loši odnosi sa susjedima, prazna ili mala početna kasa u odnosu na prosjek scenarija, republike koje su
+    nezadovoljne ili kasnije traže nezavisnost i republika bez svoje vojske. Susjedi se čitaju sa karte. Bez karte ili bez
+    podatka o snazi ocjene nema, pa ekran radi i za korisničke mape. Prvi cilj je najvažniji cilj scenarija za početnu godinu;
+    mapa bez ciljeva dobija opšti prvi korak. Korak Scenarij se preskače kada je moguć samo jedan scenarij; povratak ga
+    pokazuje. „Vodi ovu državu“ otvara pregled sa kratkim uvodom, a „Započni odmah“ pravi partiju sa imenom i godinom scenarija,
+    pa partija počinje u najviše četiri klika od glavnog menija. Mrežna igra zadržava raspodjelu država po igračima.
+
+- id: REQ-SW-1439
+  name: Poseban ekran za velike trenutke partije
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #890. Dopuna REQ-SW-1378, REQ-SW-1382 i REQ-SW-1383. Objava rata, pad glavnog grada, nezavisnost, mir i savez otvaraju
+    se preko cijele igre, najviše jedan po potezu. Trenutak se prikazuje samo ako pominje igračevu državu, njenu članicu ili
+    konfederaciju kojoj pripada, ili susjeda na mapi. Prednost ima događaj moje države, pa redoslijed iz prve rečenice, pa
+    važnost u Hronici; mir i kraj istog rata su jedan trenutak, a izlazak države iz konfederacije zbog pripajanja nije
+    nezavisnost. Na ekranu su vrsta i datum, naslov, boje i imena strana, jedna rečenica posljedice i jedna radnja (ratna soba,
+    grad ili država). Ekran ide poslije prikaza na mapi, a prije Hronike i izvještaja. Enter, razmak, Esc i klik ga zatvaraju,
+    fokus se vraća, a zadržan taster ne radi ništa. Potez se pamti po partiji i igraču čim je trenutak ponuđen, pa ga
+    osvježavanje ne ponavlja; prva posjeta samo pamti zatečeni potez. Ulazak traje do 400 ms, a uz sistemsko smanjeno kretanje
+    ga nema. Ostali trenuci su u izvještaju poteza: moji pod „Kod nas“, a susjeda pod „Kod susjeda“. Hronika na podatak čeka
+    najviše 4 sekunde. Tutorijal i GM partija ekran ne otvaraju. Ilustracija nema.
+
+- id: REQ-SW-1440
+  name: Brza pretraga cijele igre
+  status: In Review
+  refines: REQ-001
+  description: >
+    Issue #891. Ctrl+K, Cmd+K i lupa u gornjoj traci otvaraju pretragu cijele partije. Rezultati su po grupama: države, gradovi,
+    vojske i jedinice, fabrike, ekrani i radnje, najviše pet po grupi, uz ukupan broj. Prvo ide početak naziva, pa početak
+    riječi, pa sadržaj, pa opis; unutar toga moje, susjedi, pa ostalo. Tekst se poredi bez kvačica, a đ se nalazi i kao dj i kao
+    d. Prije upisa se vide posljednja otvorena mjesta i ekrani; pamte se samo adrese, po partiji i mjestu za stolom. Strelice
+    biraju, Enter otvara, Esc zatvara i vraća fokus, a čitač ekrana dobija broj rezultata. Prečica radi i iz polja za kucanje;
+    ne otvara se preko drugog prozora, obrade poteza ni tutorijala. Koriste se zapisi koje igra već šalje ekranima igrača: tuđi
+    grad i fabrika vode u registar, a tuđe vojske i jedinice se ne navode. Radnje ne troše ništa: „Završi potez“ samo vodi na
+    dugme, „Naruči naoružanje“ na Nabavku, a tu su i „Prikaži na mapi“, Podešavanja i Podrška. Odziv je ispod 100 ms uz 253
+    fabrike. Prečice 1–9, M i K za naredbu jedinici ostaju iste.
+
+- id: REQ-SW-1441
+  name: Ratovi u miru prikazuju prijetnje i saveznike
+  status: In Review
+  refines: REQ-019
+  description: >
+    Issue #893. Ekran „Ratovi i bitke“ ima karticu „Prijetnje“ za igrača koji vodi državu. Dok u partiji nema aktivnog rata,
+    ekran se otvara na njoj; uz rat ostaje registar, a završeni ratovi su uvijek u Arhivi. Lijevo su susjedne sile poredane po
+    opasnosti, i protivnik u ratu koji nije susjed. Konfederacija je jedna sila: snage nje i članica se sabiraju, a kad je igrač
+    vodi, gledaju se granice svih članica. Ocjena je riječ (U ratu, Velika, Umjerena ili Mala prijetnja) sa razlogom: prvo
+    odnos, pa javna snaga prema našoj, a savez i pakt o nenapadanju je spuštaju. Snaga koja nije poznata tako i piše i ne ulazi
+    u ocjenu. Desno su prijedlog, saveznici i ugovori koji ističu u naredna četiri poteza. Prijedlog je „Ponudi pakt“ ili, uz
+    neprijateljski odnos, zaštitu ili rat, „Ojačaj odbranu“, i samo vodi na taj ekran. Svaki red vodi u dosije države. Bez
+    susjeda stoji prazno stanje sa putem na Odnose. Procjena koristi samo podatke koje igrači već vide u Svijetu i Odnosima.
+    Brza pretraga (REQ-SW-1440) uzima susjede iz iste procjene.
+
+- id: REQ-SW-1442
+  name: Registar država sa šest kolona i republikama pod konfederacijom
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #897. Registar „Države“ igraču prikazuje šest kolona: država, stanovništvo, teritorija, vojna snaga, odnos prema meni
+    i status. Odnos i status su iz ugla izabrane države igrača i iz istog zapisa kao ekran Odnosi. Status je U ratu, Saveznik,
+    pripadnost istoj konfederaciji, važeći sporazum, Bez sporazuma ili Moja država. „Prikaži budžet i vojsku“ dodaje budžet,
+    aktivne vojnike, rezervni sastav i broj oružja po kategorijama, a izbor se pamti u pregledaču. Republike su sklopljene pod
+    svojom konfederacijom; otvorene grupe se pamte po partiji. Sortiranje radi za svaku kolonu, važi i unutar grupe i ne
+    razdvaja republike od konfederacije. Pretraga nalazi sklopljenu republiku, otvara njenu grupu i bira nju, a isto važi za
+    adresu sa izabranom republikom. Brojevi su poravnati desno, a nula je prigušena crtica koju čitač ekrana čita kao nulu. GM
+    uvijek vidi sve kolone i počinje sa otvorenim grupama. Posmatrač bez države nema odnos i status.
+
+- id: REQ-SW-1443
+  name: Ploča visoka koliko i njen sadržaj
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #898. Ploča „Komandnog stola“ visoka je koliko i njen sadržaj, a najviše koliko i red u kojem stoji. Dug registar i
+    dalje zauzima cijeli red i pomjera se unutar ploče, a stranica nema svoj skrol. Mapa, grafikon razvoja i strana novina rastu
+    sa pločom, pa imaju oznaku is-fill i zadržavaju cijeli red. Ploče u istom redu poravnate su po vrhu, a dvije ploče jedna
+    ispod druge stoje jedna uz drugu. Pravilo stoji samo u ks-layout.css i nijedan ekran nema svoj izuzetak. Prazan registar
+    ratova nudi jednu radnju: „Očisti pretragu“ dok je pretraga upisana, a inače „Vidi prijetnje“ ako igrač ima svoju državu.
+
+- id: REQ-SW-1444
+  name: Trajna pravila za zahtjeve republika
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #899. Dopuna REQ-SW-1410. Igrač iz same odluke bira „Ubuduće odgovaraj ovako“ i dobija obrazac popunjen odgovorom koji
+    je upravo izabrao. Pravilo ima granicu doprinosa, odgovor na granici i iznad nje (prihvati ili pitaj me), odgovor ispod nje
+    (odbij, ponudi granicu ili pitaj me) i opseg: sve republike ili izabrane. Pravilo jedne republike ima prednost nad opštim, a
+    novo pravilo istog opsega zamjenjuje staro. Zaštita „pitaj me kad je odnos ispod 0“ je u početku uključena. Pravilo se
+    primjenjuje na serveru, u potezu u kojem zahtjev nastane, prije ministra spoljnih poslova i istim putem kao ručni odgovor,
+    pa su posljedice iste. Igraču i dalje stižu: zahtjev koji traži i prava, zahtjev koji pravilo ne pokriva, zahtjev koji je
+    igrač ostavio otvoren, zahtjev republike koju vodi igrač i ponuda koja ne bi smanjila doprinos. Nezavisnost, rat, mir i
+    pristup konfederaciji pravilo nikad ne pokriva. Izvještaj poteza navodi šta je pravilo odgovorilo, kojim republikama i s
+    kojom promjenom odnosa. Spisak pravila je u „Ekonomija → Konfederacija → Pravila republika“; svako se gasi jednim klikom i
+    može se obrisati. Novi igrač nema nijedno pravilo. Pravila čita i mijenja samo vlasnik konfederacije; pravilo republike koja
+    je izašla ne važi.
+
+- id: REQ-SW-1445
+  name: Stanje države na Središtu
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #905. Dopuna REQ-SW-954, REQ-SW-1401 i REQ-SW-1423. Ispod spiska „Za ovaj potez“ stoji ploča „Stanje države“ sa četiri
+    pokazatelja vođene države: kasa, stanovništvo, vojna snaga i prosječan odnos sa susjedima. Svaki ima sadašnju vrijednost,
+    razliku prema kraju prošlog poteza i liniju posljednjih 12 poteza, po istom pravilu kao Pregled države (REQ-SW-1384), a klik
+    otvara Ekonomiju, Narod, Vojsku ili Odnose. Uz naslov stoji teritorija sa promjenom i vodi na mapu. Brojevi se time sele iz
+    trake „Šta se promijenilo kod mene“, koja zadržava domaće događaje i dugmad, pa nijedan broj ne stoji dvaput. Susjed je isti
+    kao u „Prijetnje i saveznici“ (REQ-SW-1441): umjesto članice broji se njena konfederacija, a konfederacija ima granice svih
+    svojih članica. Odnos 0 ulazi u prosjek, a potez u kojem odnosi nisu zabilježeni ne prikazuje se kao nula. Kad spisak ima
+    više od četiri reda, pokazatelji su jedan red sa skraćenim brojem i smjerom, a puna vrijednost ostaje u nazivu veze. U prvom
+    potezu piše „trend poslije prvog poteza“. Država bez susjeda ima crticu i „nema susjeda“. Mapa zadržava svoju veličinu.
+    Pokazatelje čita samo vlasnik države; greška njihovog učitavanja ima svoje „Pokušaj ponovo“ i ne dira spisak zadataka. Stari
+    prikaz ostaje kakav je bio.
+
+- id: REQ-SW-1446
+  name: Tutorijal jednom, a poslije znak „?“ uz ekran
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #908. Dopuna REQ-SW-682, REQ-SW-1090 i REQ-SW-1310. Ponuda tutorijala se pamti čim se prikaže, pa se u istoj partiji
+    više ne otvara sama, bez obzira na to kako je zatvorena. Uz naziv otvorenog ekrana stoji znak „?“: na Središtu uz ime
+    države, na mapi u traci alata, a drugdje uz izabrano odredište druge trake. Znak ne dodaje novi red. GM ima isti znak u
+    gornjoj traci, jer njegovi ekrani nemaju drugu traku. Klik ili Enter objašnjava samo otvoreni ekran: koraci obilaska koji
+    pripadaju njemu, bez menija, trake i drugih ekrana. Sekcije države imaju svoja kratka objašnjenja. Objašnjenje ne mijenja
+    ekran ni karticu, ne dira napredak obilaska, zatvara se bez potvrde i vraća fokus na znak. Ekran bez objašnjenja nema ni
+    znak. Cijeli obilazak ostaje u meniju Pauza. Započet ili preskočen obilazak odatle se nastavlja od koraka na kojem je stao,
+    a „Tutorijal ispočetka“ ga vraća na početak; sam se ne otvara. Korak obilaska za „Šta se promijenilo kod mene“ ponovo
+    pokazuje na svoju traku.
+
+- id: REQ-SW-1447
+  name: Mapa se otvara na mojoj državi
+  status: In Review
+  refines: REQ-040
+  description: >
+    Issue #911. Dopuna REQ-SW-335, REQ-SW-586 i REQ-SW-955. Kad igrač prvi put u partiji otvori mapu, kadar obuhvata njegovu
+    teritoriju i pojas susjeda oko nje, a u ratu i njegove bitke. U teritoriju ulaze članice konfederacije koju vodi, zemlja
+    koju drži i zvanična zemlja koju drži protivnik. Država na dva kraja mape vidi se cijela. Mala država zadržava okolinu od
+    najmanje trećine svijeta, a kadar nikad nije dalji od cijele mape. Posljednja kamera se pamti po partiji i igraču dok je
+    igra otvorena, pa se mapa poslije drugog ekrana ili obračuna otvara tamo gdje je ostala. Povratak iz dosijea i dalje vraća
+    kameru iz adrese, a „Prikaži na mapi“ i dalje vodi na izabranu jedinicu. „Cijela mapa“ u traci alata i uz zum prikazuje
+    cijeli svijet. GM, posmatrač i igrač bez polja na mapi kreću od cijele mape. Izgled mape se ne mijenja.
+
+- id: REQ-SW-1448
+  name: Raspored inženjera na ekranu Narod
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #912. Dopuna REQ-SW-1333, REQ-SW-1071 i REQ-SW-512. Ploča Obrazovanje na vrhu pokazuje gdje su inženjeri države: traka
+    i četiri broja, u vladi, u fabrikama, diplomate i slobodni. Svaki inženjer koji radi u državi je na tačno jednom mjestu,
+    istim pravilom kao u registru, pa je zbir jednak ukupnom broju. Kod konfederacije piše i koliko ih je u kojoj republici.
+    Klik na broj ili republiku otvara registar sa tim spiskom; novi filter `place=work` izostavlja državljane koji rade u
+    inostranstvu, pa spisak ima isti broj. Kad igrač ima slobodnih, piše koliko ih fabrike mogu primiti i koliko bi porastao
+    prihod po potezu, po istim pravilima kojima ih obračun zapošljava i računa prihod grada. Ako ih nijedna fabrika ne može
+    primiti, piše šta igrač može uraditi. „Rasporedi“ otvara registar sa filterom moji, slobodni. Bez inženjera piše kako se
+    dobijaju. Kod tuđe države nema računice ni dugmeta. Pravila zapošljavanja se ne mijenjaju.
+
+- id: REQ-SW-1449
+  name: Kasa kroz 12 poteza i izračunati predlozi
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #914. Dopuna REQ-SW-1348, REQ-SW-1387 i REQ-SW-1425. Iznos poslije obračuna stoji samo u računici na traci Ekonomije;
+    nalaz pored nje kaže da li kasa raste, pada ili koliko nedostaje, a gornja traka igre i dalje nosi iznos i promjenu. Kartica
+    Novac desno ispod Potvrđenog obračuna ima grafikon kase: do 12 poteza zajedno sa sadašnjim i procjenu sljedećeg. Istorija je
+    iz Statistike, bez novog zapisa, a procjena iz iste računice kao traka. Puna linija su stvarne vrijednosti, isprekidana
+    procjena. Minus je označen linijom nule, obojenim pojasom, natpisom i u tabeli. Čitač ekrana dobija opis i tabelu. Sa manje
+    od tri stvarne vrijednosti umjesto linije stoji tabela. Vlasnik ispod vidi do tri predloga, od najvećeg dobitka po potezu:
+    najbolju novu fabriku, najbolje podizanje nivoa fabrike i otplatu kredita prije roka. Dobitak fabrike je razlika prihoda
+    grada po istom računu kao u obračunu, umanjena za dio koji ide drugoj kasi preko doprinosa konfederaciji; dobitak otplate je
+    rata koja se više ne plaća. Predlog postoji samo kad je iznos izračunat i kad ga odgovarajuća kasa može odmah platiti. Dugme
+    vodi u grad ili na kredit.
+
+- id: REQ-SW-1450
+  name: Skala odnosa i republike u jednom redu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #915. Dopuna REQ-SW-1285, REQ-SW-1364 i REQ-SW-654. Odjeljak Odnos u dosijeu ima skalu od −100 do +100 preko cijele
+    širine, sa pet nivoa odnosa. Granice i nazivi nivoa se čitaju iz zajedničkih pravila. Puni znak je sadašnja vrijednost, a
+    prazan vrijednost sljedećeg poteza iz postojeće procjene servera. Obje vrijednosti, nivo i rastojanje do susjednih nivoa
+    pišu i tekstom, a čitač ekrana ih dobija uz skalu. Uz skalu piše da o sporazumu odlučuje vlada druge države i da tačnog
+    praga nema. Ispod skale ostaje spisak razloga promjene. U registru, kad su prikazane sve države bez pretrage, dvije ili više
+    republika konfederacije su jedan red sa brojem, brojem zahtjeva koji čekaju i najnižim odnosom. Red se otvara klikom ili
+    tastaturom, a stanje je u adresi i ne mijenja otvoreni dosije. Republika koja čeka odgovor, koja je u ratu ili ima povod za
+    rat i republika koja je izabrana vide se i kad je red sklopljen. Mala traka u registru ostaje.
+
+- id: REQ-SW-1451
+  name: Dosije rata: jedna tabela i tok rata
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #917. Dopuna REQ-SW-958 i REQ-SW-1348. Kartica Pregled rata u Komandnom stolu počinje tokom rata: posljednjih osam
+    bitaka redom, sa stranom koja je pobijedila, datumom i vezom do bitke. Ranije bitke su u Arhivi. Bitka na frontu pokazuje i
+    prenesenu teritoriju, a bitka susreta ne, jer zemlju tada prenosi kretanje jedinica. Zato uz tok piše koliko zvanične zemlje
+    druge strane svaka strana drži na mapi, računajući i članice konfederacija u ratu. Isti broj koristi činjenica Teritorija u
+    zaglavlju aktivnog rata. Rat bez bitaka ima objašnjenje umjesto toka. Ispod je jedna tabela gubitaka: strana A lijevo,
+    kategorija u sredini, strana B desno, sa komadima i poenima obje strane, zbirom i trakom odnosa poena u svakom redu. Manji
+    gubitak je podebljan i čitač ekrana ga imenuje. Iznad kolona su učesnici svake strane sa vrstom, brojem vojski, datumima,
+    izlaskom i gubicima, zatim UN mandat i gubici UN kontingenta. Boje strana su političke boje država sa mape. Prikaz van
+    Komandnog stola se ne mijenja.
+
+- id: REQ-SW-1452
+  name: Karta bitke na radijusu i naziv „Ko je bliži porazu“
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #918. Dopuna REQ-SW-360, REQ-SW-627 i REQ-SW-490. Karta u ratnoj sobi se otvara na bitci: krug radijusa iz pravila
+    partije zauzima oko 60% visine karte, a najviše koliko dozvoljava najveće uvećanje mape. Bitka je u sredini kadra, pa je
+    cijela vidljiva i uz ivicu svijeta. Jedinice van bitke su prigušene, a mogu se izabrati kao i sada. Ikonica te bitke se ne
+    crta preko učesnika, a njen radijus je istaknutiji. Karta bitke pamti svoj nivo jedinica, odvojeno od glavne mape, i kreće
+    od bataljona. Jedinice istog polja na njoj stoje razmaknute. Ploča snage se zove „Ko je bliži porazu“, a ispod piše na
+    koliko početne snage koja strana gubi. Pragovi dolaze iz pravila te bitke i mogu biti različiti za napad i odbranu. Glavna
+    mapa se ne mijenja.
+
+- id: REQ-SW-1453
+  name: Jedan klizač za ulaganje sa prikazom učinka
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #920. Zamjenjuje dugme nivoa, brze iznose i odvojeno polje iz REQ-SW-635 na stranici grada, za fabriku, univerzitet i
+    infrastrukturu. Klizač ide od 0 do najvećeg broja poena koji kasa plaća, a najviše do granice po radnji. Radi mišem i
+    strelicama, a broj se može i upisati. Svaki nivo ima oznaku na klizaču; dugmad vode na tri sljedeća nivoa, na najviši
+    dostižni i na najveći iznos. Početni cilj je sljedeći nivo ako ga kasa plaća, inače 0. Iznad stoji stanje kase, a kad novca
+    nema za sljedeći nivo piše koliko nedostaje i vodi do prenosa u tu kasu. Cijena uključuje popuste vlade i inženjera. Za
+    fabriku se odmah vide nivo, radna mjesta, popunjenost i procjena dobiti po potezu, istim pravilima kojima obračun
+    raspoređuje radnike grada, i upozorenje ako nivo pada na kraju poteza. Rok povrata uračunava XP za održavanje, a prikazuje
+    se samo kad plaća vlasnik grada, grad nije okupiran, nivo raste i računica je pozitivna. Za univerzitet se vide diplomci i
+    održavanje, a za infrastrukturu nivo, privlačnost i pad.
+
+- id: REQ-SW-1454
+  name: Koraci odluka na ekranu obrade
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #904. Dopuna REQ-SW-666. Dok traje faza „Odluke“, ekran obrade piše koja se grupa obrađuje: nabavka i kompanije, vlade
+    i budžeti, odbrana i generali, pa diplomatija. Server javlja korak kad grupa počne, redom kojim se zaista izvršava, pa
+    prikaz ne ide unazad. Stanje partije nosi samo ključ koraka (processingStep), bez imena država i odluka. Javljanje je upis u
+    memoriju, bez upita u bazu i bez češćeg pitanja sa klijenta. Poslije 10 sekundi stoji „Veliki svijet, obrada traje duže.“
+    Mjesto za oba reda je zauzeto od početka, a čitač ekrana ih ne izgovara.
+
+- id: REQ-SW-1455
+  name: Naslovna priča Hronike prema igraču
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #907. Dopuna REQ-SW-1379. Zapis izdanja je isti za sve igrače. U prikazu na naslovnu ide najvažnija priča o igraču:
+    ona koja pominje njegovu državu ili rat u kojem je ta država učestvovala. Prvobitna glavna vijest ostaje na naslovnoj, prva
+    ispod nje, a nijedna vijest ne nestaje. Ako priče o igraču nema, ili je glavna vijest već o njemu, ostaje sadašnji naslov;
+    isto važi za upravljanje svim državama. Ispod glavne priče stoji najviše jedna radnja: „Otvori pregovor“ dok u tom ratu teče
+    pregovor, „Pogledaj rat“ dok igrač ratuje, ili „Otvori odnose“ za diplomatsku vijest iz posljednjeg izdanja, ako druga
+    država postoji. Server uz pročitano izdanje šalje sadašnje stanje tih predmeta (subjects), van zapisa u bazi. Bez tog
+    podatka i za staro izdanje list se čita bez radnje.
+
+- id: REQ-SW-1456
+  name: Veličina teksta i otvaranje Hronike u Podešavanjima
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #909. Dopuna REQ-SW-959. Podešavanja, iz glavnog menija i iz Pauze, dobijaju dva izbora. „Veličina teksta“ je normalna
+    ili veća (1,1 puta): sva slova u pikselima množe se sa --ks-slovo, a novine se odmah prelome ponovo. Izuzetak je traka
+    Nabavke, čija slova ostaju normalna, jer bi iznosi bili odsječeni. Uz veća slova stranica nema skrola, a natpisi nisu
+    odsječeni na 1920 x 1080. „Hronika poslije poteza“ je „Otvori sama“ ili „Samo obavijesti“: tada se novine ne otvaraju, nego
+    stiže jedno obavještenje sa naslovom i vezom na izdanje, a izvještaj poteza slijedi odmah. Oba izbora važe odmah i pamte se
+    na računaru; oštećen zapis vraća normalna slova i samostalno otvaranje. Izbor za kretanje se ne vraća.
+
+- id: REQ-SW-1457
+  name: Narod: panel izabranog grada umjesto dugmeta u redu
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #913. Dopuna REQ-SW-1333. U tabeli gradova na ekranu Narod red bira grad, klikom ili tasterima Enter i razmak, a ime i
+    dalje otvara grad. Kolona sa dugmetom „Za univ.“ i spisak gradova iznad izvještaja se ukidaju. Na ploči Obrazovanje stoji
+    panel izabranog grada: stanovnici sa promjenom, nezaposlenost, broj i ukupan nivo univerziteta, kasa Obrazovanje i radnja
+    „Izgradi univerzitet“ sa cijenom, koja otvara obrazac za gradnju u tom gradu. Kad grad već ima univerzitete, tu je i veza na
+    njih. Bira se svaki grad: okupiran ili tuđi pokazuje razlog zašto gradnja nije moguća, a kad u kasi nema dovoljno, piše
+    koliko nedostaje. Tabela ima pretragu po imenu, a izbor ostaje pri sortiranju i pretrazi (adresa universityCity).
+
+- id: REQ-SW-1458
+  name: Nabavka: pregovori i tenderi u spisku „U toku“
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #919. Dopuna REQ-SW-1050 i REQ-SW-1052 za Komandni sto. Kartice Pregovori i Tenderi zamjenjuje jedna kartica „U toku“.
+    Lijevo je spisak pregovora i tendera kupca sa oznakom vrste, rokom, najnižom ponuđenom vrijednošću i stanjem, poredan po
+    roku; bez roka je na kraju. Izabrani red desno otvara postojeći detalj pregovora ili tendera sa svim koracima, bez prozora.
+    Filter vrste nudi sve, pregovore ili tendere, a drugi filter predmete u toku ili završene, koji ostaju dostupni. Adrese
+    tab=negotiations i tab=tenders otvaraju isti spisak sa filterom vrste, a negotiation i tender biraju predmet. Poslije
+    potpisa, izbora ponude ili otkaza predmet ostaje izabran i filter ide za njim. „Raspiši tender“ otvara formu na mjestu
+    detalja. Broj na kartici su samo predmeti koji čekaju igrača: otvorene ponude i otvoreni tenderi sa bar jednom ponudom.
+    Pokazatelj na Statistici tržišta bira se padajućim izborom.
+
+- id: REQ-SW-1459
+  name: Statistika: početni izbor suparnika i oznake velikih događaja
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #921. Dopuna REQ-SW-714 i REQ-SW-1080. Dok igrač ne izabere države, grafikon na kartici Države prikazuje njegovu
+    državu i pet najjačih suparnika po izabranom pokazatelju, pa se izbor mijenja sa pokazateljem. Države bez vrijednosti ili sa
+    nulom ne ulaze, ni igračeva konfederacija sa članicama. Bez svoje države (GM) ulazi šest najjačih. Početni izbor se ne čuva;
+    izbor koji igrač napravi čuva se i ima prednost, a „Zaboravi posljednji“ vraća početni. Iznad linija su oznake početka rata,
+    kraja rata i nezavisnosti (izlazak iz konfederacije ili njeno raspuštanje) za države na grafikonu. Vrstu nose oblik i slovo,
+    ne samo boja. Prelaz mišem ili fokus kaže datum i šta se desilo, a bliske oznake se spajaju u jednu sa brojem. Oznake se
+    mogu isključiti i taj izbor se pamti. Izvor je samo objavljena Hronika završenih poteza: djelimičan mir, pregovori i krize
+    koje nisu vijest ne šalju se, a događaj nosi samo države koje igrač vidi.
+
+- id: REQ-SW-1460
+  name: Biblioteka partija: moja država, kasa i sadašnja karta
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #922. Dopuna REQ-SW-960 i REQ-SW-961. Spisak partija i detalj prikazuju moju državu, datum u igri, potez, kasu i
+    vrijeme posljednjeg igranja. Moja država je ona koju je igrač posljednju vodio, inače prva. U Mrežnoj igri se zna tek kad
+    ovaj računar ima sjedište, a prije toga piše da se igrač bira pri ulasku. U Samostalnoj igri nema uloge ni imena igrača, a
+    dugme je „Nastavi“. Detalj pokazuje sadašnje vlasništvo na cijeloj mapi sa istaknutom mojom državom i njenim članicama. Ta
+    karta se učitava samo za izabranu partiju kad se izbor smiri; do tada stoji početna karta scenarija sa natpisom, a ako
+    partija nema mapu, početna karta ili neutralan pregled ostaju. Podaci svih partija stižu jednim upitom za igrače i države.
+    Stara partija bez igrača ili države prikazuje samo ono što ima. Pretraga obuhvata i ime države. Pri kreiranju Samostalne
+    igre predlaže se ime po državi i početnoj godini bez skraćenice, npr. „Jugoslavija 1945“; predlog prati izbor dok igrač ne
+    upiše svoje ime.
+
+- id: REQ-SW-1461
+  name: Editor mapa na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #882. Dopuna REQ-SW-1060 i REQ-SW-1061; kod razlike u izgledu važi ovaj zahtjev, a pravila čuvanja, prepreka,
+    tastature i izlaza ostaju ista. Editor je modul „Ulaz · Editor mapa“ i početno se prikazuje u Komandnom stolu; stari prikaz
+    ostaje iza razvojnog prekidača. Na 1920 × 1080 stranica nema skrol ni u jednom koraku, u obje palete i sa većim slovima;
+    pomjera se samo spisak ili obrazac unutar svoje ploče. Gornja traka je jedna. Lijevo su koraci i svojstva mape, u sredini
+    karta koraka, a desno alati ili izabrani predmet. Korak Države je tabela svih država (tip, budžet, teritorija i da li su
+    podaci popunjeni) sa obrascem izabrane države. Koraci Nacionalnosti i Scenario imaju spisak država i članica sa pretragom,
+    kratkim opisom onoga što je već zadato i malom kartom na kojoj se država takođe bira; uređuje se samo izabrana. Izbor države
+    ostaje isti pri prelasku između ta tri koraka, a poslije brisanja prelazi na susjednu. Sve radnje, prečice i podaci sa
+    popisa u Docs/analysis/ui-ux-2.18/16-editor-mapa.md postoje i u novom prikazu. Način crtanja mape i format sačuvane mape se
+    ne mijenjaju: mapa sačuvana iz starog prikaza otvara se bez nesačuvanih izmjena i čuva bez razlike.

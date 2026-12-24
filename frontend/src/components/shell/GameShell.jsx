@@ -9,6 +9,7 @@ import useUiModule from '../../hooks/useUiModule';
 import { useDeskShell } from '../../hooks/useShellStyle';
 import useShellKeyboard from '../../hooks/useShellKeyboard';
 import useActiveState from '../../hooks/useActiveState';
+import { useQuickSearchToggle, useRememberPlace } from '../../hooks/useQuickSearch';
 import useShellSimulation from '../../hooks/useShellSimulation';
 import useTurnFlow from '../../hooks/useTurnFlow';
 import { useTutorial } from '../../tutorial/TutorialContext';
@@ -21,6 +22,7 @@ import { resolveActiveNavKey, summarizeHud } from '../../utils/gameShellUi';
 import { buildPlayDestinations, resolvePlayDeskLocation, resolvePlayDeskNote } from '../../utils/playDeskNav';
 import { resolveNavProfile } from '../../utils/simulationNavigation';
 import { buildUnDispatches } from '../../utils/unDeskUi';
+import QuickSearch from '../search/QuickSearch';
 import CommandRail from './CommandRail';
 import GameHud from './GameHud';
 import PauseMenu from './PauseMenu';
@@ -60,6 +62,7 @@ function GameShell({ simulationId, children, overlay }) {
   const { simulation, loadFailed, replace } = useShellSimulation(simulationId);
   const [isPaused, setPaused] = useState(false);
   const [pauseContext, setPauseContext] = useState(null);
+  const [pauseScreen, setPauseScreen] = useState('main');
   const pauseOpener = useRef(null);
   const [isRailOpen, setRailOpen] = useState(false);
   const [isCollapsed, setCollapsed] = useState(readCollapsed);
@@ -74,10 +77,13 @@ function GameShell({ simulationId, children, overlay }) {
     if (Number(loadedId) === Number(simulationId)) rememberLastSimulation(simulationId, loadedMode);
   }, [loadedId, loadedMode, simulationId]);
 
-  const openPause = useCallback((event) => {
+  const quickSearch = useQuickSearchToggle({ isBlocked: tutorial.isActive });
+  useRememberPlace(simulationId);
+  const openPause = useCallback((event, screen = 'main') => {
     if (tutorial.isActive) return;
     pauseOpener.current = event?.currentTarget ?? document.activeElement;
     setPauseContext(capturePauseContext(pathname, search));
+    setPauseScreen(screen);
     setPaused(true);
   }, [pathname, search, tutorial.isActive]);
   const closePause = useCallback(() => {
@@ -125,6 +131,7 @@ function GameShell({ simulationId, children, overlay }) {
     setPauseContext(null);
   }, [pathname]);
 
+  const resumeIndex = isPaused ? tutorial.resumeIndex() : null;
   const activeKey = resolveActiveNavKey(pathname, search, { navProfile, ownsState: multiplayer.ownsState, ownsArmy: multiplayer.ownsArmy });
   // Portali okvira koriste stalni meni, a portali sadržaja stil aktivnog modula (REQ-SW-1285, REQ-SW-1292).
   return (
@@ -154,6 +161,7 @@ function GameShell({ simulationId, children, overlay }) {
           deskNote={deskNote}
           deskDestinationKey={deskDestinationKey}
           contextRef={setContextSlot}
+          onSearch={quickSearch.open}
         />
         <div className="gs-body">
           {/* Komandni sto ima meni u gornjoj traci; sva odredišta lijevog menija su u DeskNav (REQ-SW-1285). */}
@@ -175,7 +183,10 @@ function GameShell({ simulationId, children, overlay }) {
           </main>
         </div>
         {overlay}
-        {isPaused ? <PauseMenu onResume={closePause} pageContext={pauseContext} opener={pauseOpener.current} onStartTutorial={tutorial.restart} /> : null}
+        {isPaused ? <PauseMenu initialScreen={pauseScreen} onResume={closePause} pageContext={pauseContext} opener={pauseOpener.current} onStartTutorial={tutorial.resume} onRestartTutorial={tutorial.restart}
+          tutorialResume={resumeIndex === null ? null : `Nastavlja se od koraka ${resumeIndex + 1} od ${tutorial.tourLength}`} /> : null}
+        <QuickSearch isOpen={quickSearch.isOpen} onClose={quickSearch.close} onPause={(screen) => openPause(null, screen)} simulationId={simulationId}
+          simulation={simulation} activeStateId={activeState?.id} isPlay={play} />
         <TurnFlowLayers simulationId={simulationId} turnNumber={simulation?.turnNumber} flow={turnFlow} />
       </div>
     </UiStyleProvider></TurnReportProvider></TurnReplayProvider>

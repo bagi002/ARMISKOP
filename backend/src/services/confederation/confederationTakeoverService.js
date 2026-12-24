@@ -62,26 +62,26 @@ async function takeOverConfederationMember(simulationId, playerId, memberStateId
     throw fail('Preuzimanje republike je dostupno samo u single player i multiplayer partiji.');
   }
   const player = await findSimulationPlayer(simulationId, playerId);
-  if (!player) throw fail('Igrac nije pronadjen.', 404);
-  if (player.confederationTakeoverUsed) throw fail('Preuzimanje republike je vec iskorisceno u ovoj partiji.');
+  if (!player) throw fail('Igrač nije pronađen.', 404);
+  if (player.confederationTakeoverUsed) throw fail('Preuzimanje republike je već iskorišteno u ovoj partiji.');
 
   const membership = await findMemberRules(simulationId, memberStateId);
-  if (!membership) throw fail('Izabrana drzava nije republika konfederacije.');
+  if (!membership) throw fail('Izabrana država nije republika konfederacije.');
 
   const [confederation] = await all(
     'SELECT id, player_id FROM simulation_states WHERE simulation_id = ? AND id = ?;',
     [simulationId, membership.confederationStateId]
   );
   if (!confederation || Number(confederation.player_id) !== Number(playerId)) {
-    throw fail('Preuzimanje moze samo igrac koji vodi konfederaciju.');
+    throw fail('Preuzimanje može samo igrač koji vodi konfederaciju.');
   }
 
   const [member] = await all(
     'SELECT id, player_id FROM simulation_states WHERE simulation_id = ? AND id = ?;',
     [simulationId, memberStateId]
   );
-  if (!member) throw fail('Republika nije pronadjena.', 404);
-  if (member.player_id !== null) throw fail('Republika vec ima igraca; mozes preuzeti samo AI republiku.');
+  if (!member) throw fail('Republika nije pronađena.', 404);
+  if (member.player_id !== null) throw fail('Republika već ima igrača; možeš preuzeti samo AI republiku.');
 
   await run('UPDATE simulation_states SET player_id = NULL WHERE simulation_id = ? AND id = ?;', [
     simulationId, membership.confederationStateId

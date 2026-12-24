@@ -14,7 +14,7 @@ async function releaseDiplomat(simulationId, diplomat, turn, reason) {
     factoryId: null,
     joinedFactoryTurn: null,
     unemployedSince: turn,
-    career: appendCareerEntry(diplomat.engineer.career, { turn, type: 'diplomat_left', text: `Vracen iz ambasade: ${reason}` })
+    career: appendCareerEntry(diplomat.engineer.career, { turn, type: 'diplomat_left', text: `Vraćen iz ambasade: ${reason}` })
   });
   await applyDiplomacyEvent(simulationId, {
     turn, stateAId: diplomat.stateId, stateBId: diplomat.hostStateId, kind: 'diplomat_recalled',
@@ -33,7 +33,7 @@ async function recallDiplomatsBetween(simulationId, left, right, turn) {
 async function resolveRecallReason(simulationId, diplomat) {
   if (await areStatesAtWar(simulationId, diplomat.stateId, diplomat.hostStateId)) return 'rat';
   const scope = await loadGovernmentWorkStateIds(simulationId, diplomat.stateId);
-  return scope.has(diplomat.engineer.workStateId) ? null : 'vise ne radi za ovu drzavu';
+  return scope.has(diplomat.engineer.workStateId) ? null : 'više ne radi za ovu državu';
 }
 
 async function applyEmbassyTurn(simulationId, turn) {

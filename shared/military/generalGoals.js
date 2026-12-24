@@ -1,11 +1,11 @@
 // Ciljevi generala (REQ-SW-390, REQ-SW-474): vrste, parametri i normalizacija; lista je po prioritetu.
 const GOAL_KINDS = Object.freeze([
-  { key: 'defend_state', label: 'Odbrana cijele drzave', attack: false },
+  { key: 'defend_state', label: 'Odbrana cijele države', attack: false },
   { key: 'defend_border', label: 'Odbrana granice ili zone', attack: false },
-  { key: 'attack_state', label: 'Napad na drzavu', attack: true },
+  { key: 'attack_state', label: 'Napad na državu', attack: true },
   { key: 'capture_cities', label: 'Zauzmi gradove', attack: true },
-  { key: 'help_ally', label: 'Pomoc savezniku', attack: false },
-  { key: 'strategic_reserve', label: 'Strateska rezerva', attack: false },
+  { key: 'help_ally', label: 'Pomoć savezniku', attack: false },
+  { key: 'strategic_reserve', label: 'Strateška rezerva', attack: false },
   { key: 'liberate', label: 'Oslobodi okupirano', attack: true },
   { key: 'prepare_attack', label: 'Priprema napada', attack: true }
 ]);
@@ -36,7 +36,7 @@ function normalizeGoalParams(kind, raw = {}) {
     case 'defend_border': {
       const targetStateId = positiveId(source.targetStateId);
       const cityId = positiveId(source.cityId);
-      if (!targetStateId && !cityId) return { error: 'Izaberi drzavu granice ili grad zone.' };
+      if (!targetStateId && !cityId) return { error: 'Izaberi državu granice ili grad zone.' };
       // protectedStateIds: drzave koje brani UN tampon mandat (REQ-SW-783); inace ownStates u planeru.
       const protectedStateIds = idList(source.protectedStateIds);
       const params = { targetStateId, cityId, radiusKm: clampNumber(source.radiusKm, 20, 300, 80) };
@@ -44,13 +44,13 @@ function normalizeGoalParams(kind, raw = {}) {
     }
     case 'attack_state': {
       const targetStateId = positiveId(source.targetStateId);
-      if (!targetStateId) return { error: 'Izaberi drzavu koju vojska napada.' };
+      if (!targetStateId) return { error: 'Izaberi državu koju vojska napada.' };
       const baselineCells = Math.max(0, Math.floor(Number(source.baselineCells) || 0));
       return { params: { targetStateId, maxTerritoryPercent: clampNumber(source.maxTerritoryPercent, 1, 100, 30), baselineCells } };
     }
     case 'prepare_attack': {
       const targetStateId = positiveId(source.targetStateId);
-      if (!targetStateId) return { error: 'Izaberi drzavu cijoj granici vojska ide.' };
+      if (!targetStateId) return { error: 'Izaberi državu čijoj granici vojska ide.' };
       return { params: { targetStateId } };
     }
     case 'capture_cities': {

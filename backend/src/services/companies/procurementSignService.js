@@ -59,7 +59,7 @@ async function chargeBuyer(simulationId, stateId, amount, armyId = null) {
     'UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE simulation_id = ? AND id = ? AND starting_budget >= ?;',
     [amount, simulationId, stateId, amount]
   );
-  if (Number(result.changes) !== 1) throw conflictError('Drzava nema dovoljno budzeta za uplatu pri potpisu.', 'insufficient_budget');
+  if (Number(result.changes) !== 1) throw conflictError('Država nema dovoljno budžeta za uplatu pri potpisu.', 'insufficient_budget');
   await recordStateExpense(stateId, STATE_EXPENSE.WEAPON_PROCUREMENT, amount, budgetOptions);
 }
 
@@ -119,16 +119,16 @@ async function signContractOffer(simulationIdValue, negotiationIdValue, payload,
   const negotiationId = parsePositiveInteger(negotiationIdValue, 'ID pregovora');
   const request = { ...parseSignRequest(payload), armyId: payload?.armyId ? Number(payload.armyId) : null, groupId: payload?.groupId ? Number(payload.groupId) : null, holdingDistribution: payload?.holdingDistribution ?? null };
   const negotiation = await findNegotiation(simulationId, negotiationId);
-  if (!negotiation) throw notFoundError('Pregovor nije pronadjen.', 'negotiation_not_found');
+  if (!negotiation) throw notFoundError('Pregovor nije pronađen.', 'negotiation_not_found');
 
   const existing = await findContractByNegotiation(negotiationId);
   if (existing) return findContract(simulationId, existing.id);
-  if (negotiation.status !== 'offered') throw conflictError('Ponuda vise nije otvorena za potpis.', 'negotiation_closed');
-  if (negotiation.origin === 'tender' && !options.viaTender) throw conflictError('Ponuda je deo tendera; izaberi je na kartici Tenderi.', 'tender_offer');
-  if (negotiation.offerVersion !== request.offerVersion) throw conflictError('Ponuda je u medjuvremenu promenjena; pregledaj novu verziju.', 'offer_version_changed');
+  if (negotiation.status !== 'offered') throw conflictError('Ponuda više nije otvorena za potpis.', 'negotiation_closed');
+  if (negotiation.origin === 'tender' && !options.viaTender) throw conflictError('Ponuda je dio tendera; izaberi je u tom tenderu.', 'tender_offer');
+  if (negotiation.offerVersion !== request.offerVersion) throw conflictError('Ponuda je u međuvremenu promijenjena; pregledaj novu verziju.', 'offer_version_changed');
 
   const context = await loadIndustryContext(simulationId, { negotiationHolds: true, excludeNegotiationId: negotiation.id });
-  if (negotiation.expiresTurn < context.timeline.turn) throw conflictError('Ponuda je istekla; zatrazi novu.', 'offer_expired');
+  if (negotiation.expiresTurn < context.timeline.turn) throw conflictError('Ponuda je istekla; zatraži novu.', 'offer_expired');
   const variant = negotiation.variants.find((entry) => entry.id === request.variantId);
   if (!variant) throw validationError('Izabrana varijanta ne postoji u ovoj ponudi.', 'variant_not_found');
   const product = context.productViews.find((entry) => entry.id === negotiation.productId);
@@ -141,8 +141,8 @@ async function signContractOffer(simulationIdValue, negotiationIdValue, payload,
   }
   await validateArmyTarget(simulationId, { ...target, stateId: negotiation.stateId });
   if (variant.batches.some((batch) => batch.fromStock) && product.freeStock < variant.batches.filter((batch) => batch.fromStock).reduce((sum, batch) => sum + batch.quantity, 0)) {
-    const reason = product.heldStock > 0 ? ' Deo zalihe je rezervisan u otvorenim pregovorima drugih drzava.' : '';
-    throw conflictError(`Kompanija vise nema tu kolicinu na stanju; zatrazi novu ponudu.${reason}`, 'offer_changed');
+    const reason = product.heldStock > 0 ? ' Dio zalihe je rezervisan u otvorenim pregovorima drugih država.' : '';
+    throw conflictError(`Kompanija više nema tu količinu na stanju; zatraži novu ponudu.${reason}`, 'offer_changed');
   }
   await ensurePurchaseAllowed(simulationId, negotiation.stateId, product.category, variant.quantity);
 

@@ -48,7 +48,7 @@ function DecorEditorStep({ result, mapSeed, colorOf, nameOf, cityMarkers, editor
     onSelect: setSelectedKey
   });
 
-  if (!scene) return <div className="map-frame map-frame-loading"><p>Generisem kontinent...</p></div>;
+  if (!scene) return <div className="map-frame map-frame-loading"><p>Generišem kontinent...</p></div>;
   const hint = DECOR_TOOLS.find((tool) => tool.key === toolKey)?.hint;
 
   return (

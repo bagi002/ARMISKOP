@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import useTenders from '../../hooks/useTenders';
 import { buildTenderFilterTabs, filterTenders, isActiveTender, resolveSelectedTender } from '../../utils/marketScreenUi';
 import { tenderContractForAllocation } from '../../utils/tenderAllocationUi';
 import { GameButton, GameTabs, ViewState } from '../ui';
@@ -8,53 +6,28 @@ import TenderAllocationModal from './TenderAllocationModal';
 import TenderCard from './TenderCard';
 import TenderForm from './TenderForm';
 import TenderList from './TenderList';
-import { armyCategoryLabels } from '../../utils/simulationArmyDetailsUi';
 
 const FORM_ID = 'market-tender-form';
 
 // Kartica „Tenderi“ na vojnom marketu (REQ-SW-292) kao lista i detalj (REQ-SW-1050, REQ-SW-1052): filter U toku /
 // Završeni sa brojem, lista tendera, izabrani tender ispod liste i forma "Raspiši tender" na zahtjev. Poslije
 // raspisivanja, otkaza i rasporeda fokus ide na naslov detalja, jer dugme sa kojeg je radnja krenula nestaje.
-function TenderWorkspace({ simulationId, buyerStateId, armies, initialArmyId, timeline, tenderRecord, desk = false }) {
-  const { tenders: records, isLoading, loadError, error, failedKey, busyKey, reload, create, award, cancel } = tenderRecord;
-  const tenders = desk ? records.filter(({ stateId }) => Boolean(buyerStateId) && Number(stateId) === Number(buyerStateId)) : records;
+// Komandni sto umjesto ove kartice ima spisak „U toku“ (REQ-SW-1458).
+function TenderWorkspace({ simulationId, buyerStateId, armies, initialArmyId, timeline, tenderRecord }) {
+  const { tenders, isLoading, loadError, error, failedKey, busyKey, reload, create, award, cancel } = tenderRecord;
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; };
   }, []);
-  const [params, setParams] = useSearchParams();
-  const [localFilter, setLocalFilter] = useState('active');
-  const [localSelected, setLocalSelected] = useState(null);
-  const filter = desk ? (params.get('tenderScope') === 'closed' ? 'closed' : 'active') : localFilter;
-  const selectedId = desk ? Number(params.get('tender')) : localSelected;
-  const select = (scope, id, closeForm = false) => {
-    if (!desk) {
-      setLocalFilter(scope);
-      setLocalSelected(id);
-      return;
-    }
-    setParams((current) => {
-      const next = new URLSearchParams(current);
-      next.set('tenderScope', scope);
-      if (id) next.set('tender', id);
-      else next.delete('tender');
-      if (closeForm) next.delete('newTender');
-      return next;
-    }, { replace: true });
+  const [filter, setFilter] = useState('active');
+  const [selectedId, setSelectedId] = useState(null);
+  const select = (scope, id) => {
+    setFilter(scope);
+    setSelectedId(id);
   };
-  const [localFormOpen, setFormOpen] = useState(false);
-  const request = desk ? params.get('newTender') : null;
-  const isFormOpen = localFormOpen || Boolean(request);
-  const initialCategory = armyCategoryLabels.find(({ value }) => value === request)?.value;
-  const closeForm = () => {
-    setFormOpen(false);
-    if (request) setParams((current) => {
-      const next = new URLSearchParams(current);
-      next.delete('newTender');
-      return next;
-    }, { replace: true });
-  };
+  const [isFormOpen, setFormOpen] = useState(false);
+  const closeForm = () => setFormOpen(false);
   const [allocationContract, setAllocationContract] = useState(null);
   const [focusRequest, setFocusRequest] = useState(0);
   const detailRef = useRef(null);
@@ -74,7 +47,7 @@ function TenderWorkspace({ simulationId, buyerStateId, armies, initialArmyId, ti
     const tender = await create(payload);
     if (!tender || !mounted.current) return;
     setFormOpen(false);
-    select('active', tender.id ?? null, true);
+    select('active', tender.id ?? null);
     focusDetail();
   };
   const handleAward = async (tenderId, bidId) => {
@@ -116,12 +89,11 @@ function TenderWorkspace({ simulationId, buyerStateId, armies, initialArmyId, ti
       </div>
       {isFormOpen && buyerStateId ? (
         <section id={FORM_ID} className="market-form-section" aria-label="Novi tender">
-          <TenderForm key={request ?? 'manual'} desk={desk} armies={armies} buyerStateId={buyerStateId} initialArmyId={initialArmyId}
-            initialCategory={initialCategory} timeline={timeline} isBusy={busyKey === 'create'}
+          <TenderForm armies={armies} buyerStateId={buyerStateId} initialArmyId={initialArmyId} timeline={timeline} isBusy={busyKey === 'create'}
             error={failedKey === 'create' ? error : ''} onSubmit={handleCreate} onCancel={closeForm} />
         </section>
       ) : null}
-      <div className={desk ? 'ks-market-tender-work' : undefined}>
+      <div>
         <ViewState isLoading={isLoading} error={loadError} hasData={tenders.length > 0 || (!isLoading && !loadError)} onRetry={reload}
           loadingMessage="Učitavanje tendera…" errorTitle="Tenderi nisu učitani">
           <TenderList tenders={visible} timeline={timeline} selectedId={selected?.id} onSelect={(id) => select(filter, id)}
@@ -130,7 +102,7 @@ function TenderWorkspace({ simulationId, buyerStateId, armies, initialArmyId, ti
             emptyAction={filter === 'active' && !isFormOpen ? openForm : null} />
         </ViewState>
         {selected ? (
-          <TenderCard desk={desk} tender={selected} timeline={timeline} simulationId={simulationId} busyKey={busyKey} headingRef={detailRef}
+          <TenderCard tender={selected} timeline={timeline} simulationId={simulationId} busyKey={busyKey} headingRef={detailRef}
             error={failedKey === 'award' || failedKey === 'cancel' ? error : ''} onAward={handleAward} onCancel={handleCancel} />
         ) : null}
       </div>
@@ -141,9 +113,8 @@ function TenderWorkspace({ simulationId, buyerStateId, armies, initialArmyId, ti
 
 // REQ-SW-1203: forma, nacrt, vojska i izabrani tender važe za jednog kupca, pa promjena kupca otvara čist prikaz. Podaci i
 // radnje su iznad njega: ishod radnje započete za prethodnog kupca ne dira novi prikaz, a povratak na njega je vidi.
-function MarketTendersTab({ onChanged, ...props }) {
-  const tenderRecord = useTenders(props.simulationId, props.buyerStateId, onChanged);
-  return <TenderWorkspace key={props.buyerStateId} {...props} tenderRecord={tenderRecord} />;
+function MarketTendersTab(props) {
+  return <TenderWorkspace key={props.buyerStateId} {...props} />;
 }
 
 export default MarketTendersTab;

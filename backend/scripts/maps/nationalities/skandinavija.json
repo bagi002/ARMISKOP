@@ -2,16 +2,16 @@
   "id": "skandinavija",
   "note": "Procjene oko 2000.",
   "nationalities": [
-    {"id": "sve", "name": "Svedjani", "color": "#2f6fb0"},
-    {"id": "nor", "name": "Norvezani", "color": "#b5363d"},
+    {"id": "sve", "name": "Šveđani", "color": "#2f6fb0"},
+    {"id": "nor", "name": "Norvežani", "color": "#b5363d"},
     {"id": "fin", "name": "Finci", "color": "#d8d2c2"},
     {"id": "ost", "name": "Ostali", "color": "#8a94a3"},
     {"id": "sam", "name": "Sami", "color": "#4fa3a0"}
   ],
   "fertility": {"sam": 1.1, "ost": 1.3},
   "stateNationalities": {
-    "Svedska": "sve",
-    "Norveska": "nor",
+    "Švedska": "sve",
+    "Norveška": "nor",
     "Finska": "fin"
   },
   "cities": {

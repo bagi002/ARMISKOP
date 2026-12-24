@@ -10,6 +10,7 @@ import { screenRecords } from '../utils/screenRecords';
 import SimulationMarketView from '../components/SimulationMarketView';
 import useMarketBuyer from '../hooks/useMarketBuyer';
 import useProcurementMarket from '../hooks/useProcurementMarket';
+import useTenders from '../hooks/useTenders';
 import { marketArmyReturn, resolveMarketArmy } from '../utils/marketArmyContext';
 
 const CLOSED_MODAL = Object.freeze({ offer: null, negotiation: null });
@@ -30,6 +31,7 @@ function MarketWorkspace({ simulationId, desk }) {
     if (previous.has('state')) next.delete('army');
     next.delete('tender');
     next.delete('newTender');
+    next.delete('scope');
     next.delete('tenderScope');
     next.delete('negotiationScope');
     next.delete('negotiation');
@@ -57,7 +59,14 @@ function MarketWorkspace({ simulationId, desk }) {
   // Zahtjev i pregovor pripadaju kupcu za kojeg su otvoreni (REQ-SW-1203).
   useEffect(() => setModal(CLOSED_MODAL), [buyerStateId]);
 
-  const requestedNegotiation = Number(searchParams.get('negotiation'));
+  const handleChanged = async () => {
+    await market.reload();
+    loadRecord().then(setSimulation).catch(() => {});
+  };
+  const tenderRecord = useTenders(simulationId, buyerStateId, handleChanged);
+
+  // Na Komandnom stolu traženi pregovor je izabran red spiska „U toku“, a ne prozor (REQ-SW-1458).
+  const requestedNegotiation = desk ? 0 : Number(searchParams.get('negotiation'));
   useEffect(() => {
     if (!Number.isInteger(requestedNegotiation) || requestedNegotiation <= 0) return;
     const match = (market.negotiations ?? []).find((entry) => Number(entry.id) === requestedNegotiation);
@@ -68,11 +77,6 @@ function MarketWorkspace({ simulationId, desk }) {
     const next = new URLSearchParams(searchParams);
     Object.entries(changes).forEach(([key, value]) => (value ? next.set(key, value) : next.delete(key)));
     setSearchParams(next, { replace: true });
-  };
-
-  const handleChanged = async () => {
-    await market.reload();
-    loadRecord().then(setSimulation).catch(() => {});
   };
 
   const retry = () => {
@@ -99,7 +103,7 @@ function MarketWorkspace({ simulationId, desk }) {
     <SimulationMarketView
       simulationId={simulationId}
       simulation={simulation}
-      market={market} desk={desk}
+      market={market} desk={desk} tenderRecord={tenderRecord}
       buyers={buyers}
       buyerStateId={buyerStateId}
       armyTarget={armyTarget}

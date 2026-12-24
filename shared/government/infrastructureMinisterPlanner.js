@@ -66,7 +66,7 @@ function createPlan(cities, directive, available) {
 function runKeepLevel(plan, goal, directive) {
   const ceiling = resolveInfrastructureCeiling(directive);
   const above = plan.cities.filter((city) => city.infrastructure >= ceiling + 1).length;
-  if (above > 0) plan.skip(goal.key, `Gradovi iznad racionalne granice ${ceiling} (${above}): infrastruktura se pusta da opadne.`);
+  if (above > 0) plan.skip(goal.key, `Gradovi iznad racionalne granice ${ceiling} (${above}): infrastruktura se pušta da opadne.`);
   [...plan.cities].sort(priorityFirst(directive, (l, r) => r.population - l.population)).forEach((city) => {
     if (plan.remaining <= 0) return;
     plan.invest(city, resolveKeepPoints(city.infrastructure, ceiling), goal.key, `Infrastruktura ne pada sa ${city.infrastructure.toFixed(1)}`);
@@ -96,7 +96,7 @@ function runRaiseLow(plan, goal, directive) {
   const score = (city) => birthValuePerEuro(city, RAISE_FLOOR_LEVEL) * (1 + (target - city.infrastructure) / Math.max(1, target));
   [...below].sort(priorityFirst(directive, (l, r) => score(r) - score(l))).forEach((city) => {
     if (plan.remaining <= 0) return;
-    plan.invest(city, target / KEEP - city.infrastructure, goal.key, `Dize sa ${city.infrastructure.toFixed(1)} ka cilju ${target}`);
+    plan.invest(city, target / KEEP - city.infrastructure, goal.key, `Diže sa ${city.infrastructure.toFixed(1)} ka cilju ${target}`);
   });
 }
 
@@ -111,12 +111,12 @@ function runBirths(plan, goal) {
       .filter((city) => !blocked.has(city.id) && city.infrastructure < cap - MIN_POINTS && city.population > 0)
       .sort((left, right) => value(right) - value(left))[0];
     if (!best) break;
-    if (plan.invest(best, Math.min(BIRTH_STEP, cap - best.infrastructure), goal.key, 'Najvise rodjenih po ulozenom evru') <= 0) blocked.add(best.id);
+    if (plan.invest(best, Math.min(BIRTH_STEP, cap - best.infrastructure), goal.key, 'Najviše rođenih po uloženom evru') <= 0) blocked.add(best.id);
   }
   if (plan.actions.length > before || plan.remaining <= 0) return;
   plan.skip(goal.key, blocked.size > 0
     ? 'Gradovima ispod cilja je dostignut limit po gradu za ovaj potez.'
-    : `Svi gradovi su vec na infrastrukturi ${goal.threshold} ili vise.`);
+    : `Svi gradovi su već na infrastrukturi ${goal.threshold} ili više.`);
 }
 
 const GOAL_RUNNERS = Object.freeze({ keep_level: runKeepLevel, raise_low: runRaiseLow, births: runBirths });

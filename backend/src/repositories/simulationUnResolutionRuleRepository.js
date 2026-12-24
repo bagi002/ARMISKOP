@@ -12,7 +12,7 @@ function mapRuleRow(ruleRow) {
     amount: ruleRow.amount === null ? null : Number(ruleRow.amount),
     targetScope: isTargeted ? 'state' : 'global',
     targetStateId: isTargeted ? Number(ruleRow.target_state_id) : null,
-    targetStateName: isTargeted ? ruleRow.target_state_name ?? 'Obrisana drzava' : null
+    targetStateName: isTargeted ? ruleRow.target_state_name ?? 'Obrisana država' : null
   };
 }
 

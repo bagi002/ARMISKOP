@@ -21,7 +21,7 @@ function sendError(response, error) {
 
 function requireMultiplayer(request, response) {
   if (request.multiplayer) return request.multiplayer;
-  response.status(400).json({ message: 'Ova radnja postoji samo u partiji sa igracima.' });
+  response.status(400).json({ message: 'Ova radnja postoji samo u partiji sa igračima.' });
   return null;
 }
 
@@ -56,7 +56,7 @@ function handlePlayerRead(read, emptyValue) {
         return;
       }
       if (!request.multiplayer.playerId) {
-        response.status(403).json({ message: 'Izaberi igraca da bi otvorio ovu stranicu.' });
+        response.status(403).json({ message: 'Izaberi igrača da bi otvorio ovu stranicu.' });
         return;
       }
       response.status(200).json({ data: await read(request.multiplayer.simulationId, request.multiplayer.playerId) });

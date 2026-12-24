@@ -12,7 +12,7 @@ import { FactoryRules } from './CityRules';
 import { GameButton, GamePanel } from '../ui';
 
 // Kartica "Fabrike": zbir, lista levo i detalj izabrane fabrike desno (ili forma za gradnju).
-function CityFactoriesTab({ desk = false, city, costs, stateBudget, busyAction, suggestedName, selectedId, onSelect, onBuild, onInvest, onRename }) {
+function CityFactoriesTab({ desk = false, city, costs, fund, isPayerOwner, busyAction, suggestedName, selectedId, onSelect, onBuild, onInvest, onRename }) {
   const { simulationId } = useParams();
   const [searchParams] = useSearchParams();
   const from = searchParams.get(RETURN_PARAM);
@@ -53,7 +53,7 @@ function CityFactoriesTab({ desk = false, city, costs, stateBudget, busyAction, 
                   suggestedName={suggestedName ?? ''}
                   cityFactoryNames={names}
                   buildCost={costs.factoryBuildCost}
-                  stateBudget={stateBudget}
+                  stateBudget={fund.amount}
                   isBusy={busyAction === 'build'}
                   onBuild={onBuild}
                 />
@@ -61,10 +61,12 @@ function CityFactoriesTab({ desk = false, city, costs, stateBudget, busyAction, 
             </GamePanel>
           ) : (
             <CityFactoryDetail
+              city={city}
               factory={selection.item}
               otherNames={names.filter((name) => name !== selection.item.name)}
               costs={costs}
-              stateBudget={stateBudget}
+              fund={fund}
+              isPayerOwner={isPayerOwner}
               busyAction={busyAction}
               onInvest={onInvest}
               onRename={onRename}

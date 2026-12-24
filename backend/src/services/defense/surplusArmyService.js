@@ -26,13 +26,13 @@ async function planSurplusArmies(world) {
     if (await needsRetirement(army.armyId)) {
       actions.push({
         kind: 'retire', armyId: army.armyId, mainArmyId: main.armyId, mainReserveGroupId: mainArmy.reserveGroupId,
-        reason: `${army.name} je visak: general, novac i nabavka prelaze u ${main.name}`
+        reason: `${army.name} je višak: general, novac i nabavka prelaze u ${main.name}`
       });
     }
     formations.push({ ...(await loadFormationArmy(world.simulationId, army)), openProcurement: 0, balance: 0 });
   }
   actions.push(...planFormationConsolidation({ formations, main: mainArmy }));
-  return { actions, notes: [`Visak vojski se spaja u ${main.name}.`] };
+  return { actions, notes: [`Višak vojski se spaja u ${main.name}.`] };
 }
 
 // Ciljevi i budzet idu samo vojskama koje ostaju, dok raspored vojski spaja visak.

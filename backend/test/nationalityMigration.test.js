@@ -48,7 +48,7 @@ test('stari sastav, statistika i inzenjeri dobijaju katalog bez gubitka i bez di
      INNER JOIN simulation_nationalities e ON e.id = p.nationality_id WHERE p.city_id = ? ORDER BY p.population DESC;`,
     [city]
   );
-  assert.deepEqual(living, [{ name: 'Vlasnik', population: 700 }, { name: 'Druga', population: 300 }, { name: `Drzava #${deleted}`, population: 30 }]);
+  assert.deepEqual(living, [{ name: 'Vlasnik', population: 700 }, { name: 'Druga', population: 300 }, { name: `Država #${deleted}`, population: 30 }]);
   const titular = new Map((await all('SELECT id, nationality_id FROM simulation_states WHERE simulation_id = ?;', [game])).map((row) => [row.id, row.nationality_id]));
   assert.ok(titular.get(owner) && titular.get(other));
   assert.deepEqual(await all('SELECT nationality_id, percent FROM simulation_city_birth_shares WHERE city_id = ?;', [city]),

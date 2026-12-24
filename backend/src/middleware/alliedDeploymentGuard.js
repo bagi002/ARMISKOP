@@ -24,7 +24,7 @@ async function alliedDeploymentGuard(request, response, next) {
     );
     if (!row) return next();
     return response.status(409).json({
-      message: 'Ove jedinice je poslao saveznik: on im daje naredjenja i vraca ih, a ostale izmjene nisu moguce.',
+      message: 'Ove jedinice je poslao saveznik: on im daje naređenja i vraća ih, a ostale izmjene nisu moguće.',
       code: 'allied_deployment_locked'
     });
   } catch (error) {

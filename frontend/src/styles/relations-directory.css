@@ -7,7 +7,7 @@
 .rel-filters { display: flex; flex-wrap: wrap; gap: 4px; }
 .rel-filter {
   padding: 4px 9px; border: 1px solid var(--ui-line); background: transparent; color: var(--ui-ink-soft); cursor: pointer;
-  font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.06em;
+  font: calc(12px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.06em;
 }
 .rel-filter b { color: var(--ui-gold); }
 .rel-filter.is-war, .rel-filter.is-war b { color: var(--ui-red); }
@@ -28,14 +28,14 @@
 .rel-row-name { font: 600 1rem var(--ui-font-body); text-transform: uppercase; letter-spacing: 0.02em; }
 .rel-badges { display: flex; flex-wrap: wrap; gap: 3px; min-width: 0; }
 .rel-badges:empty { display: none; }
-.rel-badges .ui-chip { max-width: 100%; padding: 1px 5px; font-size: 11px; white-space: normal; }
+.rel-badges .ui-chip { max-width: 100%; padding: 1px 5px; font-size: calc(11px * var(--ks-slovo)); white-space: normal; }
 .rel-row-score { display: grid; align-content: center; gap: 4px; text-align: right; }
 
 .rel-row.is-green, .rel-detail.is-green { --rel-tone: var(--ui-green); }
 .rel-row.is-gold, .rel-detail.is-gold { --rel-tone: var(--ui-gold); }
 .rel-row.is-red, .rel-detail.is-red { --rel-tone: var(--ui-red); }
 .rel-value, .rel-detail-value { color: var(--rel-tone, var(--ui-ink)); font: 600 1.15rem/1 var(--ui-font-mono); font-variant-numeric: tabular-nums; }
-.rel-trend { color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
+.rel-trend { color: var(--ui-dim); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .rel-trend.is-up { color: var(--ui-green); }
 .rel-trend.is-down { color: var(--ui-red); }
 .rel-meter { position: relative; display: block; height: 5px; background: var(--ui-panel); }

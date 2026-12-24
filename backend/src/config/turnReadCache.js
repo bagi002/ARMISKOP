@@ -153,7 +153,7 @@ async function attachSchema(context) {
     const schema = await loadTurnReadSchema(schemaReader);
     if (!context.schemaChanged) context.schema = schema;
   } catch (error) {
-    console.warn('Sema za kes poteza nije ucitana; svaki upis brise cijeli kes:', error.message);
+    console.warn('Šema za keš poteza nije učitana; svaki upis briše cijeli keš:', error.message);
   }
 }
 

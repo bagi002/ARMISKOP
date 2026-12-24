@@ -4,22 +4,23 @@ import { createSimulationWar } from '../api/simulationWarsApi';
 import { screenRecords } from '../utils/screenRecords';
 import { filterAndSortWars, validateWarDraft } from '../utils/simulationWarsUi';
 import { resolveWarSort } from '../utils/warDeskUi';
-import { isMyWar, markMyWars, resolveWarHubTab, scopeWars } from '../utils/warHubUi';
+import { isMyWar, markMyWars, resolveDefaultWarTab, resolveWarHubTab, scopeWars } from '../utils/warHubUi';
 import useScreenRecord from './useScreenRecord';
 
 // Ratni hub (REQ-SW-610): tab je u URL-u (?tab=active|peace|completed); podrazumijevano svi ratovi, "moji ratovi" je izbor igraca.
-function useSimulationWars(simulationId, { usesSeats = false, ownedStateIds = new Set() } = {}) {
+function useSimulationWars(simulationId, { usesSeats = false, ownedStateIds = new Set(), hasThreats = false } = {}) {
   const { record: snapshot, setRecord: setSnapshot, loadRecord } = useScreenRecord(screenRecords.wars(simulationId));
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = resolveWarHubTab(searchParams.get('tab'));
+  const defaultTab = resolveDefaultWarTab(snapshot?.wars, { hasThreats });
+  const activeTab = resolveWarHubTab(searchParams.get('tab'), { hasThreats, fallback: defaultTab });
   const setActiveTab = useCallback((tab) => setSearchParams((current) => {
     const next = new URLSearchParams(current);
-    if (tab === 'active') next.delete('tab');
+    if (tab === defaultTab) next.delete('tab');
     else next.set('tab', tab);
     return next;
-  }, { replace: true }), [setSearchParams]);
+  }, { replace: true }), [defaultTab, setSearchParams]);
   const mineOnly = usesSeats && searchParams.get('mine') === '1';
   const searchTerm = searchParams.get('q') ?? '';
   const { sortKey, sortDirection } = resolveWarSort(searchParams.get('sort'));

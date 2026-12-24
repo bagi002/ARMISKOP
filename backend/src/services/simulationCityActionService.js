@@ -56,7 +56,7 @@ async function runCityAction(simulationIdValue, cityIdValue, action) {
 
 async function loadFactoryOrThrow(city, factoryIdValue) {
   const factory = await findCityFactory(city.id, parsePositiveInteger(factoryIdValue, 'ID fabrike'));
-  if (!factory) throw notFoundError('Fabrika nije pronadjena u ovom gradu.', 'factory_not_found');
+  if (!factory) throw notFoundError('Fabrika nije pronađena u ovom gradu.', 'factory_not_found');
   return factory;
 }
 
@@ -64,7 +64,7 @@ function renameSimulationCity(simulationId, cityId, payload) {
   const name = normalizeCityName(payload);
   return runCityAction(simulationId, cityId, async (simulation, city) => {
     if (isNameTaken(name, await listSimulationCityNames(simulation.id, city.id))) {
-      throw conflictError(`Grad sa imenom "${name}" vec postoji u simulaciji.`, 'city_name_taken');
+      throw conflictError(`Grad sa imenom "${name}" već postoji u simulaciji.`, 'city_name_taken');
     }
     await updateCityName(city.id, name);
   });
@@ -73,7 +73,7 @@ function renameSimulationCity(simulationId, cityId, payload) {
 function setSimulationCityAsCapital(simulationId, cityId) {
   return runCityAction(simulationId, cityId, async (simulation, city) => {
     if (city.isCapital) {
-      throw conflictError(`${city.name} je vec glavni grad drzave ${city.stateName}.`, 'city_already_capital');
+      throw conflictError(`${city.name} je već glavni grad države ${city.stateName}.`, 'city_already_capital');
     }
     await ensureCityCanBeCapital(simulation.id, city);
     await setStateCapitalCity(city.stateId, city.id);
@@ -102,7 +102,7 @@ function buildCityFactory(simulationId, cityId, payload) {
     const usedNames = await listSimulationFactoryNames(simulation.id);
     const name = normalizeFactoryName(payload, pickDefaultFactoryName(city.name, factories.length, usedNames));
     if (isNameTaken(name, usedNames)) {
-      throw conflictError(`Fabrika sa imenom "${name}" vec postoji u simulaciji.`, 'factory_name_taken');
+      throw conflictError(`Fabrika sa imenom "${name}" već postoji u simulaciji.`, 'factory_name_taken');
     }
     const payerId = await resolveInvestmentPayer(simulation.id, city, payload);
     await chargeState(payerId, resolveFactoryBuildCost(factories.length), 'izgradnju fabrike', STATE_EXPENSE.FACTORY_INVESTMENT);
@@ -130,7 +130,7 @@ async function renameCityFactory(simulationId, cityId, factoryId, payload) {
   return runCityAction(simulationId, cityId, async (simulation, city) => {
     const factory = await loadFactoryOrThrow(city, factoryId);
     if (isNameTaken(name, await listSimulationFactoryNames(simulation.id, factory.id))) {
-      throw conflictError(`Fabrika sa imenom "${name}" vec postoji u simulaciji.`, 'factory_name_taken');
+      throw conflictError(`Fabrika sa imenom "${name}" već postoji u simulaciji.`, 'factory_name_taken');
     }
     await updateFactoryName(factory.id, name);
   });

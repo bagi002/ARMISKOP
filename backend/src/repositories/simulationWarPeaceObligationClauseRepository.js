@@ -43,7 +43,7 @@ async function applyLumpSumClause(context, clause, sequenceNumber) {
   const payee = bind(context, clause.payeeParticipantId, 'Primalac isplate');
   const [budgetRow] = await all('SELECT starting_budget FROM simulation_states WHERE id = ?;', [payer.state_id]);
   if (Number(budgetRow?.starting_budget ?? 0) < clause.amount) {
-    throw conflictError(`${payer.state_name_snapshot} nema dovoljno budzeta za jednokratnu isplatu.`, 'lump_sum_insufficient_budget');
+    throw conflictError(`${payer.state_name_snapshot} nema dovoljno budžeta za jednokratnu isplatu.`, 'lump_sum_insufficient_budget');
   }
   await run('UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE id = ?;', [clause.amount, payer.state_id]);
   await run('UPDATE simulation_states SET starting_budget = starting_budget + ? WHERE id = ?;', [clause.amount, payee.state_id]);
@@ -61,8 +61,8 @@ async function applyLumpSumClause(context, clause, sequenceNumber) {
 }
 
 async function applyTributeClause(context, clause, sequenceNumber) {
-  const debtor = bind(context, clause.debtorParticipantId, 'Drzava koja placa danak');
-  const creditor = bind(context, clause.creditorParticipantId, 'Drzava koja prima danak');
+  const debtor = bind(context, clause.debtorParticipantId, 'Država koja plaća danak');
+  const creditor = bind(context, clause.creditorParticipantId, 'Država koja prima danak');
   const until = resolveObligationEnd(context.simulation, clause.durationMonths);
   const parameters = { debtor: stateEntry(debtor), creditor: stateEntry(creditor), percent: clause.percent, durationMonths: clause.durationMonths, until };
   const clauseId = await insertPeaceClause(context.simulationId, context.agreementId, sequenceNumber, {
@@ -77,7 +77,7 @@ async function applyTributeClause(context, clause, sequenceNumber) {
 }
 
 async function applyDisarmamentClause(context, clause, sequenceNumber) {
-  const target = bind(context, clause.participantId, 'Drzava koja se razoruzava');
+  const target = bind(context, clause.participantId, 'Država koja se razoružava');
   const stacks = await all(
     `SELECT aws.id, aws.quantity FROM simulation_army_weapon_stacks aws
      INNER JOIN simulation_armies sa ON sa.id = aws.army_id
@@ -100,7 +100,7 @@ async function applyDisarmamentClause(context, clause, sequenceNumber) {
 }
 
 async function applyArmsLimitationClause(context, clause, sequenceNumber) {
-  const target = bind(context, clause.participantId, 'Drzava pod ogranicenjem');
+  const target = bind(context, clause.participantId, 'Država pod ograničenjem');
   const until = resolveObligationEnd(context.simulation, clause.durationMonths);
   const parameters = { state: stateEntry(target), category: clause.category, maxQuantity: clause.maxQuantity, durationMonths: clause.durationMonths, until };
   const clauseId = await insertPeaceClause(context.simulationId, context.agreementId, sequenceNumber, {
@@ -116,7 +116,7 @@ async function applyNonAggressionClause(context, clause, sequenceNumber) {
   const first = bind(context, clause.firstParticipantId, 'Prva strana pakta');
   const second = bind(context, clause.secondParticipantId, 'Druga strana pakta');
   if (Number(first.state_id) === Number(second.state_id)) {
-    throw validationError('Pakt o nenapadanju zahteva dve razlicite drzave.', 'invalid_pact_actors');
+    throw validationError('Pakt o nenapadanju zahtijeva dvije različite države.', 'invalid_pact_actors');
   }
   const until = resolveObligationEnd(context.simulation, clause.durationMonths);
   const parameters = { first: stateEntry(first), second: stateEntry(second), durationMonths: clause.durationMonths, until };
@@ -133,10 +133,10 @@ async function applyNonAggressionClause(context, clause, sequenceNumber) {
 
 async function applyDemilitarizedZoneClause(context, clause, sequenceNumber) {
   const map = await findSimulationMap(context.simulationId);
-  if (!map) throw validationError('Demilitarizovana zona zahteva mapu simulacije.', 'demilitarized_zone_without_map');
+  if (!map) throw validationError('Demilitarizovana zona zahtijeva mapu simulacije.', 'demilitarized_zone_without_map');
   const domain = createMapDomain(map);
   if (clause.mapCells.some((cell) => !domain.localByCell.has(cell))) {
-    throw validationError('Demilitarizovana zona sadrzi celiju van kopna mape.', 'demilitarized_zone_invalid_cell');
+    throw validationError('Demilitarizovana zona sadrži ćeliju van kopna mape.', 'demilitarized_zone_invalid_cell');
   }
   const until = resolveObligationEnd(context.simulation, clause.durationMonths);
   const parameters = { cellCount: clause.mapCells.length, areaKm2: clause.mapCells.length * map.cellKm2, durationMonths: clause.durationMonths, until };

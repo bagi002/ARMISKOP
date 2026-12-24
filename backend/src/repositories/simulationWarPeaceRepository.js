@@ -29,7 +29,7 @@ function resolveExitingParticipants(payload, activeParticipantRows) {
 
   for (const participantId of payload.exitingParticipantIds) {
     if (!activeIds.has(participantId)) {
-      throw conflictError('Izabrani ucesnik vise nije aktivan u ovom ratu.', 'participant_not_active');
+      throw conflictError('Izabrani učesnik više nije aktivan u ovom ratu.', 'participant_not_active');
     }
   }
 
@@ -43,14 +43,14 @@ function ensureSignatoriesCoverBothSides(signatoryParticipantIds, participantRow
     const participant = participantRowById.get(signatoryId);
 
     if (!participant || participant.status !== 'active') {
-      throw conflictError('Potpisnik sporazuma vise nije aktivan ucesnik ovog rata.', 'signatory_not_active');
+      throw conflictError('Potpisnik sporazuma više nije aktivan učesnik ovog rata.', 'signatory_not_active');
     }
 
     representedSides.add(participant.side);
   }
 
   if (!representedSides.has('A') || !representedSides.has('B')) {
-    throw validationError('Sporazum mora imati najmanje jednog potpisnika sa obe strane rata.', 'signatories_missing_side');
+    throw validationError('Sporazum mora imati najmanje jednog potpisnika sa obje strane rata.', 'signatories_missing_side');
   }
 }
 
@@ -81,7 +81,7 @@ async function insertPeaceAgreementRecord(simulationId, warId, payload, turnCloc
   const exitingParticipantIds = resolveExitingParticipants(payload, activeParticipantRows);
 
   if (payload.scope !== 'ceasefire' && exitingParticipantIds.length === 0) {
-    throw validationError('Sporazum mora imati najmanje jednog ucesnika koji izlazi iz rata.', 'peace_without_exits');
+    throw validationError('Sporazum mora imati najmanje jednog učesnika koji izlazi iz rata.', 'peace_without_exits');
   }
 
   ensureSignatoriesCoverBothSides(payload.signatoryParticipantIds, participantRowById);

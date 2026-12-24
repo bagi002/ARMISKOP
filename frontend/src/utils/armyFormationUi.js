@@ -24,7 +24,7 @@ function resolveFormationBadge(group) {
 // Dugme na cvoru: { action, label, disabledReason, title } ili null za celu vojsku.
 function resolveFormationAction(group) {
   if (!group || group.isArmyRoot) return null;
-  const enterTitle = `Ulazak traje ${FORMATION_TRANSITION_TURNS} poteza; održavanje ${FORMATION_UPKEEP_DIVISOR}x manje, starenje 10% brze, bez bitaka.`;
+  const enterTitle = `Ulazak traje ${FORMATION_TRANSITION_TURNS} poteza; održavanje ${FORMATION_UPKEEP_DIVISOR}x manje, starenje 10% brže, bez bitaka.`;
   if (group.zone === 'reserve') {
     return { action: 'reserve', label: ENTER_LABEL, disabledReason: 'Rezerva i njeno podstablo ne mogu biti rezervni sastav.' };
   }

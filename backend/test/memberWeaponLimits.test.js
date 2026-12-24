@@ -126,7 +126,7 @@ test('baza: nabavka i prenos iz KF postuju limit, izlazak ga ukida, popravka cuv
   assert.equal(await loadStateWeaponRoom(id, kf), null);
   await ensurePurchaseAllowed(id, hr, 'armored_vehicles', 4);
   await ensurePurchaseAllowed(id, hr, 'small_arms', 5000);
-  await assert.rejects(ensurePurchaseAllowed(id, hr, 'armored_vehicles', 5), /najvise 10/);
+  await assert.rejects(ensurePurchaseAllowed(id, hr, 'armored_vehicles', 5), /najviše 10/);
   await assert.rejects(ensurePurchaseAllowed(id, hr, 'aircraft', 1), /ne dozvoljava/);
 
   const planes = await addStack(id, jna, 'aircraft', 5);

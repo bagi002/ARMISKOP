@@ -2,7 +2,7 @@
 
 const TYPE_LABELS = Object.freeze({
   bug: 'Bug',
-  improvement: 'Unapredjenje',
+  improvement: 'Unapređenje',
   suggestion: 'Predlog'
 });
 
@@ -40,13 +40,13 @@ function buildFeedbackMarkdown(entry) {
     '',
     entry.problem,
     '',
-    '## Predlog resenja',
+    '## Predlog rješenja',
     '',
     solution,
     ''
   ];
   if (consoleLog) {
-    lines.push('## Konzola pregledaca', '', '```', consoleLog, '```', '');
+    lines.push('## Konzola pregledača', '', '```', consoleLog, '```', '');
   }
   return lines.filter((line) => line != null).join('\n');
 }

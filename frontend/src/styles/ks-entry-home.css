@@ -140,7 +140,7 @@
 .ks-entry-home .mm-library-head { align-items: center; padding: 7px 10px; background: var(--ks-plocha); border: 1px solid var(--ks-crna); }
 .ks-entry-home .mm-library-head .mm-back { grid-column: auto; grid-row: 1; margin: 0; }
 .ks-entry-home .mm-library-heading { grid-column: 2; }
-.ks-entry-home .mm-library-heading h2 { font: 700 29px/1 var(--ks-naslovi); }
+.ks-entry-home .mm-library-heading h2 { font: 700 calc(29px * var(--ks-slovo))/1 var(--ks-naslovi); }
 .ks-entry-home .mm-library-grid, .ks-entry-wizard .ng-scenario-grid { gap: 10px; grid-template-columns: minmax(14rem, 0.3fr) minmax(0, 0.7fr); align-items: stretch; min-height: 0; }
 .ks-entry-home .mm-library-column, .ks-entry-wizard .mm-library-column {
   display: flex;

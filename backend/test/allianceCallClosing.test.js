@@ -52,7 +52,7 @@ test('prihvatanje jednog poziva zatvara i ostale pozive na tu stranu, bez kazne 
   await run('DELETE FROM simulation_treaty_offers WHERE id = ?;', [game.calls.fromA]);
   await answerDiplomacyOffer(game.id, game.calls.fromB, 'accept');
   const rows = await all('SELECT status, result_note FROM simulation_treaty_offers WHERE simulation_id = ? ORDER BY id;', [game.id]);
-  assert.deepEqual(rows.map((row) => [row.status, row.result_note]), [['accepted', 'Prihvacena'], ['accepted', 'Drzava je vec usla u rat']]);
+  assert.deepEqual(rows.map((row) => [row.status, row.result_note]), [['accepted', 'Prihvaćena'], ['accepted', 'Država je već ušla u rat']]);
   await executeSimulationNextTurn(game.id);
   assert.deepEqual(await refusals(game), []);
 });

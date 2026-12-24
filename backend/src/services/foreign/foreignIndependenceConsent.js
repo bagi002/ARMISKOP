@@ -19,7 +19,7 @@ async function decideByVoteOrForce(simulationId, decision, params, relationOf) {
       response: tally.outcome,
       passageTurns: params.independencePassageTurns,
       splitPercent: params.independenceSplitPercent,
-      reason: 'odgovor po glasanju clanica',
+      reason: 'odgovor po glasanju članica',
       detail: describeIndependenceVotes(tally)
     };
   }
@@ -37,7 +37,7 @@ async function answerIndependenceCrises(simulationId, consent, relationOf, repor
     try {
       const vote = { crisisId: decision.payload.crisisId, sinceTurn: decision.createdTurn };
       if (await isWaitingForIndependenceVotes(simulationId, vote, turnNumber)) {
-        report(decision.stateId, `Nezavisnost ${decision.payload.republicName}: ceka glasanje clanica`);
+        report(decision.stateId, `Nezavisnost ${decision.payload.republicName}: čeka glasanje članica`);
         continue;
       }
       const verdict = await decideByVoteOrForce(simulationId, decision, params, relationOf);
@@ -54,7 +54,7 @@ async function answerIndependenceCrises(simulationId, consent, relationOf, repor
       );
       report(decision.stateId, `Nezavisnost ${decision.payload.republicName}: ${verdict.response} (${verdict.detail ?? verdict.reason})`);
     } catch (error) {
-      report(decision.stateId, `Nezavisnost ${decision.payload.republicName}: greska (${error.message})`);
+      report(decision.stateId, `Nezavisnost ${decision.payload.republicName}: greška (${error.message})`);
     }
   }
 }

@@ -7,7 +7,7 @@ import {
 import { createSimulationFromTemplate, isTemplateCreation } from '../services/maps/templateCreationService.js';
 
 function resolveSimulationStatusCode(message) {
-  if (message === 'Simulacija nije pronadjena.') {
+  if (message === 'Simulacija nije pronađena.') {
     return 404;
   }
 

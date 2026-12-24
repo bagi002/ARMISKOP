@@ -2,13 +2,13 @@ function parsePositiveInteger(value, fieldLabel) {
   const parsed = Number(value);
 
   if (!Number.isInteger(parsed) || parsed <= 0) {
-    throw new Error(`${fieldLabel} mora biti pozitivan ceo broj.`);
+    throw new Error(`${fieldLabel} mora biti pozitivan cijeli broj.`);
   }
 
   return parsed;
 }
 
-function normalizeStateName(nameValue, fieldLabel = 'Naziv drzave') {
+function normalizeStateName(nameValue, fieldLabel = 'Naziv države') {
   const normalizedName = nameValue?.trim();
 
   if (!normalizedName) {
@@ -24,7 +24,7 @@ function normalizeStateType(typeValue) {
   }
 
   if (typeValue !== 'standard' && typeValue !== 'confederation') {
-    throw new Error('Tip drzave mora biti "standard" ili "confederation".');
+    throw new Error('Tip države mora biti "standard" ili "confederation".');
   }
 
   return typeValue;
@@ -68,7 +68,7 @@ function normalizeTerritoryValue(value, fieldLabel) {
   const parsed = Number(value);
 
   if (!Number.isInteger(parsed) || parsed < 0) {
-    throw new Error(`${fieldLabel} mora biti nenegativan ceo broj.`);
+    throw new Error(`${fieldLabel} mora biti nenegativan cijeli broj.`);
   }
 
   return parsed;
@@ -78,7 +78,7 @@ function normalizeContributionPercent(value, fieldLabel) {
   const parsed = Number(value);
 
   if (!Number.isFinite(parsed) || parsed < 0 || parsed > 100) {
-    throw new Error(`${fieldLabel} mora biti izmedju 0 i 100.`);
+    throw new Error(`${fieldLabel} mora biti između 0 i 100.`);
   }
 
   return parsed;
@@ -92,7 +92,7 @@ function normalizeMemberBudgets(memberBudgets, { optionalSkip = false } = {}) {
   }
 
   if (!Array.isArray(memberBudgets)) {
-    throw new Error('Clanice konfederacije moraju biti prosledjene kao lista.');
+    throw new Error('Članice konfederacije moraju biti proslijeđene kao lista.');
   }
 
   if (optionalSkip && memberBudgets.length === 0) {
@@ -103,32 +103,32 @@ function normalizeMemberBudgets(memberBudgets, { optionalSkip = false } = {}) {
     const rowNumber = index + 1;
 
     return {
-      stateId: parsePositiveInteger(memberDraft.stateId, `ID clanice #${rowNumber}`),
+      stateId: parsePositiveInteger(memberDraft.stateId, `ID članice #${rowNumber}`),
       contributionPercent: normalizeContributionPercent(
         memberDraft.contributionPercent,
-        `Procenat doprinosa clanice #${rowNumber}`
+        `Procenat doprinosa članice #${rowNumber}`
       )
     };
   });
 }
 
 function normalizeNewConfederationMemberDrafts(memberDrafts, options = {}) {
-  const { required = false, labelPrefix = 'Clanica konfederacije' } = options;
+  const { required = false, labelPrefix = 'Članica konfederacije' } = options;
 
   if (memberDrafts === undefined || memberDrafts === null) {
     if (required) {
-      throw new Error('Konfederacija mora imati najmanje jednu clanicu.');
+      throw new Error('Konfederacija mora imati najmanje jednu članicu.');
     }
 
     return [];
   }
 
   if (!Array.isArray(memberDrafts)) {
-    throw new Error('Nove clanice konfederacije moraju biti prosledjene kao lista.');
+    throw new Error('Nove članice konfederacije moraju biti proslijeđene kao lista.');
   }
 
   if (required && memberDrafts.length === 0) {
-    throw new Error('Konfederacija mora imati najmanje jednu clanicu.');
+    throw new Error('Konfederacija mora imati najmanje jednu članicu.');
   }
 
   const seenNames = new Set();
@@ -139,14 +139,14 @@ function normalizeNewConfederationMemberDrafts(memberDrafts, options = {}) {
     const normalizedKey = name.toLocaleLowerCase('sr');
 
     if (seenNames.has(normalizedKey)) {
-      throw new Error('Nazivi novih clanica konfederacije moraju biti jedinstveni.');
+      throw new Error('Nazivi novih članica konfederacije moraju biti jedinstveni.');
     }
 
     seenNames.add(normalizedKey);
 
     return {
       name,
-      startingBudgetEur: normalizeBudgetValue(resolveBudgetValue(memberDraft), `Pocetni budzet za ${rowLabel}`),
+      startingBudgetEur: normalizeBudgetValue(resolveBudgetValue(memberDraft), `Početni budžet za ${rowLabel}`),
       ...(memberDraft.nationalityId !== undefined ? { nationalityId: memberDraft.nationalityId } : {}),
       territoryKm2: normalizeTerritoryValue(resolveTerritoryValue(memberDraft), `Teritorija za ${rowLabel}`),
       contributionPercent: normalizeContributionPercent(
@@ -160,8 +160,8 @@ function normalizeNewConfederationMemberDrafts(memberDrafts, options = {}) {
 function normalizeCreateSimulationStateDraft(stateDraft, index) {
   const stateNumber = index + 1;
   const type = normalizeStateType(stateDraft.type);
-  const name = normalizeStateName(stateDraft.name, `Naziv drzave #${stateNumber}`);
-  const startingBudgetEur = normalizeBudgetValue(resolveBudgetValue(stateDraft), `Pocetni budzet drzave #${stateNumber}`);
+  const name = normalizeStateName(stateDraft.name, `Naziv države #${stateNumber}`);
+  const startingBudgetEur = normalizeBudgetValue(resolveBudgetValue(stateDraft), `Početni budžet države #${stateNumber}`);
 
   if (type === 'confederation') {
     return {
@@ -171,7 +171,7 @@ function normalizeCreateSimulationStateDraft(stateDraft, index) {
       territoryKm2: 0,
       memberStates: normalizeNewConfederationMemberDrafts(stateDraft.memberStates, {
         required: true,
-        labelPrefix: `Clanica drzave #${stateNumber}`
+        labelPrefix: `Članica države #${stateNumber}`
       })
     };
   }
@@ -180,7 +180,7 @@ function normalizeCreateSimulationStateDraft(stateDraft, index) {
     name,
     type,
     startingBudgetEur,
-    territoryKm2: normalizeTerritoryValue(resolveTerritoryValue(stateDraft), `Teritorija drzave #${stateNumber}`),
+    territoryKm2: normalizeTerritoryValue(resolveTerritoryValue(stateDraft), `Teritorija države #${stateNumber}`),
     memberStates: []
   };
 }

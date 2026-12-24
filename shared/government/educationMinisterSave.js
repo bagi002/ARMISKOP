@@ -48,7 +48,7 @@ function markUniversitySave(plan, city, cost) {
   };
   plan.skip(
     'new_university',
-    `Stedi za univerzitet u gradu ${city.name}: imamo ${eur(plan.remaining)} od ${eur(cost)} EUR`
+    `Štedi za univerzitet u gradu ${city.name}: imamo ${eur(plan.remaining)} od ${eur(cost)} EUR`
   );
 }
 

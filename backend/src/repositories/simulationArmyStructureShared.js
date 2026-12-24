@@ -10,7 +10,7 @@ async function ensureSimulationExists(simulationId) {
   );
 
   if (!simulationRow) {
-    throw new Error('Simulacija nije pronadjena.');
+    throw new Error('Simulacija nije pronađena.');
   }
 }
 async function findArmyRow(simulationId, armyId) {
@@ -39,7 +39,7 @@ async function ensureArmyInSimulation(simulationId, armyId) {
   const armyRow = await findArmyRow(simulationId, armyId);
 
   if (!armyRow) {
-    throw new Error('Vojska nije pronadjena u ovoj simulaciji.');
+    throw new Error('Vojska nije pronađena u ovoj simulaciji.');
   }
 
   return armyRow;
@@ -61,7 +61,7 @@ async function ensureArmyGroupInSimulation(simulationId, armyId, groupId) {
   const groupRow = await findArmyGroupRow(simulationId, armyId, groupId);
 
   if (!groupRow) {
-    throw new Error('Grupa nije pronadjena u izabranoj vojsci.');
+    throw new Error('Grupa nije pronađena u izabranoj vojsci.');
   }
 
   return groupRow;

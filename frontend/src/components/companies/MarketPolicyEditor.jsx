@@ -10,7 +10,7 @@ const PERCENT_FIELDS = [
   { key: 'totalFloor', label: 'Donja granica cijene (%)', min: -19, max: -5, step: 1 },
   { key: 'totalCeiling', label: 'Gornja granica cijene (%)', min: 5, max: 30, step: 1 },
   { key: 'stepLimit', label: 'Pomak cijene po potezu (%)', min: 1, max: 3, step: 0.5 },
-  { key: 'penaltyRate', label: 'Penal kasnjenja po potezu (%)', min: 0, max: 5, step: 0.5 },
+  { key: 'penaltyRate', label: 'Penal kašnjenja po potezu (%)', min: 0, max: 5, step: 0.5 },
   { key: 'penaltyCap', label: 'Najveći penal (%)', min: 0, max: 20, step: 1 }
 ];
 

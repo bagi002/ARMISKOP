@@ -56,7 +56,7 @@ async function returnInvalidDeployments(simulationId) {
     try {
       ended.push(await endDeployment(simulationId, deployment, reason));
     } catch (error) {
-      console.error(`Poslata jedinica ${deployment.unitName} nije vracena:`, error);
+      console.error(`Poslata jedinica ${deployment.unitName} nije vraćena:`, error);
     }
   }
   return ended;

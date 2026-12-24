@@ -8,12 +8,12 @@
 }
 .ks-saved-library .mm-library-head button { grid-column: 2; grid-row: 1; }
 .ks-saved-library .mm-library-head .mm-library-heading { grid-column: 1; grid-row: 1; }
-.ks-saved-library .mm-library-heading h1 { margin: 0; font: 700 clamp(28px, 3vw, 42px)/1.05 var(--ks-naslovi); }
+.ks-saved-library .mm-library-heading h1 { margin: 0; font: 700 clamp(calc(28px * var(--ks-slovo)), 3vw, calc(42px * var(--ks-slovo)))/1.05 var(--ks-naslovi); }
 .ks-entry-home .ks-saved-library .mm-library-grid { grid-template-columns: minmax(15rem, 0.28fr) minmax(0, 0.72fr); }
 .ks-entry-home .ks-saved-library .mm-library-grid:not(:has(.mm-library-detail)) { grid-template-columns: minmax(0, 36rem); }
 .ks-saved-library .mm-library-column { box-shadow: var(--ks-dubina-plocha); }
 .ks-saved-library .mm-library-column > .ui-view { display: flex; flex-direction: column; min-height: 0; }
-.ks-saved-library .mm-library-meta { color: var(--ks-tih); font: 14px/1.25 var(--ui-font-body); }
+.ks-saved-library .mm-library-meta { color: var(--ks-tih); font: calc(14px * var(--ks-slovo))/1.25 var(--ui-font-body); }
 .ks-saved-library .mm-library-row { flex-wrap: wrap; gap: 3px 8px; }
 .ks-saved-library .mm-library-name { white-space: normal; overflow-wrap: anywhere; }
 .ks-entry-home .ks-saved-library .mm-library-detail { display: block; overflow: hidden; padding: 0; }
@@ -28,7 +28,7 @@
   border-bottom: 1px solid var(--ks-ivica);
 }
 .ks-saved-game-head > div { min-width: 0; flex: 1 1 16rem; }
-.ks-saved-game-head .mm-library-title { margin-bottom: 5px; font: 700 clamp(25px, 3vw, 40px)/1.04 var(--ks-naslovi); }
+.ks-saved-game-head .mm-library-title { margin-bottom: 5px; font: 700 clamp(calc(25px * var(--ks-slovo)), 3vw, calc(40px * var(--ks-slovo)))/1.04 var(--ks-naslovi); }
 .ks-saved-game-body {
   display: grid;
   flex: 1;
@@ -59,7 +59,7 @@
 .ks-screen.ks-pending .ks-entry-loading { width: min(34rem, calc(100vw - 32px)); }
 .ks-entry-loading { display: grid; justify-items: start; gap: 16px; padding: clamp(16px, 4vw, 30px); }
 .ks-entry-loading [role='status'] { display: grid; gap: 12px; width: 100%; }
-.ks-entry-loading p { margin: 0; color: var(--ks-tekst); font: 700 clamp(24px, 3vw, 34px)/1.1 var(--ks-naslovi); }
+.ks-entry-loading p { margin: 0; color: var(--ks-tekst); font: 700 clamp(calc(24px * var(--ks-slovo)), 3vw, calc(34px * var(--ks-slovo)))/1.1 var(--ks-naslovi); }
 .ks-entry-loading-track {
   height: 9px;
   border-radius: var(--ks-oblina);
@@ -84,3 +84,11 @@
   .ks-saved-game-head > div { flex-basis: 12rem; }
   .ks-saved-game-body { grid-template-rows: minmax(8rem, 1fr) auto; }
 }
+
+/* Sadašnja karta partije (REQ-SW-1460): moja država je puna i obrubljena, ostale su tiše. */
+.ks-entry-home .ks-saved-game-body .so-minimap { width: 100%; height: 100%; min-height: 9rem; border: 0; background: var(--ks-udubljeno); }
+.ks-saved-game-body .so-minimap .so-minimap-other { opacity: 0.6; }
+.ks-saved-game-body .so-minimap .so-minimap-mine { opacity: 1; stroke: var(--ks-akcija-jaca); stroke-width: 1.8; }
+.ks-saved-game-body .hq-map-lakes { fill: var(--ks-kasa-infrastruktura); opacity: 0.83; }
+.ks-saved-game-body .hq-map-rivers { fill: none; stroke: var(--ks-kasa-infrastruktura); stroke-width: 1; opacity: 0.8; }
+.ks-saved-library .mm-library-meta.is-state { color: var(--ks-tekst); }

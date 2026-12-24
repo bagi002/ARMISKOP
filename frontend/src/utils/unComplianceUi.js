@@ -1,3 +1,5 @@
+import { matchesSearch } from './searchText.js';
+
 // Filteri i redosled tabele nadzora (REQ-SW-208): clanice sa prekrsajima su prve.
 const UN_COMPLIANCE_FILTERS = Object.freeze([
   { key: 'all', label: 'Sve' },
@@ -18,10 +20,9 @@ function matchesComplianceFilter(row, filterKey) {
 }
 
 function filterComplianceBoard(board, filterKey, query) {
-  const normalizedQuery = String(query ?? '').trim().toLowerCase();
   return (board ?? [])
     .filter((row) => matchesComplianceFilter(row, filterKey))
-    .filter((row) => !normalizedQuery || String(row.stateName ?? '').toLowerCase().includes(normalizedQuery))
+    .filter((row) => matchesSearch(query, row.stateName))
     .sort((left, right) => right.violationCount - left.violationCount || String(left.stateName).localeCompare(String(right.stateName)));
 }
 

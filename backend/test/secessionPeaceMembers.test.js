@@ -36,7 +36,7 @@ test('mir konfederacije izvodi iz rata i clanice koje su usle uz nju', async () 
 
   const principals = war.participants.filter((entry) => [federationId, croatiaId].includes(entry.stateId)).map(({ id }) => id);
   await assert.rejects(createPeaceAgreementRecord(simulationId, warId, {
-    name: 'Pogresan mir', scope: 'comprehensive', signatoryParticipantIds: principals, territorialPrinciple: 'uti_possidetis'
+    name: 'Pogrešan mir', scope: 'comprehensive', signatoryParticipantIds: principals, territorialPrinciple: 'uti_possidetis'
   }), /ishod nezavisnosti/);
   await createPeaceAgreementRecord(simulationId, warId, {
     name: 'Primirje', scope: 'ceasefire', ceasefireDurationMonths: 6, signatoryParticipantIds: principals
@@ -86,7 +86,7 @@ test('republika zadrzava status i dobija svoju okupiranu teritoriju po priznanju
   [simulationId, JSON.stringify([serbiaId, federationId, croatiaId]), JSON.stringify([serbiaId, croatiaId, croatiaId])]);
   await run('UPDATE simulation_states SET territories = 100 WHERE id IN (?, ?);', [croatiaId, federationId]);
   const peace = { name: 'Priznanje Hrvatske', scope: 'comprehensive', signatoryParticipantIds: signatories, secessionOutcome: 'independence' };
-  await assert.rejects(createPeaceAgreementRecord(simulationId, warId, { ...peace, territorialPrinciple: 'uti_possidetis' }), /zvanicnim vlasnicima/);
+  await assert.rejects(createPeaceAgreementRecord(simulationId, warId, { ...peace, territorialPrinciple: 'uti_possidetis' }), /zvaničnim vlasnicima/);
   await createPeaceAgreementRecord(simulationId, warId, peace);
   const [map] = await all('SELECT holders, officials FROM simulation_maps WHERE simulation_id = ?;', [simulationId]);
   assert.deepEqual(JSON.parse(map.holders), [serbiaId, croatiaId, croatiaId]);

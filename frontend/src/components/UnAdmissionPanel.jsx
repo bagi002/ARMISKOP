@@ -71,7 +71,7 @@ function UnAdmissionPanel({
         )) : (
           <div className="un-empty-state">
             <strong>Nema otvorenih glasanja</strong>
-            <p className="ui-muted">Kada država podnese zahtjev, glasački listic se pojavljuje ovde.</p>
+            <p className="ui-muted">Kada država podnese zahtjev, glasački listic se pojavljuje ovdje.</p>
           </div>
         )}
       </section>

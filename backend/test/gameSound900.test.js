@@ -126,8 +126,7 @@ test('Podešavanja: klizač mijenja jačinu, strelice gore i dolje biraju stavku
   t.after(() => view.unmount());
   const range = () => view.container.querySelector('input');
   assert.equal(range().getAttribute('aria-valuetext'), '50 od 100');
-  await press('ArrowDown');
-  await press('ArrowDown');
+  for (let step = 0; step < 4; step += 1) await press('ArrowDown');
   assert.equal(document.activeElement.getAttribute('data-menu-key'), 'sound');
   await press('Enter');
   assert.match(view.container.textContent, /Zvuk: Isključen/);

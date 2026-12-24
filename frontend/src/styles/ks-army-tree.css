@@ -4,19 +4,19 @@
 .ks-formation-desk.is-full { position: fixed; inset: 0; z-index: 37; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 8px; padding: 8px; background: var(--ks-okvir); }
 body:has(.ks-tree-actions) .army-notice { bottom: 84px; }
 .ks-tree-actions { display: flex; grid-area: 3 / 1; align-items: center; gap: 4px 14px; min-height: 52px; padding: 6px 12px; white-space: nowrap; }
-.ks-tree-actions h2 { min-width: 0; margin: 0; overflow: hidden; font: 700 24px/1.1 var(--ks-naslovi); text-overflow: ellipsis; }
-.ks-tree-actions > span { color: var(--ks-tih); font-size: 15px; }
+.ks-tree-actions h2 { min-width: 0; margin: 0; overflow: hidden; font: 700 calc(24px * var(--ks-slovo))/1.1 var(--ks-naslovi); text-overflow: ellipsis; }
+.ks-tree-actions > span { color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); }
 .ks-tree-actions > span strong { color: var(--ks-tekst); font-variant-numeric: tabular-nums; }
-.ks-tree-actions select { width: 290px; min-height: 34px; padding: 2px 8px; font-size: 15px; }
+.ks-tree-actions select { width: 290px; min-height: 34px; padding: 2px 8px; font-size: calc(15px * var(--ks-slovo)); }
 .ks-tree-actions > .ui-button { flex: none; }
 .ks-tree-actions > .ui-button:last-child { margin-left: auto; }
 .ks-tree-actions .army-node-actions { flex-wrap: nowrap; gap: 2px; padding-left: 10px; border-left: 1px solid var(--ks-linija); }
-.ks-formation-desk .ks-tree-actions .army-node-actions .ui-button { min-height: 34px; padding: 2px 9px; font-size: 15px; }
+.ks-formation-desk .ks-tree-actions .army-node-actions .ui-button { min-height: 34px; padding: 2px 9px; font-size: calc(15px * var(--ks-slovo)); }
 
 .ks-tree-panel { display: flex; grid-area: 2 / 1; flex-direction: column; gap: 6px; padding: 8px; }
 .ks-tree-tools { display: flex; align-items: center; gap: 2px; }
 .ks-tree-tools .ks-formation-search { flex: 1; margin-right: 8px; }
-.ks-tree-panel .ks-tree-tools .ui-button.size-small { flex: none; min-height: 32px; padding: 1px 9px; font-size: 15px; line-height: 1.3; }
+.ks-tree-panel .ks-tree-tools .ui-button.size-small { flex: none; min-height: 32px; padding: 1px 9px; font-size: calc(15px * var(--ks-slovo)); line-height: 1.3; }
 .ks-tree-scroll {
   flex: 1;
   min-height: 0;
@@ -52,11 +52,11 @@ body:has(.ks-tree-actions) .army-notice { bottom: 84px; }
   background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha));
   box-shadow: var(--ks-dubina-plocha);
   color: var(--ks-tih);
-  font: 400 15px/1.3 var(--ui-font-body);
+  font: 400 calc(15px * var(--ks-slovo))/1.3 var(--ui-font-body);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
-.ks-tree-army strong { color: var(--ks-tekst); font: 700 22px/1.1 var(--ks-naslovi); }
+.ks-tree-army strong { color: var(--ks-tekst); font: 700 calc(22px * var(--ks-slovo))/1.1 var(--ks-naslovi); }
 .ks-tree-army[aria-pressed='true'] { border-top-color: var(--ks-akcija); background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha-vrh)); color: var(--ks-tekst); }
 .ks-tree-army.is-reserve::before { content: ''; position: absolute; top: 50%; right: 100%; width: 28px; border-top: 2px dashed var(--tree-line); }
 .ks-tree-army:hover { border-color: var(--ks-ivica); }
@@ -71,7 +71,7 @@ body:has(.ks-tree-actions) .army-notice { bottom: 84px; }
 .ks-tree-level > li::before { right: 50%; }
 .ks-tree-level > li::after { left: 50%; border-left: 2px solid var(--tree-line); }
 .ks-tree-level > li:first-child::before, .ks-tree-level > li:last-child::after { border-top-color: transparent; }
-.ks-tree-branch.is-loose > p { margin: 0 0 4px; color: var(--ks-tih); font-size: 14px; }
+.ks-tree-branch.is-loose > p { margin: 0 0 4px; color: var(--ks-tih); font-size: calc(14px * var(--ks-slovo)); }
 .ks-tree-branch.is-open { background: color-mix(in srgb, var(--ks-akcija) 7%, transparent); }
 .ks-tree-branch.is-drop { background: color-mix(in srgb, var(--ks-akcija) 20%, transparent); outline: 2px dashed var(--ks-akcija-jaca); outline-offset: -3px; }
 
@@ -103,16 +103,16 @@ body:has(.ks-tree-actions) .army-notice { bottom: 84px; }
 .ks-tree-card:hover { border-color: var(--ks-ivica); }
 .ks-tree-card > svg { justify-self: center; }
 .ks-tree-card > :is(.ks-tree-name, .ks-tree-toggle) { grid-row: 1 / span 2; }
-.ks-tree-name { min-width: 0; padding: 0; border: 0; background: none; color: var(--ks-tekst); font: 600 14.5px/1.2 var(--ks-naslovi); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
-.is-formation > .ks-tree-name { font-size: 16px; font-weight: 700; }
-.is-branch > .ks-tree-name { font-size: 22px; font-weight: 700; }
-.ks-tree-toggle { width: 16px; height: 22px; padding: 0; border: 0; background: none; color: var(--ks-tih); font-size: 14px; cursor: pointer; }
+.ks-tree-name { min-width: 0; padding: 0; border: 0; background: none; color: var(--ks-tekst); font: 600 calc(14.5px * var(--ks-slovo))/1.2 var(--ks-naslovi); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.is-formation > .ks-tree-name { font-size: calc(16px * var(--ks-slovo)); font-weight: 700; }
+.is-branch > .ks-tree-name { font-size: calc(22px * var(--ks-slovo)); font-weight: 700; }
+.ks-tree-toggle { width: 16px; height: 22px; padding: 0; border: 0; background: none; color: var(--ks-tih); font-size: calc(14px * var(--ks-slovo)); cursor: pointer; }
 .ks-tree-toggle:hover { color: var(--ks-tekst); }
-.ks-tree-name small { margin-left: 5px; color: var(--ks-tih); font: 400 14px/1.2 var(--ui-font-body); white-space: nowrap; }
-.ks-tree-fill { grid-area: 2 / 1; color: var(--ks-tih); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; text-align: center; }
+.ks-tree-name small { margin-left: 5px; color: var(--ks-tih); font: 400 calc(14px * var(--ks-slovo))/1.2 var(--ui-font-body); white-space: nowrap; }
+.ks-tree-fill { grid-area: 2 / 1; color: var(--ks-tih); font-size: calc(13px * var(--ks-slovo)); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; text-align: center; }
 .ks-tree-fill.is-warn { color: var(--ks-paznja); }
 .ks-tree-fill.is-bad { color: var(--ks-los); }
-.ks-tree-flag { display: inline-block; margin-left: 5px; padding: 0 4px; border-radius: 2px; background: var(--ks-udubljeno); color: var(--ks-tih); font: 400 13px/1.25 var(--ui-font-body); white-space: nowrap; }
+.ks-tree-flag { display: inline-block; margin-left: 5px; padding: 0 4px; border-radius: 2px; background: var(--ks-udubljeno); color: var(--ks-tih); font: 400 calc(13px * var(--ks-slovo))/1.25 var(--ui-font-body); white-space: nowrap; }
 .ks-tree-card .ui-fill-bar { position: absolute; right: 0; bottom: 0; left: 0; width: auto; min-width: 0; height: 3px; }
 .ks-tree-card .ui-fill-bar svg { display: block; width: 100%; height: 3px; }
 .ks-tree-card:is(.flag-far, .flag-low) .ks-tree-flag { color: var(--ks-paznja); }
@@ -129,22 +129,22 @@ body:has(.ks-tree-actions) .army-notice { bottom: 84px; }
 
 /* Okvir sa svim brojevima jedne kartice; stoji iznad stabla i ne hvata pokazivač. */
 .ks-tree-hover { position: fixed; z-index: 4; padding: 10px 12px; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: var(--ks-plocha); box-shadow: 0 10px 30px var(--ks-crna); pointer-events: none; }
-.ks-tree-hover h3 { margin: 0 0 4px; font: 700 18px/1.15 var(--ks-naslovi); }
-.ks-tree-hover p { margin: 0 0 4px; color: var(--ks-paznja); font-size: 14px; }
+.ks-tree-hover h3 { margin: 0 0 4px; font: 700 calc(18px * var(--ks-slovo))/1.15 var(--ks-naslovi); }
+.ks-tree-hover p { margin: 0 0 4px; color: var(--ks-paznja); font-size: calc(14px * var(--ks-slovo)); }
 .ks-tree-hover dl { margin: 0; }
-.ks-tree-hover dl > div { display: flex; justify-content: space-between; gap: 6px; border-top: 1px solid var(--ks-linija); font-size: 14px; line-height: 1.5; }
+.ks-tree-hover dl > div { display: flex; justify-content: space-between; gap: 6px; border-top: 1px solid var(--ks-linija); font-size: calc(14px * var(--ks-slovo)); line-height: 1.5; }
 .ks-tree-hover dt { color: var(--ks-tih); }
 .ks-tree-hover dd { margin: 0; font-variant-numeric: tabular-nums; }
 .ks-tree-hover .armyv3-node-categories { position: static; display: block; width: auto; padding: 0; border: 0; background: none; box-shadow: none; opacity: 1; visibility: visible; transform: none; }
 .ks-tree-hover .armyv3-node-category { display: flex; align-items: baseline; gap: 6px; padding: 0; border: 0; border-top: 1px solid var(--ks-linija); border-radius: 0; background: none; line-height: 1.5; }
 .ks-tree-hover .armyv3-node-category strong { flex: 1; text-align: right; }
-.ks-tree-hover .armyv3-node-categories :is(em, small, strong, .armyv3-node-category-points) { font-size: 13px; }
-.ks-tree-hover .armyv3-node-categories-title { display: block; padding-top: 4px; font-size: 13px; }
+.ks-tree-hover .armyv3-node-categories :is(em, small, strong, .armyv3-node-category-points) { font-size: calc(13px * var(--ks-slovo)); }
+.ks-tree-hover .armyv3-node-categories-title { display: block; padding-top: 4px; font-size: calc(13px * var(--ks-slovo)); }
 .ks-tree-hover .armyv3-node-category-points { min-width: 4em; text-align: right; }
 
-.ks-tree-slot, .ks-tree-add { border: 1px dashed var(--ks-ivica); border-radius: var(--ks-oblina); background: transparent; color: var(--ks-tih); font: 400 14px/1.3 var(--ui-font-body); cursor: pointer; }
+.ks-tree-slot, .ks-tree-add { border: 1px dashed var(--ks-ivica); border-radius: var(--ks-oblina); background: transparent; color: var(--ks-tih); font: 400 calc(14px * var(--ks-slovo))/1.3 var(--ui-font-body); cursor: pointer; }
 .ks-tree-slot { display: grid; width: 44px; min-height: 52px; padding: 3px; place-content: center; text-align: center; }
-.ks-tree-slot strong { color: var(--ks-tekst); font: 600 20px/1 var(--ks-naslovi); }
+.ks-tree-slot strong { color: var(--ks-tekst); font: 600 calc(20px * var(--ks-slovo))/1 var(--ks-naslovi); }
 .ks-tree-add { width: calc(var(--tree-column) - 12px); min-height: 26px; }
 :is(.ks-tree-slot, .ks-tree-add):hover:not(:disabled) { border-color: var(--ks-akcija); color: var(--ks-tekst); }
 .ks-tree-slot.is-open { border-color: var(--ks-akcija); }

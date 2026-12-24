@@ -1,13 +1,13 @@
 // Sporni gradovi dvije ustanicke drzave iz iste maticne drzave (REQ-SW-928, REQ-SW-929, Issue #415).
 // Brojke cekaju potvrdu vlasnika.
 const TERRITORIAL_DISPUTE = Object.freeze({
-  label: 'Sporni gradovi sa drugom ustanickom drzavom',
+  label: 'Sporni gradovi sa drugom ustaničkom državom',
   // Grad je sporan kada nacija druge drzave cini bar petinu stanovnika. Prag ustanka (35%) trazi skoro vecinu.
   minShare: 0.2,
   // Odnos pada po spornom gradu svakog poteza, najvise do maxRelationPerTurn.
   relationPerCity: -2,
   maxRelationPerTurn: -4,
-  casusBelli: 'sporni gradovi ustanickih drzava'
+  casusBelli: 'sporni gradovi ustaničkih država'
 });
 
 function disputeRelationDelta(cityCount) {

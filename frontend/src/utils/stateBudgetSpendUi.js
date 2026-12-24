@@ -22,6 +22,12 @@ function resolveSpendAmount(pots, action, total) {
   return resolveSpendBudget(pots, action, total).amount;
 }
 
+// Kasa iz koje se plaća ulaganje, sa putem do prenosa novca u nju (REQ-SW-1453).
+function resolveSpendFund({ pots, action, total, simulationId, payerId }) {
+  const budget = resolveSpendBudget(pots, action, total);
+  return { ...budget, href: budget.key ? `/simulations/${simulationId}/states/${payerId}?tab=economy&view=budgets&pot=${budget.key}` : null };
+}
+
 function resolveCityTabBudget(record, tab) {
   return resolveSpendBudget(record.stateBudgetPots, CITY_TAB_SPEND[tab] ?? 'infrastructure', record.stateBudget);
 }
@@ -31,4 +37,4 @@ function shortageText(action) {
   return key ? `Nedovoljno u budžetu ${resolveBudgetLabel(key)}` : 'Nedovoljno budžeta';
 }
 
-export { SPEND_POT, resolveCityTabBudget, resolveSpendAmount, resolveSpendBudget, shortageText };
+export { SPEND_POT, resolveCityTabBudget, resolveSpendAmount, resolveSpendBudget, resolveSpendFund, shortageText };

@@ -33,7 +33,7 @@ test('nova formacija tek uz osnovnu TO, jedna po potezu', () => {
 
 test('validacija formacija u scenariju', () => {
   const known = new Set(['NR Hrvatska']);
-  assert.match(normalizeScenarioMemberFormations({ X: [] }, known).error, /nepostojecu/);
+  assert.match(normalizeScenarioMemberFormations({ X: [] }, known).error, /nepostojeću/);
   assert.match(normalizeScenarioMemberFormations({ 'NR Hrvatska': [{ name: 'ZNG', minSoldierLimit: -1 }] }, known).error, /minSoldierLimit/);
   assert.deepEqual(normalizeScenarioMemberFormations({ 'NR Hrvatska': [{ name: ' ZNG ' }] }, known).memberFormations,
     { 'NR Hrvatska': [{ name: 'ZNG', minSoldierLimit: 0 }] });

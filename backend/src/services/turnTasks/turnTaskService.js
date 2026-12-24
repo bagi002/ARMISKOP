@@ -32,7 +32,7 @@ async function buildTurnTasks(simulationId, { playerId, states, decisions, incom
     try {
       return await build(context);
     } catch (error) {
-      console.error(`Spisak "Za ovaj potez": izvor "${label}" nije ucitan.`, error);
+      console.error(`Spisak "Za ovaj potez": izvor "${label}" nije učitan.`, error);
       failedSources.push(label);
       return [];
     }

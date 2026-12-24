@@ -67,7 +67,7 @@ function attachGeography(states, geography) {
   }
   const km2 = geographyKm2(fixed);
   territories.forEach((territory) => { territory.territoryKm2 = km2.get(territory.key) ?? 0; });
-  if (!territories.some((territory) => territory.territoryKm2 > 0)) throw badRequest('Bar jedna drzava mora imati celije na mapi.');
+  if (!territories.some((territory) => territory.territoryKm2 > 0)) throw badRequest('Bar jedna država mora imati ćelije na mapi.');
   return fixed;
 }
 
@@ -89,11 +89,11 @@ function buildTemplateFromEditor(payload, id) {
   if (!payload || typeof payload !== 'object') throw badRequest('Podaci mape su neispravni.');
   const name = String(payload.name ?? '').trim();
   if (!name) throw badRequest('Mapa mora imati ime.');
-  if (name.length > 80) throw badRequest('Ime mape moze imati najvise 80 znakova.');
+  if (name.length > 80) throw badRequest('Ime mape može imati najviše 80 znakova.');
   const rawStates = Array.isArray(payload.states) ? payload.states : [];
-  if (rawStates.length < 2) throw badRequest('Mapa mora imati najmanje dvije drzave.');
+  if (rawStates.length < 2) throw badRequest('Mapa mora imati najmanje dvije države.');
   const layout = normalizeMapLayoutPayload(payload.map);
-  if (!layout) throw badRequest('Mapa jos nema raspored.');
+  if (!layout) throw badRequest('Mapa još nema raspored.');
   const states = rawStates.map((raw, index) => buildTemplateState(raw, index, layout));
   const geography = layout.geography ? attachGeography(states, layout.geography) : null;
   const scenario = attachScenario(states, payload.scenario, layout);

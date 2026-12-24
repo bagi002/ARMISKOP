@@ -22,23 +22,30 @@ const PAUSE_ITEMS = Object.freeze([
 ]);
 
 // Promjena sjedista (REQ-SW-583, REQ-SW-954) postoji samo u partiji sa izborom igraca.
-function PauseMain({ onResume, onSettings, onSupport, onTutorial, initialKey, desk }) {
+// Započet obilazak (REQ-SW-1446) nastavlja se tamo gdje je stao, a zasebna stavka ga vraća na početak.
+function withTutorialResume(items, resumeAt) {
+  return resumeAt ? items.flatMap((item) => (item.key === 'tutorial'
+    ? [{ ...item, detail: resumeAt }, { key: 'tutorial-restart', label: 'Tutorijal ispočetka', detail: 'Obilazak od prvog koraka' }] : [item])) : items;
+}
+
+function PauseMain({ onResume, onSettings, onSupport, onTutorial, onTutorialRestart, tutorialResume, initialKey, desk }) {
   const navigate = useNavigate();
   const { player, autoSeat, leaveSeat } = useMultiplayer();
   const canLeaveSeat = Boolean(player) && !autoSeat;
-  const items = useMemo(() => PAUSE_ITEMS
+  const items = useMemo(() => withTutorialResume(PAUSE_ITEMS, tutorialResume)
     .filter((item) => item.key !== 'seat' || canLeaveSeat)
-    .map((item) => desk && item.to ? { ...item, tier: 'secondary' } : item), [canLeaveSeat, desk]);
+    .map((item) => desk && item.to ? { ...item, tier: 'secondary' } : item), [canLeaveSeat, desk, tutorialResume]);
   const activate = useCallback((item) => {
     if (item.key === 'resume') onResume();
     else if (item.key === 'tutorial') onTutorial();
+    else if (item.key === 'tutorial-restart') onTutorialRestart();
     else if (item.key === 'support') onSupport();
     else if (item.key === 'settings') onSettings();
     else if (item.key === 'seat') {
       onResume();
       leaveSeat();
     } else if (item.to) navigate(item.to);
-  }, [leaveSeat, navigate, onResume, onSettings, onSupport, onTutorial]);
+  }, [leaveSeat, navigate, onResume, onSettings, onSupport, onTutorial, onTutorialRestart]);
   const [selectedIndex, setSelectedIndex] = useMenuKeyboard(items, { onActivate: activate, onBack: onResume, initialKey });
   return <MainMenuList items={items} selectedIndex={selectedIndex} onSelect={setSelectedIndex} onActivate={activate} label="Meni pauze" />;
 }
@@ -47,9 +54,9 @@ function PauseMain({ onResume, onSettings, onSupport, onTutorial, initialKey, de
 // Tutorijal (REQ-SW-682): ponovni first-play obilazak.
 // Povratak iz Podešavanja ili Podrške bira istu stavku, nacrt prijave ostaje do zatvaranja pauze, a fokus se po
 // zatvaranju vraća na element koji je pauzu otvorio (REQ-SW-1092).
-function PauseMenu({ onResume, pageContext, opener, onStartTutorial }) {
-  const [screen, setScreen] = useState('main');
-  const [returnKey, setReturnKey] = useState(null);
+function PauseMenu({ onResume, pageContext, opener, onStartTutorial, onRestartTutorial, tutorialResume = null, initialScreen = 'main' }) {
+  const [screen, setScreen] = useState(initialScreen);
+  const [returnKey, setReturnKey] = useState(initialScreen === 'main' ? null : initialScreen);
   const [feedbackDraft, setFeedbackDraft] = useState(EMPTY_FEEDBACK);
   const uiStyle = useUiStyle();
   const desk = uiStyle === 'komanda';
@@ -61,6 +68,10 @@ function PauseMenu({ onResume, pageContext, opener, onStartTutorial }) {
     onResume();
     onStartTutorial?.();
   }, [onResume, onStartTutorial]);
+  const restartTutorial = useCallback(() => {
+    onResume();
+    onRestartTutorial?.();
+  }, [onResume, onRestartTutorial]);
   const openScreen = useCallback((key) => {
     setReturnKey(key);
     setScreen(key);
@@ -80,6 +91,8 @@ function PauseMenu({ onResume, pageContext, opener, onStartTutorial }) {
             <PauseMain
               onResume={onResume}
               onTutorial={startTutorial}
+              onTutorialRestart={restartTutorial}
+              tutorialResume={tutorialResume}
               onSettings={() => openScreen('settings')}
               onSupport={() => openScreen('support')}
               initialKey={returnKey}

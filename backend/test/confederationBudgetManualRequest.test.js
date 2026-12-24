@@ -50,7 +50,7 @@ test('igrac KF rucno salje preporuku; provjera samo biljezi da li republika slij
   assert.equal(latest.manual, true);
   assert.ok(latest.rows.find((row) => row.key === 'education').delta > 0);
   assert.equal(latest.factors.education, Math.round((1 + loyalRow.education.boost * 0.5) * 100) / 100);
-  assert.equal(latest.checkTurn, 4, 'provjera poslije ciklusa budzeta republike (4 poteza)');
+  assert.equal(latest.checkTurn, 4, 'provjera poslije ciklusa budžeta republike (4 poteza)');
   await assert.rejects(sendManualBudgetRequestRecord(id, federation, { memberStateId: loyal, pots: ['industry'] }), /ve[cć] dobila preporuku/);
   await assert.rejects(sendManualBudgetRequestRecord(id, federation, { memberStateId: loyal, pots: [] }), /bar jednu kasu/);
   await sendManualBudgetRequestRecord(id, federation, { memberStateId: lazy, pots: ['infrastructure', 'industry'] });
@@ -61,15 +61,15 @@ test('igrac KF rucno salje preporuku; provjera samo biljezi da li republika slij
   await run('UPDATE simulations SET turn_number = 4 WHERE id = ?;', [id]);
   const texts = (await checkBudgetRequestCompliance(id, 4)).get(federation);
   assert.equal(texts.length, 2);
-  assert.match(texts.join(' '), /NR Crna Gora slijedi budzetsku preporuku KF/);
-  assert.match(texts.join(' '), /NR Makedonija ne slijedi budzetsku preporuku KF/);
+  assert.match(texts.join(' '), /NR Crna Gora slijedi budžetsku preporuku KF/);
+  assert.match(texts.join(' '), /NR Makedonija ne slijedi budžetsku preporuku KF/);
   assert.doesNotMatch(texts.join(' '), /odnos/);
-  assert.equal((await eventsOf(id, loyal)).length + (await eventsOf(id, lazy)).length, 0, 'bez dogadjaja odnosa');
+  assert.equal((await eventsOf(id, loyal)).length + (await eventsOf(id, lazy)).length, 0, 'bez događaja odnosa');
   assert.equal((await checkBudgetRequestCompliance(id, 5)).size, 0, 'provjera se radi jednom');
 
   const after = await getConfederationBudgetRequestsRecord(id, federation);
   assert.equal(after.members.find((member) => member.stateId === lazy).latest.compliance.result, 'unfulfilled');
-  assert.deepEqual(await loadBudgetShares(lazy), { ...base, infrastructure: 14, military: 36 }, 'provjera ne mijenja budzet republike');
+  assert.deepEqual(await loadBudgetShares(lazy), { ...base, infrastructure: 14, military: 36 }, 'provjera ne mijenja budžet republike');
 });
 
 test('zadati udjeli budzeta, smjernica i stvarno ulaganje po kasama (REQ-SW-1344, #851)', async () => {

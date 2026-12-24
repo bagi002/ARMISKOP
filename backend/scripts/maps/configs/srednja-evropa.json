@@ -1,25 +1,25 @@
 {
   "id": "srednja-evropa",
   "name": "Srednja Evropa 2000",
-  "description": "Stvarna geografija (Natural Earth): Njemacka, Poljska, Ceska, Slovacka, Austrija, Madjarska i Svicarska. Granice, gradovi, Rajna, Laba, Odra, Visla i Dunav su na stvarnim mjestima; povrsine su stvarne (1 celija = 100 km²), bez ostrva.",
+  "description": "Stvarna geografija (Natural Earth): Njemačka, Poljska, Češka, Slovačka, Austrija, Mađarska i Švicarska. Granice, gradovi, Rajna, Laba, Odra, Visla i Dunav su na stvarnim mjestima; površine su stvarne (1 ćelija = 100 km²), bez ostrva.",
   "suggestedStartYear": 2000,
   "seed": "natural-earth-srednja-evropa",
   "bbox": [5.5, 45.6, 24.5, 55.2],
   "forestShare": 0.24,
   "states": [
-    { "name": "Njemacka", "iso": ["DEU"], "color": "#5a5f68", "startingBudgetEur": 3000000,
+    { "name": "Njemačka", "iso": ["DEU"], "color": "#5a5f68", "startingBudgetEur": 3000000,
       "cities": [["Berlin", 52.52, 13.40], ["Hamburg", 53.55, 9.99], ["Minhen", 48.14, 11.58], ["Keln", 50.94, 6.96], ["Frankfurt", 50.11, 8.68], ["Stutgart", 48.78, 9.18], ["Lajpcig", 51.34, 12.37], ["Drezden", 51.05, 13.74], ["Hanover", 52.37, 9.73], ["Nirnberg", 49.45, 11.08], ["Bremen", 53.08, 8.80], ["Dortmund", 51.51, 7.47]] },
     { "name": "Poljska", "iso": ["POL"], "color": "#c8363d", "startingBudgetEur": 1400000,
-      "cities": [["Varsava", 52.23, 21.01], ["Krakov", 50.06, 19.94], ["Lodz", 51.76, 19.46], ["Vroclav", 51.11, 17.03], ["Poznanj", 52.41, 16.93], ["Gdanjsk", 54.35, 18.65], ["Scecin", 53.43, 14.55], ["Lublin", 51.25, 22.57], ["Bjalistok", 53.13, 23.16]] },
-    { "name": "Ceska", "iso": ["CZE"], "color": "#2c5e9e", "startingBudgetEur": 700000,
+      "cities": [["Varšava", 52.23, 21.01], ["Krakov", 50.06, 19.94], ["Lođ", 51.76, 19.46], ["Vroclav", 51.11, 17.03], ["Poznanj", 52.41, 16.93], ["Gdanjsk", 54.35, 18.65], ["Šćećin", 53.43, 14.55], ["Lublin", 51.25, 22.57], ["Bjalistok", 53.13, 23.16]] },
+    { "name": "Češka", "iso": ["CZE"], "color": "#2c5e9e", "startingBudgetEur": 700000,
       "cities": [["Prag", 50.08, 14.44], ["Brno", 49.20, 16.61], ["Ostrava", 49.82, 18.26], ["Plzenj", 49.74, 13.38]] },
-    { "name": "Slovacka", "iso": ["SVK"], "color": "#6f8fc9", "startingBudgetEur": 400000,
-      "cities": [["Bratislava", 48.15, 17.11], ["Kosice", 48.72, 21.26], ["Zilina", 49.22, 18.74], ["Banska Bistrica", 48.74, 19.15]] },
+    { "name": "Slovačka", "iso": ["SVK"], "color": "#6f8fc9", "startingBudgetEur": 400000,
+      "cities": [["Bratislava", 48.15, 17.11], ["Košice", 48.72, 21.26], ["Žilina", 49.22, 18.74], ["Banska Bistrica", 48.74, 19.15]] },
     { "name": "Austrija", "iso": ["AUT"], "color": "#d9763f", "startingBudgetEur": 900000,
-      "cities": [["Bec", 48.21, 16.37], ["Grac", 47.07, 15.44], ["Linc", 48.31, 14.29], ["Salcburg", 47.81, 13.04], ["Insbruk", 47.27, 11.40]] },
-    { "name": "Madjarska", "iso": ["HUN"], "color": "#4f8f5a", "startingBudgetEur": 600000,
-      "cities": [["Budimpesta", 47.50, 19.04], ["Debrecin", 47.53, 21.63], ["Segedin", 46.25, 20.15], ["Miskolc", 48.10, 20.78], ["Pecuj", 46.07, 18.23], ["Djer", 47.69, 17.63]] },
-    { "name": "Svicarska", "iso": ["CHE"], "color": "#b8a24a", "startingBudgetEur": 1000000,
-      "cities": [["Bern", 46.95, 7.45], ["Cirih", 47.37, 8.54], ["Zeneva", 46.20, 6.14], ["Bazel", 47.56, 7.59], ["Lozana", 46.52, 6.63]] }
+      "cities": [["Beč", 48.21, 16.37], ["Grac", 47.07, 15.44], ["Linc", 48.31, 14.29], ["Salcburg", 47.81, 13.04], ["Insbruk", 47.27, 11.40]] },
+    { "name": "Mađarska", "iso": ["HUN"], "color": "#4f8f5a", "startingBudgetEur": 600000,
+      "cities": [["Budimpešta", 47.50, 19.04], ["Debrecin", 47.53, 21.63], ["Segedin", 46.25, 20.15], ["Miškolc", 48.10, 20.78], ["Pečuj", 46.07, 18.23], ["Đer", 47.69, 17.63]] },
+    { "name": "Švicarska", "iso": ["CHE"], "color": "#b8a24a", "startingBudgetEur": 1000000,
+      "cities": [["Bern", 46.95, 7.45], ["Cirih", 47.37, 8.54], ["Ženeva", 46.20, 6.14], ["Bazel", 47.56, 7.59], ["Lozana", 46.52, 6.63]] }
   ]
 }

@@ -167,7 +167,7 @@ test('brza odluka iz pregleda bira ugroženu fabriku i otvara njene komande', as
   assert.equal(new URLSearchParams(view.location.search).get('factory'), '9');
   const detail = view.container.querySelector('.asset-detail-slot');
   assert.match(detail.textContent, /Čeličana/);
-  assert.match(detail.textContent, /Podigni na nivo 4/);
+  assert.match(detail.textContent, /Za nivo 4|Nivo 4/);
   const search = view.container.querySelector('input[type="search"]');
   await React.act(async () => {
     search.value = 'celicana';
@@ -176,7 +176,7 @@ test('brza odluka iz pregleda bira ugroženu fabriku i otvara njene komande', as
   const table = view.container.querySelector('.asset-master table');
   assert.match(table.textContent, /Čeličana/);
   assert.doesNotMatch(table.textContent, /Drvna industrija/);
-  assert.match(detail.textContent, /Podigni na nivo 4/);
+  assert.match(detail.textContent, /Za nivo 4|Nivo 4/);
 });
 
 test('univerzitet u gradu članice otvara isti univerzitet uz plaćanje konfederacije', async (t) => {

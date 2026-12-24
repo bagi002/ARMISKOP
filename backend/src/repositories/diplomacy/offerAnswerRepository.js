@@ -9,7 +9,7 @@ import { findTurnNumber } from './relationRepository.js';
 // Depesa drzavi igraca za svaku njenu ponudu zatvorenu u ovom ili proslom potezu (REQ-SW-681).
 // Odgovor AI drzave (posle upisa poteza), istek roka i odgovor igraca/GM-a hvataju se istim upitom;
 // ponovni poziv ne pravi duplikat (NOT EXISTS po offerId).
-const PLAIN_NOTES = new Set(['Prihvacena', 'Odbijena', 'Ponuda istekla']);
+const PLAIN_NOTES = new Set(['Prihvaćena', 'Odbijena', 'Ponuda istekla']);
 
 async function listUnansweredOffers(simulationId, turnNumber) {
   return all(

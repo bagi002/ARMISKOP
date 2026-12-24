@@ -42,7 +42,7 @@ function StateArmyPanel({ simulationId, stateId, armies, armyCategories = [], ar
           ) : null}
         </div>
 
-        <GamePanel chamfered={false} eyebrow="Izvjestaj" title="Vojske ministarstva">
+        <GamePanel chamfered={false} eyebrow="Izvještaj" title="Vojske ministarstva">
           <StateArmyCards simulationId={simulationId} armies={armies} showState={showState} />
         </GamePanel>
       </div>

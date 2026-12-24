@@ -43,7 +43,7 @@ function MemberHero({ simulationId, membership, own }) {
       </div>
       <div className="conf-hero-stats">
         <StatTile label="Doprinos KF" value={`${membership.contributionPercent}%`} hint={CONTRIBUTION_BASIS_LABEL} />
-        <StatTile label="Odnos ka KF" value={signed(relation)} tone={relation < 0 ? 'red' : 'green'} hint="utice na zahtjeve i izlazak" />
+        <StatTile label="Odnos ka KF" value={signed(relation)} tone={relation < 0 ? 'red' : 'green'} hint="utiče na zahtjeve i izlazak" />
         <StatTile label="Snaga" value={own ? own.strength : '—'} hint={own ? `${describeStrength(own.strength).label} članica` : 'nema podataka'} />
         <StatTile label="Sljedeći pregovor" value={membership.nextRightsDemand ? String(membership.nextRightsDemand.year) : '—'}
           hint={membership.nextRightsDemand?.label ?? 'nema kalendara'} />

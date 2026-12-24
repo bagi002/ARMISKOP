@@ -2,30 +2,30 @@ import { armyCategoryLabelByValue } from './armyWeaponStackModel.js';
 import { resolveConclusionEligibility } from '../combat/territoryPolicy.js';
 
 const battleCompletionReasonLabels = {
-  attacker_request: 'Zahtev napadaca',
-  defender_request: 'Zahtev odbrane',
-  target_territory_taken: 'Zauzeta cela ciljana teritorija',
-  backline_territory_lost: 'Izgubljeno celo zaledje',
-  attacker_forces_destroyed: 'Unistene snage napadaca',
-  defender_forces_destroyed: 'Unistene snage odbrane',
-  mutual_destruction: 'Obostrano unistenje snaga',
-  attacker_withdrawal: 'Povlacenje snaga napadaca',
-  defender_withdrawal: 'Povlacenje snaga odbrane',
+  attacker_request: 'Zahtjev napadača',
+  defender_request: 'Zahtjev odbrane',
+  target_territory_taken: 'Zauzeta cijela ciljana teritorija',
+  backline_territory_lost: 'Izgubljeno cijelo zaleđe',
+  attacker_forces_destroyed: 'Uništene snage napadača',
+  defender_forces_destroyed: 'Uništene snage odbrane',
+  mutual_destruction: 'Obostrano uništenje snaga',
+  attacker_withdrawal: 'Povlačenje snaga napadača',
+  defender_withdrawal: 'Povlačenje snaga odbrane',
   peace_agreement: 'Mirovni sporazum',
-  foreign_withdrawal: 'Povlacenje trece drzave iz rata',
-  war_completed: 'Zavrsetak rata',
+  foreign_withdrawal: 'Povlačenje treće države iz rata',
+  war_completed: 'Završetak rata',
   army_reform: 'Reforma vojske (prelaz na ljudstvo)',
   battle_reform: 'Prelaz na bitke susreta jedinica',
-  attacker_broken: 'Napadac pao ispod praga snage',
+  attacker_broken: 'Napadač pao ispod praga snage',
   defender_broken: 'Branilac pao ispod praga snage'
 };
 
 const battleOutcomeLabels = {
-  attacker_gain: 'Dobitak napadaca',
+  attacker_gain: 'Dobitak napadača',
   defender_gain: 'Dobitak odbrane',
-  draw: 'Bez teritorijalne promene',
-  attacker_won: 'Pobeda napadaca',
-  defender_won: 'Pobeda odbrane'
+  draw: 'Bez teritorijalne promjene',
+  attacker_won: 'Pobjeda napadača',
+  defender_won: 'Pobjeda odbrane'
 };
 
 function normalizeBattleRow(row) {

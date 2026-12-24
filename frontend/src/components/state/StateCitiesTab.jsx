@@ -14,7 +14,7 @@ function StateCitiesTab({ simulationId, record, manage }) {
       <div className="state-section-metrics">
         <StatTile label="Gradovi" value={cities.length} />
         <StatTile label="Stanovnici" value={formatPopulation(state.population)} />
-        <StatTile label="Prosjecna infrastruktura" value={infrastructure === null ? '—' : formatInfrastructure(infrastructure)} />
+        <StatTile label="Prosječna infrastruktura" value={infrastructure === null ? '—' : formatInfrastructure(infrastructure)} />
         <StatTile label="Okupirani" value={cities.filter((city) => city.isOccupied).length} tone={cities.some((city) => city.isOccupied) ? 'red' : 'neutral'} />
       </div>
       {canAct ? <StateCitiesActions simulationId={simulationId} record={record} manage={manage} /> : null}

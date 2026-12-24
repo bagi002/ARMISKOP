@@ -30,7 +30,7 @@ async function ensureGroupCanLeaveArmy(simulationId, armyId, groupId, groupRows,
   const movedDefaultGroup = findMovedDefaultGroup(groupRows, movedGroupIds);
 
   if (movedDefaultGroup) {
-    throw new Error('Podstablo koje sadrzi default grupu "Rezerva" ne moze biti prebaceno u drugu vojsku.');
+    throw new Error('Podstablo koje sadrži default grupu "Rezerva" ne može biti prebačeno u drugu vojsku.');
   }
 
   return groupRow;
@@ -88,7 +88,7 @@ async function transferSimulationArmyGroupToArmy(simulationId, armyId, groupId, 
     // Ljudi prelaze sa grupom i u drugu drzavu (REQ-SW-317), ali zona Rezerve nema ljude.
     const movedPersonnel = groupRows.filter((row) => movedGroupIds.includes(Number(row.id))).reduce((sum, row) => sum + Number(row.personnel ?? 0), 0);
     if (targetZone.zone === ARMY_ZONE.RESERVE && movedPersonnel > 0) {
-      throw new Error('Grupa sa ljudima ne moze u zonu Rezerve; prvo postavite 0 ljudi.');
+      throw new Error('Grupa sa ljudima ne može u zonu Rezerve; prvo postavite 0 ljudi.');
     }
   }
 

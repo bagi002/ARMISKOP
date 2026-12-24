@@ -11,15 +11,15 @@ import { conflictError, notFoundError } from '../warErrors.js';
 import { parsePositiveInteger } from '../simulationEconomyValidation.js';
 
 async function loadSponsor(simulationId, stateIdValue) {
-  const stateId = parsePositiveInteger(stateIdValue, 'ID drzave');
+  const stateId = parsePositiveInteger(stateIdValue, 'ID države');
   const [row] = await all(
     `SELECT id, name, player_id, nationality_id, is_un_entity, is_confederation FROM simulation_states
      WHERE simulation_id = ? AND id = ? AND absorbed_into_state_id IS NULL;`,
     [simulationId, stateId]
   );
-  if (!row) throw notFoundError('Drzava nije pronadjena u ovoj simulaciji.', 'state_not_found');
-  if (Number(row.is_un_entity) === 1) throw conflictError('UN ne pomaze nacionalnostima.', 'kin_support_not_allowed');
-  if (!row.nationality_id) throw conflictError('Drzava nema titularnu nacionalnost.', 'nationality_missing');
+  if (!row) throw notFoundError('Država nije pronađena u ovoj simulaciji.', 'state_not_found');
+  if (Number(row.is_un_entity) === 1) throw conflictError('UN ne pomaže nacionalnostima.', 'kin_support_not_allowed');
+  if (!row.nationality_id) throw conflictError('Država nema titularnu nacionalnost.', 'nationality_missing');
   return {
     id: stateId,
     name: row.name,
@@ -61,7 +61,7 @@ async function loadKinSituation(simulationId, sponsor) {
   let foundBlocker = null;
   if (exiles.has(sponsor.id)) foundBlocker = 'Vlada u egzilu ne osniva drugu vladu u egzilu.';
   else if (!foreignCities.some((city) => city.share > 0 && titular.get(Number(city.stateId)) !== sponsor.nationalityId)) {
-    foundBlocker = 'Nema tvoje nacionalnosti u drzavi druge titularne nacionalnosti.';
+    foundBlocker = 'Nema tvoje nacionalnosti u državi druge titularne nacionalnosti.';
   }
   return { foreignCities, movements, activeMovement, movementByHost, foundBlocker };
 }
@@ -70,7 +70,7 @@ async function loadKinSituation(simulationId, sponsor) {
 function resolveHostBlocker(situation, hostStateId) {
   if (situation.foundBlocker) return situation.foundBlocker;
   const taken = situation.movementByHost.get(Number(hostStateId));
-  return taken ? `Vec finansiras vladu u egzilu ${taken.name} za ovu drzavu.` : null;
+  return taken ? `Već finansiraš vladu u egzilu ${taken.name} za ovu državu.` : null;
 }
 
 export { isForeignCity, loadKinSituation, loadSponsor, resolveHostBlocker };

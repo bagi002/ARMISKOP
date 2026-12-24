@@ -24,10 +24,10 @@ async function resolveAiProposal(simulationId, proposal, names) {
   let approved = [...proposal.aiApprovedStateIds];
   for (const stateId of proposal.requiredAiStateIds.filter((id) => !approved.includes(id))) {
     const verdict = await resolveAiConsent(simulationId, proposal, stateId);
-    const name = names.get(stateId) ?? `Drzava ${stateId}`;
+    const name = names.get(stateId) ?? `Država ${stateId}`;
     if (!verdict.accept) {
       await resolveProposal(simulationId, proposal.id, {
-        status: 'rejected', resultMessage: `AI drzava ${name} odbija: ${verdict.reason}.`, turn: await currentTurn(simulationId)
+        status: 'rejected', resultMessage: `AI država ${name} odbija: ${verdict.reason}.`, turn: await currentTurn(simulationId)
       });
       return findProposal(simulationId, proposal.id);
     }

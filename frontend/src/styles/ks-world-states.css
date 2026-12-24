@@ -1,0 +1,18 @@
+/* Registar država (REQ-SW-1442): šest kolona, a sa budžetom i vojskom petnaest; tada pregled desno bude uži. */
+.ks-world-directory.is-states .ks-world-directory-work { grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(14rem, 18%, 20rem); }
+.ks-world-directory.is-states .states-table { min-width: 0; table-layout: auto; }
+.ks-world-directory.is-states .ui-table th { white-space: normal; line-height: 1.15; }
+.ks-world-directory.is-states .ui-table :is(th, td).is-number { text-align: right; font-variant-numeric: tabular-nums; }
+.ks-world-directory.is-states .ui-table th.is-number .ui-table-sort { justify-content: flex-start; width: 100%; text-align: right; }
+.ks-world-directory.is-states .ui-table :is(th, td):first-child { min-width: 15ch; }
+.ks-world-directory.is-states .ui-table tr:has(> :nth-child(10)) > * { padding-inline: 5px; font-size: calc(15px * var(--ks-slovo)); }
+.ks-world-directory.is-states .ui-table thead tr:has(> :nth-child(10)) > * { font-size: calc(14px * var(--ks-slovo)); }
+.ks-state-name { display: flex; align-items: center; gap: 8px; }
+.ks-state-name.is-member { padding-left: 38px; }
+.ks-state-name small { display: block; color: var(--ks-tih); font-weight: 400; }
+.ks-state-toggle { display: grid; place-items: center; flex: none; width: 30px; height: 30px; padding: 0; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: var(--ks-uzdignuto); color: var(--ks-tekst); font-size: calc(18px * var(--ks-slovo)); line-height: 1; cursor: pointer; }
+.ks-state-relation { font-weight: 700; }
+.ks-state-relation small { display: block; color: var(--ks-tih); font-weight: 400; }
+.ks-state-relation.tone-red { color: var(--ks-los); }
+.ks-state-relation.tone-gold { color: var(--ks-paznja); }
+.ks-state-relation.tone-green { color: var(--ks-dobar); }

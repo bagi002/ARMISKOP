@@ -1,4 +1,5 @@
 import { resolveModeCapabilities } from '../../../shared/game/gameModes.js';
+import { readActiveState, resolveActiveState } from './activeStateUi.js';
 import { resolveGameMode } from './gameModeUi.js';
 import { resolveCurrentMonthName, resolveCurrentYear } from './simulationDate.js';
 
@@ -38,9 +39,17 @@ function resolveContinueAs(simulation, seatPlayerId) {
   return (simulation.players ?? []).find((player) => Number(player.id) === Number(seatPlayerId)) ?? null;
 }
 
+// Moja država u spisku (REQ-SW-1460): ona koju je igrač posljednju vodio, inače prva. Igrač Mrežne igre se zna tek sa
+// sjedištem. Stara partija bez tih podataka i GM nemaju državu (null).
+function resolveMyState(simulation, continueAs) {
+  const players = simulation.players ?? [];
+  const player = continueAs ?? (simulation.mode === 'single_player' && players.length === 1 ? players[0] : null);
+  return resolveActiveState({ pathname: '', storedId: readActiveState(simulation.id), ownedStates: player?.states });
+}
+
 function resolveActionLabel(mode, continueAs) {
-  if (continueAs) return `Nastavi kao ${continueAs.name}`;
-  return mode.key === 'single_player' ? 'Nastavi' : 'Uđi u partiju';
+  if (mode.key === 'single_player') return 'Nastavi';
+  return continueAs ? `Nastavi kao ${continueAs.name}` : 'Uđi u partiju';
 }
 
 function buildLoadGameEntry(simulation, { seatPlayerId = null, now = Date.now() } = {}) {
@@ -59,6 +68,7 @@ function buildLoadGameEntry(simulation, { seatPlayerId = null, now = Date.now() 
     lastPlayedLabel: formatLastPlayed(simulation.lastPlayedAt ?? simulation.createdAt, now),
     players: simulation.players ?? [],
     continueAs,
+    myState: resolveMyState(simulation, continueAs),
     actionLabel: resolveActionLabel(mode, continueAs),
     to: `/simulations/${simulation.id}`
   };

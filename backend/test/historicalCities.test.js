@@ -94,7 +94,7 @@ test('Balkan 1950 partija: Knin i Vukovar postoje, Zagreb je veci od Knina, sast
   const cities = await all('SELECT id, name, population FROM simulation_cities WHERE simulation_id = ?;', [Number(game.id)]);
   const byName = new Map(cities.map((city) => [city.name, city]));
   assert.ok(cities.length >= 180);
-  for (const name of ['Knin', 'Vukovar', 'Glina', 'Bijeljina', 'Prizren', 'Tetovo', 'Blagoevgrad', 'Florina', 'Targu Mures', 'Prijepolje', 'Krusevac', 'Ptuj', 'Braila']) {
+  for (const name of ['Knin', 'Vukovar', 'Glina', 'Bijeljina', 'Prizren', 'Tetovo', 'Blagoevgrad', 'Florina', 'Targu Mureš', 'Prijepolje', 'Kruševac', 'Ptuj', 'Braila']) {
     assert.ok(byName.has(name), name);
   }
   assert.ok(byName.get('Zagreb').population > 5 * byName.get('Knin').population);

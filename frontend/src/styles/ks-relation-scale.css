@@ -1,0 +1,30 @@
+/* Skala odnosa u dosijeu države (REQ-SW-1450). */
+.ks-scale { display: grid; gap: 6px; margin-bottom: 14px; }
+.ks-scale p { margin: 0; color: var(--ks-tih); font-size: calc(16px * var(--ks-slovo)); }
+.ks-scale-plot { position: relative; padding-top: 14px; }
+.ks-scale-bands { display: flex; height: 32px; border: 1px solid var(--ks-crna); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); overflow: hidden; }
+.ks-scale-bands span { display: grid; place-items: center; box-sizing: border-box; border-left: 1px solid var(--ks-ivica); color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); white-space: nowrap; }
+.ks-scale-bands span:first-child { border-left: 0; }
+.ks-scale-bands .is-good { background: color-mix(in srgb, var(--ks-dobar) 13%, transparent); }
+.ks-scale-bands .is-bad { background: color-mix(in srgb, var(--ks-los) 13%, transparent); }
+.ks-scale-bands .is-current { color: var(--ks-tekst); font-weight: 700; }
+.ks-scale-bands .is-current.is-good { background: color-mix(in srgb, var(--ks-dobar) 34%, transparent); }
+.ks-scale-bands .is-current.is-bad { background: color-mix(in srgb, var(--ks-los) 34%, transparent); }
+.ks-scale-bands .is-current.is-plain { background: var(--ks-uzdignuto); }
+.ks-scale i { width: 13px; height: 11px; background: var(--ks-tekst); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.ks-scale i.is-next { clip-path: polygon(evenodd, 0 0, 100% 0, 50% 100%, 0 0, 22% 14%, 50% 74%, 78% 14%, 22% 14%); }
+.ks-scale-plot > i { position: absolute; top: 1px; transform: translateX(-50%); transition: left 260ms ease-out; }
+.ks-scale-ticks { position: relative; height: 19px; margin-top: 3px; }
+.ks-scale-ticks span { position: absolute; transform: translateX(-50%); color: var(--ks-tih); font-size: calc(13px * var(--ks-slovo)); }
+.ks-scale-ticks span:first-child { transform: none; }
+.ks-scale-ticks span:last-child { transform: translateX(-100%); }
+.ks-scale-key { display: flex; gap: 22px; }
+.ks-scale-key span { display: inline-flex; align-items: center; gap: 7px; }
+.ks-scale-key b { color: var(--ks-tekst); }
+@media (prefers-reduced-motion: reduce) { .ks-scale-plot > i { transition: none; } }
+
+/* Dio tabele koji se otvara i zatvara: cijeli naslov je dugme. */
+[data-ui-style='komanda'] .ui-table-group-toggle { display: flex; align-items: baseline; gap: 9px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+[data-ui-style='komanda'] .ui-table-group-toggle::before { content: ''; width: 9px; height: 11px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+[data-ui-style='komanda'] .ui-table-group-toggle[aria-expanded='true']::before { transform: rotate(90deg); }
+[data-ui-style='komanda'] .ui-table-group-toggle:hover { text-decoration: underline; text-underline-offset: 3px; }

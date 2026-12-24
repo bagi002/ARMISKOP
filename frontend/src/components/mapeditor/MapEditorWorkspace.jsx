@@ -4,8 +4,10 @@ import useMapDraft from '../../hooks/useMapDraft';
 import useMapEditorKeys from '../../hooks/useMapEditorKeys';
 import useMapEditorSave from '../../hooks/useMapEditorSave';
 import useMapExitGuard from '../../hooks/useMapExitGuard';
+import useUiModule from '../../hooks/useUiModule';
 import { MAP_EDITOR_STEPS } from '../../utils/mapDraftUi';
 import { describeExitRisk, describeStartYearProblem, resolveSaveStatus } from '../../utils/mapEditorUi';
+import { StyleScope } from '../komanda';
 import { ConfirmDialog } from '../ui';
 import MapEditorNotice from './MapEditorNotice';
 import MapEditorProperties from './MapEditorProperties';
@@ -18,6 +20,7 @@ import MapEditorTopBar from './MapEditorTopBar';
 // i kad ga pokrene Nazad ili Naprijed pregledača (REQ-SW-1201).
 function MapEditorWorkspace({ mapId, sessionKey, initial, basedOn = null }) {
   const navigate = useNavigate();
+  const desk = useUiModule('mapEditor');
   const [stepKey, setStepKey] = useState('states');
   const draft = useMapDraft(initial, { stepKey });
   const fieldRefs = useRef({});
@@ -53,7 +56,7 @@ function MapEditorWorkspace({ mapId, sessionKey, initial, basedOn = null }) {
   const step = MAP_EDITOR_STEPS.find((entry) => entry.key === visibleStep);
 
   return (
-    <div className="me-root">
+    <StyleScope active={desk} className={desk ? 'me-root ks-map-editor' : 'me-root'}>
       <MapEditorTopBar title={draft.name.trim() || 'Nova mapa'} status={status} isSaving={saving.isSaving}
         onSave={saving.save} onSaveAsNew={mapId ? saving.saveAsNew : null} onExit={requestExit} basedOn={basedOn} />
       <MapEditorNotice notice={saving.notice} onAction={onNoticeAction} onDismiss={saving.clearNotice} />
@@ -79,7 +82,7 @@ function MapEditorWorkspace({ mapId, sessionKey, initial, basedOn = null }) {
         onConfirm={confirmExit}
         onCancel={cancelExit}
       />
-    </div>
+    </StyleScope>
   );
 }
 

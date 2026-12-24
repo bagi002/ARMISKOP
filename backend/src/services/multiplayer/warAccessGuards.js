@@ -15,7 +15,7 @@ function playerOnBattleSide(pickRole) {
     const sides = await findBattleWarSides(ctx.simulationId, Number(ctx.params.warId), Number(ctx.params.battleId));
     const warSide = sides?.[pickRole(ctx)];
     if (!warSide) return 'Nepoznata strana bitke.';
-    return (await listPlayerWarSides(ctx)).has(warSide) ? null : 'Za ovu stranu bitke odlucuje drugi igrac.';
+    return (await listPlayerWarSides(ctx)).has(warSide) ? null : 'Za ovu stranu bitke odlučuje drugi igrač.';
   };
 }
 
@@ -24,11 +24,11 @@ const bodyRole = (ctx) => ctx.body?.role;
 
 async function renamesOwnSides(ctx) {
   const current = await findWarSideNames(ctx.simulationId, Number(ctx.params.warId));
-  if (!current) return 'Rat nije pronadjen.';
+  if (!current) return 'Rat nije pronađen.';
   const playerSides = await listPlayerWarSides(ctx);
   const changed = (key, side) => typeof ctx.body?.[key] === 'string' && ctx.body[key].trim() !== current[side];
-  if (changed('sideAName', 'A') && !playerSides.has('A')) return 'Naziv strane A menja igrac te strane.';
-  if (changed('sideBName', 'B') && !playerSides.has('B')) return 'Naziv strane B menja igrac te strane.';
+  if (changed('sideAName', 'A') && !playerSides.has('A')) return 'Naziv strane A mijenja igrač te strane.';
+  if (changed('sideBName', 'B') && !playerSides.has('B')) return 'Naziv strane B mijenja igrač te strane.';
   return null;
 }
 

@@ -30,7 +30,7 @@ async function inWriteTransaction(simulationIdValue, stateIdValue, action) {
 function readAmount(value, minimum = 0) {
   const amount = Number(value);
   if (!Number.isFinite(amount) || amount <= 0 || amount < minimum) {
-    const rule = minimum > 0 ? `najmanje ${minimum} EUR` : 'veci od 0';
+    const rule = minimum > 0 ? `najmanje ${minimum} EUR` : 'veći od 0';
     throw validationError(`Iznos mora biti ${rule}.`, 'invalid_amount');
   }
   return amount;
@@ -44,7 +44,7 @@ async function createMovement(simulationId, sponsor, nameValue, foundBlocker, ho
     throw validationError(`Naziv vlade u egzilu mora imati 1-${MAX_NAME_LENGTH} znakova.`, 'invalid_movement_name');
   }
   const taken = [...(await mapStateNames(simulationId)).values()].some((used) => used.toLowerCase() === name.toLowerCase());
-  if (taken) throw conflictError(`Drzava "${name}" vec postoji.`, 'state_name_taken');
+  if (taken) throw conflictError(`Država "${name}" već postoji.`, 'state_name_taken');
   const turnNumber = await findSimulationTurnNumber(simulationId);
   const movement = await insertKinMovement(simulationId, {
     name, nationalityId: sponsor.nationalityId, sponsor, turnNumber, hostStateId, playerId: null
@@ -58,14 +58,14 @@ async function payMovement(simulationId, sponsor, movement, amount) {
 
 async function foundExileGovernment(simulationIdValue, stateIdValue, payload) {
   const amount = readAmount(payload?.amount, EXILE_GOVERNMENT_MIN_FUND);
-  const hostStateId = parsePositiveInteger(payload?.hostStateId, 'Drzava dijaspore');
+  const hostStateId = parsePositiveInteger(payload?.hostStateId, 'Država dijaspore');
   return inWriteTransaction(simulationIdValue, stateIdValue, async (simulationId, sponsor) => {
     const situation = await loadKinSituation(simulationId, sponsor);
     const { foreignCities } = situation;
     const host = assertHostCandidate(await listHostCandidates(simulationId, sponsor, foreignCities), hostStateId);
     if (!host) {
       throw validationError(
-        'Izaberi drzavu u kojoj zivi tvoja nacionalnost, a koja nije tvoja titularna nacija.',
+        'Izaberi državu u kojoj živi tvoja nacionalnost, a koja nije tvoja titularna nacija.',
         'host_state_invalid'
       );
     }
@@ -80,7 +80,7 @@ async function fundExileGovernment(simulationIdValue, stateIdValue, payload) {
   const movementId = parsePositiveInteger(payload?.movementStateId, 'Vlada u egzilu');
   return inWriteTransaction(simulationIdValue, stateIdValue, async (simulationId, sponsor) => {
     const movement = (await listKinMovements(simulationId, sponsor.id)).find((entry) => entry.id === movementId);
-    if (!movement) throw conflictError('Ovu vladu nije osnovala tvoja drzava.', 'movement_not_sponsored');
+    if (!movement) throw conflictError('Ovu vladu nije osnovala tvoja država.', 'movement_not_sponsored');
     await payMovement(simulationId, sponsor, movement, amount);
     return { movementStateId: movement.id };
   });
@@ -101,7 +101,7 @@ async function assertMovementAccepts(simulationId, sponsor, movement, targetStat
 // cija je jurisdikcija ciljna drzava (REQ-SW-697).
 // internal.baseShare: samo AI potjera form_state (REQ-SW-705); HTTP tijelo ne smije mijenjati prag (uvijek 50%).
 async function launchSponsoredUprising(simulationIdValue, stateIdValue, payload, internal = {}) {
-  const targetStateId = parsePositiveInteger(payload?.targetStateId, 'Ciljna drzava');
+  const targetStateId = parsePositiveInteger(payload?.targetStateId, 'Ciljna država');
   const baseShare = Number(internal?.baseShare);
   const options = {
     baseShare: Number.isFinite(baseShare) && baseShare > 0 && baseShare <= 1
@@ -117,7 +117,7 @@ async function launchSponsoredUprising(simulationIdValue, stateIdValue, payload,
       ?? await createMovement(simulationId, sponsor, payload?.name, resolveHostBlocker(situation, targetStateId), targetStateId, payload?.control);
     const target = (await loadUprisingContext(simulationId, movement.id, options))
       .targets.find((entry) => entry.stateId === targetStateId);
-    if (!target) throw validationError('Izabrana drzava nema grad u kojem je tvoja nacionalnost vecina.', 'uprising_target_invalid');
+    if (!target) throw validationError('Izabrana država nema grad u kojem je tvoja nacionalnost većina.', 'uprising_target_invalid');
     const cost = resolveSponsoredUprisingCost(target.cities);
     await payMovement(simulationId, sponsor, movement, cost);
     return { movementStateId: movement.id, cost, ...(await executeUprising(simulationId, movement.id, targetStateId, { ...options, approvedByStateId: sponsor.id })) };

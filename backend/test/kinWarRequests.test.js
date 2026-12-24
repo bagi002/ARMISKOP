@@ -52,7 +52,7 @@ test('ocjena: rat koji maticna drzava ne vodi je tezi za 15, a prijateljstvo i s
   assert.equal(score({ sponsorAtWar: false, tensionParts: [], targetRelation: 60 }).accepted, false);
   assert.equal(score({ sponsorAtWar: false, superiority: 0.2 }).accepted, false);
   assert.equal(score({ sponsorAtWar: false, ownPoints: 0 }, 100).accepted, false);
-  assert.match(score({ sponsorAtWar: false }).reason, /odnos sa metom -40, snage 1.2x, ti nisi u ratu sa tom drzavom/);
+  assert.match(score({ sponsorAtWar: false }).reason, /odnos sa metom -40, snage 1.2x, ti nisi u ratu sa tom državom/);
 });
 
 test('nemoguce mete: ona sama, blok maticne, ista KF, rat, savez (i sa KF mete), mirovni pakt, bez teritorije', () => {
@@ -112,7 +112,7 @@ test('neprijatelj iz ustanka u koji treca drzava ne smije se ne nudi ni za zaseb
     'INSERT INTO simulation_uprisings (simulation_id, state_id, target_state_id, nationality_state_id, war_id, turn_number, cell_count, city_ids) VALUES (?, ?, ?, ?, ?, 0, 1, ?);',
     [id, ids.Treca, ids.Maticna, ids.Treca, warId, '[]']
   );
-  await assert.rejects(ask(ids.Treca), { code: 'kin_request_impossible', message: /trece drzave ne ulaze/ });
+  await assert.rejects(ask(ids.Treca), { code: 'kin_request_impossible', message: /treće države ne ulaze/ });
   const current = await option();
   assert.equal(current.wars.length, 0);
   assert.deepEqual(current.declareWar.targets.map((entry) => entry.name), ['Susjed']);

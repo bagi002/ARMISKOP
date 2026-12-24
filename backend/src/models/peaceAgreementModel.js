@@ -1,21 +1,21 @@
 import { parseJson } from './simulationMapModel.js';
 
 const peaceScopeLabels = {
-  partial: 'Delimicni sporazum',
+  partial: 'Djelimični sporazum',
   comprehensive: 'Sveobuhvatni sporazum',
   ceasefire: 'Privremeni prekid vatre'
 };
 
 const peaceClauseLabels = {
-  general: 'Opsta odredba (stari zapis)',
+  general: 'Opšta odredba (stari zapis)',
   territory_transfer: 'Korekcija teritorije',
-  territory_restoration: 'Ponistavanje teritorijalnih promena',
-  state_restoration: 'Obnova drzave',
-  reparation: 'Novcana reparacija u ratama',
+  territory_restoration: 'Poništavanje teritorijalnih promjena',
+  state_restoration: 'Obnova države',
+  reparation: 'Novčana reparacija u ratama',
   lump_sum_payment: 'Jednokratna isplata',
   income_tribute: 'Danak iz prihoda',
-  disarmament: 'Razoruzanje',
-  arms_limitation: 'Ogranicenje naoruzanja',
+  disarmament: 'Razoružanje',
+  arms_limitation: 'Ograničenje naoružanja',
   non_aggression: 'Pakt o nenapadanju',
   demilitarized_zone: 'Demilitarizovana zona',
   confederation_withdrawal: 'Istupanje iz konfederacije',
@@ -23,13 +23,13 @@ const peaceClauseLabels = {
 };
 
 const territorialPrincipleLabels = {
-  exchange: 'Razgranicenje razmenom',
-  manual: 'Rucno razgranicenje na mapi',
-  uti_possidetis: 'Zadrzavanje osvojenog (uti possidetis)',
+  exchange: 'Razgraničenje razmjenom',
+  manual: 'Ručno razgraničenje na mapi',
+  uti_possidetis: 'Zadržavanje osvojenog (uti possidetis)',
   status_quo_ante: 'Povratak okupiranog (status quo ante)'
 };
 
-const zoneDecisionLabels = { annex: 'Pripojeno drzaocu', return: 'Vraceno zvanicnoj drzavi', ally_return: 'Vraceno savezniku' };
+const zoneDecisionLabels = { annex: 'Pripojeno držaocu', return: 'Vraćeno zvaničnoj državi', ally_return: 'Vraćeno savezniku' };
 
 const toNumberOrNull = (value) => (value === null || value === undefined ? null : Number(value));
 

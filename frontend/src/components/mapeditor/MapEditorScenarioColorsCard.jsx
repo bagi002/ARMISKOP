@@ -2,14 +2,14 @@ import { addColorChange, colorEventOptions, listColorChanges, removeColorChange,
 import { GameButton } from '../ui';
 
 // Promjena boje drzave/clanice na mapi (REQ-SW-743): od godine i/ili posle dogadjaja.
-function MapEditorScenarioColorsCard({ target, scenario, startYear, onScenarioChange }) {
+function MapEditorScenarioColorsCard({ target, scenario, startYear, onScenarioChange, title = target.name }) {
   const changes = listColorChanges(scenario, target.name);
   const update = (index, patch) => onScenarioChange(updateColorChange(scenario, target.name, index, patch));
   return (
     <article className="me-scenario-card me-colors-card">
       <header className="me-scenario-card-head">
         <div>
-          <h3>{target.name}</h3>
+          <h3>{title}</h3>
           <p className="ui-muted">Važi zadnja stavka čije su sve uslove ispunjene; ručno odabrana boja igrača se ne mijenja.</p>
         </div>
       </header>

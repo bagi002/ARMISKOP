@@ -103,7 +103,7 @@ test('konfederacija vodi bitku preko izabranog teritorijalnog nosioca', async ()
   assert.equal(battle.defenderIsDelegated, false);
 
   const serbiaAvailability = snapshot.territoryAvailability.find((entry) => entry.stateId === scenario.serbiaId);
-  assert.equal(serbiaAvailability.reserved, 500, 'zaledje se rezervise na teritorijalnom nosiocu, ne na konfederaciji');
+  assert.equal(serbiaAvailability.reserved, 500, 'zaleđe se rezerviše na teritorijalnom nosiocu, ne na konfederaciji');
 
   const federationAvailability = snapshot.territoryAvailability.find((entry) => entry.stateId === scenario.federationId);
   assert.equal(federationAvailability.reserved, 0, 'konfederacija nema sopstvenu teritoriju za rezervaciju');
@@ -114,7 +114,7 @@ test('konfederacija ne sme koristiti teritoriju clanice koja ratuje protiv nje',
 
   await assert.rejects(
     () => createBattleRecord(scenario.simulationId, scenario.warId, battlePayload(scenario, { attackerTerritorialStateId: scenario.sloveniaId })),
-    /aktivan ucesnik suprotne strane rata/
+    /aktivan učesnik suprotne strane rata/
   );
 });
 
@@ -123,14 +123,14 @@ test('konfederacija bez izabranog nosioca i sa tudjom clanicom se odbija', async
 
   await assert.rejects(
     () => createBattleRecord(scenario.simulationId, scenario.warId, battlePayload(scenario, { attackerTerritorialStateId: undefined })),
-    /mora se izabrati clanica/
+    /mora se izabrati članica/
   );
 
   const outsiderId = await createState(scenario.simulationId, 'Austrija', 83879);
 
   await assert.rejects(
     () => createBattleRecord(scenario.simulationId, scenario.warId, battlePayload(scenario, { attackerTerritorialStateId: outsiderId })),
-    /nije clanica konfederacije/
+    /nije članica konfederacije/
   );
 });
 
@@ -147,18 +147,18 @@ test('gradjanski rat privremeno prenosi teritoriju na konfederaciju (REQ-SW-527)
 
   assert.equal(battle.status, 'completed');
   assert.equal(battle.outcome, 'attacker_gain');
-  assert.ok(battle.territoryTransfer > 0, 'JNA sa jacim snagama mora zauzeti teritoriju');
+  assert.ok(battle.territoryTransfer > 0, 'JNA sa jačim snagama mora zauzeti teritoriju');
 
   const [serbia] = await all('SELECT territories FROM simulation_states WHERE id = ?;', [scenario.serbiaId]);
   const [slovenia] = await all('SELECT territories FROM simulation_states WHERE id = ?;', [scenario.sloveniaId]);
   const [federation] = await all('SELECT territories FROM simulation_states WHERE id = ?;', [scenario.federationId]);
 
   assert.equal(Number(serbia.territories), 88346, 'nosioc ne dobija federalni plijen');
-  assert.equal(Number(slovenia.territories), 20261 - battle.territoryTransfer, 'clanica koja se otcepila gubi teritoriju');
+  assert.equal(Number(slovenia.territories), 20261 - battle.territoryTransfer, 'članica koja se otcepila gubi teritoriju');
   assert.equal(Number(federation.territories), battle.territoryTransfer, 'osvojena teritorija ide konfederaciji privremeno');
   assert.equal(battle.completionReason, 'target_territory_taken');
-  assert.ok(battle.roundsPlayed > 1, 'granica gubitaka sprecava odluku bitke u jednom krugu');
-  assert.equal(detail.war.status, 'active', 'odbrana zadrzava rezerve pa rat nije zavrsen');
+  assert.ok(battle.roundsPlayed > 1, 'granica gubitaka sprečava odluku bitke u jednom krugu');
+  assert.equal(detail.war.status, 'active', 'odbrana zadržava rezerve pa rat nije završen');
 });
 
 test('samo vojske direktno pod konfederacijom ulaze u njenu bitku', async () => {
@@ -169,7 +169,7 @@ test('samo vojske direktno pod konfederacijom ulaze u njenu bitku', async () => 
 
   await assert.rejects(
     () => createBattleRecord(scenario.simulationId, scenario.warId, battlePayload(scenario, { attackerGroupIds: [croatianArmy.groupId] })),
-    /ne pripada vojskama aktivnih ucesnika/
+    /ne pripada vojskama aktivnih učesnika/
   );
 });
 

@@ -24,20 +24,20 @@ function normalizeBattleSide(value) {
 function normalizeBattlePayload(payloadValue) {
   const payload = ensureObjectPayload(payloadValue);
   const targetTerritory = parsePositiveInteger(payload.targetTerritory, 'Ciljana teritorija');
-  const backlineTerritory = parsePositiveInteger(payload.backlineTerritory, 'Zaledje napadaca');
+  const backlineTerritory = parsePositiveInteger(payload.backlineTerritory, 'Zaleđe napadača');
 
   if (targetTerritory > backlineTerritory) {
     throw validationError(
-      'Ciljana teritorija ne sme biti veca od zaledja koje napadac stavlja u bitku.',
+      'Ciljana teritorija ne smije biti veća od zaleđa koje napadač stavlja u bitku.',
       'target_exceeds_backline'
     );
   }
 
-  const attackerParticipantId = parsePositiveInteger(payload.attackerParticipantId, 'Vodeci napadac');
-  const defenderParticipantId = parsePositiveInteger(payload.defenderParticipantId, 'Ciljana odbrambena drzava');
+  const attackerParticipantId = parsePositiveInteger(payload.attackerParticipantId, 'Vodeći napadač');
+  const defenderParticipantId = parsePositiveInteger(payload.defenderParticipantId, 'Ciljana odbrambena država');
 
   if (attackerParticipantId === defenderParticipantId) {
-    throw validationError('Napadac i odbrana ne mogu biti isti ucesnik.', 'leading_actors_equal');
+    throw validationError('Napadač i odbrana ne mogu biti isti učesnik.', 'leading_actors_equal');
   }
 
   return {
@@ -46,7 +46,7 @@ function normalizeBattlePayload(payloadValue) {
     defenderParticipantId,
     attackerTerritorialStateId: parseOptionalPositiveInteger(
       payload.attackerTerritorialStateId,
-      'Teritorijalni nosilac napadaca'
+      'Teritorijalni nosilac napadača'
     ),
     defenderTerritorialStateId: parseOptionalPositiveInteger(
       payload.defenderTerritorialStateId,
@@ -54,7 +54,7 @@ function normalizeBattlePayload(payloadValue) {
     ),
     targetTerritory,
     backlineTerritory,
-    attackerGroupIds: normalizeIdList(payload.attackerGroupIds, 'Jedinice napadaca'),
+    attackerGroupIds: normalizeIdList(payload.attackerGroupIds, 'Jedinice napadača'),
     defenderGroupIds: normalizeIdList(payload.defenderGroupIds ?? [], 'Jedinice odbrane', { allowEmpty: true }),
     expectedVersion: parseOptionalPositiveInteger(payload.expectedVersion, 'Verzija rata'),
     mapPlacement: normalizeMapPlacement(payload.mapPlacement)
@@ -66,7 +66,7 @@ function normalizeMapPlacement(value) {
   const x = Number(value.x);
   const y = Number(value.y);
   if (!Number.isFinite(x) || !Number.isFinite(y)) {
-    throw validationError('Izabrani deo granice na mapi je neispravan.', 'invalid_battle_map_placement');
+    throw validationError('Izabrani dio granice na mapi je neispravan.', 'invalid_battle_map_placement');
   }
   const widthFactor = Number(value.widthFactor);
   return { x, y, widthFactor: Number.isFinite(widthFactor) ? widthFactor : null };
@@ -77,7 +77,7 @@ function normalizeReinforcementPayload(payloadValue) {
 
   return {
     side: normalizeBattleSide(payload.side),
-    groupIds: normalizeIdList(payload.groupIds, 'Jedinice pojacanja'),
+    groupIds: normalizeIdList(payload.groupIds, 'Jedinice pojačanja'),
     expectedVersion: parseOptionalPositiveInteger(payload.expectedVersion, 'Verzija bitke')
   };
 }
@@ -87,7 +87,7 @@ function normalizeWithdrawalPayload(payloadValue) {
 
   return {
     side: normalizeBattleSide(payload.side),
-    groupIds: normalizeIdList(payload.groupIds, 'Jedinice za povlacenje'),
+    groupIds: normalizeIdList(payload.groupIds, 'Jedinice za povlačenje'),
     expectedVersion: parsePositiveInteger(payload.expectedVersion, 'Verzija bitke')
   };
 }
@@ -114,7 +114,7 @@ async function getBattleDetailRecord(simulationIdValue, warIdValue, battleIdValu
   const detail = await findSimulationBattleDetail(simulationId, warId, battleId);
 
   if (!detail) {
-    throw notFoundError('Bitka nije pronadjena u ovom ratu.', 'battle_not_found');
+    throw notFoundError('Bitka nije pronađena u ovom ratu.', 'battle_not_found');
   }
 
   return detail;

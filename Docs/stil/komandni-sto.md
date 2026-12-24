@@ -120,6 +120,8 @@ Ploče su razmaknute 10–14 px, a od ivice ekrana 14 px (`--ks-rub`). Ugao je z
 | Zaglavlje tabele, oznaka uz broj | 14–15 px |
 | Najmanje slovo | 13 px |
 
+Svaka veličina slova u pikselima piše se kao `calc(15px * var(--ks-slovo))`, da prati izbor „Veličina teksta“ iz Podešavanja (REQ-SW-1456). Uz veća slova (1,1) ekran i dalje mora stati bez skrola stranice i bez odsječenog sadržaja. Traka koja je već puna do ruba štedi razmake u `text-size.css`.
+
 Dugmad i natpisi nisu ispisani velikim slovima.
 
 ## Dijelovi
@@ -138,19 +140,21 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 - **Izmjena:** kolone „Važi sada“ i „Nacrt“ u istom redu. Izmijenjeno polje ima narandžast ton. Čuvanje ostaje vidljivo na dnu ploče.
 - **Potvrda:** pojavljuje se na mjestu radnje i nudi sljedeći korak ili povratak u Središte.
 - **Prazno stanje:** kaže da ništa ne čeka, koji je sljedeći rok i gdje se ide dalje. Ploča se skupi na svoj sadržaj.
+- **Visina ploče (REQ-SW-1443):** `.ks-plate` je visoka koliko i sadržaj, najviše koliko i red. Samo mapa, grafikon i strana novina dobijaju `is-fill`. Ekran ne upisuje svoju visinu ploče.
 
 - **Zajednička odluka:** isti zahtjevi više strana su jedna depeša i jedna tabela. Red nosi posljedicu oba odgovora i sam odgovor, a zbir i jedno slanje stoje na dnu (REQ-SW-1410).
+- **Trajno pravilo:** pravi se iz same odluke, popunjeno izabranim odgovorom, i nikad se ne uključuje samo. Šta je pravilo uradilo piše u izvještaju poteza (REQ-SW-1444).
 
 ## Raspored usvojenih ekrana
 
 | Ekran | Raspored |
 | --- | --- |
-| Središte | kadar izabrane države sa vidljivim susjedstvom, rijekama i čitljivim oznakama naselja; desno spisak „Za ovaj potez“ u grupama „Ističe sada“, „Čeka odluku“ i „Može bolje“ (REQ-SW-1401), po jedno dugme u redu; ispod mape „Šta se promijenilo kod mene“: četiri broja sa razlikom i do dva domaća događaja; bez događaja je to jedan red (REQ-SW-1423) |
+| Središte | kadar izabrane države sa vidljivim susjedstvom, rijekama i čitljivim oznakama naselja; desno spisak „Za ovaj potez“ u grupama „Ističe sada“, „Čeka odluku“ i „Može bolje“ (REQ-SW-1401), po jedno dugme u redu; ispod mape „Šta se promijenilo kod mene“: četiri broja sa razlikom i do dva domaća događaja; bez događaja je to jedan red (REQ-SW-1423); ispod spiska „Stanje države“ sa četiri pokazatelja, a sa više od četiri zadatka u jednom redu (REQ-SW-1445) |
 | Država → Pregled | grafikon „Razvoj države“ sa događajima na liniji i ličnom kartom uz njega; pokazatelj ispod bira šta grafikon crta, a karta teritorije se ne ponavlja jer je na Središtu; desno odluke s karticama za obračun te ratove i odnose |
 | Država → Narod | četiri pokazatelja sa trendom i znakom rizika iznad ploča; lijevo zaposlenost, 2×2 činjenice, nacionalnosti i sortabilna tabela gradova; desno rizik odliva, izbor grada sa brojem univerziteta i pročišćeni izvještaj obrazovanja sa dijagnostikom i istorijom |
 | Grad | stalno zaglavlje sa identitetom, nezaposlenošću i kasom kartice; pregled stanovništva lijevo, gradske radnje desno; u registrima se lista i detalj pomjeraju odvojeno |
 | Država → Teritorija | registar gradova ili fabrika lijevo, pokazatelji i dostupne odluke desno; povratak iz dosijea zadržava registar, filter, sortiranje i fokus na stavci |
-| Odnosi | kartice Države, Pregovori i Arhiva; registar država lijevo, desno dosije sa odjeljcima Odnos, Sporazumi, Ambasada, Sunarodnici i Istorija |
+| Odnosi | kartice Države, Pregovori i Arhiva; registar država lijevo (republike su jedan red koji se otvara), desno dosije sa skalom odnosa (REQ-SW-1450) i odjeljcima Odnos, Sporazumi, Ambasada, Sunarodnici i Istorija |
 | Vojska → Pregled | tri ploče: koga imam (jedinice po vrsti, ljudi po sastavu), šta mi fali (ima, treba, stvarno fali i jedno dugme), koliko vrijedi i košta |
 | Vojska → Raspored | zaglavlje sa prikazom i vidom vojske, desno jedna ploča posla od 400 px. Stablo: organizacija lijevo, jednim klikom preko cijelog ekrana. Karta: preko cijele površine, a zaglavlje, ploča i alatke su na njoj. Spisak: jedinice po formacijama, pa mala karta |
 | Bitka | odnos snaga i odluke lijevo, mapa fronta desno; ispod tok bitke i gubici |
@@ -161,7 +165,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Ekonomija → Konfederacija | doprinosi i procjena priliva, pravila republika i budžetske preporuke na posebnim karticama |
 | Odnosi → Arhiva | hronologija i završeni predmeti svih država na odvojenim pločama |
 | Svijet → Odnosi i sporazumi | karta javnih odnosa svih država sa skalom crvenih i zelenih nijansi i spiskom tačnih vrijednosti; zasebna kartica važećih sporazuma |
-| Ekonomija | kartice, nalaz i računica u jednoj traci; ispod tok novca i kase kao kartice; desno uzrok i sljedeći korak |
+| Ekonomija | kartice, nalaz i računica u jednoj traci; ispod tok novca i kase kao kartice; desno uzrok, kasa kroz 12 poteza i do tri izračunata predloga (REQ-SW-1449) |
 | Odbrana → Pregled | kasa sa trakom troškova i manjak opreme lijevo, glavna radnja „Naruči“ na dnu; ministar, mandat i posljednje odluke desno, a na njihovom mjestu otvoreni detalj (REQ-SW-1411) |
 | Odbrana → Mandat | nosilac i kasa u traci sa karticama, smjernice lijevo, pravila „Važi sada / Nacrt“ desno |
 
@@ -193,6 +197,7 @@ Za parcijalno izdanje upotrijebi [postupak provjere i povratka](provjere-izdanja
 - [ ] Samostalna i Mrežna igra.
 - [ ] Obje palete boja.
 - [ ] Svaki podatak i radnja starog ekrana postoje u novom.
+- [ ] Tekst ima kvačice i ijekavicu; pretraga koristi `matchesSearch` iz `utils/searchText.js`, pa radi i bez kvačica (REQ-SW-1437).
 - [ ] Kontrast teksta najmanje 4,5:1, velikih naslova i ivica najmanje 3:1. Računa se nad najsvjetlijim dijelom ploče.
 - [ ] Tastatura: fokus je vidljiv, Esc zatvara meni i vraća fokus.
 - [ ] `prefers-reduced-motion` gasi prelaze.
@@ -281,7 +286,10 @@ Pripadnost, bazni grad i povratak su u drugoj traci, a rjeđi pokazatelji pod �
 ### Ratovi i bitke
 
 U registru su aktivni ratovi, pregovori i arhiva odvojeni. Izabrani predmet ima strane, stanje i direktnu radnju.
-Odluke bitke, odnos snaga i mapa fronta su u prvom prikazu, iznad toka rundi. Završeni dokumenti se otvaraju iz arhive.
+U miru se ekran otvara na „Prijetnjama“ (REQ-SW-1441): lijevo susjedi po opasnosti, sa riječju, oznakom i razlogom, desno prijedlog sa jednom
+glavnom radnjom, saveznici i ugovori koji ističu. Ploče su visoke koliko i sadržaj.
+Pregled rata (REQ-SW-1451) počinje tokom po bitkama, a ispod je jedna tabela: strana lijevo, kategorija u sredini, strana desno.
+Odluke bitke, odnos snaga i mapa fronta su u prvom prikazu, iznad toka rundi. Mapa fronta se otvara na radijusu bitke (REQ-SW-1452). Završeni dokumenti se otvaraju iz arhive.
 Povratak iz bitke koristi kameru mape ili prikaz vojske iz kojeg je bitka otvorena.
 Objava rata (REQ-SW-1392) ima dva koraka u istom prozoru. Procjena ima odnos snaga lijevo, a posljedice i povod za rat desno.
 Potvrda ponavlja posljedice, nudi naziv i jedina ima opasnu radnju „Objavi rat“. Igrač nikad ne vidi „Strana A/B“, nego
@@ -304,6 +312,7 @@ pomjeranje. Rok se piše kao „za 2 poteza (april 1952)“, a procijenjen iznos
 
 Pretraga i opseg stoje iznad liste. Izabrani red je označen i sažetak se prikazuje na susjednoj ploči.
 Povratak u registar koristi sačuvani filter i postavlja izabrani red u vidljivo područje.
+Registar država (REQ-SW-1442) ima šest kolona. Članice stoje uvučene pod svojom konfederacijom, brojevi su desno, a nula je prigušena crtica.
 Samo dozvoljeni zapisi imaju radnju otvaranja privatnog dosijea.
 Fabrike (REQ-SW-1388) počinju od igračevih, zbir prikazanih je u traci modula, a pravo pristupa piše samo u dosijeu, ne u svakom redu.
 Kompanije (REQ-SW-1389) imaju registar sa signalima tržišta ispod njega i dosije sa karticama odjeljaka. Jedinica iznosa piše jednom,
@@ -351,6 +360,10 @@ Tastatura prelazi direktno u čitač i nazad u arhivu, a u čitaču strelice, Pa
 
 ### Ulaz u igru
 
+**Nova igra (REQ-SW-1438, #884):** kartice načina igre popunjavaju ekran. Država se bira na karti preko lijevog dijela, a dugmad
+ispod karte nose isti izbor za tastaturu. Desni dosije ima redom: ime, težinu sa razlozima, činjenice, susjede, prvi cilj i radnje.
+Težina ima riječ, broj crtica i znak uz svaki razlog, pa ne zavisi od boje.
+
 Početni meni koristi kartu scenarija kao glavni vizuelni kadar. Brifing nastavka prikazuje partiju i poznatu ulogu.
 U Biblioteci je karta glavni kadar izabrane partije. Naslov i nastavak ostaju iznad karte i podataka.
 Zastor učitavanja prikazuje stvarnu fazu bez procjene trajanja. Greška nudi ponovni pokušaj i Biblioteku.
@@ -369,6 +382,14 @@ Poslije sata se redom otvaraju prikaz poteza, Hronika i izvještaj. Nikad nisu o
 dnu ploča sa spiskom promjena. Pokret na mapi uvijek prati i tekst. „Nastavi“ je jedina glavna radnja, a igra nikad ne čeka
 kraj animacije.
 
+**Veliki trenutak (REQ-SW-1439, #890)** je traka preko cijele igre, poslije prikaza na mapi i prije Hronike. Na krajevima su boje strana sa
+imenima ispod, a u sredini vrsta i datum, naslov od 68 px, jedna rečenica posljedice, „Nastavi“ i najviše jedna radnja. Bez ilustracija.
+Boje ulaze sa ivica, pa naslov, ukupno do 400 ms; uz smanjeno kretanje nema ulaska. Novi trenuci koriste isti ekran, najviše jedan po potezu.
+
+**Brza pretraga (REQ-SW-1440, #891)** je prozor od 860 px pri vrhu ekrana: polje, red sa brojem rezultata, pa grupe po najviše pet redova
+(lijevo naziv, desno opis). Izabrani red ima crtu lijevo i udubljenu podlogu. Novi ekran se u nju dodaje preko glavnog menija, a radnja koja
+nešto troši ili završava potez samo vodi na svoje dugme.
+
 **Izvještaj poteza (REQ-SW-1383)** slijedi kada igrač zatvori Hroniku i ostaje dok ga ne zatvori. Lijevo je kasa: stvarno i najavljeno stanje
 jedno pored drugog, pa tabela sa oba iznosa po stavci i zbirom na dnu. U sredini je šta je propalo i šta traži odgovor, a desno
 pokazatelji države, vijesti kod nas i jedna iz svijeta. Na dnu su „Riješi zahtjeve“, „Otvori hroniku“ i „Na Središte“; glavna je ona
@@ -383,6 +404,17 @@ Pauza drži Nastavi iznad ostalih radnji, a izlaz iz partije ispod odvojene lini
 Podrška prikazuje stranicu s koje je otvorena i čuva nacrt dok je meni otvoren.
 Tutorijal ističe kontrolu koja postoji na trenutnom ekranu. Kad kontrola nije dostupna, ostavlja korak s objašnjenjem
 i komandama za nastavak obilaska.
+
+Znak „?“ stoji uz naziv ekrana, u istom redu, i objašnjava samo taj ekran (REQ-SW-1446). Ekran bez objašnjenja nema znak. Ponuda
+obilaska prikazuje se jednom po partiji.
+
+### Editor mapa (REQ-SW-1461)
+
+Editor je preko cijelog ekrana, bez okvira partije. Ima jednu gornju traku (54 px) sa imenom mape, statusom i čuvanjem. Lijevo su
+koraci i svojstva mape, jer važe za sve korake. Desna ploča uvijek nosi alate ili izabrani predmet otvorenog koraka, a karta između
+njih popunjava ostatak ekrana. Korak koji ima podatke po državi nema dugu stranicu: spisak stoji lijevo, a uređuje se samo izabrana
+država, i taj izbor važi u svim koracima. Novi korak ili alat upisuje se i u popis
+[16-editor-mapa.md](../analysis/ui-ux-2.18/16-editor-mapa.md).
 
 ## Kako ekran prelazi na Komandni sto
 

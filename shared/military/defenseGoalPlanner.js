@@ -132,8 +132,8 @@ function describeGoals(world, goals) {
   return goals.map((goal) => {
     const target = goal.params.targetStateId ? ` ${world.stateNames?.get(goal.params.targetStateId) ?? goal.params.targetStateId}` : '';
     const labels = {
-      attack_state: 'napad na', defend_border: 'odbrana granice prema', liberate: 'oslobadjanje', defend_state: 'odbrana drzave',
-      prepare_attack: 'priprema napada na', capture_cities: 'zauzimanje trazenih gradova'
+      attack_state: 'napad na', defend_border: 'odbrana granice prema', liberate: 'oslobadjanje', defend_state: 'odbrana države',
+      prepare_attack: 'priprema napada na', capture_cities: 'zauzimanje traženih gradova'
     };
     const cities = goal.kind === 'capture_cities'
       ? ` (${goal.params.cityIds.map((id) => world.cities.find((city) => Number(city.id) === Number(id))?.name ?? id).join(', ')})`
@@ -193,7 +193,7 @@ function planArmyGoals(world, params, goalBias = null) {
     actions.push({ armyId: army.armyId, name: army.name, goals: desired, reason: `${army.name}: ${describeGoals(world, desired)}` });
   });
   const notes = ratioNote(world, params);
-  return { actions, notes: actions.length ? notes : [...notes, 'Ciljevi vojski su vec u skladu sa ratovima.'] };
+  return { actions, notes: actions.length ? notes : [...notes, 'Ciljevi vojski su već u skladu sa ratovima.'] };
 }
 
 export { assignEnemiesToArmies, forceRatioVersus, isManaged, planArmyGoals, resolveForceRatio, resolveForceRatios };

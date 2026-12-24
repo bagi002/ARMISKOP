@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { describeCity } from '../../../utils/ministryDirectiveUi';
 import DirectiveSwitch from './DirectiveSwitch';
+import { matchesSearch } from '../../../utils/searchText';
 
 const MODES = Object.freeze([
   { key: 'normal', label: 'Normalno' },
-  { key: 'priority', label: 'Prvo ovde' },
+  { key: 'priority', label: 'Prvo ovdje' },
   { key: 'excluded', label: 'Nikad' }
 ]);
 
@@ -27,7 +28,7 @@ function DirectiveCitiesTab({ ministry, draft, cities, plan, canEdit, onChange }
     priorityCityIds: mode === 'priority' ? [...draft.priorityCityIds, cityId] : draft.priorityCityIds.filter((id) => id !== cityId),
     excludedCityIds: mode === 'excluded' ? [...draft.excludedCityIds, cityId] : draft.excludedCityIds.filter((id) => id !== cityId)
   });
-  const visible = cities.filter((city) => city.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const visible = cities.filter((city) => matchesSearch(query, city.name));
 
   return (
     <div className="dir-tab-body">

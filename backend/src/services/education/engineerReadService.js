@@ -90,8 +90,8 @@ function resolveContribution(engineer, factory) {
 
 async function getSimulationEngineerRecord(simulationIdValue, engineerIdValue) {
   const simulation = await loadEconomySimulation(simulationIdValue);
-  const engineer = await findSimulationEngineer(simulation.id, parsePositiveInteger(engineerIdValue, 'ID inzenjera'));
-  if (!engineer) throw notFoundError('Inzenjer nije pronadjen u ovoj simulaciji.', 'engineer_not_found');
+  const engineer = await findSimulationEngineer(simulation.id, parsePositiveInteger(engineerIdValue, 'ID inženjera'));
+  if (!engineer) throw notFoundError('Inženjer nije pronađen u ovoj simulaciji.', 'engineer_not_found');
   const context = await loadEngineerContext(simulation.id);
   const presented = presentEngineer(engineer, context);
   const factory = context.factoryById.get(engineer.factoryId) ?? null;

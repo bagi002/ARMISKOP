@@ -15,7 +15,7 @@ async function resolveInvestmentPayer(simulationId, city, payload) {
   if (payload?.payer !== CONFEDERATION_PAYER) return city.stateId;
   const confederation = await findConfederationOfState(simulationId, city.stateId);
   if (!confederation) {
-    throw conflictError(`${city.stateName ?? 'Drzava'} nije clanica konfederacije, pa ulaganje placa sama.`, 'payer_not_confederation');
+    throw conflictError(`${city.stateName ?? 'Država'} nije članica konfederacije, pa ulaganje plaća sama.`, 'payer_not_confederation');
   }
   return confederation.id;
 }

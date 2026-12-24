@@ -2,6 +2,7 @@ import ConfederationContributionsCard from './ConfederationContributionsCard';
 import ConfederationBudgetRecommendationCard from './ConfederationBudgetRecommendationCard';
 import ConfederationBudgetRequestsCard from './ConfederationBudgetRequestsCard';
 import ConfederationRulesCard from './ConfederationRulesCard';
+import DemandRulesCard from './DemandRulesCard';
 import StateBudgetPotsCard from './StateBudgetPotsCard';
 import StateLoansCard from './StateLoansCard';
 import StateMoneyFlowView from './economy/StateMoneyFlowView';
@@ -25,6 +26,7 @@ function StateEconomyReport({ view, record, ...props }) {
         contributionsTotal={record.confederationContributionsTotal ?? 0} onChanged={onChanged}
         rulesCard={(
           <>
+            <DemandRulesCard simulationId={simulationId} stateId={stateId} />
             <ConfederationRulesCard simulationId={simulationId} stateId={stateId} />
             <ConfederationBudgetRequestsCard simulationId={simulationId} stateId={stateId} />
           </>

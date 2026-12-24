@@ -82,7 +82,7 @@ async function ensureIndependenceWarEntryAllowed(warId, stateIds) {
   const foreign = stateIds.map(Number).filter((stateId) => !rule.allowed.has(stateId));
   if (foreign.length === 0) return;
   throw conflictError(
-    'U rat za nezavisnost ili ustanak ne ulaze trece drzave; mogu slati novac, naoruzanje i dobrovoljce zaracenoj strani.',
+    'U rat za nezavisnost ili ustanak ne ulaze treće države; mogu slati novac, naoružanje i dobrovoljce zaraćenoj strani.',
     FOREIGN_ENTRY_ERROR_CODE
   );
 }

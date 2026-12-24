@@ -90,7 +90,7 @@ function threatenedCitySectors(world, goal) {
     .filter((entry) => entry.threat > 0)
     .map(({ city, threat }) => ({
       goalId: goal.id, priority: goal.priority, mode: 'defend', center: city.cell, threat, target: null,
-      label: `Ugrozen grad ${cityLabel(city)}`, strategic: true
+      label: `Ugrožen grad ${cityLabel(city)}`, strategic: true
     }));
 }
 
@@ -102,11 +102,11 @@ function detachedAttackSectors(world, goal, targetId, notes) {
   const name = (names instanceof Map ? names.get(targetId) : names?.[targetId]) ?? `#${targetId}`;
   if (!reach.city) return [];
   if (!reach.reachable) {
-    notes.push(`Napad na ${name}: nema zajednicke granice, najblizi grad ${cityLabel(reach.city.item)} je ${Math.round(reach.city.km)} km`
-      + ` od nase teritorije (domet ${ATTACK_REACH_KM} km) - bez dubokog prodora.`);
+    notes.push(`Napad na ${name}: nema zajedničke granice, najbliži grad ${cityLabel(reach.city.item)} je ${Math.round(reach.city.km)} km`
+      + ` od naše teritorije (domet ${ATTACK_REACH_KM} km) - bez dubokog prodora.`);
     return [];
   }
-  notes.push(`Napad: nema zajednicke granice, cilj je ${cityLabel(reach.city.item)} (${Math.round(reach.city.km)} km od nase teritorije).`);
+  notes.push(`Napad: nema zajedničke granice, cilj je ${cityLabel(reach.city.item)} (${Math.round(reach.city.km)} km od naše teritorije).`);
   return cityAttackSectors(world, goal, [reach.city.item], 'Napad');
 }
 
@@ -130,14 +130,14 @@ function goalSectors(world, goal, notes) {
     case 'attack_state': {
       const targetId = Number(params.targetStateId);
       if (!world.enemyStates.has(targetId)) {
-        notes.push(`Napad: drzava #${targetId} nije neprijatelj u aktivnom ratu.`);
+        notes.push(`Napad: država #${targetId} nije neprijatelj u aktivnom ratu.`);
         return [];
       }
       const percent = capturedPercent(world, goal);
       const reached = percent >= Number(params.maxTerritoryPercent);
       if (reached) notes.push(`Napad zaustavljen: zauzeto ${percent.toFixed(1)}% teritorije mete.`);
       const targetSet = new Set([targetId]);
-      const sectors = frontSectors(world, world.ownStates, targetSet, goal, reached ? 'defend' : 'attack', reached ? 'Drzi liniju' : 'Napad')
+      const sectors = frontSectors(world, world.ownStates, targetSet, goal, reached ? 'defend' : 'attack', reached ? 'Drži liniju' : 'Napad')
         .map((sector) => (reached ? sector : { ...sector, target: resolveAttackTarget(world, sector.center, targetSet) }));
       if (sectors.length || reached) return sectors;
       return detachedAttackSectors(world, goal, targetId, notes);
@@ -166,7 +166,7 @@ function goalSectors(world, goal, notes) {
     case 'help_ally': {
       const allyId = Number(params.allyStateId);
       const allyEnemies = new Set((world.relations.enemies[String(allyId)] ?? []).map(Number));
-      return frontSectors(world, new Set([allyId]), allyEnemies, goal, 'support', 'Pomoc savezniku')
+      return frontSectors(world, new Set([allyId]), allyEnemies, goal, 'support', 'Pomoć savezniku')
         .filter((sector) => world.isAllowed(sector.center));
     }
     case 'strategic_reserve':

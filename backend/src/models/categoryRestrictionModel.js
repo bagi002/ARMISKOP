@@ -33,7 +33,7 @@ function buildConfederationRestrictions(rules, held) {
     .map(({ category }) => ({
       source: 'confederation', sourceLabel: rules.confederationName ?? 'Konfederacija', category,
       kind: limits[category] === 0 ? 'ban' : 'limit', limit: limits[category],
-      current: held[category] ?? 0, detail: 'Limit konfederacije; zatecena vojska iznad limita ostaje, zabranjen je novi priliv'
+      current: held[category] ?? 0, detail: 'Limit konfederacije; zatečena vojska iznad limita ostaje, zabranjen je novi priliv'
     }));
 }
 

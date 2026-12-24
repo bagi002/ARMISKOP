@@ -36,7 +36,7 @@ function resolveMapEscape(layers, { isOtherLayerOpen = false, isRepeat = false, 
 }
 
 function resolveMapPickOptions({ pending, isAirOnly }, { contextMenu }) {
-  return { preferCity: ['garrison', 'rebase'].includes(pending?.type) || (contextMenu && isAirOnly) };
+  return { preferCity: ['garrison', 'rebase'].includes(pending?.type) || (contextMenu && isAirOnly), byCell: Boolean(pending) };
 }
 
 function findState(states, stateId) {

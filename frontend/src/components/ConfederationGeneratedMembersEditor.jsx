@@ -16,7 +16,7 @@ function ConfederationGeneratedMembersEditor({
 }) {
   const rows = ensureTrailingGeneratedMemberDraft(memberDrafts ?? []);
   const territoryTotal = calculateGeneratedMemberTerritoryTotal(rows);
-  const hasTerritoryTarget = Number.isFinite(Number(territoryTarget));
+  const hasTerritoryTarget = territoryTarget !== null && Number.isFinite(Number(territoryTarget));
   const territoryDifference = hasTerritoryTarget ? Number(territoryTarget) - territoryTotal : null;
 
   const handleMemberChange = (index, field, value) => {
@@ -65,7 +65,7 @@ function ConfederationGeneratedMembersEditor({
               type="text"
               value={memberDraft.name}
               onChange={(event) => handleMemberChange(index, 'name', event.target.value)}
-              placeholder="npr. Severna oblast"
+              placeholder="npr. Sjeverna oblast"
             />
           </label>
 

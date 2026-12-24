@@ -14,11 +14,11 @@ import { assignConfederationTerritory } from './confederation/confederationRepub
 import { repatriateEngineersOnConfederationExit } from '../services/confederation/confederationEngineerRepatriation.js';
 
 async function applyReparationClause(context, clause, sequenceNumber) {
-  const debtor = resolveBoundParticipant(context.participantRowById, context.signatoryIds, clause.debtorParticipantId, 'Duznik reparacije');
-  const creditor = resolveBoundParticipant(context.participantRowById, context.signatoryIds, clause.creditorParticipantId, 'Poverilac reparacije');
+  const debtor = resolveBoundParticipant(context.participantRowById, context.signatoryIds, clause.debtorParticipantId, 'Dužnik reparacije');
+  const creditor = resolveBoundParticipant(context.participantRowById, context.signatoryIds, clause.creditorParticipantId, 'Povjerilac reparacije');
 
   if (Number(debtor.id) === Number(creditor.id)) {
-    throw validationError('Duznik i poverilac reparacije moraju biti razliciti.', 'invalid_reparation_actors');
+    throw validationError('Dužnik i povjerilac reparacije moraju biti različiti.', 'invalid_reparation_actors');
   }
 
   const clauseId = await insertPeaceClause(context.simulationId, context.agreementId, sequenceNumber, {
@@ -70,8 +70,8 @@ async function applyConfederationClause(context, clause, sequenceNumber) {
     [context.simulationId, clause.memberStateId, clause.memberStateId]
   );
 
-  if (!membership) throw conflictError('Drzava vise nije clanica izabrane konfederacije.', 'membership_changed');
-  if (activeBattle) throw conflictError('Clanica je teritorijalni nosilac aktivne bitke.', 'member_has_active_battle');
+  if (!membership) throw conflictError('Država više nije članica izabrane konfederacije.', 'membership_changed');
+  if (activeBattle) throw conflictError('Članica je teritorijalni nosilac aktivne bitke.', 'member_has_active_battle');
 
   await run('DELETE FROM simulation_confederation_members WHERE simulation_id = ? AND confederation_state_id = ? AND member_state_id = ?;',
     [context.simulationId, confederation.state_id, clause.memberStateId]);

@@ -127,7 +127,7 @@ test('Podešavanja: klizač „Muzika“ i sljedeća numera postoje samo kad igr
   player.unlock();
   const view = await mount(React.createElement(Settings, { onBack: () => assert.fail('nije tražen povratak'), player }));
   t.after(async () => { player.applyVolume(0); await view.unmount(); });
-  for (let step = 0; step < 3; step += 1) await press('ArrowDown');
+  for (let step = 0; step < 5; step += 1) await press('ArrowDown');
   assert.equal(document.activeElement.getAttribute('data-menu-key'), 'music');
   assert.match(view.container.textContent, /Muzika: 30.*Svira: Numera a · Autor/);
   await press('Enter');

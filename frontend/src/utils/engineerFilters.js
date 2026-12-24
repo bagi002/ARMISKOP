@@ -1,5 +1,6 @@
 import { matchesStateFilter } from './stateFilterUi.js';
 import { orientCompare, readSortDirection, withParam } from './educationDirectoryUi.js';
+import { matchesSearch } from './searchText.js';
 
 const STATUS_FILTERS = Object.freeze([
   { value: '', label: 'Svi' },
@@ -39,11 +40,10 @@ function matchesStatus(engineer, status) {
 }
 
 function matchesQuery(engineer, query) {
-  return !query || [engineer.fullName, engineer.factoryName, engineer.cityName, engineer.universityName]
-    .some((value) => String(value ?? '').toLocaleLowerCase('sr').includes(query));
+  return matchesSearch(query, engineer.fullName, engineer.factoryName, engineer.cityName, engineer.universityName);
 }
 
-// Država filtrira po državi u kojoj inženjer radi ili čije je državljanstvo.
+// Država filtrira po državi u kojoj inženjer radi ili čije je državljanstvo; ?place=work ostavlja samo rad u državi (REQ-SW-1448).
 // Perk filtrira po ključu perka ili po ministarstvu ("ministry:<ključ>").
 function matchesPerk(engineer, perk) {
   if (!perk) return true;
@@ -51,12 +51,12 @@ function matchesPerk(engineer, perk) {
   return engineer.perkKey === perk;
 }
 
-function filterEngineers(engineers, { query, stateIds = null, skill, perk, status, sort, direction }) {
+function filterEngineers(engineers, { query, stateIds = null, place = '', skill, perk, status, sort, direction }) {
   const normalizedQuery = String(query ?? '').trim().toLocaleLowerCase('sr');
   const option = SORT_BY_KEY.get(sort) ?? SORT_BY_KEY.get('level');
   const compare = orientCompare(option.compare, direction ?? option.direction, option.direction);
   return engineers
-    .filter((engineer) => matchesStateFilter(stateIds, engineer.workStateId, engineer.homeStateId))
+    .filter((engineer) => matchesStateFilter(stateIds, engineer.workStateId, place === 'work' ? null : engineer.homeStateId))
     .filter((engineer) => !skill || engineer.skill === skill)
     .filter((engineer) => matchesPerk(engineer, perk))
     .filter((engineer) => matchesStatus(engineer, status))
@@ -71,6 +71,7 @@ function readEngineerFilters(searchParams) {
   return {
     query: searchParams.get('q') ?? '',
     stateId: searchParams.get('state') ?? '',
+    place: searchParams.get('place') === 'work' ? 'work' : '',
     skill: searchParams.get('skill') ?? '',
     perk: searchParams.get('perk') ?? '',
     status: searchParams.get('status') ?? '',

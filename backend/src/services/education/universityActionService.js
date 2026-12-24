@@ -40,7 +40,7 @@ async function runUniversityAction(simulationIdValue, cityIdValue, action) {
 
 async function loadUniversityOrThrow(city, universityIdValue) {
   const university = await findCityUniversity(city.id, parsePositiveInteger(universityIdValue, 'ID univerziteta'));
-  if (!university) throw notFoundError('Univerzitet nije pronadjen u ovom gradu.', 'university_not_found');
+  if (!university) throw notFoundError('Univerzitet nije pronađen u ovom gradu.', 'university_not_found');
   return university;
 }
 
@@ -48,7 +48,7 @@ async function loadUniversityOrThrow(city, universityIdValue) {
 function buildCityUniversity(simulationId, cityId, payload) {
   return runUniversityAction(simulationId, cityId, async (simulation, city) => {
     if (isCityOccupied(await findSimulationMap(simulation.id), city)) {
-      throw conflictError('Univerzitet se ne moze graditi u okupiranom gradu.', 'city_occupied');
+      throw conflictError('Univerzitet se ne može graditi u okupiranom gradu.', 'city_occupied');
     }
     const existing = await listCityUniversities(city.id);
     const { name, skillWeights } = normalizeUniversityBuild(payload, pickDefaultUniversityName(city.name, existing.length));

@@ -5,7 +5,7 @@ import { hasMeaningfulLead } from './occupationLeadPolicy.js';
 const PEACE_TEMPLATES = Object.freeze({
   1: { key: 'ceasefire', label: 'Prekid vatre' },
   2: { key: 'status_quo', label: 'Mir status quo (granice prije rata)' },
-  3: { key: 'keep_occupied', label: 'Mir "zadrzi okupirano"' }
+  3: { key: 'keep_occupied', label: 'Mir "zadrži okupirano"' }
 });
 
 // Uslovi ponude iz parametara opcije foreign.peaceTerms; bez opcije prekid vatre premijera.
@@ -33,7 +33,7 @@ function describePeaceTerms(terms) {
   const label = Object.values(PEACE_TEMPLATES).find((entry) => entry.key === terms.template)?.label ?? 'Prekid vatre';
   const parts = [SECESSION_OUTCOMES[terms.secessionOutcome] ?? (terms.template === 'ceasefire' ? `${label} na ${terms.ceasefireTurns} poteza` : label)];
   if (terms.reparationsPercent > 0) {
-    const verb = terms.reparationsPayer === 'receiver' ? 'trazi reparacije' : 'nudi reparacije';
+    const verb = terms.reparationsPayer === 'receiver' ? 'traži reparacije' : 'nudi reparacije';
     parts.push(`${verb} ${terms.reparationsPercent}% bruto prihoda ${terms.reparationsTurns} poteza`);
   }
   return parts.join(', ');
@@ -48,7 +48,7 @@ function evaluatePeaceTerms(terms, { weHold, theyHold, weLost, exhausted = false
   if (terms.reparationsPercent >= params.acceptReparationsPercent) {
     if (terms.reparationsPayer === 'receiver') {
       if (!weLost) {
-        return { verdict: 'reject', reason: `traze da placamo reparacije ${terms.reparationsPercent}% bruto prihoda` };
+        return { verdict: 'reject', reason: `traže da plaćamo reparacije ${terms.reparationsPercent}% bruto prihoda` };
       }
     } else {
       return { verdict: 'favorable', reason: `nudi reparacije ${terms.reparationsPercent}% bruto prihoda` };
@@ -56,22 +56,22 @@ function evaluatePeaceTerms(terms, { weHold, theyHold, weLost, exhausted = false
   }
   if (terms.template === 'keep_occupied' && params.rejectKeepOccupied && them > us && !weLost) {
     if (exhausted) {
-      return { verdict: 'acceptable', reason: 'iscrpljenost: pristajemo na zadrzavanje okupiranog' };
+      return { verdict: 'acceptable', reason: 'iscrpljenost: pristajemo na zadržavanje okupiranog' };
     }
-    return { verdict: 'reject', reason: `"zadrzi okupirano" a protivnik drzi vise (${them} prema ${us} celija)` };
+    return { verdict: 'reject', reason: `"zadrži okupirano" a protivnik drži više (${them} prema ${us} ćelija)` };
   }
   // Stvarna prednost: odbij prazan prekid vatre i kad je kasa u minusu (REQ-SW-547, REQ-SW-563).
   if (terms.template === 'ceasefire' && hasMeaningfulLead(us, them)) {
     return {
       verdict: 'reject',
-      reason: `prekid vatre bez zadrzavanja dok drzimo prednost (${us} prema ${them} celija)`
+      reason: `prekid vatre bez zadržavanja dok držimo prednost (${us} prema ${them} ćelija)`
     };
   }
   if (terms.template === 'status_quo' && them > us) {
-    return { verdict: 'favorable', reason: `status quo vraca nase celije (${them})` };
+    return { verdict: 'favorable', reason: `status quo vraća naše ćelije (${them})` };
   }
   if (terms.template === 'keep_occupied' && us > them) {
-    return { verdict: 'favorable', reason: `zadrzavamo ${us} celija protivnika` };
+    return { verdict: 'favorable', reason: `zadržavamo ${us} ćelija protivnika` };
   }
   return { verdict: 'acceptable', reason: describePeaceTerms(terms) };
 }

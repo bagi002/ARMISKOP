@@ -63,7 +63,7 @@ test('naredjenja daje posiljalac, primalac i ostale izmjene su odbijeni', async 
 
   await issueGroupOrderRecord(simulationId, armyId, unit.groupId, { type: 'hold' });
   assert.equal(JSON.parse((await unitRow(unit.groupId)).map_order).issuedBy, 'player');
-  await assert.rejects(() => issueGroupOrder(simulationId, armyId, unit.groupId, { type: 'hold' }, { issuedBy: 'general' }), /komanduje posiljalac/);
+  await assert.rejects(() => issueGroupOrder(simulationId, armyId, unit.groupId, { type: 'hold' }, { issuedBy: 'general' }), /komanduje pošiljalac/);
 });
 
 test('drugi igrac nije primalac; jedinica ide samo AI savezniku ili svojoj drzavi', async () => {
@@ -71,7 +71,7 @@ test('drugi igrac nije primalac; jedinica ide samo AI savezniku ili svojoj drzav
   await run("UPDATE simulations SET mode = 'multiplayer' WHERE id = ?;", [scenario.simulationId]);
   await seat(scenario.simulationId, scenario.savezId, 'A', 0);
   await seat(scenario.simulationId, scenario.severId, 'B', 1);
-  await assert.rejects(() => send(scenario), /drugi igrac/);
+  await assert.rejects(() => send(scenario), /drugi igrač/);
   await run('UPDATE simulation_states SET player_id = NULL WHERE id = ?;', [scenario.severId]);
   assert.equal((await send(scenario)).deployment.status, 'active');
 });

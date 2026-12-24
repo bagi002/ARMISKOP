@@ -11,9 +11,9 @@ function ModeTileBody({ item, desk }) {
   const { mode, disabled } = item;
   return (
     <>
-      {disabled ? <span className="mm-mode-status">{desk ? 'Kreiranje pauzirano' : 'Uskoro'}</span> : mode.isBeta ? <span className="mm-tile-ribbon">Beta</span> : null}
+      {disabled ? <span className="mm-mode-status">{desk ? 'Kreiranje pauzirano' : 'Uskoro'}</span> : mode.isBeta && !desk ? <span className="mm-tile-ribbon">Beta</span> : null}
       <GameModeIcon modeKey={mode.key} />
-      <span className="mm-tile-title">{mode.title}</span>
+      <span className="mm-tile-title">{mode.title}{desk && mode.isBeta ? <> <span className="mm-tile-beta">Beta</span></> : null}</span>
       <span className="mm-tile-players">{mode.players}</span>
       <span className="mm-tile-summary">{mode.summary}</span>
     </>

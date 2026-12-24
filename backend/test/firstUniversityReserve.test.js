@@ -45,8 +45,8 @@ test('rezerva usred stednje nije visak koji pokriva zelju', () => {
   assert.equal(education.fromBalance, 0);
   assert.equal(education.desired, 160_325);
   assert.ok(plan.shares.education >= 50, `obrazovanje ${plan.shares.education}%`);
-  assert.ok(!plan.notes.some((note) => note.startsWith('Zelju vec pokriva')));
-  assert.ok(plan.notes.some((note) => note.includes('rezervisano 39.675 EUR od 200.000 EUR') && note.includes('fali jos 160.325 EUR')));
+  assert.ok(!plan.notes.some((note) => note.startsWith('Želju već pokriva')));
+  assert.ok(plan.notes.some((note) => note.includes('rezervisano 39.675 EUR od 200.000 EUR') && note.includes('fali još 160.325 EUR')));
 });
 
 test('u ratu obrazovanje zadrzava prednost, a vojska dobija ostatak', () => {
@@ -63,7 +63,7 @@ test('cilj prati mandat; mandat koji ne moze graditi daje razlog, a univerzitet 
   assert.deepEqual(reserveAt(39_675), { target: 200_000, reserved: 39_675, missing: 160_325, blockedReason: null });
   assert.deepEqual([reserveAt(900_000).reserved, reserveAt(900_000).missing], [200_000, 0]);
   assert.match(reserveAt(10, directive({ budgetSharePercent: 10 })).blockedReason, /1\.500\.000 EUR/);
-  assert.match(reserveAt(10, directive({ budgetSharePercent: 0 })).blockedReason, /ne dozvoljava trosenje/);
+  assert.match(reserveAt(10, directive({ budgetSharePercent: 0 })).blockedReason, /ne dozvoljava trošenje/);
   assert.match(reserveAt(10, { ...directive(), enabled: false }).blockedReason, /nema mandat/);
   assert.equal(reserveAt(10, directive(), [town([{ id: 1, name: 'U', level: 1, xp: 0 }])]), null);
 });
@@ -82,7 +82,7 @@ test('zelja ministra je ono sto fali i kad kasa predje priliv ciklusa', async ()
   };
   const desire = await ministryDesire('education', context, stateId, 35_000, 1_400, 120_000, 0, 4, 60_000);
   assert.equal(desire.desired, 80_000);
-  assert.ok(!desire.reasons.some((reason) => reason.includes('vec pokriva')));
+  assert.ok(!desire.reasons.some((reason) => reason.includes('već pokriva')));
 });
 
 test('prikaz budzeta: rezervisano, fali i razlog; nestaje sa prvim univerzitetom', async () => {

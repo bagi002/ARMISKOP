@@ -38,7 +38,7 @@ function resolveAnnualPlan({ previousPlan, yearlyOrders, freeStock, forecast, so
     return { plan: Math.round(Math.max(orders, Number(forecast || 0) * 4)), decision: 'novi plan' };
   }
   if ((orders >= plan * 1.1 && (coverage ?? 0) < 1) || (Number(soldOutTurns) >= 3 && Number(utilization) >= 0.85)) {
-    return { plan: Math.round(Math.max(orders, plan * 1.25)), decision: 'povecanje plana' };
+    return { plan: Math.round(Math.max(orders, plan * 1.25)), decision: 'povećanje plana' };
   }
   if (orders < plan * 0.3 && (coverage === null || coverage > 4)) {
     return { plan: Math.round(plan * 0.5), decision: 'smanjenje plana 50%' };
@@ -46,7 +46,7 @@ function resolveAnnualPlan({ previousPlan, yearlyOrders, freeStock, forecast, so
   if (orders < plan * 0.7 && (coverage === null || coverage > 2)) {
     return { plan: Math.round(plan * 0.75), decision: 'smanjenje plana 25%' };
   }
-  return { plan, decision: 'plan zadrzan' };
+  return { plan, decision: 'plan zadržan' };
 }
 
 // Traznja poteza iz ugovora (REQ-SW-192): kolicina ugovora rasporedjena na poteze od potpisa do poslednje serije.

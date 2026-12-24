@@ -9,8 +9,8 @@ import {
 const EMPTY = { status: 'loading', report: null, error: '' };
 
 // Izvještaj posljednjeg poteza za igrača (REQ-SW-1383). Poslije poteza sačeka prikaz na mapi i Hroniku, pa se otvori i
-// ostaje dok ga igrač ne zatvori; zatvoren izvještaj se poslije osvježavanja ne otvara sam.
-function useTurnReport(simulationId, multiplayer, { isHolding = false, isAutomatic = true } = {}) {
+// ostaje dok ga igrač ne zatvori; onLoaded javlja učitan izvještaj velikom trenutku (REQ-SW-1439); zatvoren izvještaj se poslije osvježavanja ne otvara sam.
+function useTurnReport(simulationId, multiplayer, { isHolding = false, isAutomatic = true, onLoaded, isMomentHolding = false } = {}) {
   const playerId = multiplayer.usesSeats && !multiplayer.isLoading ? multiplayer.player?.id ?? null : null;
   const isEnabled = playerId !== null;
   const [record, setRecord] = useState(EMPTY);
@@ -22,6 +22,8 @@ function useTurnReport(simulationId, multiplayer, { isHolding = false, isAutomat
   const fresh = useRef(false);
   const automatic = useRef(isAutomatic);
   automatic.current = isAutomatic;
+  const announce = useRef(onLoaded);
+  announce.current = onLoaded;
 
   const load = useCallback(async () => {
     run.current += 1;
@@ -29,20 +31,22 @@ function useTurnReport(simulationId, multiplayer, { isHolding = false, isAutomat
     setRecord((current) => ({ ...current, status: 'loading', error: '' }));
     try {
       const report = await fetchTurnReport(simulationId);
-      if (id !== run.current) return { isLoaded: false };
+      if (id !== run.current) return { isLoaded: false, isStale: true };
       setRecord({ status: 'ready', report, error: '' });
       return { isLoaded: true, report };
     } catch (error) {
       if (id === run.current) setRecord((current) => ({ ...current, status: 'error', error: error?.message || 'Izvještaj trenutno nije dostupan.' }));
-      return { isLoaded: false };
+      return { isLoaded: false, isStale: id !== run.current };
     } finally {
       if (id === run.current) setChecking(false);
     }
   }, [simulationId]);
 
   const check = useCallback(async () => {
-    const { isLoaded, report } = await load();
+    const { isLoaded, isStale, report } = await load();
+    if (!isStale && !isLoaded) announce.current?.(undefined, false);
     if (!isLoaded) return;
+    if (!isStale) announce.current?.(report, fresh.current);
     if (!report) {
       // Prije prvog izvještaja pamti se početak, da se prvi otvori i kad se stranica u međuvremenu osvježi.
       if (readReportMarker(simulationId, playerId) === null) writeReportMarker(simulationId, playerId, 0);
@@ -111,7 +115,7 @@ function useTurnReport(simulationId, multiplayer, { isHolding = false, isAutomat
   const isTurnLoading = Boolean(multiplayer.turnChanged && !multiplayer.turnLoadFailed);
   const isBlocking = isEnabled && (isTurnLoading || isChecking || waitingTurn !== null || isOpen);
   const coveredTurn = isEnabled ? record.report?.turnNumber ?? null : null;
-  const controls = useMemo(() => (isEnabled ? { isBlocking, isOpen, coveredTurn, open, record, reload: load } : null), [coveredTurn, isBlocking, isEnabled, isOpen, load, open, record]);
+  const controls = useMemo(() => (isEnabled ? { isBlocking, isOpen, isMomentHolding, coveredTurn, open, record, reload: load } : null), [coveredTurn, isBlocking, isEnabled, isMomentHolding, isOpen, load, open, record]);
   return {
     controls, expect, close, reload: load, record, isOpen: isEnabled && isOpen,
     // Kratki sažetak poteza ostaje samo tamo gdje izvještaja nema: u GM partiji i kad se nije učitao.

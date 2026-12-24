@@ -16,7 +16,7 @@ function listPeaceBurdens(peace, { aiStateId, participantIds }) {
   const burdens = [];
   for (const clause of peace?.clauses ?? []) {
     if (clause.type === 'territory_transfer' && hasAny(ids, clause.fromParticipantId)) burdens.push('predaja teritorije');
-    if (['reparation', 'income_tribute'].includes(clause.type) && hasAny(ids, clause.debtorParticipantId)) burdens.push('placanje reparacija');
+    if (['reparation', 'income_tribute'].includes(clause.type) && hasAny(ids, clause.debtorParticipantId)) burdens.push('plaćanje reparacija');
     if (clause.type === 'lump_sum_payment' && hasAny(ids, clause.payerParticipantId)) burdens.push('jednokratna isplata');
     if (['disarmament', 'arms_limitation'].includes(clause.type) && hasAny(ids, clause.participantId)) burdens.push('razoruzanje');
   }
@@ -37,6 +37,6 @@ function decideAiPeace({ base, lost, burdens }) {
   return verdict(true, burdens.length ? `gubimo rat, prihvatamo uslove (${burdens.join(', ')})` : base.reason);
 }
 
-const UNKNOWN_CONSENT = Object.freeze(verdict(false, 'AI drzava ne prihvata ovu vrstu predloga'));
+const UNKNOWN_CONSENT = Object.freeze(verdict(false, 'AI država ne prihvata ovu vrstu predloga'));
 
 export { UNKNOWN_CONSENT, decideAiPeace, listPeaceBurdens };

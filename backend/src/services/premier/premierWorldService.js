@@ -80,7 +80,7 @@ async function loadPremierWorld(simulationId, stateId) {
 function resolveCapitalHeld(world) {
   if (!world.capital || world.capital.cell === null) return 'bez glavnog grada';
   const holder = world.holderByCell.get(world.capital.cell);
-  return holder !== undefined && world.ownStates.has(Number(holder)) ? 'drzi' : `drzi ${holder}`;
+  return holder !== undefined && world.ownStates.has(Number(holder)) ? 'drzi' : `drži ${holder}`;
 }
 
 // Potpis stanja za vanredne okidace budzeta (REQ-SW-412).
@@ -95,4 +95,4 @@ function buildBudgetSignature(world) {
   };
 }
 
-export { buildBudgetSignature, loadPremierWorld };
+export { buildBudgetSignature, loadNeighbors, loadPremierWorld };

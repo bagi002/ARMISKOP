@@ -35,10 +35,10 @@
 }
 .weapon-card-category {
   position: absolute; top: 0.55rem; left: 0.6rem; padding: 0.1rem 0.5rem; border-radius: 0;
-  background: color-mix(in srgb, var(--weapon-tone) 28%, var(--ui-surface)); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.05em;
+  background: color-mix(in srgb, var(--weapon-tone) 28%, var(--ui-surface)); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.05em;
 }
 .weapon-card-badges { position: absolute; top: 0.55rem; right: 0.6rem; display: flex; gap: 0.3rem; }
-.weapon-badge { padding: 0.1rem 0.45rem; border-radius: 0; font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; background: var(--ui-surface); }
+.weapon-badge { padding: 0.1rem 0.45rem; border-radius: 0; font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; background: var(--ui-surface); }
 .weapon-badge.new { background: var(--ui-primary); color: var(--ui-on-primary); }
 .weapon-badge.discount { color: var(--ui-green); }
 .weapon-badge.surcharge { color: var(--ui-red); }
@@ -46,7 +46,7 @@
 .weapon-card-body header h3 { margin: 0; font: 600 1.05rem var(--ui-font-display); letter-spacing: var(--ui-title-tracking); text-transform: var(--ui-title-case); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .weapon-card-body header p { margin: 0.1rem 0 0; color: var(--ui-dim); font-size: 0.85rem; }
 .weapon-card-tags { display: flex; gap: 0.3rem; flex-wrap: wrap; }
-.weapon-card-tags span { padding: 0.05rem 0.45rem; border: 1px solid var(--ui-line); background: transparent; color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
+.weapon-card-tags span { padding: 0.05rem 0.45rem; border: 1px solid var(--ui-line); background: transparent; color: var(--ui-dim); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .weapon-card-tags span.held { color: var(--ui-red); }
 
 .weapon-stat-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }

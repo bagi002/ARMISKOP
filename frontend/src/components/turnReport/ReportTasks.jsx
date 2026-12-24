@@ -16,6 +16,17 @@ export function ReportExpired({ items }) {
   );
 }
 
+// Šta su trajna pravila odgovorila umjesto igrača (REQ-SW-1444); bez pravila nema ni ploče.
+export function ReportRules({ rows }) {
+  if (!rows.length) return null;
+  return (
+    <section className="tr-plate" aria-label="Odgovorila pravila">
+      <h3>Odgovorila pravila</h3>
+      <ul className="tr-list">{rows.map((row) => <li key={row.key}><strong>{row.title}</strong><span>{row.detail}</span></li>)}</ul>
+    </section>
+  );
+}
+
 function describeTask(row, showState) {
   const names = showState ? row.states.map((state) => state.name).join(', ') : '';
   return [names, describeRowDeadline(row) || row.detail].filter(Boolean).join(' · ');

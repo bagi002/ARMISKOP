@@ -64,7 +64,7 @@ function validateTemplateGeography(template) {
   const km2 = geographyKm2(fixed);
   territories.forEach((territory) => {
     if (km2.get(territory.key) !== Number(territory.territoryKm2)) {
-      throw new Error(`Povrsina teritorije "${territory.name}" (${territory.territoryKm2} km²) ne odgovara celijama mape (${km2.get(territory.key) ?? 0} km²).`);
+      throw new Error(`Površina teritorije "${territory.name}" (${territory.territoryKm2} km²) ne odgovara ćelijama mape (${km2.get(territory.key) ?? 0} km²).`);
     }
   });
 }
@@ -103,13 +103,13 @@ function resolveTemplateScenario(template) {
 
 // Validacija koristi postojeca pravila kreiranja (drzave + raspored); dodatno se provjerava samo omotac sablona.
 function validateMapTemplate(template) {
-  if (!template || typeof template !== 'object') throw new Error('Sablon mape je neispravan.');
+  if (!template || typeof template !== 'object') throw new Error('Šablon mape je neispravan.');
   if (!/^[a-z0-9-]{2,60}$/.test(String(template.id ?? ''))) throw new Error('ID mape mora biti kratak (mala slova, brojevi, crtice).');
   if (!String(template.name ?? '').trim()) throw new Error('Mapa mora imati ime.');
-  if (!Array.isArray(template.states) || template.states.length < 2) throw new Error('Mapa mora imati najmanje dvije drzave.');
+  if (!Array.isArray(template.states) || template.states.length < 2) throw new Error('Mapa mora imati najmanje dvije države.');
   const players = template.recommendedPlayers ?? {};
   if (!(Number.isInteger(players.min) && Number.isInteger(players.max) && players.min >= 1 && players.max >= players.min)) {
-    throw new Error('Preporuceni broj igraca mape je neispravan.');
+    throw new Error('Preporučeni broj igrača mape je neispravan.');
   }
   template.states.forEach((state, index) => normalizeCreateSimulationStateDraft(stateDraft(state), index));
   normalizeMapLayoutPayload(collectLayout(template));

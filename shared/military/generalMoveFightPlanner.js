@@ -126,7 +126,7 @@ function planMoveFight(world, params) {
   // UN u miru: tampon na zaristima umjesto teritorijalnog garnizona (REQ-SW-818).
   if (!sectors.length && atPeace) actions.push(...(world.isUn ? unPeaceOrders(world, pool, notes) : peaceOrders(world, pool, goals, notes)));
   if (noFront) {
-    notes.push('Rat bez fronta: nema zajednicke granice ni dosezne mete, jedinice drze garnizone svoje teritorije.');
+    notes.push('Rat bez fronta: nema zajedničke granice ni dosezne mete, jedinice drže garnizone svoje teritorije.');
     actions.push(...peaceOrders(world, pool, goals, notes));
   }
   // U ratu pozadina drzi teritorijalne sektore formacija (Issue #690), pa tek onda staje bez zadatka.

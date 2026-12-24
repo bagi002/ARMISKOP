@@ -132,7 +132,7 @@ function categoryEntryOptions(snapshot, params, weights) {
       salvageLines: pivot.lines, cashCost, vacant, underserved,
       recommended: score >= params.categoryEntryThreshold && fundable && countProductionPortfolio(snapshot) < params.portfolioWidth,
       utility: resolveOptionUtility({ benefits: { growth: score + bonus.growth, innovation: 0.3, profit: 0.2 * attractiveness + bonus.profit }, weights, risk, riskAversion: params.riskAversion }),
-      reason: `privlacnost ${attractiveness.toFixed(2)} x sposobnost ${capability.toFixed(2)}${vacant ? '; trziste bez proizvodjaca uz ozbiljnu nestasicu' : underserved ? '; premalo proizvodjaca uz ozbiljnu nestasicu' : ''}${pivot.lines.length > 0 ? `; prodaja ${pivot.lines.length} linije iz kategorija u zetvi` : ''}`
+      reason: `privlačnost ${attractiveness.toFixed(2)} x sposobnost ${capability.toFixed(2)}${vacant ? '; tržište bez proizvođača uz ozbiljnu nestašicu' : underserved ? '; premalo proizvođača uz ozbiljnu nestašicu' : ''}${pivot.lines.length > 0 ? `; prodaja ${pivot.lines.length} linije iz kategorija u žetvi` : ''}`
     };
   }).filter((option) => option.score >= params.categoryEntryThreshold * 0.8);
 }
@@ -157,7 +157,7 @@ function researchOptions(snapshot, params, weights) {
       amount, expectedGain: Number(resolveResearchGain(competency.techLevel, amount, quarter).toFixed(4)),
       recommended: marketCase && snapshot.finance.developmentFund >= 2 * amount && (snapshot.finance.operatingProfit4 > 0 || snapshot.finance.developmentFund > quarter),
       utility: resolveOptionUtility({ benefits: { innovation: 0.4 * amount / quarter / 0.25 * (0.5 + attractiveness) }, weights, risk: 0.05, riskAversion: params.riskAversion }),
-      reason: `T ${Number(competency.techLevel).toFixed(2)} u kategoriji, privlacnost ${attractiveness.toFixed(2)}${hasSales ? ', firma prodaje' : ''}`
+      reason: `T ${Number(competency.techLevel).toFixed(2)} u kategoriji, privlačnost ${attractiveness.toFixed(2)}${hasSales ? ', firma prodaje' : ''}`
     }));
   });
 }

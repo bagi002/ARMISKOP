@@ -6,21 +6,21 @@ async function loadActiveWarContext(simulationId, warId, expectedVersion = null)
   const simulation = await findSimulationTimeline(simulationId);
 
   if (!simulation) {
-    throw notFoundError('Simulacija nije pronadjena.', 'simulation_not_found');
+    throw notFoundError('Simulacija nije pronađena.', 'simulation_not_found');
   }
 
   const warRow = await findWarRow(simulationId, warId);
 
   if (!warRow) {
-    throw notFoundError('Rat nije pronadjen u ovoj simulaciji.', 'war_not_found');
+    throw notFoundError('Rat nije pronađen u ovoj simulaciji.', 'war_not_found');
   }
 
   if (warRow.status !== 'active') {
-    throw conflictError('Zavrsen rat se ne moze menjati.', 'war_completed');
+    throw conflictError('Završen rat se ne može mijenjati.', 'war_completed');
   }
 
   if (expectedVersion !== null && Number(warRow.version) !== Number(expectedVersion)) {
-    throw conflictError('Rat je u medjuvremenu izmenjen, osvezi prikaz.', 'war_version_conflict');
+    throw conflictError('Rat je u međuvremenu izmijenjen, osvježi prikaz.', 'war_version_conflict');
   }
 
   return { simulation, warRow };
@@ -31,15 +31,15 @@ async function loadActiveBattleContext(simulationId, warId, battleId, expectedVe
   const battleRow = await findBattleRow(simulationId, battleId);
 
   if (!battleRow || Number(battleRow.war_id) !== Number(warId)) {
-    throw notFoundError('Bitka nije pronadjena u ovom ratu.', 'battle_not_found');
+    throw notFoundError('Bitka nije pronađena u ovom ratu.', 'battle_not_found');
   }
 
   if (battleRow.status !== 'active') {
-    throw conflictError('Zavrsena bitka se ne moze menjati.', 'battle_completed');
+    throw conflictError('Završena bitka se ne može mijenjati.', 'battle_completed');
   }
 
   if (expectedVersion !== null && Number(battleRow.version) !== Number(expectedVersion)) {
-    throw conflictError('Bitka je u medjuvremenu izmenjena, osvezi prikaz.', 'battle_version_conflict');
+    throw conflictError('Bitka je u međuvremenu izmijenjena, osvježi prikaz.', 'battle_version_conflict');
   }
 
   return { simulation, warRow, battleRow };

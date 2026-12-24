@@ -67,7 +67,7 @@ async function applyUprisingAdmissionTerms(simulationId, confederationStateId, m
   const [calendar] = await all('SELECT current_year FROM simulations WHERE id = ?;', [simulationId]);
   await saveMemberStanceSchedule(simulationId, memberStateId, [{
     fromYear: Number(calendar?.current_year) || 0, toYear: null, powerBias: ADMISSION_POWER_BIAS,
-    independenceDesire: ADMISSION_INDEPENDENCE_DESIRE, note: 'Teznja ka nezavisnosti ustanika'
+    independenceDesire: ADMISSION_INDEPENDENCE_DESIRE, note: 'Težnja ka nezavisnosti ustanika'
   }]);
   await leaveUn(simulationId, memberStateId);
   return { contribution, rules };

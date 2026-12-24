@@ -85,7 +85,7 @@ test('paneli grada su GamePanel, a gradnja i ulaganje su u panelu Odluke', () =>
     assert.match(read(rel), /title="Odluke"/, rel);
   }
   assert.match(read(`${CITY_DIR}/CityFactoryDetail.jsx`), /CityFactoryDecisions/);
-  assert.match(read(`${CITY_DIR}/CityFactoryDecisions.jsx`), /formatEur\(factory\.nextLevelCost\)/);
+  assert.match(read(`${CITY_DIR}/CityFactoryDecisions.jsx`), /<FactoryInvestSlider/);
   assert.match(read(`${COMPONENTS}/CityFactoryBuildRow.jsx`), /formatEur\(buildCost\)/);
 });
 

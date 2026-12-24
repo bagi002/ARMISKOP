@@ -53,7 +53,7 @@ test('derived price ignores supplied price; preview contains only price; deliver
   const rows = await all('SELECT * FROM simulation_army_weapon_stacks WHERE army_id = ? ORDER BY modernization_level;', [armyId]);
   assert.deepEqual(rows.map((row) => row.quantity), [1, 2]);
   close(rows[1].base_attack, 96);
-  assert.equal(rows[1].price, quote.afterPrice, 'na tekucem datumu stack je nov, pa je stanje 100%');
+  assert.equal(rows[1].price, quote.afterPrice, 'na tekućem datumu stack je nov, pa je stanje 100%');
   const [state] = await all('SELECT starting_budget FROM simulation_states WHERE id = ?;', [stateId]);
   close(state.starting_budget, 1000000 - 2 * quote.unitCost);
   for (const row of army.weaponStacks) {
@@ -93,7 +93,7 @@ test('UN modernization deducts treasury; insufficient budget changes neither equ
   const [un] = await all('SELECT un_state_id FROM simulation_un_organizations WHERE simulation_id = ?;', [simulationId]);
   const { armyId } = await createArmyWithUnit(simulationId, un.un_state_id, 'UN Army', 'UN Unit', [{ ...input, quantity: 2 }]);
   const [stack] = await all('SELECT * FROM simulation_army_weapon_stacks WHERE army_id = ?;', [armyId]);
-  await assert.rejects(modernizeSimulationArmyWeaponStack(simulationId, armyId, stack.id, { name: 'MOD', quantity: 1 }), /budzeta/);
+  await assert.rejects(modernizeSimulationArmyWeaponStack(simulationId, armyId, stack.id, { name: 'MOD', quantity: 1 }), /budžeta/);
   assert.deepEqual((await all('SELECT * FROM simulation_army_weapon_stacks WHERE id = ?;', [stack.id]))[0], stack);
   await run('UPDATE simulation_states SET starting_budget = 10000 WHERE id = ?;', [un.un_state_id]);
   await modernizeSimulationArmyWeaponStack(simulationId, armyId, stack.id, { name: 'MOD', quantity: 1 });

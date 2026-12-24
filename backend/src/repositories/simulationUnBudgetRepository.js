@@ -18,19 +18,19 @@ async function createUnBudgetTransfer(simulationId, payload) {
   const fromStateRow = await getStateInSimulation(simulationId, payload.fromStateId);
 
   if (!fromStateRow) {
-    throw new Error('Clanica za transfer ka UN nije pronadjena.');
+    throw new Error('Članica za transfer ka UN nije pronađena.');
   }
 
   await ensureActiveUnMember(
     simulationId,
     payload.fromStateId,
-    'Samo aktivna clanica UN moze izvrsiti transfer ka UN budzetu.'
+    'Samo aktivna članica UN može izvršiti transfer ka UN budžetu.'
   );
 
   const availableBudget = Number(fromStateRow.starting_budget ?? 0);
 
   if (availableBudget < payload.amount) {
-    throw new Error('Clanica nema dovoljno budzeta za transfer ka UN.');
+    throw new Error('Članica nema dovoljno budžeta za transfer ka UN.');
   }
   if (!(await hasBudgetFor(payload.fromStateId, STATE_EXPENSE.UN_CONTRIBUTION, payload.amount))) {
     throw new Error(budgetShortageMessage(STATE_EXPENSE.UN_CONTRIBUTION));
@@ -52,7 +52,7 @@ async function createUnBudgetTransfer(simulationId, payload) {
     );
 
     if (Number(budgetUpdateResult.changes ?? 0) !== 1) {
-      throw new Error('Clanica nema dovoljno budzeta za transfer ka UN.');
+      throw new Error('Članica nema dovoljno budžeta za transfer ka UN.');
     }
     await recordStateExpense(payload.fromStateId, STATE_EXPENSE.UN_CONTRIBUTION, payload.amount);
 

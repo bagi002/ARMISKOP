@@ -23,7 +23,7 @@ function investInFactories(plan) {
       .filter((entry) => entry.gain > 0 && plan.canInvest(entry.factory, entry.xp))
       .sort((left, right) => byPriority(plan, left, right) || left.payback - right.payback)[0];
     if (!best) return;
-    const reason = `visak kase: povracaj oko ${Math.ceil(best.payback)} poteza (+${Math.round(best.gain)} EUR po potezu)`;
+    const reason = `višak kase: povraćaj oko ${Math.ceil(best.payback)} poteza (+${Math.round(best.gain)} EUR po potezu)`;
     plan.invest(best.city, best.factory, best.xp, SURPLUS_GOAL, reason, { jobs: levelUpJobs(best.factory), gain: best.gain });
   }
 }
@@ -45,8 +45,8 @@ function buildFirstFactories(plan) {
     .filter(({ city, unemployed }) => city.factories.length === 0 && unemployed >= minUnemployed)
     .forEach(({ city, unemployed, percent }) => {
       const jobs = Math.min(FACTORY_BASE_WORKERS, unemployed);
-      plan.build(city, cost, SURPLUS_GOAL, `${city.name}: prva fabrika iz viska kase (prednost pred nadogradnjama), `
-        + `nezaposlenost ${percent.toFixed(1)}%, otvara ${jobs} mesta`, { jobs });
+      plan.build(city, cost, SURPLUS_GOAL, `${city.name}: prva fabrika iz viška kase (prednost pred nadogradnjama), `
+        + `nezaposlenost ${percent.toFixed(1)}%, otvara ${jobs} mjesta`, { jobs });
     });
 }
 
@@ -58,13 +58,13 @@ function buildNewFactories(plan) {
       const cost = resolveFactoryBuildCost(city.factories.length);
       if (cost > plan.directive.maxNewFactoryCost) return;
       const jobs = Math.min(FACTORY_BASE_WORKERS, unemployed);
-      plan.build(city, cost, SURPLUS_GOAL, `${city.name}: visak kase, nezaposlenost ${percent.toFixed(1)}%, nova fabrika otvara ${jobs} mesta`, { jobs });
+      plan.build(city, cost, SURPLUS_GOAL, `${city.name}: višak kase, nezaposlenost ${percent.toFixed(1)}%, nova fabrika otvara ${jobs} mjesta`, { jobs });
     });
 }
 
 function runIndustrySurplus(plan) {
   if (plan.labor && isLaborTight(plan.labor, DEFAULT_LABOR_TIGHT_PERCENT)) {
-    plan.skip(SURPLUS_GOAL, `Trziste rada zategnuto (${describeLabor(plan.labor)}): visak ne siri fabrike.`);
+    plan.skip(SURPLUS_GOAL, `Tržište rada zategnuto (${describeLabor(plan.labor)}): višak ne širi fabrike.`);
     return;
   }
   buildFirstFactories(plan);

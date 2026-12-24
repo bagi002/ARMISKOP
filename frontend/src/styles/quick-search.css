@@ -1,0 +1,16 @@
+/* Brza pretraga cijele igre (REQ-SW-1440): prozor pri vrhu, polje, pa rezultati po grupama. */
+.ui-modal-backdrop:has(> .quick-search) { align-items: start; padding-top: 110px; }
+[data-ui-style] .ui-modal.quick-search { width: min(860px, 100%); max-height: calc(100dvh - 150px); }
+.quick-search .ui-modal-body { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: hidden; }
+.quick-search .qs-input { width: 100%; min-height: 52px; padding: 0 16px; font-size: calc(24px * var(--ks-slovo)); }
+.qs-status { margin: 0; color: var(--ui-dim); font-size: calc(16px * var(--ks-slovo)); font-variant-numeric: tabular-nums; }
+.qs-results { flex: 0 1 auto; min-height: 0; overflow: auto; }
+.qs-results h3 { margin: 0; padding: 10px 12px 4px; color: var(--ui-dim); font: 600 calc(17px * var(--ks-slovo))/1.2 var(--ui-font-display); }
+.qs-option { display: flex; align-items: baseline; gap: 14px; padding: 8px 12px; border-left: 4px solid transparent; font-size: calc(18px * var(--ks-slovo)); cursor: pointer; }
+.qs-option strong { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.qs-option span { margin-left: auto; color: var(--ui-dim); font-size: calc(16px * var(--ks-slovo)); text-align: right; }
+.qs-option[aria-selected='true'] { border-left-color: var(--ui-gold); background: var(--ui-surface-raised); }
+.qs-help { margin: 0; color: var(--ui-dim); font-size: calc(15px * var(--ks-slovo)); }
+.qs-help kbd { padding: 1px 6px; border: 1px solid var(--ui-line); border-radius: 3px; font: inherit; }
+.gs-search-button svg { display: block; }
+[data-ui-style='komanda'] .qs-option[aria-selected='true'] { background: var(--ks-udubljeno); }

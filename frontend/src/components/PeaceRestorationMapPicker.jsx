@@ -58,7 +58,7 @@ function PeaceRestorationMapPicker({ draft, update, territoryMap, donorStateId, 
       />
       <p className={`map-panel-status ${error ? 'warn' : ''}`}>
         {error || `Izabrano ${selection.length} ćelija = ${formatTerritory(selection.length * context.map.cellKm2)}. `
-          + 'Prevuci preko teritorije davaoca; ćelije moraju ciniti jednu cjelinu. Shift + prevlačenje pomjera mapu.'}
+          + 'Prevuci preko teritorije davaoca; ćelije moraju činiti jednu cjelinu. Shift + prevlačenje pomjera mapu.'}
       </p>
     </div>
   );

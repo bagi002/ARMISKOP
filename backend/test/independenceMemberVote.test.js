@@ -74,7 +74,7 @@ async function crisisScenario({ relations, strengths, withPlayer = false }) {
 
 test('vecina za mir pusta republiku mirno iako bi KF po snazi ratovala', async () => {
   const world = await crisisScenario({ relations: [20, 30] });
-  assert.equal((await world.votes()).length, 0, 'AI clanice ne dobijaju odluku za glas');
+  assert.equal((await world.votes()).length, 0, 'AI članice ne dobijaju odluku za glas');
   await world.answerAi();
   const crisis = await world.crisis();
   assert.equal(crisis.status, 'peaceful');
@@ -110,7 +110,7 @@ test('igrac-clanica glasa sama; bez glasa do roka glas mu se ne racuna', async (
   // U potezu proglasenja KF ceka glas igraca; AI ne odlucuje umjesto njega.
   await world.settle();
   assert.equal((await world.decision(world.declared.pendingDecisionId)).status, 'pending');
-  await assert.rejects(answerPendingDecision(world.simulationId, world.confederationId, world.declared.pendingDecisionId, 'war'), /jos glasaju/);
+  await assert.rejects(answerPendingDecision(world.simulationId, world.confederationId, world.declared.pendingDecisionId, 'war'), /još glasaju/);
   await world.nextTurn();
   await world.settle();
   assert.equal((await world.decision(vote.id)).status, 'expired');

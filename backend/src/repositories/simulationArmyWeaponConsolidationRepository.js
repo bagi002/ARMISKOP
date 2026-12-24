@@ -40,13 +40,13 @@ async function resolveEligibleUnits(simulationId, armyId) {
 async function resolveScope(simulationId, armyId, groupId, { rows, eligible }) {
   if (groupId === null || groupId === undefined) return { scopeIds: [...eligible.keys()], targetId: null };
   const row = rows.find((entry) => Number(entry.id) === Number(groupId));
-  if (!row) throw new Error('Grupa nije pronadjena u izabranoj vojsci.');
-  if (Number(row.is_default) === 1) throw new Error('Rezerva se ne grupise po tipu naoruzanja.');
+  if (!row) throw new Error('Grupa nije pronađena u izabranoj vojsci.');
+  if (Number(row.is_default) === 1) throw new Error('Rezerva se ne grupiše po tipu naoružanja.');
   if (row.group_type === 'holding') {
     const unitIds = await findDescendantUnitGroupIds(simulationId, armyId, Number(row.id));
     return { scopeIds: unitIds.filter((id) => eligible.has(Number(id))), targetId: null };
   }
-  if (!eligible.has(Number(row.id))) throw new Error('Jedinica je u prelazu ili u aktivnoj bici, naoruzanje se ne moze premjestati.');
+  if (!eligible.has(Number(row.id))) throw new Error('Jedinica je u prelazu ili u aktivnoj bici, naoružanje se ne može premještati.');
   return { scopeIds: [Number(row.id)], targetId: Number(row.id) };
 }
 

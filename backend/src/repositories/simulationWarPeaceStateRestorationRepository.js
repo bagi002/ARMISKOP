@@ -14,9 +14,9 @@ async function loadRestoredState(simulationId, stateId) {
     'SELECT id, name, is_confederation, is_un_entity FROM simulation_states WHERE simulation_id = ? AND id = ?;',
     [simulationId, stateId]
   );
-  if (!row) throw validationError('Drzava za obnovu ne postoji u ovoj simulaciji.', 'restored_state_missing');
+  if (!row) throw validationError('Država za obnovu ne postoji u ovoj simulaciji.', 'restored_state_missing');
   if (Number(row.is_confederation) === 1 || Number(row.is_un_entity) === 1) {
-    throw validationError('Obnoviti se moze samo drzava (ne konfederacija ni UN).', 'restored_state_invalid');
+    throw validationError('Obnoviti se može samo država (ne konfederacija ni UN).', 'restored_state_invalid');
   }
   return row;
 }
@@ -39,12 +39,12 @@ async function resolveDonor(context, clause) {
 async function applyStateRestorationClause(context, clause, sequenceNumber) {
   const restored = await loadRestoredState(context.simulationId, clause.restoredStateId);
   const donor = await resolveDonor(context, clause);
-  if (donor.stateId === Number(restored.id)) throw validationError('Davalac ne moze obnoviti sam sebe.', 'restored_state_is_donor');
+  if (donor.stateId === Number(restored.id)) throw validationError('Davalac ne može obnoviti sam sebe.', 'restored_state_is_donor');
 
   const map = await findSimulationMap(context.simulationId);
-  if (!map) throw validationError('Simulacija nema mapu za izbor celija.', 'peace_map_missing');
+  if (!map) throw validationError('Simulacija nema mapu za izbor ćelija.', 'peace_map_missing');
   if ((countCellsByState(map.holders).get(Number(restored.id)) ?? 0) > 0) {
-    throw conflictError(`${restored.name} ima teritoriju; obnoviti se moze samo drzava bez teritorije.`, 'restored_state_has_territory');
+    throw conflictError(`${restored.name} ima teritoriju; obnoviti se može samo država bez teritorije.`, 'restored_state_has_territory');
   }
   const domain = createMapDomain(map);
   const locals = clause.mapCells.map((cell) => domain.localByCell.get(Number(cell)));

@@ -4,7 +4,7 @@ import { formatMapKm2, groupLayoutEntries } from '../../utils/mapUi.js';
 
 function WishSummary({ wishes }) {
   if (wishes.length === 0) {
-    return <p className="map-panel-hint">Za svaku državu možeš izabrati sa kim mora graniciti.</p>;
+    return <p className="map-panel-hint">Za svaku državu možeš izabrati sa kim mora graničiti.</p>;
   }
   const unmet = wishes.filter((wish) => wish.satisfied === false).length;
   if (wishes.some((wish) => wish.satisfied === null)) return <p className="map-panel-hint">Provjeravam granice...</p>;

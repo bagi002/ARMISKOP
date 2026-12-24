@@ -48,13 +48,13 @@ const PLAYER_VETO_SUBJECTS = Object.freeze({
 // glasanja koji se oboruje ('peaceful' | 'war'); tada vazi suprotan odgovor.
 async function recordPlayerVeto(simulationId, decision, turnNumber, blocked = null) {
   const subjectOf = PLAYER_VETO_SUBJECTS[decision.kind];
-  if (!subjectOf) throw conflictError('Veto se ne moze upotrijebiti na ovoj odluci.', 'veto_not_applicable');
+  if (!subjectOf) throw conflictError('Veto se ne može upotrijebiti na ovoj odluci.', 'veto_not_applicable');
   if (decision.kind === INDEPENDENCE_VOTE_KIND && !['peaceful', 'war'].includes(blocked)) {
     throw conflictError('Veto na nezavisnost mora navesti ishod koji se obara: mirni razlaz ili rat.', 'veto_outcome_missing');
   }
   const status = (await loadMemberVetoStatuses(simulationId, [decision.stateId], turnNumber)).get(decision.stateId);
   if (!status.available) {
-    throw conflictError(`Pravo veta je iskoristeno; ponovo je moguce od poteza ${status.availableFromTurn}.`, 'veto_cooldown');
+    throw conflictError(`Pravo veta je iskorišteno; ponovo je moguće od poteza ${status.availableFromTurn}.`, 'veto_cooldown');
   }
   const { kind, subjectId, blocked: blockedOutcome } = subjectOf(decision.payload, blocked);
   await insertVeto({ simulationId, memberStateId: decision.stateId, subjectKind: kind, subjectId, blocked: blockedOutcome, turnNumber });

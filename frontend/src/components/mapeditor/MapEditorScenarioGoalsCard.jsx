@@ -7,7 +7,7 @@ import MapEditorGoalList from './MapEditorGoalList';
 const readYear = (value) => (value === '' ? null : Number(value));
 
 // Nacionalni AI ciljevi drzave/clanice (REQ-SW-687) i raspored po godinama (REQ-SW-704).
-function MapEditorScenarioGoalsCard({ target, draft, scenario, onScenarioChange }) {
+function MapEditorScenarioGoalsCard({ target, draft, scenario, onScenarioChange, title = target.name }) {
   const bands = listGoalBands(scenario, target.name);
   const stateNames = listScenarioStateNames(draft.statesForSubmit).filter((name) => name !== target.name);
   const cityHint = collectCityNames(draft, target.name).slice(0, 3).join(', ') || 'Ime grada';
@@ -17,7 +17,7 @@ function MapEditorScenarioGoalsCard({ target, draft, scenario, onScenarioChange 
     <article className="me-scenario-card me-goals-card">
       <header className="me-scenario-card-head">
         <div>
-          <h3>{target.name}</h3>
+          <h3>{title}</h3>
           <p className="ui-muted">Najviše {MAX_GOALS_PER_STATE} cilja po periodu. Vide ih urednik i GM; igrači ne.</p>
         </div>
         {bands.length ? <Chip tone="gold">Raspored: {bands.length} perioda</Chip> : null}

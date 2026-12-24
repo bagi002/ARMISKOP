@@ -47,3 +47,18 @@
   letter-spacing: 0;
   text-transform: none;
 }
+
+/* Oznake velikih događaja (REQ-SW-1459): traka iznad linija; oblik i slovo nose vrstu, boja je samo dodatak. */
+.stats-chart .stats-events { position: absolute; inset: 0; pointer-events: none; }
+.stats-event { pointer-events: auto; cursor: help; }
+.stats-chart .stats-events .stats-event:focus-visible { outline: none; }
+.stats-event line { stroke: var(--ui-line-strong, var(--ui-dim)); stroke-dasharray: 2 4; pointer-events: none; }
+.stats-event :is(rect, circle, polygon) { fill: var(--ui-bg); stroke: var(--ui-dim); stroke-width: 1.5; }
+.stats-event.is-war :is(rect, circle, polygon) { stroke: var(--ui-red); }
+.stats-event.is-peace :is(rect, circle, polygon) { stroke: var(--ui-green); }
+.stats-event.is-independence :is(rect, circle, polygon) { stroke: var(--ui-gold); }
+.stats-event text { fill: var(--ui-ink); font: 700 calc(11px * var(--ks-slovo)) var(--ui-font-body); pointer-events: none; }
+.stats-event:is(:hover, :focus-visible) line { stroke: var(--ui-ink); }
+.stats-event:is(:hover, :focus-visible) :is(rect, circle, polygon) { stroke: var(--ui-focus); stroke-width: 3; }
+.stats-event-tooltip { max-width: 420px; z-index: 1; }
+.stats-events-toggle { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; cursor: pointer; }

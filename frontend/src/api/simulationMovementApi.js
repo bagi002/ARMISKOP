@@ -9,6 +9,15 @@ async function issueUnitOrder(simulationId, armyId, groupId, order) {
   });
 }
 
+// Trajanje puta do cilja prije klika (REQ-SW-1436): isti obračun kao naređenje, bez upisa.
+async function previewUnitOrder(simulationId, armyId, groupId, { patrolCells, ...order }, { signal } = {}) {
+  const query = new URLSearchParams({ ...order, ...(patrolCells ? { patrolCells: patrolCells.join(',') } : {}) });
+  return requestWarApi(`/simulations/${simulationId}/armies/${armyId}/groups/${groupId}/order-preview?${query}`, {
+    signal,
+    fallbackMessage: 'Trajanje puta nije izračunato.'
+  });
+}
+
 async function cancelUnitOrder(simulationId, armyId, groupId) {
   return requestWarApi(`/simulations/${simulationId}/armies/${armyId}/groups/${groupId}/order`, {
     method: 'DELETE',
@@ -24,4 +33,4 @@ async function updateArmyBaseCity(simulationId, armyId, cityId) {
   });
 }
 
-export { cancelUnitOrder, issueUnitOrder, updateArmyBaseCity };
+export { cancelUnitOrder, issueUnitOrder, previewUnitOrder, updateArmyBaseCity };

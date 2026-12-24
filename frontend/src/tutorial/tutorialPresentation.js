@@ -10,7 +10,7 @@ const DESK_STEPS = Object.freeze({
     body: ({ shortcutMode }) => `Gornji meni grupiše stranice prema poslu. Otvori grupu za njena odredišta. ${describeNavShortcuts(shortcutMode)}`
   },
   'hq-my-state': { module: 'headquarters', selector: '.ks-hq-queue' },
-  'hq-feed': { module: 'headquarters', selector: '.ks-hq .hq-feed' },
+  'hq-feed': { module: 'headquarters', selector: '.ks-hq .hq-changes' },
   'hq-map': { module: 'headquarters', selector: '.ks-hq .hq-map' },
   'map-tools': {
     module: 'map', selector: '.ks-map-toolbar',

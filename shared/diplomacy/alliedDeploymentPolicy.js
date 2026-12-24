@@ -1,12 +1,12 @@
 // Jedinica poslata savezniku (REQ-SW-936..940): za sve se racuna kao jedinica primaoca, a naredjenja daje
 // posiljalac. Posiljalac time ne postaje ucesnik rata.
 const DEPLOYMENT_RETURN_REASONS = Object.freeze({
-  manual: 'Vracena na zahtjev',
+  manual: 'Vraćena na zahtjev',
   alliance_ended: 'Savez je prestao',
-  war: 'Rat izmedju posiljaoca i primaoca',
-  recipient_gone: 'Primalac vise ne postoji',
-  sender_gone: 'Posiljalac vise ne postoji',
-  destroyed: 'Unistena u borbi'
+  war: 'Rat između pošiljaoca i primaoca',
+  recipient_gone: 'Primalac više ne postoji',
+  sender_gone: 'Pošiljalac više ne postoji',
+  destroyed: 'Uništena u borbi'
 });
 
 // Drzava koja komanduje jedinicom mape: posiljalac poslate jedinice, inace njena drzava.
@@ -16,11 +16,11 @@ function resolveCommandStateId(unit) {
 
 // Razlog zbog kog jedinica ne moze savezniku ili null. unit: { type, isDefault, isActive, isDeployed, isGuerrilla, personnel, isEngaged }.
 function resolveDeploymentUnitBlocker(unit) {
-  if (unit.isDeployed) return 'Ova jedinica je vec poslata savezniku.';
-  if (unit.type !== 'unit') return 'Savezniku se salje jedna jedinica, ne cijela formacija.';
-  if (unit.isDefault) return 'Rezerva vojske se ne moze poslati savezniku.';
+  if (unit.isDeployed) return 'Ova jedinica je već poslata savezniku.';
+  if (unit.type !== 'unit') return 'Savezniku se šalje jedna jedinica, ne cijela formacija.';
+  if (unit.isDefault) return 'Rezerva vojske se ne može poslati savezniku.';
   if (!unit.isActive) return 'Savezniku ide samo aktivna jedinica, ne rezervni sastav ni jedinica u prelazu.';
-  if (unit.isGuerrilla) return 'Gerilska jedinica se ne moze poslati savezniku.';
+  if (unit.isGuerrilla) return 'Gerilska jedinica se ne može poslati savezniku.';
   if (!(Number(unit.personnel) > 0)) return 'Jedinica nema ljudi.';
   if (unit.isEngaged) return 'Jedinica je u bici; prvo je povuci.';
   return null;
@@ -28,11 +28,11 @@ function resolveDeploymentUnitBlocker(unit) {
 
 // Razlog zbog kog drzava ne moze primiti jedinicu ili null. Drugi igrac nije primalac bez svog pristanka.
 function resolveDeploymentRecipientBlocker({ isAllied, isAtWar, isAvailable, hasTerritory, isOtherPlayer }) {
-  if (!isAvailable) return 'Ta drzava ne postoji.';
-  if (!isAllied) return 'Jedinica se moze poslati samo drzavi sa kojom postoji aktivan savez.';
-  if (isAtWar) return 'Posiljalac i primalac su u medjusobnom ratu.';
+  if (!isAvailable) return 'Ta država ne postoji.';
+  if (!isAllied) return 'Jedinica se može poslati samo državi sa kojom postoji aktivan savez.';
+  if (isAtWar) return 'Pošiljalac i primalac su u međusobnom ratu.';
   if (!hasTerritory) return 'Saveznik nema teritoriju na koju bi jedinica stigla.';
-  if (isOtherPlayer) return 'Saveznikom upravlja drugi igrac; jedinice se salju samo AI saveznicima i svojim drzavama.';
+  if (isOtherPlayer) return 'Saveznikom upravlja drugi igrač; jedinice se šalju samo AI saveznicima i svojim državama.';
   return null;
 }
 

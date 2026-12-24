@@ -37,9 +37,9 @@ test('boja je zadnja vazeca stavka; bez nje boja sa starta', () => {
 test('validacija rasporeda boja i scenarija', () => {
   const known = new Set(['A']);
   assert.match(normalizeScenarioColorSchedules({ A: [{ event: 'independence', color: 'crvena' }] }, known).error, /#rrggbb/);
-  assert.match(normalizeScenarioColorSchedules({ A: [{ color: '#112233' }] }, known).error, /godina ili dogadjaj/);
-  assert.match(normalizeScenarioColorSchedules({ A: [{ event: 'x', color: '#112233' }] }, known).error, /nepoznat dogadjaj/);
-  assert.match(normalizeScenarioColorSchedules({ X: [] }, known).error, /nepostojecu/);
+  assert.match(normalizeScenarioColorSchedules({ A: [{ color: '#112233' }] }, known).error, /godina ili događaj/);
+  assert.match(normalizeScenarioColorSchedules({ A: [{ event: 'x', color: '#112233' }] }, known).error, /nepoznat događaj/);
+  assert.match(normalizeScenarioColorSchedules({ X: [] }, known).error, /nepostojeću/);
   assert.deepEqual(
     normalizeScenarioColorSchedules({ A: [{ fromYear: '1970', color: ' #ABCDEF ' }] }, known).colorSchedule,
     { A: [{ fromYear: 1970, color: '#abcdef' }] }

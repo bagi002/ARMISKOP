@@ -39,7 +39,7 @@ test('drzava ne salje zahtjev bez izgleda za 2/3 glasova', () => {
   const params = { joinConfederation: true, joinRelation: 60, contributionPercent: 10 };
   const candidate = { stateId: 1, name: 'KF', relation: 85, sameNation: true };
   const plan = (tally, extra = {}) => planConfederation({ candidates: [{ ...candidate, ...extra, tally }] }, params);
-  assert.match(plan(tallyJoinVotes(members(60, 0, 0))).reason, /nema 2\/3 podrske/);
+  assert.match(plan(tallyJoinVotes(members(60, 0, 0))).reason, /nema 2\/3 podrške/);
   assert.equal(plan(tallyJoinVotes(members(60, 60, 0))).action, 'join');
   assert.equal(plan(tallyJoinVotes(members(60, 60, 0)), { sameNation: false }).action, null);
   assert.equal(plan(tallyJoinVotes(members(60, 60, 60)), { sameNation: false }).action, 'join');
@@ -79,7 +79,7 @@ test('igrac-clanica dobija glasanje; odluka ceka sledeci potez i njegov glas odl
   assert.deepEqual(votes.map((row) => Number(row.state_id)), [world.player]);
   await world.settle();
   assert.equal((await world.decision(world.joinId)).status, 'pending');
-  await assert.rejects(answerPendingDecision(world.simulationId, world.confederationId, world.joinId, 'confirm'), /jos glasaju/);
+  await assert.rejects(answerPendingDecision(world.simulationId, world.confederationId, world.joinId, 'confirm'), /još glasaju/);
   await answerPendingDecision(world.simulationId, world.player, votes[0].id, 'confirm');
   await world.nextTurn();
   await world.settle();

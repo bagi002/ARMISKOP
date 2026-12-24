@@ -1,3 +1,4 @@
+import { getDemandRulesRecord, removeDemandRule, saveDemandRules, toggleDemandRule } from '../services/confederation/demandRuleService.js';
 import { answerRightsDemands, getRightsDemandsRecord } from '../services/confederation/rightsDemandGroupService.js';
 import { appointGovernmentMember, dismissGovernmentMember, reshuffleGovernment } from '../services/government/governmentActionService.js';
 import { getStateGovernmentRecord } from '../services/government/governmentReadService.js';
@@ -93,6 +94,12 @@ const getRightsDemands = respond((request) => getRightsDemandsRecord(request.par
 const postRightsDemandAnswers = respond((request) =>
   answerRightsDemands(request.params.simulationId, request.params.stateId, request.body));
 
+const getDemandRules = respond((request) => getDemandRulesRecord(request.params.simulationId, request.params.stateId));
+const postDemandRules = respond((request) => saveDemandRules(request.params.simulationId, request.params.stateId, request.body));
+const postDemandRuleActive = respond((request) =>
+  toggleDemandRule(request.params.simulationId, request.params.stateId, request.params.ruleId, request.body?.isActive));
+const postDemandRuleRemove = respond((request) => removeDemandRule(request.params.simulationId, request.params.stateId, request.params.ruleId));
+
 const getGovernmentBudget = respond((request) => getGovernmentBudgetRecord(request.params.simulationId, request.params.stateId));
 const postStrategyProfile = respond((request) =>
   saveStrategyProfileRecord(request.params.simulationId, request.params.stateId, request.body));
@@ -107,10 +114,14 @@ export {
   getMinistryDirective,
   getOpenPendingDecisions,
   getPendingDecisions,
+  getDemandRules,
   getRightsDemands,
   getStateGovernment,
   postGovernmentAppoint,
   postBudgetOverride,
+  postDemandRuleActive,
+  postDemandRuleRemove,
+  postDemandRules,
   postGovernmentDismiss,
   postGovernmentReshuffle,
   postMandateOption,

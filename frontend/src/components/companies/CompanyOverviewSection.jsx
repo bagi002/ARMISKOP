@@ -50,7 +50,7 @@ function CompanyOverviewSection({ detail }) {
             <p>{summary.reason}</p>
             <p className="so-note">{formatTurn(summary.turn, timeline)} · odluke po pravilima i parametrima firme</p>
           </>
-        ) : <EmptyState title="Uprava još nije zasedala" message="Sjednica je poslije svakog poteza." />}
+        ) : <EmptyState title="Uprava još nije zasjedala" message="Sjednica je poslije svakog poteza." />}
         <dl className="procurement-variant-facts">
           <div><dt>Prihod (4 pot.)</dt><dd>{formatMoney(company.finance.revenue4)}</dd></div>
           <div><dt>Dobit (4 pot.)</dt><dd>{formatMoney(company.finance.operatingProfit4)}</dd></div>

@@ -96,7 +96,7 @@ test('legacy allocate odbija jedinicu druge vojske i svaku jedinicu mimo Rezerve
   await run('DELETE FROM simulation_army_weapon_stacks WHERE army_id = ?;', [armyId]);
   const other = await createArmyWithUnit(simulationId, stateId, 'Druga', 'Strana brigada', []);
   await assert.rejects(() => allocateContract(simulationId, signed.id, { groupId: other.groupId }), /Grupa ne pripada/);
-  await assert.rejects(() => allocateContract(simulationId, signed.id, { groupId: ownUnitId }), /iskljucivo u Rezervu/);
+  await assert.rejects(() => allocateContract(simulationId, signed.id, { groupId: ownUnitId }), /isključivo u Rezervu/);
 });
 
 test('rucna raspodela se normalizuje i odbija neispravne stavke', () => {

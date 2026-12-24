@@ -39,8 +39,8 @@ async function runOption(simulationId, stateId, key, options, handlers, turnNumb
     if (world) await handlers[key].execute({ simulationId, stateId, world, plan, params, report, turnNumber });
     return finalizeReport(report, plan.notes ?? []);
   } catch (error) {
-    console.error(`Drzava ${stateId}, opcija ${key}:`, error);
-    return { available: 0, spent: 0, actions: [], skipped: [{ text: `Greska: ${error.message}` }] };
+    console.error(`Država ${stateId}, opcija ${key}:`, error);
+    return { available: 0, spent: 0, actions: [], skipped: [{ text: `Greška: ${error.message}` }] };
   }
 }
 
@@ -65,7 +65,7 @@ async function runStates(simulationId, { post, order, handlers }, turnNumber) {
       }
       reports.set(stateId, byKey);
     } catch (error) {
-      console.error(`Drzava ${stateId}, funkcija ${post}:`, error);
+      console.error(`Država ${stateId}, funkcija ${post}:`, error);
     }
   }
   return reports;
@@ -95,7 +95,7 @@ async function buildCabinetPreview(simulationId, stateId, { post, order, handler
         notes: plan.notes ?? []
       };
     } catch (error) {
-      preview[key] = { actions: [], skipped: [`Greska pregleda: ${error.message}`], notes: [] };
+      preview[key] = { actions: [], skipped: [`Greška pregleda: ${error.message}`], notes: [] };
     }
   }
   return preview;

@@ -66,7 +66,7 @@ test('isto pravilo moze vaziti za vise clanica, ali samo jednom po clanici', () 
   const taxOn = (stateId, amount) => ({ kind: 'restriction', type: 'un_tax', amount, targetScope: 'state', targetStateId: stateId });
   assert.deepEqual(normalizeUnRules([taxOn(3, 1), taxOn(3, 2)]).map((rule) => rule.amount), [1]);
   assert.equal(normalizeUnRules([taxOn(3, 1), { kind: 'restriction', type: 'un_tax', amount: 2 }]).length, 2);
-  assert.throws(() => normalizeUnRules([{ kind: 'restriction', type: 'market_embargo', targetScope: 'state' }]), /izabranu clanicu/);
+  assert.throws(() => normalizeUnRules([{ kind: 'restriction', type: 'market_embargo', targetScope: 'state' }]), /izabranu članicu/);
 });
 
 test('pravilo bez cilja vazi za sve, ciljano samo za svoju clanicu', () => {

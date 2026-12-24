@@ -76,7 +76,7 @@ test('finansije čuvaju nacrt kroz kartice i šalju samo izmijenjeni doprinos, u
   const member = { stateId: 5, name: 'Republika B', contributionPercent: 80, estimatedGrossIncome: 200 };
   const record = { confederationMembers: [member], confederationContributionsTotal: 160 };
   const calls = mockApi(t, (_path, method) => method === 'PUT'
-    ? { confederationMembers: [{ ...member, contributionPercent: 0 }] } : { members: [], history: [] });
+    ? { confederationMembers: [{ ...member, contributionPercent: 0 }] } : { members: [], history: [], rules: [] });
   const view = await mount(React.createElement(Economy, { ...common, record, onChanged() {} }),
     { path: '/simulations/12/states/30?tab=economy&view=confederation&kfMember=5' });
   t.after(() => view.unmount());

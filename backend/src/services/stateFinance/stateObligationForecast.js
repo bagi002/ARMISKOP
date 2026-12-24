@@ -62,13 +62,13 @@ async function buildStateObligationForecast({ simulation, stateId, turnIncomes, 
   const armyUpkeep = await estimateStateArmyUpkeep(simulation.id, stateId);
   const soldierSalary = await estimateStateSoldierSalaries(simulation.id, stateId);
   const items = [
-    item(STATE_EXPENSE.ARMY_UPKEEP, armyUpkeep, 'aktivno naoruzanje, rezerva (5x manje) i rezervni sastav (3x manje)'),
+    item(STATE_EXPENSE.ARMY_UPKEEP, armyUpkeep, 'aktivno naoružanje, rezerva (5x manje) i rezervni sastav (3x manje)'),
     item(STATE_EXPENSE.SOLDIER_SALARY, soldierSalary, '2 EUR po vojniku, rezervni sastav 20%'),
     item(STATE_EXPENSE.IMF_LOAN_REPAYMENT, sumNextInstallments(debts.imf), 'rata aktivnih MMF kredita'),
-    item(STATE_EXPENSE.STATE_CREDIT_REPAYMENT, sumNextInstallments(debts.creditsTaken), 'rata kredita od drugih drzava'),
+    item(STATE_EXPENSE.STATE_CREDIT_REPAYMENT, sumNextInstallments(debts.creditsTaken), 'rata kredita od drugih država'),
     item(STATE_EXPENSE.WAR_REPARATIONS, sumNextInstallments(debts.reparationsOwed) * peaceFactor, 'rata ratnih reparacija'),
     item(STATE_EXPENSE.UN_TAX, unStatus.estimatedTax, `${unStatus.taxPercent}% bruto prihoda`, true),
-    item(STATE_EXPENSE.UN_FINE, unStatus.estimatedFine, 'kazna zbog krsenja rezolucija', true),
+    item(STATE_EXPENSE.UN_FINE, unStatus.estimatedFine, 'kazna zbog kršenja rezolucija', true),
     item(
       STATE_EXPENSE.PEACE_TRIBUTE,
       tributes.reduce((sum, row) => sum + resolveTributeAmount(grossIncome, row.percent), 0) * peaceFactor,

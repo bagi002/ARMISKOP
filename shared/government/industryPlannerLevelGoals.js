@@ -19,22 +19,22 @@ function runKeepLevel(plan) {
     .sort((left, right) => byPriority(plan, left, right) || right.jobs - left.jobs
       || investmentCost(left.factory, left.xp) - investmentCost(right.factory, right.xp));
   if (candidates.length === 0) {
-    plan.skip('keep_level', 'Nijedna fabrika ne ulazi u pad nivoa ovog poteza, pa cuvanje nije trebalo.');
+    plan.skip('keep_level', 'Nijedna fabrika ne ulazi u pad nivoa ovog poteza, pa čuvanje nije trebalo.');
     return;
   }
   candidates.forEach(({ city, factory, xp, jobs }) => {
     const dropping = dropsThisTurn(factory);
     const reason = dropping
-      ? `sprecen pad na nivo ${factory.level - 1} (cuva ${jobs} radnih mesta)`
-      : `nivo ${factory.level} ostaje van pada nivoa (cuva ${jobs} radnih mesta)`;
+      ? `spriječen pad na nivo ${factory.level - 1} (čuva ${jobs} radnih mjesta)`
+      : `nivo ${factory.level} ostaje van pada nivoa (čuva ${jobs} radnih mjesta)`;
     if (plan.invest(city, factory, xp, 'keep_level', reason, { jobs })) return;
     const cost = investmentCost(factory, xp);
     const limit = plan.directive.maxPerFactory;
     const cause = limit > 0 && factory.spent + cost > limit
-      ? `vise od ogranicenja po fabrici (${eur(limit)})`
+      ? `više od ograničenja po fabrici (${eur(limit)})`
       : `ostalo je samo ${eur(plan.remaining)}`;
     const outcome = dropping ? `pada na nivo ${factory.level - 1}` : 'ulazi u pad nivoa';
-    plan.skip('keep_level', `${factory.name} (${city.name}) ${outcome}: cuvanje kosta ${eur(cost)}, ${cause}.`);
+    plan.skip('keep_level', `${factory.name} (${city.name}) ${outcome}: čuvanje košta ${eur(cost)}, ${cause}.`);
   });
 }
 
@@ -50,11 +50,11 @@ function runFinishLevel(plan, goal) {
     .sort((left, right) => byPriority(plan, left, right) || left.missing - right.missing);
   let missed = 0;
   candidates.forEach(({ city, factory, missing }) => {
-    const reason = `zavrsen nivo ${factory.level + 1} (falilo ${Math.ceil(missing)} XP)`;
+    const reason = `završen nivo ${factory.level + 1} (falilo ${Math.ceil(missing)} XP)`;
     const extra = { jobs: levelUpJobs(factory) };
     if (!plan.invest(city, factory, xpToSafeLevelUp(factory), 'finish_level', reason, extra)) missed += 1;
   });
-  if (missed > 0) plan.skip('finish_level', `${missed} fabrika blizu sledeceg nivoa ostaje nedovrseno.`);
+  if (missed > 0) plan.skip('finish_level', `${missed} fabrika blizu sljedećeg nivoa ostaje nedovršeno.`);
 }
 
 function engineerScore(factory) {
@@ -72,11 +72,11 @@ function runEngineerFactories(plan) {
     const parts = [];
     if (effects.development) parts.push(`XP jeftiniji ${Math.round(effects.development * 100)}%`);
     if (effects.productivity) parts.push(`profit +${Math.round(effects.productivity * 100)}%`);
-    const reason = `nivo ${factory.level + 1}; inzenjeri: ${parts.join(', ')}`;
+    const reason = `nivo ${factory.level + 1}; inženjeri: ${parts.join(', ')}`;
     const extra = { jobs: levelUpJobs(factory) };
     if (!plan.invest(city, factory, xpToSafeLevelUp(factory), 'engineer_factories', reason, extra)) missed += 1;
   });
-  if (missed > 0) plan.skip('engineer_factories', `${missed} fabrika sa inzenjerima ostaje bez ulaganja.`);
+  if (missed > 0) plan.skip('engineer_factories', `${missed} fabrika sa inženjerima ostaje bez ulaganja.`);
 }
 
 export { allFactories, byPriority, runEngineerFactories, runFinishLevel, runKeepLevel };

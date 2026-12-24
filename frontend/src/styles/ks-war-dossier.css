@@ -1,0 +1,43 @@
+/* Pregled rata: tok po bitkama i jedna tabela obje strane (REQ-SW-1451). */
+.ks-war-course, .ks-war-compare { padding: 12px 16px 14px; }
+.ks-war-course > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px; }
+.ks-war-course h2 { margin: 0; font: 700 calc(26px * var(--ks-slovo))/1.1 var(--ks-naslovi); }
+.ks-war-course p { margin: 0; color: var(--ks-tih); font-size: calc(16px * var(--ks-slovo)); }
+.ks-war-held { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; margin-left: auto; }
+.ks-war-held span { display: inline-flex; align-items: center; gap: 6px; }
+.ks-war-held b { color: var(--ks-tekst); }
+.ks-war-course ol { display: grid; grid-auto-columns: minmax(0, 14rem); grid-auto-flow: column; margin: 12px 0 0; padding: 0; list-style: none; }
+.ks-war-course li { position: relative; display: grid; align-content: start; gap: 1px; min-width: 0; padding: 22px 12px 0 0; border: 0; color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); }
+.ks-war-course li::before { content: ''; position: absolute; top: 7px; right: 0; left: 0; height: 2px; background: var(--ks-ivica); }
+.ks-war-course li:last-child::before { right: auto; width: 14px; }
+.ks-war-course li > i { position: absolute; top: 0; left: 0; width: 16px; height: 16px; box-sizing: border-box; border: 2px solid var(--ks-tekst); border-radius: 50%; background: var(--war-side-color, var(--ks-udubljeno)); }
+.ks-war-course li.is-active > i { border-color: var(--ks-paznja); border-style: dashed; }
+.ks-war-course li.is-active strong { color: var(--ks-paznja); }
+.ks-war-course li a { overflow: hidden; color: var(--ks-tekst); font-size: calc(16px * var(--ks-slovo)); text-overflow: ellipsis; white-space: nowrap; }
+.ks-war-course li strong { overflow: hidden; color: var(--ks-tekst); text-overflow: ellipsis; white-space: nowrap; }
+
+.ks-war-side-heads { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.ks-war-side-head { padding-top: 8px; border-top: 3px solid var(--war-side-color, var(--ks-ivica)); }
+.ks-war-side-head header { display: flex; align-items: baseline; gap: 10px; }
+.ks-war-side-head h3 { margin: 0; font: 700 calc(26px * var(--ks-slovo))/1.1 var(--ks-naslovi); }
+.ks-war-side-head small { color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); }
+.ks-war-side-head header b { margin-left: auto; padding: 1px 10px; border: 1px solid var(--ks-paznja); border-radius: var(--ks-oblina); font-size: calc(15px * var(--ks-slovo)); }
+.ks-war-side-head ul { display: grid; margin: 6px 0 0; padding: 0; list-style: none; }
+.ks-war-side-head li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.5fr) 10.5rem; align-items: baseline; gap: 10px; padding: 4px 0; border-top: 1px solid var(--ks-linija); font-size: calc(15px * var(--ks-slovo)); }
+.ks-war-side-head li strong { font-size: calc(16px * var(--ks-slovo)); }
+.ks-war-side-head li span { color: var(--ks-tih); }
+.ks-war-side-head li b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+.ks-war-side-head li.is-exited strong { color: var(--ks-tih); font-weight: 500; }
+.ks-war-side-head p { margin: 7px 0 0; padding: 5px 10px; border-left: 3px solid var(--ks-ivica); background: var(--ks-udubljeno); color: var(--ks-tekst); font-size: calc(15px * var(--ks-slovo)); }
+
+.ks-war-compare table { width: 100%; margin-top: 14px; table-layout: fixed; }
+.ks-war-compare caption { padding: 0 0 6px; color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); text-align: left; }
+.ks-war-compare :is(thead, tbody) :is(th, td) { height: 30px; padding: 2px 10px; text-align: center; vertical-align: middle; }
+.ks-war-compare tbody th { line-height: 1.2; }
+.ks-war-compare tbody td { font-size: calc(17px * var(--ks-slovo)); font-variant-numeric: tabular-nums; }
+.ks-war-compare thead tr:first-child th { color: var(--ks-tekst); font-weight: 700; }
+.ks-war-compare thead tr:first-child th[rowspan] { width: 34%; color: var(--ks-tih); font-weight: 500; vertical-align: bottom; }
+.ks-war-compare td.is-better { color: var(--ks-dobar); font-weight: 700; }
+.ks-war-compare tr.is-total :is(th, td) { background: var(--ks-plocha); }
+.ks-war-ratio { display: flex; gap: 2px; height: 6px; margin-top: 1px; background: var(--ks-udubljeno); }
+.ks-war-ratio i { min-width: 0; border-radius: 1px; background: var(--war-side-color); }

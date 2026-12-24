@@ -37,7 +37,7 @@ async function applyUnTreasuryDelta(simulationId, unStateId, deltaAmount) {
   const normalizedDelta = Number(deltaAmount);
 
   if (!Number.isFinite(normalizedDelta)) {
-    throw new Error('Promena stanja UN trezora mora biti broj.');
+    throw new Error('Promjena stanja UN trezora mora biti broj.');
   }
 
   if (normalizedDelta === 0) {

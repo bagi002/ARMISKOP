@@ -51,8 +51,8 @@ async function proposeIfConsentNeeded(kind, ctx) {
 
 async function loadPendingProposal(simulationId, proposalId) {
   const proposal = await findProposal(simulationId, proposalId);
-  if (!proposal) throw Object.assign(new Error('Predlog nije pronadjen.'), { statusCode: 404 });
-  if (proposal.status !== 'pending') throw new Error('Predlog je vec zatvoren.');
+  if (!proposal) throw Object.assign(new Error('Predlog nije pronađen.'), { statusCode: 404 });
+  if (proposal.status !== 'pending') throw new Error('Predlog je već zatvoren.');
   return proposal;
 }
 
@@ -75,7 +75,7 @@ async function executeProposal(simulationId, proposal) {
 
 async function acceptProposal(simulationId, playerId, proposalId) {
   const proposal = await loadPendingProposal(simulationId, proposalId);
-  if (!proposal.requiredPlayerIds.includes(playerId)) throw forbidden('Ovaj predlog ne ceka tvoj pristanak.');
+  if (!proposal.requiredPlayerIds.includes(playerId)) throw forbidden('Ovaj predlog ne čeka tvoj pristanak.');
   const approved = [...new Set([...proposal.approvedPlayerIds, playerId])];
   await saveApprovals(simulationId, proposal.id, approved);
   const complete = isFullyApproved({ ...proposal, approvedPlayerIds: approved });
@@ -85,7 +85,7 @@ async function acceptProposal(simulationId, playerId, proposalId) {
 async function rejectProposal(simulationId, playerId, proposalId) {
   const proposal = await loadPendingProposal(simulationId, proposalId);
   const isProposer = proposal.proposerPlayerId === playerId;
-  if (!isProposer && !proposal.requiredPlayerIds.includes(playerId)) throw forbidden('Ovaj predlog ne ceka tvoj odgovor.');
+  if (!isProposer && !proposal.requiredPlayerIds.includes(playerId)) throw forbidden('Ovaj predlog ne čeka tvoj odgovor.');
   await resolveProposal(simulationId, proposal.id, {
     status: isProposer ? 'cancelled' : 'rejected',
     turn: await currentTurn(simulationId)
@@ -101,7 +101,7 @@ async function listProposals(simulationId) {
   return proposals.map((proposal) => ({
     ...proposal,
     requiredAiStates: proposal.requiredAiStateIds.map((id) => ({
-      id, name: names.get(id) ?? `Drzava ${id}`, approved: proposal.aiApprovedStateIds.includes(id)
+      id, name: names.get(id) ?? `Država ${id}`, approved: proposal.aiApprovedStateIds.includes(id)
     }))
   }));
 }

@@ -10,7 +10,7 @@ const helicopterFamilies = [
     variants: [{ name: 'Mi-2', year: 1968 }, { name: 'Mi-2URN', year: 1974 }, { name: 'Mi-2URP', year: 1985 }]
   },
   {
-    key: 'heli_mi8_17', operators: ['BiH', 'Bugarska', 'Hrvatska', 'Rumunija', 'Srbija', 'Severna Makedonija', 'Jugoslavija'], serviceUntil: null,
+    key: 'heli_mi8_17', operators: ['BiH', 'Bugarska', 'Hrvatska', 'Rumunija', 'Srbija', 'Sjeverna Makedonija', 'Jugoslavija'], serviceUntil: null,
     profile: { attack: -0.02, defense: 0, health: 0.08 },
     variants: [
       { name: 'Mi-8T', year: 1968 }, { name: 'Mi-8MT', year: 1981 },
@@ -18,7 +18,7 @@ const helicopterFamilies = [
     ]
   },
   {
-    key: 'heli_uh1', operators: ['Albanija', 'BiH', 'Grcka', 'Hrvatska', 'Severna Makedonija', 'Turska'], serviceUntil: null,
+    key: 'heli_uh1', operators: ['Albanija', 'BiH', 'Grčka', 'Hrvatska', 'Sjeverna Makedonija', 'Turska'], serviceUntil: null,
     profile: { attack: -0.01, defense: -0.02, health: 0.04 },
     variants: [{ name: 'AB-204B', year: 1961 }, { name: 'UH-1H Hjui', year: 1967 }, { name: 'AB-205A', year: 1969 }]
   },
@@ -46,7 +46,7 @@ const helicopterFamilies = [
     variants: [{ name: 'AB-212', year: 1976 }, { name: 'Bell 412EP', year: 1998 }, { name: 'Bell 412EPI', year: 2015 }]
   },
   {
-    key: 'heli_mi24_35', operators: ['Bugarska', 'Hrvatska', 'Srbija', 'Severna Makedonija', 'Jugoslavija'], serviceUntil: null,
+    key: 'heli_mi24_35', operators: ['Bugarska', 'Hrvatska', 'Srbija', 'Sjeverna Makedonija', 'Jugoslavija'], serviceUntil: null,
     profile: { attack: 0.08, defense: 0.02, health: 0.05 },
     variants: [{ name: 'Mi-24D', year: 1976 }, { name: 'Mi-24V', year: 1985 }, { name: 'Mi-35M', year: 2019 }]
   },
@@ -63,17 +63,17 @@ const helicopterFamilies = [
     ]
   },
   {
-    key: 'heli_apache', operators: ['Grcka'], serviceUntil: null,
+    key: 'heli_apache', operators: ['Grčka'], serviceUntil: null,
     profile: { attack: 0.1, defense: 0.04, health: 0.03 },
     variants: [{ name: 'AH-64A+ Apac', year: 1995 }, { name: 'AH-64DHA Apac', year: 2007 }]
   },
   {
-    key: 'heli_chinook', operators: ['Grcka', 'Turska'], serviceUntil: null,
+    key: 'heli_chinook', operators: ['Grčka', 'Turska'], serviceUntil: null,
     profile: { attack: -0.03, defense: -0.01, health: 0.1 },
     variants: [{ name: 'CH-47C Cinuk', year: 1981 }, { name: 'CH-47D Cinuk', year: 1990 }, { name: 'CH-47F Cinuk', year: 2017 }]
   },
   {
-    key: 'heli_nh90', operators: ['Grcka'], serviceUntil: null,
+    key: 'heli_nh90', operators: ['Grčka'], serviceUntil: null,
     profile: { attack: -0.01, defense: 0.04, health: 0.07 },
     variants: [{ name: 'NH90 TTH IOC+', year: 2011 }, { name: 'NH90 TTH FOC', year: 2015 }]
   },
@@ -88,14 +88,14 @@ const helicopterFamilies = [
     variants: [{ name: 'T129A ATAK', year: 2014 }, { name: 'T129B ATAK', year: 2015 }, { name: 'T129 ATAK faza 2', year: 2021 }]
   },
   {
-    key: 'heli_aw169m', operators: ['Severna Makedonija'], serviceUntil: null,
+    key: 'heli_aw169m', operators: ['Sjeverna Makedonija'], serviceUntil: null,
     profile: { attack: 0.01, defense: 0.02, health: 0.02 },
-    variants: [{ name: 'AW169M Severna Makedonija', year: 2026 }]
+    variants: [{ name: 'AW169M Sjeverna Makedonija', year: 2026 }]
   },
   {
-    key: 'heli_aw149', operators: ['Severna Makedonija'], serviceUntil: null,
+    key: 'heli_aw149', operators: ['Sjeverna Makedonija'], serviceUntil: null,
     profile: { attack: 0, defense: 0.03, health: 0.07 },
-    variants: [{ name: 'AW149 Severna Makedonija', year: 2027 }]
+    variants: [{ name: 'AW149 Sjeverna Makedonija', year: 2027 }]
   }
 ];
 

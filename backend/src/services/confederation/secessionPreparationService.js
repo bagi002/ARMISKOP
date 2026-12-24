@@ -58,7 +58,7 @@ async function planSecessionPreparation(world, membership, { declaring = false, 
     })
     : null;
   const waiting = Boolean(readiness) && !readiness.ready;
-  const detail = readiness?.reason ?? `jacina ${Math.round(preparation.level * 100)}%, potez ${preparation.turns + 1}/${SECESSION_PREPARATION.maxTurns}`;
+  const detail = readiness?.reason ?? `jačina ${Math.round(preparation.level * 100)}%, potez ${preparation.turns + 1}/${SECESSION_PREPARATION.maxTurns}`;
   return {
     action: {
       action: 'secession_preparation', confederationId: preparation.confederationId, confederationName: membership.name,

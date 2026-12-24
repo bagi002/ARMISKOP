@@ -31,9 +31,9 @@ test('aktivno ime je zadnja vazeca stavka; bez nje ime sa starta', () => {
 
 test('validacija rasporeda imena', () => {
   const known = new Set(['A']);
-  assert.match(normalizeScenarioNameSchedules({ A: [{ name: 'B' }] }, known).error, /godina ili dogadjaj/);
-  assert.match(normalizeScenarioNameSchedules({ A: [{ event: 'x', name: 'B' }] }, known).error, /nepoznat dogadjaj/);
-  assert.match(normalizeScenarioNameSchedules({ X: [] }, known).error, /nepostojecu/);
+  assert.match(normalizeScenarioNameSchedules({ A: [{ name: 'B' }] }, known).error, /godina ili događaj/);
+  assert.match(normalizeScenarioNameSchedules({ A: [{ event: 'x', name: 'B' }] }, known).error, /nepoznat događaj/);
+  assert.match(normalizeScenarioNameSchedules({ X: [] }, known).error, /nepostojeću/);
   assert.deepEqual(normalizeScenarioNameSchedules({ A: [{ fromYear: '1963', name: ' B ' }] }, known).nameSchedule, { A: [{ fromYear: 1963, name: 'B' }] });
 });
 
@@ -48,7 +48,7 @@ test('Balkan 1950: SFRJ i SR republike 1963, izlazak, rucno ime i krnja federaci
   await applyStateNameScheduleTurn(id);
   assert.equal(await nameOf(ids['FNR Jugoslavija']), 'SFR Jugoslavija');
   assert.equal(await nameOf(ids['NR Hrvatska']), 'SR Hrvatska');
-  assert.equal(await nameOf(ids['Kraljevina Grcka']), 'Kraljevina Grcka');
+  assert.equal(await nameOf(ids['Kraljevina Grčka']), 'Kraljevina Grčka');
 
   // Igrac je sam preimenovao Rumuniju: raspored ga ne pregazi.
   await run("UPDATE simulation_states SET name = 'Moja Rumunija' WHERE id = ?;", [ids['NR Rumunija']]);

@@ -13,7 +13,7 @@ async function listRemainingFederalStateIds(simulationId, confederationStateId) 
 
 async function loadNamedState(simulationId, stateId) {
   const state = await findStateFlags(simulationId, stateId);
-  if (!state) throw notFoundError('Drzava nije pronadjena.', 'state_missing');
+  if (!state) throw notFoundError('Država nije pronađena.', 'state_missing');
   return state;
 }
 

@@ -30,7 +30,7 @@ async function buildProductBids(context, company, product, buyer, tender) {
     ? (offer.variants ?? []).filter((variant) => variant.quantity > 0 && (!tender.deadlineTurn || variant.lastDeliveryTurn <= tender.deadlineTurn))
     : [];
   if (variants.length === 0) {
-    const reason = offer.status !== 'offered' ? (offer.reason ?? offer.message ?? 'odbija ponudu') : 'ne stize da isporuci do trazenog roka';
+    const reason = offer.status !== 'offered' ? (offer.reason ?? offer.message ?? 'odbija ponudu') : 'ne stiže da isporuči do traženog roka';
     return [{ ...base, kind: 'product', status: 'declined', reason: `${product.name}: ${reason}` }];
   }
   // Sve varijante jednog modela dele jedan pregovor, kao direktna ponuda.

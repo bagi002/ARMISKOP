@@ -48,11 +48,11 @@ function sectorOrders(world, sector, blocks, present, params, destinations) {
     const dest = destinations[index] ?? sector.center;
     const near = distanceKm(world, block.cell, dest) <= THREAT_RADIUS_KM;
     if (sector.mode === 'attack' && sector.target && enough && near) {
-      return attackAction(block, sector.target, `${sector.label}: nadmoc ${params.attackSuperiority}x postignuta, napad`);
+      return attackAction(block, sector.target, `${sector.label}: nadmoć ${params.attackSuperiority}x postignuta, napad`);
     }
     if (distanceKm(world, block.cell, dest) <= ARRIVED_KM) return null;
     const why = sector.mode === 'attack'
-      ? (enough ? 'okupljanje za napad' : 'okupljanje za napad (nema nadmoci)')
+      ? (enough ? 'okupljanje za napad' : 'okupljanje za napad (nema nadmoći)')
       : `prijetnja ${Math.round(sector.threat)}`;
     return moveAction(block, dest, `${sector.label}: ${why}`);
   }).filter(Boolean);
@@ -98,11 +98,11 @@ function assignSectors(world, sectors, pool, params, { helpCap, fixedUnits, shor
     if (sector.mode === 'attack' && present + poolGroundStrength(pool) < sector.threat * params.attackSuperiority) {
       // Odlozen napad na grad u tudjoj teritoriji ne vuce jedinice da "drze liniju" kod mete (REQ-SW-902).
       if (!isOwnCell(world, sector.center)) {
-        shortages.push(`${sector.label}: napad odlozen (nedovoljno snaga), jedinice ostaju na svom frontu`);
+        shortages.push(`${sector.label}: napad odložen (nedovoljno snaga), jedinice ostaju na svom frontu`);
         continue;
       }
-      shortages.push(`${sector.label}: napad odlozen (nedovoljno snaga), drzi liniju`);
-      sector = { ...sector, mode: 'defend', target: null, label: `${sector.label} (drzi)` };
+      shortages.push(`${sector.label}: napad odložen (nedovoljno snaga), drži liniju`);
+      sector = { ...sector, mode: 'defend', target: null, label: `${sector.label} (drži)` };
       factor = params.defenseFactor;
       need = sector.threat * factor - present;
     }

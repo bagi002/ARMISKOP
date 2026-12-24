@@ -23,7 +23,7 @@ const TYPE_ADJECTIVES = Object.freeze({
   artillery: ['artiljerijski', 'artiljerijska'],
   aviation: ['vazduhoplovni', 'vazduhoplovna'],
   helicopter: ['helikopterski', 'helikopterska'],
-  air_mixed: ['mjesoviti vazduhoplovni', 'mjesovita vazduhoplovna'],
+  air_mixed: ['mješoviti vazduhoplovni', 'mješovita vazduhoplovna'],
   special: ['specijalni', 'specijalna'],
   mixed: [null, 'mjesovita']
 });

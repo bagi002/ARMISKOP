@@ -78,13 +78,13 @@ async function hasBudgetFor(stateId, expenseCategory, amount, { armyId = null, r
 
 function budgetShortageMessage(expenseCategory, { armyName = null, available = null, obligations = null } = {}) {
   if (armyName) {
-    const details = available === null ? '' : ` Raspolozivo ${formatAmount(available)} EUR, obaveze sledeceg obracuna ${formatAmount(obligations)} EUR.`;
-    return `U budzetu vojske "${armyName}" nema dovoljno sredstava.${details}`;
+    const details = available === null ? '' : ` Raspoloživo ${formatAmount(available)} EUR, obaveze sljedećeg obračuna ${formatAmount(obligations)} EUR.`;
+    return `U budžetu vojske "${armyName}" nema dovoljno sredstava.${details}`;
   }
   if (resolveExpenseBudget(expenseCategory) === STATE_BUDGET.MILITARY) {
-    return 'U nerasporedjenom dijelu kase "Vojska" nema dovoljno sredstava.';
+    return 'U neraspoređenom dijelu kase "Vojska" nema dovoljno sredstava.';
   }
-  return `U budzetu "${resolveBudgetLabel(resolveExpenseBudget(expenseCategory))}" nema dovoljno sredstava.`;
+  return `U budžetu "${resolveBudgetLabel(resolveExpenseBudget(expenseCategory))}" nema dovoljno sredstava.`;
 }
 
 function formatAmount(value) {
@@ -123,12 +123,12 @@ async function syncSimulationPots(simulationId) {
 
 async function transferBetweenPots(stateId, fromKey, toKey, amount) {
   const balances = await loadPotBalances(stateId);
-  if (!balances) throw new Error('Ova drzava nema podeljen budzet.');
+  if (!balances) throw new Error('Ova država nema podijeljen budžet.');
   const available = fromKey === STATE_BUDGET.MILITARY
     ? (await resolveMilitarySource(stateId, balances[fromKey], null)).balance
     : balances[fromKey];
   if (Math.max(0, available) + DRIFT_TOLERANCE < amount) {
-    const source = fromKey === STATE_BUDGET.MILITARY ? 'nerasporedjenom dijelu kase "Vojska"' : `budzetu "${resolveBudgetLabel(fromKey)}"`;
+    const source = fromKey === STATE_BUDGET.MILITARY ? 'neraspoređenom dijelu kase "Vojska"' : `budžetu "${resolveBudgetLabel(fromKey)}"`;
     throw new Error(`U ${source} nema dovoljno sredstava za prenos.`);
   }
   await addToPots(stateId, { [fromKey]: -amount, [toKey]: amount });

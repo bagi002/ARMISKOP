@@ -73,7 +73,7 @@ function CityBirthSharePanel({ city, scheme, payer, budget, isBusy, onInvest }) 
                   )}
                 </div>
                 <GameButton variant="primary" type="submit" disabled={!isValid || !canAfford || isBusy}>
-                  {isBusy ? 'Ulaganje...' : 'Ulozi'}
+                  {isBusy ? 'Ulaganje...' : 'Uloži'}
                 </GameButton>
               </div>
             </>

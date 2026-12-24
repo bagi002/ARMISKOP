@@ -24,7 +24,7 @@ test('sporazum zahteva aktivnog potpisnika sa obe strane rata', async () => {
     scope: 'ceasefire',
     ceasefireDurationMonths: 3,
     signatoryParticipantIds: [scenario.attackerParticipantId]
-  }), /obe strane/);
+  }), /obje strane/);
 });
 
 test('prekid vatre blokira nove i zamrzava postojece bitke do isteka', async () => {

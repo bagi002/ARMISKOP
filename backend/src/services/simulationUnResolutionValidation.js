@@ -6,26 +6,26 @@ function parsePositiveInteger(value, label) {
   const normalizedValue = Number(value);
 
   if (!Number.isInteger(normalizedValue) || normalizedValue <= 0) {
-    throw new Error(`${label} mora biti pozitivan ceo broj.`);
+    throw new Error(`${label} mora biti pozitivan cijeli broj.`);
   }
 
   return normalizedValue;
 }
 
 function parseSupersededIds(value, resolutionKind) {
-  const ids = (Array.isArray(value) ? value : []).map((id) => parsePositiveInteger(id, 'Rezolucija koja prestaje da vazi'));
+  const ids = (Array.isArray(value) ? value : []).map((id) => parsePositiveInteger(id, 'Rezolucija koja prestaje da važi'));
 
   if (new Set(ids).size !== ids.length) {
-    throw new Error('Ista rezolucija ne moze biti navedena vise puta.');
+    throw new Error('Ista rezolucija ne može biti navedena više puta.');
   }
   if (ids.length > UN_MEASURE_LIMITS.maxSupersededResolutions) {
-    throw new Error(`Rezolucija moze izmeniti ili ukinuti najvise ${UN_MEASURE_LIMITS.maxSupersededResolutions} rezolucija.`);
+    throw new Error(`Rezolucija može izmijeniti ili ukinuti najviše ${UN_MEASURE_LIMITS.maxSupersededResolutions} rezolucija.`);
   }
   if (resolutionKind === 'new' && ids.length > 0) {
-    throw new Error('Nova rezolucija ne menja i ne ukida druge rezolucije; izaberi vrstu "izmena" ili "ukidanje".');
+    throw new Error('Nova rezolucija ne mijenja i ne ukida druge rezolucije; izaberi vrstu "izmjena" ili "ukidanje".');
   }
   if (resolutionKind !== 'new' && ids.length === 0) {
-    throw new Error(resolutionKind === 'repeal' ? 'Izaberi bar jednu rezoluciju koja se ukida.' : 'Izaberi bar jednu rezoluciju koja se menja.');
+    throw new Error(resolutionKind === 'repeal' ? 'Izaberi bar jednu rezoluciju koja se ukida.' : 'Izaberi bar jednu rezoluciju koja se mijenja.');
   }
 
   return ids;
@@ -34,7 +34,7 @@ function parseSupersededIds(value, resolutionKind) {
 // Odobravanje predloga MMF kredita je jednokratna odredba rezolucije (REQ-SW-257).
 function parseImfLoanIds(value) {
   const ids = (Array.isArray(value) ? value : []).map((id) => parsePositiveInteger(id, 'MMF kredit'));
-  if (new Set(ids).size !== ids.length) throw new Error('Isti MMF kredit ne moze biti naveden vise puta.');
+  if (new Set(ids).size !== ids.length) throw new Error('Isti MMF kredit ne može biti naveden više puta.');
   return ids;
 }
 
@@ -48,7 +48,7 @@ function normalizeResolutionPayload(payload) {
   const description = payload.description?.trim();
 
   if (!title) throw new Error('Naziv rezolucije je obavezan.');
-  if (!description) throw new Error('Obrazlozenje rezolucije je obavezno.');
+  if (!description) throw new Error('Obrazloženje rezolucije je obavezno.');
 
   const resolutionKind = payload.resolutionKind ?? 'new';
 
@@ -69,10 +69,10 @@ function normalizeResolutionPayload(payload) {
     + (peacekeepingMission ? 1 : 0) + imfLoanIds.length;
 
   if (resolutionKind === 'repeal' && provisionCount > 0) {
-    throw new Error('Rezolucija o ukidanju ne moze sadrzati odredbe; za nova pravila izaberi vrstu "izmena".');
+    throw new Error('Rezolucija o ukidanju ne može sadržati odredbe; za nova pravila izaberi vrstu "izmjena".');
   }
   if (resolutionKind !== 'repeal' && provisionCount === 0) {
-    throw new Error('Rezolucija mora sadrzati bar jednu odredbu (pravilo, meru, mandat, mirovnu misiju ili MMF kredit).');
+    throw new Error('Rezolucija mora sadržati bar jednu odredbu (pravilo, mjeru, mandat, mirovnu misiju ili MMF kredit).');
   }
 
   return {
@@ -80,7 +80,7 @@ function normalizeResolutionPayload(payload) {
     description,
     resolutionKind,
     storageResolutionType: resolutionKind === 'repeal' ? 'repeal' : 'policy',
-    proposerStateId: parsePositiveInteger(payload.proposerStateId, 'Predlagac rezolucije'),
+    proposerStateId: parsePositiveInteger(payload.proposerStateId, 'Predlagač rezolucije'),
     supersedesResolutionIds,
     rules,
     measures,

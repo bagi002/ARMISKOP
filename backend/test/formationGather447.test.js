@@ -67,7 +67,7 @@ test('prinudno povlacenje i rezervni sastav ne zaustavljaju ostatak formacije', 
   assert.equal(orders[2].unitTarget, target);
   assert.equal(result.skipped.forced, 1);
   assert.equal(result.skipped.reserveCities[0].count, 1);
-  await assert.rejects(() => issueGroupOrderRecord(simulationId, armyId, unitIds[0], { type: 'hold' }), /prinudnom povlacenju/);
+  await assert.rejects(() => issueGroupOrderRecord(simulationId, armyId, unitIds[0], { type: 'hold' }), /prinudnom povlačenju/);
 });
 
 test('jedinica bez puta ostaje, ostale krecu; bez ijedne se naredjenje odbija', async () => {

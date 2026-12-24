@@ -88,7 +88,7 @@ function StatisticsStatesPresets({ simulationId, states, selectedIds, onApply })
               }}
             />
             <GameButton variant="ghost" disabled={!name.trim() || selectedIds.length === 0} onClick={saveCurrent}>Sačuvaj</GameButton>
-            <GameButton variant="ghost" onClick={() => { setDraftOpen(false); setError(''); }}>Otkazi</GameButton>
+            <GameButton variant="ghost" onClick={() => { setDraftOpen(false); setError(''); }}>Otkaži</GameButton>
           </span>
         ) : (
           <button

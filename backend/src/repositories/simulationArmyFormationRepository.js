@@ -20,14 +20,14 @@ async function ensureSubtreeReadyForFormation(groupRows, groupId) {
   const subtreeIds = [Number(groupId), ...descendantIds];
   const descendants = groupRows.filter((row) => descendantIds.includes(Number(row.id)));
   if (descendants.some((row) => Number(row.is_default ?? 0))) {
-    throw new Error('Grupa koja sadrzi "Rezervu" ne moze biti rezervni sastav.');
+    throw new Error('Grupa koja sadrži "Rezervu" ne može biti rezervni sastav.');
   }
   if (descendants.some((row) => row.formation_status)) {
-    throw new Error('U podstablu vec postoji rezervni sastav; prvo ga aktiviraj.');
+    throw new Error('U podstablu već postoji rezervni sastav; prvo ga aktiviraj.');
   }
   // Naoruzanje u prebacivanju ne smeta (REQ-SW-488): po dolasku je u zoni grupe, dakle u rezervnom sastavu.
   if ((await listLockedGroupIds(subtreeIds)).size > 0) {
-    throw new Error('Jedinica angazovana u aktivnoj bici ne moze u rezervni sastav.');
+    throw new Error('Jedinica angažovana u aktivnoj bici ne može u rezervni sastav.');
   }
 }
 
@@ -46,15 +46,15 @@ async function setSimulationArmyGroupFormation(simulationId, armyId, groupId, { 
   const readyTurn = (await findSimulationTurnNumber(simulationId)) + FORMATION_TRANSITION_TURNS;
 
   if (action === 'reserve') {
-    if (zone.zone === ARMY_ZONE.RESERVE) throw new Error('Grupa u "Rezervi" ne moze biti rezervni sastav.');
-    if (zone.zone === ARMY_ZONE.FORMATION) throw new Error('Grupa je vec rezervni sastav ili je deo rezervnog sastava.');
+    if (zone.zone === ARMY_ZONE.RESERVE) throw new Error('Grupa u "Rezervi" ne može biti rezervni sastav.');
+    if (zone.zone === ARMY_ZONE.FORMATION) throw new Error('Grupa je već rezervni sastav ili je dio rezervnog sastava.');
     await ensureSubtreeReadyForFormation(groupRows, Number(groupId));
     const stoppedIds = await sendSubtreeToCities(simulationId, Number(armyId), Number(armyRow.state_id), groupRows, Number(groupId));
     await writeFormationStatus(Number(groupId), FORMATION_STATUS.ENTERING, readyTurn);
     await clearUnitOrders(stoppedIds);
   } else if (action === 'activate') {
     if (groupRow.formation_status !== FORMATION_STATUS.RESERVE) {
-      throw new Error('Aktivirati se moze samo grupa koja je rezervni sastav (bez prelaza u toku).');
+      throw new Error('Aktivirati se može samo grupa koja je rezervni sastav (bez prelaza u toku).');
     }
     const activationTurns = resolveTransitTurns(FORMATION_TRANSITION_TURNS, await loadArmyGovernmentBonuses(armyId));
     await writeFormationStatus(Number(groupId), FORMATION_STATUS.LEAVING, readyTurn - FORMATION_TRANSITION_TURNS + activationTurns);
@@ -86,7 +86,7 @@ async function ensureEngagedGroupStaysActive(simulationId, armyId, groupId, pare
   if (resolveGroupZone(resolveGroupZones(groupRows), parentGroupId).zone === ARMY_ZONE.ACTIVE) return;
   const subtreeIds = [Number(groupId), ...resolveDescendantGroupIds(groupRows, Number(groupId))];
   if ((await listLockedGroupIds(subtreeIds)).size > 0) {
-    throw new Error('Jedinica angazovana u aktivnoj bici ne moze se premestiti u Rezervu ni u rezervni sastav.');
+    throw new Error('Jedinica angažovana u aktivnoj bici ne može se premjestiti u Rezervu ni u rezervni sastav.');
   }
 }
 

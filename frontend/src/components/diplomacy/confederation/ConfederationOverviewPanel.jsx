@@ -27,7 +27,7 @@ function ConfederationOverviewPanel({ simulationId, stateId, record, canAct, des
           <StatTile label="Članica" value={summary.count} hint={`${summary.loyal} lojalnih`} />
           <StatTile label="Separatističke" value={summary.separatists} tone={summary.separatists ? 'red' : 'green'}
             hint="želja 70% i više" />
-          <StatTile label="Prosjecna želja" value={`${summary.avgDesire}%`} hint="za nezavisnošću" />
+          <StatTile label="Prosječna želja" value={`${summary.avgDesire}%`} hint="za nezavisnošću" />
           <StatTile label="Najveći rizik" value={summary.riskiest.name} tone={summary.riskiest.independenceDesire >= 70 ? 'red' : 'neutral'}
             hint={`separatizam ${summary.riskiest.separatism}%`} />
         </div>

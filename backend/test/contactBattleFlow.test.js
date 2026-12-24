@@ -107,8 +107,8 @@ test('vazduhoplovna baza se gradi iz vojne kase van grada; pravila bitaka po sim
   assert.equal(built.airBase.stateId, severId);
   const [after] = await all('SELECT starting_budget FROM simulation_states WHERE id = ?;', [severId]);
   assert.equal(Number(before.starting_budget) - Number(after.starting_budget), 120000);
-  await assert.rejects(() => buildAirBaseRecord(simulationId, { stateId: severId, cell: jugCell }), /drzi/);
-  await assert.rejects(() => buildAirBaseRecord(simulationId, { stateId: severId, cell: severCell }), /vec postoji/);
+  await assert.rejects(() => buildAirBaseRecord(simulationId, { stateId: severId, cell: jugCell }), /drži/);
+  await assert.rejects(() => buildAirBaseRecord(simulationId, { stateId: severId, cell: severCell }), /već postoji/);
   const map = await getSimulationMapRecord(simulationId);
   assert.equal(map.airBases.length, 1);
 

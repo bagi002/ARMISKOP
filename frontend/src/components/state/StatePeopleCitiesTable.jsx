@@ -2,6 +2,9 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { withReturnPath } from '../../utils/cityReturnPath';
 import { formatPercent, formatPopulation } from '../../utils/cityEconomyUi';
+import { compareCities, resolveDeltaText, unemploymentTone } from '../../utils/peopleCitiesTable';
+import { matchesSearch } from '../../utils/searchText';
+import { createRowKeyHandler } from '../ui/DataTableRow';
 
 // Redoslijed je isti kao redoslijed kolona u redovima tabele.
 const SORT_OPTIONS = Object.freeze([
@@ -11,40 +14,17 @@ const SORT_OPTIONS = Object.freeze([
   { key: 'universities', label: 'Univ.', defaultDir: 'desc' }
 ]);
 
-function compareCities(left, right, key, dir) {
-  const factor = dir === 'asc' ? 1 : -1;
-  if (key === 'name') return String(left.name ?? '').localeCompare(String(right.name ?? ''), 'sr') * factor;
-  if (key === 'population') return ((Number(left.population) || 0) - (Number(right.population) || 0)) * factor;
-  if (key === 'universities') {
-    const countDiff = (Number(left.universityCount) || 0) - (Number(right.universityCount) || 0);
-    if (countDiff !== 0) return countDiff * factor;
-    return ((Number(left.universityLevelTotal) || 0) - (Number(right.universityLevelTotal) || 0)) * factor;
-  }
-  return ((Number(left.unemploymentPercent) || 0) - (Number(right.unemploymentPercent) || 0)) * factor;
-}
-
-function resolveDeltaText(lastChange) {
-  const value = Math.round(Number(lastChange) || 0);
-  if (value === 0) return null;
-  const sign = value > 0 ? '+' : '−';
-  return { text: `${sign}${formatPopulation(Math.abs(value))}`, tone: value > 0 ? 'is-up' : 'is-down' };
-}
-
-function unemploymentTone(value) {
-  const percent = Number(value) || 0;
-  if (percent >= 30) return 'is-bad';
-  if (percent >= 15) return 'is-warn';
-  return 'is-good';
-}
-
-// Sortabilna tabela gradova po stanovništvu, nezaposlenosti i univerzitetima (REQ-SW-1333).
+// Sortabilna tabela gradova po stanovništvu, nezaposlenosti i univerzitetima (REQ-SW-1333). Red bira grad klikom ili sa
+// Enter, a radnja je u panelu izabranog grada (REQ-SW-1457); ime i dalje otvara grad.
 function StatePeopleCitiesTable({
-  simulationId, cities = [], cityHref, canOpenCity, returnTo, selectedUniversityCityId, onSelectUniversityCity
+  simulationId, cities = [], cityHref, canOpenCity, returnTo, selectedCityId, onSelectCity
 }) {
   const [sort, setSort] = useState({ key: 'unemployment', dir: 'desc' });
+  const [query, setQuery] = useState('');
   const sorted = useMemo(
-    () => [...cities].sort((left, right) => compareCities(left, right, sort.key, sort.dir) || (left.id - right.id)),
-    [cities, sort]
+    () => cities.filter((city) => matchesSearch(query, city.name))
+      .sort((left, right) => compareCities(left, right, sort.key, sort.dir) || (left.id - right.id)),
+    [cities, query, sort]
   );
 
   if (!cities.length) return null;
@@ -59,6 +39,7 @@ function StatePeopleCitiesTable({
     <section className="ks-people-cities" aria-labelledby="ks-people-cities-heading">
       <div className="ks-people-subhead">
         <h4 id="ks-people-cities-heading">Gradovi države ({cities.length})</h4>
+        <input type="search" value={query} placeholder="Pronađi grad" aria-label="Pronađi grad" onChange={(event) => setQuery(event.target.value)} />
         <span className="ks-people-hint">Sortirano po: {SORT_OPTIONS.find((item) => item.key === sort.key)?.label}</span>
       </div>
       <div className="ks-people-table-wrap">
@@ -78,21 +59,21 @@ function StatePeopleCitiesTable({
                   </th>
                 );
               })}
-              <th className="is-action"><span className="visually-hidden">Izbor za univerzitet</span></th>
             </tr>
           </thead>
           <tbody>
             {sorted.map((city) => {
               const accessible = canOpenCity ? canOpenCity(city.stateId) : true;
-              const eligibleForUni = !city.isOccupied && accessible;
-              const isSelected = eligibleForUni && String(city.id) === String(selectedUniversityCityId);
+              const isSelected = String(city.id) === String(selectedCityId);
+              const choose = onSelectCity ? () => onSelectCity(String(city.id)) : undefined;
               const href = accessible && cityHref ? withReturnPath(cityHref(simulationId, city.id, city.stateId), returnTo) : '';
               const delta = resolveDeltaText(city.lastChange);
               const uniCount = Number(city.universityCount) || 0;
               const unemp = Number(city.unemploymentPercent) || 0;
               const tone = unemploymentTone(unemp);
               return (
-                <tr key={city.id} aria-current={isSelected ? 'true' : undefined}>
+                <tr key={city.id} aria-current={isSelected ? 'true' : undefined} className={choose ? 'is-selectable' : undefined}
+                  tabIndex={choose ? 0 : undefined} onClick={choose} onKeyDown={choose ? createRowKeyHandler(city, choose) : undefined}>
                   <td>
                     <div className="ks-people-city-cell">
                       {href ? <Link className="ks-people-city-link" to={href}>{city.name}</Link> : <span>{city.name}</span>}
@@ -113,20 +94,12 @@ function StatePeopleCitiesTable({
                   <td className="is-num">
                     {uniCount > 0 ? <span>{uniCount} <small>(niv. {city.universityLevelTotal ?? 0})</small></span> : <span className="ks-tone-quiet">—</span>}
                   </td>
-                  <td className="is-action">
-                    {eligibleForUni && onSelectUniversityCity ? (
-                      <button type="button" className={`ks-people-pick${isSelected ? ' is-selected' : ''}`}
-                        onClick={() => onSelectUniversityCity(String(city.id))}
-                        aria-pressed={isSelected}>
-                        {isSelected ? 'Izabran' : 'Za univ.'}
-                      </button>
-                    ) : null}
-                  </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
+        {sorted.length ? null : <p className="ks-tone-quiet">Nijedan grad ne odgovara pretrazi.</p>}
       </div>
     </section>
   );

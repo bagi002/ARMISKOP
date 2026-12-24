@@ -2,7 +2,7 @@
 const OFFER_ANSWER_KIND = 'treaty_offer_answer';
 const OFFER_ANSWER_STATUSES = Object.freeze(['accepted', 'rejected', 'expired']);
 const OFFER_ANSWER_OUTCOMES = Object.freeze({
-  accepted: { label: 'Prihvacena', tone: 'green' },
+  accepted: { label: 'Prihvaćena', tone: 'green' },
   rejected: { label: 'Odbijena', tone: 'red' },
   expired: { label: 'Istekla bez odgovora', tone: 'neutral' }
 });
@@ -13,13 +13,13 @@ function describeOfferOutcome(status) {
 
 function describeOfferAnswer(payload) {
   const outcome = describeOfferOutcome(payload?.outcome).label.toLowerCase();
-  const head = `${payload?.offerLabel ?? 'Ponuda'} drzavi ${payload?.toName ?? ''}: ${outcome}`.replace(/\s+:/, ':');
+  const head = `${payload?.offerLabel ?? 'Ponuda'} državi ${payload?.toName ?? ''}: ${outcome}`.replace(/\s+:/, ':');
   return [`${head} (potez ${payload?.resolvedTurn ?? '?'}).`, payload?.note].filter(Boolean).join(' ');
 }
 
 // Poruka posle slanja: AI drzava odgovara u sljedecem obracunu, igrac ili GM najkasnije do roka ponude.
 function describeOfferWait(deadlineTurns) {
-  return `Ponuda je poslata. AI drzava odgovara u sljedecem obracunu poteza, igrac ili GM najkasnije za ${deadlineTurns} poteza; odgovor ili istek roka stize ti kao depesa.`;
+  return `Ponuda je poslata. AI država odgovara u sljedećem obračunu poteza, igrač ili GM najkasnije za ${deadlineTurns} poteza; odgovor ili istek roka stiže ti kao depeša.`;
 }
 
 export { OFFER_ANSWER_KIND, OFFER_ANSWER_STATUSES, describeOfferAnswer, describeOfferOutcome, describeOfferWait };

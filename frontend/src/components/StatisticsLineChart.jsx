@@ -1,14 +1,19 @@
 import { useId, useState } from 'react';
 import { computeNiceTicks, formatAxisTick } from '../utils/statisticsAxisUi';
 import { statisticsLineDash, statisticsPointsRuns } from '../utils/statisticsDeskUi';
+import { groupEventMarks } from '../utils/statisticsEventsUi';
 import { moveChartIndex } from '../utils/statisticsChartUi';
 import { formatTurnLabel } from '../utils/statisticsUi';
 import { EmptyState } from './ui';
+import StatisticsEventMarks from './statistics/StatisticsEventMarks';
 import StatisticsChartLegend from './StatisticsChartLegend';
 
 const WIDTH = 820;
 const HEIGHT = 280;
-const PAD = { left: 84, right: 18, top: 14, bottom: 34 };
+const PADDING = { left: 84, right: 18, top: 14, bottom: 34 };
+const EVENTS_TOP = 34;
+
+const NO_EVENTS = Object.freeze([]);
 
 function resolveRange(lines, turns) {
   let max = 0;
@@ -26,7 +31,8 @@ function resolveRange(lines, turns) {
 
 // Visesserijski linijski grafikon po potezima; lines: [{ key, label, color, values: Map(turn -> vrednost) }].
 // REQ-SW-1080: jedinica uz osu, stalna legenda sa vrijednostima i izbor poteza strelicama (fokus na grafikonu).
-function StatisticsLineChart({ turns, lines, formatValue, unit, label = 'Grafikon kroz vrijeme', emptyText = 'Nema podataka za prikaz.', desk = false }) {
+// events: oznake velikih događaja u traci iznad linija (REQ-SW-1459).
+function StatisticsLineChart({ turns, lines, formatValue, unit, label = 'Grafikon kroz vrijeme', emptyText = 'Nema podataka za prikaz.', desk = false, events = NO_EVENTS }) {
   const legendId = useId();
   const [hoverTurnNumber, setHoverTurn] = useState(null);
   const [highlight, setHighlight] = useState(null);
@@ -35,10 +41,12 @@ function StatisticsLineChart({ turns, lines, formatValue, unit, label = 'Grafiko
 
   const rawRange = resolveRange(lines, turns);
   const { min, max, step, ticks } = computeNiceTicks(rawRange.min, rawRange.max);
+  const PAD = events.length ? { ...PADDING, top: EVENTS_TOP } : PADDING;
   const plotWidth = WIDTH - PAD.left - PAD.right;
   const plotHeight = HEIGHT - PAD.top - PAD.bottom;
   const xOf = (index) => PAD.left + (turns.length === 1 ? plotWidth / 2 : (index / (turns.length - 1)) * plotWidth);
   const yOf = (value) => PAD.top + plotHeight - ((value - min) / (max - min)) * plotHeight;
+  const marks = groupEventMarks(events, turns, xOf);
   const labelStep = Math.max(1, Math.ceil(turns.length / 8));
   const index = hoverTurnNumber == null ? -1 : turns.findIndex((turn) => turn.turnNumber === hoverTurnNumber);
   const activeIndex = index < 0 ? null : index;
@@ -113,6 +121,7 @@ function StatisticsLineChart({ turns, lines, formatValue, unit, label = 'Grafiko
             />
           ))}
         </svg>
+        {marks.length ? <StatisticsEventMarks marks={marks} width={WIDTH} height={HEIGHT} top={PAD.top} bottom={PAD.top + plotHeight} /> : null}
         {hoverTurn ? (
           <div className={`stats-tooltip ${activeIndex > turns.length / 2 ? 'left' : ''}`} aria-hidden="true">
             <strong>Potez {hoverTurn.turnNumber} · {formatTurnLabel(hoverTurn)}</strong>

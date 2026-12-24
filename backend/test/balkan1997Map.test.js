@@ -23,16 +23,16 @@ test('katalog sadrzi balkan-1997 sa stvarnom geografijom i godinom 1997', () => 
 test('Balkan 1997: nema Jugoslavije; BiH je konfederacija RS+FBiH; Madjarska postoji', () => {
   const names = preset.states.map((state) => state.name);
   assert.ok(!names.some((name) => /jugoslav/i.test(name)));
-  assert.ok(names.includes('Madjarska'));
+  assert.ok(names.includes('Mađarska'));
   const bih = preset.states.find((state) => state.name === 'BiH');
   assert.equal(bih?.type, 'confederation');
   assert.deepEqual(bih.memberStates.map((member) => member.name), ['Republika Srpska', 'Federacija BiH']);
   assert.equal(bih.territoryKm2, 0);
   assert.ok(bih.memberStates[0].territoryKm2 >= 20000);
   assert.ok(bih.memberStates[1].territoryKm2 >= 20000);
-  const madjarska = preset.states.find((state) => state.name === 'Madjarska');
+  const madjarska = preset.states.find((state) => state.name === 'Mađarska');
   assert.ok(madjarska.territoryKm2 >= 85000);
-  assert.ok(madjarska.cities.includes('Budimpesta'));
+  assert.ok(madjarska.cities.includes('Budimpešta'));
 });
 
 test('Balkan 1997: Banja Luka na RS, Sarajevo na FBiH', () => {
@@ -92,7 +92,7 @@ test('Balkan 1997: RS nema suzenje od jedne celije', () => {
     const accepts = (cell) => cell !== removed && owners.get(cell) === 's2m0';
     const side = flood(rs.find(accepts), accepts).size;
     // Vrh od par celija na rubu nije suzenje izmedju djelova teritorije.
-    assert.ok(Math.min(side, rs.length - 1 - side) < 4, `suzenje na celiji ${removed}`);
+    assert.ok(Math.min(side, rs.length - 1 - side) < 4, `suzenje na ćeliji ${removed}`);
   }
 });
 

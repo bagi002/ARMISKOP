@@ -15,7 +15,7 @@ test('ukidanje navodi jednu ili vise rezolucija i nema odredbi', () => {
   assert.deepEqual(payload.rules, []);
   assert.throws(
     () => normalizeResolutionPayload({ ...base, resolutionKind: 'repeal', supersedesResolutionIds: [11], rules: embargo }),
-    /ne moze sadrzati odredbe/
+    /ne može sadržati odredbe/
   );
   assert.throws(() => normalizeResolutionPayload({ ...base, resolutionKind: 'repeal' }), /bar jednu rezoluciju koja se ukida/);
 });
@@ -33,11 +33,11 @@ test('izmena navodi rezolucije koje menja i nosi kompletan novi skup odredbi', (
   ]);
   assert.throws(
     () => normalizeResolutionPayload({ ...base, resolutionKind: 'amendment', rules: embargo }),
-    /bar jednu rezoluciju koja se menja/
+    /bar jednu rezoluciju koja se mijenja/
   );
   assert.throws(
     () => normalizeResolutionPayload({ ...base, resolutionKind: 'amendment', supersedesResolutionIds: [11, 11], rules: embargo }),
-    /vise puta/
+    /više puta/
   );
 });
 
@@ -57,7 +57,7 @@ test('nova rezolucija spaja pravila, vise mera i mandat UN vojske', () => {
   assert.deepEqual(payload.measures.map((measure) => measure.measureType), ['economic_aid', 'war_neutrality']);
   assert.deepEqual(payload.warMandate, { warId: 7, side: 'B', missionMode: 'defend_only' });
   assert.throws(() => normalizeResolutionPayload({ ...base, warMandate: { warId: 7, side: 'C' } }), /mora biti "A" ili "B"/);
-  assert.throws(() => normalizeResolutionPayload({ ...base, supersedesResolutionIds: [5], rules: embargo }), /Nova rezolucija ne menja/);
+  assert.throws(() => normalizeResolutionPayload({ ...base, supersedesResolutionIds: [5], rules: embargo }), /Nova rezolucija ne mijenja/);
   assert.throws(() => normalizeResolutionPayload({ ...base }), /bar jednu odredbu/);
 });
 

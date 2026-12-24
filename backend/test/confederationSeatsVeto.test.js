@@ -112,7 +112,7 @@ test('AI republika vetom obara prijem; veto se trosi tek pri izvrsenju i vazi je
   const first = await world.newJoin();
   const estimate = await loadJoinTally(world.simulationId, world.confederationId, world.candidate, first);
   assert.deepEqual([estimate.passed, estimate.vetoedBy.map((entry) => entry.name)], [false, ['R3']]);
-  assert.equal((await world.vetoRows()).length, 0, 'procjena ne trosi pravo');
+  assert.equal((await world.vetoRows()).length, 0, 'procjena ne troši pravo');
   assert.equal((await loadJoinTally(world.simulationId, world.confederationId, world.candidate)).passed, false, 'procjena prije zahtjeva');
   await loadJoinTally(world.simulationId, world.confederationId, world.candidate, first, { settle: true });
   assert.equal((await world.vetoRows()).length, 1);
@@ -151,8 +151,8 @@ test('igrac vetom obara prijem uprkos vecini, a drugi veto prije isteka dvije go
   const next = await world.newJoin();
   await requestPlayerVotes(world.simulationId, next, createPendingDecision);
   const [open] = (await all('SELECT * FROM simulation_pending_decisions WHERE simulation_id = ? AND kind = ? AND status = ?;', [world.simulationId, JOIN_VOTE_KIND, 'pending']));
-  await assert.rejects(answerPendingDecision(world.simulationId, world.republics[2], open.id, 'veto'), /ponovo je moguce od poteza 18/);
-  await assert.rejects(answerPendingDecision(world.simulationId, world.confederationId, next.id, 'veto'), /ne moze/);
+  await assert.rejects(answerPendingDecision(world.simulationId, world.republics[2], open.id, 'veto'), /ponovo je moguće od poteza 18/);
+  await assert.rejects(answerPendingDecision(world.simulationId, world.confederationId, next.id, 'veto'), /ne može/);
 });
 
 test('nezavisnost: AI veto i igracev veto obaraju ishod glasanja, nezavisno od vecine', async () => {

@@ -100,7 +100,7 @@ test('stanje filtera najavljuje broj i nudi povratak samo kad je filter aktivan'
 
 test('kartica univerziteta u gradu vraća na filtrirani imenik samo za adresu iste partije', () => {
   const Tab = loadFrontendModule(fromFrontend('components/city/CityUniversitiesTab.jsx')).default;
-  const props = { simulationId: 1, universities: [], costs: { canBuild: false }, stateBudget: 0, onSelect() {}, onBuild() {}, onInvest() {}, onUpdate() {} };
+  const props = { simulationId: 1, universities: [], costs: { canBuild: false }, fund: { label: 'Budžet: Obrazovanje', amount: 0, href: null }, onSelect() {}, onBuild() {}, onInvest() {}, onUpdate() {} };
   const back = renderInRouter(React.createElement(Tab, props), '/simulations/1/cities/3?tab=universities&from=%2Fsimulations%2F1%2Funiversities%3Fq%3Dx');
   assert.match(back, /href="\/simulations\/1\/universities\?q=x"[^>]*>Nazad na univerzitete/);
   const plain = renderInRouter(React.createElement(Tab, props), '/simulations/1/cities/3?tab=universities&from=%2Fsimulations%2F2%2Funiversities');

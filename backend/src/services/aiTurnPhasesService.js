@@ -47,11 +47,15 @@ async function markAiPhasesDone(simulationId, turnNumber) {
 
 async function runAiTurnPhases(simulationId, reportPhase) {
   const state = await readAiPhaseState(simulationId);
+  // Koraci stižu igraču redom kojim se grupe faza izvršavaju i nose samo naziv grupe (REQ-SW-1454).
+  const reportStep = (step) => reportPhase?.('decisions', step);
   // Potez je vec upisan: greska jedne AI faze ne preskace ostale (REQ-SW-455).
+  reportStep('companies');
   // Neizabrani tenderi dobijaju najbolju ponudu pre sjednice uprave (REQ-SW-289).
   await runPhase('Tenderi nisu obrađeni', () => processTenderDeadlines(simulationId));
   // Sjednica uprave AI kompanija posle commit-a obracuna (REQ-SW-165, REQ-SW-169).
   await runPhase('Sjednica uprave nije održana', () => runCompanyBoard(simulationId));
+  reportStep('governments');
   // AI KF/drzava bez mandata ili generali na pogresnoj drzavi — oporavak prije potrosnje (REQ-SW-689).
   await runPhase('AI vlada nije oporavljena', () => repairAiGovernance(simulationId));
   // Treće države izlaze iz ratova za nezavisnost i ustanaka, uz povratak zauzetog (REQ-SW-905, REQ-SW-906).
@@ -68,10 +72,12 @@ async function runAiTurnPhases(simulationId, reportPhase) {
   await runPhase('Ministri finansija nisu odradili potez', () => applyCabinetTurns(simulationId, 'finance'));
   // Vlada u egzilu: novac iz kasa bez namjene ide Vojsci prije podjele vojnog budzeta (REQ-SW-761).
   await runPhase('Budžet vlada u egzilu nije usmjeren', () => applyExileBudgetTurn(simulationId));
+  reportStep('army');
   // Ministar odbrane prije generala: nova vojska, generali i ciljevi, baze, raspodjela budzeta (REQ-SW-403).
   await runPhase('Ministri odbrane nisu odradili potez', () => applyDefenseTurns(simulationId));
   // Generali vojski posle commit-a; naredjenja se izvrsavaju u sledecem obracunu (REQ-SW-391).
   await runPhase('Generali nisu odradili potez', () => applyGeneralTurns(simulationId));
+  reportStep('diplomacy');
   // Rat i mir iz vlade posle generala: predlozi rata, ponude mira i odgovori premijera (REQ-SW-419..421).
   await runPhase('Premijeri nisu odlučili o ratu i miru', () => applyPremierTurns(simulationId, 'after'));
   // Ministar spoljnih poslova, okupirani gradovi i ustanak, pa saglasnost na zahtjeve (REQ-SW-424, REQ-SW-434).
@@ -103,7 +109,7 @@ async function runAiTurnPhases(simulationId, reportPhase) {
 async function catchUpAiTurnPhases(simulationId) {
   const state = await readAiPhaseState(simulationId);
   if (!state || state.doneTurn === null || state.doneTurn >= state.turnNumber) return false;
-  console.warn(`AI faze poteza ${state.turnNumber} nisu dovrsene (prekinut obracun): dovrsavam prije sledeceg poteza.`);
+  console.warn(`AI faze poteza ${state.turnNumber} nisu dovršene (prekinut obračun): dovršavam prije sljedećeg poteza.`);
   await runAiTurnPhases(simulationId);
   return true;
 }

@@ -30,7 +30,7 @@ function evaluateWarMandate(war, { side, missionMode }) {
     return {
       allowed: false,
       code: 'un_mandate_parent_side',
-      reason: 'U ratu za nezavisnost UN ne staje na stranu drzave od koje se druga strana otcijepila'
+      reason: 'U ratu za nezavisnost UN ne staje na stranu države od koje se druga strana otcijepila'
     };
   }
   if (war?.isUprising && !isDefensiveMission(missionMode)) {
@@ -44,7 +44,7 @@ function evaluateWarMandate(war, { side, missionMode }) {
     return {
       allowed: false,
       code: 'un_mandate_violation_required',
-      reason: `Misija "${describeWarMandateMissionMode(missionMode)}" trazi tesku povredu protivnika (prekrsen pakt ili savez ovim ratom, ili krsenje limita vazece UN rezolucije); bez nje UN samo brani`
+      reason: `Misija "${describeWarMandateMissionMode(missionMode)}" traži tešku povredu protivnika (prekršen pakt ili savez ovim ratom, ili kršenje limita važeće UN rezolucije); bez nje UN samo brani`
     };
   }
   return { allowed: true, code: null, reason: null };

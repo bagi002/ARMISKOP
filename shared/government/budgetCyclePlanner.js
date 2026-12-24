@@ -155,7 +155,7 @@ function planStateBudget(input) {
   }));
   if (incomeCycle <= 0) {
     const waiting = lines.filter((line) => line.priority).map((line) => describePriority(line, 0, 'nema priliva'));
-    return { shares: current, lines, notes: ['Nema ocekivanog priliva; procenti ostaju isti.', ...waiting] };
+    return { shares: current, lines, notes: ['Nema očekivanog priliva; procenti ostaju isti.', ...waiting] };
   }
   const mandatory = mandatoryPercents(needs, incomeCycle);
   const remaining = 100 - mandatory.reduce((sum, value) => sum + value, 0);
@@ -170,14 +170,14 @@ function planStateBudget(input) {
   lines.forEach((line) => { line.share = shares[line.key]; });
   const notes = [
     `Prognoza priliva za ${input.cycleTurns} poteza: ${Math.round(incomeCycle).toLocaleString('sr-RS')} EUR.`,
-    `Obavezno pokriva ${100 - remaining}% priliva; ostatak ${remaining}% ide po zelji x tezini profila i situacije.`,
+    `Obavezno pokriva ${100 - remaining}% priliva; ostatak ${remaining}% ide po želji x težini profila i situacije.`,
     ...(input.situation?.reasons ?? []).map((reason) => `Situacija: ${reason}.`),
     ...priorityNotes,
-    ...(input.inertia ? [`Postepena promjena: zadrzava se ${Math.round(SHARE_INERTIA * 100)}% prethodnog procenta.`] : [])
+    ...(input.inertia ? [`Postepena promjena: zadržava se ${Math.round(SHARE_INERTIA * 100)}% prethodnog procenta.`] : [])
   ];
   const covered = lines.filter((line) => line.fromBalance > 0);
   if (covered.length > 0) {
-    notes.push(`Zelju vec pokriva visak u kasi: ${covered.map((line) => `${line.label} ${Math.round(line.fromBalance).toLocaleString('sr-RS')} EUR`).join(', ')}.`);
+    notes.push(`Želju već pokriva višak u kasi: ${covered.map((line) => `${line.label} ${Math.round(line.fromBalance).toLocaleString('sr-RS')} EUR`).join(', ')}.`);
   }
   if (leftover > 0) {
     const names = (investFallback
@@ -187,8 +187,8 @@ function planStateBudget(input) {
     const helpers = investFallback ? '' : lines
       .filter((line) => !line.invests && CIVIL_INVEST_KEYS.has(line.key) && line.desired > 0).map((line) => line.label).join(', ');
     notes.push(investFallback
-      ? `Priliv preko svih zelja (${Math.round(leftover)}%) ide civilnim ministarstvima (nema ulagaca viska): ${names}.`
-      : `Priliv preko svih zelja (${Math.round(leftover)}%) ide ministarstvima koja ga ulazu: ${names}${helpers ? `; manji dio i: ${helpers}` : ''}.`);
+      ? `Priliv preko svih želja (${Math.round(leftover)}%) ide civilnim ministarstvima (nema ulagača viška): ${names}.`
+      : `Priliv preko svih želja (${Math.round(leftover)}%) ide ministarstvima koja ga ulažu: ${names}${helpers ? `; manji dio i: ${helpers}` : ''}.`);
   }
   return { shares, lines, notes };
 }

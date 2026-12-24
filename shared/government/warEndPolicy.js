@@ -25,7 +25,7 @@ function assessStalemate({ history, warStartTurn, turnNumber }, params) {
       reason: `rat traje ${duration} poteza (iscrpljenost od ${params.exhaustionTurns})`
     };
   }
-  if (params.stalemateTurns <= 0) return { stalled: false, exhausted: false, reason: 'pat pozicija nije ukljucena' };
+  if (params.stalemateTurns <= 0) return { stalled: false, exhausted: false, reason: 'pat pozicija nije uključena' };
   if (duration < params.stalemateTurns) {
     return { stalled: false, exhausted: false, reason: `rat traje tek ${duration} poteza` };
   }
@@ -51,11 +51,11 @@ function assessStalemate({ history, warStartTurn, turnNumber }, params) {
 
 // opponent = assessWar protivnika; weHold = celije protivnika koje drzimo; weLost = i mi gubimo rat.
 function assessVictory({ opponent, weHold, weLost }, params) {
-  if (!params.offerVictoryPeace) return { victory: false, reason: 'ponuda pobjednika nije ukljucena' };
+  if (!params.offerVictoryPeace) return { victory: false, reason: 'ponuda pobjednika nije uključena' };
   if (weLost) return { victory: false, reason: 'i sami gubimo rat' };
-  if (weHold <= 0) return { victory: false, reason: 'ne drzimo teritoriju protivnika' };
-  if (!opponent.lost) return { victory: false, reason: 'protivnik jos ne gubi rat' };
-  return { victory: true, reason: `protivnik gubi rat (${opponent.reasons.join('; ')}), drzimo ${weHold} njegovih celija` };
+  if (weHold <= 0) return { victory: false, reason: 'ne držimo teritoriju protivnika' };
+  if (!opponent.lost) return { victory: false, reason: 'protivnik još ne gubi rat' };
+  return { victory: true, reason: `protivnik gubi rat (${opponent.reasons.join('; ')}), držimo ${weHold} njegovih ćelija` };
 }
 
 function buildVictoryTerms(params) {

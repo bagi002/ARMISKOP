@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { resolveStoryAction } from '../../utils/newspaper/paperReader';
 import ChronicleCabinet from '../chronicle/ChronicleCabinet';
 import { usePaper } from './PaperContext';
 import PaperLinks from './PaperLinks';
@@ -31,6 +33,13 @@ function ContinuedOn({ entry }) {
   );
 }
 
+// Radnja ispod glavne priče (REQ-SW-1455).
+function StoryAction({ story }) {
+  const { simulationId, subjects, ownsState, onNavigate } = usePaper();
+  const action = resolveStoryAction({ story, subjects, ownsState, simulationId });
+  return action ? <p className="paper-action"><Link to={action.to} onClick={onNavigate}>{action.label}</Link></p> : null;
+}
+
 // Članak u listu. Izgled zavisi od mjesta: glavna vijest, istaknut članak, članak u koloni ili kratka vijest.
 function PaperStory({ block, pictureHeight, isMeasuring }) {
   const { entry, level } = block;
@@ -53,6 +62,7 @@ function PaperStory({ block, pictureHeight, isMeasuring }) {
       </div>
       <ChronicleCabinet cabinet={story.cabinet} />
       <ContinuedOn entry={entry} />
+      {isLead ? <StoryAction story={story} /> : null}
       <PaperLinks links={story.links} />
     </article>
   );

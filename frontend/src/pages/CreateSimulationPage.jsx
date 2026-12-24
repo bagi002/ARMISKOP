@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { StyleScope } from '../components/komanda';
 import useUiModule from '../hooks/useUiModule';
 import MenuBackdrop from '../components/home/MenuBackdrop';
 import WizardBriefingStep from '../components/newgame/WizardBriefingStep';
 import WizardMapStep from '../components/newgame/WizardMapStep';
+import WizardStateDesk from '../components/newgame/WizardStateDesk';
 import GameModePicker from '../components/home/GameModePicker';
 import LobbyJoinPanel from '../components/multiplayer/LobbyJoinPanel';
 import WizardStatesStep from '../components/newgame/WizardStatesStep';
@@ -43,6 +44,8 @@ function CreationWizard({ queryMode, mapId }) {
   const step = WIZARD_STEPS[wizard.stepIndex];
   const usesMenuKeys = step.key === 'mode' || step.key === 'map';
   const queryNotice = step.key === 'mode' && !wizard.mode ? describeQueryModeNotice(queryMode) : '';
+  const onlyChoiceRef = useRef(true);
+  const leadsOneState = desk && step.key === 'states' && resolveModeCapabilities(wizard.mode).maxPlayers === 1;
   useFieldFocus(wizard.focusRequest);
 
   useEffect(() => {
@@ -78,17 +81,17 @@ function CreationWizard({ queryMode, mapId }) {
               );
             })}
           </ol>
-          {wizard.mapLocked && wizard.template ? (
-            <p className="ng-map-preset">Scenarij iz kataloga: <strong>{wizard.template.name}</strong></p>
+          {wizard.template && (wizard.mapLocked || leadsOneState) ? (
+            <p className="ng-map-preset">{wizard.mapLocked ? 'Scenarij iz kataloga' : 'Scenarij'}: <strong>{wizard.template.name}</strong></p>
           ) : null}
         </header>
         {wizard.mode === 'multiplayer' ? <LobbyJoinPanel /> : null}
         {wizard.error && !isInlineField(wizard.errorField) ? <p className="form-message error ng-error" role="alert">{wizard.error}</p> : null}
         {queryNotice ? <p className="ng-notice" role="status">{queryNotice}</p> : null}
         {desk ? (
-          <div className={`ks-wizard-work is-${step.key}`}><WizardStep step={step} wizard={wizard} actions={actions} /></div>
-        ) : <WizardStep step={step} wizard={wizard} actions={actions} />}
-        {step.key === 'states' && wizard.template ? <div className="ng-actions"><GameButton variant="primary" shortcut="Enter" onClick={actions.next}>Dalje</GameButton></div> : null}
+          <div className={`ks-wizard-work is-${step.key}`}><WizardStep step={step} wizard={wizard} actions={actions} onlyChoiceRef={onlyChoiceRef} leadsOneState={leadsOneState} /></div>
+        ) : <WizardStep step={step} wizard={wizard} actions={actions} onlyChoiceRef={onlyChoiceRef} />}
+        {step.key === 'states' && wizard.template && !leadsOneState ? <div className="ng-actions"><GameButton variant="primary" shortcut="Enter" onClick={actions.next}>Dalje</GameButton></div> : null}
       </div>
       <footer className="mm-footer">
         <span>Nova igra</span>
@@ -98,13 +101,14 @@ function CreationWizard({ queryMode, mapId }) {
   );
 }
 
-function WizardStep({ step, wizard, actions }) {
+function WizardStep({ step, wizard, actions, onlyChoiceRef, leadsOneState = false }) {
+  const StatesStep = leadsOneState ? WizardStateDesk : WizardStatesStep;
   return (
     <>
       {step.key === 'mode' ? <GameModePicker mode={wizard.mode} onChoose={(mode) => actions.setMode(mode, { advance: true })} onBack={actions.back} /> : null}
-      {step.key === 'map' ? <WizardMapStep selectedId={wizard.template?.id} openingId={wizard.openingId} onChoose={(mapId) => actions.selectMap(mapId, { advance: true })} onBack={actions.back} /> : null}
+      {step.key === 'map' ? <WizardMapStep selectedId={wizard.template?.id} openingId={wizard.openingId} onlyChoiceRef={onlyChoiceRef} onChoose={(mapId) => actions.selectMap(mapId, { advance: true })} onBack={actions.back} /> : null}
       {step.key === 'states' ? (
-        wizard.template ? <WizardStatesStep wizard={wizard} actions={actions} /> : <LoadingState message="Učitavanje scenarija…" />
+        wizard.template ? <StatesStep wizard={wizard} actions={actions} /> : <LoadingState message="Učitavanje scenarija…" />
       ) : null}
       {step.key === 'briefing' ? <WizardBriefingStep wizard={wizard} actions={actions} /> : null}
     </>

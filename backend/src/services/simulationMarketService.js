@@ -28,17 +28,17 @@ function validateCategoryRange(value, range, fieldLabel, categoryLabel) {
 
 function normalizeWeaponPayload(payload) {
   if (!payload || typeof payload !== 'object') {
-    throw new Error('Podaci naoruzanja su neispravni.');
+    throw new Error('Podaci naoružanja su neispravni.');
   }
 
   const normalizedName = payload.name?.trim();
 
   if (!normalizedName) {
-    throw new Error('Naziv naoruzanja je obavezan.');
+    throw new Error('Naziv naoružanja je obavezan.');
   }
 
   if (!payload.category || typeof payload.category !== 'string') {
-    throw new Error('Kategorija naoruzanja je obavezna.');
+    throw new Error('Kategorija naoružanja je obavezna.');
   }
 
   const category = payload.category.trim();
@@ -49,7 +49,7 @@ function normalizeWeaponPayload(payload) {
       .map((entry) => entry.label)
       .join(', ');
 
-    throw new Error(`Nepostojeca kategorija naoruzanja. Dozvoljene kategorije su: ${allowedCategories}.`);
+    throw new Error(`Nepostojeća kategorija naoružanja. Dozvoljene kategorije su: ${allowedCategories}.`);
   }
 
   const attack = resolvePositiveNumber(payload, ['attack', 'atk'], 'ATK');
@@ -73,7 +73,7 @@ function normalizeWeaponPayload(payload) {
 }
 
 function previewMarketWeaponPrice(payload) {
-  const { price } = normalizeWeaponPayload({ ...payload, name: 'Procena' });
+  const { price } = normalizeWeaponPayload({ ...payload, name: 'Procjena' });
   return { price };
 }
 

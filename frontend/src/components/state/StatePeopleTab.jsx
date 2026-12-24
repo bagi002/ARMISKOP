@@ -1,18 +1,14 @@
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { withReturnPath } from '../../utils/cityReturnPath';
-import { formatPopulation } from '../../utils/cityEconomyUi';
-import { useCityLink } from '../../context/ConfederationViewContext';
+import { describeCityUniversity } from '../../utils/peopleCityUi';
+import { resolveDeltaText, unemploymentTone } from '../../utils/peopleCitiesTable';
+import { CONFEDERATION_PAYER, CONFEDERATION_PAYER_PARAM, useCityLink } from '../../context/ConfederationViewContext';
 import { buildStateTrends } from '../../utils/stateTrendsUi';
 import { GameButton, GamePanel, StatTile, EmptyState, Chip } from '../ui';
 import StateEducationCard from '../education/StateEducationCard';
+import StatePeopleCityPanel from './StatePeopleCityPanel';
 import StatePeopleDesk from './StatePeopleDesk';
 import { StatePeoplePanel } from './StateSidePanels';
-
-function formatUniversityOption(city) {
-  const count = Number(city.universityCount) || 0;
-  const uniLabel = count > 0 ? `${count} univ.` : 'bez univ.';
-  return `${city.name} (${uniLabel} · ${formatPopulation(city.population ?? 0)})`;
-}
 
 // Narod: pokazatelji, odluke o obrazovanju, stanovništvo, gradovi i obrazovni izvještaj.
 function StatePeopleTab({ simulationId, record, statistics, desk = false }) {
@@ -22,34 +18,47 @@ function StatePeopleTab({ simulationId, record, statistics, desk = false }) {
   const { cityHref, canOpenCity } = useCityLink();
   const cityId = searchParams.get('universityCity');
   const available = cities.filter((city) => !city.isOccupied && canOpenCity(city.stateId));
-  const selected = available.find((city) => String(city.id) === cityId) ?? available[0];
+  // Na Komandnom stolu bira se svaki grad: okupiran pokazuje zašto gradnja nije moguća (REQ-SW-1457).
+  const selected = (desk ? cities : available).find((city) => String(city.id) === cityId) ?? available[0] ?? (desk ? cities[0] : undefined);
+  const canOpenSelected = Boolean(selected) && canOpenCity(selected.stateId);
   const risk = education?.gdp?.isRisk || education?.knowledge?.isRisk;
   const trends = buildStateTrends({ statistics, record }).filter((tile) => tile.key !== 'armyPoints');
   const returnSearch = new URLSearchParams(searchParams);
   returnSearch.set('tab', 'people');
   if (selected) returnSearch.set('universityCity', selected.id);
   const returnTo = `${pathname}?${returnSearch}`;
-  const path = selected ? withReturnPath(cityHref(simulationId, selected.id, selected.stateId), returnTo) : '';
+  const path = canOpenSelected ? withReturnPath(cityHref(simulationId, selected.id, selected.stateId), returnTo) : '';
 
-  const selectUniversityCity = (nextCityId) => {
+  const selectCity = (nextCityId) => {
     const next = new URLSearchParams(searchParams);
     next.set('universityCity', nextCityId);
     setSearchParams(next, { replace: true });
   };
 
   const universityAction = available.length ? (
-    <div className={desk ? 'ks-people-university' : 'state-section-actions'}>
-      <label>Grad za univerzitet <select value={selected.id} onChange={(event) => selectUniversityCity(event.target.value)}>
+    <div className="state-section-actions">
+      <label>Grad za univerzitet <select value={selected.id} onChange={(event) => selectCity(event.target.value)}>
         {available.map((city) => (
-          <option key={city.id} value={city.id}>{desk ? formatUniversityOption(city) : city.name}</option>
+          <option key={city.id} value={city.id}>{city.name}</option>
         ))}
       </select></label>
-      <GameButton variant={desk ? 'primary' : undefined} to={`${path}${path.includes('?') ? '&' : '?'}tab=universities`}>Otvori univerzitet</GameButton>
+      <GameButton to={`${path}${path.includes('?') ? '&' : '?'}tab=universities`}>Otvori univerzitet</GameButton>
     </div>
-  ) : desk ? <p className="ks-tone-quiet">Nema dostupnog neokupiranog grada za univerzitet.</p>
-    : <EmptyState title="Nema dostupnog grada" message="Za univerzitet je potreban neokupiran grad kojem imaš pristup." />;
+  ) : <EmptyState title="Nema dostupnog grada" message="Za univerzitet je potreban neokupiran grad kojem imaš pristup." />;
 
   if (desk) {
+    const isPaidByConfederation = path.includes(`${CONFEDERATION_PAYER_PARAM}=${CONFEDERATION_PAYER}`);
+    const cityPanel = selected ? (
+      <StatePeopleCityPanel
+        city={selected}
+        path={path}
+        university={describeCityUniversity({
+          city: selected, path, canOpen: canOpenSelected, state, isStatePaying: !isPaidByConfederation || Boolean(state.members?.length)
+        })}
+        unemploymentTone={unemploymentTone(selected.unemploymentPercent)}
+        delta={resolveDeltaText(selected.lastChange)}
+      />
+    ) : <p className="ks-tone-quiet">Država nema grad.</p>;
     return (
       <StatePeopleDesk
         simulationId={simulationId}
@@ -59,12 +68,12 @@ function StatePeopleTab({ simulationId, record, statistics, desk = false }) {
         cities={cities}
         trends={trends}
         risk={risk}
-        universityAction={universityAction}
+        cityPanel={cityPanel}
         cityHref={cityHref}
         canOpenCity={canOpenCity}
         returnTo={returnTo}
-        selectedUniversityCityId={selected?.id}
-        onSelectUniversityCity={selectUniversityCity}
+        selectedCityId={selected?.id}
+        onSelectCity={selectCity}
       />
     );
   }

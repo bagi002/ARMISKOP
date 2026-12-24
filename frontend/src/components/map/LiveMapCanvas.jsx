@@ -1,10 +1,14 @@
+import { useState } from 'react';
+import useOrderPreview from '../../hooks/useOrderPreview';
 import { resolveMapPickOptions } from '../../utils/mapScreenUi';
 import CanvasMapFrame from './CanvasMapFrame';
 import MapUnitContextMenu from './MapUnitContextMenu';
 
-function LiveMapCanvas({ record, scene, view, selection, highlightKey, selectedForRenderer, setHighlightKey, mapUnits,
+function LiveMapCanvas({ simulationId = null, record, scene, view, selection, highlightKey, selectedForRenderer, setHighlightKey, mapUnits,
   handleMapClick, selectInBox, handleContextMenu, focus, camera, saveCamera, zone, menu, menuStateIds, closeMenu, children }) {
   const showUnits = view.areUnitsVisible;
+  const [target, setTarget] = useState(null);
+  const orderPreview = useOrderPreview({ simulationId, mapUnits, target, ownStateIds: menuStateIds });
   return (
     <CanvasMapFrame
       scene={scene}
@@ -16,7 +20,8 @@ function LiveMapCanvas({ record, scene, view, selection, highlightKey, selectedF
       showDecor={view.areDetailsVisible}
       showCityBorders={view.areCityBordersVisible}
       onSelect={handleMapClick}
-      onHoverChange={(target) => setHighlightKey(target?.kind === 'state' ? target.stateKey : null)}
+      onHoverChange={(next) => { setTarget(next); setHighlightKey(next?.kind === 'state' ? next.stateKey : null); }}
+      describeTarget={() => orderPreview}
       overlay={showUnits ? mapUnits.overlay : null}
       selectedUnitIds={selectedForRenderer}
       onBoxSelect={showUnits ? selectInBox : null}

@@ -22,7 +22,7 @@ function validateWarDraft(draft) {
     return 'Naziv rata može imati najviše 120 karaktera.';
   }
   if (!draft.sideAName.trim() || !draft.sideBName.trim()) {
-    return 'Nazivi obe strane su obavezni.';
+    return 'Nazivi obje strane su obavezni.';
   }
   if (draft.sideAName.trim().localeCompare(draft.sideBName.trim(), 'sr', { sensitivity: 'base' }) === 0) {
     return 'Suprotstavljene strane moraju imati različite nazive.';
@@ -33,7 +33,7 @@ function validateWarDraft(draft) {
 
   const sideAIds = new Set(draft.sideAParticipantIds.map(Number));
   if (draft.sideBParticipantIds.some((stateId) => sideAIds.has(Number(stateId)))) {
-    return 'Isti učesnik ne može biti na obe strane rata.';
+    return 'Isti učesnik ne može biti na obje strane rata.';
   }
 
   return '';

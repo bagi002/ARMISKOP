@@ -6,6 +6,7 @@ import { ARMY_ZONE, resolveGroupZone, resolveGroupZones } from '../../../../shar
 import {
   WEAPON_CATEGORY_ORDER, resolveArmedSoldiers, resolveStaffingFill, resolveUnitCapacity
 } from '../../../../shared/weapons/unitFormationPolicy.js';
+import { weaponPointsSql } from '../../../../shared/weapons/weaponPoints.js';
 import { resolveGroupSymbolFields } from '../../models/armyGroupSymbolModel.js';
 import { loadMovementRelations } from '../../repositories/movement/movementRelationsRepository.js';
 import { listActiveDeployments } from '../../repositories/alliedDeployment/alliedDeploymentRepository.js';
@@ -14,18 +15,21 @@ import { ensureUnitPositions, listMovementGroupRows, parseOrder } from '../../re
 // Jedinice za mapu (REQ-SW-351): sve grupe van zone Rezerve sa poljima NATO oznake, ljudima, vojnicima,
 // popunjenoscu, celijom (jedinice), naredjenjem sa putanjom i brzinom. Ovdje su sve jedinice; maglu rata
 // (i skrivanje tudje gerile, REQ-SW-1150) primjenjuje mapFogService za igraca u SP/MP.
-async function listGroupCategoryCounts(simulationId) {
+async function listGroupArmament(simulationId) {
   const rows = await all(
-    'SELECT group_id, category, SUM(quantity) AS quantity FROM simulation_army_weapon_stacks WHERE simulation_id = ? GROUP BY group_id, category;',
+    `SELECT group_id, category, SUM(quantity) AS quantity, SUM(quantity * ${weaponPointsSql()}) AS points
+     FROM simulation_army_weapon_stacks WHERE simulation_id = ? GROUP BY group_id, category;`,
     [simulationId]
   );
   const countsByGroup = new Map();
+  const pointsByGroup = new Map();
   rows.forEach((row) => {
     const key = Number(row.group_id);
     if (!countsByGroup.has(key)) countsByGroup.set(key, {});
     countsByGroup.get(key)[row.category] = Number(row.quantity) || 0;
+    pointsByGroup.set(key, (pointsByGroup.get(key) ?? 0) + (Number(row.points) || 0));
   });
-  return countsByGroup;
+  return { countsByGroup, pointsByGroup };
 }
 
 function unitStaffing(row, counts) {
@@ -66,7 +70,7 @@ async function buildVisibleMapUnits(simulationId, _viewer = null) {
   const rows = await listMovementGroupRows(simulationId);
   const zones = resolveGroupZones(rows);
   const symbolById = resolveGroupSymbolFields(rows);
-  const countsByGroup = await listGroupCategoryCounts(simulationId);
+  const { countsByGroup, pointsByGroup } = await listGroupArmament(simulationId);
   const engagedByGroup = await listEngagedBattles(simulationId);
   const deploymentByGroup = await mapDeploymentsByGroup(simulationId);
   // Vid vojske (KoV, RV i PVO) nije formacija na mapi (REQ-SW-470); njegova djeca su na vrhu.
@@ -101,6 +105,8 @@ async function buildVisibleMapUnits(simulationId, _viewer = null) {
       dominantTypes: symbol.dominantUnitTypes ?? [],
       personnel: units.reduce((sum, unit) => sum + Number(unit.personnel || 0), 0),
       soldiers: parts.reduce((sum, part) => sum + part.soldiers, 0),
+      // Samo jedinica nosi poene (REQ-SW-1436): zbir formacije bi kroz maglu odao dijelove koje igrač ne vidi.
+      points: row.group_type === 'unit' ? Math.round(pointsByGroup.get(id) ?? 0) : null,
       fill: resolveStaffingFill(parts.flatMap((part) => part.capacityRows)),
       cell: row.group_type === 'unit' && row.map_cell !== null
         ? resolveReserveDisplayCell(zone, order, row.map_cell)
@@ -109,6 +115,8 @@ async function buildVisibleMapUnits(simulationId, _viewer = null) {
       zone: zone.zone,
       order,
       speed: row.group_type === 'unit' ? speedOf(row) : null,
+      // Bez neprijatelja „Napadni“ nema cilja, pa ga panel zaključava (REQ-SW-1436).
+      hasEnemies: (movement.relations.enemies[String(row.state_id)] ?? []).length > 0,
       isBaseBound: row.group_type === 'unit' && isBaseBound(row.unit_type),
       // Gerila vlade u egzilu (REQ-SW-698): susret samo na istoj celiji.
       isGuerrilla: row.group_type === 'unit' && Number(row.is_guerrilla) === 1,

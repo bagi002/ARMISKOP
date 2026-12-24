@@ -23,7 +23,7 @@ function normalizeLossEntries(value, label) {
     const lostQuantity = Number(entry?.lostQuantity);
 
     if (!Number.isInteger(lostQuantity) || lostQuantity < 0) {
-      throw validationError(`${label}: izgubljena kolicina mora biti nenegativan ceo broj.`, 'round_loss_out_of_range');
+      throw validationError(`${label}: izgubljena količina mora biti nenegativan cijeli broj.`, 'round_loss_out_of_range');
     }
 
     return { stackId: parsePositiveInteger(entry?.stackId, `${label}: ID stacka`), lostQuantity };
@@ -35,18 +35,18 @@ function normalizeBattleRoundApproval(entry) {
   const frontPositionAfter = Number(approval.frontPositionAfter);
 
   if (typeof approval.snapshotToken !== 'string' || approval.snapshotToken.length === 0) {
-    throw validationError('Odobrenje kruga mora sadrzati token predloga.', 'round_snapshot_token_required');
+    throw validationError('Odobrenje kruga mora sadržati token predloga.', 'round_snapshot_token_required');
   }
 
   if (!Number.isInteger(frontPositionAfter)) {
-    throw validationError('Linija fronta mora biti ceo broj km².', 'round_front_out_of_range');
+    throw validationError('Linija fronta mora biti cijeli broj km².', 'round_front_out_of_range');
   }
 
   return {
     battleId: parsePositiveInteger(approval.battleId, 'ID bitke'),
     snapshotToken: approval.snapshotToken,
     frontPositionAfter,
-    attackerLosses: normalizeLossEntries(approval.attackerLosses, 'Gubici napadaca'),
+    attackerLosses: normalizeLossEntries(approval.attackerLosses, 'Gubici napadača'),
     defenderLosses: normalizeLossEntries(approval.defenderLosses, 'Gubici odbrane')
   };
 }
@@ -66,7 +66,7 @@ function normalizeBattleApprovals(payloadValue) {
 
   for (const approval of battleRounds.map(normalizeBattleRoundApproval)) {
     if (approvals.has(approval.battleId)) {
-      throw validationError('Ista bitka je odobrena vise puta.', 'duplicate_round_approval');
+      throw validationError('Ista bitka je odobrena više puta.', 'duplicate_round_approval');
     }
 
     approvals.set(approval.battleId, approval);
@@ -116,7 +116,7 @@ async function runNextTurn(simulationId, battleApprovals, reportPhase) {
 
     if (pendingBattles.length > 0) {
       throw conflictError(
-        'U ovom potezu postoje bitke ciji obracun mora biti pregledan i odobren.',
+        'U ovom potezu postoje bitke čiji obračun mora biti pregledan i odobren.',
         'battle_round_approval_required'
       );
     }
@@ -127,9 +127,8 @@ async function runNextTurn(simulationId, battleApprovals, reportPhase) {
     const started = timing ? Date.now() : 0;
     await captureTurnBaseline(simulationId);
     await executeSimulationNextTurn(simulationId, { battleApprovals: battleApprovals ?? new Map() });
-    if (timing) console.info(`[turn-timing] Osnovni obracun poteza: ${Date.now() - started}ms`);
+    if (timing) console.info(`[turn-timing] Osnovni obračun poteza: ${Date.now() - started}ms`);
   }
-  reportPhase('decisions');
   await runAiTurnPhases(simulationId, reportPhase);
   return findSimulationById(simulationId);
 }

@@ -1,5 +1,7 @@
 import { resolveModeCapabilities } from '../../../shared/game/gameModes.js';
+import { formatRoundedCurrency } from './displayNumber.js';
 import { describeMapAvailability, formatMapSize, formatPlayers, resolveMapActions } from './mapCatalogUi.js';
+import { buildStateMiniMap } from './stateMiniMapUi.js';
 
 // Biblioteka partija i katalog scenarija u rasporedu lista–pregled (REQ-SW-960). Sve iz postojećih podataka
 // (GET /simulations, GET /maps); karta se crta samo za izabranu stavku.
@@ -7,24 +9,38 @@ import { describeMapAvailability, formatMapSize, formatPlayers, resolveMapAction
 const PREVIEW_DELAY_MS = 220;
 
 // Uloga na ovom računaru: GM vidi sve, MP sa zapamćenim sjedištem nastavlja kao taj igrač, MP bez sjedišta
-// bira igrača pri ulasku, SP vodi svog jedinog igrača ako je poznat.
+// bira igrača pri ulasku. Samostalna igra nema ulogu: umjesto igrača stoji država (REQ-SW-1460).
 function resolveEntryRole(entry) {
   if (!entry) return null;
   const capabilities = resolveModeCapabilities(entry.mode.key);
   if (!capabilities.usesSeats) return 'Game master · sve države';
-  if (entry.continueAs) return `Igrač ${entry.continueAs.name}`;
-  if (entry.mode.key === 'single_player') return entry.players.length === 1 ? `Igrač ${entry.players[0].name}` : null;
-  return 'Igrača biraš pri ulasku';
+  if (entry.mode.key === 'single_player') return null;
+  return entry.continueAs?.name ?? 'Igrača biraš pri ulasku';
 }
 
 function buildSavedGameFacts(entry) {
   const role = resolveEntryRole(entry);
   return [
+    entry.myState ? { label: 'Moja država', value: entry.myState.name, span: 3 } : null,
     { label: 'Potez', value: entry.turnNumber, numeric: true },
     { label: 'Datum', value: entry.dateLabel },
     { label: 'Države', value: entry.stateCount, numeric: true },
+    entry.myState ? { label: 'Kasa', value: formatRoundedCurrency(entry.myState.treasury), numeric: true, span: 2 } : null,
+    { label: 'Posljednje igranje', value: entry.lastPlayedLabel },
     role ? { label: 'Uloga', value: role, span: 3 } : null
   ].filter(Boolean);
+}
+
+// Karta izabrane partije (REQ-SW-1460): sadašnje vlasništvo na cijeloj mapi, moja država sa članicama istaknuta.
+// Granice su javne, pa slika nema sjenu magle rata ni gradove.
+function buildSavedGameMap(record, stateId = null) {
+  const mini = buildStateMiniMap(record, null, { wholeMap: true, focused: true });
+  if (!mini) return null;
+  const mine = new Set((record.states ?? []).filter((state) => stateId && (state.id === stateId || state.confederationId === stateId)).map((state) => String(state.id)));
+  return {
+    ...mini, fog: null, cities: [],
+    regions: mini.regions.map((region) => ({ ...region, isMine: mine.has(region.key) }))
+  };
 }
 
 const normalizeName = (value) => String(value ?? '').trim().toLowerCase();
@@ -88,6 +104,6 @@ function sourceLabel(map) {
 }
 
 export {
-  PREVIEW_DELAY_MS, buildSavedGameFacts, buildScenarioFacts, buildScenarioItems, findScenarioForGame,
+  PREVIEW_DELAY_MS, buildSavedGameFacts, buildSavedGameMap, buildScenarioFacts, buildScenarioItems, findScenarioForGame,
   groupScenariosByStatus, resolveEntryRole, resolveScenarioActions, resolveScenarioStatus, sourceLabel
 };

@@ -56,7 +56,7 @@ function describeJoinVotes(tally) {
   const against = tally.ballots.filter((ballot) => ballot.vote !== 'yes').map((ballot) => ballot.name);
   const veto = describeVetoedBy(tally);
   const seats = tally.ballots.some((ballot) => seatsOf(ballot) > 1) ? ' poslanika' : '';
-  return `glasanje clanica ${tally.yes}/${tally.total} za, treba ${tally.needed}${seats}${against.length ? ` (bez podrske: ${against.join(', ')})` : ''}${veto ? `; ${veto}` : ''}`;
+  return `glasanje članica ${tally.yes}/${tally.total} za, treba ${tally.needed}${seats}${against.length ? ` (bez podrške: ${against.join(', ')})` : ''}${veto ? `; ${veto}` : ''}`;
 }
 
 // Da li drzava druge nacije smije uci: zastita u ratu ili idealni uslovi; oboje uz odnos iznad praga za FOREIGN_MARGIN.

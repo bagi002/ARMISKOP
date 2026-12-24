@@ -1,5 +1,7 @@
+import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import useShortcutMode from '../../hooks/useShortcutMode';
+import ScreenHelp from '../tutorial/ScreenHelp';
 import { TOUR } from '../../tutorial/tutorialTargets';
 import { NAV_SHORTCUTS } from '../../utils/gameShellUi';
 import { formatShortcut } from '../../utils/shortcutPreference';
@@ -16,13 +18,13 @@ function DeskDestinations({ entryLabel, destinations = [], activeKey = null, not
         {destinations.map((item) => {
           const shortcut = formatShortcut(NAV_SHORTCUTS[item.tour], shortcutMode);
           return (
-            <Link key={item.key} className="ks-destination" to={item.to}
+            <Fragment key={item.key}><Link className="ks-destination" to={item.to}
               aria-current={item.key === activeKey ? 'page' : undefined}
               aria-keyshortcuts={shortcut?.full}
               title={shortcut ? `${item.label} (${shortcut.full})` : undefined}
               data-tour={item.tour ? TOUR.nav(item.tour) : undefined}>
               {item.label}
-            </Link>
+            </Link>{item.key === activeKey ? <ScreenHelp /> : null}</Fragment>
           );
         })}
       </nav>

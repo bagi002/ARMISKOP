@@ -7,7 +7,7 @@ import { toNamingNode } from '../models/armyGroupNamingModel.js';
 const DEPTH_EXCEEDED_CODE = 'army_depth_exceeded';
 
 function depthExceededError() {
-  const error = new Error(`Vojska moze imati najvise ${MAX_ARMY_DEPTH} nivoa ispod sebe; ova promjena pravi peti nivo.`);
+  const error = new Error(`Vojska može imati najviše ${MAX_ARMY_DEPTH} nivoa ispod sebe; ova promjena pravi peti nivo.`);
   error.code = DEPTH_EXCEEDED_CODE;
   error.statusCode = 409;
   return error;

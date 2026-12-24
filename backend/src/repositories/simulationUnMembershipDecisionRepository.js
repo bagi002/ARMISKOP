@@ -14,7 +14,7 @@ async function findUnMembershipRequest(simulationId, requestId) {
   );
 
   if (!requestRow) {
-    throw new Error('UN zahtev za clanstvo nije pronadjen.');
+    throw new Error('UN zahtjev za članstvo nije pronađen.');
   }
 
   return requestRow;
@@ -22,7 +22,7 @@ async function findUnMembershipRequest(simulationId, requestId) {
 
 function ensurePendingUnMembershipRequest(requestRow) {
   if (requestRow.status !== 'pending') {
-    throw new Error('Glasanje za ovaj UN zahtev je vec zavrseno.');
+    throw new Error('Glasanje za ovaj UN zahtjev je već završeno.');
   }
 }
 

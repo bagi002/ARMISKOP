@@ -15,25 +15,25 @@ function normalizeUltimatumTerms(terms = {}) {
     return { error: `Rok ultimatuma je od ${ULTIMATUM_MIN_DEADLINE} do ${ULTIMATUM_MAX_DEADLINE} poteza.` };
   }
   const demand = terms.demand;
-  if (!ULTIMATUM_DEMANDS[demand]) return { error: 'Izaberi sta ultimatum trazi.' };
+  if (!ULTIMATUM_DEMANDS[demand]) return { error: 'Izaberi šta ultimatum traži.' };
   const text = String(terms.text ?? '').trim().slice(0, ULTIMATUM_TEXT_LIMIT);
   const base = { deadlineTurns, demand, text };
 
   if (demand === 'cells') {
     const cellCount = positiveInteger(terms.cellCount);
-    if (!cellCount || cellCount > ULTIMATUM_MAX_CELLS) return { error: `Ultimatum trazi od 1 do ${ULTIMATUM_MAX_CELLS} granicnih celija.` };
+    if (!cellCount || cellCount > ULTIMATUM_MAX_CELLS) return { error: `Ultimatum traži od 1 do ${ULTIMATUM_MAX_CELLS} graničnih ćelija.` };
     return { terms: { ...base, cellCount } };
   }
   if (demand === 'city') {
     const cityId = positiveInteger(terms.cityId);
-    return cityId ? { terms: { ...base, cityId } } : { error: 'Izaberi grad koji ultimatum trazi.' };
+    return cityId ? { terms: { ...base, cityId } } : { error: 'Izaberi grad koji ultimatum traži.' };
   }
   if (demand === 'money') {
     const amount = Math.round(Number(terms.amount));
-    return Number.isFinite(amount) && amount > 0 ? { terms: { ...base, amount } } : { error: 'Iznos ultimatuma mora biti veci od nule.' };
+    return Number.isFinite(amount) && amount > 0 ? { terms: { ...base, amount } } : { error: 'Iznos ultimatuma mora biti veći od nule.' };
   }
   const allyStateId = positiveInteger(terms.allyStateId);
-  return allyStateId ? { terms: { ...base, allyStateId } } : { error: 'Izaberi savez iz koga drzava mora izaci.' };
+  return allyStateId ? { terms: { ...base, allyStateId } } : { error: 'Izaberi savez iz koga država mora izaći.' };
 }
 
 export { ULTIMATUM_MAX_CELLS, normalizeUltimatumTerms };

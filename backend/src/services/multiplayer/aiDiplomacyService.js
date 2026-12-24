@@ -25,7 +25,7 @@ async function answerStateOffers(simulationId, stateId, pending) {
       await answerDiplomacyOffer(simulationId, action.offerId, action.answer);
       answered.push({ offerId: action.offerId, stateId, answer: action.answer });
     } catch (error) {
-      console.error(`AI drzava ${stateId}: ponuda ${action.offerId}:`, error);
+      console.error(`AI država ${stateId}: ponuda ${action.offerId}:`, error);
     }
   }
   return answered;

@@ -4,6 +4,7 @@ import { weaponPurchaseSortOptions } from '../utils/armyWeaponPurchaseCatalogUi'
 import { formatCategoryOptionLabel } from '../utils/armyUnPurchaseLimitUi';
 import ArmyPurchaseOfferRow from './ArmyPurchaseOfferRow';
 import { GameButton, LoadingState } from './ui';
+import { matchesSearch } from '../utils/searchText';
 
 
 const PAGE_SIZE = 6;
@@ -11,8 +12,7 @@ function ArmyWeaponMarketPicker({ unPurchasePolicy, selectedCategory, sortKey, w
   onCategoryChange, onSortChange, onSelect, searchRef, timeline, isLoading, loadError, onRetry }) {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(0);
-  const term = search.trim().toLocaleLowerCase();
-  const visible = weapons.filter((weapon) => `${weapon.name} ${weapon.companyName}`.toLocaleLowerCase().includes(term));
+  const visible = weapons.filter((weapon) => matchesSearch(search, `${weapon.name} ${weapon.companyName}`));
   const pages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const currentPage = Math.min(page, pages - 1);
   const start = currentPage * PAGE_SIZE;

@@ -14,11 +14,11 @@ function planConfederationExitRepatriation(engineers, { leavingStateId, remainin
     const outgoing = work === leaving && remaining.has(home);
     const returning = home === leaving && remaining.has(work);
     if (!outgoing && !returning) return [];
-    const from = names[work] ?? `drzava #${work}`;
-    const to = names[home] ?? `drzava #${home}`;
+    const from = names[work] ?? `država #${work}`;
+    const to = names[home] ?? `država #${home}`;
     const text = outgoing
-      ? `Napustio ${from} posle izlaska iz konfederacije; vratio se u ${to}`
-      : `Vratio se iz ${from} u ${to} posle izlaska iz konfederacije`;
+      ? `Napustio ${from} poslije izlaska iz konfederacije; vratio se u ${to}`
+      : `Vratio se iz ${from} u ${to} poslije izlaska iz konfederacije`;
     return [{
       engineerId: engineer.id,
       fromStateId: work,

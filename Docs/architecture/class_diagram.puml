@@ -16317,4 +16317,564 @@ screenPreload1007 ..> screenRecords1007
 screenPreload1007 ..> screenMemory1007
 useScreenRecord1007 ..> screenMemory1007
 useScreenRecord1007 ..> screenRecords1007
+
+' REQ-SW-1436: Glavne naredbe jedinice i pregled puta (#910)
+class mapOrderLocks910 <<module>> {
+  +LOCKS, ORDER_SHORTCUTS
+  +resolveOrderContext({nodes, highlightIds, commandable, battles})
+  +arrangeUnitOrders(units) : {primary, secondary, cancelLock}
+}
+class MapUnitOrderButtons910 <<React>>
+class useOrderPreview910 <<hook>>
+class orderPreviewUi910 <<module>>
+class orderPreviewService910 <<service>> {
+  +previewGroupOrder(...) : {turns, noPath}
+}
+class unitOrderRepository910 <<repository>> {
+  +issueGroupOrder(..., {isPreview})
+}
+MapUnitOrderButtons910 ..> mapOrderLocks910
+useOrderPreview910 ..> orderPreviewUi910
+useOrderPreview910 ..> orderPreviewService910 : GET order-preview
+orderPreviewService910 --> unitOrderRepository910 : isPreview = true
+
+' REQ-SW-1437: Tekst sa kvačicama i pretraga bez njih (#873)
+class searchText873 <<module>> {
+  +normalizeSearch(value)
+  +matchesSearch(query, ...texts)
+}
+class playerTextScanner873 <<test>> {
+  +collectPlayerTexts() : {text, file, line}[]
+  +findPlainWords(texts, skipFile)
+}
+class DirectoryFilters873 <<module>>
+DirectoryFilters873 ..> searchText873
+
+' REQ-SW-1438: Izbor države u novoj igri (#884)
+class startDifficulty884 <<module>> {
+  +evaluateStartDifficulty(template, slot, neighbors) : {key, label, rank, score, reasons} | null
+  +listStartNeighbors(template, slot, neighbors)
+  +describePower(template)
+}
+class newGameStateProfile884 <<module>> {
+  +buildStartFacts(template, slot)
+  +buildNeighborRows(template, slot, neighbors)
+  +describeFirstGoal(template, slot, year)
+  +resolveMapPick(slots, currentKey, territoryKey)
+}
+class WizardStateDesk884 <<component>>
+class WizardStateMap884 <<component>>
+class WizardStateDossier884 <<component>>
+WizardStateDesk884 *-- WizardStateMap884
+WizardStateDesk884 *-- WizardStateDossier884
+WizardStateDesk884 ..> newGameStateProfile884
+WizardStateDossier884 ..> startDifficulty884
+newGameStateProfile884 ..> startDifficulty884
+
+' REQ-SW-1439: Veliki trenuci partije (#890)
+class turnMomentService890 <<module>> {
+  +listTurnMoments(simulationId, turnNumber, stateIds) : TurnMoment890[]
+}
+class turnMomentText890 <<module>> {
+  +resolveMomentKind(event)
+  +resolveMomentSides(event, warSides)
+  +momentTitle(kind, event, sides)
+  +momentConsequence(kind, event, sides, scope)
+  +momentLink(kind, event, sides, ownIds)
+}
+class TurnMoment890 {
+  key
+  kind : war | capital | independence | peace | alliance
+  title
+  consequence
+  sides : {name, color, states}[2]
+  link : {kind, id}
+  isMine
+}
+class useBigMoment890 <<hook>> {
+  +expect()
+  +offer(report, isFreshTurn)
+  +close()
+  isHolding
+  shown
+}
+class BigMoment890 <<component>>
+turnMomentService890 ..> turnMomentText890
+turnMomentService890 ..> TurnMoment890
+useBigMoment890 ..> TurnMoment890
+BigMoment890 ..> TurnMoment890
+
+' REQ-SW-1440: Brza pretraga cijele igre (#891)
+class useQuickSearch891 <<hook>> {
+  +useQuickSearchToggle(isBlocked)
+  +useSearchIndex(simulation)
+  +useRememberPlace(simulationId)
+}
+class quickSearchIndex891 <<module>> {
+  +buildSearchIndex(records, access) : SearchEntry891[]
+}
+class quickSearchMatch891 <<module>> {
+  +searchEntries(entries, query, limit)
+  +describeResults(groups, query)
+}
+class recentPlaces891 <<module>> {
+  +rememberPlace(simulationId, seat, href)
+  +resolveRecentEntries(places, entries, currentHref)
+}
+class SearchEntry891 {
+  group
+  label
+  detail
+  nearness : 0 moje | 1 susjed | 2 ostalo
+  to
+  action
+}
+class QuickSearch891 <<component>>
+QuickSearch891 ..> useQuickSearch891
+useQuickSearch891 ..> quickSearchIndex891
+useQuickSearch891 ..> recentPlaces891
+QuickSearch891 ..> quickSearchMatch891
+quickSearchIndex891 ..> SearchEntry891
+
+' REQ-SW-1441: Prijetnje i saveznici u miru (#893)
+class threatPolicy893 <<module>> {
+  +assessThreat(relation, points, ownPoints, treatyKinds, isAtWar)
+  +compareStrength(points, ownPoints)
+  +compareThreats(left, right)
+  +suggestStep(threat) : pact | defense | null
+}
+class threatService893 <<module>> {
+  +getStateThreatsRecord(simulationId, stateId) : ThreatsRecord893
+}
+class ThreatsRecord893 {
+  threats[]
+  allies[]
+  expiring[]
+  step
+  ownPoints
+}
+class ThreatsBoard893 <<component>>
+class threatsUi893 <<module>> {
+  +describeThreat(threat, ownPoints)
+  +resolveThreatStep(record, simulationId, returnTo)
+}
+threatService893 ..> threatPolicy893
+threatService893 ..> ThreatsRecord893
+ThreatsBoard893 ..> ThreatsRecord893
+ThreatsBoard893 ..> threatsUi893
+
+' REQ-SW-1442: Registar država (#897)
+class useStatesRegistry897 <<hook>> {
+  +toggleDetails()
+  +toggleGroup(id)
+  isGm
+  standings
+  showsDetails
+  openIds
+}
+class statesTree897 <<module>> {
+  +buildStateRows(rows, all, columns, sort, openIds, isSearching)
+  +parentKey(state)
+}
+class statesStanding897 <<module>> {
+  +buildStandings(record, viewerId)
+  +statusRank(status)
+}
+class statesViewMemory897 <<module>> {
+  +readShowsDetails()
+  +readOpenGroups(simulationId)
+}
+class WorldStatesTable897 <<component>> {
+  +buildStateColumns(options)
+}
+WorldStatesTable897 ..> useStatesRegistry897
+WorldStatesTable897 ..> statesTree897
+useStatesRegistry897 ..> statesStanding897
+useStatesRegistry897 ..> statesViewMemory897
+
+' REQ-SW-1443: Visina ploče (#898)
+class ksPlate898 <<css>> {
+  align-self: start
+  max-height: 100%
+}
+class ksPlateFill898 <<css>> {
+  align-self: stretch
+}
+class WarRegistryDesk898 <<component>> {
+  emptyAction
+}
+class EmptyState898 <<component>> {
+  title
+  message
+  action
+}
+ksPlateFill898 --|> ksPlate898
+WarRegistryDesk898 ..> EmptyState898
+WarRegistryDesk898 ..> ksPlate898
+
+' REQ-SW-1444: Trajna pravila za zahtjeve (#899)
+class demandRulePolicy899 <<module>> {
+  +normalizeDemandRule(input)
+  +selectDemandRule(rules, memberId)
+  +resolveDemandByRule(rule, demand)
+  +describeDemandRule(rule)
+}
+class demandRuleService899 <<service>> {
+  +getDemandRulesRecord(simulationId, stateId)
+  +saveDemandRules(simulationId, stateId, payload)
+  +toggleDemandRule(simulationId, stateId, ruleId, isActive)
+  +removeDemandRule(simulationId, stateId, ruleId)
+  +applyDemandRules(simulationId)
+}
+class demandRuleRepository899 <<repository>> {
+  +listDemandRules(simulationId, stateId)
+  +replaceDemandRule(rule)
+  +insertDemandRuleAnswer(answer)
+  +listDemandRuleAnswers(stateId, turnNumber)
+}
+class demandRulesUi899 <<module>> {
+  +draftFromAnswers(answers)
+  +validateRuleDraft(draft)
+  +buildRuleReportRows(answers)
+}
+demandRuleService899 ..> demandRulePolicy899
+demandRuleService899 ..> demandRuleRepository899
+demandRulesUi899 ..> demandRulePolicy899
+
+' REQ-SW-1445: Stanje države na Središtu (#905)
+class stateIndicatorService905 <<service>> {
+  +getStateIndicatorsRecord(simulationId, stateId)
+}
+class stateIndicatorRepository905 <<repository>> {
+  +listIndicatorHistory(simulationId, stateId, neighborIds, beforeTurn, limit)
+}
+class neighborPowers905 <<module>> {
+  +resolvePowerOf(confederationOf)
+  +collectNeighborPowers(input)
+  +loadNeighborPowers(simulationId, stateId)
+}
+class stateIndicatorsUi905 <<module>> {
+  +buildStateIndicators(record, target)
+  +isIndicatorsCompact(taskCount)
+  +formatShort(value)
+}
+stateIndicatorService905 ..> stateIndicatorRepository905
+stateIndicatorService905 ..> neighborPowers905
+
+' REQ-SW-1446: Znak „?“ i nastavak tutorijala (#908)
+class screenHelp908 <<module>> {
+  +resolveScreenHelp(screen)
+}
+class tutorialRoute908 <<module>> {
+  +resolveStepPath(simulationId, step, ownedStates)
+  +pathMatches(pathname, search, targetPath)
+}
+class tutorialProgressUi908 <<module>> {
+  +markOffered(simulationId)
+  +findResumeIndex(simulationId, steps)
+}
+class useTutorialController908 <<hook>> {
+  +explainScreen()
+  +resume()
+  +restart()
+}
+useTutorialController908 ..> screenHelp908
+useTutorialController908 ..> tutorialRoute908
+useTutorialController908 ..> tutorialProgressUi908
+
+' REQ-SW-1447: Početni kadar mape (#911)
+class useMapCamera911 <<hook>> {
+  +cameraRef
+  +startCamera
+  +saveCamera(camera)
+  +wholeMap()
+}
+class mapHomeView911 <<module>> {
+  +resolveHomeBox(input)
+  +readMapCamera(key)
+  +rememberMapCamera(key, camera)
+}
+class mapCamera911 <<module>> {
+  +resolveStartCamera(start, viewport, fitView)
+}
+useMapCamera911 ..> mapHomeView911
+
+' REQ-SW-1448: Raspored inženjera države (#912)
+class EngineerPlacementService912 <<service>> {
+  +buildEngineerPlacement(input): Placement912
+  -resolvePlace(engineer, places)
+  -resolveFactoryOffer(input)
+}
+class Placement912 {
+  +government: number
+  +employed: number
+  +diplomat: number
+  +unemployed: number
+  +offer: count, incomeGain
+  +byState: stateId, name, count
+}
+class engineerPlacementUi912 <<module>> {
+  +buildPlacement(input)
+  +describeOffer(placement)
+  +engineersHref(simulationId, stateId, options)
+}
+EngineerPlacementService912 ..> Placement912
+engineerPlacementUi912 ..> Placement912
+
+' REQ-SW-1449: Kasa kroz vrijeme i predlozi (#914)
+class EconomySuggestionService914 <<service>> {
+  +buildEconomySuggestions(simulationId, state, debts): Suggestion914[]
+  -listFactoryOptions(simulationId, state)
+  -findRepayment(state, debts)
+  -loadKeptShares(simulationId, state)
+}
+class Suggestion914 {
+  +kind: build | upgrade | repay
+  +gain: number
+  +cost: number
+}
+class cashHistoryUi914 <<module>> {
+  +buildCashHistory(input)
+  +describeSuggestion(option)
+}
+EconomySuggestionService914 ..> Suggestion914
+cashHistoryUi914 ..> Suggestion914
+
+' REQ-SW-1450: Skala odnosa i republike u jednom redu (#915)
+class relationScaleUi915 <<module>> {
+  +RELATION_BANDS: Band[]
+  +buildRelationScale(row): RelationScaleView
+  -describeLevelDistance(value)
+}
+class relationGroupsUi915 <<module>> {
+  +groupRelationRows(rows, options): {rows, groups}
+}
+class DataTableGroup915 {
+  +key: string
+  +title: string
+  +extra: string
+  +isOpen: boolean
+  +onToggle()
+}
+relationGroupsUi915 ..> DataTableGroup915
+
+' REQ-SW-1451: Dosije rata: jedna tabela i tok rata (#917)
+class WarHeldTerritoryRepository917 <<repository>> {
+  +resolveHeldTerritory(simulationId, participants, confederationMembers): {A, B} | null
+}
+class warDossierUi917 <<module>> {
+  +buildLossRows(sides): LossRow[]
+  +buildWarCourse({battles, war}): WarCourseView
+  +describeParticipant(participant)
+}
+class LossRow917 {
+  +label: string
+  +A: {quantity, points}
+  +B: {quantity, points}
+  +better: A | B | null
+  +shareA: number | null
+}
+warDossierUi917 ..> LossRow917
+
+' REQ-SW-1452: Karta bitke na radijusu borbe (#918)
+class battleMapFrame918 <<module>> {
+  +resolveBattleBox({cols, rows, centerCell, radiusKm}): Box | null
+}
+class FocusBattle918 {
+  +id: number
+  +unitIds: Set<number>
+}
+class mapUnitPainter918 <<module>> {
+  +paintUnits(ctx, scene, view)
+}
+mapUnitPainter918 ..> FocusBattle918 : prigušuje ostale
+
+' REQ-SW-1453: Klizač ulaganja (#920)
+class InvestSlider920 <<component>> {
+  +max: number
+  +fund: SpendFund920
+  +costOf(points): number
+  +renderEffect(points, cost)
+  +onSubmit(points, cost)
+}
+class SpendFund920 {
+  +label: string
+  +amount: number
+  +href: string | null
+}
+class factoryInvestUi920 <<module>> {
+  +resolveFactoryInvestEffect({city, factory, points, cost, isPayerOwner})
+}
+class investSliderUi920 <<module>> {
+  +resolveAffordablePoints({max, budget, costOf}): number
+  +buildLevelMarks(xp, level, limit)
+}
+InvestSlider920 --> SpendFund920
+InvestSlider920 ..> investSliderUi920
+factoryInvestUi920 ..> InvestSlider920 : učinak za prikaz
+
+' REQ-SW-1454: Koraci obrade poteza (#904)
+class simulationTurnGuard904 <<module>> {
+  +runTurnExclusive(simulationId, expectedTurn, execute)
+  +readTurnActivity(simulationId): TurnActivity904
+}
+class TurnActivity904 {
+  +turnNumber: number
+  +processing: boolean
+  +processingPhase: calculation | decisions | chronicle | null
+  +processingStep: companies | governments | army | diplomacy | null
+}
+class turnProcessingUi904 <<module>> {
+  +TURN_PHASES
+  +describeDecisionStep(step): {position, total, label} | null
+}
+simulationTurnGuard904 --> TurnActivity904
+turnProcessingUi904 ..> TurnActivity904
+
+' REQ-SW-1455: Naslovna priča prema igraču (#907)
+class paperReader907 <<module>> {
+  +isReaderStory(story, ownsState, subjects): boolean
+  +personalizeEdition(edition, isOwnStory): Edition
+  +resolveStoryAction({story, subjects, ownsState, simulationId}): {label, to} | null
+}
+class EditionSubjects907 {
+  +isCurrent: boolean
+  +stateIds: number[]
+  +wars: Map<warId, WarSubject907>
+}
+class WarSubject907 {
+  +isActive: boolean
+  +isNegotiated: boolean
+  +stateIds: number[]
+  +activeStateIds: number[]
+}
+EditionSubjects907 --> WarSubject907
+paperReader907 ..> EditionSubjects907
+
+' REQ-SW-1456: Veličina teksta i otvaranje Hronike (#909)
+class Choice909 {
+  +values: string[]
+  +get(): string
+  +apply(value): string
+  +install(): string
+  +next(): string
+  +subscribe(listener): function
+}
+class screenPreferences909 <<module>> {
+  +textSize: Choice909
+  +chronicleOpening: Choice909
+  +installScreenPreferences()
+}
+class useChronicleAutoOpen909 <<hook>> {
+  +onNotice(edition)
+}
+screenPreferences909 --> Choice909
+useChronicleAutoOpen909 ..> screenPreferences909
+
+' REQ-SW-1457: Panel izabranog grada (#913)
+class peopleCityUi913 <<module>> {
+  +describeCityUniversity({city, path, canOpen, state, isStatePaying}): CityUniversity
+}
+class StatePeopleCityPanel913 <<component>> {
+  +city
+  +path
+  +university
+}
+class StatePeopleCitiesTable913 <<component>> {
+  +selectedCityId
+  +onSelectCity(cityId)
+}
+StatePeopleCityPanel913 ..> peopleCityUi913
+
+' REQ-SW-1458: Spisak nabavke U toku (#919)
+class procurementProgressUi919 <<module>> {
+  +buildProgressRows({negotiations, tenders, timeline}): ProgressRow[]
+  +countAwaiting(rows): number
+  +resolveProgress(rows, params): {scope, visible, selected}
+  +withProgress(params, {tab, scope, row}): URLSearchParams
+}
+class ProgressRow919 {
+  +key
+  +kind
+  +deadline
+  +value
+  +isActive
+  +isAwaiting
+}
+class useTenderDesk919 <<hook>> {
+  +openForm()
+  +submit(payload)
+  +award(tenderId, bidId)
+  +cancel(tenderId)
+}
+procurementProgressUi919 ..> ProgressRow919
+
+' REQ-SW-1459: Suparnici i događaji na grafikonu (#921)
+class statisticsEventsService921 <<module>> {
+  +loadStatisticsEvents(simulationId, {currentTurn, isVisible}): StatisticsEvent[]
+}
+class StatisticsEvent921 {
+  +key
+  +turnNumber
+  +kind: war | peace | independence
+  +title
+  +stateIds
+}
+class statisticsEventsUi921 <<module>> {
+  +eventsOfStates(events, stateIds)
+  +groupEventMarks(events, turns, xOf)
+}
+class statisticsOverviewUi921 <<module>> {
+  +rivalIds(states, readValue, {ownState, ownedIds, count}): id[]
+}
+statisticsEventsService921 ..> StatisticsEvent921
+statisticsEventsUi921 ..> StatisticsEvent921
+
+' REQ-SW-1460: Biblioteka partija i predlog imena (#922)
+class libraryUi922 <<module>> {
+  +buildSavedGameFacts(entry)
+  +buildSavedGameMap(record, stateId)
+  +resolveEntryRole(entry)
+}
+class SavedGameEntry922 {
+  +myState: {id, name, treasury} | null
+  +turnNumber
+  +dateLabel
+  +lastPlayedLabel
+}
+class useSavedGameMap922 <<hook>> {
+  +record
+  +isLoading
+}
+class newGameName922 <<module>> {
+  +shortStateName(name)
+  +suggestGameName({mode, template, control, startYear})
+}
+libraryUi922 ..> SavedGameEntry922
+
+' REQ-SW-1461: Editor mapa na Komandnom stolu (#882)
+class mapEditorDeskUi882 <<module>> {
+  +buildStatePicks(states, statesForSubmit)
+  +resolvePick(picks, key)
+  +describeStateRow(state, index, submitted)
+  +describeTitular(scenario, target)
+  +describeScenarioSetup(scenario, target)
+}
+class StatePick882 {
+  +key: "država" | "država.članica"
+  +name
+  +kind
+  +mapKeys
+}
+class MapEditorStatePicker882 <<component>> {
+  +picks
+  +selected
+  +onSelect(key)
+  +factOf(pick)
+}
+class useDraftStateRemoval882 <<hook>> {
+  +remove(index): bool
+}
+mapEditorDeskUi882 ..> StatePick882
+MapEditorStatePicker882 --> StatePick882
 @enduml

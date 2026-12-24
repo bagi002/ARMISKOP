@@ -7,10 +7,10 @@ import { syncConfederationMemberWars } from '../confederation/confederationMembe
 // idu postojecim tokom rata. Radi unutar transakcije pozivaoca i vraca ID rata.
 async function declareStateWar(simulationId, { stateId, stateName, targetId, targetName }) {
   const target = Number(targetId);
-  if (!(await listRegularStateIds(simulationId)).has(target)) throw conflictError('Meta rata vise ne postoji.', 'war_target_missing');
+  if (!(await listRegularStateIds(simulationId)).has(target)) throw conflictError('Meta rata više ne postoji.', 'war_target_missing');
   const atWar = (await listActiveWarSides(simulationId)).some((war) => (war.sides.A.includes(stateId) && war.sides.B.includes(target))
     || (war.sides.B.includes(stateId) && war.sides.A.includes(target)));
-  if (atWar) throw conflictError('Drzave su vec u ratu.', 'already_at_war');
+  if (atWar) throw conflictError('Države su već u ratu.', 'already_at_war');
   const warId = await insertSimulationWar(simulationId, {
     name: `Rat ${stateName} - ${targetName}`,
     sideAName: stateName,

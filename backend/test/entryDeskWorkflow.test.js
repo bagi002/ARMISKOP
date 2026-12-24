@@ -20,7 +20,8 @@ const entry = (id, mode, name) => ({
   id, mode, name, mapName: 'Balkanika', stateCount: 2, turnNumber: 7,
   currentMonth: 1, startYear: 1950, players: mode === 'single_player' ? [host] : players
 });
-const sp = entry(641, 'single_player', 'Samostalna partija');
+// Spisak partija nosi države igrača (REQ-SW-1460).
+const sp = { ...entry(641, 'single_player', 'Samostalna partija'), players: [{ id: 1, name: 'Ana', states: [{ id: 1, name: 'Republika Alfa', treasury: 5000 }] }] };
 const mp = entry(642, 'multiplayer', 'Veče na mreži');
 const gm = entry(643, 'gm', 'Sačuvana GM kampanja');
 const map = { id: 'balkan-1950', name: 'Balkanika', source: 'builtin', description: 'Početna karta Balkana', stateCount: 2 };
@@ -87,7 +88,7 @@ async function open(t, path = '/', { simulations = [mp, sp, gm], last = null, se
 test('početni meni koristi stvarnu kartu i prikazuje prvi ulaz, SP ili poznatog MP igrača', async (t) => {
   for (const [options, expected] of [
     [{ simulations: [] }, /Prva partija/],
-    [{ last: sp.id }, /Igrač Ana/],
+    [{ last: sp.id }, /Vodiš državu Republika Alfa/],
     [{ last: mp.id, seat: guest.id }, /Nastavljaš kao Marko/]
   ]) {
     await t.test(expected.source, async (part) => {
@@ -135,9 +136,8 @@ test('GM iz direktnog linka za novu igru daje objašnjenje i ostavlja izbor SP i
   assert.match(view.container.textContent, /je pauziran/);
   assert.equal(view.container.querySelectorAll('.mm-tile[aria-disabled="true"]').length, 2);
   await click(findButton(view.container, 'Samostalna igra'));
-  await click(findButton(view.container, 'Izaberi scenarij'));
-  await click(view.container.querySelector('.ng-state-pick'));
-  await click(findButton(view.container, 'Dalje'));
+  // Jedini mogući scenarij se bira sam (REQ-SW-1438).
+  await click(findButton(view.container, 'Vodi ovu državu'));
   assert.match(view.container.querySelector('.ng-summary').textContent, /Balkanika.*Tvoja država.*Republika Alfa/);
 });
 

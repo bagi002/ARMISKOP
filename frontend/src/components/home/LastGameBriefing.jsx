@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { resolveEntryRole } from '../../utils/libraryUi';
 import { resolveMenuBriefing } from '../../utils/mainMenuBriefing';
 import { readSeat } from '../../utils/multiplayerSeat';
 import { Chip, ErrorState, GameButton, GamePanel } from '../ui';
@@ -39,7 +38,7 @@ function LastGameBriefing({ state, onNewGame, onOpenLibrary, desk = false }) {
   }
 
   const { entry, facts, seatNote, playedNote } = briefing;
-  const role = desk && entry.mode.key === 'single_player' ? resolveEntryRole(entry) : seatNote;
+  const role = desk && entry.mode.key === 'single_player' && entry.myState ? `Vodiš državu ${entry.myState.name}` : seatNote;
   return (
     <GamePanel as="aside" main className="mm-briefing mm-home-briefing is-ready" aria-labelledby="mm-last-title">
       <span className="mm-home-label">{playedNote ? `Posljednja partija · ${playedNote}` : 'Posljednja partija'}</span>

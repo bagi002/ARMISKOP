@@ -21,14 +21,14 @@ function normalizeArmyLimit(value) {
   if (value === undefined || value === null || value === '') return { limit: null };
   const limit = Number(value);
   if (!Number.isInteger(limit) || limit < 0 || limit > MAX_MEMBER_ARMY_LIMIT) {
-    return { error: `Limit vojnika je cijeli broj od 0 do ${MAX_MEMBER_ARMY_LIMIT.toLocaleString('sr-RS')} (prazno = bez ogranicenja).` };
+    return { error: `Limit vojnika je cijeli broj od 0 do ${MAX_MEMBER_ARMY_LIMIT.toLocaleString('sr-RS')} (prazno = bez ograničenja).` };
   }
   return { limit };
 }
 
 // Vraca { rules } ili { error }; nedostajuca polja su dozvoljena (podrazumijevano).
 function normalizeMemberRules(raw = {}) {
-  if (!raw || typeof raw !== 'object') return { error: 'Pravila clanice su neispravna.' };
+  if (!raw || typeof raw !== 'object') return { error: 'Pravila članice su neispravna.' };
   const limit = normalizeArmyLimit(raw.armyLimit);
   if (limit.error) return limit;
   const stance = normalizeMemberStance(raw);
@@ -62,14 +62,14 @@ function resolveArmyDenial(rules, soldierCount, confederationName = 'Konfederaci
   if (!rules) return null;
   if (!rules.armyAllowed) return `${confederationName} ne dozvoljava ovoj republici sopstvenu vojsku.`;
   if (rules.armyLimit !== null && rules.armyLimit !== undefined && Number(soldierCount) > Number(rules.armyLimit)) {
-    return `${confederationName} dozvoljava ovoj republici najvise ${Number(rules.armyLimit).toLocaleString('sr-RS')} vojnika.`;
+    return `${confederationName} dozvoljava ovoj republici najviše ${Number(rules.armyLimit).toLocaleString('sr-RS')} vojnika.`;
   }
   return null;
 }
 
 function resolveUnDenial(rules, confederationName = 'Konfederacija') {
   if (!rules || rules.unAllowed) return null;
-  return `${confederationName} ne dozvoljava ovoj republici clanstvo u UN.`;
+  return `${confederationName} ne dozvoljava ovoj republici članstvo u UN.`;
 }
 
 function describeMemberRules(rules) {
@@ -77,8 +77,8 @@ function describeMemberRules(rules) {
   const army = !value.armyAllowed
     ? 'bez vojske'
     : value.armyLimit === null
-      ? 'vojska bez ogranicenja'
-      : `najvise ${Number(value.armyLimit).toLocaleString('sr-RS')} vojnika`;
+      ? 'vojska bez ograničenja'
+      : `najviše ${Number(value.armyLimit).toLocaleString('sr-RS')} vojnika`;
   const universities = value.universityControl ? ` · ${describeUniversityControl(value.universityControl).short}` : '';
   const foreign = value.foreignAutonomy ? ` · ${describeForeignAutonomy(value.foreignAutonomy).short}` : '';
   return `${value.unAllowed ? 'smije u UN' : 'bez UN'} · ${army}${value.armyAllowed && value.weaponLimits ? ` · ${describeWeaponLimits(value.weaponLimits)}` : ''}${universities}${foreign} · ${describeMemberStance(value)}`;

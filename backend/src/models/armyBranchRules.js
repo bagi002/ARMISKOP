@@ -12,7 +12,7 @@ function parseBranchKindPayload(value) {
 function ensureBranchPlacement(branchKind, groupType, parentGroupId) {
   if (!branchKind) return;
   if (groupType !== 'holding') throw new Error('Vid vojske mora biti holding grupa.');
-  if (parentGroupId !== null && parentGroupId !== undefined) throw new Error('Vid vojske je uvijek na vrhu vojske (bez nadredjene grupe).');
+  if (parentGroupId !== null && parentGroupId !== undefined) throw new Error('Vid vojske je uvijek na vrhu vojske (bez nadređene grupe).');
 }
 
 function resolveBranchName(branchKind, name) {
@@ -20,7 +20,7 @@ function resolveBranchName(branchKind, name) {
 }
 
 function ensureNotBranchConversion(groupRow) {
-  if (groupRow.branch_kind) throw new Error('Vid vojske ne moze postati jedinica.');
+  if (groupRow.branch_kind) throw new Error('Vid vojske ne može postati jedinica.');
 }
 
 export { ensureBranchPlacement, ensureNotBranchConversion, parseBranchKindPayload, resolveBranchName };

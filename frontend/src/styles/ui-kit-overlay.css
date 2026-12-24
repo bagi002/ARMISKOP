@@ -182,7 +182,7 @@
 .ui-locked-action { gap: 6px; border-style: dashed; }
 .ui-locked-action .ui-lock-icon { display: inline-flex; color: var(--ui-gold); }
 .ui-button.ui-locked-action[aria-disabled='true'] { border-color: var(--ui-control-line); }
-.ui-modal-subtitle { margin: 4px 0 0; color: var(--ui-dim); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
+.ui-modal-subtitle { margin: 4px 0 0; color: var(--ui-dim); font: calc(12px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 
 /* Slika prozora koji izlazi (REQ-SW-1415): ulazna animacija se ne ponavlja i klik prolazi kroz nju. */
 [data-exit], [data-exit] * { animation: none !important; pointer-events: none !important; }

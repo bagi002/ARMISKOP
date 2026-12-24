@@ -16,7 +16,7 @@ function SettlementMetric({ label, value, tone, signed, operator }) {
 }
 
 // Jednačina sljedećeg obračuna u jednom redu, u traci Ekonomije (REQ-SW-1296, REQ-SW-1348). Ostaje na svim karticama
-// sekcije, pa se posljedica raspodjele i dugova vidi bez povratka na Obračun.
+// sekcije. Iznos poslije obračuna stoji samo u računici, a nalaz kaže da li kasa raste (REQ-SW-1449), pa se posljedica raspodjele i dugova vidi bez povratka na Obračun.
 function StateSettlementStrip({ settlement, simulation, stale, error, isLoading, onRetry }) {
   const headingId = useId();
   const { budget, inflow, outflow, after, balance } = settlement;
@@ -24,7 +24,7 @@ function StateSettlementStrip({ settlement, simulation, stale, error, isLoading,
   const tone = shortage ? 'bad' : after === null ? undefined : 'good';
   const issue = after === null ? 'Procjena nije dostupna' : shortage
     ? `Nedostaje ${formatSettlementAmount(-after)}`
-    : after === 0 ? 'Riznica pokriva dospjele obaveze' : `Ostaje ${formatSettlementAmount(after)}`;
+    : balance > 0 ? 'Kasa raste' : balance < 0 ? 'Kasa pada, ali pokriva plaćanja' : 'Kasa ostaje ista';
   const status = after === null ? (isLoading ? 'Učitavanje procjene…' : 'Nedostupan podatak')
     : stale ? (error ? 'Prethodna procjena · osvježavanje nije uspjelo' : 'Prethodna procjena · osvježavanje…')
     : 'Procjena';

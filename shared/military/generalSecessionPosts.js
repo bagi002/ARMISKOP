@@ -46,7 +46,7 @@ function secessionKeyCityWeights(world) {
     .filter((city) => world.ownStates.has(holderOf(world, city.cell)))
     .sort((left, right) => (right.population ?? 0) - (left.population ?? 0) || left.id - right.id)
     .slice(0, KEY_CITIES)
-    .map((city) => [city.id, { weight, reason: `kljucni grad (priprema za nezavisnost ${Math.round(level * 100)}%)` }]));
+    .map((city) => [city.id, { weight, reason: `ključni grad (priprema za nezavisnost ${Math.round(level * 100)}%)` }]));
 }
 
 export { secessionKeyCityWeights, secessionPreparationBorders };

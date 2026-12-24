@@ -74,10 +74,10 @@ function raceNotes(army) {
 
 function forceNotes(army) {
   const plan = army.forceUnits?.length ? `; plan novih jedinica: ${army.forceUnits.map((type) => resolveUnitTypeLabel(type) ?? type).join(', ')}` : '';
-  const lead = army.forceGrowth ? [`Rast iz viska novca: vojska raste i iznad cilja susjeda${plan}.`]
-    : army.forceLead ? [`Vodstvo: visak novca vojske - cilj je biti najjaci u susjedstvu${plan}.`] : [];
+  const lead = army.forceGrowth ? [`Rast iz viška novca: vojska raste i iznad cilja susjeda${plan}.`]
+    : army.forceLead ? [`Vodstvo: višak novca vojske - cilj je biti najjači u susjedstvu${plan}.`] : [];
   if (!army.forceRaceLag) return lead;
-  return [...lead, `Trka u naoruzanju - zaostajemo (imamo/cilj): ${army.forceRaceLag}${plan}.`];
+  return [...lead, `Trka u naoružanju - zaostajemo (imamo/cilj): ${army.forceRaceLag}${plan}.`];
 }
 
 function wrap(actions, skipped = []) {
@@ -115,7 +115,7 @@ function planOption(key, context, params) {
       return wrap(actions, explainHierarchy(army, world, params, actions));
     }
     case 'general.modernize':
-      if (army.guerrilla && !activeUnits(army).length) return wrap([], ['Gerila jos nema jedinicu: novac ide na puske, ne na modernizaciju.']);
+      if (army.guerrilla && !activeUnits(army).length) return wrap([], ['Gerila još nema jedinicu: novac ide na puške, ne na modernizaciju.']);
       return { ...planModernize(army, params), notes: [] };
     case 'general.buy': return { ...planBuy(army, params), notes: raceNotes(army) };
     case 'general.reserveMoves': {

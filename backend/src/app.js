@@ -60,7 +60,7 @@ app.use('/feedback-board', express.static(path.join(publicDir, 'feedback-board')
 
 app.use((error, _request, response, _next) => {
   response.status(500).json({
-    message: error.message ?? 'Neocekivana greska servera.'
+    message: error.message ?? 'Neočekivana greška servera.'
   });
 });
 

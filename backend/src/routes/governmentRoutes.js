@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   answerDecision,
   deferDecision,
+  getDemandRules,
   getGovernmentBudget,
   getMandate,
   getMinistryDirective,
@@ -10,6 +11,9 @@ import {
   getRightsDemands,
   getStateGovernment,
   postBudgetOverride,
+  postDemandRuleActive,
+  postDemandRuleRemove,
+  postDemandRules,
   postGovernmentAppoint,
   postGovernmentDismiss,
   postGovernmentReshuffle,
@@ -46,6 +50,11 @@ governmentRoutes.post(`${base}/pending-decisions/:decisionId/defer`, deferDecisi
 // Zajednicki odgovor na zahtjeve republika (REQ-SW-1410).
 governmentRoutes.get(`${base}/rights-demands`, getRightsDemands);
 governmentRoutes.post(`${base}/rights-demands/answers`, postRightsDemandAnswers);
+// Trajna pravila za zahtjeve republika (REQ-SW-1444).
+governmentRoutes.get(`${base}/demand-rules`, getDemandRules);
+governmentRoutes.post(`${base}/demand-rules`, postDemandRules);
+governmentRoutes.post(`${base}/demand-rules/:ruleId/active`, postDemandRuleActive);
+governmentRoutes.post(`${base}/demand-rules/:ruleId/remove`, postDemandRuleRemove);
 governmentRoutes.get(`${base}/budget-cycle`, getGovernmentBudget);
 governmentRoutes.post(`${base}/strategy-profile`, postStrategyProfile);
 governmentRoutes.post(`${base}/budget-override`, postBudgetOverride);

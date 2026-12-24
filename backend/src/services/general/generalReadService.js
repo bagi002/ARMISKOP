@@ -16,7 +16,7 @@ async function loadGeneralArmyContext(simulationIdValue, armyIdValue) {
      INNER JOIN simulation_states s ON s.id = a.state_id WHERE a.simulation_id = ? AND a.id = ?;`,
     [simulationId, armyId]
   );
-  if (!army) throw notFoundError('Vojska nije pronadjena u ovoj simulaciji.', 'army_not_found');
+  if (!army) throw notFoundError('Vojska nije pronađena u ovoj simulaciji.', 'army_not_found');
   // UN vojska ima AI generala sa ciljevima iz mandata rezolucije (REQ-SW-552).
   return {
     simulationId,

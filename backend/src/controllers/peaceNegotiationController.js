@@ -21,7 +21,7 @@ async function listWarNegotiations(request, response) {
 function negotiationAction(action) {
   return async (request, response) => {
     if (!request.multiplayer?.playerId) {
-      response.status(400).json({ message: 'Pregovor o miru vode igraci u partiji sa sjedistima.' });
+      response.status(400).json({ message: 'Pregovor o miru vode igrači u partiji sa sjedištima.' });
       return;
     }
     try {

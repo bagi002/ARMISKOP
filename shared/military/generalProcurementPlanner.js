@@ -119,7 +119,7 @@ function planCategoryBuys(category, offer, gap, params, budget) {
   if (!buys.length && gap > 0 && left > 0) {
     const byPrice = [...candidates].sort((leftOffer, rightOffer) => leftOffer.price - rightOffer.price);
     take(byPrice, (candidate, quantity) => (
-      `${candidate.name} x${quantity}: jeftinija zamjena jer skuplje ne staje u budzet (manjak ${gap}, ${category})`
+      `${candidate.name} x${quantity}: jeftinija zamjena jer skuplje ne staje u budžet (manjak ${gap}, ${category})`
     ));
   }
   const used = new Set(buys.map((buy) => buy.productId));
@@ -175,11 +175,11 @@ function planBuy(army, params) {
         const reserve = Math.min(budget, cheapest.price);
         budget -= reserve;
         skipped.push(
-          `${cheapest.name}: stedi ${Math.round(reserve)} / ${Math.round(cheapest.price)} `
+          `${cheapest.name}: štedi ${Math.round(reserve)} / ${Math.round(cheapest.price)} `
           + `(manjak ${gaps[category]}, ${category})`
         );
       } else if (!buys.length) {
-        skipped.push(`${offer.name}: nema budzeta (manjak ${gaps[category]})`);
+        skipped.push(`${offer.name}: nema budžeta (manjak ${gaps[category]})`);
       }
       continue;
     }
@@ -189,7 +189,7 @@ function planBuy(army, params) {
       tendered.add(category);
     } else {
       const open = (army.openTenderCategories ?? []).includes(category);
-      skipped.push(`${category}: nema ponude na marketu${open ? ', tender je vec otvoren' : ''}`);
+      skipped.push(`${category}: nema ponude na marketu${open ? ', tender je već otvoren' : ''}`);
     }
   }
   (army.forceTenders ?? []).filter((entry) => !tendered.has(entry.category)).forEach((entry) => {

@@ -106,7 +106,7 @@ test('angazovana jedinica zadrzava zivo naoruzanje i strukturu tokom bitke', asy
     /mora dobiti bar jednu novu jedinicu koja nastavlja borbu/
   );
 
-  await assert.rejects(() => deleteSimulationStateRecord(scenario.simulationId, scenario.attackerStateId), /ucestvuje u ratu/);
+  await assert.rejects(() => deleteSimulationStateRecord(scenario.simulationId, scenario.attackerStateId), /učestvuje u ratu/);
 });
 
 test('sveobuhvatni mirovni sporazum zavrsava rat i sve njegove bitke', async () => {
@@ -156,7 +156,7 @@ test('potpuno unistenje strane zavrsava rat razlogom side_destroyed', async () =
   await createStandardBattle(scenario);
   const detail = await playTurnsUntilWarEnds(scenario);
 
-  assert.ok(detail.completedBattles[0].roundsPlayed > 1, 'granica gubitaka produzava unistenje na vise krugova');
+  assert.ok(detail.completedBattles[0].roundsPlayed > 1, 'granica gubitaka produžava uništenje na više krugova');
   assert.equal(detail.war.status, 'completed');
   assert.equal(detail.war.completionReason, 'side_destroyed');
   assert.equal(detail.activeBattles.length, 0);

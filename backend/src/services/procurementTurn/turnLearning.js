@@ -51,7 +51,7 @@ async function applyShadowDecision(context, company, estimateKey, paramKey, step
   const direction = resolveShadowDecision(await getEstimate(company.id, estimateKey));
   const parameters = parameterMap(context.parametersByCompany.get(company.id));
   if (direction !== 0) {
-    await updateParameter(company.id, paramKey, { value: parameters[paramKey] + direction * step, source: 'learning', reason: 'Manja greska prognoze na zavrsenim periodima', turn: context.timeline.turn });
+    await updateParameter(company.id, paramKey, { value: parameters[paramKey] + direction * step, source: 'learning', reason: 'Manja greška prognoze na završenim periodima', turn: context.timeline.turn });
   }
   await setEstimate(company.id, estimateKey, {}, context.timeline.turn);
 }
@@ -68,7 +68,7 @@ async function judgeExperiments(context, company) {
     });
     if (verdict !== 'kept') {
       await updateParameter(company.id, experiment.paramKey, {
-        value: experiment.oldValue, source: 'experiment', reason: verdict === 'unreliable' ? 'Nepouzdan eksperiment (GM intervencija)' : 'Eksperiment nije doneo poboljsanje',
+        value: experiment.oldValue, source: 'experiment', reason: verdict === 'unreliable' ? 'Nepouzdan eksperiment (GM intervencija)' : 'Eksperiment nije donio poboljšanje',
         turn: context.timeline.turn, cooldownUntil: verdict === 'reverted' ? context.timeline.turn + COOLDOWN_TURNS : undefined
       });
     }
@@ -88,7 +88,7 @@ async function calibrateExpectations(context, company) {
       .reduce((sum, event) => sum + event.quantity, 0) / Math.max(1, context.timeline.turn - expectation.startTurn);
     const ratio = expectation.expectedUnitsPerTurn > 0 ? realized / expectation.expectedUnitsPerTurn : 1;
     const parameters = parameterMap(context.parametersByCompany.get(company.id));
-    await updateParameter(company.id, 'optimismCorrection', { value: updateOptimism(parameters.optimismCorrection, Math.min(1.5, ratio)), source: 'learning', reason: `Ostvareno ${Math.round(ratio * 100)}% ocekivanog`, turn: context.timeline.turn });
+    await updateParameter(company.id, 'optimismCorrection', { value: updateOptimism(parameters.optimismCorrection, Math.min(1.5, ratio)), source: 'learning', reason: `Ostvareno ${Math.round(ratio * 100)}% očekivanog`, turn: context.timeline.turn });
     await setEstimate(company.id, entry.key, { ...expectation, done: true, ratio }, context.timeline.turn);
   }
 }
@@ -106,12 +106,12 @@ async function adaptParameters(context, company) {
   if (marginRow && marginRow.source !== 'gm' && Number(parameters.minContractMargin) > LEARNED_MARGIN_CEILING && !running.has('minContractMargin')) {
     const updated = await updateParameter(company.id, 'minContractMargin', {
       value: LEARNED_MARGIN_CEILING, source: 'learning',
-      reason: `min marza iznad mekog plafona ucenja (${Math.round(LEARNED_MARGIN_CEILING * 100)}%)`, turn
+      reason: `min marža iznad mekog plafona učenja (${Math.round(LEARNED_MARGIN_CEILING * 100)}%)`, turn
     });
     await insertDecision({
       simulationId: context.simulationId, companyId: company.id, turn, source: 'code', actionType: 'PARAMETER_ADAPTATION',
       payload: { paramKey: 'minContractMargin', oldValue: parameters.minContractMargin, newValue: updated.value },
-      reason: `Min marza ugovora: min marza iznad mekog plafona ucenja (${Math.round(LEARNED_MARGIN_CEILING * 100)}%)`, status: 'applied'
+      reason: `Min marža ugovora: min marža iznad mekog plafona učenja (${Math.round(LEARNED_MARGIN_CEILING * 100)}%)`, status: 'applied'
     });
     parameters.minContractMargin = updated.value;
     marginRow.value = updated.value;

@@ -11,7 +11,7 @@ async function loadConfederation(simulationIdValue, stateIdValue) {
   const simulationId = Number(simulationIdValue);
   const stateId = Number(stateIdValue);
   const [row] = await all('SELECT id, name, is_confederation FROM simulation_states WHERE simulation_id = ? AND id = ?;', [simulationId, stateId]);
-  if (!row) throw notFoundError('Drzava nije pronadjena u ovoj simulaciji.', 'state_not_found');
+  if (!row) throw notFoundError('Država nije pronađena u ovoj simulaciji.', 'state_not_found');
   if (Number(row.is_confederation) !== 1) throw validationError('Pravila republika postoje samo za konfederaciju.', 'not_confederation');
   return { simulationId, confederation: { id: Number(row.id), name: row.name } };
 }
@@ -29,12 +29,12 @@ async function getConfederationRulesRecord(simulationIdValue, stateIdValue) {
 async function updateConfederationRulesRecord(simulationIdValue, stateIdValue, body) {
   const { simulationId, confederation } = await loadConfederation(simulationIdValue, stateIdValue);
   const entries = Array.isArray(body?.members) ? body.members : null;
-  if (!entries?.length) throw validationError('Posalji pravila bar jedne clanice.', 'invalid_rules');
+  if (!entries?.length) throw validationError('Pošalji pravila bar jedne članice.', 'invalid_rules');
   const current = new Map((await listConfederationRules(simulationId, confederation.id)).map((member) => [member.stateId, member]));
   const normalized = entries.map((entry) => {
     const memberId = Number(entry?.stateId);
     const existing = current.get(memberId);
-    if (!existing) throw validationError('Drzava nije clanica ove konfederacije.', 'not_member');
+    if (!existing) throw validationError('Država nije članica ove konfederacije.', 'not_member');
     // Stav clanice (powerBias / independenceDesire) se ne zadaje rucno: ostaje sacuvana vrijednost (REQ-SW-669).
     const result = normalizeMemberRules({
       unAllowed: entry?.unAllowed,

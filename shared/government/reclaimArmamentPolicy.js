@@ -1,7 +1,7 @@
 // Cilj jacanja vojske dok protivnik drzi gradove drzave (REQ-SW-926, REQ-SW-927, Issue #415).
 // Odvojen od trke u naoruzanju (REQ-SW-886). Brojke cekaju potvrdu vlasnika.
 const RECLAIM_ARMAMENT = Object.freeze({
-  label: 'Jacanje vojske za oslobodjenje gradova',
+  label: 'Jačanje vojske za oslobođenje gradova',
   // Jacina cilja 0.4..1 prema udjelu izgubljenih gradova u svim nasim gradovima (drzani + izgubljeni).
   baseIntensity: 0.4,
   // Tezina kase Vojska u budzetu najvise x1.5, zelja za vojsku u miru najvise x1.3.

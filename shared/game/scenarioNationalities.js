@@ -12,21 +12,21 @@ const PERCENT_TOLERANCE = 0.01;
 const MAX_CITY_POPULATION = 50000000;
 const KEY_PATTERN = /^[a-z0-9_-]{1,40}$/;
 const COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
-const CITY_FIELDS = Object.freeze({ nationalities: 'sastav stanovnistva', birthNationalities: 'shema rodjenih' });
+const CITY_FIELDS = Object.freeze({ nationalities: 'sastav stanovništva', birthNationalities: 'shema rođenih' });
 
 const isRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const hasOwn = (record, key) => Object.prototype.hasOwnProperty.call(record, key);
 
 function normalizeCatalog(raw) {
   if (raw === undefined || raw === null) return { catalog: [] };
-  if (!Array.isArray(raw) || raw.length > MAX_NATIONALITIES) return fail(`Scenario: nacionalnosti su lista od najvise ${MAX_NATIONALITIES} stavki.`);
+  if (!Array.isArray(raw) || raw.length > MAX_NATIONALITIES) return fail(`Scenario: nacionalnosti su lista od najviše ${MAX_NATIONALITIES} stavki.`);
   const ids = new Set();
   const names = new Set();
   const catalog = [];
   for (const entry of raw) {
     const id = String(entry?.id ?? '').trim();
     const name = cleanName(entry?.name);
-    if (!KEY_PATTERN.test(id) || ids.has(id)) return fail(`Scenario: kljuc nacionalnosti "${id}" je neispravan ili se ponavlja.`);
+    if (!KEY_PATTERN.test(id) || ids.has(id)) return fail(`Scenario: ključ nacionalnosti "${id}" je neispravan ili se ponavlja.`);
     if (!name || name.length > MAX_NATIONALITY_NAME) return fail(`Scenario: nacionalnost mora imati naziv do ${MAX_NATIONALITY_NAME} znakova.`);
     const nameKey = name.toLocaleLowerCase('sr');
     if (names.has(nameKey)) return fail(`Scenario: nacionalnost "${name}" se ponavlja.`);
@@ -54,10 +54,10 @@ function normalizeShares(raw, ids, label) {
 }
 
 function normalizeStates(raw, ids, knownStates) {
-  if (!isRecord(raw)) return fail('Scenario: titularne nacionalnosti su zapis drzava -> nacionalnost.');
+  if (!isRecord(raw)) return fail('Scenario: titularne nacionalnosti su zapis država -> nacionalnost.');
   for (const [state, id] of Object.entries(raw)) {
-    if (!knownStates.has(state)) return fail(`Scenario: drzava "${state}" ne postoji na mapi.`);
-    if (!ids.has(id)) return fail(`Scenario: drzava "${state}" ima nepoznatu nacionalnost "${id}".`);
+    if (!knownStates.has(state)) return fail(`Scenario: država "${state}" ne postoji na mapi.`);
+    if (!ids.has(id)) return fail(`Scenario: država "${state}" ima nepoznatu nacionalnost "${id}".`);
   }
   return { states: { ...raw } };
 }
@@ -109,12 +109,12 @@ function normalizeScenarioNationalities(raw, stateNames, cityNames = null) {
 function describeNationalityStartProblem(scenario, stateNames) {
   const catalog = scenario?.nationalities;
   if (!Array.isArray(catalog) || !catalog.length) {
-    return 'Scenario nema nacionalnosti, pa partija ne moze poceti. Dodaj ih u editoru mape (korak Nacionalnosti).';
+    return 'Scenario nema nacionalnosti, pa partija ne može početi. Dodaj ih u editoru mape (korak Nacionalnosti).';
   }
   const ids = new Set(catalog.map((entry) => entry.id));
   const titular = scenario.stateNationalities ?? {};
   const missing = stateNames.filter((name) => !hasOwn(titular, name) || !ids.has(titular[name]));
-  return missing.length ? `Drzave bez titularne nacionalnosti: ${missing.join(', ')}. Izaberi je u editoru mape (korak Nacionalnosti).` : '';
+  return missing.length ? `Države bez titularne nacionalnosti: ${missing.join(', ')}. Izaberi je u editoru mape (korak Nacionalnosti).` : '';
 }
 
 function pruneScenarioNationalities(raw, stateNames, cityNames = null) {

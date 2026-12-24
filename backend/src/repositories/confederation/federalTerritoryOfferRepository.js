@@ -37,7 +37,7 @@ async function insertFederalOffer(simulationId, { confederationId, stateId, regi
     optionKey: 'foreign.confederation',
     kind: FEDERAL_TERRITORY_OFFER_KIND,
     payload: { confederationId, regionKey, cells },
-    summary: `${kf?.name ?? 'Konfederacija'} nudi teritoriju${cityName ? ` kod grada ${cityName}` : ''} (${cells.length} celija).`,
+    summary: `${kf?.name ?? 'Konfederacija'} nudi teritoriju${cityName ? ` kod grada ${cityName}` : ''} (${cells.length} ćelija).`,
     createdTurn: turnNumber,
     expiresTurn: resolvePendingExpiry(turnNumber)
   });
@@ -62,19 +62,19 @@ async function executeFederalTerritoryOffer(simulationId, decision) {
   const stateId = Number(decision.stateId);
   const membersOf = await loadMembersByConfederation(simulationId);
   if (!(membersOf.get(confederationId) ?? []).includes(stateId)) {
-    throw conflictError('Drzava vise nije clanica konfederacije.', 'federal_offer_not_member');
+    throw conflictError('Država više nije članica konfederacije.', 'federal_offer_not_member');
   }
   if (resolveOpponents(await listActiveWarSides(simulationId), confederationId, membersOf).has(stateId)) {
-    throw conflictError('Clanica je u ratu sa konfederacijom.', 'federal_offer_at_war');
+    throw conflictError('Članica je u ratu sa konfederacijom.', 'federal_offer_at_war');
   }
   const map = await findSimulationMap(simulationId);
   const locals = toLocals(createMapDomain(map), decision.payload?.cells ?? [])
     .filter((local) => Number(map.holders[local]) === confederationId);
-  if (!locals.length) throw conflictError('Konfederacija vise ne drzi ponudjenu teritoriju.', 'federal_offer_gone');
+  if (!locals.length) throw conflictError('Konfederacija više ne drži ponuđenu teritoriju.', 'federal_offer_gone');
   const holderByCell = new Map(map.landCells.map((cell, local) => [Number(cell), Number(map.holders[local])]));
   transferFederalLocals(map, holderByCell, confederationId, stateId, locals);
   await persistFederalTransfers(simulationId, map, holderByCell, [{ confederationId, stateId, cellCount: locals.length }]);
-  return `Preuzeto ${locals.length} celija od konfederacije.`;
+  return `Preuzeto ${locals.length} ćelija od konfederacije.`;
 }
 
 export {

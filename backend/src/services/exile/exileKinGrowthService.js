@@ -62,7 +62,7 @@ async function applyExileKinGrowthTurn(simulationId) {
       await investForeignBirthShare(simulationId, stateId, { cityId: plan.cityId, points: plan.points });
       updated.push({ stateId, ...plan });
     } catch (error) {
-      console.error(`Rast nacije drzave ${stateId} u drzavi ${jurisdictionId} nije uspio:`, error.message);
+      console.error(`Rast nacije države ${stateId} u državi ${jurisdictionId} nije uspio:`, error.message);
     }
   }
   return { updated };

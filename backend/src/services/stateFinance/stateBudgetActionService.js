@@ -32,7 +32,7 @@ async function updateStateBudgetShares(simulationIdValue, stateIdValue, payload)
   if (validated.error) throw validationError(validated.error, 'invalid_budget_shares');
   await saveBudgetShares(state.id, validated.shares);
   const resolved = await resolveStatePlan(state.id, forecast);
-  if (!resolved) throw conflictError('Ova drzava nema podeljen budzet.', 'budget_not_split');
+  if (!resolved) throw conflictError('Ova država nema podijeljen budžet.', 'budget_not_split');
   if (resolved.plan.changed) await saveBudgetShares(state.id, resolved.plan.shares);
   // Rucna izmjena pregazi premijera do njegovog sledeceg redovnog ciklusa (REQ-SW-412).
   await lockGovernmentBudget(state.id, await findSimulationTurnNumber(simulation.id));
@@ -44,9 +44,9 @@ function normalizeTransfer(payload) {
   const to = String(payload?.to ?? '');
   const amount = Math.round(Number(payload?.amount) * 100) / 100;
   if (!isStateBudgetKey(from) || !isStateBudgetKey(to)) {
-    throw validationError(`Budzet mora biti jedan od: ${BUDGET_KEYS.map(resolveBudgetLabel).join(', ')}.`, 'invalid_budget');
+    throw validationError(`Budžet mora biti jedan od: ${BUDGET_KEYS.map(resolveBudgetLabel).join(', ')}.`, 'invalid_budget');
   }
-  if (from === to) throw validationError('Izvorni i ciljni budzet moraju biti razliciti.', 'invalid_budget');
+  if (from === to) throw validationError('Izvorni i ciljni budžet moraju biti različiti.', 'invalid_budget');
   if (!Number.isFinite(amount) || amount <= 0) throw validationError('Iznos prenosa mora biti pozitivan.', 'invalid_amount');
   return { from, to, amount };
 }

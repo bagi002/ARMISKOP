@@ -13,7 +13,7 @@ import { EmptyState, GameButton, GamePanel, GameTabs, LockedAction, ScopeSwitch 
 // Spisak ratova u varijanti Štab (REQ-SW-590, REQ-SW-610, REQ-SW-958): naslov bez imena partije (ono je u HUD-u),
 // sažetak, filter statusa Aktivni / Mir u toku / Istorija sa brojem (?tab=, i /wars?tab=peace sa Središta),
 // u SP/MP i Svi / Moji, pretraga i redoslijed, kartice ratova u glavnom panelu i pravila bitaka ispod.
-function SimulationWarsView({ snapshot, visibleWars, scopedWars = snapshot.wars, playerId = null, declaring = null, desk = false, controls, modal, actions }) {
+function SimulationWarsView({ snapshot, visibleWars, scopedWars = snapshot.wars, playerId = null, declaring = null, threatsStateId = null, desk = false, controls, modal, actions }) {
   const { simulation, metrics, participantOptions } = snapshot;
   const hub = summarizeWarHub(scopedWars);
   const mine = controls.mineOnly;
@@ -41,7 +41,7 @@ function SimulationWarsView({ snapshot, visibleWars, scopedWars = snapshot.wars,
   if (desk) return (
     <>
       <WarRegistryDesk snapshot={snapshot} scopedWars={scopedWars} visibleWars={visibleWars} controls={controls} actions={actions}
-        playerId={playerId} title={heading.title} empty={empty} createAction={createAction} />
+        playerId={playerId} title={heading.title} empty={empty} threatsStateId={threatsStateId} createAction={createAction} />
       {editor}
     </>
   );

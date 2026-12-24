@@ -37,10 +37,12 @@ function describeHover(hover) {
 // (tool.isPassive, REQ-SW-1434) radi samo nad onim što sam prepozna, a ostatak karte zadržava klik, okvir i oblačić.
 // unitDepthKey i defaultUnitDepth: karta vojske pamti svoj nivo jedinica odvojeno od glavne mape (REQ-SW-1361);
 // fixedUnitDepth drži jedan nivo i sklanja izbor, dok karta pokazuje samo jedinice na kojima se radi (REQ-SW-1432).
+// focusBattle { id, unitIds }: karta jedne bitke (REQ-SW-1452). Ostale jedinice su prigušene, a i dalje se mogu izabrati;
+// njena ikonica se ne crta preko učesnika, a radijus je jači.
 // Jedinice (REQ-SW-351): selectedUnitIds, onBoxSelect, onContextMenu, focus; children su plutajuci paneli.
 function CanvasMapFrame({
   scene, fitKey, highlightKey = null, showCities = true, showDecor = true, showCityBorders = false, onSelect = null, onHoverChange = null, className = '', ariaLabel,
-  tool = null, overlay = null, minLayerRatio = 0, hint = null, selectedUnitIds = null, onBoxSelect = null,
+  tool = null, overlay = null, minLayerRatio = 0, hint = null, selectedUnitIds = null, focusBattle = null, onBoxSelect = null,
   onContextMenu = null, focus = null, initialCamera = null, onCameraChange = null, airRangePoints = null, pickOptions = null, zone = null, underlay = null, transition = null,
   unitDepthKey = UNIT_DEPTH_STORAGE_KEY, unitDepthTitle, defaultUnitDepth, fixedUnitDepth = null, describeTarget = null, children = null
 }) {
@@ -50,7 +52,7 @@ function CanvasMapFrame({
     try { window.localStorage.setItem(unitDepthKey, String(value)); } catch (_error) { /* izbor vazi do osvjezavanja */ }
   };
   const map = useCanvasMap(scene, {
-    fitKey, highlightKey, showCities, showDecor, showCityBorders, onSelect, onHoverChange, tool, overlay, minLayerRatio, selectedUnitIds, onBoxSelect, onContextMenu, focus,
+    fitKey, highlightKey, showCities, showDecor, showCityBorders, onSelect, onHoverChange, tool, overlay, minLayerRatio, selectedUnitIds, focusBattle, onBoxSelect, onContextMenu, focus,
     airRangePoints, unitDepth: fixedUnitDepth ?? unitDepth, pickOptions, initialCamera, onCameraChange, zone, underlay, transition
   });
   const hasUnits = (scene?.units?.length ?? 0) > 0;

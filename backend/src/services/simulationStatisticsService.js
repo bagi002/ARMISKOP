@@ -3,6 +3,7 @@ import { combatCategories } from '../combat/combatCategories.js';
 import { armyCategoryLabelByValue } from '../models/armyWeaponStackModel.js';
 import { parseCategoryStats } from '../models/simulationStatisticsModel.js';
 import { groupNationalityTurnRows, listSeriesNationalities } from '../models/simulationNationalityStatisticsModel.js';
+import { loadConfederationOfMembers } from '../repositories/confederationMembershipRepository.js';
 import { loadStateNationalityMap } from '../repositories/nationality/nationalityCatalogRepository.js';
 import { loadHiddenExileIds } from '../repositories/exile/exileVisibilityRepository.js';
 import { listStateNationalityTurnStats } from '../repositories/simulationNationalityStatisticsRepository.js';
@@ -16,6 +17,7 @@ import { EMPTY_POINT as NO_MILITARY_SPENDING } from '../models/militarySpendingS
 import { loadMilitarySpendingByTurn } from './militarySpendingStatisticsService.js';
 import { findExpenseLedgerSinceTurn } from '../repositories/simulationStateExpenseRepository.js';
 import { loadStateTurnExpenseTotals } from '../repositories/simulationStatisticsExtrasRepository.js';
+import { loadStatisticsEvents } from './statisticsEventsService.js';
 import { parsePositiveInteger } from './simulationEconomyValidation.js';
 import { notFoundError } from './warErrors.js';
 
@@ -58,10 +60,11 @@ function collectTurns(rows) {
 // Istorija drzava (teritorija, stanovnistvo, budzet, prihod poteza, BDP po stanovniku, poeni) i vojski (poeni po kategorijama) po zavrsenim
 // potezima; trenutni (nezavrseni) potez se ne prikazuje. Vlade u egzilu koje igrac ne vidi (REQ-SW-1141) se
 // izostavljaju iz drzava, vojski i nacionalnosti. Izdvajanja za vojsku (12 mjeseci, REQ-SW-1294) su pokazatelji drzave.
+// Događaji su oznake na grafikonu, a confederationId odvaja svoju konfederaciju od suparnika (REQ-SW-1459).
 async function getSimulationStatisticsRecord(simulationIdValue, viewer = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const simulation = await findSimulationEconomyHeader(simulationId);
-  if (!simulation) throw notFoundError('Simulacija nije pronadjena.', 'simulation_not_found');
+  if (!simulation) throw notFoundError('Simulacija nije pronađena.', 'simulation_not_found');
   const turn = await findSimulationTurn(simulationId);
   const currentTurn = turn?.turnNumber ?? 0;
 
@@ -71,19 +74,21 @@ async function getSimulationStatisticsRecord(simulationIdValue, viewer = {}) {
   const armyRows = (await listArmyTurnStats(simulationId, currentTurn)).filter(visible);
   const nationalityRows = (await listStateNationalityTurnStats(simulationId, currentTurn)).filter(visible);
   const nationalitiesByState = groupNationalityTurnRows(nationalityRows);
+  const confederationOf = await loadConfederationOfMembers(simulationId);
   const titular = await loadStateNationalityMap(simulationId);
   const expenseTotals = await loadStateTurnExpenseTotals(simulationId, currentTurn);
   const ledgerSince = await findExpenseLedgerSinceTurn(simulationId);
   const militarySpending = await loadMilitarySpendingByTurn(simulationId, currentTurn, stateRows, ledgerSince);
   return {
     simulation,
+    events: await loadStatisticsEvents(simulationId, { currentTurn, isVisible: (id) => !hidden.has(id) }),
     turns: collectTurns([...stateRows, ...armyRows]),
     categories: combatCategories.map((key) => ({ key, label: armyCategoryLabelByValue[key] ?? key })),
     nationalities: listSeriesNationalities(nationalityRows),
     states: groupSeries(
       stateRows,
       (row) => Number(row.state_id),
-      (row) => ({ id: Number(row.state_id), name: row.state_name, color: row.state_color, isConfederation: Number(row.is_confederation) === 1, nationalityId: titular.get(Number(row.state_id)) ?? null }),
+      (row) => ({ id: Number(row.state_id), name: row.state_name, color: row.state_color, isConfederation: Number(row.is_confederation) === 1, confederationId: confederationOf.get(Number(row.state_id)) ?? null, nationalityId: titular.get(Number(row.state_id)) ?? null }),
       (row) => {
         const income = row.income === null || row.income === undefined ? null : Number(row.income);
         return {

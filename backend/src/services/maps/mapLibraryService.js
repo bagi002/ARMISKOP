@@ -18,8 +18,8 @@ function httpError(statusCode, message, code) {
   return Object.assign(new Error(message), { statusCode, code });
 }
 
-const READONLY = () => httpError(403, 'Ugradjena mapa se ne moze mijenjati ni brisati; dupliraj je kao svoju.', 'builtin_map_readonly');
-const NOT_FOUND = () => httpError(404, 'Mapa nije pronadjena.', 'map_not_found');
+const READONLY = () => httpError(403, 'Ugrađena mapa se ne može mijenjati ni brisati; dupliraj je kao svoju.', 'builtin_map_readonly');
+const NOT_FOUND = () => httpError(404, 'Mapa nije pronađena.', 'map_not_found');
 
 function summarizeCustom(entry) {
   return { ...summarizeMapTemplate(entry.template, 'custom'), updatedAt: entry.updatedAt };

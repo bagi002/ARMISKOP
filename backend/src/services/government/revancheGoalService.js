@@ -6,8 +6,8 @@ import { loadStateGovernmentBonuses } from '../../repositories/simulationGovernm
 // Revansizam poslije mira u ratu nastalom ustankom (REQ-SW-804). Cilj se izvodi iz evidencije ustanaka,
 // pa vazi i za ranije zavrsene ratove i ne trazi upis u bazu.
 const LABELS = Object.freeze({
-  rebel: 'Oslobadjanje sunarodnika u drzavi od koje smo se otcijepili',
-  target: 'Povratak teritorije koju drzi ustanicka drzava'
+  rebel: 'Oslobađanje sunarodnika u državi od koje smo se otcijepili',
+  target: 'Povratak teritorije koju drži ustanička država'
 });
 
 // Ustanici: gradovi mete sa udjelom nase nacije bar na pragu ustanka (sa redom i mirom mete, REQ-SW-308).

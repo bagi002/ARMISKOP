@@ -39,9 +39,9 @@ function evaluateBudgetCompliance({ pots, factors, baselineShares, currentShares
 
 function describeBudgetCompliance(memberName, pots, evaluation) {
   const shares = `udio kasa ${describeRequestPots(pots)} ${evaluation.baseline}% -> ${evaluation.current}% (preporuka ${evaluation.target}%)`;
-  if (evaluation.result === BUDGET_COMPLIANCE_RESULT.FULFILLED) return `${memberName} slijedi budzetsku preporuku KF: ${shares}`;
-  if (evaluation.result === BUDGET_COMPLIANCE_RESULT.PARTIAL) return `${memberName} djelimicno slijedi budzetsku preporuku KF: ${shares}`;
-  return `${memberName} ne slijedi budzetsku preporuku KF: ${shares}`;
+  if (evaluation.result === BUDGET_COMPLIANCE_RESULT.FULFILLED) return `${memberName} slijedi budžetsku preporuku KF: ${shares}`;
+  if (evaluation.result === BUDGET_COMPLIANCE_RESULT.PARTIAL) return `${memberName} djelimično slijedi budžetsku preporuku KF: ${shares}`;
+  return `${memberName} ne slijedi budžetsku preporuku KF: ${shares}`;
 }
 
 export {

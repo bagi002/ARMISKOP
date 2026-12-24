@@ -37,9 +37,9 @@ async function splitUnitsOnRepublic(simulationId, confederation, republic, { spl
 
 async function loadOpenCrisis(simulationId, crisisId) {
   const crisis = await findIndependenceCrisis(simulationId, crisisId);
-  if (!crisis) throw notFoundError('Kriza nezavisnosti nije pronadjena.', 'crisis_missing');
+  if (!crisis) throw notFoundError('Kriza nezavisnosti nije pronađena.', 'crisis_missing');
   if (crisis.status !== INDEPENDENCE_STATUS.AWAITING) {
-    throw conflictError('Kriza nezavisnosti je vec rijesena.', 'crisis_closed');
+    throw conflictError('Kriza nezavisnosti je već riješena.', 'crisis_closed');
   }
   return crisis;
 }

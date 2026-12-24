@@ -24,9 +24,9 @@ async function listAirBaseRecords(simulationIdValue) {
 
 async function buildAirBaseRecord(simulationIdValue, payload) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const stateId = parsePositiveInteger(payload?.stateId, 'Drzava');
+  const stateId = parsePositiveInteger(payload?.stateId, 'Država');
   const cell = Number(payload?.cell);
-  if (!Number.isInteger(cell) || cell < 0) throw validationError('Izaberi celiju na mapi.', 'invalid_air_base_cell');
+  if (!Number.isInteger(cell) || cell < 0) throw validationError('Izaberi ćeliju na mapi.', 'invalid_air_base_cell');
   const airBase = await buildAirBase(simulationId, stateId, cell);
   return { airBase, airBases: await listAirBases(simulationId) };
 }
@@ -37,7 +37,7 @@ async function renameBattleRecord(simulationIdValue, warIdValue, battleIdValue, 
   const battleId = parsePositiveInteger(battleIdValue, 'ID bitke');
   const name = normalizeRequiredText(payload?.name, 'Naziv bitke', 120);
   const [row] = await all('SELECT id FROM simulation_battles WHERE simulation_id = ? AND war_id = ? AND id = ?;', [simulationId, warId, battleId]);
-  if (!row) throw notFoundError('Bitka nije pronadjena u ovom ratu.', 'battle_not_found');
+  if (!row) throw notFoundError('Bitka nije pronađena u ovom ratu.', 'battle_not_found');
   await run('UPDATE simulation_battles SET name = ?, version = version + 1 WHERE id = ?;', [name, battleId]);
   return { battleId, name };
 }

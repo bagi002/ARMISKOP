@@ -21,14 +21,14 @@ async function answerAiPhase(label, phase) {
   try {
     await phase();
   } catch (error) {
-    console.error(`AI drzave: ${label}:`, error);
+    console.error(`AI države: ${label}:`, error);
   }
 }
 
 async function closeDecision(simulationId, decision) {
   const incoming = INCOMING_KINDS.has(decision.kind);
   const answer = incoming ? 'reject' : 'confirm';
-  const reason = incoming ? 'AI vlada: zahtjev nije prihvacen.' : 'AI vlada odlucila sama, bez ljudske potvrde.';
+  const reason = incoming ? 'AI vlada: zahtjev nije prihvaćen.' : 'AI vlada odlučila sama, bez ljudske potvrde.';
   try {
     await answerPendingDecision(simulationId, decision.stateId, decision.id, answer, reason);
     return { decisionId: decision.id, stateId: decision.stateId, kind: decision.kind, answer };

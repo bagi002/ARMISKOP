@@ -57,8 +57,8 @@ function describeBranchBalance(balance) {
   if (!balance) return '';
   const land = Math.round(positive(balance.land));
   const air = Math.round(positive(balance.air));
-  if (!canFormAirBranch(balance)) return `RV i PVO cekaju: KoV ima ${land} od ${MIN_LAND_POINTS} poena.`;
-  if (air > 0 && land < air * LAND_PER_AIR_POINT) return `RV i PVO cekaju: KoV ${land} prema ${air} poena (treba ${LAND_PER_AIR_POINT}:1).`;
+  if (!canFormAirBranch(balance)) return `RV i PVO čekaju: KoV ima ${land} od ${MIN_LAND_POINTS} poena.`;
+  if (air > 0 && land < air * LAND_PER_AIR_POINT) return `RV i PVO čekaju: KoV ${land} prema ${air} poena (treba ${LAND_PER_AIR_POINT}:1).`;
   return '';
 }
 

@@ -3,7 +3,7 @@ import { requestUnApi } from './simulationUnApiClient';
 export async function createSimulationUnMembershipRequest(simulationId, payload) {
   return requestUnApi(simulationId, '/membership-requests', {
     body: { stateId: Number(payload.stateId) },
-    fallbackMessage: 'Došlo je do greške prilikom podnošenja zahteva za ulazak u UN.'
+    fallbackMessage: 'Došlo je do greške prilikom podnošenja zahtjeva za ulazak u UN.'
   });
 }
 

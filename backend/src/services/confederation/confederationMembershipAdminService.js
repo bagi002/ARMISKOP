@@ -26,11 +26,11 @@ async function updateConfederationContributionsRecord(simulationIdValue, stateId
 
   const entries = Array.isArray(payload?.contributions) ? payload.contributions : null;
   if (!entries || entries.length === 0) {
-    throw new Error('Proslijedi listu doprinosa clanica.');
+    throw new Error('Proslijedi listu doprinosa članica.');
   }
 
   const normalized = entries.map((entry, index) => ({
-    memberStateId: parsePositiveInteger(entry.memberStateId ?? entry.stateId, `ID clanice #${index + 1}`),
+    memberStateId: parsePositiveInteger(entry.memberStateId ?? entry.stateId, `ID članice #${index + 1}`),
     contributionPercent: normalizeContributionPercent(
       entry.contributionPercent,
       `Procenat doprinosa #${index + 1}`
@@ -46,7 +46,7 @@ async function updateConfederationContributionsRecord(simulationIdValue, stateId
     for (const entry of normalized) {
       const current = byId.get(entry.memberStateId);
       if (!current) {
-        throw new Error(`Drzava #${entry.memberStateId} nije clanica ove konfederacije.`);
+        throw new Error(`Država #${entry.memberStateId} nije članica ove konfederacije.`);
       }
       await updateConfederationContribution(simulation.id, entry.memberStateId, entry.contributionPercent);
       await applyContributionStanceDrift(
@@ -65,10 +65,10 @@ async function admitConfederationMemberRecord(simulationIdValue, stateIdValue, p
   const simulation = await loadEconomySimulation(simulationIdValue);
   const state = await loadStateOrThrow(simulation.id, stateIdValue);
   if (!state.isConfederation) {
-    throw new Error('Clanicu moze primiti samo konfederacija.');
+    throw new Error('Članicu može primiti samo konfederacija.');
   }
 
-  const memberStateId = parsePositiveInteger(payload?.memberStateId, 'ID drzave clanice');
+  const memberStateId = parsePositiveInteger(payload?.memberStateId, 'ID države članice');
   const contributionPercent = normalizeContributionPercent(
     payload?.contributionPercent ?? 0,
     'Procenat doprinosa'
@@ -80,18 +80,18 @@ async function admitConfederationMemberRecord(simulationIdValue, stateIdValue, p
        FROM simulation_states WHERE simulation_id = ? AND id = ?;`,
       [simulation.id, memberStateId]
     );
-    if (!memberRow) throw new Error('Izabrana drzava ne postoji u ovoj simulaciji.');
+    if (!memberRow) throw new Error('Izabrana država ne postoji u ovoj simulaciji.');
     if (Number(memberRow.is_confederation) === 1) {
-      throw new Error(`Drzava "${memberRow.name}" je konfederacija i ne moze biti clanica.`);
+      throw new Error(`Država "${memberRow.name}" je konfederacija i ne može biti članica.`);
     }
     if (Number(memberRow.is_un_entity) === 1) {
-      throw new Error('UN entitet ne moze biti clanica konfederacije.');
+      throw new Error('UN entitet ne može biti članica konfederacije.');
     }
     const block = await uprisingAccessionBlock(simulation.id, state.id, memberStateId);
     if (block) throw new Error(block);
     const existing = await findConfederationMembership(simulation.id, memberStateId);
     if (existing) {
-      throw new Error(`Drzava "${memberRow.name}" je vec clanica konfederacije "${existing.name}".`);
+      throw new Error(`Država "${memberRow.name}" je već članica konfederacije "${existing.name}".`);
     }
     await insertConfederationMember(simulation.id, state.id, memberStateId, contributionPercent);
     await applyStateNameScheduleTurn(simulation.id, memberStateId);
@@ -107,7 +107,7 @@ async function getConfederationMembershipAdminRecord(simulationIdValue, stateIdV
   const simulation = await loadEconomySimulation(simulationIdValue);
   const state = await loadStateOrThrow(simulation.id, stateIdValue);
   if (!state.isConfederation) {
-    throw new Error('Samo konfederacija ima clanice.');
+    throw new Error('Samo konfederacija ima članice.');
   }
   return {
     members: await listConfederationMemberRows(simulation.id, state.id),

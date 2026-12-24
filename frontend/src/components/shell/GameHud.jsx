@@ -3,10 +3,12 @@ import { GameButton } from '../ui';
 import { TOUR } from '../../tutorial/tutorialTargets';
 import { formatRoundedCurrency } from '../../utils/displayNumber';
 import { resolveGameMode } from '../../utils/gameModeUi';
+import ScreenHelp from '../tutorial/ScreenHelp';
 import DeskDestinations from './DeskDestinations';
 import DeskNav from './DeskNav';
 import DeskTreasury from './DeskTreasury';
 import DispatchTray from './DispatchTray';
+import HudSearchButton from './HudSearchButton';
 import HudStateSlot from './HudStateSlot';
 import TurnControl from './TurnControl';
 
@@ -64,7 +66,7 @@ function DeskTitle({ name, summary, connectionError, slot }) {
 function GameHud({
   summary, loadFailed = false, connectionError = '', stateSlot, simulationId, onAdvanced, onPause, onToggleRail, isRailOpen,
   desk = false, navProfile = 'full', ownedStates = [], activeKey = null, activeStateId = null, singleArmyId = null,
-  deskEntry = null, deskDestinations = [], unDecisions = [], deskNote = '', deskDestinationKey = null, contextRef
+  deskEntry = null, deskDestinations = [], unDecisions = [], deskNote = '', deskDestinationKey = null, contextRef, onSearch
 }) {
   const name = summary?.name ?? (loadFailed ? 'Partija nije učitana' : 'Učitavanje…');
   const turn = <HudStat label={summary ? `Potez ${summary.turnNumber}` : 'Potez'} value={summary?.dateLabel ?? '—'} />;
@@ -95,7 +97,9 @@ function GameHud({
         ) : <HudStat label={summary?.budgetLabel ?? 'Budžet'} value={Number.isFinite(summary?.budget) ? formatRoundedCurrency(summary.budget) : '—'} />}
       </div>
       <div className="gs-hud-actions">
+        <HudSearchButton onClick={onSearch} />
         <DispatchTray simulationId={simulationId} unDecisions={unDecisions} />
+        <ScreenHelp profile="full" />
         <GameButton size="small" className="gs-pause-button" onClick={onPause} shortcut="Esc" title={desk ? 'Meni pauze (Esc)' : undefined} data-tour={TOUR.pause}>
           {desk ? <svg viewBox="0 0 14 16" width="12" height="14" aria-hidden="true"><path d="M3 2v12M11 2v12" fill="none" stroke="currentColor" strokeWidth="2" /></svg> : null}
           <span data-tour={desk ? TOUR.railPause : undefined}>Pauza</span>

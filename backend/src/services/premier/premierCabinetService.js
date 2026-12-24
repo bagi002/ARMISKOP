@@ -79,7 +79,7 @@ async function planPremierStrategy(world, params, turnNumber) {
     calmSince, turnNumber, worstNeighborRelation: worstNeighborRelation(world)
   }, params);
   const actions = decision.profile ? [{ profile: decision.profile, reason: decision.reason }] : [];
-  return { actions, skipped: [], notes: [`Sadasnji profil: ${resolveProfileLabel(strategy.profile)}.`, ...(decision.profile ? [] : [decision.reason])], calmSince, previousCalm: strategy.calmSince };
+  return { actions, skipped: [], notes: [`Sadašnji profil: ${resolveProfileLabel(strategy.profile)}.`, ...(decision.profile ? [] : [decision.reason])], calmSince, previousCalm: strategy.calmSince };
 }
 
 async function executePremierStrategy({ plan, report, world }) {

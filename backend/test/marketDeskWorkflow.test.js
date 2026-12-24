@@ -134,10 +134,9 @@ test('otvaranje ugovora iz tendera i povratak čuvaju kupca, zatvorene tendere i
 test('pregovor prikazuje isti iznos varijante i upozorenje za iznos pri potpisu', async (t) => {
   const { container } = await open(t, '/simulations/9/market?state=1&tab=negotiations');
   assert.match(container.textContent, /2\.100 EUR/);
-  await click(findButton(container, 'Pregovaraj'));
-  const dialog = document.body.querySelector('[role="dialog"]');
-  assert.match(dialog.textContent, /2\.100 EUR.*Plaća se odmah1\.700 EUR/);
-  assert.match(dialog.textContent, /prikazana kasa kupca ima 1\.500 EUR/);
+  const detail = container.querySelector('.ks-progress-detail');
+  assert.match(detail.textContent, /2\.100 EUR.*Plaća se odmah1\.700 EUR/);
+  assert.match(detail.textContent, /prikazana kasa kupca ima 1\.500 EUR/);
 });
 
 test('Market bez state parametra bira konfederaciju i kupuje za vojsku iz URL-a', async (t) => {

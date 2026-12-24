@@ -26,7 +26,7 @@ async function resolveSourceStateIds(simulationId, stateId) {
     'SELECT id, is_un_entity, is_confederation FROM simulation_states WHERE simulation_id = ? AND id = ?;',
     [simulationId, stateId]
   );
-  if (!state) throw new Error('Drzava ove vojske nije pronadjena u simulaciji.');
+  if (!state) throw new Error('Država ove vojske nije pronađena u simulaciji.');
   if (Number(state.is_confederation) === 1) return new Set(await listConfederationMemberIds(simulationId, stateId));
   if (Number(state.is_un_entity) !== 1) return new Set([Number(stateId)]);
 
@@ -101,7 +101,7 @@ async function changeStatePersonnel(simulationId, stateId, delta) {
 
 async function findArmyStateId(simulationId, armyId) {
   const [row] = await all('SELECT state_id FROM simulation_armies WHERE simulation_id = ? AND id = ?;', [simulationId, armyId]);
-  if (!row) throw new Error('Vojska nije pronadjena u ovoj simulaciji.');
+  if (!row) throw new Error('Vojska nije pronađena u ovoj simulaciji.');
   return Number(row.state_id);
 }
 

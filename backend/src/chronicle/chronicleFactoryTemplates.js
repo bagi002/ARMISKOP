@@ -71,7 +71,7 @@ const factoryTemplates = {
 function levelText(p) {
   return p.levelAfter > p.levelBefore
     ? `Fabrika je sa nivoa ${p.levelBefore} porasla na nivo ${p.levelAfter}.`
-    : `Fabrika ostaje na nivou ${p.levelAfter}, ali je blize sljedećem.`;
+    : `Fabrika ostaje na nivou ${p.levelAfter}, ali je bliže sljedećem.`;
 }
 
 function investmentDetails(p) {

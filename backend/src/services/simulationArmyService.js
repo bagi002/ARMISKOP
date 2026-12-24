@@ -10,7 +10,7 @@ function parsePositiveInteger(value, fieldLabel) {
   const parsed = Number(value);
 
   if (!Number.isInteger(parsed) || parsed <= 0) {
-    throw new Error(`${fieldLabel} mora biti pozitivan ceo broj.`);
+    throw new Error(`${fieldLabel} mora biti pozitivan cijeli broj.`);
   }
 
   return parsed;
@@ -27,7 +27,7 @@ function normalizeArmyPayload(payload) {
     throw new Error('Naziv vojske je obavezan.');
   }
 
-  const stateId = parsePositiveInteger(payload.stateId, 'ID drzave');
+  const stateId = parsePositiveInteger(payload.stateId, 'ID države');
 
   return {
     name: normalizedName,
@@ -47,7 +47,7 @@ async function getSimulationArmyRecordById(simulationIdValue, armyIdValue) {
   const army = await findSimulationArmyById(simulationId, armyId);
 
   if (!army) {
-    throw new Error('Vojska nije pronadjena u ovoj simulaciji.');
+    throw new Error('Vojska nije pronađena u ovoj simulaciji.');
   }
 
   return army;
@@ -60,7 +60,7 @@ async function renameSimulationArmyRecord(simulationIdValue, armyIdValue, payloa
   const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
   const name = String(payload?.name ?? '').trim().replace(/\s+/g, ' ');
   if (!name) throw new Error('Naziv vojske je obavezan.');
-  if (name.length > MAX_ARMY_NAME_LENGTH) throw new Error(`Naziv vojske moze imati najvise ${MAX_ARMY_NAME_LENGTH} znakova.`);
+  if (name.length > MAX_ARMY_NAME_LENGTH) throw new Error(`Naziv vojske može imati najviše ${MAX_ARMY_NAME_LENGTH} znakova.`);
   return renameSimulationArmy(simulationId, armyId, name);
 }
 

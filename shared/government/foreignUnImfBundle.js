@@ -27,7 +27,7 @@ function planImfBundle(snapshot, nowMonthIndex = null) {
   return {
     type: 'imf_bundle',
     loanIds: loans.map((loan) => loan.id),
-    names: loans.map((loan) => loan.toStateName ?? `Drzava ${loan.toStateId}`),
+    names: loans.map((loan) => loan.toStateName ?? `Država ${loan.toStateId}`),
     total,
     reason: `Predlog rezolucije: paket MMF kredita (${loans.length}) za ${loans.map((loan) => loan.toStateName).join(', ')}`
   };
@@ -37,7 +37,7 @@ function buildImfBundlePayload(world, action) {
   const amount = `${Math.round(action.total).toLocaleString('de-DE')} EUR`;
   return {
     title: (action.loanIds.length === 1 ? `MMF kredit za ${action.names[0]}` : `Paket MMF kredita (${action.loanIds.length})`).slice(0, 120),
-    description: `${world.stateName} predlaze da UN odobri MMF kredite na cekanju (ukupno ${amount}) za: ${action.names.join(', ')}.`,
+    description: `${world.stateName} predlaže da UN odobri MMF kredite na čekanju (ukupno ${amount}) za: ${action.names.join(', ')}.`,
     proposerStateId: world.stateId,
     resolutionKind: 'new',
     imfLoanIds: action.loanIds

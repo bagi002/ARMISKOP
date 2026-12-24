@@ -5,6 +5,13 @@ async function fetchDiplomacy(simulationId, { publicOnly = false } = {}) {
   return requestWarApi(`/simulations/${simulationId}/diplomacy${publicOnly ? '?view=public' : ''}`, { fallbackMessage: 'Diplomatija trenutno nije dostupna.' });
 }
 
+// Susjedi po opasnosti, saveznici i ugovori koji ističu (REQ-SW-1441).
+async function fetchStateThreats(simulationId, stateId) {
+  return requestWarApi(`/simulations/${simulationId}/diplomacy/states/${stateId}/threats`, {
+    fallbackMessage: 'Procjena susjeda trenutno nije dostupna.'
+  });
+}
+
 async function fetchStateRelations(simulationId, stateId) {
   return requestWarApi(`/simulations/${simulationId}/diplomacy/states/${stateId}`, {
     fallbackMessage: 'Odnosi države trenutno nisu dostupni.'
@@ -58,4 +65,4 @@ async function answerUnificationOffer(simulationId, unificationId, answer) {
   });
 }
 
-export { answerDiplomacyOffer, answerUnificationOffer, cancelDiplomacyTreaty, fetchDiplomacy, fetchStateComparison, fetchStateRelations, sendDiplomacyOffer, sendUnificationOffer };
+export { answerDiplomacyOffer, answerUnificationOffer, cancelDiplomacyTreaty, fetchDiplomacy, fetchStateComparison, fetchStateRelations, fetchStateThreats, sendDiplomacyOffer, sendUnificationOffer };

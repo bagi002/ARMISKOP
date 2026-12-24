@@ -35,9 +35,9 @@ async function setTitularNationality(stateId, nationalityId) {
 }
 
 // Nova drzava: igrac mora izabrati nacionalnost koja vec postoji u ovoj partiji.
-async function requireNationalityId(simulationId, value, label = 'Nova drzava') {
+async function requireNationalityId(simulationId, value, label = 'Nova država') {
   const id = Number(value);
-  if (!Number.isInteger(id) || id <= 0) throw new Error(`${label}: izaberi postojecu nacionalnost.`);
+  if (!Number.isInteger(id) || id <= 0) throw new Error(`${label}: izaberi postojeću nacionalnost.`);
   const [row] = await all('SELECT id FROM simulation_nationalities WHERE simulation_id = ? AND id = ?;', [simulationId, id]);
   if (!row) throw new Error(`${label}: izabrana nacionalnost ne postoji u ovoj partiji.`);
   return id;

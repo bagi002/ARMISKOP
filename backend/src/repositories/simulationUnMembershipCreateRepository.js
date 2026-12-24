@@ -20,11 +20,11 @@ async function createUnMembershipRequest(simulationId, payload) {
   const candidateStateRow = await getStateInSimulation(simulationId, payload.stateId);
 
   if (!candidateStateRow) {
-    throw new Error('Kandidat za UN nije pronadjen u ovoj simulaciji.');
+    throw new Error('Kandidat za UN nije pronađen u ovoj simulaciji.');
   }
 
   if (await findActiveUnMembership(simulationId, payload.stateId)) {
-    throw new Error('Izabrani kandidat je vec clanica UN.');
+    throw new Error('Izabrani kandidat je već članica UN.');
   }
   // Pravila konfederacije: republika bez prava na UN ne moze traziti clanstvo (REQ-SW-611).
   await ensureUnAllowedByConfederation(simulationId, Number(payload.stateId));
@@ -40,7 +40,7 @@ async function createUnMembershipRequest(simulationId, payload) {
   );
 
   if (pendingRequestRow) {
-    throw new Error('Za ovog kandidata vec postoji aktivan zahtev za ulazak u UN.');
+    throw new Error('Za ovog kandidata već postoji aktivan zahtjev za ulazak u UN.');
   }
 
   const timelineRow = await findSimulationTimeline(simulationId);

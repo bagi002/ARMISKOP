@@ -8491,4 +8491,429 @@ opt radnja, novi potez ili promjena sjedišta
   Server1007 --> Memory1007 : potvrda
   Memory1007 -> Memory1007 : obriši zapise partije; odgovori u letu se ne pamte
 end
+
+newpage Glavne naredbe jedinice i pregled puta (#910, REQ-SW-1436)
+actor "Igrač" as Player910
+participant "Panel jedinice" as Panel910
+participant "Mapa (useOrderPreview)" as Map910
+participant "orderPreviewService" as Service910
+participant "unitOrderRepository" as Repo910
+Player910 -> Panel910 : klik ili prečica K / N / G
+alt naredba je zaključana
+  Panel910 --> Player910 : razlog, naredba se ne pokreće
+else naredba je moguća
+  Panel910 -> Map910 : izbor cilja
+  Player910 -> Map910 : pokazivač nad ćelijom
+  Map910 -> Service910 : GET order-preview (poslije 160 ms)
+  Service910 -> Repo910 : isti obračun puta, bez upisa
+  Repo910 --> Map910 : broj poteza ili nema puta
+  Map910 --> Player910 : trajanje i odnos vidljivih snaga
+  Player910 -> Map910 : klik na cilj
+  Map910 -> Repo910 : POST order
+end
+
+newpage Tekst sa kvačicama i pretraga bez njih (#873, REQ-SW-1437)
+actor "Igrač" as Player873
+participant "Spisak" as List873
+participant "searchText" as Search873
+Player873 -> List873 : kuca „nis“
+List873 -> Search873 : matchesSearch("nis", "Niš")
+Search873 -> Search873 : oba teksta bez kvačica i malim slovima
+Search873 --> List873 : odgovara
+List873 --> Player873 : Niš
+
+newpage Izbor države u novoj igri (#884, REQ-SW-1438)
+actor "Igrač" as Player884
+participant "Čarobnjak" as Wizard884
+participant "Karta i dosije" as Choice884
+participant "startDifficulty" as Difficulty884
+participant "Server" as Server884
+Player884 -> Wizard884 : Nova igra, Samostalna igra
+alt moguć je jedan scenarij
+  Wizard884 -> Wizard884 : izaberi ga i pređi na Države
+else više scenarija
+  Player884 -> Wizard884 : izbor scenarija
+end
+Wizard884 -> Choice884 : šablon i raspored karte
+Player884 -> Choice884 : klik na državu
+Choice884 -> Difficulty884 : podaci scenarija i susjedi
+Difficulty884 --> Choice884 : ocjena i razlozi
+alt Vodi ovu državu
+  Choice884 -> Wizard884 : pregled, uvod i prvi cilj
+  Player884 -> Wizard884 : Započni partiju
+else Započni odmah
+  Choice884 -> Wizard884 : ime i godina scenarija
+end
+Wizard884 -> Server884 : POST /api/simulations
+
+newpage Veliki trenuci partije (#890, REQ-SW-1439)
+actor "Igrač" as Player890
+participant "useTurnFlow" as Flow890
+participant "useBigMoment" as Moment890
+participant "Hronika" as Paper890
+participant "Server" as Server890
+Player890 -> Flow890 : Završi potez
+Flow890 -> Moment890 : expect()
+Moment890 -> Paper890 : čekaj (najviše 4 s)
+Flow890 -> Server890 : GET /multiplayer/turn-report
+Server890 --> Flow890 : izvještaj, moment, near
+Flow890 -> Moment890 : offer(izvještaj)
+alt trenutak postoji i potez nije viđen
+  Moment890 -> Moment890 : zapamti potez
+  Moment890 -> Player890 : ekran poslije prikaza na mapi
+  Player890 -> Moment890 : Enter, Esc, klik ili radnja
+end
+Moment890 -> Paper890 : otvori novine
+Paper890 -> Player890 : Hronika, pa izvještaj poteza
+
+newpage Brza pretraga cijele igre (#891, REQ-SW-1440)
+actor "Igrač" as Player891
+participant "GameShell" as Shell891
+participant "QuickSearch" as Search891
+participant "screenMemory" as Memory891
+participant "Server" as Server891
+Player891 -> Shell891 : Ctrl+K
+alt otvoren je drugi prozor ili tutorijal
+  Shell891 -> Player891 : ništa se ne otvara
+else
+  Shell891 -> Search891 : otvori
+  Search891 -> Memory891 : gradovi, fabrike, mapa, susjedi
+  Memory891 -> Server891 : GET samo za ono što nije upravo stiglo
+  Player891 -> Search891 : upis, strelice, Enter
+  Search891 -> Player891 : ekran ili dugme, bez izmjene partije
+end
+
+newpage Prijetnje i saveznici u miru (#893, REQ-SW-1441)
+actor "Igrač" as Player893
+participant "Ratovi i bitke" as Wars893
+participant "threatService" as Service893
+Player893 -> Wars893 : otvori ekran
+alt u partiji nema aktivnog rata ili je izabrana kartica Prijetnje
+  Wars893 -> Service893 : GET /diplomacy/states/:id/threats
+  Service893 -> Service893 : susjedne sile, odnos, snaga, sporazumi
+  Service893 --> Wars893 : prijetnje, saveznici, ugovori, prijedlog
+  Player893 -> Wars893 : Ponudi pakt, Ojačaj odbranu ili Dosije
+else
+  Wars893 -> Player893 : registar ratova
+end
+
+newpage Registar država (#897, REQ-SW-1442)
+actor "Igrač" as Player897
+participant "Države" as Desk897
+participant "useStatesRegistry" as Hook897
+participant "Server" as Server897
+Player897 -> Desk897 : otvori registar
+Desk897 -> Hook897 : zapamćen prikaz i otvorene grupe
+Hook897 -> Server897 : GET /diplomacy/states/:id (moja država)
+Server897 --> Hook897 : odnosi i sporazumi
+Desk897 -> Player897 : šest kolona, republike sklopljene
+alt pretraga
+  Player897 -> Desk897 : „makedonija“
+  Desk897 -> Player897 : otvorena grupa i izabrana republika
+else prikaži budžet i vojsku
+  Player897 -> Hook897 : toggleDetails()
+  Hook897 -> Player897 : dodatne kolone, izbor zapamćen
+end
+
+newpage Visina ploče (#898, REQ-SW-1443)
+actor "Igrač" as Player898
+participant "Ekran" as Screen898
+participant "Ploča" as Plate898
+Player898 -> Screen898 : otvori ekran
+Screen898 -> Plate898 : visina reda
+alt kratak sadržaj
+  Plate898 -> Player898 : ploča visoka koliko sadržaj
+else dug registar
+  Plate898 -> Player898 : cijeli red, skrol unutar ploče
+else mapa, grafikon ili novine
+  Plate898 -> Player898 : cijeli red (is-fill)
+end
+
+newpage Trajna pravila za zahtjeve (#899, REQ-SW-1444)
+actor "Igrač" as Player899
+participant "Odluka" as Dossier899
+participant "demandRuleService" as Service899
+participant "Obračun poteza" as Turn899
+participant "pendingDecisionService" as Answer899
+Player899 -> Dossier899 : Ubuduće odgovaraj ovako
+Dossier899 -> Service899 : POST demand-rules (granica, odgovori, opseg)
+Turn899 -> Service899 : applyDemandRules() poslije novih zahtjeva
+loop svaki nov zahtjev konfederacije igrača
+  Service899 -> Service899 : resolveDemandByRule()
+  alt pravilo pokriva zahtjev
+    Service899 -> Answer899 : answerPendingDecision()
+    Service899 -> Service899 : zapiši odgovor za izvještaj
+  else pitaj igrača
+    Service899 -> Player899 : zahtjev stiže kao depeša
+  end
+end
+Turn899 -> Player899 : izvještaj: šta je pravilo odgovorilo
+
+newpage Stanje države na Središtu (#905, REQ-SW-1445)
+actor "Igrač" as Player905
+participant "StateIndicators" as Panel905
+participant "stateIndicatorService" as Service905
+Player905 -> Panel905 : otvara Središte
+Panel905 -> Service905 : GET states/:id/indicators
+Service905 --> Panel905 : sadašnje stanje i završeni potezi
+alt više od četiri zadatka
+  Panel905 -> Player905 : jedan red sa smjerom
+else
+  Panel905 -> Player905 : vrijednost, promjena i linija
+end
+Player905 -> Panel905 : klik otvara Ekonomiju, Narod, Vojsku ili Odnose
+
+newpage Znak „?“ i nastavak tutorijala (#908, REQ-SW-1446)
+actor "Igrač" as Player908
+participant "ScreenHelp" as Help908
+participant "useTutorialController" as Tour908
+participant "PauseMenu" as Pause908
+Tour908 -> Tour908 : prva ponuda se odmah pamti
+Player908 -> Help908 : „?“ uz ekran
+Help908 -> Tour908 : explainScreen()
+Tour908 -> Player908 : koraci samo ovog ekrana
+Player908 -> Tour908 : Esc zatvara bez potvrde
+Player908 -> Pause908 : Tutorijal
+alt obilazak je započet
+  Pause908 -> Tour908 : resume() od sačuvanog koraka
+else
+  Pause908 -> Tour908 : restart()
+end
+
+newpage Početni kadar mape (#911, REQ-SW-1447)
+actor "Igrač" as Player911
+participant "SimulationMapView" as Map911
+participant "useMapCamera" as Camera911
+participant "useCanvasMap" as Canvas911
+Player911 -> Map911 : otvara mapu
+Map911 -> Camera911 : kamera iz adrese, igrač, scena
+alt povratak iz dosijea
+  Camera911 --> Map911 : kamera iz adrese
+else mapa je već otvarana
+  Camera911 --> Map911 : posljednja kamera
+else prvi put
+  Camera911 --> Map911 : okvir moje države, susjeda i fronta
+end
+Map911 -> Canvas911 : initialCamera
+Canvas911 -> Camera911 : saveCamera() pri svakom pomjeranju
+
+newpage Raspored inženjera države (#912, REQ-SW-1448)
+actor "Igrač" as Player912
+participant "EngineerPlacement" as View912
+participant "stateEducationService" as Education912
+participant "engineerPlacementService" as Service912
+participant "Registar inženjera" as Registry912
+Player912 -> View912 : otvara Narod
+View912 -> Education912 : GET /states/:id/economy
+Education912 -> Service912 : buildEngineerPlacement()
+Service912 -> Service912 : krug zapošljavanja slobodnih,\nrazlika prihoda gradova
+Service912 --> View912 : brojevi, republike i dobitak
+Player912 -> View912 : Rasporedi
+View912 -> Registry912 : scope=mine, place=work, status=unemployed
+
+newpage Kasa kroz vrijeme i predlozi (#914, REQ-SW-1449)
+actor "Igrač" as Player914
+participant "StateMoneyDesk" as Money914
+participant "stateFinanceService" as Finance914
+participant "economySuggestionService" as Service914
+participant "cashHistoryUi" as Ui914
+Player914 -> Money914 : otvara Ekonomija → Novac
+Money914 -> Finance914 : GET /states/:id/finances
+Finance914 -> Service914 : buildEconomySuggestions()
+Service914 -> Service914 : razlika prihoda gradova,\nprovjera kase
+Service914 --> Money914 : do tri predloga
+Money914 -> Ui914 : statistika i računica
+Ui914 --> Player914 : 12 poteza, procjena, opis i tabela
+
+newpage Skala odnosa i republike u jednom redu (#915, REQ-SW-1450)
+actor "Igrač" as Player915
+participant "RelationsRegistry" as Registry915
+participant "relationGroupsUi" as Groups915
+participant "RelationScale" as Scale915
+Player915 -> Registry915 : otvara Država → Odnosi
+Registry915 -> Groups915 : groupRelationRows()
+Groups915 --> Registry915 : jedan red republika i one koje čekaju
+Player915 -> Registry915 : bira državu
+Registry915 -> Scale915 : vrijednost i procjena servera
+Scale915 --> Player915 : nivo, sljedeći potez, rastojanje
+Player915 -> Registry915 : otvara red republika (?republics=open)
+
+newpage Dosije rata: jedna tabela i tok rata (#917, REQ-SW-1451)
+actor "Igrač" as Player917
+participant "SimulationWarDetailView" as Detail917
+participant "simulationWarDetailReadRepository" as Read917
+participant "simulationWarHeldTerritoryRepository" as Held917
+participant "warDossierUi" as Ui917
+Player917 -> Detail917 : otvara rat
+Detail917 -> Read917 : GET /wars/:id
+Read917 -> Held917 : resolveHeldTerritory() dok rat traje
+Held917 --> Read917 : km² po strani
+Read917 --> Detail917 : bitke, strane, gubici, zemlja
+Detail917 -> Ui917 : buildWarCourse(), buildLossRows()
+Ui917 --> Player917 : tok rata i jedna tabela
+
+newpage Karta bitke na radijusu borbe (#918, REQ-SW-1452)
+actor "Igrač" as Player918
+participant "SimulationBattleDetailView" as Detail918
+participant "BattleSurroundingsMap" as Map918
+participant "battleMapFrame" as Frame918
+participant "canvasMapRenderer" as Renderer918
+Player918 -> Detail918 : otvara bitku
+Detail918 -> Map918 : centar, radijus i učesnici
+Map918 -> Frame918 : resolveBattleBox()
+Frame918 --> Map918 : okvir sa krugom na 60%
+Map918 -> Renderer918 : početna kamera i focusBattle
+Renderer918 --> Player918 : bitka u sredini, ostale jedinice prigušene
+
+newpage Klizač ulaganja (#920, REQ-SW-1453)
+actor "Igrač" as Player920
+participant "FactoryInvestSlider" as Factory920
+participant "InvestSlider" as Slider920
+participant "factoryInvestUi" as Effect920
+participant "POST ulaganje u fabriku" as Api920
+Player920 -> Factory920 : otvara fabriku
+Factory920 -> Slider920 : kasa, cijena i oznake nivoa
+Player920 -> Slider920 : pomjera klizač ili upisuje broj
+Slider920 -> Effect920 : resolveFactoryInvestEffect()
+Effect920 --> Slider920 : nivo, radna mjesta, dobit, povrat
+alt kasa ne plaća sljedeći nivo
+  Slider920 --> Player920 : koliko nedostaje i veza do prenosa
+else
+  Player920 -> Slider920 : Uloži
+  Slider920 -> Api920 : isti broj poena
+end
+
+newpage Koraci obrade poteza (#904, REQ-SW-1454)
+participant "runAiTurnPhases" as Phases904
+participant "simulationTurnGuard" as Guard904
+participant "Ekran obrade" as Overlay904
+actor "Igrač" as Player904
+loop nabavka i kompanije, vlade, odbrana i generali, diplomatija
+  Phases904 -> Guard904 : reportPhase('decisions', korak)
+  Phases904 -> Phases904 : faze te grupe
+  Overlay904 -> Guard904 : redovno čitanje stanja partije
+  Guard904 --> Overlay904 : processingPhase, processingStep
+  Overlay904 --> Player904 : „Odluke 3 od 4: odbrana i generali“
+end
+Phases904 -> Guard904 : reportPhase('chronicle')
+
+newpage Naslovna priča prema igraču (#907, REQ-SW-1455)
+actor "Igrač" as Player907
+participant "Novine" as Reader907
+participant "GET izdanje" as Api907
+participant "chronicleSubjectsService" as Subjects907
+participant "paperReader" as Personal907
+Player907 -> Reader907 : otvara Hroniku
+Reader907 -> Api907 : izdanje
+Api907 -> Subjects907 : ratovi i države iz vijesti
+Subjects907 --> Api907 : šta još traje
+Api907 --> Reader907 : isto izdanje i subjects
+Reader907 -> Personal907 : personalizeEdition()
+Personal907 --> Reader907 : priča o igraču na vrhu
+Reader907 -> Personal907 : resolveStoryAction()
+Personal907 --> Player907 : najviše jedna radnja ispod glavne priče
+
+newpage Veličina teksta i otvaranje Hronike (#909, REQ-SW-1456)
+actor "Igrač" as Player909
+participant "Podešavanja" as Settings909
+participant "screenPreferences" as Choices909
+participant "useChronicleAutoOpen" as Open909
+participant "Obavještenja" as Toast909
+Player909 -> Settings909 : Veličina teksta: Veća
+Settings909 -> Choices909 : textSize.apply('large')
+Choices909 --> Player909 : slova su odmah veća
+Player909 -> Settings909 : Hronika: Samo obavijesti
+Settings909 -> Choices909 : chronicleOpening.apply('notice')
+...sljedeći potez...
+Open909 -> Choices909 : chronicleOpening.get()
+alt samo obavijesti
+  Open909 -> Toast909 : naslov i veza na izdanje
+  Open909 --> Player909 : izvještaj poteza slijedi odmah
+else otvori sama
+  Open909 --> Player909 : novine preko cijelog ekrana
+end
+
+newpage Panel izabranog grada (#913, REQ-SW-1457)
+actor "Igrač" as Player913
+participant "Tabela gradova" as Table913
+participant "Narod" as People913
+participant "peopleCityUi" as Rule913
+participant "Panel grada" as Panel913
+Player913 -> Table913 : klik ili Enter na redu
+Table913 -> People913 : onSelectCity(id)
+People913 -> Rule913 : describeCityUniversity()
+Rule913 --> People913 : cijena, kasa, razlog
+People913 -> Panel913 : podaci grada
+alt gradnja je moguća
+  Player913 -> Panel913 : Izgradi univerzitet
+  Panel913 --> Player913 : obrazac za gradnju u gradu
+else okupiran ili tuđi grad
+  Panel913 --> Player913 : razlog
+end
+
+newpage Spisak nabavke U toku (#919, REQ-SW-1458)
+actor "Igrač" as Player919
+participant "U toku" as Progress919
+participant "procurementProgressUi" as Rule919
+participant "Detalj" as Detail919
+participant "API nabavke" as Api919
+Player919 -> Progress919 : ?tab=negotiations ili ?tab=tenders
+Progress919 -> Rule919 : resolveProgress(rows, adresa)
+Rule919 --> Progress919 : vidljivi redovi i izabrani predmet
+Progress919 -> Detail919 : pregovor ili tender
+Player919 -> Detail919 : potpis, kontraponuda, izbor ponude ili otkaz
+Detail919 -> Api919 : radnja
+Api919 --> Progress919 : osvježeni pregovori i tenderi
+Progress919 --> Player919 : isti predmet, po potrebi među završenima
+
+newpage Suparnici i događaji na grafikonu (#921, REQ-SW-1459)
+actor "Igrač" as Player921
+participant "Statistika" as Stats921
+participant "Server statistike" as Server921
+participant "Hronika" as Chronicle921
+participant "Oznake" as Marks921
+Player921 -> Stats921 : otvara Statistiku
+Stats921 -> Server921 : GET /statistics
+Server921 -> Chronicle921 : objavljeni ratovi, mir i nezavisnost
+Chronicle921 --> Server921 : događaji završenih poteza
+Server921 --> Stats921 : serije i događaji vidljivih država
+Stats921 -> Stats921 : sačuvan izbor ili moja država i pet suparnika
+Stats921 -> Marks921 : događaji država na grafikonu
+Player921 -> Marks921 : prelaz mišem ili fokus
+Marks921 --> Player921 : datum i opis
+
+newpage Biblioteka partija i predlog imena (#922, REQ-SW-1460)
+actor "Igrač" as Player922
+participant "Biblioteka partija" as Library922
+participant "Server" as Server922
+Player922 -> Library922 : otvara biblioteku
+Library922 -> Server922 : GET /simulations
+Server922 --> Library922 : partije sa državama igrača i kasom
+Player922 -> Library922 : bira partiju
+Library922 --> Player922 : podaci i početna karta
+Library922 -> Server922 : GET /simulations/:id/map kad se izbor smiri
+alt partija ima mapu
+  Server922 --> Library922 : sadašnje vlasništvo
+  Library922 --> Player922 : sadašnja karta
+else nema mape ili greška
+  Library922 --> Player922 : ostaje početna karta ili neutralan pregled
+end
+
+newpage Editor mapa na Komandnom stolu (#882, REQ-SW-1461)
+actor "Autor mape" as Author882
+participant "Editor mapa" as Editor882
+participant "Izbor države" as Picker882
+participant "Nacrt mape" as Draft882
+Author882 -> Editor882 : otvara mapu
+Editor882 -> Draft882 : šablon u nacrt
+Author882 -> Editor882 : korak Nacionalnosti ili Scenario
+Editor882 --> Author882 : spisak, mala karta i izabrana država
+Author882 -> Picker882 : klik u spisku ili na karti
+Picker882 --> Editor882 : ključ izabrane države
+Author882 -> Editor882 : mijenja podatke izabrane države
+Editor882 -> Draft882 : ista izmjena kao u starom prikazu
+Author882 -> Editor882 : drugi korak
+Editor882 --> Author882 : ista izabrana država
+Author882 -> Editor882 : Ctrl+S
+Editor882 -> Draft882 : isti zapis mape
 @enduml

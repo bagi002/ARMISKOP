@@ -79,6 +79,6 @@ test('prijedlog zamjene obećava tačno onoliko poena i komada koliko zamjena do
 test('nepoznata kategorija se odbija prije bilo kakve izmjene', async () => {
   const army = await buildArmy();
   const { points } = await preview(army);
-  await assert.rejects(upgradeSimulationArmyGroupRecord(army.simulationId, army.armyId, army.brigade, { category: 'brodovi' }), /Kategorija naoruzanja je neispravna/);
+  await assert.rejects(upgradeSimulationArmyGroupRecord(army.simulationId, army.armyId, army.brigade, { category: 'brodovi' }), /Kategorija naoružanja je neispravna/);
   assert.equal((await preview(army)).points, points);
 });

@@ -10,11 +10,11 @@ const PENDING_DECISION_STATUS = Object.freeze({
 });
 
 const PENDING_DECISION_STATUS_LABELS = Object.freeze({
-  pending: 'Ceka potvrdu',
-  confirmed: 'Potvrdjena',
+  pending: 'Čeka potvrdu',
+  confirmed: 'Potvrđena',
   rejected: 'Odbijena',
   expired: 'Istekla',
-  failed: 'Nije izvrsena'
+  failed: 'Nije izvršena'
 });
 
 const PENDING_DECISION_VALID_TURNS = 1;

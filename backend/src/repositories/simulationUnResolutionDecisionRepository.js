@@ -24,7 +24,7 @@ async function findUnResolution(simulationId, resolutionId) {
   );
 
   if (!resolutionRow) {
-    throw new Error('UN rezolucija nije pronadjena.');
+    throw new Error('UN rezolucija nije pronađena.');
   }
 
   return resolutionRow;
@@ -32,7 +32,7 @@ async function findUnResolution(simulationId, resolutionId) {
 
 function ensurePendingUnResolution(resolutionRow) {
   if (resolutionRow.status !== 'pending') {
-    throw new Error('Glasanje za ovu UN rezoluciju je vec zavrseno.');
+    throw new Error('Glasanje za ovu UN rezoluciju je već završeno.');
   }
 }
 

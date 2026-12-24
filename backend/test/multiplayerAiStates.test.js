@@ -40,7 +40,7 @@ async function createBalkanMp() {
 test('MP sa 2 igraca na Balkanu: FNR i Bugarska su igraci; republike KF i ostali susjedi su AI', async () => {
   const game = await createBalkanMp();
   const ai = await listAiControlledStateIds(game.id);
-  for (const name of ['NR Rumunija', 'Kraljevina Grcka', 'NR Albanija', 'NR Srbija', 'NR Hrvatska']) {
+  for (const name of ['NR Rumunija', 'Kraljevina Grčka', 'NR Albanija', 'NR Srbija', 'NR Hrvatska']) {
     assert.ok(ai.has(game.ids[name]), name);
   }
   assert.ok(!ai.has(game.ids['FNR Jugoslavija']) && !ai.has(game.ids['NR Bugarska']));
@@ -74,8 +74,8 @@ test('predlog igracu ceka igraca, predlog AI drzavi rjesava AI u obracunu', asyn
   await call('POST', `/${game.id}/multiplayer/ready`, { playerId: game.ana.id });
   await call('POST', `/${game.id}/multiplayer/ready`, { playerId: game.boris.id });
   const rows = await all('SELECT id, status FROM simulation_multiplayer_proposals WHERE simulation_id = ? ORDER BY id;', [game.id]);
-  assert.equal(rows[0].status, 'pending', 'igrac jos nije odgovorio');
-  assert.notEqual(rows[1].status, 'pending', 'AI je odlucio u obracunu');
+  assert.equal(rows[0].status, 'pending', 'igrač još nije odgovorio');
+  assert.notEqual(rows[1].status, 'pending', 'AI je odlučio u obračunu');
 });
 
 test('vlasnistvo i UN: AI drzava nije igraceva', async () => {

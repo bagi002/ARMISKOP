@@ -30,7 +30,7 @@
 .army-head-actions { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; gap: var(--ui-space-2); }
 .army-head-facts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 0; }
 .army-head-facts > div { display: grid; gap: 1px; }
-.army-head-facts dt { color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em; }
+.army-head-facts dt { color: var(--ui-dim); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em; }
 .army-head-facts dd { margin: 0; color: var(--ui-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .army-head-facts dd small { margin-left: 8px; color: var(--ui-dim); font-weight: 400; }
 .army-head-facts .is-negative dd { color: var(--ui-red); }

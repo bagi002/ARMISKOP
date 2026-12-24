@@ -32,10 +32,10 @@ async function investEmbassy(simulationId, stateId, hostId, payload) {
     if (blocker) throw conflictError(blocker, blockerCode ?? 'embassy_blocked');
     const level = (await findEmbassy(id, sender.id, host.id))?.level ?? 0;
     if (Number(payload?.expectedLevel) !== level) {
-      throw conflictError('Nivo ambasade se promijenio; osvjezi stranicu.', 'embassy_level_changed');
+      throw conflictError('Nivo ambasade se promijenio; osvježi stranicu.', 'embassy_level_changed');
     }
     const cost = resolveEmbassyUpgradeCost(level);
-    if (cost === null) throw conflictError('Ambasada je na najvecem nivou.', 'embassy_max_level');
+    if (cost === null) throw conflictError('Ambasada je na najvećem nivou.', 'embassy_max_level');
     const category = STATE_EXPENSE.EMBASSY_INVESTMENT;
     if (!(await debitStateBudget(sender.id, cost, category))) {
       throw conflictError(`Nema dovoljno sredstava za ambasadu. ${budgetShortageMessage(category)}`, 'insufficient_budget');
@@ -51,23 +51,23 @@ async function investEmbassy(simulationId, stateId, hostId, payload) {
 async function sendDiplomat(simulationId, stateId, hostId, payload) {
   return act(simulationId, stateId, hostId, async ({ id, sender, host, blocker, blockerCode, turn }) => {
     if (blocker) throw conflictError(blocker, blockerCode ?? 'embassy_blocked');
-    const engineerId = parsePositiveInteger(payload?.engineerId, 'ID inzenjera');
+    const engineerId = parsePositiveInteger(payload?.engineerId, 'ID inženjera');
     const embassy = await findEmbassy(id, sender.id, host.id);
     if (!embassy) throw conflictError('Prvo izgradi ambasadu.', 'embassy_missing');
     const engineer = await findSimulationEngineer(id, engineerId);
-    if (!engineer) throw notFoundError('Inzenjer nije pronadjen u ovoj simulaciji.', 'engineer_not_found');
+    if (!engineer) throw notFoundError('Inženjer nije pronađen u ovoj simulaciji.', 'engineer_not_found');
     if (!(await loadGovernmentWorkStateIds(id, sender.id)).has(engineer.workStateId)) {
-      throw conflictError('Diplomata mora biti inzenjer koji radi za tvoju drzavu.', 'engineer_not_in_state');
+      throw conflictError('Diplomata mora biti inženjer koji radi za tvoju državu.', 'engineer_not_in_state');
     }
     if ((await listSimulationGovernmentPosts(id)).some((entry) => entry.engineer.id === engineerId)) {
-      throw conflictError('Inzenjer je u vladi i ne moze u ambasadu dok vrsi funkciju.', 'engineer_in_government');
+      throw conflictError('Inženjer je u vladi i ne može u ambasadu dok vrši funkciju.', 'engineer_in_government');
     }
     const diplomats = await listDiplomats(id);
     if (diplomats.some((entry) => entry.engineer.id === engineerId)) {
-      throw conflictError('Inzenjer je vec u ambasadi.', 'engineer_already_diplomat');
+      throw conflictError('Inženjer je već u ambasadi.', 'engineer_already_diplomat');
     }
     if (diplomats.filter((entry) => entry.embassyId === embassy.id).length >= resolveEmbassyCapacity(embassy.level)) {
-      throw conflictError('Ambasada je puna; ulozi u veci nivo.', 'embassy_full');
+      throw conflictError('Ambasada je puna; uloži u veći nivo.', 'embassy_full');
     }
     await insertDiplomat(id, { engineerId, embassyId: embassy.id, turn });
     await updateEngineerState({
@@ -75,7 +75,7 @@ async function sendDiplomat(simulationId, stateId, hostId, payload) {
       factoryId: null,
       joinedFactoryTurn: null,
       unemployedSince: null,
-      career: appendCareerEntry(engineer.career, { turn, type: 'diplomat', text: `Diplomata: ${sender.name} u drzavi ${host.name}` })
+      career: appendCareerEntry(engineer.career, { turn, type: 'diplomat', text: `Diplomata: ${sender.name} u državi ${host.name}` })
     });
     await applyDiplomacyEvent(id, {
       turn, stateAId: sender.id, stateBId: host.id, kind: 'diplomat_sent', note: `${engineer.firstName} ${engineer.lastName}`
@@ -85,10 +85,10 @@ async function sendDiplomat(simulationId, stateId, hostId, payload) {
 
 async function recallDiplomat(simulationId, stateId, hostId, payload) {
   return act(simulationId, stateId, hostId, async ({ id, sender, host, turn }) => {
-    const engineerId = parsePositiveInteger(payload?.engineerId, 'ID inzenjera');
+    const engineerId = parsePositiveInteger(payload?.engineerId, 'ID inženjera');
     const diplomat = (await listDiplomats(id))
       .find((entry) => entry.engineer.id === engineerId && entry.stateId === sender.id && entry.hostStateId === host.id);
-    if (!diplomat) throw conflictError('Ovaj inzenjer nije u tvojoj ambasadi ovdje.', 'diplomat_not_found');
+    if (!diplomat) throw conflictError('Ovaj inženjer nije u tvojoj ambasadi ovdje.', 'diplomat_not_found');
     await releaseDiplomat(id, diplomat, turn, 'opozvan');
   });
 }

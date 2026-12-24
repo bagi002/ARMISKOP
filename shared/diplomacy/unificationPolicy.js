@@ -25,17 +25,17 @@ function decideUnificationOffer({ blocker, hostPoints, ownPoints, hostTerritory,
   const withoutArmies = !(hostPoints > 0) && !(ownPoints > 0);
   const strongEnough = withoutArmies ? hostTerritory >= ownTerritory : hostPoints >= ownPoints;
   if (strongEnough) {
-    return { accept: true, reason: 'ista nacionalnost, dobar odnos i domacin nije slabiji' };
+    return { accept: true, reason: 'ista nacionalnost, dobar odnos i domaćin nije slabiji' };
   }
   if (favorUnification) {
     const softEnough = withoutArmies
       ? hostTerritory >= ownTerritory * 0.8
       : hostPoints >= ownPoints * 0.8;
     if (softEnough) {
-      return { accept: true, reason: 'nacionalni cilj ujedinjenja: domacin je dovoljno blizu snage' };
+      return { accept: true, reason: 'nacionalni cilj ujedinjenja: domaćin je dovoljno blizu snage' };
     }
   }
-  return { accept: false, reason: 'domacin je slabiji od nas' };
+  return { accept: false, reason: 'domaćin je slabiji od nas' };
 }
 
 // Udjeli vojnih budzeta posle spajanja se vagaju teritorijom, da zbir ne predje 100%.

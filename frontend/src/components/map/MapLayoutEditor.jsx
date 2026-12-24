@@ -36,7 +36,7 @@ function MapLayoutEditor({ editor, entries, groups = [], allowWishes = true, all
             onMapClick={() => editor.setHighlightKey(null)}
             overlay={(
               <p className="map-frame-hint">
-                Prevuci oznaku države · spusti je na drugu da zamjene mjesta · točkić misa za zum · prevuci pozadinu za pomjeranje
+                Prevuci oznaku države · spusti je na drugu da zamijene mjesta · točkić miša za zum · prevuci pozadinu za pomjeranje
               </p>
             )}
           >
@@ -61,7 +61,7 @@ function MapLayoutEditor({ editor, entries, groups = [], allowWishes = true, all
           </MapSvgFrame>
         ) : (
           <div className="map-frame map-frame-loading">
-            <p>{editor.error || 'Generisem kontinent...'}</p>
+            <p>{editor.error || 'Generišem kontinent...'}</p>
           </div>
         )}
         {editor.error && result ? <p className="form-message error">{editor.error}</p> : null}

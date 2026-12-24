@@ -63,14 +63,14 @@ test('reorganizacija: pune brigade i jedinica koja ceka partnera', () => {
   const full = { id: 20, parentId: GROUND, type: 'holding', isDefault: false, name: 'B', zone: 'active' };
   const members = [21, 22, 23, 24].map((id) => unit(id, 'infantry', cellOf(5, 5), 20));
   const { army, world } = setup([full, ...members, unit(30, 'infantry', cellOf(100, 50))]);
-  assert.deepEqual(explainHierarchy(army, world, { group: true }, []), ['Kopnena vojska: brigade pune (1); 1 jedinica ceka partnera za novu brigadu.']);
+  assert.deepEqual(explainHierarchy(army, world, { group: true }, []), ['Kopnena vojska: brigade pune (1); 1 jedinica čeka partnera za novu brigadu.']);
 });
 
 test('reorganizacija: grupisanje iskljuceno i vec sredjena struktura', () => {
   const { army, world } = setup([unit(10, 'infantry', cellOf(5, 5))]);
-  assert.deepEqual(explainHierarchy(army, world, { group: false }, []), ['Grupisanje je iskljuceno.']);
+  assert.deepEqual(explainHierarchy(army, world, { group: false }, []), ['Grupisanje je isključeno.']);
   const empty = setup([]);
-  assert.match(explainHierarchy(empty.army, empty.world, { group: true }, [])[0], /^Struktura je vec sredjena/);
+  assert.match(explainHierarchy(empty.army, empty.world, { group: true }, [])[0], /^Struktura je već sređena/);
 });
 
 test('reorganizacija: jedinice iz planiranih radnji se ne prijavljuju kao slobodne', () => {

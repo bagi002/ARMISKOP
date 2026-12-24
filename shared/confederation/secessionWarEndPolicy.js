@@ -65,9 +65,9 @@ function confederationFatigueTurns(lobbySupport = 0) {
 // Vraca { tooLong, turns, reason }.
 function assessSecessionWarFatigue({ duration = 0, lobbySupport = 0, republicLosing = false }) {
   const turns = confederationFatigueTurns(lobbySupport);
-  if (republicLosing) return { tooLong: false, turns, reason: 'republika gubi rat; KF ceka njenu predaju' };
+  if (republicLosing) return { tooLong: false, turns, reason: 'republika gubi rat; KF čeka njenu predaju' };
   if (duration < turns) return { tooLong: false, turns, reason: `rat traje ${duration} od ${turns} poteza do priznanja` };
-  const lobby = lobbySupport > 0 ? `, podrska republici ${lobbySupport}` : '';
+  const lobby = lobbySupport > 0 ? `, podrška republici ${lobbySupport}` : '';
   return { tooLong: true, turns, reason: `rat traje ${duration} poteza (prag ${turns}${lobby}); KF prihvata nezavisnost` };
 }
 

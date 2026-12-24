@@ -36,15 +36,15 @@ async function resolveNegotiation(simulationId, negotiation, names) {
   const waiting = round.requiredAiStateIds.filter((id) => !round.aiApprovedStateIds.includes(id));
   let current = round;
   for (const stateId of waiting) {
-    const name = names.get(stateId) ?? `Drzava ${stateId}`;
+    const name = names.get(stateId) ?? `Država ${stateId}`;
     const decision = await decideAiRound(simulationId, negotiation, current, stateId);
     if (decision.action === 'reject') {
-      await rejectRound(simulationId, negotiation, current, `AI drzava ${name} odbija: ${decision.reason}.`);
+      await rejectRound(simulationId, negotiation, current, `AI država ${name} odbija: ${decision.reason}.`);
       return { negotiationId: negotiation.id, stateId, action: 'reject' };
     }
     if (decision.action === 'counter') {
       await counterRound(simulationId, negotiation, current, {
-        body: decision.body, sender: { playerId: null, stateId }, note: `${name} odbija uslove (${decision.reason}) i salje kontra-ponudu.`
+        body: decision.body, sender: { playerId: null, stateId }, note: `${name} odbija uslove (${decision.reason}) i šalje kontra-ponudu.`
       });
       return { negotiationId: negotiation.id, stateId, action: 'counter' };
     }

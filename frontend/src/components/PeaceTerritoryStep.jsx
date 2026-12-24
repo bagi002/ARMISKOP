@@ -9,7 +9,7 @@ const principleOptions = [
   {
     key: 'exchange',
     title: 'Razgraničenje razmjenom',
-    detail: 'Obe strane vraćaju isti broj km² okupirane zemlje (npr. Carstvo vraća Lakoniji koliko Konkordija vraća Carstvu); strana sa većim zauzećem zadržava razliku.'
+    detail: 'Obje strane vraćaju isti broj km² okupirane zemlje (npr. Carstvo vraća Lakoniji koliko Konkordija vraća Carstvu); strana sa većim zauzećem zadržava razliku.'
   },
   {
     key: 'uti_possidetis',
@@ -24,7 +24,7 @@ const principleOptions = [
   {
     key: 'manual',
     title: 'Ručno razgraničenje',
-    detail: 'Sve sporne zone kreću srafirane; rasporedi ih klizačem ili četkom na mapi. Potpis je moguć kad ništa nije srafirano.'
+    detail: 'Sve sporne zone kreću šrafirane; rasporedi ih klizačem ili četkom na mapi. Potpis je moguć kad ništa nije šrafirano.'
   }
 ];
 
@@ -74,7 +74,7 @@ function PeaceTerritoryStep({ form, nameOf, isBusy }) {
     return (
       <section className="peace-step-body">
         <p className="so-note">
-          Prekid vatre ne mijenja granice: okupirane zone ostaju srafirane kao linija razgraničenja, a frontovi aktivnih
+          Prekid vatre ne mijenja granice: okupirane zone ostaju šrafirane kao linija razgraničenja, a frontovi aktivnih
           bitaka se zamrzavaju do isteka prekida.
         </p>
         {map.status === 'ready' ? <PeaceTerritoryMap record={map.record} overlay={{}} /> : null}
@@ -110,7 +110,7 @@ function PeaceTerritoryStep({ form, nameOf, isBusy }) {
       <PeaceZoneList zones={projection.results} nameOf={nameOf} cellKm2={cellKm2} onShareChange={changeShare} isBusy={isBusy || Boolean(form.crisis)} />
       {form.unassignedCells > 0 ? (
         <p className="so-note is-error" role="alert">
-          Neraspoređeno: {formatTerritory(form.unassignedCells * cellKm2)}. Srafirane ćelije rasporedi prije potpisivanja.
+          Neraspoređeno: {formatTerritory(form.unassignedCells * cellKm2)}. Šrafirane ćelije rasporedi prije potpisivanja.
         </p>
       ) : null}
       {map.status === 'ready' ? (

@@ -37,7 +37,7 @@ test('ulazak u ispraznjenu kategoriju dobija dodatak koristi rasta i profita', (
   const severeVacant = aircraftEntry({ ...AIRCRAFT, producers: 0, supply: { shortage: true, severe: true } });
   assert.equal(severeWithProducer.vacant, false);
   assert.equal(severeVacant.vacant, true);
-  assert.match(severeVacant.reason, /bez proizvodjaca/);
+  assert.match(severeVacant.reason, /bez proizvođača/);
   const attractivenessShift = 0.25 * (severeVacant.score - severeWithProducer.score) + 0.3 * 0.2 * (severeVacant.attractiveness - severeWithProducer.attractiveness);
   const bonus = severeVacant.utility - severeWithProducer.utility - attractivenessShift;
   // Dodatak koristi i polovina rizika ulaska (REQ-SW-774).
@@ -58,6 +58,6 @@ test('premalo proizvodjaca uz ozbiljnu nestasicu: najavljeni ulasci zatvaraju po
   assert.equal(isUnderservedCategory({ producers: 1, supply: { shortage: true, severe: false } }), false);
   const few = aircraftEntry({ ...AIRCRAFT, producers: 1, supply: severe });
   const crowded = aircraftEntry({ ...AIRCRAFT, producers: 1, entrants: 2, supply: severe });
-  assert.match(few.reason, /premalo proizvodjaca/);
+  assert.match(few.reason, /premalo proizvođača/);
   assert.ok(few.utility > crowded.utility);
 });

@@ -88,7 +88,7 @@ function describeIndependenceVotes(tally) {
   }
   if (tally.decidedBy === 'majority') return `Glasanje članica: ${sides}${skipped}. Većina odlučuje: ${VOTE_LABELS[tally.outcome]}.`;
   const strength = `snaga mir ${tally.peacefulStrength} : rat ${tally.warStrength}`;
-  if (tally.decidedBy === 'strength') return `Glasanje članica: ${sides}${skipped}. Izjednačeno; jače članice (${strength}) odlucuju: ${VOTE_LABELS[tally.outcome]}.`;
+  if (tally.decidedBy === 'strength') return `Glasanje članica: ${sides}${skipped}. Izjednačeno; jače članice (${strength}) odlučuju: ${VOTE_LABELS[tally.outcome]}.`;
   return `Glasanje članica: ${sides}${skipped}. Izjednačeno i po snazi (${strength}); odgovor bira konfederacija.`;
 }
 

@@ -47,7 +47,7 @@ function resolveUnFloor(climate, threshold) {
 
 function describeBargaining(bargaining, mode, policy) {
   const politics = policy?.label ? `, politika KF: ${policy.label}` : '';
-  return `moc clanice ${bargaining.power}%, spremnost KF ${bargaining.willingness}%, ${mode}${politics}`;
+  return `moć članice ${bargaining.power}%, spremnost KF ${bargaining.willingness}%, ${mode}${politics}`;
 }
 
 /**
@@ -98,7 +98,7 @@ function decideRightsDemand(input, params = {}) {
   const tier = smallStep ? CONCESSION_TIER.BUDGET : bargaining.tier;
 
   if (tier === CONCESSION_TIER.NONE) {
-    return { accept: false, reason: `${asksRights ? 'prava republike: ' : ''}${survival}KF ne popusta (${why})`, bargaining };
+    return { accept: false, reason: `${asksRights ? 'prava republike: ' : ''}${survival}KF ne popušta (${why})`, bargaining };
   }
   const unGranted = Boolean(request?.rules?.unAllowed) && relation >= resolveUnFloor(climate, threshold);
   const counter = buildConcessionCounter(request, {
@@ -111,18 +111,18 @@ function decideRightsDemand(input, params = {}) {
   });
   if (unGranted && counter.rules) counter.rules.unAllowed = true;
   if (!unGranted && !counterChangesAnything(counter, context)) {
-    return { accept: false, reason: `${asksRights ? 'prava republike: ' : ''}${survival}KF nema sta da ustupi (${why})`, bargaining };
+    return { accept: false, reason: `${asksRights ? 'prava republike: ' : ''}${survival}KF nema šta da ustupi (${why})`, bargaining };
   }
   // Ustupak manji od polovine trazenog se racuna kao odbijanje, ne kao prihvatanje (REQ-SW-833).
   const grantedShare = unGranted ? null : resolveGrantedShare(request, counter, context);
   if (grantedShare !== null && grantedShare < TOKEN_CONCESSION_SHARE) {
     return {
       accept: false,
-      reason: `${asksRights ? 'prava republike: ' : ''}${survival}KF nudi samo ${Math.round(grantedShare * 100)}% trazenog (manje od pola), sto je odbijanje (${why})`,
+      reason: `${asksRights ? 'prava republike: ' : ''}${survival}KF nudi samo ${Math.round(grantedShare * 100)}% traženog (manje od pola), što je odbijanje (${why})`,
       bargaining
     };
   }
-  const partial = tier === CONCESSION_TIER.BUDGET && asksRights && !unGranted ? 'djelimicno, samo budzet; ' : '';
+  const partial = tier === CONCESSION_TIER.BUDGET && asksRights && !unGranted ? 'djelimično, samo budžet; ' : '';
   return {
     accept: true,
     reason: `${survival}${partial}${smallStep ? 'mali korak' : 'postepen ustupak'} (${why})`,

@@ -17,7 +17,7 @@ function pactKey(confederationId, left, right) {
 }
 
 function pactNote(confederationName) {
-  return `Dogovor o zajednickom izlasku iz konfederacije ${confederationName ?? ''}`.trim();
+  return `Dogovor o zajedničkom izlasku iz konfederacije ${confederationName ?? ''}`.trim();
 }
 
 // action: { confederationId, confederationName, republicId, republicName }; ally: { stateId, name } (republika igraca).
@@ -38,7 +38,7 @@ async function offerSecessionPactToPlayer(simulationId, action, ally, turnNumber
   };
   return insertPendingDecision({
     simulationId, stateId: playerStateId, post: 'foreign', optionKey: 'foreign.consent', kind, payload,
-    summary: `${action.republicName} predlaze dogovor o zajednickom izlasku iz konfederacije ${action.confederationName}: prva koja proglasi nezavisnost racuna na podrsku druge.`,
+    summary: `${action.republicName} predlaže dogovor o zajedničkom izlasku iz konfederacije ${action.confederationName}: prva koja proglasi nezavisnost računa na podršku druge.`,
     createdTurn: turnNumber, expiresTurn: resolvePendingExpiry(turnNumber)
   });
 }
@@ -49,13 +49,13 @@ async function executeSecessionPactOffer(simulationId, decision, turnNumber) {
   const own = await findConfederationMembership(simulationId, decision.stateId);
   const other = await findConfederationMembership(simulationId, Number(republicId));
   if (!own || !other || own.confederationId !== Number(confederationId) || other.confederationId !== Number(confederationId)) {
-    throw conflictError('Republike vise nisu clanice iste konfederacije.', 'secession_pact_members');
+    throw conflictError('Republike više nisu članice iste konfederacije.', 'secession_pact_members');
   }
   await applyDiplomacyEvent(simulationId, {
     stateAId: Number(republicId), stateBId: decision.stateId, kind: 'secession_pact', relationDelta: SECESSION_COALITION.pactRelation,
     note: pactNote(confederationName), refKey: pactKey(confederationId, Number(republicId), decision.stateId), turn: turnNumber
   });
-  return `Dogovor o zajednickom izlasku iz konfederacije ${confederationName} sa ${republicName} je prihvacen.`;
+  return `Dogovor o zajedničkom izlasku iz konfederacije ${confederationName} sa ${republicName} je prihvaćen.`;
 }
 
 export { executeSecessionPactOffer, offerSecessionPactToPlayer, pactKey, pactNote };

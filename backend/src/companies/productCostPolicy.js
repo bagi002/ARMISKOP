@@ -23,7 +23,7 @@ function resolveReferenceProduct(category) {
   const constraints = marketWeaponCategoryConstraints[category];
 
   if (!constraints) {
-    throw new Error(`Nepoznata kategorija naoruzanja: ${category}.`);
+    throw new Error(`Nepoznata kategorija naoružanja: ${category}.`);
   }
 
   const stats = {

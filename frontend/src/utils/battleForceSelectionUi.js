@@ -40,11 +40,11 @@ function collectAncestorIds(groups, groupId) {
 
 function resolveGroupAvailability(group, groups) {
   if (group.engagedBattleId !== null) {
-    return { selectable: false, reason: `Već angazovana u bitci "${group.engagedBattleName}"` };
+    return { selectable: false, reason: `Već angažovana u bitci "${group.engagedBattleName}"` };
   }
 
   if (group.hasEngagedDescendant) {
-    return { selectable: false, reason: 'Sadrži jedinicu koja je već angazovana' };
+    return { selectable: false, reason: 'Sadrži jedinicu koja je već angažovana' };
   }
 
   if (group.totalQuantity === 0) {

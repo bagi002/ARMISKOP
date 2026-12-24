@@ -78,7 +78,7 @@ test('kad nista ne staje u budzet stedi za najjeftiniji komad umjesto jeftinijih
   };
   const plan = planBuy(army, BUY_PARAMS);
   assert.equal(plan.actions.filter((action) => action.kind === 'buy').length, 0);
-  assert.ok(plan.skipped.some((text) => text.includes('stedi') && text.includes('Strela')));
+  assert.ok(plan.skipped.some((text) => text.includes('štedi') && text.includes('Strela')));
 });
 
 test('stednja za skupi rod ne guta budzet kad regrutacija ceka puske (REQ-SW-740)', () => {
@@ -107,7 +107,7 @@ test('pokrivena regrutacija ne daje prioritet puskama za postojecu formaciju (RE
   };
   const plan = planBuy(army, BUY_PARAMS);
   assert.equal(plan.actions.filter((action) => action.kind === 'buy').length, 0);
-  assert.ok(plan.skipped.some((text) => text.includes('stedi') && text.includes('F-15CE')));
+  assert.ok(plan.skipped.some((text) => text.includes('štedi') && text.includes('F-15CE')));
   // Ugovorene isporuke pokrivaju dio: prioritet samo za nepokriven ostatak (100 od 300 potrebnih).
   const part = planBuy({ ...army, reserveCounts: {}, pendingByCategory: { small_arms: 200 }, groups: [army.groups[0]], spendable: 5000 }, BUY_PARAMS);
   assert.deepEqual(part.actions.filter((action) => action.kind === 'buy').map((action) => [action.category, action.quantity]), [['small_arms', 100]]);
@@ -167,7 +167,7 @@ test('u miru onlyAtWar bira najgoreg susjeda po odnosu (<= -20)', () => {
   const plan = planAirBases(world, { onlyAtWar: true, maxPerTurn: 1, minUncoveredCells: 1 });
   assert.notEqual(plan.notes[0], 'Nema granice prema neprijatelju.');
   assert.ok(!plan.notes[0].startsWith('Nema neprijateljski'));
-  assert.ok(plan.notes[0].includes('granicnih'));
+  assert.ok(plan.notes[0].includes('graničnih'));
 });
 
 test('u miru onlyAtWar bez lose odnosa i bez warPlan ne gradi', () => {
@@ -175,7 +175,7 @@ test('u miru onlyAtWar bez lose odnosa i bez warPlan ne gradi', () => {
   assert.deepEqual([...resolveThreatIds(world, true)], []);
   const plan = planAirBases(world, { onlyAtWar: true, maxPerTurn: 1, minUncoveredCells: 1 });
   assert.equal(plan.actions.length, 0);
-  assert.match(plan.notes[0], /neprijateljski raspolozenog susjeda/);
+  assert.match(plan.notes[0], /neprijateljski raspoloženog susjeda/);
 });
 
 test('u miru onlyAtWar preferira metu rata u pripremi nad gorim odnosom', () => {

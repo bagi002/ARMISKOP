@@ -25,7 +25,7 @@ import { parseAwardRequest, parseTenderRequest } from './tenderValidation.js';
 // Tenderi drzave (REQ-SW-287..289): raspisivanje sa trenutnim ponudama, izbor pobednika i otkaz.
 async function currentTurn(simulationId) {
   const [row] = await all('SELECT turn_number FROM simulations WHERE id = ?;', [simulationId]);
-  if (!row) throw notFoundError('Simulacija nije pronadjena.', 'simulation_not_found');
+  if (!row) throw notFoundError('Simulacija nije pronađena.', 'simulation_not_found');
   return Number(row.turn_number ?? 0);
 }
 
@@ -54,13 +54,13 @@ async function createTender(simulationIdValue, payload) {
   await validateArmyTarget(simulationId, { ...request, groupId: null });
   const open = await listTenders(simulationId, { stateId: request.stateId, statuses: ['open'] });
   if (open.some((tender) => tender.category === request.category)) {
-    throw conflictError('Drzava vec ima otvoren tender za ovu kategoriju; izaberi ponudu ili ga otkazi.', 'tender_open');
+    throw conflictError('Država već ima otvoren tender za ovu kategoriju; izaberi ponudu ili ga otkaži.', 'tender_open');
   }
   const context = await loadIndustryContext(simulationId, { negotiationHolds: true });
   const buyer = context.buyers.find((entry) => entry.id === request.stateId);
-  if (!buyer) throw notFoundError('Drzava nije pronadjena.', 'state_not_found');
+  if (!buyer) throw notFoundError('Država nije pronađena.', 'state_not_found');
   if (buyer.marketBan || buyer.blockedCategories.includes(request.category)) {
-    throw conflictError('Drzava trenutno ne moze kupovati ovu kategoriju naoruzanja.', 'purchase_blocked');
+    throw conflictError('Država trenutno ne može kupovati ovu kategoriju naoružanja.', 'purchase_blocked');
   }
   await ensurePurchaseAllowed(simulationId, request.stateId, request.category, request.quantity);
   const bids = await collectTenderBids(context, buyer, request);
@@ -93,11 +93,11 @@ async function awardDevelopmentBid(simulationId, tender, bid, autoAwarded) {
   await ensurePurchaseAllowed(simulationId, tender.stateId, tender.category, tender.quantity);
   const context = await loadIndustryContext(simulationId);
   const company = context.companies.find((entry) => entry.id === bid.companyId);
-  if (!company) throw notFoundError('Kompanija vise ne postoji.', 'company_not_found');
+  if (!company) throw notFoundError('Kompanija više ne postoji.', 'company_not_found');
   const entryCost = Number(bid.details.entryCost ?? 0);
-  if (company.cash + bid.advanceAmount + 1e-6 < entryCost) throw conflictError('Kompanija vise nema dovoljno novca za razvoj ni uz avans.', 'bid_unfunded');
+  if (company.cash + bid.advanceAmount + 1e-6 < entryCost) throw conflictError('Kompanija više nema dovoljno novca za razvoj ni uz avans.', 'bid_unfunded');
   const busy = context.projects.some((entry) => entry.companyId === company.id && entry.category === tender.category && entry.status === 'active');
-  if (busy) throw conflictError('Kompanija je u medjuvremenu vec pokrenula ulazak u ovu kategoriju.', 'bid_changed');
+  if (busy) throw conflictError('Kompanija je u međuvremenu već pokrenula ulazak u ovu kategoriju.', 'bid_changed');
   await withTransaction(async () => {
     const turn = context.timeline.turn;
     await chargeBuyer(simulationId, tender.stateId, bid.advanceAmount, tender.armyId);
@@ -120,8 +120,8 @@ async function awardBid(simulationId, tender, bid, autoAwarded = false) {
 
 async function loadOpenTender(simulationId, tenderIdValue) {
   const tender = await findTender(simulationId, parsePositiveInteger(tenderIdValue, 'ID tendera'));
-  if (!tender) throw notFoundError('Tender nije pronadjen.', 'tender_not_found');
-  if (tender.status !== 'open') throw conflictError('Tender vise nije otvoren.', 'tender_closed');
+  if (!tender) throw notFoundError('Tender nije pronađen.', 'tender_not_found');
+  if (tender.status !== 'open') throw conflictError('Tender više nije otvoren.', 'tender_closed');
   return tender;
 }
 
@@ -130,7 +130,7 @@ async function awardTender(simulationIdValue, tenderIdValue, payload) {
   const tender = await loadOpenTender(simulationId, tenderIdValue);
   const { bidId } = parseAwardRequest(payload);
   const bid = tender.bids.find((entry) => entry.id === bidId);
-  if (!bid || bid.status !== 'offered') throw validationError('Izabrana ponuda nije vazeca ponuda ovog tendera.', 'bid_not_found');
+  if (!bid || bid.status !== 'offered') throw validationError('Izabrana ponuda nije važeća ponuda ovog tendera.', 'bid_not_found');
   await awardBid(simulationId, tender, bid, false);
   return findTender(simulationId, tender.id);
 }
@@ -147,13 +147,13 @@ async function cancelTender(simulationIdValue, tenderIdValue) {
 
 async function listSimulationTenders(simulationIdValue, query = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  return listTenders(simulationId, { stateId: query.stateId ? parsePositiveInteger(query.stateId, 'Drzava') : null });
+  return listTenders(simulationId, { stateId: query.stateId ? parsePositiveInteger(query.stateId, 'Država') : null });
 }
 
 async function getTender(simulationIdValue, tenderIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const tender = await findTender(simulationId, parsePositiveInteger(tenderIdValue, 'ID tendera'));
-  if (!tender) throw notFoundError('Tender nije pronadjen.', 'tender_not_found');
+  if (!tender) throw notFoundError('Tender nije pronađen.', 'tender_not_found');
   return tender;
 }
 

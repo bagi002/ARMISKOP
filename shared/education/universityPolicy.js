@@ -12,7 +12,7 @@ const UNIVERSITY_GRADUATE_EXPONENT = 0.8;
 const MAX_UNIVERSITY_XP_PER_ACTION = 100000;
 const UNIVERSITY_GENERAL_PROFILE = 'general';
 const UNIVERSITY_FOCUS_SHARE = 0.5;
-const UNIVERSITY_NAME_TYPES = Object.freeze(['Univerzitet', 'Tehnicki univerzitet', 'Politehnicki univerzitet', 'Industrijski univerzitet']);
+const UNIVERSITY_NAME_TYPES = Object.freeze(['Univerzitet', 'Tehnički univerzitet', 'Politehnički univerzitet', 'Industrijski univerzitet']);
 
 function normalizeXp(xp) {
   return Math.max(0, Number(xp) || 0);

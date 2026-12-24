@@ -28,10 +28,10 @@ import { planRightsDemand, sendAiRightsDemand } from '../confederation/aiRightsD
 
 async function planGrants(world, params) {
   const finance = await loadFinanceState(world.simulationId, world.stateId);
-  if (!finance) return { actions: [], skipped: ['Drzava nema podijeljen budzet.'], notes: [] };
+  if (!finance) return { actions: [], skipped: ['Država nema podijeljen budžet.'], notes: [] };
   const surplus = resolveSurplus(finance.foreignBalance, finance.foreignMandatory, params.keepTurns);
   const amount = roundDown(Math.min(surplus, Math.max(0, finance.foreignBalance) * params.maxPercent / 100));
-  if (amount <= 0) return { actions: [], skipped: [], notes: [`Spoljna kasa nema visak iznad obaveza za ${params.keepTurns} poteza.`] };
+  if (amount <= 0) return { actions: [], skipped: [], notes: [`Spoljna kasa nema višak iznad obaveza za ${params.keepTurns} poteza.`] };
   const regular = await listRegularStateIds(world.simulationId);
   const points = await loadLatestArmyPoints(world.simulationId);
   const goalBias = await loadStateGoalBias(world.simulationId, world.stateId);
@@ -41,13 +41,13 @@ async function planGrants(world, params) {
   const neighbors = [...neighborIds].filter((id) => regular.has(id) && !world.ownStates.has(id) && !world.enemies.has(id))
     .map((id) => ({
       stateId: id,
-      name: world.stateNames.get(id) ?? `Drzava ${id}`,
+      name: world.stateNames.get(id) ?? `Država ${id}`,
       relation: world.relationOf(world.stateId, id),
       points: points.get(id) ?? 0
     }));
   const target = pickGrantTarget(neighbors, params, goalBias);
   if (!target) return { actions: [], skipped: [], notes: [`Nijedan susjed nema odnos od ${params.minRelation} do ${params.targetRelation}.`] };
-  return { actions: [{ target, amount, reason: `Grant ${eur(amount)} drzavi ${target.name} (odnos ${Math.round(target.relation)})` }], skipped: [], notes: [] };
+  return { actions: [{ target, amount, reason: `Grant ${eur(amount)} državi ${target.name} (odnos ${Math.round(target.relation)})` }], skipped: [], notes: [] };
 }
 
 async function executeGrants({ simulationId, world, plan, report }) {
@@ -60,7 +60,7 @@ async function executeGrants({ simulationId, world, plan, report }) {
 
 async function planConfederationOption(world, params) {
   const self = await findStateFlags(world.simulationId, world.stateId);
-  if (self?.isConfederation) return { actions: [], skipped: [], notes: ['Drzava je konfederacija; zahtjeve za pristup rjesava saglasnost.'] };
+  if (self?.isConfederation) return { actions: [], skipped: [], notes: ['Država je konfederacija; zahtjeve za pristup rješava saglasnost.'] };
   const found = await findConfederationMembership(world.simulationId, world.stateId);
   const membership = found
     ? {
@@ -100,7 +100,7 @@ async function planConfederationOption(world, params) {
   };
   const decision = planConfederation({ membership, candidates, pendingJoin, kinStates, atWar: world.enemies.size > 0 }, tunedParams);
   if (decision.action === 'declare_independence' && await hasActiveBattle(world.simulationId, world.stateId)) {
-    return { actions: [], skipped: [`${decision.reason}: odlozeno, drzava je u aktivnoj bitci.`], notes: [] };
+    return { actions: [], skipped: [`${decision.reason}: odloženo, država je u aktivnoj bitci.`], notes: [] };
   }
   // Vracena republika bez nove prilike ne proglasava ponovo (REQ-SW-787), ali i dalje moze traziti prava.
   const declaring = decision.action === 'declare_independence';
@@ -123,12 +123,12 @@ async function planConfederationOption(world, params) {
       ...(timing.coordination ? [{ ...timing.coordination, membership }] : []),
       ...(preparation ? [{ ...preparation.action, membership }] : [])
     ];
-    const notes = lonely ? [`Otcjepljenje odlozeno: ${timing.chance.reason}; republika ceka saveznike i lobira.`] : [];
-    if (unprepared) notes.push(`Otcjepljenje odlozeno: ${preparation.readiness.reason}; republika se priprema.`);
+    const notes = lonely ? [`Otcjepljenje odloženo: ${timing.chance.reason}; republika čeka saveznike i lobira.`] : [];
+    if (unprepared) notes.push(`Otcjepljenje odloženo: ${preparation.readiness.reason}; republika se priprema.`);
     if (demand.action === 'rights_demand') {
       return { actions: [{ ...demand, membership }, ...coordination], skipped: [], notes };
     }
-    if (moment.waiting && declaring) notes.push('Otcjepljenje odlozeno: vracena republika ceka pogodan trenutak.');
+    if (moment.waiting && declaring) notes.push('Otcjepljenje odloženo: vraćena republika čeka pogodan trenutak.');
     if (!notes.length) notes.push(demand.reason || decision.reason);
     return { actions: coordination, skipped: [], notes };
   }
@@ -158,7 +158,7 @@ async function executeConfederation({ simulationId, world, plan, params, report,
       await withTransaction(async () => {
         const decisionId = await createPendingDecision({
           simulationId, stateId: action.target.stateId, post: 'foreign', optionKey: 'foreign.consent', kind: 'confederation_join', payload,
-          summary: `${world.stateName} trazi pristup konfederaciji ${action.target.name} uz doprinos ${params.contributionPercent}%.`,
+          summary: `${world.stateName} traži pristup konfederaciji ${action.target.name} uz doprinos ${params.contributionPercent}%.`,
           visibleTurn: turnNumber
         });
         await requestPlayerVotes(simulationId, { id: decisionId, stateId: action.target.stateId, payload, visibleTurn: turnNumber }, createPendingDecision);
@@ -168,7 +168,7 @@ async function executeConfederation({ simulationId, world, plan, params, report,
 }
 
 async function planPeaceTerms(world, params) {
-  return { actions: [], skipped: [], notes: [`Sablon ponude mira premijera: ${describePeaceTerms(buildPeaceTerms(params, params.ceasefireTurns))}.`] };
+  return { actions: [], skipped: [], notes: [`Šablon ponude mira premijera: ${describePeaceTerms(buildPeaceTerms(params, params.ceasefireTurns))}.`] };
 }
 
 const FOREIGN_SUPPORT_HANDLERS = Object.freeze({

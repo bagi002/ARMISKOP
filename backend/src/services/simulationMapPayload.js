@@ -4,7 +4,7 @@ import { findDuplicateName } from '../../../shared/naming/index.js';
 const MAX_SEED_LENGTH = 64;
 const MAX_CITY_NAME_LENGTH = 60;
 
-function normalizeOptionalColor(value, label = 'Boja drzave') {
+function normalizeOptionalColor(value, label = 'Boja države') {
   if (value === undefined || value === null || value === '') return null;
   if (!isHexColor(value)) throw new Error(`${label} mora biti u formatu #rrggbb.`);
   return value.toLowerCase();
@@ -18,12 +18,12 @@ function normalizeSeed(value) {
 
 function normalizeAnchors(anchors) {
   if (anchors === undefined || anchors === null) return {};
-  if (typeof anchors !== 'object' || Array.isArray(anchors)) throw new Error('Polozaji drzava na mapi su neispravni.');
+  if (typeof anchors !== 'object' || Array.isArray(anchors)) throw new Error('Položaji država na mapi su neispravni.');
   const normalized = {};
   Object.entries(anchors).forEach(([key, point]) => {
     const x = Number(point?.x);
     const y = Number(point?.y);
-    if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error('Polozaj drzave na mapi je neispravan.');
+    if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error('Položaj države na mapi je neispravan.');
     normalized[key] = { x: Math.min(1, Math.max(0, x)), y: Math.min(1, Math.max(0, y)) };
   });
   return normalized;
@@ -52,9 +52,9 @@ function normalizeCityNames(cityNames) {
 // cityCells: { kljucRasporeda: [celija | null, ...] }; nevazece celije se ignorisu pri upisu.
 function normalizeCityCells(cityCells) {
   if (cityCells === undefined || cityCells === null) return {};
-  if (typeof cityCells !== 'object' || Array.isArray(cityCells)) throw new Error('Polozaji gradova su neispravni.');
+  if (typeof cityCells !== 'object' || Array.isArray(cityCells)) throw new Error('Položaji gradova su neispravni.');
   return Object.fromEntries(Object.entries(cityCells).map(([key, cells]) => {
-    if (!Array.isArray(cells)) throw new Error('Polozaji gradova moraju biti lista.');
+    if (!Array.isArray(cells)) throw new Error('Položaji gradova moraju biti lista.');
     return [key, cells.map((cell) => (Number.isInteger(cell) && cell >= 0 ? cell : null))];
   }));
 }
@@ -76,9 +76,9 @@ function normalizeMapLayoutPayload(map) {
 // Boje iz nacrta (ili automatske iz palete) za drzave i clanice konfederacija.
 function attachCreationColors(rawStates, normalizedStates) {
   const drafts = normalizedStates.map((state, index) => ({
-    color: normalizeOptionalColor(rawStates[index]?.color, `Boja drzave #${index + 1}`),
+    color: normalizeOptionalColor(rawStates[index]?.color, `Boja države #${index + 1}`),
     memberStates: state.memberStates.map((member, memberIndex) => ({
-      color: normalizeOptionalColor(rawStates[index]?.memberStates?.[memberIndex]?.color, 'Boja clanice')
+      color: normalizeOptionalColor(rawStates[index]?.memberStates?.[memberIndex]?.color, 'Boja članice')
     }))
   }));
   const colors = resolveCreationColors(drafts);

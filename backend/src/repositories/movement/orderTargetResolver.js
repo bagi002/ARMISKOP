@@ -12,7 +12,7 @@ function orderError(message) {
 
 function landCell(context, value) {
   const cell = Number(value);
-  if (!Number.isInteger(cell) || !context.holderByCell.has(cell)) throw orderError('Cilj mora biti celija kopna na mapi.');
+  if (!Number.isInteger(cell) || !context.holderByCell.has(cell)) throw orderError('Cilj mora biti ćelija kopna na mapi.');
   return cell;
 }
 
@@ -35,12 +35,12 @@ function resolveRebaseTarget({ context, relations, armyStateId, payload, cities,
   const isOwn = (cell) => own.has(Number(context.holderByCell.get(cell)));
   if (payload.targetBaseId !== undefined && payload.targetBaseId !== null) {
     const base = airBases.find((entry) => entry.id === Number(payload.targetBaseId));
-    if (!base || !isOwn(base.cell)) throw orderError('Izaberi vazduhoplovnu bazu svoje drzave.');
+    if (!base || !isOwn(base.cell)) throw orderError('Izaberi vazduhoplovnu bazu svoje države.');
     return { target: { baseId: base.id, cell: base.cell }, cell: base.cell };
   }
   const city = cities.find((entry) => Number(entry.id) === Number(payload.targetCityId));
   if (!city) throw orderError('Izaberi grad ili vazduhoplovnu bazu.');
-  if (!isOwn(Number(city.map_cell))) throw orderError('Avijacija se premjesta samo u grad koji drzi njena drzava.');
+  if (!isOwn(Number(city.map_cell))) throw orderError('Avijacija se premješta samo u grad koji drži njena država.');
   return { target: { cityId: Number(city.id), cell: Number(city.map_cell) }, cell: Number(city.map_cell) };
 }
 
@@ -58,7 +58,7 @@ async function resolveOrderTarget({ simulationId, context, relations, armyStateI
     const city = cityById.get(Number(payload.targetCityId));
     if (!city) throw orderError('Izaberi grad.');
     const cell = Number(city.map_cell);
-    if (type === 'attack' && !enemies.has(Number(context.holderByCell.get(cell)))) throw orderError('Napasti se moze samo grad neprijatelja.');
+    if (type === 'attack' && !enemies.has(Number(context.holderByCell.get(cell)))) throw orderError('Napasti se može samo grad neprijatelja.');
     if (type !== 'attack' && !isAllowed(cell)) throw orderError('Grad nije na teritoriji na koju vojska smije.');
     return { target: { cityId: Number(city.id), cell }, cell };
   }
@@ -71,12 +71,12 @@ async function resolveOrderTarget({ simulationId, context, relations, armyStateI
     if (Number(targetRow.is_guerrilla) === 1) {
       return resolveGuerrillaAttackTarget({ simulationId, context, relations, armyStateId, targetRow, rows });
     }
-    if (!enemies.has(Number(targetRow.state_id))) throw orderError('Napasti se moze samo jedinica drzave sa kojom je rat.');
+    if (!enemies.has(Number(targetRow.state_id))) throw orderError('Napasti se može samo jedinica države sa kojom je rat.');
     return { target: { groupId: Number(targetRow.id), cell: Number(targetRow.map_cell) }, cell: Number(targetRow.map_cell) };
   }
   if (type === 'patrol') {
     const cells = (Array.isArray(payload.patrolCells) ? payload.patrolCells : []).map((cell) => landCell(context, cell));
-    if (cells.length !== 2 || !cells.every(isAllowed)) throw orderError('Patrola trazi dvije dozvoljene tacke.');
+    if (cells.length !== 2 || !cells.every(isAllowed)) throw orderError('Patrola traži dvije dozvoljene tačke.');
     return { target: { cells }, cell: cells[0] };
   }
   if (type === 'join_battle') {
@@ -88,22 +88,22 @@ async function resolveOrderTarget({ simulationId, context, relations, armyStateI
     if (!battleRow) throw orderError('Izaberi aktivnu bitku.');
     const center = battleCell(context.grid, battleRow);
     const cell = center === null ? -1 : findNearestAllowedCell(context.grid, center, isAllowed);
-    if (cell < 0) throw orderError('Do bitke se ne moze doci po dozvoljenoj teritoriji.');
+    if (cell < 0) throw orderError('Do bitke se ne može doći po dozvoljenoj teritoriji.');
     return { target: { battleId: Number(battleRow.id), warId: Number(battleRow.war_id), cell }, cell };
   }
-  throw orderError('Nepoznato naredjenje.');
+  throw orderError('Nepoznato naređenje.');
 }
 
 // Rezervni sastav se premjesta samo u grad koji drzi neka od "svojih" drzava (REQ-SW-501).
 function assertReserveOrderType(type) {
   if (!RESERVE_ORDER_TYPES.includes(type)) {
-    throw orderError('Jedinica u rezervnom sastavu se samo premjesta u svoj grad: "Garnizon" (avijacija "Premjesti u bazu").');
+    throw orderError('Jedinica u rezervnom sastavu se samo premješta u svoj grad: "Garnizon" (avijacija "Premjesti u bazu").');
   }
 }
 
 function assertReserveTarget({ context, relations, armyStateId, cell }) {
   const own = new Set((relations.ownStates[String(armyStateId)] ?? [armyStateId]).map(Number));
-  if (!own.has(Number(context.holderByCell.get(cell)))) throw orderError('Rezervni sastav se premjesta samo u grad svoje drzave.');
+  if (!own.has(Number(context.holderByCell.get(cell)))) throw orderError('Rezervni sastav se premješta samo u grad svoje države.');
 }
 
 // Formacija zadrzava raspored: svaka jedinica cilja tacku cilja + svoj pomak od tezista formacije.

@@ -55,7 +55,7 @@ function LegacyMapCreator({ simulationId, states, onCreated }) {
         <strong>Raspored država na mapi</strong>
         <p>
           Kontinent ima {formatMapKm2(totalKm2)} (zbir trenutnih teritorija). Prije upisa se pravi rezervna kopija baze.
-          Aktivne bitke dobijaju podrazumijevani dio granice, a teritorija već osvojena u aktivnim ratovima biće srafirana.
+          Aktivne bitke dobijaju podrazumijevani dio granice, a teritorija već osvojena u aktivnim ratovima biće šrafirana.
         </p>
       </div>
       <MapLayoutEditor editor={editor} entries={model.entries} groups={model.groups} />

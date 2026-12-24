@@ -24,7 +24,7 @@ import ConfederationEconomyDesk from './ConfederationEconomyDesk';
 // Komandni sto (REQ-SW-1387): Novac (obračun i raspodjela), Obaveze (dugovi, rate, održavanje, UN), Knjiga i Konfederacija;
 // stare vrijednosti ?view= ostaju u adresi i biraju dio kartice (raspodjelu, odnosno filter obaveza).
 // Finansije ucitava stranica drzave (REQ-SW-621, useStateFinances).
-function StateEconomyTab({ simulationId, stateId, finances, state, simulation, desk = false }) {
+function StateEconomyTab({ simulationId, stateId, finances, statistics, state, simulation, desk = false }) {
   const { record, error, reload } = finances;
   const groupId = useId();
   const multiplayer = useMultiplayer();
@@ -71,7 +71,7 @@ function StateEconomyTab({ simulationId, stateId, finances, state, simulation, d
     const settlement = resolveDeskSettlement(record, state?.budget);
     let panel = pending;
     if (view === 'flow') {
-      panel = <StateMoneyDesk record={record} settlement={settlement} draft={draft} views={views} simulationId={simulationId} stateId={stateId}
+      panel = <StateMoneyDesk record={record} statistics={statistics} settlement={settlement} draft={draft} views={views} simulationId={simulationId} stateId={stateId}
         isConfederation={isConfederation} canEdit={canEditBudgets && Boolean(record) && record.budgets?.enabled !== false} showsPot={navigator.viewParam === 'budgets'}
         onChanged={budgetsChanged} onOpenView={navigator.openDeskView} onOpenLedger={openLedger} onReturnToLedger={returnToLedger} refreshError={error} onRetry={reload} />;
     } else if (record && view === 'obligations') {

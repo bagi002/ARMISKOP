@@ -99,7 +99,7 @@ test('jednokratni prelaz KF -> republika u SP', async () => {
 
   await assert.rejects(
     () => takeOverConfederationMember(simulationId, playerId, byName['NR Hrvatska'].id),
-    /vec iskorisceno/
+    /već iskorišteno/
   );
 });
 

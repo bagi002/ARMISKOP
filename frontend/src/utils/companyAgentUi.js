@@ -31,7 +31,7 @@ const PARAMETER_GROUPS = [
   { key: 'stock', label: 'Zaliha i proizvodnja', keys: ['stockTargetTurns', 'speculativeStockTurns', 'minNewProductionMargin', 'targetUtilization'] },
   { key: 'capital', label: 'Ulaganja, novac i rizik', keys: ['investmentShare', 'paybackTarget', 'liquidityReserveTurns', 'riskAversion'] },
   { key: 'development', label: 'Razvoj i portfolio', keys: ['researchShare', 'successorThreshold', 'portfolioWidth', 'categoryEntryThreshold', 'maxCategories'] },
-  { key: 'forecast', label: 'Prognoza i signali (uci kod)', keys: ['forecastAlpha', 'signalWarWeight', 'signalBudgetWeight', 'optimismCorrection', 'typicalLifecycle'] }
+  { key: 'forecast', label: 'Prognoza i signali (uči kod)', keys: ['forecastAlpha', 'signalWarWeight', 'signalBudgetWeight', 'optimismCorrection', 'typicalLifecycle'] }
 ];
 
 const PARAMETER_HINTS = {
@@ -46,7 +46,7 @@ const PARAMETER_HINTS = {
   stockTargetTurns: 'Koliko poteza prognozirane prodaje firma drži na slobodnoj zalihi.',
   speculativeStockTurns: 'Dodatna zaliha kada signali rata ili budžeta najavljuju rast tražnje.',
   minNewProductionMargin: 'Najmanja marža da bi se proizvodilo za zalihu.',
-  targetUtilization: 'Planirano opterecenje linija iznad kog firma siri kapacitet unaprijed (uz rast tražnje).',
+  targetUtilization: 'Planirano opterećenje linija iznad kog firma širi kapacitet unaprijed (uz rast tražnje).',
   investmentShare: 'Dio slobodnog novca koji smije u jednu investiciju.',
   paybackTarget: 'Najduži prihvatljiv povrat investicije.',
   liquidityReserveTurns: 'Koliko poteza fiksnih troškova firma čuva van razvojnog fonda.',

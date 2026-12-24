@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import useAirBaseBuilder from '../../hooks/useAirBaseBuilder';
+import useMapCamera from '../../hooks/useMapCamera';
 import useMapDeskFocus from '../../hooks/useMapDeskFocus';
 import useMapEntityFinder from '../../hooks/useMapEntityFinder';
 import useMapEscape from '../../hooks/useMapEscape';
@@ -36,13 +37,11 @@ function resolveFocus(nodes, unitId) {
 function SimulationMapView({
   record, onBattleSelect = null, simulationId = null, onUnitsChange = null, focusUnitId = null, onAirBasesChange = null, onMobilized = null, desk = false
 }) {
-  const { ownsState, usesSeats } = useMultiplayer();
+  const { ownsState, player, usesSeats } = useMultiplayer();
   const [params, setParams] = useSearchParams();
   const context = readMapContext(params);
   const view = useMapViewPreferences(context, { defaultLegend: !desk });
   const mapFocus = useMapDeskFocus(desk);
-  const cameraRef = useRef(context.camera);
-  const saveCamera = useCallback((camera) => { cameraRef.current = camera; }, []);
   const { areUnitsVisible, setUnitsVisible } = view;
   const ownStateIds = useMemo(() => new Set(record.states.filter((state) => ownsState(state.id)).map((state) => Number(state.id))), [record.states, ownsState]);
   // "Moja drzava" i moje drzave u legendi (REQ-SW-616) imaju smisla kada igrac vodi svoje drzave (SP/MP);
@@ -73,6 +72,9 @@ function SimulationMapView({
   const selectedForRenderer = useMemo(() => new Set([...mapUnits.selectedIds, ...mapUnits.highlightIds]), [mapUnits.selectedIds, mapUnits.highlightIds]);
   const { cityMarkers, model, legend, scene } = useMapScene({
     record, mode: view.mode, units: mapUnits.nodes, showUnits: areUnitsVisible, ownStateIds, isPlayerView
+  });
+  const { cameraRef, saveCamera, startCamera, wholeMap } = useMapCamera({
+    returned: context.camera, playerKey: isPlayerView ? `${simulationId}:${player?.id ?? ''}` : null, scene, states: record.states, ownIds: ownStateIds
   });
   // Zona odgovornosti izabrane formacije iznad bataljona (REQ-SW-1246).
   const zone = useResponsibilityZone({ map: record.map, holderKeys: model.holderKeys, nodes: mapUnits.allNodes, selectedNodes: mapUnits.selectedNodes, isVisible: areUnitsVisible, states: record.states });
@@ -176,15 +178,15 @@ function SimulationMapView({
     <MapToolbar desk={desk} record={record} view={view} cityCount={cityMarkers.length}
       hasConfederations={record.states.some((state) => state.isConfederation)}
       onToggleUnits={toggleUnits} onBranchChange={changeBranch} airBaseBuilder={airBaseTools} canBuildAirBase={airBaseBuilder.canBuild && Boolean(simulationId)}
-      fogLabel={describeFog(record.map, record.fog)} onGoHome={isPlayerView ? goHome : null} finder={finder} />
+      fogLabel={describeFog(record.map, record.fog)} onGoHome={isPlayerView ? goHome : null} onShowAll={() => setHomeFocus(wholeMap())} finder={finder} />
   );
   return (
     <div className="map-screen-view" ref={mapFocus.mapRoot}>
       {desk ? toolbar : null}
-      <LiveMapCanvas record={record} scene={scene} view={view} selection={selection} highlightKey={highlightKey}
+      <LiveMapCanvas simulationId={simulationId} record={record} scene={scene} view={view} selection={selection} highlightKey={highlightKey}
         selectedForRenderer={selectedForRenderer} setHighlightKey={setHighlightKey} mapUnits={mapUnits}
         handleMapClick={handleMapClick} selectInBox={selectInBox} handleContextMenu={handleContextMenu} focus={focus}
-        camera={context.camera} saveCamera={saveCamera} zone={zone} menu={menu} menuStateIds={menuStateIds} closeMenu={closeMenu}>
+        camera={startCamera} saveCamera={saveCamera} zone={zone} menu={menu} menuStateIds={menuStateIds} closeMenu={closeMenu}>
         <MapHudLayer desk={desk} toolbar={desk ? null : toolbar} view={view} record={record} legend={legend} model={model}
           areUnitsVisible={areUnitsVisible} nodes={mapUnits.nodes} highlightKey={highlightKey} onHover={setHighlightKey}
           onCloseLegend={() => { view.toggleLegend(); mapFocus.focusControl('legend'); }}

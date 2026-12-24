@@ -18,7 +18,7 @@ const LEGEND_LABELS = {
   selected: 'Trenutni izbor',
   changed: 'Mijenja držaoca sporazumom',
   demilitarized: 'Demilitarizovana zona',
-  hatch: 'Srafirano: još nije raspoređeno'
+  hatch: 'Šrafirano: još nije raspoređeno'
 };
 
 function PeaceMapPatterns() {

@@ -59,8 +59,8 @@ function overlaps(left, right) {
 // Vraca { schedule } (sortiran, bez preklapanja) ili { error }.
 function normalizeStanceSchedule(raw) {
   if (raw === undefined || raw === null) return { schedule: [] };
-  if (!Array.isArray(raw)) return { error: 'Raspored stava clanice mora biti lista raspona godina.' };
-  if (raw.length > MAX_SCHEDULE_ENTRIES) return { error: `Raspored stava ima najvise ${MAX_SCHEDULE_ENTRIES} raspona.` };
+  if (!Array.isArray(raw)) return { error: 'Raspored stava članice mora biti lista raspona godina.' };
+  if (raw.length > MAX_SCHEDULE_ENTRIES) return { error: `Raspored stava ima najviše ${MAX_SCHEDULE_ENTRIES} raspona.` };
   const schedule = [];
   for (const [index, entry] of raw.entries()) {
     const result = normalizeEntry(entry, index);

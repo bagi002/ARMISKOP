@@ -22,12 +22,13 @@ import { buildChronicleSnapshot } from './chronicleSnapshotService.js';
 import { deriveChronicleHistory } from './chronicleSnapshotExtras.js';
 import { collectChronicleChangeEvents } from './chronicleChangeEvents.js';
 import { editionStories, filterChronicleEditions, presentChronicleEdition } from './chronicleEditionFilters.js';
+import { buildEditionSubjects } from './chronicleSubjectsService.js';
 import { buildEditionVisuals } from './chronicleVisualsService.js';
 
 async function loadTurnOrThrow(simulationIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const turn = await findSimulationTurn(simulationId);
-  if (!turn) throw notFoundError('Simulacija nije pronadjena.', 'simulation_not_found');
+  if (!turn) throw notFoundError('Simulacija nije pronađena.', 'simulation_not_found');
   return { simulationId, turn };
 }
 
@@ -68,27 +69,33 @@ async function ensureCurrentEdition(simulationId, turnNumber) {
     ?? runExclusive(() => generateChronicleEdition(simulationId));
 }
 
-async function presentWithVisuals(simulationId, edition) {
+// Slike i stanje predmeta (REQ-SW-1381, REQ-SW-1455) računaju se pri čitanju i ne mijenjaju zapis izdanja.
+async function presentForReader(simulationId, edition, currentTurn) {
   if (!edition) return null;
-  return { ...presentChronicleEdition(edition), visuals: await buildEditionVisuals(simulationId, edition, editionStories(edition)) };
+  const stories = editionStories(edition);
+  return {
+    ...presentChronicleEdition(edition),
+    visuals: await buildEditionVisuals(simulationId, edition, stories),
+    subjects: await buildEditionSubjects(simulationId, edition, stories, currentTurn)
+  };
 }
 
 async function getLatestChronicleEdition(simulationIdValue) {
   const { simulationId, turn } = await loadTurnOrThrow(simulationIdValue);
-  return presentWithVisuals(simulationId, await ensureCurrentEdition(simulationId, turn.turnNumber));
+  return presentForReader(simulationId, await ensureCurrentEdition(simulationId, turn.turnNumber), turn.turnNumber);
 }
 
 async function getChronicleEdition(simulationIdValue, turnValue) {
   const { simulationId, turn } = await loadTurnOrThrow(simulationIdValue);
   const turnNumber = Number(turnValue);
   if (!Number.isInteger(turnNumber) || turnNumber < 0) {
-    throw notFoundError('Izdanje hronike nije pronadjeno.', 'chronicle_edition_not_found');
+    throw notFoundError('Izdanje hronike nije pronađeno.', 'chronicle_edition_not_found');
   }
   const edition = turnNumber === turn.turnNumber
     ? await ensureCurrentEdition(simulationId, turnNumber)
     : await findChronicleEdition(simulationId, turnNumber);
-  if (!edition) throw notFoundError('Izdanje hronike nije pronadjeno.', 'chronicle_edition_not_found');
-  return presentWithVisuals(simulationId, edition);
+  if (!edition) throw notFoundError('Izdanje hronike nije pronađeno.', 'chronicle_edition_not_found');
+  return presentForReader(simulationId, edition, turn.turnNumber);
 }
 
 async function listChronicleEditionRecords(simulationIdValue, query = {}) {

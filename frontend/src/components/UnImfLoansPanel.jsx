@@ -38,7 +38,7 @@ function UnImfLoansPanel({ unOrganization, states, isBusy, onCreateImfLoan, onWi
           </p>
         </div>
         <GameButton variant="primary" aria-expanded={isLoanFormOpen} onClick={() => setIsLoanFormOpen((isOpen) => !isOpen)}>
-          {isLoanFormOpen ? 'Zatvori formu' : 'Predlozi kredit'}
+          {isLoanFormOpen ? 'Zatvori formu' : 'Predloži kredit'}
         </GameButton>
       </header>
 
@@ -57,7 +57,7 @@ function UnImfLoansPanel({ unOrganization, states, isBusy, onCreateImfLoan, onWi
           ))}
         </div>
       ) : (
-        <p className="ui-muted">Nema predloga. Predlozi kredit dugmetom iznad, pa ga uvrsti u rezoluciju.</p>
+        <p className="ui-muted">Nema predloga. Predloži kredit dugmetom iznad, pa ga uvrsti u rezoluciju.</p>
       )}
 
       <h4 className="un-section-title">Odobreni i zatvoreni krediti</h4>

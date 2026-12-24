@@ -40,7 +40,7 @@ test('defend_state sam ne pokriva front za createArmy', () => {
   };
   assert.equal(armyCoversEnemy(world, world.armies[0], 2), false);
   const plan = planCreateArmy(world, { maxArmies: 4, coverFronts: true }, ['V1'], ['V1', 'V2'], 2);
-  assert.deepEqual(plan.actions.map((action) => action.name), ['V2'], 'scenario predvidja jos jednu vojsku za nepokriven front');
+  assert.deepEqual(plan.actions.map((action) => action.name), ['V2'], 'scenario predviđa još jednu vojsku za nepokriven front');
   // Issue #119: bez predvidjene druge vojske novi front ide postojecoj.
   assert.deepEqual(planCreateArmy(world, { maxArmies: 4, coverFronts: true }, ['V1'], ['V1'], 1).actions, []);
 });
@@ -131,6 +131,6 @@ test('general bez nadmoci drzi liniju umjesto da ostavi front prazan', () => {
     reserveSharePercent: 0, defenseFactor: 1.2, attackSuperiority: 1.5,
     reinforceRatio: 1, airRatio: 1.2, reinforceKm: 120, allowRetreat: true, peaceBorderWatch: true
   });
-  assert.ok(plan.notes.some((note) => /napad odlozen/.test(note)));
-  assert.ok(plan.actions.some((action) => action.payload?.type === 'move'), 'mora poslati jedinice da drze liniju');
+  assert.ok(plan.notes.some((note) => /napad odložen/.test(note)));
+  assert.ok(plan.actions.some((action) => action.payload?.type === 'move'), 'mora poslati jedinice da drže liniju');
 });

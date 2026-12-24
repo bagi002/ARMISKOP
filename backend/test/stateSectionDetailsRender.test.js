@@ -39,15 +39,17 @@ test('Komandni Narod prikazuje izvještaje i čuva izbor na staroj adresi educat
   assert.match(html, /BDP prag \(75%\)/);
   assert.match(html, /Znanje prag \(50%\)/);
   assert.match(html, /Gradovi države \(2\)/);
-  assert.match(html, /Drugi grad \(2 univ\. · 200\)/);
+  assert.match(html, /Drugi grad<\/a><\/h4>/);
+  assert.match(html, /Izgradi univerzitet · 300\.000 EUR/);
+  assert.match(html, /Univerziteti grada \(2\)/);
   assert.match(html, /Priliv i odliv inženjera po potezu/);
   assert.match(html, /Priliv \(diplomci \+ doselili\)/);
   assert.match(html, /neto <strong>0<\/strong>/);
   assert.match(html, /Inženjeri države/);
   assert.match(html, /cities\/3\?from=[^"]+tab%3Dpeople%26universityCity%3D3&amp;tab=universities/);
   const occupied = render('state/StatePeopleTab', { ...props, record: { ...props.record, cities: [{ ...city, isOccupied: true }] } });
-  assert.match(occupied, /Nema dostupnog neokupiranog grada/);
-  assert.doesNotMatch(occupied, /Otvori univerzitet/);
+  assert.match(occupied, /Grad je okupiran\. Univerzitet se može graditi tek kad okupacija prestane\./);
+  assert.doesNotMatch(occupied, /university=new/);
 });
 
 test('Gradovi: pločica ima zasebnu vezu i akciju glavnog grada; okupacija blokira akciju', () => {
@@ -91,9 +93,9 @@ test('Gradovi: kolona Univerzitet, filteri i minimalni nivo univerziteta (REQ-SW
 
 test('Fabrike: cijena i namjenska kasa stoje iznad XP i pada; prazna kasa blokira ulaganje i uz bogatu riznicu', () => {
   const html = render('state/StateFactoriesTab', { simulationId: 1, record, manage });
-  assert.ok(html.indexOf('Odluke') < html.indexOf('Izvjestaj'));
+  assert.ok(html.indexOf('Odluke') < html.indexOf('Izvještaj'));
   assert.match(html, /nedovoljno budžeta/);
-  assert.match(html, /disabled=""[^>]*>[^<]*Ulozi u sve fabrike/);
+  assert.match(html, /disabled=""[^>]*>[^<]*Uloži u sve fabrike/);
   assert.match(html, /Pada nivo/);
   assert.match(html, /factory-xp-meter/);
   assert.match(html, /<table/);

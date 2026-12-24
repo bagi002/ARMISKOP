@@ -27,8 +27,8 @@ function planMemberRightsDemand({
   previousRejected = false,
   universityMax
 }) {
-  if (!membership) return { action: null, reason: 'Drzava nije clanica konfederacije.' };
-  if (pendingDemand) return { action: null, reason: 'Zahtjev republike vec ceka odgovor premijera.' };
+  if (!membership) return { action: null, reason: 'Država nije članica konfederacije.' };
+  if (pendingDemand) return { action: null, reason: 'Zahtjev republike već čeka odgovor premijera.' };
 
   const current = clampPercent(membership.contributionPercent);
   const desired = clampPercent(desiredContributionPercent);
@@ -51,7 +51,7 @@ function planMemberRightsDemand({
     }));
     if (request.contributionPercent !== current) {
       parts.push(desired < current
-        ? `doprinos ${current}% -> ${request.contributionPercent}% (vise budzeta republici)`
+        ? `doprinos ${current}% -> ${request.contributionPercent}% (više budžeta republici)`
         : `doprinos ${current}% -> ${request.contributionPercent}%`);
     } else {
       request.contributionPercent = null;
@@ -73,12 +73,12 @@ function planMemberRightsDemand({
   }
 
   if (request.contributionPercent === null && !request.rules) {
-    return { action: null, reason: `Clanica ${membership.name}: nema zahtjeva za budzet ni prava.` };
+    return { action: null, reason: `Članica ${membership.name}: nema zahtjeva za budžet ni prava.` };
   }
   return {
     action: 'rights_demand',
     request,
-    reason: `${membership.name} trazi (${previousRejected ? `${aggressiveness}, ublazeno poslije odbijanja` : aggressiveness}): ${parts.join('; ')}`
+    reason: `${membership.name} traži (${previousRejected ? `${aggressiveness}, ublaženo poslije odbijanja` : aggressiveness}): ${parts.join('; ')}`
   };
 }
 

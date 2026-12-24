@@ -99,23 +99,23 @@ function buildRecommendationRows(currentShares, recommendedShares) {
 function describeKfCuts(kfCuts) {
   if (!kfCuts?.cuts?.length) return 'KF ne smanjuje svoja ulaganja.';
   const cuts = kfCuts.cuts.map((cut) => `${POT_NAMES[cut.pot]} -${cut.percent}%`).join(', ');
-  return `KF smanjuje svoja ulaganja: ${cuts}; vojsku zadrzava.`;
+  return `KF smanjuje svoja ulaganja: ${cuts}; vojsku zadržava.`;
 }
 
 function describeRecommendedShares(currentShares, recommendedShares) {
   const changed = buildRecommendationRows(currentShares, recommendedShares).filter((row) => row.delta !== 0);
-  if (!changed.length) return 'Raspodjela republike vec odgovara preporuci KF.';
-  return `KF preporucuje raspodjelu budzeta republike: ${changed.map((row) => `${row.name} ${row.current}% -> ${row.recommended}%`).join(', ')}.`;
+  if (!changed.length) return 'Raspodjela republike već odgovara preporuci KF.';
+  return `KF preporučuje raspodjelu budžeta republike: ${changed.map((row) => `${row.name} ${row.current}% -> ${row.recommended}%`).join(', ')}.`;
 }
 
 // Citljiv tekst preporuke (izvjestaj premijera KF, istorija, odluka republike).
 function describeBudgetRecommendation(payload) {
-  const funding = payload.kfCuts?.contributionPercent === undefined ? '' : ` Clanice daju KF ${payload.kfCuts.contributionPercent}% punog doprinosa.`;
+  const funding = payload.kfCuts?.contributionPercent === undefined ? '' : ` Članice daju KF ${payload.kfCuts.contributionPercent}% punog doprinosa.`;
   const education = payload.educationNote ? ` Obrazovanje: ${payload.educationNote}.` : '';
   const note = payload.note ? ` Smjernica KF: ${payload.note}.` : '';
   return `Preporuka KF ${payload.confederationName} republici ${payload.memberName} (republika daje ${payload.contributionPercent}% doprinosa).`
     + `${funding} ${describeKfCuts(payload.kfCuts)} ${describeRecommendedShares(payload.baselineShares ?? payload.currentShares, payload.recommendedShares)}`
-    + `${education}${note} Vazi do poteza ${payload.validUntilTurn}; samo preporuka, bez obaveze.`;
+    + `${education}${note} Važi do poteza ${payload.validUntilTurn}; samo preporuka, bez obaveze.`;
 }
 
 export {

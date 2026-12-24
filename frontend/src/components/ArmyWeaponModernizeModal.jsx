@@ -137,7 +137,7 @@ function ArmyWeaponModernizeModal({
             </p>
             {!isMaxModernized ? (
               <p>
-                Naplaćuje se razlika vrijednosti prije i poslije poboljsanja. Efekat modernizacije: <strong>+20%</strong> na ATK / DEF / HELTH.
+                Naplaćuje se razlika vrijednosti prije i poslije poboljšanja. Efekat modernizacije: <strong>+20%</strong> na ATK / DEF / HELTH.
               </p>
             ) : null}
           </div>

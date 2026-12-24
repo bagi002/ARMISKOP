@@ -4,14 +4,14 @@ import { splitProductsByAvailability } from '../../utils/productLifecycleUi';
 import { EmptyState, GamePanel } from '../ui';
 import WithdrawnProductsTable from '../procurement/WithdrawnProductsTable';
 import CompanyProductCard from './CompanyProductCard';
+import { matchesSearch } from '../../utils/searchText';
 
 // Proizvodi u ponudi u mrezi kartica, povuceno naoruzanje u odvojenoj tabeli (REQ-SW-222).
 function CompanyProductsSection({ detail }) {
   const [query, setQuery] = useState('');
   const threshold = Number(detail.parameters.find((parameter) => parameter.key === 'successorThreshold')?.value ?? 0.55);
   const { active, withdrawn } = useMemo(() => {
-    const term = query.trim().toLocaleLowerCase();
-    const matches = detail.products.filter((product) => `${product.name} ${categoryLabel(product.category)}`.toLocaleLowerCase().includes(term));
+    const matches = detail.products.filter((product) => matchesSearch(query, `${product.name} ${categoryLabel(product.category)}`));
     return splitProductsByAvailability(matches);
   }, [detail.products, query]);
 

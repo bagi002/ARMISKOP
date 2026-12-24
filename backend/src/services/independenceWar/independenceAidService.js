@@ -53,7 +53,7 @@ async function recordAid(simulationId, turn, supporterId, pick, aid) {
   await applyDiplomacyEvent(simulationId, {
     turn, stateAId: supporterId, stateBId: pick.recipientId, kind: 'independence_aid',
     relationDelta: INDEPENDENCE_AID.relationBonus,
-    note: `Pomoc u ratu "${pick.rule.warName}": ${summary}`, refKey: `independence_aid:${pick.rule.warId}:${supporterId}:${turn}`
+    note: `Pomoć u ratu "${pick.rule.warName}": ${summary}`, refKey: `independence_aid:${pick.rule.warId}:${supporterId}:${turn}`
   });
   await adjustRelation(simulationId, supporterId, pick.opponentId, INDEPENDENCE_AID.opponentRelationPenalty, turn);
   return true;
@@ -96,7 +96,7 @@ async function applyIndependenceAidTurn(simulationId) {
       const result = await sendAidPackage(simulationId, turn, supporterId, pick);
       if (result) sent.push(result);
     } catch (error) {
-      console.error(`Pomoc u ratu za nezavisnost (drzava ${supporterId}):`, error.message);
+      console.error(`Pomoć u ratu za nezavisnost (država ${supporterId}):`, error.message);
     }
   }
   return sent;

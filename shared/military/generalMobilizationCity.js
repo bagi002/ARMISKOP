@@ -93,7 +93,7 @@ function assignMobilizationCities(world, actions, { defenseFactor = 1.2 } = {}) 
   return actions.map((action) => {
     if (action.kind !== 'newUnit') return action;
     const fitsPlan = atWar ? !isBaseBound(action.unitType) : resolveUnitBranch(action.unitType) === 'ground';
-    const choice = (fitsPlan ? pick() : null) ?? (refuge ? { city: refuge, reason: `${base.name} je ugrozen` } : null);
+    const choice = (fitsPlan ? pick() : null) ?? (refuge ? { city: refuge, reason: `${base.name} je ugrožen` } : null);
     if (!choice || choice.city === base) return action;
     return { ...action, mapCell: choice.city.cell, reason: `${action.reason}; mobilizacija: ${choice.city.name} (${choice.reason})` };
   });

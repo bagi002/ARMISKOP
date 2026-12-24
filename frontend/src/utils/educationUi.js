@@ -18,7 +18,7 @@ const SKILL_COLORS = Object.freeze({
 const SKILL_BY_KEY = new Map(ENGINEER_SKILLS.map((skill) => [skill.key, skill]));
 
 const PROFILE_OPTIONS = Object.freeze([
-  { value: 'general', label: 'Opsti', title: 'Sve vještine podjednako' },
+  { value: 'general', label: 'Opšti', title: 'Sve vještine podjednako' },
   ...ENGINEER_SKILLS.map((skill) => ({
     value: skill.key,
     label: skill.label,
@@ -40,7 +40,7 @@ function skillMeta(key) {
 }
 
 function profileLabel(profile) {
-  return profile === 'general' ? 'Opsti' : skillMeta(profile).label;
+  return profile === 'general' ? 'Opšti' : skillMeta(profile).label;
 }
 
 function profileIcon(profile) {

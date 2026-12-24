@@ -21,12 +21,12 @@ function normalizeFormation(entry, stateName, index) {
 
 function normalizeScenarioMemberFormations(raw, knownNames) {
   if (raw === undefined || raw === null) return { memberFormations: {} };
-  if (typeof raw !== 'object' || Array.isArray(raw)) return fail('Formacije clanica moraju biti zapis po imenu drzave.');
+  if (typeof raw !== 'object' || Array.isArray(raw)) return fail('Formacije članica moraju biti zapis po imenu države.');
   const memberFormations = {};
   for (const [stateName, list] of Object.entries(raw)) {
-    if (!knownNames.has(stateName)) return fail(`Formacije za nepostojecu drzavu "${stateName}".`);
+    if (!knownNames.has(stateName)) return fail(`Formacije za nepostojeću državu "${stateName}".`);
     if (!Array.isArray(list) || list.length > MAX_MEMBER_FORMATIONS) {
-      return fail(`Formacije drzave "${stateName}" su lista od najvise ${MAX_MEMBER_FORMATIONS} stavki.`);
+      return fail(`Formacije države "${stateName}" su lista od najviše ${MAX_MEMBER_FORMATIONS} stavki.`);
     }
     const entries = [];
     for (const [index, item] of list.entries()) {

@@ -12,11 +12,11 @@ import { validateArmyTarget } from './procurementService.js';
 // pre prve predaje; dospele serije sa stanja predaju se odmah po rasporedu.
 function parseHoldingDistribution(value) {
   if (value === undefined || value === null) return null;
-  if (!Array.isArray(value)) throw validationError('Raspodela mora biti lista jedinica.', 'invalid_distribution');
+  if (!Array.isArray(value)) throw validationError('Raspodjela mora biti lista jedinica.', 'invalid_distribution');
   const items = value.map((item) => ({ groupId: Number(item?.groupId), quantity: Number(item?.quantity) }))
     .filter((item) => item.quantity !== 0);
   if (items.some((item) => !Number.isInteger(item.groupId) || item.groupId <= 0 || !Number.isInteger(item.quantity) || item.quantity < 0)) {
-    throw validationError('Raspodela sadrzi neispravnu jedinicu ili kolicinu.', 'invalid_distribution');
+    throw validationError('Raspodjela sadrži neispravnu jedinicu ili količinu.', 'invalid_distribution');
   }
   return items.length > 0 ? items : null;
 }
@@ -25,11 +25,11 @@ async function ensureDistributionMatches(simulationId, contract, groupId, distri
   if (!distribution) return;
   const total = distribution.reduce((sum, item) => sum + item.quantity, 0);
   if (total !== contract.quantity) {
-    throw validationError(`Raspodela mora obuhvatiti tacno ${contract.quantity} kom.`, 'invalid_distribution');
+    throw validationError(`Raspodjela mora obuhvatiti tačno ${contract.quantity} kom.`, 'invalid_distribution');
   }
   const units = await findRequiredUnitTargetsForHolding(simulationId, contract.armyId, groupId);
   if (!distribution.every((item) => units.includes(item.groupId))) {
-    throw validationError('Raspodela sme ukljuciti samo jedinice izabranog holdinga.', 'invalid_distribution');
+    throw validationError('Raspodjela smije uključiti samo jedinice izabranog holdinga.', 'invalid_distribution');
   }
 }
 
@@ -37,17 +37,17 @@ async function ensureDistributionMatches(simulationId, contract, groupId, distri
 async function ensureReserveOnly(simulationId, armyId, groupId, distribution) {
   const reserveId = await findArmyDefaultGroupId(simulationId, armyId);
   if (distribution || Number(groupId) !== Number(reserveId)) {
-    throw conflictError('Naruceno naoruzanje ide iskljucivo u Rezervu; iz Rezerve ga prebaci u jedinicu.', 'reserve_only');
+    throw conflictError('Naručeno naoružanje ide isključivo u Rezervu; iz Rezerve ga prebaci u jedinicu.', 'reserve_only');
   }
 }
 
 async function loadAllocatableContract(simulationId, contractIdValue) {
   const contract = await findContract(simulationId, parsePositiveInteger(contractIdValue, 'ID ugovora'));
-  if (!contract) throw notFoundError('Ugovor nije pronadjen.', 'contract_not_found');
-  if (!['active', 'paused_delivery'].includes(contract.status)) throw conflictError('Ugovor je zavrsen ili otkazan.', 'contract_closed');
+  if (!contract) throw notFoundError('Ugovor nije pronađen.', 'contract_not_found');
+  if (!['active', 'paused_delivery'].includes(contract.status)) throw conflictError('Ugovor je završen ili otkazan.', 'contract_closed');
   if (!contract.armyId) throw conflictError('Ugovor nema vojsku primaoca.', 'army_required');
   if (!contract.allocationPending || contract.batches.some((batch) => batch.status === 'delivered')) {
-    throw conflictError('Raspored je vec odredjen ili je isporuka pocela.', 'allocation_closed');
+    throw conflictError('Raspored je već određen ili je isporuka počela.', 'allocation_closed');
   }
   return contract;
 }

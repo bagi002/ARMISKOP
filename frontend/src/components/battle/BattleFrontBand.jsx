@@ -22,6 +22,7 @@ function FrontScale({ scale, colors }) {
 function ContactSides({ sides, colors }) {
   return (
     <div className="br-contact">
+      <p className="so-note">{sides.rule}</p>
       {[sides.attacker, sides.defender].map((side) => (
         <div key={side.key} className={`br-contact-side${side.isBroken ? ' is-broken' : ''}`}>
           <span className="br-contact-label"><BattleSideSwatch color={colors[side.key]} />{side.key === 'attacker' ? 'Napad' : 'Odbrana'} · <b>{side.text}</b> · {side.hint}</span>
@@ -56,7 +57,7 @@ function DuelRow({ row, colors }) {
 // pa odnos snaga po domenu kao suprotstavljeni stubici u bojama strana.
 function BattleFrontBand({ scale, contactSides, duel, colors, footnote }) {
   return (
-    <GamePanel className="br-band" eyebrow={contactSides ? 'Snaga strana' : 'Front'} title={contactSides ? 'Ko će prvi pasti na prag' : 'Linija fronta i odnos snaga'} accent="red">
+    <GamePanel className="br-band" eyebrow={contactSides ? 'Snaga strana' : 'Front'} title={contactSides ? 'Ko je bliži porazu' : 'Linija fronta i odnos snaga'} accent="red">
       {contactSides ? <ContactSides sides={contactSides} colors={colors} /> : <FrontScale scale={scale} colors={colors} />}
       {duel ? (
         <div className="br-duel">

@@ -19,8 +19,8 @@ test('planRetire: prazan plan daje napomenu o pragu i Rezervi (REQ-SW-726)', () 
   const empty = planRetire(army(), PARAMS);
   assert.deepEqual(empty.actions, []);
   assert.equal(empty.skipped.length, 1);
-  assert.match(empty.skipped[0], /Nema naoruzanja ispod 40% stanja/);
-  assert.match(empty.skipped[0], /u Rezervi nema naoruzanja/);
+  assert.match(empty.skipped[0], /Nema naoružanja ispod 40% stanja/);
+  assert.match(empty.skipped[0], /u Rezervi nema naoružanja/);
   assert.match(empty.skipped[0], /AKM 100 poena/);
 
   const modernReserve = planRetire(army({
@@ -52,5 +52,5 @@ test('planRetire: vidi zastarjelo u podstablu Rezerve (inReserve), ne samo reser
 test('planRetire: iskljuceno zastarjelo i dalje napominje u praznom izvjestaju', () => {
   const plan = planRetire(army(), { ...PARAMS, retireObsolete: false });
   assert.deepEqual(plan.actions, []);
-  assert.match(plan.skipped[0], /povlacenje zastarjelog iz Rezerve je iskljuceno/);
+  assert.match(plan.skipped[0], /povlačenje zastarjelog iz Rezerve je isključeno/);
 });

@@ -10,12 +10,12 @@ const NUMBER = new Intl.NumberFormat('sr-RS');
 function armyText(rules) {
   if (!rules.armyAllowed) return 'bez vojske';
   return rules.armyLimit === null || rules.armyLimit === undefined
-    ? 'bez ogranicenja' : `najvise ${NUMBER.format(rules.armyLimit)} vojnika`;
+    ? 'bez ograničenja' : `najviše ${NUMBER.format(rules.armyLimit)} vojnika`;
 }
 
 function weaponText(value) {
   if (value === null || value === undefined) return 'bez limita';
-  return Number(value) === 0 ? 'zabranjeno' : `najvise ${NUMBER.format(value)}`;
+  return Number(value) === 0 ? 'zabranjeno' : `najviše ${NUMBER.format(value)}`;
 }
 
 // Polja koja KF moze da dodijeli; get vraca uporedivu vrijednost, show citljiv tekst.
@@ -28,7 +28,7 @@ function buildFields() {
   for (const { category, label } of WEAPON_LIMIT_CATEGORIES) {
     fields.push({
       key: category,
-      label: `Naoruzanje: ${label}`,
+      label: `Naoružanje: ${label}`,
       ask: label.toLocaleLowerCase('sr'),
       get: (rules) => effectiveWeaponLimits(rules)?.[category] ?? null,
       show: (value) => weaponText(value)
@@ -111,11 +111,11 @@ function buildRightsAnswerDetail({ outcome, request, before = null, after = null
 
 function describeAnswerChange(row) {
   const base = `${row.label}: ${row.from} -> ${row.to}`;
-  return row.asked ? `${base} (trazio si ${row.asked})` : base;
+  return row.asked ? `${base} (tražio si ${row.asked})` : base;
 }
 
 function describeAnswerDecline(row) {
-  return `${row.label}: ostaje ${row.current} (trazio si ${row.asked})`;
+  return `${row.label}: ostaje ${row.current} (tražio si ${row.asked})`;
 }
 
 export { buildRightsAnswerDetail, describeAnswerChange, describeAnswerDecline };

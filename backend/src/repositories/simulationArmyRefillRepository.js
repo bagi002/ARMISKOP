@@ -56,7 +56,7 @@ async function refillGroupFromReserve(simulationId, armyId, groupId, category = 
   const rows = await listCapacityGroupRows(simulationId, armyId);
   const zones = resolveGroupZones(rows);
   const row = rows.find((entry) => Number(entry.id) === Number(groupId));
-  if (!row) throw new Error('Grupa nije pronadjena u izabranoj vojsci.');
+  if (!row) throw new Error('Grupa nije pronađena u izabranoj vojsci.');
   const reserveGroupId = await findArmyReserveGroupId(simulationId, armyId);
   if (!reserveGroupId) return 0;
 

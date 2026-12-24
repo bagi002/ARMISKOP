@@ -26,7 +26,8 @@ test('lista partija: najskorije igrana prva, sva cetiri moda i "Nastavi kao" za 
   assert.deepEqual(entries.map((entry) => entry.id), [2, 3, 1, 4]);
   assert.deepEqual(entries.map((entry) => entry.mode.key), ['single_player', 'gm_multiplayer', 'gm', 'multiplayer']);
   assert.equal(new Set(entries.map((entry) => entry.mode.tone)).size, 4, 'svaki mod ima svoju boju');
-  assert.equal(entries[0].actionLabel, 'Nastavi kao Ana');
+  assert.equal(entries[0].actionLabel, 'Nastavi', 'Samostalna igra ima jednog igrača, pa njegovo ime nije potrebno (REQ-SW-1460)');
+  assert.equal(entries[1].actionLabel, 'Nastavi kao Ceca');
   assert.equal(entries[0].to, '/simulations/2');
   assert.equal(entries[0].mapLabel, 'Balkan 1950');
   assert.equal(entries[1].continueAs.name, 'Ceca');

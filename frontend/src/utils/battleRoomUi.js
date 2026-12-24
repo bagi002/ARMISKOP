@@ -86,9 +86,14 @@ function buildContactSides(contact) {
   if (!contact) return null;
   const side = (key, data) => {
     const status = resolveContactSideStatus(data);
-    return { key, percent: status.fillPercent, threshold: status.thresholdPercent, text: `${status.percentLabel} snage`, hint: `prag poraza ${status.thresholdLabel}`, isBroken: status.isBroken };
+    return { key, percent: status.fillPercent, threshold: status.thresholdPercent, text: `${status.percentLabel} snage`, hint: `prag poraza ${status.thresholdLabel}`, limit: status.thresholdLabel, isBroken: status.isBroken };
   };
-  return { radiusKm: contact.radiusKm, attacker: side('attacker', contact.attacker), defender: side('defender', contact.defender) };
+  const [attacker, defender] = [side('attacker', contact.attacker), side('defender', contact.defender)];
+  // Pragovi dolaze iz pravila partije, pa mogu biti različiti za napad i odbranu.
+  const rule = attacker.limit === defender.limit
+    ? `Strana gubi bitku kad joj snaga padne na ${attacker.limit} početne.`
+    : `Strana gubi bitku kad joj snaga padne na prag: napad na ${attacker.limit}, odbrana na ${defender.limit} početne.`;
+  return { radiusKm: contact.radiusKm, rule, attacker, defender };
 }
 
 function sumRoundLosses(casualties, roundId) {

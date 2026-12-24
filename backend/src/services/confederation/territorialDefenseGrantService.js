@@ -27,7 +27,7 @@ async function applyGrant(simulationId, row, grant, turnNumber) {
       stateBId: row.memberId,
       relationDelta: 0,
       turn: turnNumber,
-      note: `${row.memberName} dobija pravo na teritorijalnu odbranu (do ${grant.armyLimit} vojnika, lako naoruzanje).`,
+      note: `${row.memberName} dobija pravo na teritorijalnu odbranu (do ${grant.armyLimit} vojnika, lako naoružanje).`,
       refKey: `kf-to-grant:${row.confederationId}:${row.memberId}`
     });
     if (!done) return false;

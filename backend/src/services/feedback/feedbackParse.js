@@ -1,14 +1,15 @@
 // Parsiranje MD prijava za listu i detalj (REQ-SW-639).
 
+// Prvi naslov je važeći; stari bez kvačica ostaju čitljivi u ranije sačuvanim prijavama (REQ-SW-1437).
 const SECTION_ALIASES = Object.freeze({
   problem: ['Problem'],
-  solution: ['Predlog resenja'],
-  consoleLog: ['Konzola pregledaca'],
-  clarifications: ['Potrebna razjasnjenja'],
+  solution: ['Predlog rješenja', 'Predlog resenja'],
+  consoleLog: ['Konzola pregledača', 'Konzola pregledaca'],
+  clarifications: ['Potrebna razjašnjenja', 'Potrebna razjasnjenja'],
   analysis: ['Analiza'],
   related: ['Povezani tiket'],
-  regressionWhy: ['Zasto prvi fix nije drzao'],
-  done: ['Sta je uradjeno'],
+  regressionWhy: ['Zašto prvi fix nije držao', 'Zasto prvi fix nije drzao'],
+  done: ['Šta je urađeno', 'Sta je uradjeno'],
   approval: ['Odobrenje / napomena', 'Odobrenje', 'Napomena']
 });
 

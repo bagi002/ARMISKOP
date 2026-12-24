@@ -83,7 +83,7 @@ async function persistColors(stateRows, chosenColors) {
 
 async function createMapForExistingSimulation(simulationId, { seed, anchors, colors = {} }) {
   return withTransaction(async () => {
-    if (await hasSimulationMap(simulationId)) throw conflictError('Simulacija vec ima mapu.', 'map_exists');
+    if (await hasSimulationMap(simulationId)) throw conflictError('Simulacija već ima mapu.', 'map_exists');
 
     const stateRows = await listMapStateRows(simulationId);
     const entries = stateRows
@@ -94,7 +94,7 @@ async function createMapForExistingSimulation(simulationId, { seed, anchors, col
         km2: Number(row.territories),
         groupKey: row.confederation_state_id === null ? null : String(row.confederation_state_id)
       }));
-    if (entries.length === 0) throw validationError('Nijedna drzava nema teritoriju za mapu.', 'map_without_territory');
+    if (entries.length === 0) throw validationError('Nijedna država nema teritoriju za mapu.', 'map_without_territory');
 
     await createSimulationMapFromLayout({ simulationId, seed, anchors, entries });
     const map = await findSimulationMap(simulationId);

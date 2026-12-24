@@ -66,6 +66,7 @@ function buildWarCrumbs(simulationId, war, battle = null, searchParams = null, d
   return crumbs;
 }
 
+// Teritorija aktivnog rata je razlika onoga što strane drže na mapi (REQ-SW-1451).
 // Činjenice zaglavlja rata: početak, trajanje, vodi, bitke, gubici strana i teritorija (ranije dva reda pločica).
 function buildWarHeadFacts({ war, sides, activeBattles = [], completedBattles = [] }) {
   const loss = (side) => `${side?.losses?.quantity ?? 0} kom.`;
@@ -78,7 +79,7 @@ function buildWarHeadFacts({ war, sides, activeBattles = [], completedBattles = 
     { key: 'battles', label: 'Bitke', value: `${activeBattles.length} u toku`, hint: `${completedBattles.length} završenih`, tone: activeBattles.length ? 'red' : null },
     { key: 'loss-a', label: `Gubici · ${war.sideAName}`, value: loss(sides?.A), hint: `${formatPoints(sides?.A?.losses?.points)} poena` },
     { key: 'loss-b', label: `Gubici · ${war.sideBName}`, value: loss(sides?.B), hint: `${formatPoints(sides?.B?.losses?.points)} poena` },
-    { key: 'territory', label: `Teritorija: ${war.sideAName}`, value: formatTerritory(war.netTerritoryForSideA) }
+    { key: 'territory', label: `Teritorija: ${war.sideAName}`, value: formatTerritory(war.heldTerritory ? war.heldTerritory.A - war.heldTerritory.B : war.netTerritoryForSideA) }
   ];
   return facts;
 }

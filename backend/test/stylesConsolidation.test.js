@@ -39,8 +39,9 @@ test('nijedan CSS fajl nije veci od 200 linija', () => {
   assert.deepEqual(large, []);
 });
 
-test('global.css uvozi svaki CSS fajl tacno jednom i samo postojece', () => {
-  const imports = [...read('global.css').matchAll(/@import '\.\/([^']+)';/g)].map((match) => match[1]);
+test('global.css i komanda.css uvoze svaki CSS fajl tacno jednom i samo postojece', () => {
+  const importsOf = (file) => [...read(file).matchAll(/@import '\.\/([^']+)';/g)].map((match) => match[1]);
+  const imports = importsOf('global.css').flatMap((name) => [name, ...(existsSync(STYLES + name) ? importsOf(name) : [])]);
   assert.equal(new Set(imports).size, imports.length);
   assert.deepEqual(imports.filter((name) => !existsSync(STYLES + name)), []);
   assert.deepEqual(cssFiles.filter((name) => name !== 'global.css' && !imports.includes(name)), []);

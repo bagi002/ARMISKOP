@@ -18,7 +18,7 @@ function normalizeMembershipExitMode(mode) {
   const normalizedMode = String(mode ?? 'withdrawal').trim();
 
   if (!MEMBERSHIP_EXIT_MODES.includes(normalizedMode)) {
-    throw new Error('Nacin prestanka clanstva mora biti "withdrawal" ili "expulsion".');
+    throw new Error('Način prestanka članstva mora biti "withdrawal" ili "expulsion".');
   }
 
   return normalizedMode;
@@ -114,10 +114,10 @@ async function endUnMembership(simulationId, stateId, payload) {
   const memberStateRow = await getStateInSimulation(simulationId, stateId);
 
   if (!memberStateRow) {
-    throw new Error('Clanica UN nije pronadjena u ovoj simulaciji.');
+    throw new Error('Članica UN nije pronađena u ovoj simulaciji.');
   }
 
-  await ensureActiveUnMember(simulationId, stateId, 'Izabrana drzava nije aktivna clanica UN.');
+  await ensureActiveUnMember(simulationId, stateId, 'Izabrana država nije aktivna članica UN.');
 
   const timelineRow = await findSimulationTimeline(simulationId);
 

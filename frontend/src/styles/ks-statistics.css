@@ -35,7 +35,7 @@
   flex-wrap: wrap;
   gap: 6px 14px;
 }
-.ks-statistics-context h3 { margin: 0; font: 700 25px/1.08 var(--ks-naslovi); overflow-wrap: anywhere; }
+.ks-statistics-context h3 { margin: 0; font: 700 calc(25px * var(--ks-slovo))/1.08 var(--ks-naslovi); overflow-wrap: anywhere; }
 .ks-statistics-comparison .stats-chart-figure {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(13rem, 0.35fr);
@@ -71,6 +71,6 @@
 .ks-statistics-comparison .ks-series-dim { opacity: 0.18; }
 .ks-statistics-comparison .stats-series-table .ks-series-column { min-width: 6rem; max-width: 13rem; white-space: normal; overflow-wrap: anywhere; }
 .ks-statistics-page .stats-insights .economy-state-name { white-space: normal; overflow-wrap: anywhere; }
-.ks-statistics-page .stats-control-label { color: var(--ks-tih); font: 600 14px/1.2 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
-.ks-statistics-page .ks-bar .stats-segment { min-height: 30px; padding-block: 0; font-size: 15px; }
+.ks-statistics-page .stats-control-label { color: var(--ks-tih); font: 600 calc(14px * var(--ks-slovo))/1.2 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
+.ks-statistics-page .ks-bar .stats-segment { min-height: 30px; padding-block: 0; font-size: calc(15px * var(--ks-slovo)); }
 .ks-statistics-page .stats-summary-table tr > :first-child:not([colspan]) { width: 3.2rem; }

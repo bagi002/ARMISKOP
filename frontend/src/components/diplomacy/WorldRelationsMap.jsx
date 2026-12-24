@@ -82,7 +82,7 @@ function WorldRelationsMap({ simulationId, turnNumber, seat, states, relations, 
   if (!selected) return <EmptyState title="Nema javnih odnosa za prikaz" message="Nema drugih država za poređenje." />;
   return (
     <div className="ks-world-relations-map">
-      {showMap ? <section className="ks-plate ks-world-map-board" aria-label="Karta javnih odnosa">
+      {showMap ? <section className="ks-plate is-fill ks-world-map-board" aria-label="Karta javnih odnosa">
         <div className="ks-world-map-head">
           <h2>Karta odnosa</h2>
           <span>Izaberi državu na karti</span>

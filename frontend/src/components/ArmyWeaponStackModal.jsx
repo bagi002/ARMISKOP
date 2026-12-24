@@ -86,7 +86,7 @@ function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, 
     <GameModal isOpen eyebrow="Vojska · nabavka" title={title} subtitle={`${army?.name ?? ''} · ${purchase.budgetOwner.name}`}
       onClose={handleClose}
       className={`army-modal-card army-purchase-modal${needsAllocation ? ' is-allocation' : flow.negotiation ? ' is-negotiation' : ''}${showModeSwitch ? ' has-mode-switch' : ''}`}
-      footer={flow.signedContract || tenderChanged ? <GameButton variant="primary" onClick={handleClose} disabled={flow.isBusy}>Zatvori i osvjezi vojsku</GameButton> : null}>
+      footer={flow.signedContract || tenderChanged ? <GameButton variant="primary" onClick={handleClose} disabled={flow.isBusy}>Zatvori i osvježi vojsku</GameButton> : null}>
         {showModeSwitch ? (
           <div className="army-purchase-mode">
             <GameTabs asFilter label="Način nabavke" tabs={PURCHASE_MODES} activeKey={mode} onChange={setMode} />

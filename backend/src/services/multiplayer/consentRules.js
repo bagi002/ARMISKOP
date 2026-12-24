@@ -51,7 +51,7 @@ async function peaceConsent(simulationId, playerId, warId, body) {
   const involved = new Set([...peace.signatoryParticipantIds, ...peace.exitingParticipantIds]);
   const involvedOwners = owners.filter((owner) => involved.has(owner.participantId));
   if (!involvedOwners.some((owner) => owner.playerId === playerId)) {
-    return { denial: 'Mirovni sporazum mozes predloziti samo kada je bar jedan potpisnik tvoja drzava.' };
+    return { denial: 'Mirovni sporazum možeš predložiti samo kada je bar jedan potpisnik tvoja država.' };
   }
   const { expectedVersion: _ignored, ...rest } = body;
   return {

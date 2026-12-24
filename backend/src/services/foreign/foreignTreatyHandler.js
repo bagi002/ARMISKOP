@@ -22,7 +22,7 @@ import { COOLDOWN_TURNS, blockedKindsFor, enemyOfAlly, sharedEnemyCount } from '
 const ULTIMATUM_DEADLINE = 2;
 
 function nameOf(world, id) {
-  return world.stateNames.get(id) ?? `Drzava ${id}`;
+  return world.stateNames.get(id) ?? `Država ${id}`;
 }
 
 async function planAnswers(world, params, pending) {
@@ -77,11 +77,11 @@ async function planProposal(world, params, pending, history, turnNumber, regular
   // Ciljna drzava nacionalnog cilja "Saveznistvo" ima prednost i blazi prag (REQ-SW-729).
   const goalPick = pickGoalAlliance(candidates, params, goalBias, await loadAllianceTargets(world.stateId));
   if (goalPick) {
-    return { type: 'propose', toStateId: goalPick.stateId, kind: 'alliance', reason: `Predlog: ${TREATY_KINDS.alliance.label} drzavi ${goalPick.name} (nacionalni cilj, odnos ${Math.round(goalPick.relation)} >= ${goalPick.needed})` };
+    return { type: 'propose', toStateId: goalPick.stateId, kind: 'alliance', reason: `Predlog: ${TREATY_KINDS.alliance.label} državi ${goalPick.name} (nacionalni cilj, odnos ${Math.round(goalPick.relation)} >= ${goalPick.needed})` };
   }
   const pick = pickTreatyProposal(candidates, params, goalBias);
   if (!pick) return null;
-  return { type: 'propose', toStateId: pick.stateId, kind: pick.kind, reason: `Predlog: ${TREATY_KINDS[pick.kind].label} drzavi ${pick.name} (odnos ${Math.round(pick.relation)}${pick.kind === 'passage' ? `; ${pick.passageNeed}` : ''})` };
+  return { type: 'propose', toStateId: pick.stateId, kind: pick.kind, reason: `Predlog: ${TREATY_KINDS[pick.kind].label} državi ${pick.name} (odnos ${Math.round(pick.relation)}${pick.kind === 'passage' ? `; ${pick.passageNeed}` : ''})` };
 }
 
 async function planUltimatum(world, params, pending, history, turnNumber, regular, goalBias = null, denial = () => null) {
@@ -94,12 +94,12 @@ async function planUltimatum(world, params, pending, history, turnNumber, regula
   const target = pickUltimatumTarget(neighbors, points.get(world.stateId) ?? 0, params, goalBias);
   if (!target) return null;
   if (params.ultimatumCells) {
-    return { type: 'ultimatum', toStateId: target.stateId, terms: { deadlineTurns: ULTIMATUM_DEADLINE, demand: 'cells', cellCount: params.ultimatumCellCount, text: 'Ministar spoljnih poslova trazi granicne celije.' }, reason: `Ultimatum drzavi ${target.name}: ${params.ultimatumCellCount} granicnih celija (odnos ${Math.round(target.relation)})` };
+    return { type: 'ultimatum', toStateId: target.stateId, terms: { deadlineTurns: ULTIMATUM_DEADLINE, demand: 'cells', cellCount: params.ultimatumCellCount, text: 'Ministar spoljnih poslova traži granične ćelije.' }, reason: `Ultimatum državi ${target.name}: ${params.ultimatumCellCount} graničnih ćelija (odnos ${Math.round(target.relation)})` };
   }
   const income = (await loadFinanceState(world.simulationId, target.stateId))?.expectedIncome ?? 0;
   const amount = Math.round(income * params.ultimatumMoneyPercent / 100);
   if (amount <= 0) return null;
-  return { type: 'ultimatum', toStateId: target.stateId, terms: { deadlineTurns: ULTIMATUM_DEADLINE, demand: 'money', amount, text: 'Ministar spoljnih poslova trazi novac.' }, reason: `Ultimatum drzavi ${target.name}: ${eur(amount)} (odnos ${Math.round(target.relation)})` };
+  return { type: 'ultimatum', toStateId: target.stateId, terms: { deadlineTurns: ULTIMATUM_DEADLINE, demand: 'money', amount, text: 'Ministar spoljnih poslova traži novac.' }, reason: `Ultimatum državi ${target.name}: ${eur(amount)} (odnos ${Math.round(target.relation)})` };
 }
 
 // Najava raskida saveza (REQ-SW-445): savez sa odnosom ispod praga, ako raskid vec nije najavljen.
@@ -111,7 +111,7 @@ function planCancellations(world, params) {
     .filter(({ otherId }) => world.relationOf(world.stateId, otherId) < params.cancelAllianceRelation)
     .map(({ treaty, otherId }) => ({
       type: 'cancel', treatyId: treaty.id,
-      reason: `Najava raskida saveza sa drzavom ${nameOf(world, otherId)} (odnos ${Math.round(world.relationOf(world.stateId, otherId))} < ${params.cancelAllianceRelation})`
+      reason: `Najava raskida saveza sa državom ${nameOf(world, otherId)} (odnos ${Math.round(world.relationOf(world.stateId, otherId))} < ${params.cancelAllianceRelation})`
     }));
 }
 
@@ -138,7 +138,7 @@ async function planUnificationFromGoals(world, goalBias) {
     return {
       type: 'unification',
       toStateId: targetId,
-      reason: `Ponuda ujedinjenja drzavi ${nameOf(world, targetId)} (nacionalni cilj, odnos ${Math.round(relation)})`
+      reason: `Ponuda ujedinjenja državi ${nameOf(world, targetId)} (nacionalni cilj, odnos ${Math.round(relation)})`
     };
   }
   return null;
@@ -155,7 +155,7 @@ async function planTreaties(world, params, turnNumber) {
   const proposal = params.proposeTreaties
     ? await planProposal(world, params, pending, history, turnNumber, regular, goalBias, denial)
     : null;
-  if (proposal) actions.push(proposal); else if (params.proposeTreaties) notes.push('Nijedna drzava nema odnos za novi sporazum.');
+  if (proposal) actions.push(proposal); else if (params.proposeTreaties) notes.push('Nijedna država nema odnos za novi sporazum.');
   const ultimatum = params.sendUltimatums
     ? await planUltimatum(world, params, pending, history, turnNumber, regular, goalBias, denial)
     : null;

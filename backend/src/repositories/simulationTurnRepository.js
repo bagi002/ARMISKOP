@@ -82,7 +82,7 @@ async function updateSimulationTimeline(simulationId, nextYear, nextMonth, nextT
 
   if (Number(result.changes) !== 1) {
     throw conflictError(
-      `Potez ${fromTurnNumber} je vec obracunat (trenutni potez nije ${fromTurnNumber}).`,
+      `Potez ${fromTurnNumber} je već obračunat (trenutni potez nije ${fromTurnNumber}).`,
       'turn_already_processed'
     );
   }
@@ -92,7 +92,7 @@ async function resolveNextTurnTimeline(simulationId) {
   const simulationRow = await findSimulationTimelineRow(simulationId);
 
   if (!simulationRow) {
-    throw new Error('Simulacija nije pronadjena.');
+    throw new Error('Simulacija nije pronađena.');
   }
 
   const currentYear = normalizeYear(simulationRow.current_year, simulationRow.start_year);

@@ -30,9 +30,9 @@ function resolvePivotSalvage(snapshot, shortfall) {
 // poslednja linija kategorije sa prodajom ili ugovornim radom ostaje i u krizi.
 function lineSaleReason(line, { redundant, harvested, inCrisis }) {
   const idle = Number(line.idleTurns);
-  if (redundant && idle >= CAPACITY_RULES.idleToMothballTurns + 8) return 'visak kapaciteta u kategoriji';
-  if (harvested && idle >= DORMANCY_RULES.harvestSaleIdleTurns) return 'kategorija u zetvi';
-  if (inCrisis && (redundant || harvested)) return 'krizni rezim';
+  if (redundant && idle >= CAPACITY_RULES.idleToMothballTurns + 8) return 'višak kapaciteta u kategoriji';
+  if (harvested && idle >= DORMANCY_RULES.harvestSaleIdleTurns) return 'kategorija u žetvi';
+  if (inCrisis && (redundant || harvested)) return 'krizni režim';
   return null;
 }
 

@@ -24,14 +24,14 @@ import { repatriateEngineersOnConfederationExit } from './confederationEngineerR
 async function declareIndependence(simulationId, republicStateId, { skipPendingDecision = false } = {}) {
   return withTransaction(async () => {
     const republic = await loadNamedState(simulationId, republicStateId);
-    if (republic.isConfederation) throw conflictError('Konfederacija ne moze proglasiti nezavisnost od sebe.', 'invalid_republic');
+    if (republic.isConfederation) throw conflictError('Konfederacija ne može proglasiti nezavisnost od sebe.', 'invalid_republic');
     const membership = await findConfederationMembership(simulationId, republicStateId);
-    if (!membership) throw conflictError('Drzava nije clanica konfederacije.', 'not_a_member');
+    if (!membership) throw conflictError('Država nije članica konfederacije.', 'not_a_member');
     if (await hasActiveBattle(simulationId, republicStateId)) {
-      throw conflictError('Clanica je teritorijalni nosilac aktivne bitke u ratu konfederacije i ne moze proglasiti nezavisnost.', 'active_battle');
+      throw conflictError('Članica je teritorijalni nosilac aktivne bitke u ratu konfederacije i ne može proglasiti nezavisnost.', 'active_battle');
     }
     if (await findOpenCrisisForRepublic(simulationId, republicStateId)) {
-      throw conflictError('Vec postoji otvorena kriza nezavisnosti za ovu republiku.', 'crisis_open');
+      throw conflictError('Već postoji otvorena kriza nezavisnosti za ovu republiku.', 'crisis_open');
     }
 
     const confederation = await loadNamedState(simulationId, membership.confederationId);
@@ -64,7 +64,7 @@ async function declareIndependence(simulationId, republicStateId, { skipPendingD
           republicName: republic.name,
           confederationName: confederation.name
         },
-        summary: `${republic.name} je proglasila nezavisnost od ${confederation.name}. Rat ili mirni razlaz odlucuje glasanje clanica (REQ-SW-802); bez glasova odgovara konfederacija.`,
+        summary: `${republic.name} je proglasila nezavisnost od ${confederation.name}. Rat ili mirni razlaz odlučuje glasanje članica (REQ-SW-802); bez glasova odgovara konfederacija.`,
         visibleTurn: turnNumber
       });
       await updateCrisisPendingDecision(crisisId, pendingDecisionId);
