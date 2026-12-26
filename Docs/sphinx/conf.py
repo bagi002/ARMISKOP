@@ -29,7 +29,7 @@ html_theme_options = {"source_repository": REPOSITORY, "source_branch": "main", 
 needs_id_regex = r"^[A-Z]+-[A-Za-z0-9-]+$"
 needs_id_required = True
 needs_build_json = True
-needs_role_need_template = "{id}"
+needs_role_need_template = "{{ id }}"
 needs_types = [
     {"directive": "req", "title": "High-level zahtjev", "prefix": "REQ-", "color": "#f0b26b"},
     {"directive": "sreq", "title": "Softverski zahtjev", "prefix": "REQ-SW-", "color": "#f3d9a4"},
