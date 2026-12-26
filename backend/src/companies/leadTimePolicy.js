@@ -17,14 +17,14 @@ function buildCapacityTimeline(lines, currentTurn, horizon = PLANNING_HORIZON_TU
   });
 }
 
-// Postojece ugovorne obaveze trose kapacitet od prvog poteza (redom roka).
+// Postojece ugovorne obaveze trose kapacitet od prvog poteza (redom roka); model u razvoju tek od kraja razvoja (startOffset).
 function subtractCommittedWork(timeline, committedOrders) {
   const free = [...timeline];
   const sorted = [...committedOrders].sort((left, right) => Number(left.dueTurn ?? 9999) - Number(right.dueTurn ?? 9999));
 
   for (const order of sorted) {
     let work = Math.max(0, Number(order.remainingWork || 0));
-    for (let index = 0; index < free.length && work > 0; index += 1) {
+    for (let index = Math.max(0, Number(order.startOffset || 0)); index < free.length && work > 0; index += 1) {
       const used = Math.min(free[index], work);
       free[index] -= used;
       work -= used;

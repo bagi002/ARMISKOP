@@ -9106,4 +9106,22 @@ Picker1482 -> Ui1482 : rangiraj kandidate
 Ui1482 -> Ui1482 : projekcija vlade sa kandidatom, traži isti perk kod ostalih
 Ui1482 --> Picker1482 : ko ga već daje, koliki je, šta se mijenja
 Picker1482 --> Player1482 : napomena uz kandidata
+
+newpage Tender sa posebnim modelom (#1100, REQ-SW-1483..1487)
+actor "Država" as State1485
+participant "TenderCriteria" as Form1485
+participant "tenderService" as Tender1485
+participant "tenderBidService" as Bids1485
+participant "Obračun poteza" as Turn1485
+State1485 -> Form1485 : kategorija i uslovi
+Form1485 --> State1485 : najviše moguće, granica, šta kompanije mogu
+State1485 -> Tender1485 : POST /tenders
+Tender1485 -> Tender1485 : uslov iznad apsolutnog maksimuma se odbija
+Tender1485 -> Bids1485 : ponude svih kompanija
+Bids1485 -> Bids1485 : gotov model, inače poseban model na slobodnim linijama
+Bids1485 --> State1485 : ponude ili razlog odbijanja sa vrijednostima
+State1485 -> Tender1485 : izbor ponude i avans
+Tender1485 -> Turn1485 : projekat razvoja i ugovor sa serijama
+Turn1485 -> Turn1485 : razvoj, linija čeka model, pa nalozi
+Turn1485 --> State1485 : isporuke po serijama
 @enduml

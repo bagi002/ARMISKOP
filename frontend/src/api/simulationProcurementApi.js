@@ -81,6 +81,11 @@ function fetchTenders(simulationId, filters) {
   return requestWarApi(`${base(simulationId)}/tenders${toQuery(filters)}`, { fallbackMessage: 'Tenderi nisu dostupni.' });
 }
 
+// Najjači model na tržištu i najjači koji kompanije sada mogu razviti, po kategoriji (REQ-SW-1483).
+function fetchTenderLimits(simulationId) {
+  return requestWarApi(`${base(simulationId)}/tenders/limits`, { fallbackMessage: 'Granice tendera nisu dostupne.' });
+}
+
 function createTender(simulationId, payload) {
   return requestWarApi(`${base(simulationId)}/tenders`, { method: 'POST', body: payload, fallbackMessage: 'Tender nije raspisan.' });
 }
@@ -103,6 +108,7 @@ export {
   awardTender,
   cancelTender,
   createTender,
+  fetchTenderLimits,
   fetchTenders,
   annexContract,
   cancelContract,

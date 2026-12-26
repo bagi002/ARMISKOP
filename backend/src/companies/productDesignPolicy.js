@@ -1,3 +1,6 @@
+import {
+  ABSOLUTE_SHARE, WEAPON_STAT_KEYS, resolveProductionStats, resolveStatShare, resolveStatsAtShares
+} from '../../../shared/weapons/weaponLimits.js';
 import { resolveWeaponUnitPoints } from '../../../shared/weapons/weaponPoints.js';
 import { marketWeaponCategoryConstraints } from '../models/marketWeaponModel.js';
 import { resolveWeaponPrice } from '../models/weaponPricingPolicy.js';
@@ -14,53 +17,40 @@ const MIX_BIASES = Object.freeze({
   defense: { attack: -0.05, defense: 0.15, health: -0.1 },
   health: { attack: -0.1, defense: -0.05, health: 0.15 }
 });
-const STAT_KEYS = ['attack', 'defense', 'health'];
+const STAT_KEYS = WEAPON_STAT_KEYS;
 
-function clampUnit(value) {
-  return Math.min(1, Math.max(0, Number(value) || 0));
+function clampUnit(value, ceiling = 1) {
+  return Math.min(ceiling, Math.max(0, Number(value) || 0));
 }
 
 function resolveProductLevel(techLevel, position = 'standard') {
   return Number(clampUnit(Number(techLevel) - (POSITION_LEVEL_OFFSETS[position] ?? POSITION_LEVEL_OFFSETS.standard)).toFixed(4));
 }
 
-function resolveDesignShares(level, mix = 'balanced') {
+// ceiling 1 drzi model u granici kategorije; poseban model za tender smije do ABSOLUTE_SHARE (REQ-SW-1485).
+function resolveDesignShares(level, mix = 'balanced', ceiling = 1) {
   const bias = MIX_BIASES[mix] ?? MIX_BIASES.balanced;
-  return Object.fromEntries(STAT_KEYS.map((key) => [key, clampUnit(level + Math.max(-0.2, Math.min(0.2, bias[key])))]));
+  return Object.fromEntries(STAT_KEYS.map((key) => [key, clampUnit(level + Math.max(-0.2, Math.min(0.2, bias[key])), Math.min(ABSOLUTE_SHARE, ceiling))]));
 }
 
-function resolveDesignStats(category, level, mix = 'balanced') {
-  const constraints = marketWeaponCategoryConstraints[category];
-
-  if (!constraints) {
-    throw new Error(`Nepoznata kategorija naoružanja: ${category}.`);
-  }
-
-  const shares = resolveDesignShares(level, mix);
-  const precision = 10 ** (constraints.statDecimals ?? 0);
-  return Object.fromEntries(STAT_KEYS.map((key) => {
-    const range = constraints[key];
-    return [key, Math.round((range.min + shares[key] * (range.max - range.min)) * precision) / precision];
-  }));
+function resolveDesignStats(category, level, mix = 'balanced', { ceiling = 1 } = {}) {
+  return resolveStatsAtShares(category, resolveDesignShares(level, mix, ceiling));
 }
 
 // Nivo postojecih statistika (prosek udela) - za rucno dodate i migrirane proizvode.
 function resolveLevelFromStats(category, stats) {
-  const constraints = marketWeaponCategoryConstraints[category];
-  const shares = STAT_KEYS.map((key) => {
-    const range = constraints[key];
-    return clampUnit((Number(stats[key]) - range.min) / Math.max(1e-6, range.max - range.min));
-  });
+  const shares = STAT_KEYS.map((key) => resolveStatShare(category, key, stats[key]));
   return Number((shares.reduce((sum, share) => sum + share, 0) / shares.length).toFixed(4));
 }
 
+// Osnovica i rad po komadu racunaju dio preko granice kategorije sa penalom (REQ-SW-1484).
 function resolveBaseValue(product) {
-  return resolveWeaponPrice({ category: product.category, attack: product.attack, defense: product.defense, health: product.health });
+  return resolveWeaponPrice({ category: product.category, ...resolveProductionStats(product.category, product) });
 }
 
 function resolveWorkPoints(product) {
-  const factor = WORK_FACTORS[product.category] ?? 1;
-  return (Number(product.attack) + Number(product.defense) + Number(product.health)) * factor;
+  const stats = resolveProductionStats(product.category, product);
+  return (stats.attack + stats.defense + stats.health) * (WORK_FACTORS[product.category] ?? 1);
 }
 
 function resolveCombatPoints(product) {

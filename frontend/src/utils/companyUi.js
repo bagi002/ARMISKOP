@@ -6,7 +6,7 @@ const NAMING_STYLE_LABELS = { eastern: 'Istočni (T-XX, BMP-X)', western: 'Zapad
 const LINE_STATE_LABELS = { building: 'U izgradnji', active: 'Radi', idle: 'Bez posla', mothballed: 'Konzervirana', sold: 'Prodata' };
 const PROJECT_TYPE_LABELS = {
   upgrade: 'Nova verzija (modernizacija)', family: 'Nova porodica', economy: 'Ekonomska varijanta (E)',
-  specialized: 'Specijalizovana varijanta (S)', category: 'Ulazak u kategoriju'
+  specialized: 'Specijalizovana varijanta (S)', category: 'Ulazak u kategoriju', special: 'Poseban model za tender'
 };
 const PROJECT_STATUS_LABELS = { active: 'U toku', done: 'Završen', cancelled: 'Otkazan' };
 const LEDGER_LABELS = {

@@ -17046,4 +17046,29 @@ class AppointmentProjection1482 {
   +details: {funkcija: doprinos}
 }
 RankedCandidate1482 ..> AppointmentProjection1482
+
+' REQ-SW-1483..1487: granice snage i poseban model za tender (#1100)
+class WeaponCategoryLimit1483 {
+  +attack, defense, health: min i max
+  +standardMaximum: udio 1
+  +absoluteMaximum: udio 1.2
+  +productionStats(): dio preko granice x (3 + 15 x prekoračenje)
+}
+class SpecialModelDesign1485 {
+  +level, mix, stats, position
+  +costMultiplier, extraTurns
+  +overLimitShare, overLimitSurcharge
+}
+class SpecialModelBid1485 {
+  +mode: special
+  +entryCost, projectTurns
+  +batches: [offset od kraja razvoja, quantity]
+}
+class TenderLimits1483 {
+  +models, best
+  +reach: companyName, designs
+}
+WeaponCategoryLimit1483 <-- SpecialModelDesign1485
+SpecialModelDesign1485 <-- SpecialModelBid1485
+WeaponCategoryLimit1483 <-- TenderLimits1483
 @enduml

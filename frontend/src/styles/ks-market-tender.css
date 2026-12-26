@@ -1,0 +1,35 @@
+/* Obrazac tendera (REQ-SW-292, REQ-SW-1487): vojska i osnovni uslovi, pa granice snage iznad polja koja ih koriste. */
+.ks-market-tender-form {
+  grid-template-columns: minmax(11rem, 1fr) minmax(0, 2.5fr);
+  align-items: start;
+}
+
+.ks-market-tender-form > :is(fieldset, p, .co-actions, .ui-error) { grid-column: 1 / -1; }
+.ks-market-tender-form > .ui-muted { margin: 0; }
+
+.ks-tender-criteria {
+  min-width: 0;
+  margin: 0;
+  padding: 6px 12px 10px;
+  border: 1px solid var(--ks-linija);
+  background: var(--ks-udubljeno);
+}
+
+.ks-tender-criteria legend { padding: 0 6px; font-weight: 600; }
+
+[data-ui-style='komanda'] .ks-tender-limits { font-size: calc(16px * var(--ks-slovo)); }
+.ks-tender-limits :is(th, td) { padding: 5px 8px; }
+.ks-tender-limits tbody th small { display: block; color: var(--ks-tih); font-size: calc(14px * var(--ks-slovo)); font-weight: 400; }
+.ks-tender-limits .is-number { width: 15%; }
+.ks-tender-limits .is-absolute > :first-child { box-shadow: inset 3px 0 0 var(--ks-paznja); }
+.ks-tender-limits .is-absolute :is(th, td) { font-weight: 700; }
+.ks-tender-limits .is-absolute td { color: var(--ks-paznja); font-size: calc(19px * var(--ks-slovo)); }
+
+.ks-tender-minimums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.ks-tender-minimums input { width: 100%; min-width: 0; box-sizing: border-box; }
+
+.ks-tender-demand { min-height: 1.4em; margin: 8px 0 0; color: var(--ks-tih); }
+.ks-tender-demand.is-gold { color: var(--ks-paznja); }
+.ks-tender-demand.is-red { color: var(--ks-los); }
+
+.tender-over-limit { color: var(--ks-paznja); }

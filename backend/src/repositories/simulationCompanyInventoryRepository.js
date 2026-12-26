@@ -1,6 +1,6 @@
 import { all, run } from '../config/database.js';
+import { resolveBaseValue } from '../companies/productDesignPolicy.js';
 import { applyCondition, resolveArmyStackCondition } from '../models/weaponAgingPolicy.js';
-import { resolveWeaponPrice } from '../models/weaponPricingPolicy.js';
 
 // Fizicke serije zalihe (REQ-SW-160): FIFO po datumu proizvodnje, stanje po profilu starenja.
 function normalizeLotRow(row) {
@@ -36,7 +36,7 @@ function resolveLotStats(product, lot, date) {
 }
 
 function resolveLotBaseValue(product, lot, date) {
-  return resolveWeaponPrice({ category: product.category, ...resolveLotStats(product, lot, date) });
+  return resolveBaseValue({ category: product.category, ...resolveLotStats(product, lot, date) });
 }
 
 // Prosecna osnovica prvih `quantity` slobodnih komada (FIFO) - cena robe sa stanja.
@@ -52,7 +52,7 @@ function resolveFifoBaseValue(product, lots, date, quantity) {
     counted += take;
     remaining -= take;
   }
-  return counted > 0 ? total / counted : resolveWeaponPrice(product);
+  return counted > 0 ? total / counted : resolveBaseValue(product);
 }
 
 // Rezervacija slobodnih komada FIFO; vraca raspodelu po serijama.

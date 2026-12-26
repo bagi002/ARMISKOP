@@ -5182,4 +5182,18 @@ component "governmentProjection.js\n(details svih članova)" as Projection1482
 component "CandidatePicker.jsx" as Picker1482
 Picker1482 --> SamePerk1482
 SamePerk1482 --> Projection1482
+
+' REQ-SW-1483..1487: granice snage i poseban model za tender (#1100)
+component "shared/weapons/weaponLimits.js\n(granica, apsolutni maksimum, penali)" as Limits1483
+component "specialModelPolicy.js\n(doseg i izbor profila)" as Special1485
+component "developmentBidPolicy.js\n(ulazak i poseban model)" as Bid1485
+component "companyCapacityView.js\n(slobodan kapacitet sa ugovorima u razvoju)" as Capacity1486
+component "tenderLimitsService.js" as LimitsService1483
+component "TenderCriteria.jsx\n(tabela granica i polja)" as Criteria1487
+Special1485 --> Limits1483
+Bid1485 --> Special1485
+Bid1485 --> Capacity1486
+LimitsService1483 --> Special1485
+Criteria1487 --> Limits1483 : granice bez servera
+Criteria1487 --> LimitsService1483 : GET /tenders/limits
 @enduml

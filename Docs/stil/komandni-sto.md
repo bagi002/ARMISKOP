@@ -303,6 +303,8 @@ skrola, a svaka kolona se sortira klikom na zaglavlje.
 Slika u redu služi prepoznavanju kategorije, a veća slika pripada izabranom detalju. Siluete (REQ-SW-1464) imaju zagasit ton svoje
 kategorije sa prelivom na trupu; ikonica gubi sitne linije i sjenku. Boje su samo iz tokena.
 Tender, pregovor i ugovor prikazuju stanje, rok i iznos uz naziv. Radnja ostaje uz predmet kojem pripada.
+Obrazac tendera (REQ-SW-1487) uslove modela drži otvorene: tabela granica stoji iznad polja, najviša moguća vrijednost je prvi red i jedina
+je obojena, svako polje ponavlja svoj maksimum, a poruka ispod polja kaže šta uneseni uslov znači prije slanja.
 Ciljna vojska je uz kupca i kasu. Zahtjev za ponudu (REQ-SW-1463) prvo traži količinu, sa prečicama „Sve sa stanja“ i „Najviše“, i
 vojsku; dodatni uslovi su sklopljeni, a orijentacioni iznos stoji desno. Iz ponude se može otvoriti tender za istu kategoriju ili registar iste kompanije.
 Pregovor (REQ-SW-1386, REQ-SW-1463) ima dvije strane u istom prozoru: lijevo varijante kompanije, desno moja kontraponuda sa razlikom

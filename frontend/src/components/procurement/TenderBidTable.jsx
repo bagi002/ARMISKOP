@@ -1,9 +1,10 @@
 import { formatInteger, formatMoney, formatWeaponStat } from '../../utils/procurementUi';
+import { describeOverLimit } from '../../utils/tenderLimitsUi';
 import { DataTable, GameButton } from '../ui';
 import StatusChip from './StatusChip';
 
 // Ponude kompanija na tenderu, rangirane po ocjeni; odbijene ponude sa razlogom (REQ-SW-288, REQ-SW-292).
-const BID_KIND_LABELS = { product: 'Iz proizvodnje', development: 'Razvoj i proizvodnja' };
+const BID_KIND_LABELS = { product: 'Iz proizvodnje', development: 'Razvoj i proizvodnja', special: 'Poseban model' };
 const BID_STATUS_LABELS = { offered: 'Ponuda', won: 'Izabrana', lost: 'Nije izabrana', declined: 'Bez ponude', cancelled: 'Otkazano', expired: 'Isteklo' };
 
 function formatStats(bid) {
@@ -33,13 +34,19 @@ function VariantLine({ bid, tender }) {
   );
 }
 
+// Model preko granice kategorije (REQ-SW-1484): igrač vidi zašto je ponuda skuplja.
+function OverLimitLine({ bid }) {
+  const text = describeOverLimit(bid.details);
+  return text ? <span className="procurement-subline tender-over-limit">{text}</span> : null;
+}
+
 function bidColumns({ tender, busyKey, onAward }) {
   return [
     { key: 'companyName', label: 'Kompanija', render: (bid) => <strong>{bid.companyName}</strong> },
-    { key: 'kind', label: 'Vrsta', render: (bid) => BID_KIND_LABELS[bid.kind] ?? bid.kind },
+    { key: 'kind', label: 'Vrsta', render: (bid) => BID_KIND_LABELS[bid.details?.mode] ?? BID_KIND_LABELS[bid.kind] ?? bid.kind },
     {
       key: 'productName', label: 'Model',
-      render: (bid) => <>{bid.productName ?? <span className="ui-muted">novi model</span>}<VariantLine bid={bid} tender={tender} /></>
+      render: (bid) => <>{bid.productName ?? <span className="ui-muted">novi model</span>}<VariantLine bid={bid} tender={tender} /><OverLimitLine bid={bid} /></>
     },
     { key: 'stats', label: 'N/O/Z · poeni', title: 'Napad / odbrana / zdravlje i borbeni poeni po komadu', render: formatStats },
     {
