@@ -258,3 +258,7 @@ backend/data/*.sqlite-wal
 backend/scripts/maps/data/ne_*.geojson
 backend/scripts/maps/data/ne_*.zip
 backend/scripts/maps/data/bih-adm1*
+
+# Sphinx-Needs: stranice i slike koje nastaju pri gradnji (REQ-SW-1466)
+Docs/sphinx/_gen/
+Docs/sphinx/_alati/

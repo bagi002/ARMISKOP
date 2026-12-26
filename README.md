@@ -2516,6 +2516,7 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
 - `ci/` - alati za CI: izbor testova na koje izmjena utiče, statička analiza i proba pokretanja (REQ-SW-1465)
 - `Docs/requirements/` - high-level i softverski requirements
 - `Docs/architecture/` - block, runtime i class dijagrami (PUML)
+- `Docs/sphinx/` - Sphinx-Needs dokumentacija koja se gradi iz zahtjeva, dijagrama i testova (REQ-SW-1466)
 - `Docs/stil/komandni-sto.md` - usvojena pravila izgleda igre (Komandni sto)
 - `Automation/` - alati za dokumentaciju (AI ne menja)
 
@@ -2523,6 +2524,11 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
 1. Pokreni setup skriptu iz root foldera:
    `./setup.sh`
 2. Skripta instalira dependencies za `frontend/` i `backend/`.
+
+## Dokumentacija
+`Docs/sphinx/izgradi.sh` gradi Sphinx-Needs sajt u `Docs/build/html/index.html`: zahtjeve, dijagrame i testove povezane u
+oba smjera, sa stranom Sljedivost. Treba Python 3, Java i Graphviz; PlantUML i Python pakete skripta sama preuzima.
+Pri svakom izdanju dokumentacija se objavljuje na https://bagi002.github.io/ARMISKOP/dokumentacija/ (REQ-SW-1466).
 
 ## Mir u ratu za nezavisnost
 

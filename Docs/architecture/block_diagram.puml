@@ -800,8 +800,8 @@ component "Statistics Metric Panel\n(izbor pokazatelja + serija, SVG grafikon, t
 component "Company Business Panel\n(poslovanje firme: sazetak, trend prihoda, najbolji/najslabiji potez;\nnovac, prihod, rashodi, neto tok, kredit kroz vreme; tabela po potezima\nsa rashodima po grupama) - Statistika i sekcija Finansije" as CompanyBusinessBlock
 CompaniesStatsBlock --> CompanyBusinessBlock : Izbor firme
 CompaniesPageBlock --> CompanyBusinessBlock : Finansije -> Poslovanje kroz vreme
-CompanyBusinessBlock --> IndustryStatsServiceBlock
 component "Industry Statistics API + Service\n(GET /statistics/industry; tokovi iz dogadjaja i knjizenja za sve poteze,\nstanje iz snimka industrije; samo zavrseni potezi)" as IndustryStatsServiceBlock
+CompanyBusinessBlock --> IndustryStatsServiceBlock
 component "Industry Statistics Repository + Models\n(recordIndustryTurnSnapshot iz snimka industrije;\nserije trzista i kompanija, udeli i HHI za 4 poteza;\nnovac i kredit po potezu iz knjige firme)" as IndustryStatsRepoBlock
 MarketPage --> MarketStatsBlock : Kartica Statistika
 CompaniesPageBlock --> CompaniesStatsBlock : Kartica Statistika
@@ -1785,13 +1785,13 @@ InteriorTurn430 --> Mandate375 : direktive okupiranih gradova (industrija, infra
 InteriorTurn430 --> Uprising035 : ustanak vlade u egzilu
 ForeignTurn434 --> UnService : clanstvo, glasanja, sankcije, doprinos
 ForeignTurn434 --> ConfederationMemberRepository : doprinos
+component "Independence Service\n(proglasenje, rat/mirni odgovor, prolaz, split)" as Independence523
 ForeignTurn434 --> Independence523 : declare_independence umjesto tihog izlaska
 ForeignTurn434 --> Mandate375 : odgovori na odluke (foreign.consent), zahtjev za pristup, independence_response
 ForeignTurn434 --> CabinetLookup424
 Mandate375 --> CabinetExec439 : potvrda odluke
 CabinetExec439 --> BudgetPots307 : isplata kredita (applyStateBudgetTransfer)
 CabinetExec439 --> ConfederationMemberRepository : prijem clanice
-component "Independence Service\n(proglasenje, rat/mirni odgovor, prolaz, split)" as Independence523
 component "Secession Unit Split\n(postotak jedinica -> vojska republike)" as SecessionSplit526
 component "Confederation Republic\n(nova clanica na federalnim celijama)" as ConfedRepublic528
 component "KF raspad +5 mira / posle rata\n+ stav clanice (REQ-SW-648/667/668)" as Collapse648
@@ -1965,9 +1965,9 @@ component "Confederation Investment Payer\n(resolveInvestmentPayer, loadConfeder
 component "Ministry Planner Input\n(gradovi clanica za ministre konfederacije)" as MinistryInput461
 ConfederationView461 --> InvestmentPayer461 : ulaganja u grad sa payer=confederation
 ConfederationView461 --> InvestmentPayer461 : izmjena univerziteta clanice (ime, usmjerenje osim autonomnih; REQ-SW-1322)
+component "State Budget Pots\n(kase konfederacije)" as StateBudgetPots461
 InvestmentPayer461 --> StateBudgetPots461 : debitStateBudget(konfederacija)
 MinistryInput461 --> StateBudgetPots461 : mandat ministra konfederacije
-component "State Budget Pots\n(kase konfederacije)" as StateBudgetPots461
 
 ' REQ-SW-462: AI vlada gradi fabrike i univerzitete
 component "Industry / Education Directive Policy\n(stilovi sa ciljevima Nova fabrika / Novi univerzitet)" as DirectiveStyles462
@@ -2500,9 +2500,9 @@ component "Srediste (PlayerHeadquarters: drzava, Za ovaj potez, Od proslog potez
 component "command-summary (ratovi, ponude, predlozi, odluke igraca)" as CommandSummary584
 LoadGame584 --> SeatClaim583 : zapamceno sjediste
 LoadGame584 --> DB : GET /simulations (mapName, lastPlayedAt, players)
+component "useHeadquarters (sazetak po partiji i sjedistu; ucitavanje, uspjeh, greska, ponovi)" as HeadquartersData584
 Headquarters584 --> HeadquartersData584
 HeadquartersData584 --> CommandSummary584 : HTTP (+ pending-decisions/open, wars)
-component "useHeadquarters (sazetak po partiji i sjedistu; ucitavanje, uspjeh, greska, ponovi)" as HeadquartersData584
 Headquarters584 --> MpProvider228
 CommandSummary584 --> DB
 ' REQ-SW-602 / REQ-SW-613: Srediste igraca (top liste samo GM); Moja drzava = stranica drzave (hub REQ-SW-601 uklonjen)
@@ -2802,6 +2802,18 @@ CiPlan1465 --> CiTests1465 : testovi do kojih izmjena stiže
 CiPlan1465 --> CiStatic1465 : izmijenjeni fajlovi i njihovi uvoznici
 CiTests1465 --> TestLevels1465
 Ci724 --> CiSmoke1465 : poslije builda
+' REQ-SW-1466: Sphinx-Needs dokumentacija
+component "Docs/sphinx\n(conf.py + izvori: zahtjevi, arhitektura, testovi)" as SphinxDocs1466
+component "Docs/requirements/*.yaml" as DocsYaml1466
+component "Docs/architecture/*.puml" as DocsPuml1466
+component "PlantUML\n(jedno pokretanje za sve cjeline)" as PlantUml1466
+component "GitHub Pages: dokumentacija/" as DocsPages1466
+DocsYaml1466 --> SphinxDocs1466 : req, sreq
+DocsPuml1466 --> SphinxDocs1466 : arh
+TestLevels1465 --> SphinxDocs1466 : test
+SphinxDocs1466 --> PlantUml1466
+Ci724 --> SphinxDocs1466 : gradnja na PR-u
+SphinxDocs1466 --> DocsPages1466 : pri izdanju
 actor "Agent koji pregleda PR" as ReviewAgent724
 component "GitHub PR" as ReviewedPr724
 Branches724 --> ReviewedPr724 : PR u dev
@@ -3672,6 +3684,7 @@ component "generalInsurgentPlanner\n(garnizon svakog grada, napad na slabe grado
 component "generalGuerrillaPlanner\n(po jedan bataljon u grad ustanka)" as GuerrillaSpread882
 component "exileBudgetPolicy / budgetProposalService\n(ustanicka vlada: sve u vojsku)" as InsurgentBudget883
 component "uprisingMigrationPolicy\n(peti kanal selidbe, filter nacionalnosti)" as UprisingMigration884
+component "guerrillaWeaponRoom\n(loadPlanningWeaponRoom)" as GuerrillaWeaponRoom881
 GuerrillaWeaponRoom881 --> InsurgencyRepo881
 GuerrillaWeaponRoom881 --> RebelScale881
 RebelFormation881 --> RebelScale881 : army.formationScale
@@ -3679,7 +3692,6 @@ InsurgentAi882 --> GuerrillaAi701 : isti princip izbjegavanja bitaka
 GuerrillaSpread882 --> GuerrillaAi701
 InsurgentBudget883 --> InsurgencyRepo881
 UprisingMigration884 --> InsurgencyRepo881 : economy turn (insurgencies)
-component "guerrillaWeaponRoom\n(loadPlanningWeaponRoom)" as GuerrillaWeaponRoom881
 
 ' REQ-SW-895: grupisanje naoruzanja po tipu
 component "Weapon Type Consolidation\n(Grupisi naoruzanje po tipu: sto manje razlicitih tipova po jedinici,\nkomad za komad medju jedinicama iste zone; jedinica, holding, vojska; Issue #363; REQ-SW-895)" as WeaponConsolidation895
@@ -4177,8 +4189,7 @@ RelationsTabs626 --> StateDossier883 : registar, filter i stara adresa kartice
 ' REQ-SW-1289: javni pregled diplomatije (#688)
 component "Svijet / Odnosi i sporazumi" as WorldDiplomacy688
 component "GET /diplomacy?view=public" as PublicDiplomacy688
-component "Karta javnih odnosa
-(izbor i fokus prate granice država, #754)" as WorldRelations709
+component "Karta javnih odnosa\n(izbor i fokus prate granice država, #754)" as WorldRelations709
 WorldDiplomacy688 --> PublicDiplomacy688 : države, odnosi i važeći sporazumi
 WorldDiplomacy688 --> WorldRelations709 : javni odnosi svih država i izbor iz HUD-a ili adrese (#714)
 WorldRelations709 --> MapPreview954 : zvanične granice postojeće mape (#709)
@@ -4230,8 +4241,8 @@ StateDesk653 --> DeskContext860 : ime, puno zaglavlje, povratak i Ustanak (REQ-S
 StateDesk653 --> StateOverview653 : izabrana država, grafikon razvoja i pokazatelji
 component "Razvoj države\nStateDevelopmentCard / stateDevelopmentUi\n(REQ-SW-1424)" as StateDevelopment1011
 StateOverview653 --> StateDevelopment1011 : izabrani pokazatelj, Statistika, mapa za susjede
-StateDevelopment1011 --> ChronicleMilestones1011 : GET /chronicle/states/:stateId/milestones
 component "stateMilestonesService / homeStoryMatcher\n(REQ-SW-1424)" as ChronicleMilestones1011
+StateDevelopment1011 --> ChronicleMilestones1011 : GET /chronicle/states/:stateId/milestones
 StateOverview653 --> TakeoverRow928 : dno Pregleda kad je dostupno (details + GameModal)
 StateDesk653 --> StateTerritory653 : gradovi, fabrike, postojeća prava
 StateTerritory653 <--> StateCity653 : tačan predmet, povratak sa izborom i opsegom
@@ -4248,10 +4259,8 @@ StatePeople746 --> PeopleEdu823 : dijagnostika odliva, znanje i istorija inženj
 StatePeople746 <--> StateCity653 : grad, univerziteti i sačuvani izbor
 
 ' REQ-SW-1296: sljedeći obračun izabrane države (#631)
-component "Ekonomija Komandnog stola
-(obračun, raspodjela, Knjiga, dugovi, obaveze)" as EconomyDesk631
-component "Finansijski zapis izabrane države
-(useStateFinances, GET /finances)" as FinanceScope631
+component "Ekonomija Komandnog stola\n(obračun, raspodjela, Knjiga, dugovi, obaveze)" as EconomyDesk631
+component "Finansijski zapis izabrane države\n(useStateFinances, GET /finances)" as FinanceScope631
 component "Pregled obračuna i dosije stavke" as Settlement631
 EconomyDesk631 --> FinanceScope631 : ID simulacije i države
 EconomyDesk631 --> Settlement631 : riznica, prilivi, plaćanja, budžeti
@@ -4259,59 +4268,45 @@ EconomyDesk631 --> LedgerUrl1193 : Knjiga i prečice
 Settlement631 --> EconomyDesk631 : odredište dostupno u opsegu
 
 ' REQ-SW-1297: tokovi Ekonomije na Komandnom stolu (#632)
-component "Raspodjela i prenos
-(stanje, nacrt, posljedice, potvrda)" as BudgetDesk632
-component "Dosije stavke Knjige
-(vrsta, period, zapis i povezani podaci)" as LedgerDesk632
+component "Raspodjela i prenos\n(stanje, nacrt, posljedice, potvrda)" as BudgetDesk632
+component "Dosije stavke Knjige\n(vrsta, period, zapis i povezani podaci)" as LedgerDesk632
 EconomyDesk631 --> BudgetDesk632 : nacrt u opsegu države
 EconomyDesk631 --> LedgerDesk632 : adresa vrste, perioda i stavke
 BudgetDesk632 --> FinanceScope631 : postojeće mutacije i povrat budžeta
 LedgerDesk632 --> FinanceScope631 : knjiženi i procijenjeni iznosi, transakcije
 
 ' REQ-SW-1298: puna radna stranica Odbrane (#633)
-component "Odbrana
-(Pregled, Mandat, Potrošnja, Budžeti vojski, Izvan države, Izvještaj, Istorija;
-stara ?tab=armies -> Budžeti vojski, REQ-SW-1320;
-Budžeti vojski: DefenseArmyBudgets u rasporedu Raspodjele, REQ-SW-1325)" as DefenseDesk633
-component "Vlada i Vojska
-(isti cilj, povratna adresa)" as DefenseEntries633
-component "Mandat, odluke i finansije države
-(postojeći zapisi i ovlašćenja)" as DefenseRecords633
+component "Odbrana\n(Pregled, Mandat, Potrošnja, Budžeti vojski, Izvan države, Izvještaj, Istorija;\nstara ?tab=armies -> Budžeti vojski, REQ-SW-1320;\nBudžeti vojski: DefenseArmyBudgets u rasporedu Raspodjele, REQ-SW-1325)" as DefenseDesk633
+component "Vlada i Vojska\n(isti cilj, povratna adresa)" as DefenseEntries633
+component "Mandat, odluke i finansije države\n(postojeći zapisi i ovlašćenja)" as DefenseRecords633
 DefenseEntries633 --> DefenseDesk633 : izabrana država i povratak
 DefenseDesk633 --> DefenseRecords633 : mandate/defense, government, finances
 
 ' REQ-SW-1299: uređivač mandata Odbrane (#634)
-component "Radni prostor mandata Odbrane
-(spisak, važi sada, nacrt i procjena)" as DefenseEditor634
+component "Radni prostor mandata Odbrane\n(spisak, važi sada, nacrt i procjena)" as DefenseEditor634
 DefenseDesk633 --> DefenseEditor634 : izabrana smjernica
 DefenseEditor634 --> DefenseRecords633 : postojeći POST opcije i dozvole
 
 ' REQ-SW-1300: radni prostor Vlade (#635)
 ' REQ-SW-1421 i REQ-SW-1422: okrugli sto i prozor ministra (#1016, #1017)
-component "Okrugli sto vlade
-(mjesta, odluke u sredini, zamjena ministara)" as CabinetDesk635
-component "Prozor ministra
-(nosilac, odluke, smjernice, učinak i plan, istorija)" as MinistryDesk635
+component "Okrugli sto vlade\n(mjesta, odluke u sredini, zamjena ministara)" as CabinetDesk635
+component "Prozor ministra\n(nosilac, odluke, smjernice, učinak i plan, istorija)" as MinistryDesk635
 CabinetDesk635 --> Government624 : postojeći zapis, akcije i prava
 CabinetDesk635 --> MinistryDesk635 : izabrano mjesto
 MinistryDesk635 --> Government624 : mandat, nacrt i odluke ministra
 MinistryDesk635 --> DefenseDesk633 : „Otvori Odbranu“ i povratak
 
 ' REQ-SW-1301: radna mapa Komandnog stola (#636)
-component "Radna mapa
-(komande, legenda i jedan inspektor)" as MapDesk636
-component "Postojeći CanvasMapFrame
-(vidljivost, kamera i odabir)" as MapCanvas636
+component "Radna mapa\n(komande, legenda i jedan inspektor)" as MapDesk636
+component "Postojeći CanvasMapFrame\n(vidljivost, kamera i odabir)" as MapCanvas636
 MapDesk636 --> MapCanvas636 : sloj, vidljivi predmet i fokus
 component "Geometrija platna i gustina rastera (#745, #764)" as MapPointer745
 MapCanvas636 --> MapPointer745 : pokazivač u logičkim pikselima, raster u fizičkim
 MapDesk636 --> StateSection621 : dosije i povratna adresa
 
 ' REQ-SW-1302: registar i detalj vojske (#637)
-component "Registar vojski Komandnog stola
-(opseg, filter, sortiranje, izabrani red)" as ArmyRegistry637
-component "Detalj vojske
-(putanja čvora, raspored i inventar)" as ArmyDesk637
+component "Registar vojski Komandnog stola\n(opseg, filter, sortiranje, izabrani red)" as ArmyRegistry637
+component "Detalj vojske\n(putanja čvora, raspored i inventar)" as ArmyDesk637
 ArmyRegistry637 --> ArmyDesk637 : ovlašćena vojska i kontekst povratka
 ArmyDesk637 --> MapDesk636 : povratak na mapu
 
@@ -4376,8 +4371,7 @@ component "Čitač / novine koje se listaju (REQ-SW-1379)" as ChronicleReader130
 ChronicleDesk1308 --> ChronicleAtlas1081 : iste adrese i upiti arhive
 ChronicleDesk1308 --> ChronicleRegister1308 : aktivni filteri, izbor
 ChronicleDesk1308 --> ChronicleReader1308 : izdanje i redoslijed
-component "Zajednički novinski list
-(naslovna vijest, rubrike, kratke vijesti)" as ChroniclePaper759
+component "Zajednički novinski list\n(naslovna vijest, rubrike, kratke vijesti)" as ChroniclePaper759
 ChronicleReader1308 --> ChroniclePaper759 : arhivsko izdanje
 ChroniclePaper759 --> Fonts951 : lokalni Newsreader za naslove i prozu (#771)
 ChroniclePaper759 --> ChronicleAtlas1081 : javni članci i pregled tema
@@ -4661,13 +4655,11 @@ TurnTaskViews879 --> TurnTasks879 : GET multiplayer/command-summary (tasks)
 TurnTasks879 --> DB : odluke, ponude, vlada, vojske, kase, gradovi
 
 ' REQ-SW-1402: privremena debug oznaka stranice (#991, uklanjanje #992)
-component "PausePageLabel
-(oznaka stranice, Kopiraj)" as PausePageLabel1402
+component "PausePageLabel\n(oznaka stranice, Kopiraj)" as PausePageLabel1402
 PauseMenu572 --> PausePageLabel1402 : pagePath
 
 ' REQ-SW-1403: redoslijed scenarija i sklopljen red Uskoro (#936)
-component "ScenarioSoonToggle + groupScenariosByStatus
-(spremni, traže dopunu, sklopljeno Uskoro)" as ScenarioOrder936
+component "ScenarioSoonToggle + groupScenariosByStatus\n(spremni, traže dopunu, sklopljeno Uskoro)" as ScenarioOrder936
 Library960 --> ScenarioOrder936
 WizardScenario961 --> ScenarioOrder936
 

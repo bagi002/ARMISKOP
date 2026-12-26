@@ -41,6 +41,7 @@ jobs:
       testovi: ${{ steps.plan.outputs.testovi }}
       staticka: ${{ steps.plan.outputs.staticka }}
       build: ${{ steps.plan.outputs.build }}
+      docs: ${{ steps.plan.outputs.docs }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -153,4 +154,37 @@ jobs:
         with:
           name: igra-${{ inputs.oznaka }}
           path: frontend/dist
+          retention-days: 7
+
+  dokumentacija:
+    name: Dokumentacija
+    needs: plan
+    if: needs.plan.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: ${{ env.SPISAK }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: PlantUML i već iscrtani dijagrami
+        uses: actions/cache@v5
+        with:
+          path: |
+            Docs/sphinx/_alati/plantuml.jar
+            Docs/sphinx/_gen/arhitektura/slike
+          key: dijagrami-${{ hashFiles('Docs/sphinx/izgradi.sh', 'Docs/sphinx/izvori/**', 'Docs/architecture/*.puml') }}
+          restore-keys: dijagrami-
+      - name: Graphviz
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq graphviz
+      - name: Izgradi Sphinx-Needs dokumentaciju
+        run: Docs/sphinx/izgradi.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dokumentacija-${{ inputs.oznaka }}
+          path: Docs/build/html
           retention-days: 7

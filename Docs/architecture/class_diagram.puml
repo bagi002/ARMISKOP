@@ -7131,6 +7131,25 @@ class NivoTesta1465 <<ci/nivoi.mjs>> {
 }
 PlanProvjera1465 --> GrafZavisnosti1465
 NivoTesta1465 --> GrafZavisnosti1465 : samo uvozi
+' REQ-SW-1466: objekti dokumentacije
+class HighLevelZahtjev1466 <<req>> {
+  +id, title, status
+}
+class SoftverskiZahtjev1466 <<sreq>> {
+  +id, title, status
+  +refines, pominje[]
+}
+class CjelinaArhitekture1466 <<arh>> {
+  +id, title, slika
+  +prikazuje[]
+}
+class FajlSaTestovima1466 <<test>> {
+  +id, nivo
+  +provjerava[]
+}
+SoftverskiZahtjev1466 --> HighLevelZahtjev1466 : refines
+CjelinaArhitekture1466 --> SoftverskiZahtjev1466 : prikazuje
+FajlSaTestovima1466 --> SoftverskiZahtjev1466 : provjerava
 class FeedbackIssueBody724 <<Util>> {
   buildGithubIssueBody
   parseLegacyFeedbackMarkdown
@@ -11333,12 +11352,20 @@ class BattleRoomUi627 <<module>> {
   +buildBattleDecisions({detail, canAct})
 }
 class SimulationBattleDetailView627 <<React>>
-class BattleRoomHeader627 <<React>> { WarCommandHead (REQ-SW-958; ranije DossierHeader) }
-class BattleFrontBand627 <<React>> { SVG front + suprotstavljeni stubici }
+class BattleRoomHeader627 <<React>> {
+  WarCommandHead (REQ-SW-958; ranije DossierHeader)
+}
+class BattleFrontBand627 <<React>> {
+  SVG front + suprotstavljeni stubici
+}
 class BattleDecisionsPanel627 <<React>>
 class BattleRoundTimeline627 <<React>>
-class BattleLossesPanel627 <<React>> { DataTable }
-class BattleForcePanel627 <<React>> { DataTable + jedinice }
+class BattleLossesPanel627 <<React>> {
+  DataTable
+}
+class BattleForcePanel627 <<React>> {
+  DataTable + jedinice
+}
 SimulationBattleDetailView627 --> BattleRoomUi627
 SimulationBattleDetailView627 --> BattleRoomHeader627
 SimulationBattleDetailView627 --> BattleFrontBand627
@@ -13303,6 +13330,7 @@ note bottom of SecessionCoalitionService860
   secession_foreign_lobby +3) i ceka saveznike. Javno: samo neutralna vijest
   diplo_secession_talks pri prvom kontaktu para (REQ-SW-892), ishod se ne vidi;
   dogadjaji odnosa su skriveni od ostalih (PRIVATE_RELATION_KINDS).
+end note
 
 ' REQ-SW-855..858 (Issue #337)
 class ConfederationFundingPolicy855 <<shared>> {
