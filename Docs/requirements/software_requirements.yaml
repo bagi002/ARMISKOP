@@ -21207,3 +21207,27 @@
     obaraju neispravan YAML, ponovljen ID, nepoznat status, nepostojeći `refines`, sintaksna greška u PUML-u i svako Sphinx
     upozorenje. PR gradi dokumentaciju kad se promijeni neki njen izvor. Pri izdanju ide na GitHub Pages, u folder
     `dokumentacija/`, a ostale objavljene stranice ostaju na svojim adresama.
+
+- id: REQ-SW-1467
+  name: Noćna provjera grana dev i main
+  status: In Review
+  refines: REQ-001
+  description: >
+    Issue #1091. Workflow `Noćna provjera` svake noći i na zahtjev provjerava dev i main kroz iste korake kao PR, ali bez izbora:
+    cijela statička analiza, svi testovi sva tri nivoa, build sa probom pokretanja i dokumentacija. Uz to mjeri pokrivenost
+    koda testovima i u sažetku navodi pakete sa poznatim propustom visoke ili kritične ozbiljnosti; propust u paketu ne obara
+    provjeru. Pad otvara tiket „Noćna provjera ne prolazi“ (Bug, High, oznaka `nocna-provjera`) sa spiskom palih poslova. Dok je
+    tiket otvoren, sljedeći pad ga dopunjava, a prolaz ga zatvara.
+
+- id: REQ-SW-1468
+  name: Izdanje nove verzije kroz GitHub Actions
+  status: In Review
+  refines: REQ-001
+  description: >
+    Issue #1092. Dopuna REQ-SW-724. Workflow `Izdanje` se pokreće ručno, sa izborom minor, patch ili major i probom koja ništa ne
+    objavljuje. Provjerava dev kroz sve korake, podiže verziju u `VERSION`, README-u i paketima, spaja dev u main i zajedno
+    šalje obje grane i tag. Zatim pravi GitHub Release sa bilješkama iz naslova commit-a po tiketu, izgrađenim frontendom i
+    dokumentacijom, i mijenja folder `dokumentacija/` na GitHub Pages. Kada PR iz dev u main donese nov `VERSION`, isti koraci
+    se pokreću sami, bez podizanja verzije i spajanja. Ništa se ne objavljuje ako provjera padne, ako tag već postoji ili ako se dev
+    promijenio dok su provjere trajale. Izmjene u `.github/workflows` stižu na main samo kroz PR, jer ih ugrađeni token ne smije
+    upisati; ručno izdanje tada staje na početku i to objašnjava.

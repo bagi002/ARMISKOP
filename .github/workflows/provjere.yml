@@ -16,6 +16,10 @@ on:
         description: Kratko ime u nazivima priloga, različito za svaki poziv u istom pokretanju.
         type: string
         default: izmjene
+      verzija:
+        description: Verzija koju dokumentacija nosi u naslovu. Prazno znači ona iz fajla VERSION.
+        type: string
+        default: ''
       pokrivenost:
         description: Izmjeri pokrivenost koda testovima.
         type: boolean
@@ -182,6 +186,8 @@ jobs:
       - name: Graphviz
         run: sudo apt-get update -qq && sudo apt-get install -y -qq graphviz
       - name: Izgradi Sphinx-Needs dokumentaciju
+        env:
+          ARMISKOP_VERZIJA: ${{ inputs.verzija }}
         run: Docs/sphinx/izgradi.sh
       - uses: actions/upload-artifact@v7
         with:

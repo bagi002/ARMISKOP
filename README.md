@@ -2530,6 +2530,11 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
 oba smjera, sa stranom Sljedivost. Treba Python 3, Java i Graphviz; PlantUML i Python pakete skripta sama preuzima.
 Pri svakom izdanju dokumentacija se objavljuje na https://bagi002.github.io/ARMISKOP/dokumentacija/ (REQ-SW-1466).
 
+## Izdanje nove verzije
+Na GitHub-u: Actions → **Izdanje** → *Run workflow* → vrsta izdanja. Workflow provjeri `dev`, podigne verziju, spoji `dev` u
+`main`, napravi tag i GitHub Release i objavi dokumentaciju (REQ-SW-1468). Sa uključenom **Probom** ništa ne objavljuje.
+**Noćna provjera** svake noći pokreće sve provjere na `dev` i `main` (REQ-SW-1467). Detalji: `CONTRIBUTING.md`.
+
 ## Mir u ratu za nezavisnost
 
 U detaljima rata otvori mirovni sporazum. Za trajni mir izaberi priznanje
