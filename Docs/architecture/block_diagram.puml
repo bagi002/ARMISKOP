@@ -5219,4 +5219,11 @@ Clearance1493 --> Core1490 : posljednji model
 Modernization1495 --> Limits1483 : granica, maksimum i penal
 DevelopmentDesk1496 --> DevelopmentView1496 : GET /companies/:id
 DevelopmentView1496 --> Roles1489
+
+' REQ-SW-1497: prostor jedinica RV i PVO bez formacije (#1118)
+component "Domeni i članovi podjele\n(shared: zoneDomains, listZoneMembers, holdsLoneZone)" as LoneZones1118
+component "Spisak uz kartu\n(FormationListTask, FormationListRow)" as ZoneList1118
+StateZones1020 --> LoneZones1118 : u avijaciji i PVO dijele i jedinice bez formacije
+ArmyTerritory1020 --> LoneZones1118 : ko drži prostor na nivou
+ZoneList1118 --> ArmyTerritory1020 : boja prostora i red za jedinicu bez formacije
 @enduml

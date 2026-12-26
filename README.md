@@ -227,6 +227,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Armije. Klik na teritoriju bira formaciju i tada se vide njene jedinice; „Jedinice“ prikazuje sve. „Reorganizacija“ u spisku formacija nudi „Male izmjene“, „Novi
   sastav“ i „Premještanje“ dalekih jedinica u bliži grad; „Sada / Poslije“ pokazuje ishod prije potvrde. Izabrana jedinica
   prelazi u drugu formaciju sa „Premjesti“ ili „Prebaci ovdje“ u spisku formacija.
+- **Prostor u RV i PVO** (REQ-SW-1497): na Karti, uz „RV i PVO“, biraš Avijaciju ili PVO. Svoj prostor ima i eskadrila ili PVO
+  bataljon koji nije ni u jednoj formaciji. Izbor jedinice sam prebacuje kartu na njen rod i ističe prostor koji pokriva.
 - **Prostor formacije** (REQ-SW-1377): na Karti izaberi brigadu ili diviziju, pa „Zadaj prostor“ i zaokruži ga mišem. Svaka
   brigada dobija svoj povezan dio, a jedinice gradove u njemu; potvrda šalje sve odjednom. Zadati
   prostor je isprekidana linija, a obojeno ostaje ono što formacija drži dok jedinice ne stignu. „Rasporedi ponovo“ vraća jedinice
@@ -1756,7 +1758,7 @@ Na stranici vojske klikni olovku ✎ pored naslova, upiši novo ime i potvrdi sa
   (blago zasjencena i sa obrisom), a panel pise "Zona odgovornosti: <naziv>". Najvise formacije drzave dijele svu
   teritoriju koju drzava drzi; svaka formacija dijeli svoju zonu medju podredjenima bez preklapanja, srazmjerno
   snazi i prema njihovom polozaju na mapi. Bataljon nema zonu, a samostalni bataljon pored formacija ne pokriva
-  teritoriju (Issue #665). Vazdusne formacije (avioni i helikopteri), samostalne PVO formacije i kopnene
+  teritoriju (Issue #665); u avijaciji i PVO jedinica bez formacije ima svoju zonu (Issue #1118, REQ-SW-1497). Vazdusne formacije (avioni i helikopteri), samostalne PVO formacije i kopnene
   formacije imaju nezavisna pokrivanja teritorije — ne dijele zonu jedne sa drugima, dok PVO unutar kopnene
   formacije ostaje u njenoj zoni (Issue #672, #678). Isto vazi i u mjesovitoj vazduhoplovnoj diviziji RV i PVO
   (helikopterski puk i PVO brigada): puk ostaje u vazdusnom, a brigada u PVO pokrivanju, dok je zona divizije

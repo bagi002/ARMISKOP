@@ -21520,3 +21520,19 @@
     Issue #1115. Pregled kompanije ima odjeljak „U razvoju“: naziv i uloga modela, kategorija, vrsta projekta, generacija i datum
     izlaska. Kartica proizvoda i tabela razvojnih projekata prikazuju ulogu, godinu modela i generaciju. Generacija je redni broj
     osnovnog modela kompanije u kategoriji, a početna ponuda je prva. Podaci dolaze u GET /simulations/:simulationId/companies/:companyId.
+
+- id: REQ-SW-1497
+  name: Karta RV i PVO pokazuje prostor svake jedinice
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1118. Dopuna REQ-SW-1246 i REQ-SW-1432. U avijaciji i PVO prostor drži i jedinica koja nije ni u jednoj formaciji:
+    PVO bataljoni i eskadrile stoje po gradovima i bazama, pa ih je malo u brigadama i pukovima. Takva jedinica dijeli teritoriju
+    države sa formacijama svog roda, po istom računu i bez preklapanja, i ima svoju boju i naziv na karti. Samostalni PVO bataljon
+    pripada PVO podjeli, a ne kopnenoj; PVO unutar kopnene formacije ostaje u njenom prostoru. U kopnenoj vojsci samostalni
+    bataljon pored brigada i dalje nema svoj prostor.
+    Izbor jedinice ili više jedinica istog roda prebacuje kartu na taj rod, pa se odmah vidi prostor izabranog PVO bataljona ili
+    prostor brigade u kojoj je; miješan izbor ne mijenja prikaz. Uz „Avijacija“ i „PVO“ stoji koliko ih drži prostor. Prvi nivo se
+    u RV i PVO zove „Pukovi i brigade“. Spisak „Formacije“ uz kartu navodi i jedinice bez formacije, sa bojom prostora i gradom u
+    kojem su. Na glavnoj mapi klik na takvu jedinicu iscrtava njenu zonu odgovornosti, istu kao na karti vojske.
+    Prostor se i dalje zadaje samo formaciji, pa se granica jedinice bez formacije ne pomjera mišem.
