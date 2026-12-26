@@ -230,7 +230,7 @@ test('zamjena ministara se bira na stolu, čuva nacrt pri odbijanju i šalje jed
   assert.ok(seat(view, 'education').hasAttribute('disabled'));
   for (const post of ['industry', 'finance']) {
     await click(seat(view, post));
-    await click(button(document.querySelector('[role="dialog"]').querySelector('.gov-candidate'), 'Imenuj'));
+    await click(button(document.querySelector('[role="dialog"]').querySelector('.gov-candidates').querySelector('.gov-candidate'), 'Imenuj'));
     assert.match(seat(view, post).textContent, /Nacrt zamjene/);
   }
   await click(button(container, 'Rekonstruiši vladu'));
