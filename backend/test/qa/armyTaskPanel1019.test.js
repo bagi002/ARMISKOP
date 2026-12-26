@@ -9,7 +9,7 @@ const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../../fronte
 const style = (name) => readFileSync(new URL(`../../../frontend/src/styles/${name}`, import.meta.url), 'utf8');
 const Details = load('pages/SimulationArmyDetailsPage.jsx').default;
 const { MultiplayerProvider } = load('context/MultiplayerContext.jsx');
-const { describeBestMode, listMainActions, resolveTask } = load('utils/armyTaskUi.js');
+const { describeBestMode, resolveAreaError, resolveTask } = load('utils/armyTaskUi.js');
 const { listTaskActions } = load('utils/armyNodeActionsUi.js');
 const { resolveFrame } = load('utils/armyFormationMapUi.js');
 const { Routes, Route } = requireFrontend('react-router-dom');
@@ -89,9 +89,7 @@ test('bez izbora ploča kaže šta se može, a svaka radnja ima svoju ploču i p
   await pick(21);
   assert.match(title(), /21\. BATALJON/);
   const main = [...panel().querySelector('.ks-task-main').querySelectorAll('button')];
-  assert.deepEqual(main.map((entry) => entry.textContent), ['Premjesti', 'Zadaj prostor', 'Nova formacija', 'Još']);
-  assert.ok(main[1].hasAttribute('disabled'));
-  assert.match(panel().querySelector('.ks-task-blocked').textContent, /Prostor traži kartu/, 'zabranjena radnja ima razlog');
+  assert.deepEqual(main.map((entry) => entry.textContent), ['Premjesti', 'Nova formacija', 'U rezervni sastav', 'Popuni', 'Modernizuj', 'Izmijeni', 'Još']);
   for (const [name, expected] of [['Premjesti', 'Premjesti'], ['Nova formacija', 'Nova formacija'], ['Još', 'Još radnji']]) {
     await click(findButton(panel(), name));
     assert.equal(title(), expected);
@@ -150,13 +148,13 @@ test('posao ploče: jedan u svakom trenutku, a prekinuto crtanje i drugi prikaz 
   assert.equal(resolveTask({ home: 'list', step: 'area', hasSelection: true, hasArea: true }), 'area');
 });
 
-test('glavne radnje imaju razlog zabrane, a sve rijetke radnje čvora ostaju u „Još“', () => {
+test('prostor ima razlog zabrane, a sve rijetke radnje čvora ostaju u „Još“', () => {
   const groupsById = new Map(groups.map((group) => [group.id, group]));
-  const errors = (roots, area = {}, hasMap = true) => listMainActions({ index: { groupsById }, roots, rows: [{ id: 2, unitCount: 2 }], area, hasMap }).map(({ error }) => error);
-  assert.deepEqual(errors([2], { isAvailable: true }), ['', '', '']);
-  assert.match(errors([2, 3])[1], /samo jednoj formaciji/);
-  assert.match(errors([21])[1], /ne pojedinačnoj jedinici/);
-  assert.ok(errors([1]).every(Boolean), 'vid vojske se ne premješta');
+  const areaError = (roots, area = {}, hasMap = true) => resolveAreaError({ index: { groupsById }, roots, rows: [{ id: 2, unitCount: 2 }], area, hasMap });
+  assert.equal(areaError([2], { isAvailable: true }), '');
+  assert.match(areaError([2], {}, false), /traži kartu/);
+  assert.match(areaError([2, 3]), /samo jednoj formaciji/);
+  assert.match(areaError([21]), /ne pojedinačnoj jedinici/);
   const handlers = Object.fromEntries(['onEditGroup', 'onCreateChild', 'onConvertGroup', 'onGroupArmyTransfer', 'onSetGroupFormation', 'onDisbandUnit', 'onDeleteGroup', 'onPullFromLessElite', 'onConsolidateWeapons'].map((key) => [key, () => {}]));
   const keysOf = (node, childCount) => listTaskActions({ node, childCount, groups, simulationId: 7, handlers, transfer: { hasStacks: true, open() {} } }).flatMap(({ items }) => items.map(({ key }) => key));
   const unitKeys = keysOf(groupsById.get(21), 0);

@@ -156,7 +156,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Država → Teritorija | registar gradova ili fabrika lijevo, pokazatelji i dostupne odluke desno; povratak iz dosijea zadržava registar, filter, sortiranje i fokus na stavci |
 | Odnosi | kartice Države, Pregovori i Arhiva; registar država lijevo (republike su jedan red koji se otvara), desno dosije sa skalom odnosa (REQ-SW-1450) i odjeljcima Odnos, Sporazumi, Ambasada, Sunarodnici i Istorija |
 | Vojska → Pregled | tri ploče: koga imam (jedinice po vrsti, ljudi po sastavu), šta mi fali (ima, treba, stvarno fali i jedno dugme), koliko vrijedi (poeni po vidu i po vrsti naoružanja) i košta |
-| Vojska → Raspored | zaglavlje sa prikazom i vidom vojske, desno jedna ploča posla od 400 px. Stablo: organizacija lijevo, jednim klikom preko cijelog ekrana. Karta: preko cijele površine, a zaglavlje, ploča i alatke su na njoj. Spisak: jedinice po formacijama, pa mala karta |
+| Vojska → Raspored | zaglavlje sa prikazom i vidom vojske, desno jedna ploča posla od 400 px, sa brzim radnjama prema prikazu (REQ-SW-1469). Stablo: organizacija lijevo, jednim klikom preko cijelog ekrana. Karta: preko cijele površine, a zaglavlje, ploča i alatke su na njoj. Spisak: jedinice po formacijama, pa mala karta |
 | Bitka | odnos snaga i odluke lijevo, mapa fronta desno; ispod tok bitke i gubici |
 | Tuđa država | odnos, radnja prema odnosu, grafikon i ambasada lijevo (za republiku iz konfederacije njeni uslovi); desno „Mi i oni“ i nacionalnosti; javni podaci u traci |
 | Pregovori | primljeni, poslati i završeni predmeti lijevo, uslovi i posljedice izabranog predmeta desno |

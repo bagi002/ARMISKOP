@@ -48,9 +48,7 @@ function ArmyFormationsView({ army, commandCenter, nodeActions, incomingByNode, 
   };
   const center = (target = 'army') => setCenterRequest(({ key }) => ({ key: key + 1, target }));
   const openMap = () => onLayoutChange('map');
-  // „Zadaj prostor“ iz Stabla i Spiska prelazi na Kartu i odmah počinje crtanje.
   const openArea = () => {
-    if (!isMap) { center('selection'); openMap(); }
     work.open('area');
     if (!area.saved) area.draw();
   };
@@ -58,7 +56,7 @@ function ArmyFormationsView({ army, commandCenter, nodeActions, incomingByNode, 
     work, area, borders, army, commandCenter, nodeActions, incomingByNode, simulationId, isSaving, isMap, isTree, panelRef, onArea: openArea, onBatch: onGroupBatch, onMove: moveTo,
     onCreateFormation: createFormation, onOpenMap: openMap, onOpenWeapons, onOpenProcurement
   };
-  const showSelection = () => { center('selection'); if (isTree) openMap(); };
+  const showSelection = () => { center('selection'); openMap(); };
 
   return (
     <div className={`ks-formation-desk ${isMap ? 'is-map' : isTree ? 'is-tree' : 'is-list'}${isFull ? ' is-full' : ''}`}>
@@ -75,9 +73,9 @@ function ArmyFormationsView({ army, commandCenter, nodeActions, incomingByNode, 
       ) : null}
       {isMap ? <ArmyMapDesk {...panel} centerRequest={centerRequest} onCenter={center} onLockChange={setMapLocked} /> : null}
       {isFull && hasSelection ? (
-        <ArmyTreeActions ref={panelRef} formations={formations} commandCenter={commandCenter} nodeActions={nodeActions} isSaving={isSaving} onMove={moveTo} onCreateFormation={createFormation} />
+        <ArmyTreeActions ref={panelRef} formations={formations} commandCenter={commandCenter} nodeActions={nodeActions} isSaving={isSaving} onBatch={onGroupBatch} onMove={moveTo} onCreateFormation={createFormation} />
       ) : null}
-      {isFull || isMap ? null : <ArmyTaskPanel {...panel} onCenter={showSelection} onTargetOrder={isTree ? showSelection : null} />}
+      {isFull || isMap ? null : <ArmyTaskPanel {...panel} onCenter={showSelection} onShow={isTree ? null : () => center('selection')} />}
       <p className="visually-hidden" role="status">{hasSelection ? `Izabrano grupa: ${formatRoundedNumber(summary.roots.length)}` : ''}</p>
     </div>
   );

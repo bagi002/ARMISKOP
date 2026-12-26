@@ -33,8 +33,10 @@ function listNodeMenuActions({ node, childCount, groups, handlers }) {
   ].filter(Boolean);
 }
 
+const supplyItem = (onOpen) => (onOpen ? { key: 'supply', icon: '⛁', label: 'Popuna, elitnost i automatska popuna', description: 'Ima, treba i fali po vrsti naoružanja', onClick: onOpen } : null);
+
 // Sve radnje jednog izabranog čvora, složene po poslu, za ploču „Još radnji“ (REQ-SW-1417).
-function listTaskActions({ node, childCount, groups, simulationId, isSaving = false, handlers, transfer = null, onUpgrade, onOpenWeapons, onOpenProcurement }) {
+function listTaskActions({ node, childCount, groups, simulationId, isSaving = false, handlers, transfer = null, onUpgrade, onOpenWeapons, onOpenProcurement, onOpenSupply = null }) {
   const menu = Object.fromEntries(listNodeMenuActions({ node, childCount, groups, handlers }).map((item) => [item.key, item]));
   const isHolding = node.type === 'holding';
   const wait = (item) => (item && isSaving && !item.disabledReason ? { ...item, disabledReason: 'Sačekaj da se prethodna izmjena sačuva.' } : item);
@@ -53,6 +55,7 @@ function listTaskActions({ node, childCount, groups, simulationId, isSaving = fa
     {
       key: 'naoruzanje', label: 'Naoružanje',
       items: [
+        supplyItem(onOpenSupply),
         wait({ key: 'upgrade', icon: '▲', label: 'Modernizuj iz Rezerve', description: 'Slabije naoružanje se mijenja jačim iz Rezerve', onClick: onUpgrade }),
         handlers.onPullFromLessElite ? wait({ key: 'pull', icon: '★', label: 'Uzmi od manje elitnih', description: 'Jače naoružanje dolazi iz manje elitnih jedinica, a slabije ide njima', onClick: () => handlers.onPullFromLessElite(node) }) : null,
         transfer ? { key: 'transfer', icon: '+', label: 'Prebaci iz Rezerve', description: 'Izaberi vrstu i količinu za ovu jedinicu', disabledReason: transfer.hasStacks ? '' : 'Rezerva je prazna', onClick: transfer.open } : null,
@@ -67,23 +70,17 @@ function listTaskActions({ node, childCount, groups, simulationId, isSaving = fa
   return sections.map((section) => ({ ...section, items: section.items.filter(Boolean) }));
 }
 
-// Više izabranih grupa: samo radnje koje važe za sve njih odjednom. counts je broj jedinica koje mogu promijeniti sastav.
-function listBatchTaskActions({ counts, isSaving = false, onUpgrade, onSetFormation, onOpenProcurement }) {
+// Više izabranih grupa: samo radnje koje važe za sve njih odjednom. Sastav im se mijenja brzom radnjom (REQ-SW-1469).
+function listBatchTaskActions({ isSaving = false, onUpgrade, onOpenProcurement, onOpenSupply = null }) {
   const wait = isSaving ? 'Sačekaj da se prethodna izmjena sačuva.' : '';
   return [
     {
-      key: 'sastav', label: 'Sastav',
-      items: [
-        { key: 'reserve', icon: 'R', label: `U rezervni sastav (${counts.reserve})`, description: 'Manje održavanje, ali jedinice ne idu u bitke', disabledReason: counts.reserve ? wait : 'Nijedna izabrana jedinica ne može u rezervni sastav.', onClick: () => onSetFormation('reserve') },
-        { key: 'activate', icon: 'A', label: `Aktiviraj (${counts.activate})`, description: 'Jedinice se vraćaju iz rezervnog sastava', disabledReason: counts.activate ? wait : 'Nijedna izabrana jedinica nije u rezervnom sastavu.', onClick: () => onSetFormation('activate') }
-      ]
-    },
-    {
       key: 'naoruzanje', label: 'Naoružanje',
       items: [
+        supplyItem(onOpenSupply),
         { key: 'upgrade', icon: '▲', label: 'Modernizuj iz Rezerve', description: 'Slabije naoružanje se mijenja jačim iz Rezerve', disabledReason: wait, onClick: onUpgrade },
         { key: 'procurement', icon: '›', label: 'Nabavke', description: 'Ugovori i naručivanje onoga što fali', onClick: onOpenProcurement }
-      ]
+      ].filter(Boolean)
     }
   ];
 }

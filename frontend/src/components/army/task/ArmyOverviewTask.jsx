@@ -11,8 +11,8 @@ import TaskFacts from './TaskFacts';
 import TaskPanel from './TaskPanel';
 
 const GUIDE = Object.freeze({
-  tree: 'Klikni karticu pa je premjesti, zadaj joj prostor ili od nje napravi novu formaciju. Ctrl dodaje u izbor, a dvoklik otvara naoružanje. Karticu možeš i prevući na drugu formaciju.',
-  list: 'Klikni red pa ga premjesti, zadaj mu prostor ili od njega napravi novu formaciju. Ctrl dodaje u izbor, Shift bira niz, a dvoklik otvara naoružanje. Red možeš i prevući na drugu formaciju.'
+  tree: 'Klikni karticu pa je premjesti, popuni, prebaci u rezervni sastav ili od nje napravi novu formaciju. Ctrl dodaje u izbor, a dvoklik otvara naoružanje. Karticu možeš i prevući na drugu formaciju. Kretanje i prostor formacije zadaješ na Karti.',
+  list: 'Klikni red pa ga premjesti, popuni, prebaci u rezervni sastav ili od njega napravi novu formaciju. Ctrl dodaje u izbor, Shift bira niz, a dvoklik otvara naoružanje. Red možeš i prevući na drugu formaciju. Kretanje i prostor formacije zadaješ na Karti.'
 });
 
 // Cijela vojska (REQ-SW-1370, REQ-SW-1417): šta se ovdje može uraditi, popuna iz Rezerve i prostorna provjera koja vodi na Kartu.

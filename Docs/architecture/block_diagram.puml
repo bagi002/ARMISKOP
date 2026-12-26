@@ -4554,6 +4554,13 @@ ArmyMap962 --> ArmyTask1019 : spisak formacija, prostor i reorganizacija
 ArmyTask1019 --> NodeActions1019 : „Još“
 ArmyTask1019 --> GroupBatch863 : premještanje, nova formacija, popuna
 ArmyTask1019 --> MovementUi351 : naređenja za izbor
+' REQ-SW-1469, REQ-SW-1470: brze radnje prema prikazu (#1088, #1087)
+component "Brze radnje izbora\n(armySelectionActionsUi, useSelectionActions, SelectionActions)" as QuickActions1088
+component "Naređenja na Karti\n(SelectionOrders)" as MapOrders1087
+ArmyTask1019 --> QuickActions1088 : Stablo i Spisak: sastav i popuna; Karta: prostor
+ArmyTask1019 --> MapOrders1087 : samo Karta
+QuickActions1088 --> GroupBatch863 : formation | refill | upgrade
+MapOrders1087 --> MovementUi351 : naređenje, pa cilj na karti ili grad iz spiska
 
 ' REQ-SW-1370 do REQ-SW-1374: stablo organizacije i kartice vojske (#951, #892, #916, #930)
 component "Stablo vojske\n(ArmyTree, okvir sa brojevima, prikaz preko cijelog ekrana)" as ArmyTree951

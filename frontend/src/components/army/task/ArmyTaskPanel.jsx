@@ -7,10 +7,11 @@ import MoreTask from './MoreTask';
 import MoveTask from './MoveTask';
 import ReorganizationTask from './ReorganizationTask';
 import SelectionTask from './SelectionTask';
+import SupplyTask from './SupplyTask';
 
 const TASKS = Object.freeze({
   army: ArmyOverviewTask, list: FormationListTask, reorganize: ReorganizationTask, selection: SelectionTask,
-  move: MoveTask, create: CreateTask, area: AreaTask, borders: BorderTask, more: MoreTask
+  move: MoveTask, create: CreateTask, area: AreaTask, borders: BorderTask, more: MoreTask, supply: SupplyTask
 });
 
 // Jedina ploča desno (REQ-SW-1417): u svakom trenutku nosi tačno jedan posao, pa se radnje nikad ne slažu jedna ispod druge.

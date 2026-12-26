@@ -108,9 +108,9 @@ test('više izabranih jedinica jednim zahtjevom prelazi u drugu i u novu formaci
   const target = [...container.querySelector('.ks-formation-targets').querySelectorAll('li')].find((entry) => entry.textContent.includes('3. BRIGADA'));
   await click(findButton(target, 'Prebaci'));
   assert.deepEqual(sent.at(-1), { action: 'move', moves: [{ groupId: 21, parentGroupId: 3 }, { groupId: 22, parentGroupId: 3 }], removeEmptied: false });
-  await click(findButton(panel(), 'Popuni iz Rezerve'));
+  await click(findButton(panel(), 'Popuni'));
   assert.deepEqual(sent.at(-1), { action: 'refill', groupIds: [21, 22] });
-  assert.match(panel().textContent, /Bez karte nema naređenja/);
+  assert.match(panel().textContent, /Položaj.*Beograd/);
 });
 
 test('greška mape ne zaustavlja spisak', async (t) => {
@@ -118,8 +118,9 @@ test('greška mape ne zaustavlja spisak', async (t) => {
   assert.match(view.container.querySelector('.ks-formation-map').textContent, /Karta nije učitana.*Mapa ne radi/);
   await pick('2. BRIGADA');
   assert.match(view.container.querySelector('.ks-formation-selection').querySelector('h2').textContent, /2\. BRIGADA/);
+  for (const label of ['Izmijeni', 'Modernizuj']) assert.ok(findButton(view.container.querySelector('.ks-formation-selection'), label), `brza radnja „${label}“`);
   await click(findButton(view.container, 'Još'));
-  for (const label of ['Izmijeni', 'Nova podgrupa', 'Pretvori u jedinicu', 'Prebaci u drugu vojsku', 'Modernizuj iz Rezerve', 'Cijelo naoružanje', 'Obriši čvor']) {
+  for (const label of ['Nova podgrupa', 'Pretvori u jedinicu', 'Prebaci u drugu vojsku', 'Cijelo naoružanje', 'Obriši čvor']) {
     assert.ok(findButton(view.container, label), `radnja „${label}“ ostaje dostupna`);
   }
 });

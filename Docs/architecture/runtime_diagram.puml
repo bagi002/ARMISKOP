@@ -7887,12 +7887,20 @@ alt ništa nije izabrano
   Task1019 --> Panel1019 : cijela vojska (Stablo, Spisak) ili spisak formacija (Karta)
   Panel1019 --> Player1019 : šta se ovdje može uraditi
 else izabrane jedinice ili formacije
-  Task1019 --> Panel1019 : izbor sa tri glavne radnje i „Još“
-  Player1019 -> Panel1019 : Premjesti, Nova formacija, Zadaj prostor ili Još
+  Task1019 --> Panel1019 : izbor sa brzim radnjama prikaza i „Još“
+  Player1019 -> Panel1019 : Premjesti, Nova formacija ili Još
   Panel1019 -> Task1019 : open(posao)
   Task1019 --> Panel1019 : samo taj posao, sa povratkom na izbor
-  opt Zadaj prostor iz Stabla ili Spiska
-    View1019 -> View1019 : otvori Kartu na izboru i počni crtanje
+  alt Stablo ili Spisak (REQ-SW-1469)
+    Player1019 -> Panel1019 : U rezervni sastav, Aktiviraj, Popuni ili Modernizuj
+    Panel1019 -> Player1019 : potvrda promjene sastava
+    Panel1019 -> Batch1019 : formation | refill | upgrade
+    Player1019 -> Panel1019 : Naređenja na karti
+    Panel1019 -> View1019 : otvori Kartu na izboru
+  else Karta (REQ-SW-1470)
+    Player1019 -> Panel1019 : Kreni, Napadni ili Garnizon
+    Panel1019 --> Player1019 : šta sada treba kliknuti
+    Player1019 -> View1019 : cilj na karti ili grad iz spiska
   end
   Player1019 -> Panel1019 : potvrda
   Panel1019 -> Batch1019 : move | createFormation | area

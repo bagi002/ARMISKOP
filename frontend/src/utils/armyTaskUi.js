@@ -35,27 +35,6 @@ function resolveAreaError({ index, roots, rows, area, hasMap }) {
   return row.unitCount ? 'Ovoj formaciji trenutno ne možeš izdati naređenje.' : 'Formacija nema jedinica.';
 }
 
-// Tri glavne radnje nad izborom, uvijek istim redom; zabranjena ostaje vidljiva sa razlogom.
-function listMainActions({ index, roots, rows, area, hasMap }) {
-  const branchError = roots.some((id) => index.groupsById.get(id)?.branchKind) ? 'Vid vojske ostaje na vrhu vojske. Izaberi jedinice ili formacije ispod njega.' : '';
-  return [
-    { key: 'move', symbol: 'premjesti', label: 'Premjesti', hint: 'Prebaci izbor u drugu formaciju', error: branchError },
-    {
-      key: 'area', symbol: 'prostor', label: area.saved ? 'Prostor' : 'Zadaj prostor', error: resolveAreaError({ index, roots, rows, area, hasMap }),
-      note: area.status ? `${area.status.inside} od ${area.status.total}` : '',
-      hint: area.saved ? 'Stanje zadatog prostora, novi raspored ili nova granica' : 'Zaokruži na karti prostor koji formacija drži, a jedinice se same rasporede'
-    },
-    { key: 'create', symbol: 'formacija', label: 'Nova formacija', hint: 'Napravi formaciju i odmah prebaci izbor u nju', error: branchError }
-  ];
-}
-
-// Jedna formacija pokazuje svoje podređene, a više izabranih grupa same sebe.
-function listTaskMembers(rows, roots) {
-  const isSingle = roots.length === 1;
-  return rows.filter((row) => (isSingle ? row.parentId === roots[0] : roots.includes(row.id)))
-    .map(({ id, name, kind, city, range, distance }) => ({ id, name, kind, place: city || '—', distance, km: kind === 'formation' ? range : distance }));
-}
-
 // Ishod koji najviše popravlja raspored, za ulaz u reorganizaciju iz spiska formacija.
 function describeBestMode(modes) {
   const [best] = modes.filter((mode) => mode.moves.length).sort((left, right) => left.farAfter - right.farAfter || left.moves.length - right.moves.length);
@@ -73,4 +52,4 @@ function resolveListMatches(layout, matched, visibleRows) {
 
 const canReceive = (index, roots, targetId) => roots.length > 0 && !resolveMoveError(index, roots, targetId);
 
-export { HOME, HOME_LABELS, canReceive, describeBestMode, listMainActions, listTaskMembers, resolveAreaError, resolveHome, resolveListMatches, resolveTask };
+export { HOME, HOME_LABELS, canReceive, describeBestMode, resolveAreaError, resolveHome, resolveListMatches, resolveTask };
