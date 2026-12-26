@@ -16974,4 +16974,10 @@ class PokretanjeTiketa1474 <<ci/tiket.mjs>> {
   +askCopilot(prompt)
 }
 PokretanjeTiketa1474 --> TekstTiketa1474
+
+' REQ-SW-1475: posljednja karta na Središtu (#1108)
+class UseMapPreview1475 <<frontend/src/hooks/useMapPreview.js>> {
+  -result: {owner, key, record, error, isLoading}
+  +useMapPreview(simulationId, {enabled, seat, turnNumber}): {record, error, isLoading, reload}
+}
 @enduml

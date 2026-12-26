@@ -21297,3 +21297,12 @@
     ili HTML, izostavlja dio prijave ili je predug se odbija i Issue ostaje isti. Isto važi kad je Issue u međuvremenu
     izmijenjen. Tekst agenta, predug i već dotjeran tekst se preskaču. Pristup daje secret COPILOT_PAT; bez njega posao samo
     ispisuje obavještenje. Ručno pokretanje prima broj Issue-a.
+
+- id: REQ-SW-1475
+  name: Karta na Središtu ostaje dok se nova učitava
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1108. Dopuna REQ-SW-954 i REQ-SW-1405. Kad se na kraju poteza ili poslije isteka obriše dijeljeni zapis mape, Središte
+    zadržava posljednju kartu iste partije i sjedišta dok nova ne stigne. Dok nijedna karta nije stigla, piše da se učitava. Poruka
+    „Partija nema mapu“ se prikazuje samo kad je server to odgovorio. Karta drugog sjedišta se ne prenosi.

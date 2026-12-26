@@ -5122,4 +5122,9 @@ GhIssues724 --> IssueText1474 : issues.opened ili ručno
 IssueText1474 --> IssueTool1474
 IssueTool1474 --> Copilot1474 : samo tekst prijave
 IssueTool1474 --> GhIssues724 : naslov i opis
+
+' REQ-SW-1475: posljednja karta na Središtu (#1108)
+component "useMapPreview\n(posljednja karta partije i sjedišta)" as MapPreviewKeep1475
+component "MapPreview.jsx" as MapPreviewView1475
+MapPreviewKeep1475 --> MapPreviewView1475 : karta ili učitavanje
 @enduml

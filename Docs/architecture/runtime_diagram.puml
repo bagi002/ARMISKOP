@@ -9013,4 +9013,15 @@ else
   Flow1474 -> Issues1474 : da li je Issue i dalje isti
   Flow1474 -> Issues1474 : novi naslov i opis, izvorni tekst na dnu
 end
+
+newpage Karta na Središtu poslije kraja poteza (#1108, REQ-SW-1475)
+participant "Kraj poteza" as Turn1475
+participant "simulationSharedCache" as Cache1475
+participant "useMapPreview" as Hook1475
+participant "Središte" as Home1475
+Turn1475 -> Cache1475 : briše zapis mape
+Hook1475 -> Cache1475 : nema zapisa
+Hook1475 --> Home1475 : posljednja karta iste partije i sjedišta
+Hook1475 -> Cache1475 : GET /map, novi zapis
+Hook1475 --> Home1475 : nova karta
 @enduml
