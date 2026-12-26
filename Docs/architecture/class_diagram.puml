@@ -16980,4 +16980,9 @@ class UseMapPreview1475 <<frontend/src/hooks/useMapPreview.js>> {
   -result: {owner, key, record, error, isLoading}
   +useMapPreview(simulationId, {enabled, seat, turnNumber}): {record, error, isLoading, reload}
 }
+
+' REQ-SW-1476: sadašnji ministar uz kandidate (#1094)
+class HolderRow1476 <<frontend/src/utils/governmentCabinetUi.js>> {
+  +buildHolderRow(ranked, post): {holder, level, strengthPercent, barPercent, effectText, coordinationText, matching, isNew} | null
+}
 @enduml

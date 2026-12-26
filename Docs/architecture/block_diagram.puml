@@ -5127,4 +5127,11 @@ IssueTool1474 --> GhIssues724 : naslov i opis
 component "useMapPreview\n(posljednja karta partije i sjedišta)" as MapPreviewKeep1475
 component "MapPreview.jsx" as MapPreviewView1475
 MapPreviewKeep1475 --> MapPreviewView1475 : karta ili učitavanje
+
+' REQ-SW-1476: sadašnji ministar uz kandidate (#1094)
+component "CandidatePicker.jsx" as Picker1476
+component "CurrentHolderRow.jsx" as Holder1476
+component "governmentCabinetUi.js\n(buildCandidateRows, buildHolderRow)" as Rows1476
+Rows1476 --> Picker1476
+Picker1476 --> Holder1476 : sadašnji nosilac
 @enduml

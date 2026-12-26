@@ -9024,4 +9024,13 @@ Hook1475 -> Cache1475 : nema zapisa
 Hook1475 --> Home1475 : posljednja karta iste partije i sjedišta
 Hook1475 -> Cache1475 : GET /map, novi zapis
 Hook1475 --> Home1475 : nova karta
+
+newpage Poređenje ministra sa kandidatima (#1094, REQ-SW-1476)
+actor "Igrač" as Player1476
+participant "CandidatePicker" as Pick1476
+participant "governmentCabinetUi" as Ui1476
+Player1476 -> Pick1476 : Promijeni ministra
+Pick1476 -> Ui1476 : buildCandidateRows, buildHolderRow
+Ui1476 --> Pick1476 : kandidati i sadašnji nosilac u istoj skali
+Pick1476 --> Player1476 : nosilac stalno iznad liste
 @enduml

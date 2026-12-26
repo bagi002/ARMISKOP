@@ -21306,3 +21306,12 @@
     Issue #1108. Dopuna REQ-SW-954 i REQ-SW-1405. Kad se na kraju poteza ili poslije isteka obriše dijeljeni zapis mape, Središte
     zadržava posljednju kartu iste partije i sjedišta dok nova ne stigne. Dok nijedna karta nije stigla, piše da se učitava. Poruka
     „Partija nema mapu“ se prikazuje samo kad je server to odgovorio. Karta drugog sjedišta se ne prenosi.
+
+- id: REQ-SW-1476
+  name: Sadašnji ministar uz kandidate
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1094. Dopuna REQ-SW-624. Kad se mijenja ministar ili premijer, iznad kandidata stoji sadašnji nosilac: ime, perk i nivo,
+    snaga na funkciji, šta daje državi, od kog poteza je na funkciji i kada ide u penziju. Raspored i skala trake snage su isti kao kod
+    kandidata. Red ostaje vidljiv dok se lista pomjera. Prazno mjesto nema ovaj red.
