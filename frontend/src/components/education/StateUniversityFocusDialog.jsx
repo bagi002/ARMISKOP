@@ -1,0 +1,100 @@
+import { useEffect, useState } from 'react';
+import { defaultSkillWeights } from '../../../../shared/education/index.js';
+import { fetchStateUniversityFocus, saveStateUniversityFocus } from '../../api/simulationEducationApi';
+import { profileIcon, profileLabel } from '../../utils/educationUi';
+import { fitToGuidance } from '../../utils/universityControlUi';
+import { universityCountLabel } from '../../utils/universityFocusUi';
+import { EmptyState, ErrorState, GameButton, GameModal, LoadingState, useToast } from '../ui';
+import SkillWeightFields, { sameWeights, totalWeight } from './SkillWeightFields';
+
+const EVEN = defaultSkillWeights('general');
+
+function UniversityPicker({ universities, chosen, disabled, onChange }) {
+  const open = universities.filter(({ lock }) => !lock);
+  const toggle = (id) => onChange(chosen.includes(id) ? chosen.filter((entry) => entry !== id) : [...chosen, id]);
+  const showsState = new Set(universities.map(({ stateId }) => stateId)).size > 1;
+  return (
+    <div className="ks-focus-list">
+      <div className="ks-focus-list-head">
+        <strong>Izabrano {chosen.length} od {open.length}</strong>
+        <GameButton size="small" disabled={disabled || chosen.length === open.length} onClick={() => onChange(open.map(({ id }) => id))}>Izaberi sve</GameButton>
+        <GameButton size="small" disabled={disabled || !chosen.length} onClick={() => onChange([])}>Nijedan</GameButton>
+      </div>
+      <ul className="ks-scroll">
+        {universities.map((university) => (
+          <li key={university.id}>
+            <label title={university.lock || undefined}>
+              <input type="checkbox" checked={chosen.includes(university.id)} disabled={disabled || Boolean(university.lock)} onChange={() => toggle(university.id)} />
+              <span>
+                <strong>{university.name}</strong>
+                <small>{university.cityName}{showsState ? ` · ${university.stateName}` : ''} · nivo {university.level}</small>
+              </span>
+              <span className={`skill-${university.profile}`}>{university.lock || `${profileIcon(university.profile)} ${profileLabel(university.profile)}`}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// Usmjerenje za sve ili izabrane univerzitete države sa ekrana Narod (REQ-SW-1479, Issue #1095).
+function StateUniversityFocusDialog({ simulationId, stateId, onClose }) {
+  const { notify } = useToast();
+  const [record, setRecord] = useState(null);
+  const [chosen, setChosen] = useState([]);
+  const [weights, setWeights] = useState(EVEN);
+  const [error, setError] = useState('');
+  const [isBusy, setBusy] = useState(false);
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    let isActive = true;
+    setError('');
+    fetchStateUniversityFocus(simulationId, stateId).then((next) => {
+      if (!isActive) return;
+      const open = next.universities.filter(({ lock }) => !lock);
+      const shared = open.length && open.every((entry) => sameWeights(entry.skillWeights, open[0].skillWeights)) ? open[0].skillWeights : EVEN;
+      setRecord(next);
+      setChosen(open.map(({ id }) => id));
+      setWeights(fitToGuidance(shared, next.guidance));
+    }).catch((loadError) => isActive && setError(loadError.message));
+    return () => { isActive = false; };
+  }, [simulationId, stateId, version]);
+
+  const save = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      const next = await saveStateUniversityFocus(simulationId, stateId, { universityIds: chosen, skillWeights: weights });
+      notify({ tone: 'green', title: 'Usmjerenje je sačuvano', message: `${universityCountLabel(next.updatedCount)}, važi od sljedećeg poteza.` });
+      onClose();
+    } catch (saveError) {
+      setError(saveError.message);
+      setBusy(false);
+    }
+  };
+
+  return (
+    <GameModal isOpen size="wide" title="Usmjeri univerzitete" subtitle="Isto usmjerenje diplomaca za izabrane univerzitete, bez troška." onClose={isBusy ? undefined : onClose}
+      footer={record?.universities.length ? (
+        <GameButton variant="primary" disabled={isBusy || !chosen.length || totalWeight(weights) === 0} onClick={save}>
+          {isBusy ? 'Čuvanje…' : chosen.length ? `Primijeni na ${universityCountLabel(chosen.length)}` : 'Izaberi univerzitet'}
+        </GameButton>
+      ) : null}>
+      {error ? <ErrorState compact title="Usmjerenje nije sačuvano" message={error} onRetry={record ? undefined : () => setVersion((current) => current + 1)} /> : null}
+      {!record ? (error ? null : <LoadingState message="Učitavanje univerziteta…" />)
+        : !record.universities.length ? <EmptyState title="Država nema univerzitet" message="Izgradi ga u izabranom gradu na ekranu Narod." /> : (
+          <div className="ks-focus-dialog">
+            <UniversityPicker universities={record.universities} chosen={chosen} disabled={isBusy} onChange={setChosen} />
+            <section className="university-focus" aria-label="Usmjerenje diplomaca">
+              {record.isMinisterSteering ? <p className="so-note">Ministar obrazovanja sam usmjerava univerzitete i može promijeniti ovaj izbor. Isključi mu smjernicu u Vladi ako želiš da ostane.</p> : null}
+              <SkillWeightFields weights={weights} disabled={isBusy} guidance={record.guidance} onChange={setWeights} />
+            </section>
+          </div>
+        )}
+    </GameModal>
+  );
+}
+
+export default StateUniversityFocusDialog;

@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { withReturnPath } from '../../utils/cityReturnPath';
-import { Chip, EmptyState } from '../ui';
+import { useMultiplayer } from '../../context/MultiplayerContext';
+import { Chip, EmptyState, GameButton } from '../ui';
 import { StateEducationLinks } from '../education/StateEducationCard';
 import StateEducationDeskReport from '../education/StateEducationDeskReport';
+import StateUniversityFocusDialog from '../education/StateUniversityFocusDialog';
 import StatePeopleMetrics from './StatePeopleMetrics';
 import StatePeoplePopulationBody from './StatePeoplePopulationBody';
 
@@ -11,6 +14,9 @@ function StatePeopleDesk({
   simulationId, state, nationalities, education, cities = [], trends, risk,
   cityPanel, cityHref, canOpenCity, returnTo, selectedCityId, onSelectCity
 }) {
+  const { ownsState } = useMultiplayer();
+  const canEdit = ownsState ? ownsState(Number(state.id)) : true;
+  const [isFocusOpen, setFocusOpen] = useState(false);
   const capitalHref = state.capital && cityHref && (!canOpenCity || canOpenCity(state.capital.stateId ?? state.id))
     ? withReturnPath(cityHref(simulationId, state.capital.id, state.capital.stateId ?? state.id), returnTo)
     : '';
@@ -65,10 +71,18 @@ function StatePeopleDesk({
               : <EmptyState title="Izvještaj nije dostupan" />}
           </div>
           {education ? (
-            <footer className="ks-people-links"><StateEducationLinks simulationId={simulationId} stateId={state.id} /></footer>
+            <footer className="ks-people-links">
+              <StateEducationLinks simulationId={simulationId} stateId={state.id}>
+                {canEdit ? (
+                  <GameButton disabled={!education.universityCount} title={education.universityCount ? undefined : 'Država nema univerzitet.'}
+                    onClick={() => setFocusOpen(true)}>Usmjeri univerzitete</GameButton>
+                ) : null}
+              </StateEducationLinks>
+            </footer>
           ) : null}
         </section>
       </div>
+      {isFocusOpen ? <StateUniversityFocusDialog simulationId={simulationId} stateId={state.id} onClose={() => setFocusOpen(false)} /> : null}
     </div>
   );
 }

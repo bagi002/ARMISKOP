@@ -9060,4 +9060,20 @@ else
   Desk1478 -> Api1478 : procenti, kase, poruka
   Api1478 --> Desk1478 : poslato i preskočeno
 end
+
+newpage Usmjerenje univerziteta države (#1095, REQ-SW-1479)
+actor "Igrač" as Player1479
+participant "Usmjeri univerzitete" as Dialog1479
+participant "universityFocusService" as Service1479
+database "SQLite" as Db1479
+Player1479 -> Dialog1479 : otvori sa ekrana Narod
+Dialog1479 -> Service1479 : univerziteti, zaključavanje, smjernice KF
+Player1479 -> Dialog1479 : izbor univerziteta i vještina
+Dialog1479 -> Service1479 : universityIds, skillWeights
+alt jedan je zaključan ili nije iz ove države
+  Service1479 --> Dialog1479 : razlog, bez izmjene
+else
+  Service1479 -> Db1479 : težine svih izabranih u jednoj transakciji
+  Service1479 --> Dialog1479 : updatedCount
+end
 @enduml

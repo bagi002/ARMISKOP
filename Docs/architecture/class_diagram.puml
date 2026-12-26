@@ -17008,4 +17008,11 @@ class BudgetRequestDrafts1478 <<frontend/src/hooks/useBudgetRequestDrafts.js>> {
   +sendAll()
 }
 BudgetRequestDrafts1478 --> BudgetShareDraft1478
+
+' REQ-SW-1479: usmjerenje univerziteta države (#1095)
+class UniversityFocusService1479 <<backend/src/services/education/universityFocusService.js>> {
+  +getStateUniversityFocus(simulationId, stateId): {universities[], guidance, isMinisterSteering}
+  +saveStateUniversityFocus(simulationId, stateId, {universityIds, skillWeights}): {..., updatedCount}
+  -resolveLock(control, isOwn, confederationName): razlog | ""
+}
 @enduml

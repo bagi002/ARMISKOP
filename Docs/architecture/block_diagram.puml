@@ -5154,4 +5154,13 @@ KfBudget1478 --> KfDrafts1478
 KfBudget1478 --> KfShares1478 : jedna ili sve republike
 KfBudget1478 --> KfFields1478
 KfShares1478 --> KfShareRules1478
+
+' REQ-SW-1479: usmjerenje univerziteta države (#1095)
+component "StateUniversityFocusDialog.jsx\n(Narod, Obrazovanje)" as FocusDialog1479
+component "SkillWeightFields.jsx\n(zajedničko sa ekranom grada)" as WeightFields1479
+component "GET/POST /states/:id/university-focus" as FocusApi1479
+component "universityFocusService.js" as FocusService1479
+FocusDialog1479 --> WeightFields1479
+FocusDialog1479 --> FocusApi1479
+FocusApi1479 --> FocusService1479
 @enduml

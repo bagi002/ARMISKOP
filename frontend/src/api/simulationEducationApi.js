@@ -43,11 +43,27 @@ async function fetchSimulationUniversities(simulationId) {
   });
 }
 
+async function fetchStateUniversityFocus(simulationId, stateId) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/university-focus`, {
+    fallbackMessage: 'Univerziteti države trenutno nisu dostupni.'
+  });
+}
+
+async function saveStateUniversityFocus(simulationId, stateId, body) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/university-focus`, {
+    method: 'POST',
+    body,
+    fallbackMessage: 'Usmjerenje univerziteta nije sačuvano.'
+  });
+}
+
 export {
   buildCityUniversity,
   fetchSimulationEngineer,
   fetchSimulationEngineers,
   fetchSimulationUniversities,
+  fetchStateUniversityFocus,
   investInUniversity,
+  saveStateUniversityFocus,
   updateUniversity
 };
