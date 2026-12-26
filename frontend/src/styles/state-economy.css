@@ -1,40 +1,4 @@
 /* Sekcija "Ekonomija" Moje drzave (REQ-SW-623): pokazatelji, upozorenje o manjku, teme i Tok novca. */
-.se-tab, .se-flow-view, .se-debts, .budget-pots-view { display: grid; gap: var(--ui-space-4); }
-.se-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ui-space-3); }
-.state-task-overview { display: grid; gap: var(--ui-space-3); }
-.state-task-metric { display: grid; align-content: start; min-width: 0; }
-.state-task-metric .ui-button { justify-self: start; }
-.state-task-destination { scroll-margin-top: var(--ui-space-3); }
-.state-task-destination:focus { outline: 2px solid var(--ui-gold); outline-offset: 2px; }
-.se-nav { border-bottom: 1px solid var(--ui-line); }
-
-/* Upozorenje: budzet ne pokriva obracun */
-.se-shortage {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--ui-space-3);
-  padding: var(--ui-space-3) var(--ui-space-4); border: 1px solid var(--ui-red); border-left-width: 4px;
-  background: linear-gradient(90deg, var(--ui-red-soft), transparent 70%), var(--ui-surface);
-}
-.se-shortage strong { color: var(--ui-red); }
-.se-shortage span { color: var(--ui-ink-soft); }
-.se-shortage-mark {
-  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
-  background: var(--ui-red); color: var(--ui-bg); font: 700 calc(15px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums;
-}
-
-/* Tok novca: stize / placa se */
-.se-flow-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-4); }
-.se-flow { display: grid; align-content: start; gap: var(--ui-space-3); }
-.se-flow .ui-panel-head { margin-bottom: 0; }
-.se-flow .ui-title { font-size: 1.6rem; }
-.se-flow.tone-in .ui-title { color: var(--ui-green); }
-.se-flow.tone-out .ui-title { color: var(--ui-red); }
-.se-flow-track { height: 14px; }
-.se-flow .state-flow-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.se-flow .state-flow-list li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 0.9rem; }
-.se-flow .state-flow-name { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--ui-ink-soft); }
-.se-flow .state-flow-bar { height: 6px; background: var(--ui-bg-raised); }
-.se-flow .state-flow-bar span { display: block; height: 100%; }
-.se-flow .state-flow-list strong { font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: 0; }
 
 /* Prihodi i rashodi po godinama */
 .se-years-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 var(--ui-space-2); padding: 0; list-style: none; color: var(--ui-dim); font-size: 0.82rem; }
@@ -60,27 +24,6 @@
 .se-year-balance { text-align: right; font: 600 1.05rem var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .se-year-balance.is-positive { color: var(--ui-green); }
 .se-year-balance.is-negative { color: var(--ui-red); }
-
-/* Knjiga */
-.se-ledger-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-space-2); }
-.se-segmented { display: inline-flex; border: 1px solid var(--ui-line); background: var(--ui-surface); }
-.se-segmented button {
-  padding: 6px 12px; border: 0; background: transparent; color: var(--ui-ink-soft); cursor: pointer;
-  font: calc(12px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em;
-}
-.se-segmented button + button { border-left: 1px solid var(--ui-line); }
-.se-segmented button:focus-visible { outline-offset: -2px; }
-.se-segmented button:hover, .se-segmented button:focus-visible { color: var(--ui-ink); background: var(--ui-surface-raised); }
-.se-segmented button.is-active { color: var(--ui-gold); background: var(--ui-gold-soft); box-shadow: inset 0 -2px 0 var(--ui-gold); }
-
-/* Budzeti: pregled izmjena */
-.se-changes { display: grid; gap: 6px; padding: var(--ui-space-3); border: 1px dashed var(--ui-line-strong); background: var(--ui-gold-soft); }
-.se-changes ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.se-changes li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--ui-space-3); align-items: baseline; }
-.se-changes b { font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; font-weight: 600; }
-.se-changes small { font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; }
-.se-changes .is-positive { color: var(--ui-green); }
-.se-changes .is-negative { color: var(--ui-red); }
 
 /* Prosli potez (REQ-SW-663): kompaktan red + detalj u modalu */
 .se-last-turn-bar {
@@ -121,12 +64,3 @@
 .se-last-turn-group-head strong { font-family: var(--ui-font-display); }
 .se-last-turn-groups ul { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
 .se-last-turn-groups ul li { display: flex; justify-content: space-between; gap: 0.75rem; color: var(--ui-ink-soft); font-size: 0.86rem; }
-
-/* Obaveze */
-.se-obligations { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; gap: var(--ui-space-4); }
-
-@media (max-width: 1280px) {
-  .se-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .se-flow-pair, .se-obligations { grid-template-columns: minmax(0, 1fr); }
-  .se-shortage { grid-template-columns: auto minmax(0, 1fr); }
-}

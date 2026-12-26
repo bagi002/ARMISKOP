@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useUiStyle } from '../../context/UiStyleContext';
 import CreateSimulationCitiesStep from '../CreateSimulationCitiesStep';
 import CreateSimulationPreviewStep from '../CreateSimulationPreviewStep';
 import DecorEditorStep from '../map/DecorEditorStep';
@@ -7,11 +6,8 @@ import MapLayoutEditor from '../map/MapLayoutEditor';
 import { GameButton } from '../ui';
 import GeographyPaintEditor from './GeographyPaintEditor';
 import MapEditorNationalitiesDesk from './MapEditorNationalitiesDesk';
-import MapEditorNationalitiesStep from './MapEditorNationalitiesStep';
 import MapEditorScenarioDesk from './MapEditorScenarioDesk';
-import MapEditorScenarioStep from './MapEditorScenarioStep';
 import MapEditorStatesDesk from './MapEditorStatesDesk';
-import MapEditorStatesStep from './MapEditorStatesStep';
 
 // Platno editora (REQ-SW-585): postojeći koraci čarobnjaka nad zajedničkim nacrtom mape; raspored je
 // generator ili ručna geografija sa četkom (REQ-SW-594); Scenario (REQ-SW-607) zadaje početne vojske.
@@ -19,10 +15,9 @@ import MapEditorStatesStep from './MapEditorStatesStep';
 // Jedina primarna radnja ekrana je "Sačuvaj" u gornjoj traci (REQ-SW-1060).
 function MapEditorStepView({ stepKey, draft }) {
   const { editor, entries } = draft;
-  const desk = useUiStyle() === 'komanda';
   const [pick, setPick] = useState('0');
   const deskProps = { draft, pick, onPick: setPick };
-  if (stepKey === 'states') return desk ? <MapEditorStatesDesk {...deskProps} /> : <MapEditorStatesStep draft={draft} />;
+  if (stepKey === 'states') return <MapEditorStatesDesk {...deskProps} />;
   if (stepKey === 'layout' && draft.geography) return <GeographyPaintEditor draft={draft} />;
   if (stepKey === 'layout') {
     return (
@@ -54,8 +49,8 @@ function MapEditorStepView({ stepKey, draft }) {
         cityMarkers={draft.cityMarkers} editor={draft.decorEditor} />
     );
   }
-  if (stepKey === 'nationalities') return desk ? <MapEditorNationalitiesDesk {...deskProps} /> : <MapEditorNationalitiesStep draft={draft} />;
-  if (stepKey === 'scenario') return desk ? <MapEditorScenarioDesk {...deskProps} /> : <MapEditorScenarioStep draft={draft} />;
+  if (stepKey === 'nationalities') return <MapEditorNationalitiesDesk {...deskProps} />;
+  if (stepKey === 'scenario') return <MapEditorScenarioDesk {...deskProps} />;
   return <CreateSimulationPreviewStep simulationName={draft.name} startYear={draft.startYear} editor={editor} entries={entries} cityMarkers={draft.cityMarkers} />;
 }
 

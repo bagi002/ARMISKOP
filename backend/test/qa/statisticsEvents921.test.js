@@ -39,7 +39,7 @@ test('oznake prate države na grafikonu, a bliske se spajaju u jednu sa brojem',
 });
 
 function Host({ metric }) {
-  return h(StatisticsStatesPanel, { simulationId: 921, turns, states, nationalities: [], metric, onMetricChange() {}, desk: true, onCompareChange() {}, events, owner: { ownState: { id: 1 }, ownedIds: [1] } });
+  return h(StatisticsStatesPanel, { simulationId: 921, turns, states, nationalities: [], metric, onMetricChange() {}, onCompareChange() {}, events, owner: { ownState: { id: 1 }, ownedIds: [1] } });
 }
 const shown = (view) => view.container.querySelector('.stats-legend').textContent.match(/Država [A-J]/g).map((name) => name.at(-1)).join('');
 

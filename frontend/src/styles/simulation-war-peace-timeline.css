@@ -98,7 +98,7 @@
   width: 0.7rem;
   height: 0.7rem;
   border-radius: 0%;
-  background: var(--ui-green-deep);
+  background: var(--ui-line-strong);
   border: 2px solid var(--ui-bg-raised);
 }
 

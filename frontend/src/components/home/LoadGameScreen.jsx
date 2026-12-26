@@ -29,7 +29,7 @@ function SavedGameRow({ entry }) {
 
 // Biblioteka "Učitaj partiju" (REQ-SW-584, REQ-SW-960): SP, MP i sačuvane GM partije na jednom spisku lijevo,
 // izabrana partija desno. Strelice biraju, Enter otvara, Delete traži potvrdu brisanja, Esc vraća u meni.
-function LoadGameScreen({ onBack, desk = false }) {
+function LoadGameScreen({ onBack }) {
   const navigate = useNavigate();
   const { simulations, catalog, error, setError, isLoading, reload, remove } = useSavedGames();
   const [pendingDelete, setPendingDelete] = useState(null);
@@ -62,12 +62,11 @@ function LoadGameScreen({ onBack, desk = false }) {
   const hasData = Boolean(simulations);
   return (
     <>
-      <LibraryLayout id="mm-load-title" title={desk ? 'Biblioteka partija' : 'Učitaj partiju'} onBack={onBack} desk={desk}
-        intro={desk ? undefined : 'SP, MP i sačuvane GM partije. Posljednje igrane su na vrhu.'}
+      <LibraryLayout id="mm-load-title" title="Biblioteka partija" onBack={onBack}
         isEmpty={hasData && !allItems.length && !pendingDelete} detailLabel="Izabrana partija"
         list={(
           <>
-            {desk && allItems.length > 0 ? <label className="ks-library-search">
+            {allItems.length > 0 ? <label className="ks-library-search">
               <span>Pretraži partije</span>
               <input type="search" value={query} placeholder="Naziv, država, mapa ili način igre" onChange={(event) => {
                 setQuery(event.target.value);
@@ -86,13 +85,13 @@ function LoadGameScreen({ onBack, desk = false }) {
               }}>
               {() => (
                 <LibraryList items={items} selectedIndex={selectedIndex} onSelect={setSelectedIndex} onActivate={onActivate} isPaused={Boolean(pendingDelete)}
-                  preserveTypingFocus={desk} label="Sačuvane partije" renderItem={(entry) => <SavedGameRow entry={entry} />} />
+                  preserveTypingFocus label="Sačuvane partije" renderItem={(entry) => <SavedGameRow entry={entry} />} />
               )}
             </ViewState>
           </>
         )}
         detail={selected ? (
-          <SavedGameDetail desk={desk} entry={selected} catalog={catalog} isDeleting={isDeleting} onDelete={() => setPendingDelete(selected)} />
+          <SavedGameDetail entry={selected} catalog={catalog} isDeleting={isDeleting} onDelete={() => setPendingDelete(selected)} />
         ) : null} />
       <ConfirmDialog
         isOpen={Boolean(pendingDelete)}

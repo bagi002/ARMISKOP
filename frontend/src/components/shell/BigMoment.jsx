@@ -1,6 +1,5 @@
 import { useEffect, useId } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useUiStyle } from '../../context/UiStyleContext';
 import useTurnDialogFocus from '../../hooks/useTurnDialogFocus';
 import { playSound } from '../../utils/gameSound';
 import { momentAction, momentLabel, momentStates, resolveMomentKey } from '../../utils/turnReport/bigMomentUi';
@@ -47,7 +46,7 @@ function BigMomentDialog({ simulationId, moment, onClose }) {
   };
 
   return (
-    <div ref={dialogRef} className={`gs-moment is-${moment.kind}`} data-ui-style={useUiStyle() ?? undefined} role="dialog" aria-modal="true"
+    <div ref={dialogRef} className={`gs-moment is-${moment.kind}`} data-ui-style="komanda" role="dialog" aria-modal="true"
       data-turn-dialog="" tabIndex={-1} aria-labelledby={`${id}-title`} aria-describedby={`${id}-text`} onClick={onClose}>
       <div className="gs-moment-band">
         <MomentSide side={first} place="left" />

@@ -59,7 +59,7 @@
 }
 
 .peace-participant-option.selected {
-  background: color-mix(in srgb, var(--ui-green-deep) 20%, transparent);
+  background: color-mix(in srgb, var(--ui-line-strong) 20%, transparent);
 }
 
 .peace-participant-option > span {

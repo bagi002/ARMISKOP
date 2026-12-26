@@ -70,8 +70,8 @@ test('naslov i filter spiska: Moje vojske, Sve vojske i GM bez filtera', () => {
 });
 
 test('putanja detalja i povratak na mapu', () => {
-  assert.deepEqual(screenUi.resolveArmyCrumb('7', { usesSeats: true }), { label: 'Moje vojske', to: '/simulations/7/armies?mine=1' });
-  assert.deepEqual(screenUi.resolveArmyCrumb('7', { usesSeats: false }), { label: 'Vojske', to: '/simulations/7/armies' });
+  assert.deepEqual(screenUi.resolveArmyCrumb('7', { usesSeats: true }), { label: 'Moje vojske', to: '/simulations/7/armies?mine=1&list=1' });
+  assert.deepEqual(screenUi.resolveArmyCrumb('7', { usesSeats: false }), { label: 'Vojske', to: '/simulations/7/armies?list=1' });
   const from = new URLSearchParams({ from: '/simulations/7/map?selection=state-3&mapMode=nationalities' });
   assert.deepEqual(screenUi.resolveArmyMapLink(from, '7', true), { to: '/simulations/7/map?selection=state-3&mapMode=nationalities', label: 'Nazad na mapu' });
   assert.deepEqual(screenUi.resolveArmyMapLink(new URLSearchParams(), '7', true), { to: '/simulations/7/map', label: 'Otvori mapu' });
@@ -85,24 +85,21 @@ test('spisak, Raspored sa izabranom jedinicom, Naoružanje i Nabavke se renderuj
     onArmyOpen: noop, onOpenCreate: noop, onCloseCreate: noop, onCreateSubmit: noop
   }), `/simulations/${simulation.id}/armies`);
   assert.match(list, /data-tour="page-armies"/);
-  assert.match(list, /ui-main-panel/);
   assert.match(list, /Prva armija/);
   assert.doesNotMatch(list, /Prikaz vojski/, 'GM nema filter Moje/Sve');
 
   const structure = renderDetail(simulation, army, `?view=structure&node=${garda.id}`);
   assert.match(structure, /aria-label="Putanja"/);
-  assert.match(structure, /href="\/simulations\/\d+\/armies">Vojske<\/a>/);
-  assert.match(structure, /Izabrana jedinica/);
-  assert.match(structure, /Naoružanje jedinice/);
-  assert.equal((structure.match(/ui-main-panel/g) ?? []).length, 1, 'jedan glavni panel');
+  assert.match(structure, /href="\/simulations\/\d+\/armies[^"]*">/, 'povratak na registar');
+  assert.match(structure, /Klikni karticu pa je premjesti/);
+  assert.match(structure, /Naoružanje i popuna/);
   assert.doesNotMatch(structure, /Balkan/, 'ime partije je u HUD-u');
 
   const weapons = renderDetail(simulation, army, `?view=weapons&node=${garda.id}`);
   assert.match(weapons, /M48 puška/);
-  assert.equal((weapons.match(/ui-main-panel/g) ?? []).length, 1);
 
   const procurement = renderDetail(simulation, army, '?view=procurement');
-  assert.match(procurement, /Nabavke vojske/);
-  assert.match(procurement, /Završene i otkazane/);
+  assert.match(procurement, /Aktivni ugovori/);
+  assert.match(procurement, /Završeni i otkazani/);
   for (const html of [structure, weapons, procurement, renderDetail(simulation, army, ''), renderDetail(simulation, army, '?view=general')]) assertLinkedTabs(html);
 });

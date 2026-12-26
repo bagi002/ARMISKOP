@@ -4,7 +4,7 @@ import { SIGNAL_LABELS, categoryLabel, formatMoney, formatPercent, formatSignedP
 import { sortRows } from './uiKit';
 import { matchesSearch } from './searchText.js';
 
-// Registar kompanija na Komandnom stolu (REQ-SW-1389): iste vrijednosti kao kartice i rang lista postojećeg prikaza.
+// Registar kompanija na Komandnom stolu (REQ-SW-1389): jedan red po kompaniji.
 const COMPANY_DEFAULT_ORDER = Object.freeze({ key: 'revenue4', direction: 'desc' });
 const COMPANY_SORT_COLUMNS = Object.freeze([
   { key: 'name', sortable: true },

@@ -9,7 +9,6 @@ const PLAY_STATE = Object.freeze([
     routeKind: 'ownedState',
     placement: 'right',
     profiles: 'play',
-    ensureRail: true
   },
   {
     id: 'page-state',
@@ -37,7 +36,6 @@ const PLAY_STATE = Object.freeze([
     routeSuffix: '/cities?mine=1',
     placement: 'right',
     profiles: 'play',
-    ensureRail: true
   },
   {
     id: 'page-cities',
@@ -59,7 +57,6 @@ const FULL_STATE = Object.freeze([
     routeSuffix: '/states',
     placement: 'right',
     profiles: 'full',
-    ensureRail: true
   },
   {
     id: 'nav-cities-gm',
@@ -69,7 +66,6 @@ const FULL_STATE = Object.freeze([
     routeSuffix: '/cities',
     placement: 'right',
     profiles: 'full',
-    ensureRail: true
   },
   {
     id: 'page-cities-gm',
@@ -88,7 +84,6 @@ const FULL_STATE = Object.freeze([
     routeSuffix: '/factories',
     placement: 'right',
     profiles: 'full',
-    ensureRail: true
   },
   {
     id: 'page-factories',
@@ -107,7 +102,6 @@ const FULL_STATE = Object.freeze([
     routeSuffix: '/companies',
     placement: 'right',
     profiles: 'full',
-    ensureRail: true
   },
   {
     id: 'page-companies',
@@ -129,7 +123,6 @@ const EDUCATION = Object.freeze([
     routeSuffix: '/universities',
     placement: 'right',
     profiles: 'any',
-    ensureRail: true
   },
   {
     id: 'page-universities',
@@ -148,7 +141,6 @@ const EDUCATION = Object.freeze([
     routeSuffix: '/engineers',
     placement: 'right',
     profiles: 'any',
-    ensureRail: true
   },
   {
     id: 'page-engineers',

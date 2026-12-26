@@ -14,14 +14,13 @@ const factory = { id: 1, stateId: 1, cityId: 1, name: 'Fabrika A', cityName: 'Gr
   progressPercent: 40, xpIntoLevel: 40, xpForNextLevel: 100, xpToNextLevel: 60, xpDecay: 10,
   workers: 100, capacity: 100, profit: 200, plannedProfit: 200, staffingPercent: 100, dropsNextTurn: true };
 const record = { state, cities: [city], factories: [factory], limits: { maxFactoryXpPerAction: 1000, maxInfrastructurePointsPerAction: 25 } };
-const manage = { busyAction: '', onInvestFactories() {}, onInvestInfrastructure() {}, onChangeCapital() {}, onRefresh() {} };
 
 test('Narod ima pokazatelje i putanju za univerzitet; bez gradova prikazuje prazno stanje', () => {
   const html = render('state/StatePeopleTab', { simulationId: 1, record }, '/simulations/1/states/1?tab=people&universityCity=1');
-  for (const label of ['Stanovnici', 'Zaposlenost', 'Indeks znanja', 'BDP po stanovniku', 'Odluke', 'Otvori univerzitet']) assert.ok(html.includes(label), label);
-  assert.match(html, /href="\/simulations\/1\/cities\/1\?from=%2Fsimulations%2F1%2Fstates%2F1%3Ftab%3Dpeople%26universityCity%3D1&amp;tab=universities"/);
+  for (const label of ['Stanovnici', 'Zaposlenost', 'Indeks znanja', 'BDP po stanovniku']) assert.ok(html.includes(label), label);
+  assert.match(html, /href="\/simulations\/1\/cities\/1\?from=%2Fsimulations%2F1%2Fstates%2F1%3Ftab%3Dpeople%26universityCity%3D1&amp;tab=universities[^"]*"/);
   const empty = render('state/StatePeopleTab', { simulationId: 1, record: { ...record, cities: [] } });
-  assert.match(empty, /Nema dostupnog grada/);
+  assert.match(empty, /Država nema grad\./);
   assert.doesNotMatch(empty, /href=.*tab=universities/);
 });
 
@@ -33,7 +32,7 @@ test('Komandni Narod prikazuje izvještaje i čuva izbor na staroj adresi educat
     history: [{ turnNumber: 2, graduates: 1, immigrants: 0, retirements: 0, emigrants: 1 }]
   };
   const available = { ...city, id: 3, name: 'Drugi grad', universityCount: 2, universityLevelTotal: 5, unemploymentPercent: 32 };
-  const props = { simulationId: 1, desk: true, record: { ...record, education, cities: [city, available] } };
+  const props = { simulationId: 1, record: { ...record, education, cities: [city, available] } };
   const html = render('state/StatePeopleTab', props, '/simulations/1/states/1?tab=education&universityCity=3');
   assert.match(html, /Rizik odliva mozgova/);
   assert.match(html, /BDP prag \(75%\)/);
@@ -54,10 +53,10 @@ test('Komandni Narod prikazuje izvještaje i čuva izbor na staroj adresi educat
 
 test('Gradovi: pločica ima zasebnu vezu i akciju glavnog grada; okupacija blokira akciju', () => {
   const props = { simulationId: 1, cities: [city], state, onChangeCapital() {} };
-  const html = render('state/StateCitiesDirectory', props, '/simulations/1/states/1?tab=cities&sort=name');
+  const html = render('state/StateCitiesDirectory', props, '/simulations/1/states/1?tab=cities&view=cards&sort=name');
   assert.match(html, /Proglasi glavnim gradom/);
-  assert.match(html, /from=%2Fsimulations%2F1%2Fstates%2F1%3Ftab%3Dcities%26sort%3Dname/);
-  const occupied = render('state/StateCitiesDirectory', { ...props, cities: [{ ...city, isOccupied: true }] });
+  assert.match(html, /from=%2Fsimulations%2F1%2Fstates%2F1%3Ftab%3Dcities%26view%3Dcards%26sort%3Dname/);
+  const occupied = render('state/StateCitiesDirectory', { ...props, cities: [{ ...city, isOccupied: true }] }, '/simulations/1/states/1?tab=cities&view=cards');
   assert.doesNotMatch(occupied, /Proglasi glavnim gradom/);
   assert.match(occupied, /okupiran/);
 });
@@ -68,7 +67,7 @@ test('Gradovi: kolona Univerzitet, filteri i minimalni nivo univerziteta (REQ-SW
     { ...city, id: 2, name: 'Niš', universityCount: 1, universityLevelTotal: 2 },
     { ...city, id: 3, name: 'Subotica', universityCount: 0, universityLevelTotal: 0 }
   ];
-  const tableHtml = render('state/StateCitiesDirectory', { simulationId: 1, cities, state, desk: true }, '/simulations/1/states/1?tab=cities');
+  const tableHtml = render('state/StateCitiesDirectory', { simulationId: 1, cities, state }, '/simulations/1/states/1?tab=cities');
   assert.match(tableHtml, /Univerzitet/);
   assert.match(tableHtml, /2 · nv\. 5/);
   assert.match(tableHtml, /nv\. 2/);
@@ -76,29 +75,19 @@ test('Gradovi: kolona Univerzitet, filteri i minimalni nivo univerziteta (REQ-SW
   assert.match(tableHtml, /Bez univerziteta/);
   assert.match(tableHtml, /Minimalni nivo univerziteta/);
 
-  const withUni = render('state/StateCitiesDirectory', { simulationId: 1, cities, state, desk: true }, '/simulations/1/states/1?tab=cities&filter=university');
+  const withUni = render('state/StateCitiesDirectory', { simulationId: 1, cities, state }, '/simulations/1/states/1?tab=cities&filter=university');
   assert.match(withUni, /Beograd/);
   assert.match(withUni, /Niš/);
   assert.doesNotMatch(withUni, /Subotica/);
 
-  const withoutUni = render('state/StateCitiesDirectory', { simulationId: 1, cities, state, desk: true }, '/simulations/1/states/1?tab=cities&filter=no_university');
+  const withoutUni = render('state/StateCitiesDirectory', { simulationId: 1, cities, state }, '/simulations/1/states/1?tab=cities&filter=no_university');
   assert.match(withoutUni, /Subotica/);
   assert.doesNotMatch(withoutUni, /Beograd/);
 
-  const minLevel = render('state/StateCitiesDirectory', { simulationId: 1, cities, state, desk: true }, '/simulations/1/states/1?tab=cities&uniLevel=3');
+  const minLevel = render('state/StateCitiesDirectory', { simulationId: 1, cities, state }, '/simulations/1/states/1?tab=cities&uniLevel=3');
   assert.match(minLevel, /Beograd/);
   assert.doesNotMatch(minLevel, /Niš/);
   assert.doesNotMatch(minLevel, /Subotica/);
-});
-
-test('Fabrike: cijena i namjenska kasa stoje iznad XP i pada; prazna kasa blokira ulaganje i uz bogatu riznicu', () => {
-  const html = render('state/StateFactoriesTab', { simulationId: 1, record, manage });
-  assert.ok(html.indexOf('Odluke') < html.indexOf('Izvještaj'));
-  assert.match(html, /nedovoljno budžeta/);
-  assert.match(html, /disabled=""[^>]*>[^<]*Uloži u sve fabrike/);
-  assert.match(html, /Pada nivo/);
-  assert.match(html, /factory-xp-meter/);
-  assert.match(html, /<table/);
 });
 
 test('Vojske: popuna, aktivni i rezervni vojnici, bitke i link; prazne vojske imaju poruku', () => {
@@ -110,22 +99,9 @@ test('Vojske: popuna, aktivni i rezervni vojnici, bitke i link; prazne vojske im
   assert.match(render('state/StateArmyCards', { simulationId: 1, armies: [] }), /Nema vojski/);
 });
 
-test('Odnosi: traka pokriva -100 do 100, samo aktivni sporazumi, akcije samo vlasniku', () => {
-  const props = { simulationId: 1, stateId: 1, relations: [{ stateId: 2, name: 'B', value: -75 }],
-    treaties: [{ id: 1, kind: 'alliance', status: 'active', stateAId: 1, stateBId: 2 },
-      { id: 2, kind: 'trade', status: 'ended', stateAId: 1, stateBId: 2 }], canAct: true, onAction() {} };
-  const html = render('diplomacy/StateRelationsDirectory', props);
-  assert.match(html, /aria-valuemin="-100" aria-valuemax="100" aria-valuenow="-75"/);
-  assert.match(html, /scaleX\(-0.75\)/, 'traka od sredine ulijevo');
-  assert.match(html, /Savez/);
-  assert.doesNotMatch(html, /Trgovinski/);
-  assert.match(html, /Ponudi sporazum/);
-  assert.doesNotMatch(render('diplomacy/StateRelationsDirectory', { ...props, canAct: false }), /Ponudi sporazum/);
-});
-
 test('Diplomatska forma bira primaoca iz reda i čuva postojeći podrazumijevani izbor', () => {
   const props = { stateId: 1, states: [{ id: 1, name: 'A' }, { id: 2, name: 'B' }, { id: 3, name: 'C' }], initialTargetId: 3 };
-  for (const name of ['TreatyOfferForm', 'UltimatumForm']) {
+  for (const name of ['relations/TreatyOfferDeskForm', 'UltimatumForm']) {
     assert.match(render(`diplomacy/${name}`, props), /value="3" selected="">C/);
     assert.match(render(`diplomacy/${name}`, { ...props, initialTargetId: undefined }), /value="2" selected="">B/);
   }

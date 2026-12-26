@@ -77,7 +77,7 @@ async function openCabinet(t, player = 1, changes = {}, search = '') {
     }
     return new Response(JSON.stringify({ data }));
   };
-  const view = await mount(h(MultiplayerProvider, { simulationId: 5 }, h(Government, { desk: true, simulationId: 5, stateId: 2 })),
+  const view = await mount(h(MultiplayerProvider, { simulationId: 5 }, h(Government, { simulationId: 5, stateId: 2 })),
     { path: `/simulations/5/states/2?tab=government${search}` });
   const unmount = view.unmount;
   view.unmount = async () => { view.unmount = async () => {}; await unmount(); };

@@ -55,7 +55,7 @@ test('kasnije rate su po potezu, potraživanja su posebno, a završeni dugovi na
 test('spisak na ekranu ima dijelove sa zbirom, a filter vrste radi u svakom', async (t) => {
   const beforeFetch = globalThis.fetch;
   globalThis.fetch = async (url) => new Response(JSON.stringify({ data: new URL(url).pathname.endsWith('/contracts') ? contracts : null }));
-  const view = await mount(React.createElement(Economy, { desk: true, simulationId: 4, stateId: 3, state: record.state, simulation: record.simulation, finances: { record, reload() {}, updateBudgets() {} } }),
+  const view = await mount(React.createElement(Economy, { simulationId: 4, stateId: 3, state: record.state, simulation: record.simulation, finances: { record, reload() {}, updateBudgets() {} } }),
     { path: '/simulations/4/states/3?tab=economy&view=obligations' });
   t.after(async () => { await view.unmount(); globalThis.fetch = beforeFetch; });
   const heads = () => [...view.container.querySelectorAll('.ui-table-group')].map((row) => row.textContent);

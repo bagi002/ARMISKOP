@@ -1,54 +1,6 @@
 /* Dugme za sklapanje cvora vojske. */
-.armyv3-node-toggle {
-  border: none;
-  border-top: 1px solid color-mix(in srgb, var(--ui-moss) 42%, transparent);
-  border-radius: 0 0 0.5rem 0.5rem;
-  background: color-mix(in srgb, var(--ui-bg-raised) 75%, transparent);
-  color: var(--ui-ink-soft);
-  font: inherit;
-  font-size: 0.68rem;
-  font-weight: 600;
-  padding: 0.24rem 0.4rem;
-  cursor: pointer;
-}
-
-.armyv3-node-toggle:hover {
-  background: color-mix(in srgb, var(--ui-forest) 80%, transparent);
-  color: var(--ui-ink);
-}
 
 /* Putanja izabranog cvora i red statistike (koristi ga i modal prebacivanja grupe u drugu vojsku). */
-.armyv3-breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem;
-  font-size: 0.8rem;
-}
-
-.armyv3-breadcrumb-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  color: var(--ui-dim);
-}
-
-.armyv3-breadcrumb-link {
-  border: none;
-  background: transparent;
-  padding: 0;
-  font: inherit;
-  color: var(--ui-green);
-  cursor: pointer;
-  text-decoration: underline dotted;
-}
-
-.armyv3-breadcrumb-link:disabled {
-  color: var(--ui-ink);
-  font-weight: 700;
-  cursor: default;
-  text-decoration: none;
-}
 
 .armyv3-detail-stats {
   display: flex;
@@ -71,14 +23,6 @@
 .armyv3-detail-search {
   flex: 0 1 280px;
   padding: 0.42rem 0.65rem;
-}
-
-.armyv3-empty-block {
-  margin: 0;
-  border: 1px dashed color-mix(in srgb, var(--ui-green-mid) 45%, transparent);
-  border-radius: 0.7rem;
-  background: color-mix(in srgb, var(--ui-bg-raised) 60%, transparent);
-  padding: 0.9rem;
 }
 
 .armyv3-category-block {

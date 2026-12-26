@@ -72,7 +72,7 @@ test('sadašnja karta se traži samo za izabranu partiju, a bez nje ostaje poče
   const settle = () => React.act(async () => t.mock.timers.tick(500));
   const answer = holdFetch();
   const entry = buildLoadGameEntry(game());
-  const view = await mount(React.createElement(SavedGameDetail, { entry, catalog: [], desk: true, onDelete() {} }));
+  const view = await mount(React.createElement(SavedGameDetail, { entry, catalog: [], onDelete() {} }));
   assert.match(view.container.textContent, /Učitavanje sadašnje karte/);
   await settle();
   await answer('GET', '/simulations/922/map', { data: record });
@@ -80,7 +80,7 @@ test('sadašnja karta se traži samo za izabranu partiju, a bez nje ostaje poče
   assert.equal(view.container.querySelectorAll('.so-minimap-mine').length, 1);
   await view.unmount();
 
-  const old = await mount(React.createElement(SavedGameDetail, { entry: { ...entry, id: 923 }, catalog: [], desk: true, onDelete() {} }));
+  const old = await mount(React.createElement(SavedGameDetail, { entry: { ...entry, id: 923 }, catalog: [], onDelete() {} }));
   await settle();
   await answer('GET', '/simulations/923/map', { data: { map: null, states: [] } });
   assert.match(old.container.textContent, /Ova partija nema kartu za prikaz/);

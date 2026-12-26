@@ -41,8 +41,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   `?mode=` ostaje na izboru uz poruku. Povratak kroz korake čuva unos; promjena scenarija prenosi državu po imenu
   ili kaže zašto raniji izbor više ne važi. Pregled prikazuje naziv, početnu godinu i dodjelu kao u zahtjevu, a
   greška fokusira prvo neispravno polje.
-- **Varijante Atlas i Štab** (REQ-SW-951): vojske, ratovi, bitke i vojni market koriste maslinasti Štab, a svi ostali
-  ekrani zelenoplavi Atlas; na mapi su u Štabu samo vojni dijelovi. Palete Standardne i Roza rade u obje varijante. Fontovi Source Serif 4 i Source Sans 3 su
+- **Jedan stil igre** (REQ-SW-1471, REQ-SW-1472): svaki ekran, prozor i poruka su na Komandnom stolu, u svim modovima. Izbora
+  prikaza nema; igrač bira samo paletu Standardna ili Roza. Fontovi Source Serif 4 i Source Sans 3 su
   u `frontend/src/assets/fonts` (OFL licence uz njih), pa igra ispravno prikazuje slova i bez interneta.
 - Dizajn sistem igre (REQ-SW-571, REQ-SW-618, REQ-SW-620): tokeni samo `--ui-*` u `frontend/src/styles/ui-tokens.css`
   (stari aliasi `--text-*` / `--bg-*` / `--accent` uklonjeni; mapa u `Docs/analysis/ui_token_replacement_map.md`).
@@ -53,8 +53,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   U dev rezimu (`npm run dev`) stranica **http://localhost:5173/dev/ui** prikazuje sve komponente.
 - **Zajedničke kontrole i stanja** (REQ-SW-952): `GameButton busy`, `DataTable` (`numeric`, `longText`, `stickyHeader`,
   `emptyAction`), `FormField` (labela, pomoć, greška) i `ViewState` (učitavanje, greška sa „Pokušaj ponovo“, prazno,
-  sadržaj). `GamePanel main` je jedan glavni panel ekrana: u Štabu ima mrežu karte i zasječen ugao, u Atlasu je miran.
-  Sva stanja u obje varijante i teme vide se na `/dev/ui`.
+  sadržaj). `GamePanel main` je jedan glavni panel ekrana.
+  Sva stanja u obje palete vide se na `/dev/ui`.
 - Cetiri moda igre (REQ-SW-570): `gm` (GM sandbox), `gm_multiplayer` (igraci dijele sve drzave),
   `single_player` i `multiplayer` (igraci + AI drzave). Pravila modova su u `shared/game/gameModes.js`.
   Pri prvom pokretanju backend jednom prepisuje stare partije: `single` -> `gm`, `multiplayer` -> `gm_multiplayer`
@@ -103,20 +103,19 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Vidljiva promjena (REQ-SW-1414):** poslije radnje ili poteza kasa se odbroji do novog iznosa, promijenjeni red tabele kratko zasvijetli, a
   trake klize. Sistemsko smanjeno kretanje to gasi.
 - **Prelazi (REQ-SW-1415):** linija klizi do izabrane kartice, sadržaj ulazi iz njenog smjera, a prozori, ladica depeša i meni pauze izblijede pri zatvaranju.
-- **Komandni sto (REQ-SW-1283, REQ-SW-1284, REQ-SW-1285):** novi i jedini stil igre, pravila su u `Docs/stil/komandni-sto.md`. Ekrani prelaze
-  jedan po jedan. **Odnosi** na kartici države imaju stalnu traku kartica, registar lijevo i dosije ponude desno.
+- **Komandni sto (REQ-SW-1283, REQ-SW-1284, REQ-SW-1285):** jedini stil igre, pravila su u `Docs/stil/komandni-sto.md`.
+  **Odnosi** na kartici države imaju stalnu traku kartica, registar lijevo i dosije ponude desno.
   Kartice su Države, Pregovori i Arhiva, a dosije države ima odjeljke Odnos, Sporazumi, Ambasada, Sunarodnici i Istorija.
   Registar ima filtere „Ima sporazum“, „Ima ambasadu“ i „Naši sunarodnici“, a članice konfederacije otvara dugme u traci
   Odnosa (REQ-SW-1288, REQ-SW-1364). U Samostalnoj i običnoj
   Mrežnoj igri je glavni meni na svakoj stranici u gornjoj traci: Središte, Mapa, Država, Vojska i Svijet, a druga
   traka nosi odredišta izabranog ulaza (REQ-SW-1292), a desno ime države i povratak. Ispod je najviše jedna traka modula sa karticama i
   sažetkom, pa radni sadržaj počinje oko 150 px od vrha ekrana 1920 × 1080 (REQ-SW-1348). „U kasama“ u gornjoj traci prati svaku izmjenu tokom poteza
-  (gradnja, ulaganja), a iznos i promjena do kraja poteza dolaze iz istog zapisa finansija (REQ-SW-1323). Stari prikazi se i dalje otvaraju iz tih odredišta. Posmatrač bez države dobija objašnjenje pod Državom i puni registar pod Vojskom. GM zadržava
-  lijevi meni. Središte u SP-u i običnom MP-u prikazuje kadar izabrane države i vidljivo susjedstvo,
+  (gradnja, ulaganja), a iznos i promjena do kraja poteza dolaze iz istog zapisa finansija (REQ-SW-1323). Posmatrač bez države dobija objašnjenje pod Državom i puni registar pod Vojskom. GM ima istu
+  gornju traku sa svim odredištima. Središte u SP-u i običnom MP-u prikazuje kadar izabrane države i vidljivo susjedstvo,
   red odluka po roku i novinski pregled posljednjeg izdanja Hronike.
-  Iz pregovora se vraća na izabranu odluku, a pri prekidu veze označava posljednje dostupne podatke (REQ-SW-1293). Stil važi samo unutar
-  `data-ui-style="komanda"` (`ks-*.css`, `components/komanda/`). Na `/dev/ui` (samo razvojni režim) su sva stanja komponenti i dugme koje
-  pojedini ekran vraća na postojeći prikaz. U Odnosima su glasovi, raspodjela i odredbe raspuštanja u izvještaju.
+  Iz pregovora se vraća na izabranu odluku, a pri prekidu veze označava posljednje dostupne podatke (REQ-SW-1293). Stil stoji na
+  `<body data-ui-style="komanda">` (`ks-*.css`, `components/komanda/`). Na `/dev/ui` (samo razvojni režim) su sva stanja komponenti. U Odnosima su glasovi, raspodjela i odredbe raspuštanja u izvještaju.
   Zatvaranje izvještaja čuva izbor u registru (REQ-SW-1287). **Svijet → Odnosi i sporazumi** prikazuje javne odnose svih država na karti, uz zasebnu karticu važećih sporazuma.
   Klik na teritoriju bira državu, a jačina crvene ili zelene nijanse prati vrijednost odnosa. Ponude i odgovori su u Odnosima države (REQ-SW-1289).
   Pošta i registar otvaraju isti dosije ponude u Pregovorima. Povratak čuva izabranu poruku, registar ili matricu.
@@ -159,7 +158,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Trziste, kompanije i obrazovanje (REQ-SW-589, REQ-SW-630, REQ-SW-633, REQ-SW-634): market sa GameTabs (Ponude, Pregovori, Tenderi, Pregled, Statistika, Arhiva), karticama oruzja/tendera/ugovora kao GamePanel, ugovorima vojske kao DataTable i kalendarom rata kao vremenskom linijom, kompanije
   na UI kitu (GameTabs traka, DossierHeader + GameTabs detalj, kartice firmi i rang lista DataTable, GM forme kao GamePanel); univerziteti i inzenjeri na UI kitu (DataTable, GamePanel kartice,
   EmptyState, FillBar/SegmentFillBar SVG trake, dosije inzenjera DossierHeader, indeks znanja StatTile+SVG, NationalityCard GamePanel)
-- Imenici univerziteta i inženjera u Atlasu (REQ-SW-1070..1074): pretraga, filteri i sortiranje su u adresi, red stanja pokazuje
+- Imenici univerziteta i inženjera (REQ-SW-1070..1074): pretraga, filteri i sortiranje su u adresi, red stanja pokazuje
   broj i aktivne filtere uz „Poništi filtere“, a tabela i kartice dijele isto sortiranje. Univerzitet otvoren iz imenika
   ima „Nazad na univerzitete“ u zaglavlju dosijea grada. Tuđi univerziteti su red bez linka (REQ-SW-1194), bez oznake pored
   imena; pristup kaže panel detalja (REQ-SW-1315, Issue #751).
@@ -168,7 +167,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   državi pokazuje panel detalja.
 - Tabela gradova (REQ-SW-1316, Issue #750): pored imena grada je samo zlatni znak ★ glavnog grada; okupacija je u koloni
   prihoda, a fabrike koje padaju nivo u koloni fabrika. Tuđi grad je red bez linka.
-- **Statistika i hronika u Atlasu** (REQ-SW-1080, REQ-SW-1081): kartica, period, država i pokazatelj statistike su u
+- **Statistika i hronika** (REQ-SW-1080, REQ-SW-1081): kartica, period, država i pokazatelj statistike su u
   adresi (`?tab=`, `?period=`, `?state=`, `?metric=`). Svaki grafikon ima jedinicu, stalnu legendu sa vrijednostima, izbor
   poteza strelicama (Home/End, Esc briše izbor) i prekidač „Tabela po potezima“ za preciznu usporedbu. Hronika čuva
   izabrano izdanje (`?turn=`) i filtere u adresi; traka čitača nudi „Novije / Starije izdanje“, a „Otvori hroniku“ u
@@ -244,12 +243,12 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Kartice vojske** (REQ-SW-1371 do REQ-SW-1374): Naoružanje cijele vojske ima udjele po kategoriji i izbor „Za obnovu“. Nabavke
   pokazuju ugovore i šta stiže i dospijeva u narednim potezima. General se uključuje jednim od tri stila (Štedljivo,
   Uravnoteženo, Borbeno), uz pregled izmjena prije primjene; svaka opcija se i dalje podešava zasebno.
-- **Vojske u varijanti Štab** (REQ-SW-957): spisak „Moje vojske“ / „Sve vojske“ sa filterom Moje/Sve i brojem,
+- **Vojske** (REQ-SW-957): spisak „Moje vojske“ / „Sve vojske“ sa filterom Moje/Sve i brojem,
   tabelom kao glavnim panelom i stanjima učitavanja, greške (Pokušaj ponovo) i praznog spiska. Detalj ima putanju
   „Moje vojske › ime“, „Nazad na mapu“ kada se došlo sa mape i „Naruči naoružanje“. Na kartici Raspored je desno
   stalni panel „Izabrana jedinica“ (desni klik ili „Detalji“ ga fokusira); „Otvori u rasporedu vojske“ sa mape
   otvara baš tu jedinicu. Nabavke imaju filter Aktivne / Završene i otkazane i ponovni pokušaj.
-- **Ratovi, bitke i mir u varijanti Štab** (REQ-SW-958): spisak „Ratovi i bitke“ sa filterom Aktivni / Mir u toku /
+- **Ratovi, bitke i mir** (REQ-SW-958): spisak „Ratovi i bitke“ sa filterom Aktivni / Mir u toku /
   Istorija (i Svi / Moji) u glavnom panelu; kartica čija ponuda čeka tebe vodi pravo na „Odgovori na ponudu“. Rat i
   bitka imaju sažeto zaglavlje sa putanjom „Ratovi i bitke › rat › bitka“, statusom kao tekstom i „Nazad na mapu“
   kada se došlo sa mape. Pregovori pokazuju „Runda N od 6“; učitavanje i greška imaju „Pokušaj ponovo“.
@@ -266,7 +265,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   na zaglavlje kolone sortira, drugi klik okreće smjer, a izbor „Sortiraj“ prati istu vrijednost (REQ-SW-1326).
   Silueta artikla ima tri varijante po kategoriji, pa npr. dvije artiljerije ne izgledaju isto (REQ-SW-1332). Siluete su
   crtane u zagasitim bojama kategorije, a u registru i detalju su veće nego ranije (REQ-SW-1464).
-- **Vojni market u varijanti Štab** (REQ-SW-1050..1052): zaglavlje „Vojni market“ sa izborom „Kupuješ za“ i
+- **Vojni market** (REQ-SW-1050..1052): zaglavlje „Vojni market“ sa izborom „Kupuješ za“ i
   činjenicama kupca, tabovi iznad jednog glavnog panela. Tenderi i pregovori su lista sa filterom (U toku / Završeni,
   Otvoreni / Zatvoreni) i detaljem; ponuda, tender i pregovor dijele isto zaglavlje detalja. Forme provjeravaju iste
   pragove kao server (količina cijeli broj od 1, avans 0–100 %, popust 0–20 %), greška stoji uz polje i fokus ide na nju; otkaz
@@ -276,7 +275,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Mapa kao glavni ekran (REQ-SW-586): mapa puni prostor partije; traka alata, legenda i paneli (jedinica, drzava, grad)
   plutaju preko nje; klik na grad otvara panel sa "Otvori grad"; Esc zatvara panele, a tek onda otvara pauzu
 - **Alati, legenda i desni detalj mape** (REQ-SW-955): alati su gore po grupama, legenda lijevo, a izabrana država, grad,
-  jedinica, nova baza i pretraga „Pronađi“ desno. Zum i nivo jedinica su uz desnu ivicu. Vojni dijelovi su u Štabu.
+  jedinica, nova baza i pretraga „Pronađi“ desno. Zum i nivo jedinica su uz desnu ivicu.
   Esc zatvara samo najgornji sloj, a legenda se uključuje na traci.
   Meni pauze na dnu privremeno prikazuje oznaku otvorene stranice sa dugmetom „Kopiraj“ (debug, REQ-SW-1402).
   U vojnoj grupi alata, dugme „Jedinice“ uključuje ili isključuje oznake jedinica pri pregledu mape.
@@ -402,7 +401,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Cekaonica (REQ-SW-617): partija sa vise igraca nema host/join; svaki igrac na svom racunaru ucita istu partiju
   (nova igra ili "Nastavi") i izabere svoje sjediste. Partija krece za sve tek kada su sva sjedista (koliko je kreator
   zadao) zauzeta sa razlicitih racunara; jedan racunar drzi jedno sjediste. API: GET /multiplayer/lobby.
-- Ulaz u partiju (REQ-SW-962): izbor igrača i čekaonica su samostalan ekran u Atlasu prije HUD-a, i kad link vodi na
+- Ulaz u partiju (REQ-SW-962): izbor igrača i čekaonica su samostalan ekran prije HUD-a, i kad link vodi na
   vojsku, rat ili market. Mjesto ima stanje, prisustvo na mreži i radnju; čekaonica imenuje ko nedostaje. Samostalna
   igra ulazi sama, a neuspjelo zauzimanje mjesta ima "Pokušaj ponovo"
 - Zauzimanje sjedista (REQ-SW-583): ulaz u partiju sa igracima je ekran "Izaberi igrača" (Slobodno / Zauzeto /

@@ -126,37 +126,8 @@
 
 .mini-track { display: block; }
 .mini-track.ui-fill-bar { height: auto; background: transparent; }
-.mini-track.ui-fill-bar .ui-fill-value { fill: var(--ui-green-deep); }
+.mini-track.ui-fill-bar .ui-fill-value { fill: var(--ui-line-strong); }
 .mini-track.ui-fill-bar svg { height: 4px; }
-
-.asset-summary-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
-  gap: 1rem;
-}
-
-.asset-summary-card { display: grid; gap: 0.7rem; align-content: start; }
-
-.asset-summary-card header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.asset-summary-card h3 { margin: 0; }
-
-.asset-summary-card dl {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin: 0;
-}
-
-.asset-summary-card dt { color: var(--ui-dim); font-size: 0.75rem; }
-.asset-summary-card dd { margin: 0; font-weight: 600; }
-
-.asset-summary-warning { margin: 0; color: var(--ui-gold); font-size: 0.8rem; }
 
 @media (max-width: 1200px) {
   .asset-master-detail { grid-template-columns: minmax(0, 1fr); }

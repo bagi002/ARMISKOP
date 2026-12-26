@@ -1,35 +1,12 @@
 /* AI kompanije: industrija i kartice firmi na UI kitu (REQ-SW-172, REQ-SW-173, REQ-SW-633). Ravne ivice, samo kit klase. */
-.companies-tab-strip { display: flex; gap: var(--ui-space-2); overflow-x: auto; }
-.companies-tab-strip .ui-tabs { flex-wrap: nowrap; }
-.companies-status-dot { display: inline-block; width: 0.6rem; height: 0.6rem; margin-right: 0.4rem; border-radius: 50%; background: var(--ui-green); }
-.companies-status-dot.status-caution { background: var(--ui-gold); }
-.companies-status-dot.status-crisis { background: var(--ui-red); }
-
-.companies-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: var(--ui-space-3); align-items: start; }
-.companies-card { display: grid; gap: var(--ui-space-3); padding: var(--ui-space-4); }
 .companies-card-head { display: flex; align-items: flex-start; gap: var(--ui-space-3); }
-.companies-card-title { flex: 1; min-width: 0; }
-.companies-card-title h3 { margin: 0 0 0.2rem; font-size: 1.15rem; }
-.companies-card-title p { margin: 0; font-size: 0.8rem; }
 .companies-card-head a { text-decoration: none; }
-.companies-card-logo {
-  display: inline-grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem;
-  border: 1px solid var(--ui-line-strong); background: var(--ui-surface-raised); color: var(--ui-gold);
-  font: 600 1rem var(--ui-font-body); letter-spacing: 0.02em;
-}
-.companies-card-line { margin: 0; font-size: 0.85rem; }
-.companies-card-focus { margin: 0; font-style: italic; color: var(--ui-dim); font-size: 0.86rem; }
 .companies-card-details { font-size: 0.85rem; }
 .companies-card-details summary { color: var(--ui-dim); cursor: pointer; padding: 0.45rem 0; }
 .companies-card-details[open] summary { color: var(--ui-ink); margin-bottom: 0.5rem; }
 .companies-card-details p { line-height: 1.6; }
-.companies-card-link { display: flex; justify-content: space-between; gap: var(--ui-space-3); padding-top: 0.6rem; border-top: 1px solid var(--ui-line); font-size: 0.85rem; font-weight: 600; text-decoration: none; }
-.companies-score { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--ui-space-3); font-size: 0.8rem; }
-
-.companies-signals { display: grid; gap: 0.3rem; padding: var(--ui-space-3) var(--ui-space-4); background: var(--ui-surface-raised); font-size: 0.82rem; }
-.companies-signals p { margin: 0; }
 .companies-metrics { width: 100%; }
-.companies-card .companies-metrics, .companies-product-card .companies-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; }
+.companies-product-card .companies-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; }
 
 .companies-disclosure > summary { cursor: pointer; font-weight: 600; padding: 0.25rem 0; }
 .companies-disclosure > summary > span { margin-left: 0.65rem; color: var(--ui-dim); font-size: 0.8rem; font-weight: 400; }

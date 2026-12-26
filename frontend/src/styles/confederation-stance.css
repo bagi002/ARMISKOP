@@ -37,23 +37,6 @@
 .tone-text-neutral { color: var(--ui-dim); }
 
 /* Tab Konfederacija: zaglavlje, tri kartice, sve clanice. */
-.conf-panel { display: grid; gap: 1rem; }
-.conf-hero {
-  display: grid; grid-template-columns: minmax(16rem, 1fr) minmax(0, 2.2fr); gap: 1.2rem; align-items: center;
-  padding: 1rem 1.2rem; border: 1px solid var(--ui-line-strong);
-  background: linear-gradient(120deg, var(--ui-gold-soft), transparent 55%), var(--ui-surface);
-}
-.conf-hero-title { display: grid; gap: 0.4rem; min-width: 0; }
-.conf-hero-title h2 { margin: 0; font: 600 1.6rem var(--ui-font-display); letter-spacing: var(--ui-title-tracking); text-transform: var(--ui-title-case); }
-.conf-hero-title h2 a { color: var(--ui-gold-bright); text-decoration: none; }
-.conf-hero-title h2 a:hover { text-decoration: underline; }
-.conf-hero-title p { margin: 0; font-size: 0.85rem; }
-.conf-eyebrow { color: var(--ui-dim); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.06em; }
-.conf-hero-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; font-size: 0.82rem; }
-.conf-hero-stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.6rem; }
-.conf-hero-stats .ui-stat { height: 100%; box-sizing: border-box; }
-
-.conf-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 1rem; align-items: stretch; }
 .conf-card.dash-card { align-content: start; gap: 0.8rem; }
 .conf-card p { margin: 0; }
 .conf-hint { color: var(--ui-dim); font-size: 0.8rem; line-height: 1.45; }
@@ -128,8 +111,6 @@
 .confederation-rules-card .stance-gauges { min-width: 18rem; }
 
 /* Budzetski zahtjevi KF republikama (REQ-SW-878): izbor kasa, odgovor i ispunjenje. */
-.confederation-budget-requests-card .budget-request-pots { display: flex; flex-direction: column; gap: 2px; }
-.confederation-budget-requests-card .budget-request-pots label { display: inline-flex; align-items: center; gap: 6px; }
 .budget-request-compliance { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .budget-request-history { margin-top: var(--ui-space-3, 12px); }
 /* Preporuka KF za budzet republike (REQ-SW-880, Issue #351) */

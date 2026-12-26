@@ -44,7 +44,7 @@ async function economy(t, query, extra = {}) {
   const beforeFetch = globalThis.fetch;
   globalThis.fetch = async (url) => new Response(JSON.stringify({ data: new URL(url).pathname.endsWith('/contracts') ? contracts : null }));
   const finances = { record, reload() {}, updateBudgets() {}, ...extra };
-  const view = await mount(h(Economy, { desk: true, simulationId: 4, stateId: 3, state: record.state, simulation: record.simulation, finances }),
+  const view = await mount(h(Economy, { simulationId: 4, stateId: 3, state: record.state, simulation: record.simulation, finances }),
     { path: `/simulations/4/states/3?tab=economy&${query}` });
   t.after(async () => { await view.unmount(); globalThis.fetch = beforeFetch; });
   return { ...view, tab: () => view.container.querySelector('[role="tab"][aria-selected="true"]').textContent,
@@ -52,14 +52,13 @@ async function economy(t, query, extra = {}) {
 }
 
 test('stare vrijednosti adrese vode na nove kartice, a članica KF vidi samo Novac i Knjigu', () => {
-  const desk = { desk: true };
-  assert.deepEqual(resolveEconomyViews(true, desk).map(({ label }) => label), ['Novac', 'Obaveze', 'Knjiga', 'Konfederacija']);
+  assert.deepEqual(resolveEconomyViews(true).map(({ label }) => label), ['Novac', 'Obaveze', 'Knjiga', 'Konfederacija']);
   const targets = { overview: 'flow', flow: 'flow', budgets: 'flow', debts: 'obligations', loans: 'obligations', obligations: 'obligations', upkeep: 'obligations',
     un: 'obligations', ledger: 'ledger', income: 'ledger', expense: 'ledger', contributions: 'confederation', nepoznato: 'flow' };
-  for (const [value, key] of Object.entries(targets)) assert.equal(resolveEconomyView(value, true, desk), key, value);
-  assert.equal(resolveEconomyView('budgets', false, { ...desk, ledgerParam: 'expense' }), 'flow', 'povratak iz Knjige ne skreće s raspodjele');
+  for (const [value, key] of Object.entries(targets)) assert.equal(resolveEconomyView(value, true), key, value);
+  assert.equal(resolveEconomyView('budgets', false, { ledgerParam: 'expense' }), 'flow', 'povratak iz Knjige ne skreće s raspodjele');
   assert.deepEqual(['debts', 'loans', 'upkeep', 'un', 'obligations', null].map(resolveDutyFilter), ['debts', 'debts', 'upkeep', 'un', 'all', 'all']);
-  const member = { desk: true, memberReadOnly: true };
+  const member = { memberReadOnly: true };
   assert.deepEqual(resolveEconomyViews(true, member).map(({ key }) => key), ['flow', 'ledger']);
   assert.equal(resolveEconomyView('debts', true, member), 'flow');
   assert.equal(resolveViewTarget('debts', resolveEconomyViews(true, member)), null);

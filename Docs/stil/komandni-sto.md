@@ -8,7 +8,7 @@ Vlasnik je ovaj stil usvojio 19.12.2026. (#624). Svaki novi ili preuređeni ekra
 
 **U igri (izvor vrijednosti):** boje i slojevi su u [ks-tokens.css](../../frontend/src/styles/ks-tokens.css), ostali stilovi u `frontend/src/styles/ks-*.css`, komponente u [components/komanda](../../frontend/src/components/komanda/index.js), simboli u [komandaSymbols.js](../../frontend/src/utils/komandaSymbols.js). U kodu svaki token ima prefiks `--ks-` (`--dno` je `--ks-dno`). Sva stanja komponenti su na `/dev/ui`.
 
-Ekrani koji još nisu prešli zadržavaju varijante Atlas i Štab iz REQ-SW-951. Na jednom ekranu se stari i novi stil ne miješaju.
+Svi ekrani su na Komandnom stolu (REQ-SW-1471, REQ-SW-1472). Drugog stila i izbora prikaza nema, ni za razvoj.
 
 ## Osnovna pravila
 
@@ -419,12 +419,12 @@ njih popunjava ostatak ekrana. Korak koji ima podatke po državi nema dugu stran
 država, i taj izbor važi u svim koracima. Novi korak ili alat upisuje se i u popis
 [16-editor-mapa.md](../analysis/ui-ux-2.18/16-editor-mapa.md).
 
-## Kako ekran prelazi na Komandni sto
+## Kako se dodaje novi ekran
 
-1. Dodaj modul u `UI_MODULES` ([uiModules.js](../../frontend/src/utils/uiModules.js)).
-2. Na ekranu pozovi `useUiModule(ključ)`, sadržaj stavi u `StyleScope`, a okvir uključi sa `usePublishDeskShell`.
-3. Iskoristi postojeće učitavanje podataka i radnje. Mijenja se prikaz, ne pravila.
-4. Napiši test koji poredi stari i novi prikaz. Na `/dev/ui` ekran možeš vratiti na stari prikaz i uporediti ih.
+1. Sadržaj stavi u `StyleScope` ([components/komanda](../../frontend/src/components/komanda/index.js)). Stil je na `<body>`, pa ga prozori, ladice i poruke imaju sami.
+2. Naslov, kartice i radnje idu u `ModuleBar`, a kontekst (povratak, putanja) u `DeskContext`.
+3. Iskoristi postojeće učitavanje podataka i radnje. Boje i veličine uzmi iz `--ks-*` tokena.
+4. Ne dodaji granu za drugi izgled. `jediniStil1106.test.js` pada ako se u kodu pojavi izbor prikaza ili ime stare varijante.
 
 ### Dosije vojske (REQ-SW-1302)
 

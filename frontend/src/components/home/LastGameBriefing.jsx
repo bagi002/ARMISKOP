@@ -5,12 +5,10 @@ import { Chip, ErrorState, GameButton, GamePanel } from '../ui';
 
 // Desni panel glavnog menija (REQ-SW-569, REQ-SW-959): pregled posljednje SP/MP partije sa imenom, modom i
 // potezom, ili jasan sljedeći korak kada partije nema, kada su sačuvane samo GM partije ili kada spisak nije učitan.
-function LastGameBriefing({ state, onNewGame, onOpenLibrary, desk = false }) {
+function LastGameBriefing({ state, onNewGame, onOpenLibrary }) {
   const briefing = useMemo(() => resolveMenuBriefing(state, { readSeat }), [state]);
 
-  if (briefing.kind === 'loading') return desk
-    ? <aside className="mm-briefing mm-home-briefing" role="status">Učitavanje posljednje partije…</aside>
-    : <aside className="mm-briefing mm-home-briefing is-loading" aria-hidden="true" />;
+  if (briefing.kind === 'loading') return <aside className="mm-briefing mm-home-briefing" role="status">Učitavanje posljednje partije…</aside>;
 
   if (briefing.kind === 'error') {
     return (
@@ -38,7 +36,7 @@ function LastGameBriefing({ state, onNewGame, onOpenLibrary, desk = false }) {
   }
 
   const { entry, facts, seatNote, playedNote } = briefing;
-  const role = desk && entry.mode.key === 'single_player' && entry.myState ? `Vodiš državu ${entry.myState.name}` : seatNote;
+  const role = entry.mode.key === 'single_player' && entry.myState ? `Vodiš državu ${entry.myState.name}` : seatNote;
   return (
     <GamePanel as="aside" main className="mm-briefing mm-home-briefing is-ready" aria-labelledby="mm-last-title">
       <span className="mm-home-label">{playedNote ? `Posljednja partija · ${playedNote}` : 'Posljednja partija'}</span>
@@ -57,7 +55,7 @@ function LastGameBriefing({ state, onNewGame, onOpenLibrary, desk = false }) {
       </dl>
       {role ? <p className="mm-home-seat">{role}</p> : null}
       <div className="mm-home-actions">
-        <GameButton variant="primary" to={entry.to}>{desk && entry.continueAs ? entry.actionLabel : 'Nastavi partiju'}</GameButton>
+        <GameButton variant="primary" to={entry.to}>{entry.continueAs ? entry.actionLabel : 'Nastavi partiju'}</GameButton>
       </div>
     </GamePanel>
   );

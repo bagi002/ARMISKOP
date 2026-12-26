@@ -49,7 +49,6 @@ const SHARED_INTRO = Object.freeze([
     ...HOME,
     placement: 'right',
     profiles: 'full',
-    ensureRail: true
   },
   {
     id: 'hq-hero',

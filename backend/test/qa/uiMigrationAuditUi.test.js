@@ -6,7 +6,7 @@ import test from 'node:test';
 import { CONTROL_OPTIONS, describeController } from '../../../frontend/src/utils/kinSupportUi.js';
 import { describeControl } from '../../../frontend/src/utils/memberStanceUi.js';
 
-// REQ-SW-1130, REQ-SW-1132, REQ-SW-1133: završna provjera migracije na Politički atlas.
+// REQ-SW-1130, REQ-SW-1132, REQ-SW-1133: zajednička pravila cijelog frontenda.
 const SRC = fileURLToPath(new URL('../../../frontend/src/', import.meta.url));
 const read = (relative) => readFileSync(join(SRC, relative), 'utf8');
 
@@ -59,10 +59,9 @@ test('Samostalna i Mrežna igra: države bez igrača vodi njihova vlada, ne "AI"
     'utils/stateCommandUi.js',
     'utils/simulationMarketHistoryUi.js',
     'utils/confederationBudgetRequestUi.js',
-    'components/kin/KinSupportPanel.jsx',
-    'components/kin/KinRequestsSection.jsx',
-    'components/kin/KinMovementSection.jsx',
-    'components/kin/KinMovementList.jsx',
+    'components/kin/KinStateSection.jsx',
+    'components/kin/KinStateGovernment.jsx',
+    'components/kin/KinStateRequests.jsx',
     'components/companies/CompanyDetailView.jsx',
     'components/companies/CompanyAgentSection.jsx'
   ];

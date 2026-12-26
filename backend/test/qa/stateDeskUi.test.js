@@ -6,7 +6,6 @@ import { React, assertSameNode, click, findButton, loadFrontendModule, mount, re
 const load = (name) => loadFrontendModule(fileURLToPath(new URL(`../../../frontend/src/${name}`, import.meta.url)));
 const { Routes, Route } = requireFrontend('react-router-dom');
 const { MultiplayerProvider } = load('context/MultiplayerContext.jsx');
-const { setModuleView } = load('utils/uiModules.js');
 const Shell = load('components/shell/GameShell.jsx').default;
 const StatePage = load('pages/SimulationStatePage.jsx').default;
 const CityPage = load('pages/SimulationCityPage.jsx').default;
@@ -80,7 +79,6 @@ async function openState(t, mode, options = {}) {
     await view.unmount();
     globalThis.fetch = originalFetch;
     localStorage.removeItem('armiskop.multiplayer.seat.7');
-    setModuleView('state', 'komanda');
   });
   return Object.assign(view, { calls });
 }
@@ -179,14 +177,6 @@ test('stari direktni link za članicu konfederacije ostaje samo pregled', async 
   const { container } = await openState(t, 'multiplayer', { path: '/states/8?tab=cities' });
   assertSameNode(container.querySelector('.ks-state-territory'), null);
   assert.match(container.textContent, /Pregled budžeta konfederacije|Samo pregled/);
-});
-
-test('razvojni povratak čuva stari prikaz, gradove i adresu', async (t) => {
-  setModuleView('state', 'postojeci');
-  const view = await openState(t, 'single_player', { path: '/states/5?tab=cities&filter=capital&view=cards' });
-  assertSameNode(view.container.querySelector('.ks-state-territory'), null);
-  assert.ok(view.container.querySelector('.state-city-tiles'));
-  assert.equal(view.location.search, '?tab=cities&filter=capital&view=cards');
 });
 
 test('greška prvog učitavanja ima ponovni pokušaj i ne prikazuje raniji zapis', async (t) => {

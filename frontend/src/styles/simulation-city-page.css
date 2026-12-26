@@ -1,16 +1,6 @@
 /* Stranica grada: raspored, stanovnistvo, infrastruktura i okupacija (REQ-SW-214). */
 .city-page-v2 { gap: 1.1rem; }
 
-.city-layout {
-  display: grid;
-  grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
-  align-items: start;
-  gap: 1rem;
-}
-
-.city-layout-aside,
-.city-layout-main { display: grid; align-content: start; gap: 1rem; min-width: 0; }
-
 .city-page-v2 .city-panel { display: grid; gap: 0.85rem; }
 
 .city-occupation-banner {
@@ -86,11 +76,6 @@
 
 .city-infra-stats .ui-stat-value {
   overflow-wrap: anywhere;
-}
-
-@media (max-width: 1100px) {
-  .city-layout { grid-template-columns: minmax(0, 1fr); }
-  .city-layout-aside { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); align-items: start; }
 }
 
 @media (max-width: 640px) {

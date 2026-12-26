@@ -1,5 +1,4 @@
 import { useLocation } from 'react-router-dom';
-import { useUiStyle } from '../../context/UiStyleContext';
 import { resolveMandatePostLabel } from '../../utils/governmentEngine';
 import { buildTaskRows, describeRowDeadline } from '../../utils/headquartersDecisionUi';
 import { unDispatchOrigin, unResolutionHref } from '../../utils/unDeskUi';
@@ -56,12 +55,11 @@ function DecisionList({ simulationId, origin, groups, unDecisions, onOpenDecisio
 }
 
 function DispatchDrawer({ drawerRef, simulationId, tasks, count, groups, unDecisions, error, onOpenDecision, onOpenInbox, onClose }) {
-  const uiStyle = useUiStyle();
   const { pathname, search } = useLocation();
   const origin = unDispatchOrigin(pathname, search);
   return (
     <aside ref={drawerRef} id="gs-dispatch-drawer" className="gs-dispatch-drawer" role="dialog"
-      data-game-drawer="" data-ui-style={uiStyle ?? undefined} aria-label="Depeše" tabIndex={-1}>
+      data-game-drawer="" data-ui-style="komanda" aria-label="Depeše" tabIndex={-1}>
       <ExitMotion target={drawerRef} kind="drawer" />
       <header className="gs-dispatch-head">
         <span className="ui-eyebrow">{tasks ? 'Za ovaj potez' : 'Odluke na čekanju'}</span>

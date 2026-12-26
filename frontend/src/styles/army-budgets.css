@@ -1,5 +1,4 @@
 /* Budzeti vojski na kartici Vojska stranice drzave (REQ-SW-388) */
-.budget-pot-armies { margin-left: auto; padding: 0.2rem 0.7rem; font-size: 0.78rem; text-decoration: none; }
 .army-budgets-section { display: grid; gap: 1rem; }
 .army-budgets-view { --budget-warn: var(--ui-amber); display: grid; gap: 1rem; }
 .army-budget-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.8rem; }

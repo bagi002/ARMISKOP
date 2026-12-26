@@ -13,12 +13,12 @@ import useScreenRecord from './useScreenRecord';
 
 const closedModalState = { name: null, error: '', conflictCode: null };
 
-function useSimulationWarDetails(simulationId, warId, { usesSeats, desk }) {
+function useSimulationWarDetails(simulationId, warId, { usesSeats }) {
   const { record: detail, setRecord: setDetail, loadRecord } = useScreenRecord(screenRecords.war(simulationId, warId));
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [params, setParams] = useSearchParams();
-  const activeTab = resolveWarDetailTab(params.get('tab'), { usesSeats, completed: desk && detail?.war?.status === 'completed' });
+  const activeTab = resolveWarDetailTab(params.get('tab'), { usesSeats, completed: detail?.war?.status === 'completed' });
   const setActiveTab = useCallback((tab) => setParams((current) => {
     const next = new URLSearchParams(current);
     next.set('tab', tab);

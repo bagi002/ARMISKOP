@@ -8,7 +8,6 @@ import { buildPlayDestinations, resolvePlayDeskLocation } from '../../../fronten
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../../frontend/src/${path}`, import.meta.url)));
 const Companies = load('pages/SimulationCompaniesPage.jsx').default;
 const { MultiplayerProvider } = load('context/MultiplayerContext.jsx');
-const { getModuleView, setModuleView } = load('utils/uiModules.js');
 const { chronicleLinkTarget } = load('utils/chronicleUi.js');
 const { Routes, Route } = requireFrontend('react-router-dom');
 const h = React.createElement;
@@ -110,17 +109,8 @@ test('igrač nema GM odjeljke ni kartice, a GM ih ima sve', async (t) => {
   assert.equal(gm.address(), `${root}/companies`);
 });
 
-test('Kompanije su u meniju Svijet, a postojeći prikaz ostaje dostupan', async (t) => {
+test('Kompanije su u meniju Svijet', () => {
   const item = buildPlayDestinations(7, 1).world.find(({ key }) => key === 'companies');
   assert.deepEqual([item.label, item.to], ['Kompanije', `${root}/companies`]);
   assert.deepEqual(resolvePlayDeskLocation(`${root}/companies/3/products`), { entry: 'world', destinationKey: 'companies' });
-  const previous = getModuleView('companies');
-  setModuleView('companies', 'postojeci');
-  try {
-    const { container } = await open(t);
-    assertSameNode(container.querySelector('.ks-registry'), null);
-    assert.match(container.textContent, /Registar kompanija/);
-  } finally {
-    await React.act(() => setModuleView('companies', previous));
-  }
 });

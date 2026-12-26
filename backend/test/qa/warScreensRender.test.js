@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { buildWarScenario, createStandardBattle, getWarDetailRecord, removeTemporaryDatabase, strongTank, weakTank } from '../helpers/warBattleTestHarness.js';
 import { React, loadFrontendModule, renderInRouter } from '../helpers/frontendRenderHarness.js';
 
-// Ratovi, bitke i pregovori u varijanti Štab (REQ-SW-958): spisak sa filterima, detalj rata sa putanjom i
+// Ratovi, bitke i pregovori (REQ-SW-958): spisak sa filterima, detalj rata sa putanjom i
 // povratkom na mapu, tab Bitke koji nosi ?from=, ponuda mira sa rokom i statusom kao tekstom. Kontekst je GM.
 const { listWarRecords } = await import('../../src/services/simulationWarService.js');
 const fromFrontend = (relative) => fileURLToPath(new URL(`../../../frontend/src/${relative}`, import.meta.url));
@@ -26,7 +26,7 @@ async function seed() {
 }
 
 function renderList(snapshot, { activeTab = 'active', searchTerm = '', mineOnly = false } = {}) {
-  const controls = { activeTab, searchTerm, sortKey: 'start', sortDirection: 'desc', mineOnly, usesSeats: false };
+  const controls = { activeTab, searchTerm, sortKey: 'start', sortDirection: 'desc', mineOnly, usesSeats: false, ownsWar: () => false };
   const actions = { openCreate: noop, closeCreate: noop, createWar: noop, setActiveTab: noop, setMineOnly: noop, setSearchTerm: noop, setSort: noop };
   const visibleWars = filterAndSortWars(snapshot.wars, controls);
   return renderInRouter(React.createElement(WarsView, { snapshot, visibleWars, controls, actions, modal: { isOpen: false, isSaving: false, error: '' } }),
@@ -55,20 +55,19 @@ test('naslov, prazan filter, status rata i povratak na mapu kao tekst', () => {
   assert.equal(screenUi.carryMapReturn('/simulations/1/wars/3', new URLSearchParams()), '/simulations/1/wars/3');
   assert.equal(screenUi.carryMapReturn('/simulations/1/wars/3?tab=negotiations', params), `/simulations/1/wars/3?tab=negotiations&${MAP_FROM}`);
   const crumbs = screenUi.buildWarCrumbs(1, { id: 3, name: 'Rat' }, { name: 'Bitka' }, params);
-  assert.deepEqual(crumbs.map((crumb) => [crumb.label, crumb.to]), [['Ratovi i bitke', '/simulations/1/wars'], ['Rat', `/simulations/1/wars/3?${MAP_FROM}`], ['Bitka', null]]);
+  assert.deepEqual(crumbs.map((crumb) => [crumb.label, crumb.to]), [['Ratovi i bitke', '/simulations/1/wars'], ['Rat', `/simulations/1/wars/3?tab=battles&${MAP_FROM}`], ['Bitka', null]]);
   assert.equal(negotiationUi.describeRoundDeadline({ roundNumber: 2 }), 'Runda 2 od 6');
   assert.equal(negotiationUi.describeRoundDeadline({ roundNumber: 6 }), 'Runda 6 od 6 · posljednja');
 });
 
-test('spisak ratova: naslov bez imena partije, filter statusa sa brojem, glavni panel i prazan filter', async () => {
+test('spisak ratova: naslov bez imena partije, filter statusa sa brojem, registar i prazan filter', async () => {
   const { list } = await seed();
   const html = renderList(list);
-  assert.match(html, /<h1 class="ui-title">Ratovi i bitke<\/h1>/);
-  assert.match(html, /aria-label="Status rata"/);
-  assert.match(html, /Aktivni<span class="ui-chip tone-gold">1<\/span>/);
-  assert.match(html, /ui-main-panel war-list-panel/);
-  assert.match(html, /<span class="ui-chip tone-red war-status-badge">Aktivan<\/span>/);
-  assert.match(html, /href="\/simulations\/\d+\/wars\/\d+">Otvori rat/);
+  assert.match(html, /<h1[^>]*>Ratovi i bitke<\/h1>/);
+  assert.match(html, /aria-(?:selected|pressed)="true"[^>]*>Aktivni<span[^>]*>1<\/span>/);
+  assert.match(html, /ks-war-register/);
+  assert.match(html, /<span class="ui-chip tone-red[^"]*">Aktivan<\/span>/);
+  assert.match(html, /href="\/simulations\/\d+\/wars\/\d+[^"]*"[^>]*>Otvori rat/);
   assert.doesNotMatch(html, new RegExp(`${list.simulation.name} · Ratna soba`), 'ime partije je u HUD-u');
   const empty = renderList(list, { activeTab: 'completed' });
   assert.match(empty, /Nema završenih ratova/);
@@ -80,16 +79,16 @@ test('detalj rata: putanja, strane, status uz boju, činjenice u jednom redu i b
   const html = renderDetail(detail, 'overview', `?${from}`);
   assert.match(html, /aria-label="Putanja"/);
   assert.match(html, /href="\/simulations\/\d+\/wars">Ratovi i bitke<\/a>/);
-  assert.match(html, /<h1 class="ui-title">Granicni rat<\/h1>/);
+  assert.match(html, /<h1[^>]*>Granicni rat<\/h1>/);
   assert.match(html, /Nazad na mapu/);
-  assert.match(html, /war-head-facts/);
-  for (const text of ['Početak', 'Trajanje', 'Vodi', 'Bitke', 'Gubici · Savez Sever', 'Teritorija: Savez Sever']) assert.match(html, new RegExp(text), text);
+  assert.match(html, /ks-war-facts-bar/);
+  for (const text of ['Početak', 'Trajanje', 'Vodi', 'Bitke', 'Gubici obje strane', 'Teritorija: Savez Sever']) assert.match(html, new RegExp(text), text);
   assert.match(html, /ui-main-panel war-command-panel/);
   assert.doesNotMatch(html, /dossier-head|ui-stat-tile/, 'bez starog dosijea i drugog reda pločica');
   const battles = renderDetail(detail, 'battles', `?${from}`);
   assert.match(battles, new RegExp(`wars/${detail.war.id}/battles/\\d+\\?from=`));
   const plain = renderDetail(detail, 'battles');
-  assert.match(plain, /Otvori mapu/);
+  assert.match(plain, /Otvori mapu|Mapa/);
 });
 
 test('pregovori: ponuda koja čeka moj odgovor ima status, rok i radnje kao tekst', () => {

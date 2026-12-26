@@ -13,16 +13,11 @@ import { resolveTutorialSteps } from '../../../frontend/src/tutorial/tutorialSte
 const src = (path) => fileURLToPath(new URL(`../../../frontend/src/${path}`, import.meta.url));
 const GameShell = loadFrontendModule(src('components/shell/GameShell.jsx')).default;
 const { MultiplayerProvider } = loadFrontendModule(src('context/MultiplayerContext.jsx'));
-const { useUiStyle } = loadFrontendModule(src('context/UiStyleContext.jsx'));
 const OWNER = { activeStateId: 7, ownsState: (id) => Number(id) === 7 };
 const h = React.createElement;
 
 function findLink(container, label) {
   return container.querySelectorAll('a').find((link) => link.textContent.trim() === label) ?? null;
-}
-
-function StyleProbe() {
-  return h('p', { 'data-content-style': useUiStyle() ?? 'postojeci' });
 }
 
 async function mountShell(t, { mode, states = [], armies = [], pathname = '/simulations/4' }) {
@@ -31,7 +26,7 @@ async function mountShell(t, { mode, states = [], armies = [], pathname = '/simu
   const seatKey = 'armiskop.multiplayer.seat.4';
   globalThis.localStorage.setItem(seatKey, '2');
   const view = await mount(h(MultiplayerProvider, { simulationId: 4 },
-    h(GameShell, { simulationId: 4 }, h(StyleProbe))), { path: pathname });
+    h(GameShell, { simulationId: 4 }, h('p', null, 'Sadržaj'))), { path: pathname });
   t.after(async () => {
     try {
       await view.unmount();
@@ -79,7 +74,6 @@ test('SP u pravom okviru otvara Nabavku, Odnose i povratak bez promjene stila po
   const link = (label) => findLink(view.container, label);
   assert.equal(link('Središte').getAttribute('aria-current'), 'location');
   assert.equal(view.container.querySelector('.ks-hud').getAttribute('data-ui-style'), 'komanda');
-  assert.equal(view.container.querySelector('[data-content-style]').getAttribute('data-content-style'), 'postojeci');
   assertSameNode(view.container.querySelector('[id="gs-rail"]'), null, 'lijevi meni');
   await click(link('Vojska'));
   assert.equal(view.location.pathname + view.location.search, '/simulations/4/armies?mine=1');
@@ -138,9 +132,10 @@ test('posmatrač dobija objašnjenje u Državi i otvoren registar vojski', async
 
 test('sačuvani GM otvara fabrike iz punog profila', async (t) => {
   const view = await mountShell(t, { mode: 'gm' });
-  const rail = view.container.querySelector('[id="gs-rail"]');
-  assert.ok(rail);
-  await click(findLink(rail, 'Fabrike'));
+  assertSameNode(view.container.querySelector('[id="gs-rail"]'), null, 'lijevi meni');
+  const factories = view.container.querySelector('.ks-nav').querySelector('[href="/simulations/4/factories"]');
+  assert.ok(factories, 'gornja traka ima Fabrike');
+  await click(factories);
   assert.equal(view.location.pathname, '/simulations/4/factories');
 });
 
@@ -148,14 +143,14 @@ test('povratak iz vojske, rata i bitke zadržava opseg i tab registra', () => {
   const oldArmies = '/simulations/4/armies';
   const wars = '/simulations/4/wars?tab=peace&mine=1';
   assert.deepEqual(resolveArmyCrumb(4, { usesSeats: true, searchParams: new URLSearchParams({ from: oldArmies }) }),
-    { label: 'Vojske', to: oldArmies });
-  assert.deepEqual(resolveArmyCrumb(4, { usesSeats: true, explicitList: true }),
+    { label: 'Vojske', to: '/simulations/4/armies?list=1' });
+  assert.deepEqual(resolveArmyCrumb(4, { usesSeats: true, searchParams: new URLSearchParams() }),
     { label: 'Moje vojske', to: '/simulations/4/armies?mine=1&list=1' });
   const searchParams = new URLSearchParams({ from: wars });
   const war = { id: 21, name: 'Rat' };
   const crumbs = buildWarCrumbs(4, war, { name: 'Bitka' }, searchParams);
   assert.equal(crumbs[0].to, wars);
-  assert.equal(crumbs[1].to, carryMapReturn('/simulations/4/wars/21', searchParams));
+  assert.equal(crumbs[1].to, carryMapReturn('/simulations/4/wars/21?tab=battles', searchParams));
 });
 
 test('sa jednom vlastitom vojskom ulaz Vojska vodi u dosije, a Vojske otvara registar bez vraćanja', async (t) => {

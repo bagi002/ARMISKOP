@@ -4,7 +4,7 @@ import StatisticsCategoryChart from '../StatisticsCategoryChart';
 
 // Kartica "Vojska po kategorijama" (REQ-SW-1314, Issue #757): vojska jedne države po kategorijama naoružanja kroz
 // vrijeme. Država je ?state= u adresi; bez nje se prikazuje država sa najviše poena vojske.
-function StatisticsCategoriesPanel({ desk = false, turns, states, categories, stateId = null, onStateChange }) {
+function StatisticsCategoriesPanel({ turns, states, categories, stateId = null, onStateChange }) {
   const focusedId = resolveFocusedStateId(states, stateId);
   const focused = states.find((state) => state.id === focusedId) ?? null;
   return (
@@ -17,7 +17,7 @@ function StatisticsCategoriesPanel({ desk = false, turns, states, categories, st
           </select>
         </label>
       </header>
-      <StatisticsCategoryChart desk={desk} turns={turns} series={focused?.series} subject={focused?.name} categories={categories} emptyText="Država nema snimaka." />
+      <StatisticsCategoryChart turns={turns} series={focused?.series} subject={focused?.name} categories={categories} emptyText="Država nema snimaka." />
     </GamePanel>
   );
 }

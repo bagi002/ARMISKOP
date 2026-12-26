@@ -19,7 +19,7 @@ function optionalNumber(value) {
   return value === '' ? null : Number(value);
 }
 
-function TenderForm({ armies, buyerStateId, initialArmyId = '', initialCategory = '', isBusy, error = '', onSubmit, onCancel, desk }) {
+function TenderForm({ armies, buyerStateId, initialArmyId = '', initialCategory = '', isBusy, error = '', onSubmit, onCancel }) {
   const formRef = useRef(null);
   const criteriaRef = useRef(null);
   const [target, setTarget] = useState({ armyId: initialArmyId });
@@ -62,7 +62,7 @@ function TenderForm({ armies, buyerStateId, initialArmyId = '', initialCategory 
   ));
 
   return (
-    <form ref={formRef} className={desk ? 'procurement-form ks-market-tender-form' : 'procurement-form'} noValidate onSubmit={handleSubmit}>
+    <form ref={formRef} className="procurement-form ks-market-tender-form" noValidate onSubmit={handleSubmit}>
       <ArmyTargetFields armies={armies} stateId={buyerStateId} value={target} onChange={changeTarget} error={errors.armyId} />
       <div className="co-fields procurement-terms-grid">
         <FormField label="Kategorija">
@@ -76,12 +76,11 @@ function TenderForm({ armies, buyerStateId, initialArmyId = '', initialCategory 
         <FormField label="Isporuka za najviše (poteza)" help="Opciono, najmanje 1 potez." error={errors.deadlineInTurns}>
           <input type="number" min="1" step="1" inputMode="numeric" value={form.deadlineInTurns} placeholder="npr. 8" onChange={update('deadlineInTurns')} />
         </FormField>
-        {!desk ? criteria : null}
       </div>
-      {desk ? <details ref={criteriaRef}>
+      <details ref={criteriaRef}>
         <summary>Tehnički kriterijumi</summary>
         <div className="co-fields procurement-terms-grid">{criteria}</div>
-      </details> : null}
+      </details>
       <p className="ui-muted">
         Kompanije odmah šalju ponude. Ako nijedna ne proizvodi traženu kategoriju, firma može ponuditi razvoj modela i nove linije uz veću cijenu i veći avans.
         Ako ne izabereš ponudu do kraja poteza, automatski se bira najbolje ocijenjena.

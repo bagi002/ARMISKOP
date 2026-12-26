@@ -1,18 +1,5 @@
-/* Vojske u varijanti Štab (REQ-SW-957): spisak, zaglavlje detalja i Raspored sa izabranom jedinicom.
-   Boje samo kroz --ui-* tokene; vojni karakter (maslinaste podloge, zbijeni naslovi, mreža i zasječen ugao glavnog
-   panela) dolazi iz ui-variant-stab.css. Prostor sadržaja na 1366 px je oko 1130 x 704 px. */
-
-/* Spisak vojski */
-.army-list-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-3); }
-.army-list-page > * { min-width: 0; }
-.army-list-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ui-space-3) var(--ui-space-4); }
-.army-list-title { display: grid; gap: 4px; min-width: 0; }
-.army-list-title .ui-title { margin: 0; font-size: clamp(1.6rem, 2.4vw, 2.2rem); }
-.army-list-title p { margin: 0; max-width: 62ch; }
-.army-list-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); }
-.army-list-actions .ui-tabs { border-bottom: 0; }
-.army-list-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ui-space-3); }
-.army-list-panel { padding: var(--ui-space-3); }
+/* Vojske (REQ-SW-957): spisak, zaglavlje detalja i Raspored. Boje samo kroz --ui-* tokene.
+   Prostor sadržaja na 1366 px je oko 1130 x 704 px. */
 
 /* Zaglavlje detalja vojske */
 .army-head { display: grid; gap: var(--ui-space-2); padding-left: var(--ui-space-3); border-left: 4px solid var(--army-state-color); }
@@ -20,14 +7,10 @@
 .army-crumbs a { color: var(--ui-ink-soft); }
 .army-crumbs a:hover { color: var(--ui-ink); }
 .army-crumbs [aria-current='page'] { color: var(--ui-ink); }
-.army-head-identity { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--ui-space-2) var(--ui-space-4); }
-.army-head-title { display: grid; gap: 6px; min-width: 0; }
-.army-head-title .army-name-heading { margin: 0; font-size: clamp(1.5rem, 2.4vw, 2.1rem); overflow-wrap: anywhere; }
 .army-head-relation { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: var(--ui-dim); font-size: 0.9rem; }
 .army-head-relation a { color: var(--ui-ink); }
 .army-head-state { display: inline-flex; align-items: center; gap: 6px; }
 .army-head-state-mark { width: 10px; height: 10px; background: var(--army-state-color); }
-.army-head-actions { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; gap: var(--ui-space-2); }
 .army-head-facts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 0; }
 .army-head-facts > div { display: grid; gap: 1px; }
 .army-head-facts dt { color: var(--ui-dim); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em; }
@@ -36,28 +19,6 @@
 .army-head-facts .is-negative dd { color: var(--ui-red); }
 
 /* Raspored: dijagram (glavni panel) i izabrana jedinica desno */
-.army-structure-view { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--ui-space-3); align-items: start; }
-.army-structure-view .armyv3-chart-scroll { height: calc(100vh - 370px); min-height: 340px; max-height: none; }
-.army-structure-view .armyv3-chart-card { padding: var(--ui-space-3); gap: var(--ui-space-2); }
-.army-structure-view .armyv3-chart-head { display: grid; gap: var(--ui-space-2); }
-.army-structure-view .armyv3-chart-title h2 { font-size: 1.2rem; }
-.army-structure-view .armyv3-chart-title p { font-size: 0.8rem; }
-.army-structure-view .armyv3-chart-tools { flex-wrap: nowrap; }
-.army-structure-view .armyv3-chart-search { flex: 1 1 auto; min-width: 0; padding: 0.32rem 0.6rem; }
-.army-selected-panel {
-  position: sticky; top: calc(var(--army-sticky-top, 82px) + 62px); display: grid; gap: var(--ui-space-3);
-  max-height: calc(100vh - var(--army-sticky-top, 82px) - 80px); overflow: auto;
-}
-.army-selected-panel .army-node-title-row { flex-direction: column; align-items: stretch; }
-.army-selected-panel .army-node-title h2 { font-size: 1.15rem; }
-.army-selected-panel .army-node-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.army-selected-weapons { justify-self: start; }
-.army-selected-panel .army-formation-main { grid-template-columns: auto minmax(0, 1fr); }
-.army-selected-panel .army-formation-actions { grid-column: 1 / -1; justify-content: flex-start; }
-
-@media (min-width: 1700px) {
-  .army-structure-view { grid-template-columns: minmax(0, 1fr) 400px; }
-}
 
 .army-engagements { position: relative; color: var(--ui-red); }
 .army-engagements summary { cursor: pointer; }

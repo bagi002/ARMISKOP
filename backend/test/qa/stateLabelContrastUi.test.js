@@ -3,12 +3,15 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const styles = (file) => readFileSync(new URL(`../../../frontend/src/styles/${file}`, import.meta.url), 'utf8');
-const standard = styles('ui-tokens.css');
-const pink = styles('ui-theme-pink.css').split("[data-ui-variant='stab']")[0];
+const [standard, pink] = styles('ks-tokens.css').split(":root[data-theme='pink'] {");
 
 function readColor(token, overrides = '') {
-  const property = new RegExp(`--ui-${token}: ([^;]+);`);
+  const property = new RegExp(`--${token}: ([^;]+);`);
   const literal = (overrides.match(property) ?? standard.match(property))[1];
+  const alias = literal.match(/^var\(--([a-z0-9-]+)\)$/);
+  if (alias) return readColor(alias[1], overrides);
+  const mix = literal.match(/^color-mix\(in srgb, var\(--([a-z0-9-]+)\) (\d+)%, transparent\)$/);
+  if (mix) return [...readColor(mix[1], overrides), Number(mix[2]) / 100];
   if (literal.startsWith('#')) return literal.slice(1).match(/../g).map((hex) => Number.parseInt(hex, 16));
   return literal.match(/[\d.]+/g).map(Number);
 }
@@ -44,13 +47,13 @@ test('sekundarne oznake države i fokus imaju kontrast u Standardnoj i Roza temi
   assert.doesNotMatch(rail, /outline:\s*(none|0)/);
 
   for (const [theme, overrides] of [['Standardna', ''], ['Roza', pink]]) {
-    const background = readColor('bg', overrides);
-    const panel = composite(readColor('surface', overrides), background);
-    const raised = composite(readColor('surface-raised', overrides), background);
-    const highlight = composite(readColor('gold-soft', overrides), raised);
-    assert.ok(contrast(readColor('dim', overrides), panel) >= 4.5, `${theme}: oznake navigacije`);
-    assert.ok(contrast(readColor('dim', overrides), raised) >= 4.5, `${theme}: oznake na podignutom panelu`);
-    assert.ok(contrast(readColor('ink-soft', overrides), highlight) >= 4.5, `${theme}: oznaka obračuna`);
-    assert.ok(contrast(readColor('focus', overrides), raised) >= 3, `${theme}: indikator fokusa`);
+    const background = readColor('ui-bg', overrides);
+    const panel = composite(readColor('ui-surface', overrides), background);
+    const raised = composite(readColor('ui-surface-raised', overrides), background);
+    const highlight = composite(readColor('ui-gold-soft', overrides), raised);
+    assert.ok(contrast(readColor('ui-dim', overrides), panel) >= 4.5, `${theme}: oznake navigacije`);
+    assert.ok(contrast(readColor('ui-dim', overrides), raised) >= 4.5, `${theme}: oznake na podignutom panelu`);
+    assert.ok(contrast(readColor('ui-ink-soft', overrides), highlight) >= 4.5, `${theme}: oznaka obračuna`);
+    assert.ok(contrast(readColor('ui-focus', overrides), raised) >= 3, `${theme}: indikator fokusa`);
   }
 });

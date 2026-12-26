@@ -2,8 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { StyleScope } from '../components/komanda';
 import { useMultiplayer } from '../context/MultiplayerContext';
-import useUiModule from '../hooks/useUiModule';
-import { usePublishDeskShell } from '../hooks/useShellStyle';
 import { ErrorState, LoadingState, GameButton } from '../components/ui';
 import useScreenRecord from '../hooks/useScreenRecord';
 import { screenRecords } from '../utils/screenRecords';
@@ -18,7 +16,7 @@ const NO_ARMIES = Object.freeze([]);
 
 // Vojni market ugovora (REQ-SW-160..164, REQ-SW-171, REQ-SW-256): kupac i kartica se cuvaju u URL-u (?state=&tab=).
 // Učitavanje i greška sa "Pokušaj ponovo" i povratkom na Središte (REQ-SW-1050).
-function MarketWorkspace({ simulationId, desk }) {
+function MarketWorkspace({ simulationId }) {
   const { isLoading: seatLoading, loadError, reloadOwnership, usesSeats, ownsState } = useMultiplayer();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get('tab') ?? 'offers';
@@ -66,7 +64,7 @@ function MarketWorkspace({ simulationId, desk }) {
   const tenderRecord = useTenders(simulationId, buyerStateId, handleChanged);
 
   // Na Komandnom stolu traženi pregovor je izabran red spiska „U toku“, a ne prozor (REQ-SW-1458).
-  const requestedNegotiation = desk ? 0 : Number(searchParams.get('negotiation'));
+  const requestedNegotiation = 0;
   useEffect(() => {
     if (!Number.isInteger(requestedNegotiation) || requestedNegotiation <= 0) return;
     const match = (market.negotiations ?? []).find((entry) => Number(entry.id) === requestedNegotiation);
@@ -86,13 +84,13 @@ function MarketWorkspace({ simulationId, desk }) {
   };
 
   if ((market.isLoading && !market.buyers) || (seatLoading && !loadError)) {
-    return <LoadingState message={desk ? 'Učitavanje nabavke…' : 'Učitavanje vojnog marketa…'} />;
+    return <LoadingState message="Učitavanje nabavke…" />;
   }
 
   if (!market.buyers || simulationError || loadError) {
     return (
       <div className="market-command-page">
-        <ErrorState title={desk ? 'Nabavka nije učitana' : 'Vojni market nije učitan'} message={loadError || market.error || simulationError || 'Podaci marketa nisu stigli sa servera.'}
+        <ErrorState title="Nabavka nije učitana" message={loadError || market.error || simulationError || 'Podaci marketa nisu stigli sa servera.'}
           onRetry={retry} isRetrying={market.isLoading}
           action={<GameButton variant="ghost" to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>} />
       </div>
@@ -103,11 +101,11 @@ function MarketWorkspace({ simulationId, desk }) {
     <SimulationMarketView
       simulationId={simulationId}
       simulation={simulation}
-      market={market} desk={desk} tenderRecord={tenderRecord}
+      market={market} tenderRecord={tenderRecord}
       buyers={buyers}
       buyerStateId={buyerStateId}
       armyTarget={armyTarget}
-      armyReturn={desk ? marketArmyReturn(searchParams, simulationId) : null}
+      armyReturn={marketArmyReturn(searchParams, simulationId)}
       activeTab={activeTab}
       modal={modal.buyerStateId === buyerStateId ? modal : CLOSED_MODAL}
       onBuyerChange={chooseBuyer}
@@ -127,11 +125,9 @@ function MarketWorkspace({ simulationId, desk }) {
 
 function SimulationMarketPage() {
   const { simulationId } = useParams();
-  const desk = useUiModule('market');
-  usePublishDeskShell(desk);
   return (
-    <StyleScope active={desk} className={desk ? 'ks-market-screen' : ''}>
-      <MarketWorkspace key={simulationId} simulationId={simulationId} desk={desk} />
+    <StyleScope className="ks-market-screen">
+      <MarketWorkspace key={simulationId} simulationId={simulationId} />
     </StyleScope>
   );
 }

@@ -133,15 +133,6 @@ test('prva grupa play menija ima direktne ulaze, a svaka stavka se javlja jednom
   assert.equal(buildRailGroups('full')[0].key, 'overview');
 });
 
-test('sklopljena traka zadržava nazive i ciljeve tutorijala', () => {
-  const html = render(load('components/shell/CommandRail.jsx'), { simulationId: 1, navProfile: 'play', ownedStates: OWNED, activeKey: 'wars', isCollapsed: true });
-  assert.match(html, /data-tour="command-rail"/);
-  assert.match(html, /data-tour="rail-pause"/);
-  assert.match(html, /aria-current="page"[^>]*data-tour="nav-wars"|data-tour="nav-wars"[^>]*aria-current="page"/);
-  assert.match(html, /gs-rail-label">Moje vojske</);
-  assert.match(html, /aria-expanded="false"/);
-});
-
 // Podrazumijevani kontekst bez provajdera je GM partija.
 test('GM zadržava svoj potez u istom HUD-u', () => {
   const html = render(load('components/shell/GameHud.jsx'), {

@@ -6,7 +6,7 @@ import StatisticsArmiesPanel from '../components/StatisticsArmiesPanel';
 import StatisticsSegmented from '../components/StatisticsSegmented';
 import StatisticsStatesPanel from '../components/StatisticsStatesPanel';
 import StatisticsCategoriesPanel from '../components/statistics/StatisticsCategoriesPanel';
-import { EmptyState, ErrorState, LoadingState, GameButton, GameTabPanels, GameTabs, SectionHeader } from '../components/ui';
+import { EmptyState, ErrorState, LoadingState, GameButton, GameTabPanels, GameTabs } from '../components/ui';
 import { PERIODS, applyPeriod } from '../utils/statisticsOverviewUi';
 import {
   isLegacyMilitarySearch, legacyMilitarySearch, resolveRequestedMetric, resolveStatisticsPeriod, resolveStatisticsTab, statisticsFocusSearch,
@@ -14,27 +14,22 @@ import {
 } from '../utils/statisticsNavigationUi';
 import { ModuleBar, StyleScope } from '../components/komanda';
 import { useMultiplayer } from '../context/MultiplayerContext';
-import useUiModule from '../hooks/useUiModule';
 import { readActiveState, resolveActiveState } from '../utils/activeStateUi';
-import { usePublishDeskShell } from '../hooks/useShellStyle';
 import {
   carryStatisticsComparison, describeStatisticsPeriod, readStatisticsComparison, statisticsComparisonSearch, statisticsSearchValue
 } from '../utils/statisticsDeskUi';
 import { resolveChartView } from '../utils/statisticsChartUi';
-import { formatTurnLabel } from '../utils/statisticsUi';
 
 // Statistika (REQ-SW-121, REQ-SW-1080, REQ-SW-1294, REQ-SW-1314, REQ-SW-1318): Države, Vojska po kategorijama i Vojske;
 // izdvajanja za vojsku su pokazatelji grupe Vojska. Kartica, period, država i pokazatelj su u adresi, pa direktna ruta i povratak otvaraju isti prikaz.
 function SimulationStatisticsPage() {
   const { simulationId } = useParams();
-  const desk = useUiModule('statistics');
-  usePublishDeskShell(desk);
-  return <StyleScope active={desk} className={desk ? 'ks-statistics-screen' : ''}>
-    <StatisticsWorkspace key={simulationId} simulationId={simulationId} desk={desk} />
+  return <StyleScope className="ks-statistics-screen">
+    <StatisticsWorkspace key={simulationId} simulationId={simulationId} />
   </StyleScope>;
 }
 
-function StatisticsWorkspace({ simulationId, desk }) {
+function StatisticsWorkspace({ simulationId }) {
   const groupId = useId();
   const [searchParams, setSearchParams] = useSearchParams();
   const { record, setRecord, loadRecord } = useScreenRecord(screenRecords.statistics(simulationId));
@@ -81,11 +76,11 @@ function StatisticsWorkspace({ simulationId, desk }) {
   const lastTurn = record.turns.at(-1);
   const setChoice = (key, value, defaultValue) =>
     setSearchParams((current) => statisticsSearchValue(current, key, value, defaultValue), { replace: true });
-  const viewState = desk ? {
+  const viewState = {
     value: resolveChartView(searchParams.get('view')),
     onChange: (key) => setChoice('view', key, 'chart')
-  } : undefined;
-  const populationOptions = desk ? { params: searchParams, setChoice } : undefined;
+  };
+  const populationOptions = { params: searchParams, setChoice };
   const periodControl = (
     <div className="stats-period">
       <span className="stats-control-label" aria-hidden="true">Period</span>
@@ -101,34 +96,23 @@ function StatisticsWorkspace({ simulationId, desk }) {
   const navigation = <GameTabs label="Statistika" groupId={groupId} tabs={tabs} activeKey={activeTab}
     onChange={(key) => setSearchParams((current) => carryStatisticsComparison(current, statisticsTabSearch(current, key)))} />;
   return (
-    <div className={`dossier-page stats-page${desk ? ' ks-statistics-page' : ''}`} data-tour="page-statistics">
-      {desk ? (
-        <ModuleBar title="Statistika" note={describeStatisticsPeriod(view.turns)} tabs={lastTurn ? navigation : null}>
+    <div className="dossier-page stats-page ks-statistics-page" data-tour="page-statistics">
+      <ModuleBar title="Statistika" note={describeStatisticsPeriod(view.turns)} tabs={lastTurn ? navigation : null}>
           {lastTurn ? periodControl : null}
         </ModuleBar>
-      ) : <SectionHeader
-        as="h1"
-        eyebrow={record.simulation.name}
-        title="Statistika"
-        description={lastTurn
-          ? `Stanje na kraju poteza ${lastTurn.turnNumber} (${formatTurnLabel(lastTurn)}), ${record.turns.length} završenih poteza. Trenutni potez se prikazuje kada se obračuna. Izdvajanja za vojsku (12 mjeseci i % BDP-a) su u grupi Vojska.`
-          : 'Snimak se pravi na kraju svakog poteza.'}
-      />}
       {record.turns.length === 0 ? (
         <EmptyState title="Još nema završenih poteza" message="Statistika se pojavljuje poslije prvog obračunatog poteza."
           action={<GameButton to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>} />
       ) : (
         <>
-          {desk ? null : <div className="dossier-tabs stats-page-bar">{navigation}{periodControl}</div>}
           <div className="stats-content">
             <GameTabPanels tabs={tabs} groupId={groupId} activeKey={activeTab} className="stats-tab-panel">
               {activeTab === 'states' ? (
                 <StatisticsStatesPanel
                   key={simulationId}
-                  desk={desk}
                   viewState={viewState}
                   populationOptions={populationOptions}
-                  compareIds={desk ? readStatisticsComparison(searchParams, record.states) : null}
+                  compareIds={readStatisticsComparison(searchParams, record.states)}
                   onCompareChange={(ids) => setSearchParams((current) => statisticsComparisonSearch(current, ids), { replace: true })}
                   simulationId={simulationId}
                   turns={view.turns}
@@ -142,12 +126,12 @@ function StatisticsWorkspace({ simulationId, desk }) {
                 />
               ) : null}
               {activeTab === 'categories' ? (
-                <StatisticsCategoriesPanel desk={desk} turns={view.turns} states={view.states} categories={tableCategories}
+                <StatisticsCategoriesPanel turns={view.turns} states={view.states} categories={tableCategories}
                   stateId={openedStateId}
                   onStateChange={(id) => setSearchParams((current) => statisticsFocusSearch(current, id), { replace: true })} />
               ) : null}
-              {activeTab === 'armies' ? <StatisticsArmiesPanel desk={desk} viewState={viewState}
-                compareIds={desk ? readStatisticsComparison(searchParams, record.armies, 'armies') : null}
+              {activeTab === 'armies' ? <StatisticsArmiesPanel viewState={viewState}
+                compareIds={readStatisticsComparison(searchParams, record.armies, 'armies')}
                 onCompareChange={(ids) => setSearchParams((current) => statisticsComparisonSearch(current, ids, 'armies'), { replace: true })}
                 turns={view.turns} armies={view.armies} categories={tableCategories} /> : null}
             </GameTabPanels>

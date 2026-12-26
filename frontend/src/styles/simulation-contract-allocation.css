@@ -63,12 +63,6 @@
 .army-contract-allocation-actions small { margin-right: auto; color: var(--ui-dim); }
 .army-contract-allocation-actions .ui-button { flex: 0 0 auto; }
 
-.procurement-status.status-allocation {
-  margin-left: 0.35rem;
-  border-color: var(--ui-amber);
-  color: var(--ui-gold-bright);
-}
-
 @media (max-width: 640px) {
   .army-contract-allocation-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .army-contract-allocation-actions { flex-wrap: wrap; }

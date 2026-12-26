@@ -64,7 +64,7 @@ async function workflow(t, { state = republic, player = 1, query = 'view=budgets
     const [budgets, setBudgets] = React.useState(initial);
     const record = { state: { ...state, budget: budgets.total }, simulation, budgets, debts, years: { income: [book], expense: [book] } };
     return h(React.Fragment, null, h(Link, { to: '/simulations/4/map' }, 'Napusti ekonomiju'),
-      h(Economy, { desk: true, simulationId: 4, stateId: state.id, state: record.state, simulation,
+      h(Economy, { simulationId: 4, stateId: state.id, state: record.state, simulation,
         finances: { record, reload() {}, updateBudgets(next) { advances.push(next); setBudgets(next); } } }));
   };
   const view = await mount(h(MultiplayerProvider, { simulationId: 4 }, h(Page)),

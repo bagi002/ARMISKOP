@@ -4,10 +4,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .simulation-home-layout {
-    grid-template-columns: 1fr;
-  }
-
   .modal-form-grid {
     grid-template-columns: 1fr;
   }
@@ -45,7 +41,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .armyv3-chart-search,
   .armyv3-detail-search {
     min-width: 0;
     width: 100%;
@@ -76,7 +71,6 @@
 .state-debt-snapshot-header,
 .members-editor-header,
 .states-legend,
-.market-toolbar,
 .market-section-header {
     flex-direction: column;
     align-items: flex-start;
@@ -108,14 +102,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .armyv3-chart-tools,
   .armyv3-detail-toolbar {
     flex-direction: column;
     align-items: stretch;
-  }
-
-  .armyv3-node,
-  .armyv3-node.is-army {
-    width: 218px;
   }
 }

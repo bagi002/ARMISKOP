@@ -100,7 +100,7 @@ function StateMoneyDesk({ record, statistics, settlement, draft, views, simulati
         {record && !isConfederation ? <ConfederationBudgetRecommendationCard simulationId={simulationId} stateId={stateId} /> : null}
       </aside>
       <GameModal isOpen={canEdit && transfer !== null} eyebrow="Raspodjela" title="Prenos između kasa" size="wide" onClose={isTransferring ? undefined : () => setTransfer(null)}>
-        <StateBudgetTransferForm desk initialPot={transfer} simulationId={simulationId} stateId={stateId} categories={budgets?.categories ?? []}
+        <StateBudgetTransferForm initialPot={transfer} simulationId={simulationId} stateId={stateId} categories={budgets?.categories ?? []}
           onChanged={onChanged} onBusyChange={setTransferring} onDone={(amount) => {
             draft.setNotice({ tone: 'good', text: `Preneseno ${formatTransferAmount(amount)} između kasa.` });
             setTransfer(null);

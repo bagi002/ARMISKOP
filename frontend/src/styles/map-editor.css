@@ -1,4 +1,4 @@
-/* Okvir editora mapa u Atlasu (REQ-SW-585, REQ-SW-1060): gore traka sa putanjom, imenom, statusom i čuvanjem,
+/* Okvir editora mapa (REQ-SW-585, REQ-SW-1060): gore traka sa putanjom, imenom, statusom i čuvanjem,
    ispod poruka čuvanja, zatim alatna traka lijevo, platno u sredini i svojstva desno. Boje samo kroz --ui-* tokene,
    pa Standardna i Roza tema rade bez posebnih pravila. */
 .me-root { min-height: 100dvh; display: flex; flex-direction: column; background: var(--ui-bg); color: var(--ui-ink); }

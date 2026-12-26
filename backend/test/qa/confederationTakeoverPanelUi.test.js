@@ -137,23 +137,20 @@ test('kad radnja nije moguća, reda nema ni u samom panelu ni na Pregledu (desk 
   } finally { net.restore(); }
 });
 
-test('na Pregledu (desk i klasični) sklopljeni red je na dnu bez variant="primary" dugmeta', async () => {
+test('na Pregledu je sklopljeni red na dnu, bez variant="primary" dugmeta', async () => {
   const net = mockFetch(async () => jsonRes({ data: {} }));
   try {
-    for (const [label, desk, containerSel] of [['desk', true, '.ks-state-brief'], ['classic', false, '.so-grid']]) {
-      const node = h(MultiplayerProvider, { simulationId: 7 }, h(StateOverviewTab, {
-        simulationId: '7', record: BASE_RECORD, finances: BASE_FINANCES, statistics: null,
-        summary: { stateIds: [1], confederationTakeover: TAKEOVER }, isMine: true, desk, onOpenSection() {}
-      }));
-      const view = await mount(desk ? h(StyleScope, { active: true }, node) : node);
-      try {
-        const parent = view.container.querySelector(containerSel);
-        const row = parent?.querySelector('details.ks-takeover-row');
-        assert.ok(row, `${label}: sklopljeni red postoji`);
-        assertSameNode(parent.lastChild, row, `${label}: red je na dnu Pregleda`);
-        assert.equal(row.querySelector('summary')?.textContent, 'Preuzmi republiku (jednom u partiji)');
-        assertSameNode(row.querySelector('.variant-primary'), null, `${label}: nema primary dugmeta`);
-      } finally { await view.unmount(); }
-    }
+    const view = await mount(h(StyleScope, null, h(MultiplayerProvider, { simulationId: 7 }, h(StateOverviewTab, {
+      simulationId: '7', record: BASE_RECORD, finances: BASE_FINANCES, statistics: null,
+      summary: { stateIds: [1], confederationTakeover: TAKEOVER }, isMine: true, onOpenSection() {}
+    }))));
+    try {
+      const parent = view.container.querySelector('.ks-state-brief');
+      const row = parent?.querySelector('details.ks-takeover-row');
+      assert.ok(row, 'sklopljeni red postoji');
+      assertSameNode(parent.lastChild, row, 'red je na dnu Pregleda');
+      assert.equal(row.querySelector('summary')?.textContent, 'Preuzmi republiku (jednom u partiji)');
+      assertSameNode(row.querySelector('.variant-primary'), null);
+    } finally { await view.unmount(); }
   } finally { net.restore(); }
 });

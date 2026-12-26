@@ -38,7 +38,7 @@ function MapUnitPanel({ units, zone = null, simulationId = null, onClose, resolv
 
   return (
     <MapDetailPanel
-      military className="map-unit-panel" label="Izabrana jedinica" eyebrow={node.armyName}
+      className="map-unit-panel" label="Izabrana jedinica" eyebrow={node.armyName}
       title={isGroup ? `${selectedNodes.length} izabrane grupe` : node.name}
       mark={<UnitSymbol spec={node.symbolSpec} size="lg" title={describeSymbol(node.symbolSpec)} />} onClose={onClose}
     >

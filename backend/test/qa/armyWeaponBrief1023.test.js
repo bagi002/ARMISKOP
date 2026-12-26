@@ -143,7 +143,7 @@ test('najslabije jedinice su prve, bez propisane popune na kraju, a pretraga i d
   assert.deepEqual(listWeakestUnits(index, new Set([3])).map(({ group }) => group.id), [3]);
   const picked = [];
   const commandCenter = { index, rootNode, selectedNode: rootNode, selectedNodeId: rootNode.id, matchedGroupIds: null, expandedGroupIds: new Set(), structureSearchTerm: '', setStructureSearchTerm: () => {}, expandAll: () => {}, collapseAll: () => {}, toggleGroup: () => {}, selectNode: (id) => picked.push(id) };
-  const view = await mount(h(ArmyTreeNav, { desk: true, commandCenter }));
+  const view = await mount(h(ArmyTreeNav, { commandCenter }));
   t.after(() => view.unmount());
   await click(findButton(view.container, 'Najslabije prve'));
   const names = [...view.container.querySelectorAll('.army-tree-name')].map((name) => name.textContent);

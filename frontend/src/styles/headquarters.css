@@ -1,5 +1,4 @@
 /* Srediste, pocetna partije (REQ-SW-584, REQ-SW-954): drzava kao naslov, lijevo zadaci i vijesti, desno karta. */
-.hq-root { display: grid; gap: var(--ui-space-3); }
 
 .hq-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-4); min-height: 2.75rem; }
 .hq-head-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem var(--ui-space-4); min-width: 0; }

@@ -1,19 +1,11 @@
-// Ekonomija (REQ-SW-623): cetiri teme umjesto osam; konfederacija ima i temu "Konfederacija".
-const ECONOMY_VIEWS_BASE = Object.freeze([
-  { key: 'flow', label: 'Tok novca' },
-  { key: 'budgets', label: 'Budžeti' },
-  { key: 'debts', label: 'Dugovi i krediti' },
-  { key: 'obligations', label: 'Obaveze' }
-]);
-
-// Komandni sto (REQ-SW-1387): obračun i raspodjela su „Novac“, a dugovi, rate i održavanje „Obaveze“.
-const DESK_VIEWS = Object.freeze([
+// Ekonomija (REQ-SW-1387): obračun i raspodjela su „Novac“, a dugovi, rate i održavanje „Obaveze“.
+const ECONOMY_VIEWS = Object.freeze([
   { key: 'flow', label: 'Novac' },
   { key: 'obligations', label: 'Obaveze' },
   { key: 'ledger', label: 'Knjiga' }
 ]);
 
-// Vrijednosti ?view= koje na Komandnom stolu otvaraju dio nove kartice: raspodjelu, odnosno filter Obaveza.
+// Vrijednosti ?view= koje otvaraju dio nove kartice: raspodjelu, odnosno filter Obaveza.
 const DESK_PARTS = Object.freeze({
   budgets: { view: 'flow', label: 'Raspodjela priliva' },
   debts: { view: 'obligations', label: 'Dugovi i krediti' },
@@ -25,31 +17,24 @@ const DESK_PARTS = Object.freeze({
 
 const CONFEDERATION_VIEW = Object.freeze({ key: 'confederation', label: 'Konfederacija' });
 
-// Stari ?view= kljucevi (prije REQ-SW-623) vode na novu temu; income/expense otvaraju knjigu te vrste.
+// Stari ?view= kljucevi (prije REQ-SW-623) otvaraju knjigu te vrste ili Konfederaciju.
 const LEGACY_ECONOMY_VIEWS = Object.freeze({
   overview: { view: 'flow' },
   income: { view: 'flow', ledger: 'income' },
   expense: { view: 'flow', ledger: 'expense' },
-  loans: { view: 'debts' },
-  upkeep: { view: 'obligations' },
-  un: { view: 'obligations' },
   contributions: { view: 'confederation' }
 });
 
 // memberReadOnly (REQ-SW-651): clanica vidi samo Tok novca i Budzete (gdje je novac / raspodjela).
-function resolveEconomyViews(isConfederation = false, { memberReadOnly = false, desk = false } = {}) {
-  const views = desk ? DESK_VIEWS : ECONOMY_VIEWS_BASE;
-  if (memberReadOnly) return views.filter(({ key }) => ['flow', 'budgets', 'ledger'].includes(key));
-  return isConfederation ? [...views, CONFEDERATION_VIEW] : views;
+function resolveEconomyViews(isConfederation = false, { memberReadOnly = false } = {}) {
+  if (memberReadOnly) return ECONOMY_VIEWS.filter(({ key }) => ['flow', 'ledger'].includes(key));
+  return isConfederation ? [...ECONOMY_VIEWS, CONFEDERATION_VIEW] : ECONOMY_VIEWS;
 }
 
-const ECONOMY_VIEWS = ECONOMY_VIEWS_BASE;
-
 function resolveEconomyView(value, isConfederation = false, options = {}) {
-  let key = (options.desk && DESK_PARTS[value]?.view) || (LEGACY_ECONOMY_VIEWS[value]?.view ?? value);
+  let key = DESK_PARTS[value]?.view ?? LEGACY_ECONOMY_VIEWS[value]?.view ?? value;
   const opensLedger = LEGACY_ECONOMY_VIEWS[value]?.ledger || ['income', 'expense'].includes(options.ledgerParam);
-  if (options.desk && value !== 'budgets' && (key === 'flow' || key == null) && opensLedger) key = 'ledger';
-  if (!options.desk && key === 'ledger') key = 'flow';
+  if (value !== 'budgets' && (key === 'flow' || key == null) && opensLedger) key = 'ledger';
   const views = resolveEconomyViews(isConfederation, options);
   // Clanica KF (REQ-SW-660): default Tok novca da vidi potrosnju proslih poteza.
   return views.some((view) => view.key === key) ? key : 'flow';

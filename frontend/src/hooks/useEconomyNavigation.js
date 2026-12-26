@@ -18,7 +18,7 @@ function patchSearch(current, changes) {
 
 // Kretanje kroz Ekonomiju samo preko adrese (REQ-SW-1387; ranije REQ-SW-1193): kartica (`view`), knjiga (`ledger`),
 // izabrana obaveza (`duty`) i povratak na stavku Knjige (`ledgerReturn`). `onSelectPot` bira kasu u raspodjeli.
-function useEconomyNavigation({ groupId, isConfederation, viewOptions, desk, onSelectPot }) {
+function useEconomyNavigation({ groupId, isConfederation, viewOptions, onSelectPot }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const ledgerParam = searchParams.get('ledger');
   const viewParam = searchParams.get('view');
@@ -40,8 +40,7 @@ function useEconomyNavigation({ groupId, isConfederation, viewOptions, desk, onS
   useEffect(() => { if (potParam) onSelectPot?.(potParam); }, [onSelectPot, potParam]);
 
   const openView = (key, ledger, duty) => setSearchParams((current) => {
-    const next = economyViewSearch(current, key, ledger ?? (desk && key === 'ledger' ? ledgerKind : undefined));
-    if (!desk) return next;
+    const next = economyViewSearch(current, key, ledger ?? (key === 'ledger' ? ledgerKind : undefined));
     return patchSearch(next, { ledgerReturn: null, duty, ...(ledger && ledger !== ledgerKind ? { entry: null } : {}) });
   }, { replace: true });
   const goTo = (key, entry) => {
@@ -63,7 +62,7 @@ function useEconomyNavigation({ groupId, isConfederation, viewOptions, desk, onS
     openDeskView: (key, entry) => openView(key, undefined, goTo(key, entry)),
     openLedger: (kind) => {
       setLedgerRequested(true);
-      openView(desk ? 'ledger' : 'flow', kind);
+      openView('ledger', kind);
     },
     editLedger: (selection) => edit({ view: 'ledger', ...selection }),
     editDuty: edit,

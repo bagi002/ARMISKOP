@@ -16,12 +16,12 @@ function WarHeadSide({ role, name, color, note }) {
   );
 }
 
-// Zajedničko zaglavlje rata i bitke u varijanti Štab (REQ-SW-958, uzor ArmyBanner iz REQ-SW-957): putanja,
-// naslov, strane jedna naspram druge, status kao tekst uz boju, radnje desno i sažete činjenice u jednom redu.
+// Zajedničko zaglavlje rata i bitke (REQ-SW-958, uzor ArmyBanner iz REQ-SW-957): putanja,
+// naslov, strane jedna naspram druge, status kao tekst uz boju i radnje desno.
 // Lijeva ivica nosi boju prve strane (politička boja iz scenarija). Partija, datum, potez i budžet su u HUD-u i ne ponavljaju se ovdje.
-// `tabs` (Komandni sto, REQ-SW-1348): naslov, strane i radnje su u jednom redu, kartice i činjenice u drugom, a putanja
+// Raspored (REQ-SW-1348): naslov, strane i radnje su u jednom redu, kartice i činjenice u drugom, a putanja
 // u drugoj traci uz odredišta.
-function WarCommandHead({ crumbs, title, titleSlot = null, sides, status, actions, facts, color, tabs = null }) {
+function WarCommandHead({ crumbs, title, titleSlot = null, sides, status, actions, facts, color, tabs }) {
   const path = (
     <nav className="war-crumbs" aria-label="Putanja">
       {crumbs.map((crumb, index) => (
@@ -41,44 +41,21 @@ function WarCommandHead({ crumbs, title, titleSlot = null, sides, status, action
       {status?.hint ? <span className="war-head-status-hint">{status.hint}</span> : null}
     </div>
   );
-  if (tabs) {
-    const stripFacts = facts.filter((fact) => fact.key !== 'loss-a' && fact.key !== 'loss-b');
-    return (
-      <>
-        <DeskContext className="ks-context">{path}</DeskContext>
-        <header className="ks-bar ks-war-head" style={color ? { '--war-head-color': color } : undefined}>
-          <div className="ks-bar-title"><h1 title={title}>{title}</h1></div>
-          {titleSlot}
-          {relation}
-          {actions ? <div className="ks-bar-actions">{actions}</div> : null}
-        </header>
-        <ModuleBar className="ks-war-facts-bar" tabs={tabs} factsLabel="Činjenice" facts={stripFacts.map((fact) => ({
-          key: fact.key, label: fact.label, tone: fact.tone === 'red' ? 'bad' : undefined,
-          value: fact.hint ? <>{fact.value}<small>{fact.hint}</small></> : fact.value
-        }))} />
-      </>
-    );
-  }
+  const stripFacts = facts.filter((fact) => fact.key !== 'loss-a' && fact.key !== 'loss-b');
   return (
-    <header className="war-head" style={color ? { '--war-head-color': color } : undefined}>
-      {path}
-      <div className="war-head-identity">
-        <div className="war-head-title">
-          <h1 className="ui-title">{title}</h1>
-          {titleSlot}
-          {relation}
-        </div>
-        {actions ? <div className="war-head-actions">{actions}</div> : null}
-      </div>
-      <dl className="war-head-facts">
-        {facts.map((fact) => (
-          <div key={fact.key} className={fact.tone === 'red' ? 'is-alert' : undefined}>
-            <dt>{fact.label}</dt>
-            <dd>{fact.value}{fact.hint ? <small>{fact.hint}</small> : null}</dd>
-          </div>
-        ))}
-      </dl>
-    </header>
+    <>
+      <DeskContext className="ks-context">{path}</DeskContext>
+      <header className="ks-bar ks-war-head" style={color ? { '--war-head-color': color } : undefined}>
+        <div className="ks-bar-title"><h1 title={title}>{title}</h1></div>
+        {titleSlot}
+        {relation}
+        {actions ? <div className="ks-bar-actions">{actions}</div> : null}
+      </header>
+      <ModuleBar className="ks-war-facts-bar" tabs={tabs} factsLabel="Činjenice" facts={stripFacts.map((fact) => ({
+        key: fact.key, label: fact.label, tone: fact.tone === 'red' ? 'bad' : undefined,
+        value: fact.hint ? <>{fact.value}<small>{fact.hint}</small></> : fact.value
+      }))} />
+    </>
   );
 }
 

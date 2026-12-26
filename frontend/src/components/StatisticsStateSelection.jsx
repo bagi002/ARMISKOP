@@ -2,7 +2,7 @@ import { GameButton } from './ui';
 import StatisticsSeriesPicker from './StatisticsSeriesPicker';
 import StatisticsStatesPresets from './StatisticsStatesPresets';
 
-function StatisticsStateSelection({ simulationId, states, selectedIds, onChange, presets, hasSavedSelection, onForget, desk }) {
+function StatisticsStateSelection({ simulationId, states, selectedIds, onChange, presets, hasSavedSelection, onForget }) {
   const content = (
     <>
       <StatisticsSeriesPicker
@@ -36,12 +36,10 @@ function StatisticsStateSelection({ simulationId, states, selectedIds, onChange,
       </p>
     </>
   );
-  return desk ? (
-    <details className="ks-statistics-picker">
+  return <details className="ks-statistics-picker">
       <summary>Države za poređenje · {selectedIds.length} od {states.length}</summary>
       {content}
-    </details>
-  ) : content;
+    </details>;
 }
 
 export default StatisticsStateSelection;

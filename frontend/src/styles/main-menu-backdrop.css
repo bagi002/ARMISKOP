@@ -1,55 +1,12 @@
 /* Glavni meni: mirna karta u pozadini (REQ-SW-569, REQ-SW-959). Bez animacije, pa nema sta da gasi smanjeno kretanje. */
-.mm-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
 
-.mm-map {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.mm-map pattern path {
-  fill: none;
-  stroke: color-mix(in srgb, var(--ui-green-mid) 10%, transparent);
-  stroke-width: 1;
-}
-
-.mm-territory {
-  fill: color-mix(in srgb, var(--ui-green-deep) 10%, transparent);
-  stroke: color-mix(in srgb, var(--ui-green) 30%, transparent);
-  stroke-width: 1.5;
-  stroke-linejoin: round;
-}
-
-.mm-territory-west { fill: color-mix(in srgb, var(--ui-green-deep) 6%, transparent); }
-.mm-territory-north { fill: color-mix(in srgb, var(--ui-green-deep) 16%, transparent); }
+.mm-territory-west { fill: color-mix(in srgb, var(--ui-line-strong) 6%, transparent); }
+.mm-territory-north { fill: color-mix(in srgb, var(--ui-line-strong) 16%, transparent); }
 .mm-territory-south { fill: color-mix(in srgb, var(--ui-gold) 7%, transparent); stroke: color-mix(in srgb, var(--ui-gold) 28%, transparent); }
 .mm-territory-east { fill: color-mix(in srgb, var(--ui-copper) 12%, transparent); stroke: color-mix(in srgb, var(--ui-copper) 32%, transparent); }
 .mm-territory-coast { fill: color-mix(in srgb, var(--ui-copper) 7%, transparent); stroke: color-mix(in srgb, var(--ui-copper) 24%, transparent); }
 
 /* Granica kao na politickoj karti: isprekidana, bez sjaja i marsa. */
-.mm-front {
-  fill: none;
-  stroke: color-mix(in srgb, var(--ui-gold) 55%, transparent);
-  stroke-width: 2;
-  stroke-dasharray: 10 8;
-}
-
-.mm-city { fill: var(--ui-ink); opacity: 0.55; }
-
-.mm-vignette {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--ui-bg) 97%, transparent) 0%, color-mix(in srgb, var(--ui-bg) 86%, transparent) 34%, color-mix(in srgb, var(--ui-bg) 45%, transparent) 64%, color-mix(in srgb, var(--ui-bg) 62%, transparent) 100%),
-    radial-gradient(ellipse at center, transparent 50%, color-mix(in srgb, var(--ui-black) 55%, transparent) 100%);
-}
 
 @media (prefers-reduced-motion: reduce) {
   .mm-root *,

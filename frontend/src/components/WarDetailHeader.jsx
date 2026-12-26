@@ -7,10 +7,10 @@ import { WAR_SIDE_ROLES } from '../utils/simulationWarsUi';
 import { resolveWarSideColor } from '../utils/warRoomUi';
 import { GameButton } from './ui';
 
-// Zaglavlje rata u varijanti Štab (REQ-SW-590, REQ-SW-958): putanja "Ratovi i bitke › rat", strane u bojama vodećih
+// Zaglavlje rata (REQ-SW-590, REQ-SW-958): putanja "Ratovi i bitke › rat", strane u bojama vodećih
 // država, status (aktivan, primirje do, završen) kao tekst uz boju, povratak na mapu (?from=, #456) i komande
 // strane u ratu. Činjenice i gubici strana su u jednom redu umjesto dva reda pločica.
-function WarDetailHeader({ simulationId, war, sides, activeBattles, completedBattles, onOpenModal, desk = false, tabs = null }) {
+function WarDetailHeader({ simulationId, war, sides, activeBattles, completedBattles, onOpenModal, tabs }) {
   const [searchParams] = useSearchParams();
   const multiplayer = useMultiplayer();
   const isActive = war.status === 'active';
@@ -21,7 +21,7 @@ function WarDetailHeader({ simulationId, war, sides, activeBattles, completedBat
   const battleBack = /^[1-9]\d*$/.test(battle ?? '')
     ? carryMapReturn(`/simulations/${simulationId}/wars/${war.id}/battles/${battle}`, searchParams) : null;
   const ceasefire = war.activeCeasefire;
-  const ceasefireHref = desk && ceasefire?.id
+  const ceasefireHref = ceasefire?.id
     ? carryMapReturn(`/simulations/${simulationId}/wars/${war.id}?tab=peace&agreement=${ceasefire.id}`, searchParams) : null;
   const actions = (
     <>

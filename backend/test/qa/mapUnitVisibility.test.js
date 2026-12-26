@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { cellCenterX, cellCenterY, createHexGrid } from '../../../frontend/src/utils/mapEngine.js';
 import { pickMapTarget } from '../../../frontend/src/utils/mapRenderer/mapPick.js';
-import { React, loadFrontendModule, renderInRouter } from '../helpers/frontendRenderHarness.js';
+import { loadFrontendModule } from '../helpers/frontendRenderHarness.js';
 
 const { buildRecordModel, buildRecordScene } = loadFrontendModule(
   new URL('../../../frontend/src/utils/simulationMapSceneUi.js', import.meta.url).pathname
@@ -48,14 +48,3 @@ test('skrivanje jedinica uklanja njihov pogodak mišem, a grad ispod njih ostaje
   assert.equal(units.length, 1);
 });
 
-test('dugme Jedinice prikazuje uključeno i isključeno stanje u vojnoj grupi kraj Detalja', () => {
-  const MapToolbar = loadFrontendModule(new URL('../../../frontend/src/components/map/MapToolbar.jsx', import.meta.url).pathname).default;
-  for (const areUnitsVisible of [true, false]) {
-    const html = renderInRouter(React.createElement(MapToolbar, {
-      record: { map: { landCells: [0], cellKm2: 100 } },
-      view: { mode: 'states', areDetailsVisible: true, areUnitsVisible },
-      cityCount: 0
-    }));
-    assert.match(html, new RegExp(`>Detalji</button></div><div[^>]*data-ui-variant="stab"[^>]*><button[^>]*aria-pressed="${areUnitsVisible}"[^>]*>Jedinice</button>`));
-  }
-});

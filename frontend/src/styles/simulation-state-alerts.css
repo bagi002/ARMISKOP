@@ -25,7 +25,7 @@
 
 .state-alert.bad .state-alert-tag { background: color-mix(in srgb, var(--ui-red) 22%, transparent); color: var(--ui-red); }
 .state-alert.warn .state-alert-tag { background: color-mix(in srgb, var(--ui-gold) 20%, transparent); color: var(--ui-gold); }
-.state-alert.info .state-alert-tag { background: color-mix(in srgb, var(--ui-green-deep) 25%, transparent); color: var(--ui-ink); }
+.state-alert.info .state-alert-tag { background: color-mix(in srgb, var(--ui-line-strong) 25%, transparent); color: var(--ui-ink); }
 
 .state-alert-text { display: grid; gap: 0.1rem; min-width: 0; }
 .state-alert-text strong { font-size: 0.92rem; }

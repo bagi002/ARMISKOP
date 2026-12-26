@@ -1,6 +1,5 @@
 /* Sekcija "Vlada" Moje drzave (REQ-SW-624): odluke premijera, kabinet, resor u bocnom panelu kita.
    --gov-color je boja resora iz podataka (governmentUi), kao --state-color drzave. */
-.gov-tab { display: grid; gap: var(--ui-space-4); }
 .gov-note { margin: 0; padding: 8px 10px; border-left: 3px solid var(--ui-amber); background: var(--ui-surface); color: var(--ui-ink-soft); font-size: 0.86rem; }
 
 /* Odluke koje cekaju premijera */
@@ -35,48 +34,12 @@
 .gov-decisions-calm { border-style: dashed; }
 
 /* Sema vlade: premijer gore, linija grananja, ministri u redu (izgled REQ-SW-311 u stilu kita) */
-.gov-cabinet { display: grid; gap: var(--ui-space-3); }
-.gov-chart { display: grid; justify-items: center; padding: var(--ui-space-3) 0 var(--ui-space-2); background: radial-gradient(ellipse at top, var(--ui-gold-soft), transparent 60%); }
-.gov-chart-premier { position: relative; }
-.gov-chart-premier::after { content: ''; position: absolute; left: 50%; bottom: -18px; width: 1px; height: 18px; background: var(--ui-line-strong); }
-.gov-chart-branch { width: min(86%, 980px); height: 18px; margin-top: 18px; border: 1px solid var(--ui-line-strong); border-bottom: 0; }
-.gov-chart-ministries { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--ui-space-2); width: min(100%, 1120px); }
-.gov-seat {
-  position: relative; display: grid; justify-items: center; align-content: start; gap: 5px; padding: 12px 6px 10px;
-  border: 1px solid transparent; background: transparent; color: var(--ui-ink); text-align: center; cursor: pointer;
-  transition: background var(--ui-dur-fast) var(--ui-ease), border-color var(--ui-dur-fast) var(--ui-ease), transform var(--ui-dur-fast) var(--ui-ease);
-}
-.gov-seat:hover, .gov-seat:focus-visible { border-color: var(--ui-line); background: var(--ui-surface); transform: translateY(-2px); }
-.gov-seat.is-premier { padding: 14px 28px 12px; }
-.gov-seat-avatar {
-  position: relative; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%;
-  background: var(--gov-color); color: var(--ui-white); font: 600 1.1rem var(--ui-font-body); letter-spacing: 0.02em;
-  box-shadow: 0 0 0 3px var(--ui-bg), 0 0 0 4px var(--gov-color);
-}
-.gov-seat.is-premier .gov-seat-avatar { width: 80px; height: 80px; font-size: 1.55rem; box-shadow: 0 0 0 3px var(--ui-bg), 0 0 0 5px var(--ui-gold); }
-.gov-seat.is-vacant .gov-seat-avatar { border: 2px dashed var(--gov-color); background: var(--ui-bg-raised); color: var(--ui-ink-soft); box-shadow: none; font-size: 1.5rem; font-weight: 400; }
-.gov-seat-avatar i {
-  position: absolute; right: -5px; bottom: -3px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
-  border: 2px solid var(--ui-bg); background: var(--ui-surface-raised); font-size: 0.78rem; font-style: normal;
-}
-.gov-seat.is-premier .gov-seat-avatar i { width: 30px; height: 30px; font-size: 0.95rem; }
-.gov-seat-role { margin-top: 4px; color: var(--ui-dim); font: calc(10px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.07em; }
-.gov-seat-name { max-width: 100%; overflow: hidden; font: 600 0.92rem var(--ui-font-body); letter-spacing: 0.02em; text-overflow: ellipsis; white-space: nowrap; }
-.gov-seat.is-premier .gov-seat-name { font-size: 1.15rem; }
-.gov-seat.is-vacant .gov-seat-name { color: var(--ui-gold); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.05em; }
-.gov-seat > .gov-seat-bar { width: 56px; height: 4px; }
 .gov-seat-competence { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; }
 .gov-seat-competence small { color: var(--ui-dim); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .gov-seat-bar { display: block; height: 6px; background: var(--ui-bg-raised); border: 1px solid var(--ui-line); }
 .gov-seat-bar > span { display: block; height: 100%; background: var(--gov-color, var(--ui-gold)); }
-.gov-gives-row { display: grid; gap: 6px; padding-top: var(--ui-space-3); border-top: 1px solid var(--ui-line); }
-.gov-gives-row ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.gov-gives-row li { padding: 3px 8px; border: 1px solid var(--ui-line); border-left: 3px solid var(--gov-color); background: var(--ui-surface); font-size: 0.82rem; }
 
 /* Resor u bocnom panelu */
-.gov-drawer .ui-modal-body { padding: var(--ui-space-3); }
-.gov-drawer-body { display: grid; align-content: start; gap: var(--ui-space-3); }
-.gov-drawer-body > .ui-panel { display: grid; gap: var(--ui-space-2); }
 .gov-minister { border-left: 3px solid var(--gov-color); }
 .gov-minister.is-vacant { border-style: dashed; border-left-style: solid; justify-items: start; }
 .gov-minister-who { display: flex; align-items: center; gap: var(--ui-space-3); }
@@ -89,18 +52,6 @@
 .gov-gives { display: grid; gap: 4px; margin: 0; padding-left: 1.1rem; font-size: 0.88rem; line-height: 1.4; }
 .gov-gives li::marker { color: var(--gov-color); }
 .gov-gives li.is-muted { color: var(--ui-dim); font-size: 0.8rem; }
-
-/* Smjernice resora: smjernica → stanje → izmijeni */
-.gov-directive-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.gov-directive { border: 1px solid var(--ui-line); border-left: 3px solid var(--ui-line-strong); background: var(--ui-surface); }
-.gov-directive.is-on { border-left-color: var(--ui-green); }
-.gov-directive.is-open { border-color: var(--ui-line-strong); }
-.gov-directive-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--ui-space-3); padding: 10px; }
-.gov-directive-text { display: grid; gap: 2px; min-width: 0; }
-.gov-directive-text small { color: var(--ui-dim); font-size: 0.8rem; line-height: 1.35; }
-.gov-directive-text .gov-directive-last { color: var(--ui-ink-soft); font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; font-size: 0.72rem; }
-.gov-directive-state .dir-switch { padding: 0; border: 0; background: transparent; }
-.gov-directive-editor { padding: var(--ui-space-3); border-top: 1px solid var(--ui-line); background: var(--ui-bg-raised); }
 
 /* Istorija resora */
 .gov-timeline { display: grid; margin: 0; padding: 0; list-style: none; }
@@ -147,15 +98,8 @@
 .gov-retirement.is-warning { color: var(--ui-gold); font-weight: 600; }
 
 @media (max-width: 1280px) {
-  .gov-chart-ministries { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .gov-chart-branch { width: 70%; }
   .gov-decision-actions.has-fields { grid-template-columns: minmax(0, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) { .gov-seat { transition: none; } }
-
-.gov-national-goals { margin: 0.75rem 0 1rem; }
-.gov-national-goals ul { margin: 0.35rem 0 0; padding-left: 1.2rem; }
-.gov-national-goals li { margin: 0.2rem 0; }
 
 .rights-answer { display: grid; gap: 6px; padding: 6px 8px; border-left: 2px solid var(--ui-line-strong); font-size: 0.86rem; color: var(--ui-ink-soft); }
 .rights-answer-headline { font-size: 0.95rem; color: var(--ui-ink); }

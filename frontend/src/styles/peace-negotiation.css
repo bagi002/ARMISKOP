@@ -1,5 +1,4 @@
 /* Pregovori o miru (REQ-SW-609, REQ-SW-629): kartice kita sa rundama i odlukama. */
-.peace-negotiation-list { display: grid; gap: var(--ui-space-3); }
 .peace-negotiation.status-open { border-left: 3px solid var(--ui-gold); }
 .peace-negotiation.status-accepted { border-left: 3px solid var(--ui-green); }
 .peace-negotiation.status-rejected,
@@ -21,6 +20,5 @@
 .peace-negotiation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); }
 
 /* Ratni hub (REQ-SW-610): oznaka pregovora na kartici rata i status posljednje runde bitke. */
-.war-card-peace { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .battle-card-round { margin: 0; color: var(--ui-ink-soft); font: calc(13px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .battle-rules-toolbar { display: flex; justify-content: flex-end; margin-bottom: var(--ui-space-2); }

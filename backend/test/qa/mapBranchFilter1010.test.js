@@ -75,7 +75,7 @@ async function openMap(t, path) {
   const { MultiplayerProvider } = load('context/MultiplayerContext.jsx');
   const MapView = load('components/map/SimulationMapView.jsx').default;
   const view = await mount(h(MultiplayerProvider, { simulationId: 7 }, h('div', { className: 'map-screen ks-map-screen' },
-    h(MapView, { desk: true, record, simulationId: 7 }))), { path });
+    h(MapView, { record, simulationId: 7 }))), { path });
   t.after(async () => {
     await view.unmount();
     restoreCanvas();

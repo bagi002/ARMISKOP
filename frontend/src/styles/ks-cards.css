@@ -33,15 +33,7 @@
 .ks-screen .state-economy-toggle button.active b { color: var(--ks-tekst); }
 
 /* Strane rata: dvije ploče u bojama strana iz zaglavlja. */
-.ks-war-command .war-detail-sides-grid { gap: 10px; }
-.ks-war-command .war-detail-side { gap: 10px; padding: 10px 12px 12px; border: 1px solid var(--ks-linija); border-top: 3px solid var(--war-side-color, var(--ks-ivica)); background: var(--ks-udubljeno); }
 .ks-war-command .war-side-tag { font: calc(15px * var(--ks-slovo))/1.2 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
-.ks-war-command .war-detail-side-header h3 { margin: 0; font: 700 calc(30px * var(--ks-slovo))/1.1 var(--ks-naslovi); }
-.ks-war-command .war-leading-flag { border-radius: var(--ks-oblina); font-size: calc(15px * var(--ks-slovo)); text-transform: none; }
-.ks-war-command .war-side-participant { background: var(--ks-plocha); }
-.ks-war-command .war-side-participant :is(span, small) { font-size: calc(15px * var(--ks-slovo)); }
-.ks-war-command .war-losses-table caption { padding: 2px 0 6px; font-size: calc(16px * var(--ks-slovo)); }
-.ks-war-command .war-losses-table thead th:first-child { text-align: left; }
 
 /* Ratna soba: mapa fronta stoji uz odnos snaga i odluke, a tok i gubici ispod. */
 .ks-battle-work .br-grid {
@@ -71,4 +63,3 @@
 .ks-battle-work :is(.br-force-funds dt, .br-timeline-when small, .br-timeline-body small, .br-released summary) { font: calc(14px * var(--ks-slovo))/1.25 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
 
 .ks-screen .state-debt-status { padding: 1px 7px; border-radius: var(--ks-oblina); font-size: calc(14px * var(--ks-slovo)); }
-.ks-screen .state-loan-heading { color: var(--ks-tih); font: 600 calc(16px * var(--ks-slovo))/1.2 var(--ui-font-body); letter-spacing: 0; text-transform: none; }

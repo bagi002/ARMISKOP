@@ -10,7 +10,6 @@ import { resolveUnSection, resolveUnTab } from '../../../frontend/src/utils/unNa
 import { resolveWarHubTab } from '../../../frontend/src/utils/warHubUi.js';
 import { resolveStatisticsPeriod, resolveStatisticsTab } from '../../../frontend/src/utils/statisticsNavigationUi.js';
 import { resolveWorldDiplomacyTab } from '../../../frontend/src/utils/worldDiplomacyUi.js';
-import { resolveUiVariant } from '../../../frontend/src/utils/uiVariant.js';
 
 // REQ-SW-1131: partija sačuvana prije migracije na Politički atlas otvara se bez greške; stari ključevi
 // u localStorage i stari URL parametri padaju na važeće vrijednosti umjesto praznog ili pokvarenog ekrana.
@@ -64,9 +63,9 @@ test('stari ?tab= i ?view= parametri vode na novu sekciju ili podrazumijevani pr
   const sections = [{ key: 'overview' }, { key: 'people' }, { key: 'economy' }];
   assert.equal(resolveActiveSection('education', sections), 'people');
   assert.equal(resolveActiveSection('nepostojeca', sections), 'overview');
-  assert.equal(resolveEconomyView('income'), 'flow');
+  assert.equal(resolveEconomyView('income'), 'ledger');
   assert.equal(resolveLedgerKind(null, 'income'), 'income');
-  assert.equal(resolveEconomyView('loans'), 'debts');
+  assert.equal(resolveEconomyView('loans'), 'obligations');
   assert.equal(resolveEconomyView('upkeep'), 'obligations');
   assert.equal(resolveEconomyView('contributions'), 'flow');
   assert.equal(resolveEconomyView('contributions', true), 'confederation');
@@ -81,10 +80,8 @@ test('stari ?tab= i ?view= parametri vode na novu sekciju ili podrazumijevani pr
   assert.match(armyViews, /some\(\(view\) => view\.key === value\) \? value : 'overview'/);
 });
 
-test('stari linkovi /economy i /my-state ostaju u ruteru, a varijanta prati putanju', () => {
+test('stari linkovi /economy i /my-state ostaju u ruteru', () => {
   const app = readFileSync(new URL('../../../frontend/src/App.jsx', import.meta.url), 'utf8');
   assert.match(app, /path="\/simulations\/:simulationId\/economy" element={<LegacyEconomyRedirect \/>}/);
   assert.match(app, /path="\/simulations\/:simulationId\/my-state" element={<MyStateRedirect \/>}/);
-  assert.equal(resolveUiVariant('/simulations/4/economy'), 'atlas');
-  assert.equal(resolveUiVariant('/simulations/4/armies/2'), 'stab');
 });

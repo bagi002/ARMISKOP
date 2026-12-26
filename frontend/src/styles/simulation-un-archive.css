@@ -1,10 +1,3 @@
-.un-archive {
-  --archive-enforced: var(--un-accent);
-  --archive-completed: var(--un-muted);
-  --archive-revoked: var(--un-muted);
-  --archive-rejected: var(--ui-red);
-}
-
 .un-archive-toolbar {
   display: grid;
   gap: 0.6rem;
@@ -75,97 +68,8 @@
   gap: 0.5rem;
 }
 
-.un-archive-group-hint {
-  margin: 0;
-  font-size: 0.84rem;
-}
-
-.un-archive-groups {
-  display: grid;
-  gap: 1.1rem;
-}
-
-.un-archive-group {
-  --group-color: var(--ui-dim);
-  display: grid;
-  gap: 0.5rem;
-  border-left: 3px solid var(--group-color);
-  padding-left: 0.75rem;
-}
-
-.un-archive-group.group-enforced,
-.un-archive-card.group-enforced { --group-color: var(--archive-enforced); }
-.un-archive-group.group-completed,
-.un-archive-card.group-completed { --group-color: var(--archive-completed); }
-.un-archive-group.group-revoked,
-.un-archive-card.group-revoked { --group-color: var(--archive-revoked); }
-.un-archive-group.group-rejected,
-.un-archive-card.group-rejected { --group-color: var(--archive-rejected); }
-
-.un-archive-group-head h4 {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin: 0;
-  color: var(--group-color);
-  font-size: 0.95rem;
-}
-
-.un-archive-group-head p {
-  margin: 0.15rem 0 0;
-  font-size: 0.8rem;
-}
-
-.un-archive-card {
-  border-left: 3px solid var(--group-color);
-}
-
-.un-archive-card-tags {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.un-archive-number {
-  color: var(--group-color);
-  font-weight: 700;
-  font-size: 0.8rem;
-}
-
-.un-archive-link {
-  color: var(--ui-dim);
-  font-size: 0.72rem;
-  font-style: italic;
-}
-
-.un-archive-votes {
-  display: grid;
-  gap: 0.2rem;
-  justify-items: end;
-  min-width: 120px;
-}
-
-.un-archive-votes-track {
-  width: 100%;
-  height: 5px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ui-copper) 45%, transparent);
-  overflow: hidden;
-}
-
-.un-archive-votes-fill {
-  display: block;
-  height: 100%;
-  background: var(--ui-green);
-}
-
 @media (max-width: 760px) {
   .un-archive-controls {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .un-archive-votes {
-    justify-items: start;
   }
 }

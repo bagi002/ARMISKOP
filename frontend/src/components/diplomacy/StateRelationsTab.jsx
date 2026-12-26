@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
-import { useUiStyle } from '../../context/UiStyleContext';
 import useActionToasts from '../../hooks/useActionToasts';
 import useDiplomacy from '../../hooks/useDiplomacy';
 import useRelationsRefresh from '../../hooks/useRelationsRefresh';
@@ -10,7 +9,6 @@ import { canSendFrom } from '../../utils/diplomacyAccessUi';
 import { stateNameMap } from '../../utils/diplomacyUi';
 import { announceOpenItemsChanged } from '../../utils/dispatchUi';
 import { screenRecords } from '../../utils/screenRecords';
-import { ErrorState, LoadingState } from '../ui';
 import RelationActionModal from './relations/RelationActionModal';
 import { RelationsRegistryPending } from './relations/RelationsRegistry';
 import RelationsWorkspace from './relations/RelationsWorkspace';
@@ -20,7 +18,6 @@ import RelationsWorkspace from './relations/RelationsWorkspace';
 function StateRelationsTab({ simulationId, stateId, dissolution = null }) {
   const numericStateId = Number(stateId);
   const access = useMultiplayer();
-  const desk = useUiStyle() === 'komanda';
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const diplomacy = useDiplomacy(screenRecords.relations(simulationId, stateId), {
@@ -46,13 +43,7 @@ function StateRelationsTab({ simulationId, stateId, dissolution = null }) {
 
   // Pri prelasku na drugu drzavu stari zapis se ne prikazuje pod novom adresom.
   if (!record || record.state.id !== numericStateId) {
-    if (desk) return <RelationsRegistryPending error={diplomacy.error} onRetry={diplomacy.reload} />;
-    return (
-      <>
-        {dissolution}
-        {diplomacy.error ? <ErrorState message={diplomacy.error} /> : <LoadingState message="Učitavanje odnosa…" />}
-      </>
-    );
+    return <RelationsRegistryPending error={diplomacy.error} onRetry={diplomacy.reload} />;
   }
 
   // Odgovor mijenja i broj otvorenih stavki na Stabu i u navigaciji drzave.
@@ -71,9 +62,8 @@ function StateRelationsTab({ simulationId, stateId, dissolution = null }) {
 
   return (
     <>
-      {desk ? null : dissolution}
       <RelationsWorkspace simulationId={simulationId} stateId={numericStateId} record={record} access={access}
-        canAct={canAct} busy={diplomacy.busy} handlers={handlers} desk={desk} dissolution={desk ? dissolution : null} />
+        canAct={canAct} busy={diplomacy.busy} handlers={handlers} dissolution={dissolution} />
       {form && canAct ? (
         <RelationActionModal simulationId={simulationId} form={form} record={record} names={names} busy={diplomacy.busy} error={diplomacy.error} onClose={() => setForm(null)}
           onSendOffer={async (offer) => {

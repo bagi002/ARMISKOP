@@ -6,9 +6,7 @@ import { React, loadFrontendModule, renderInRouter } from '../helpers/frontendRe
 
 const fromFrontend = (relative) => fileURLToPath(new URL(`../../../frontend/src/${relative}`, import.meta.url));
 
-const ArmyOrgChartNode = loadFrontendModule(fromFrontend('components/ArmyOrgChartNode.jsx')).default;
 const ArmyGroupTargetOptions = loadFrontendModule(fromFrontend('components/ArmyGroupTargetOptions.jsx')).default;
-const ArmyUnitsCard = loadFrontendModule(fromFrontend('components/army/ArmyUnitsCard.jsx')).default;
 const ArmyNodeHeader = loadFrontendModule(fromFrontend('components/army/node/ArmyNodeHeader.jsx')).default;
 const {
   buildArmyStructureIndex,
@@ -33,58 +31,13 @@ function createCommandCenter(groups, selectedNodeId = 1) {
     selectNode: NOOP,
     selectedNodeId,
     selectedNode,
+    rootNode: selectedNode,
     toggleGroup: NOOP,
     breadcrumb: [{ id: 'army-root', name: 'Vojska' }, { id: selectedNode.id, name: selectedNode.name }],
     childGroups: [],
     stateColor: '#557799'
   };
 }
-
-const DRAG_AND_DROP = {
-  draggedGroupId: null,
-  resolveDropTargetState: () => 'idle',
-  getDropTargetProps: () => ({}),
-  getDragSourceProps: () => ({})
-};
-
-test('ArmyOrgChartNode prikazuje Grupa, Glavna rezerva, Bez podređenih i razlikuje Rezervni sastav', () => {
-  const groups = [
-    { id: 1, parentGroupId: null, type: 'holding', name: '1. brigada', isDefault: false, totalWeaponCount: 120, directTotalWeaponCount: 10, points: 50 },
-    { id: 2, parentGroupId: null, type: 'unit', name: 'Rezerva', isDefault: true, totalWeaponCount: 40, directTotalWeaponCount: 40, points: 0 },
-    {
-      id: 3,
-      parentGroupId: null,
-      type: 'unit',
-      name: '2. bataljon',
-      isDefault: false,
-      zone: 'formation',
-      zoneOwnerGroupId: 3,
-      totalWeaponCount: 80,
-      directTotalWeaponCount: 80,
-      points: 30
-    }
-  ];
-  const commandCenter = createCommandCenter(groups, 1);
-
-  const renderNode = (group) => renderInRouter(React.createElement(ArmyOrgChartNode, {
-    group,
-    commandCenter,
-    dragAndDrop: DRAG_AND_DROP
-  }));
-
-  const holdingHtml = renderNode(groups[0]);
-  assert.match(holdingHtml, />Grupa</);
-  assert.match(holdingHtml, /<em>Bez podređenih<\/em>/);
-  assert.doesNotMatch(holdingHtml, /\b(Holding|Default|Direktno)\b/);
-
-  const reserveHtml = renderNode(groups[1]);
-  assert.match(reserveHtml, />Glavna rezerva</);
-  assert.doesNotMatch(reserveHtml, /\b(Holding|Default|Direktno)\b/);
-
-  const formationHtml = renderNode(groups[2]);
-  assert.match(formationHtml, />Rezervni sastav</);
-  assert.doesNotMatch(formationHtml, />Glavna rezerva</);
-});
 
 test('ArmyGroupTargetOptions koristi Grupe i Jedinice bez velikih slova', () => {
   const groups = [
@@ -97,14 +50,7 @@ test('ArmyGroupTargetOptions koristi Grupe i Jedinice bez velikih slova', () => 
   assert.doesNotMatch(html, /HOLDING GRUPE|JEDINICE/);
 });
 
-test('ArmyUnitsCard i ArmyNodeHeader koriste istu vojnu terminologiju', () => {
-  const units = [
-    { id: 1, name: 'Rezerva', displayName: 'Rezerva', parentName: '', type: 'unit', isDefault: true, totalWeaponCount: 5, points: 0, fill: null, missing: 0, weaponCount: 5 }
-  ];
-  const cardHtml = renderInRouter(React.createElement(ArmyUnitsCard, { units, onOpenUnit: NOOP, onOpenStructure: NOOP }));
-  assert.match(cardHtml, /glavna rezerva/);
-  assert.doesNotMatch(cardHtml, /default/i);
-
+test('ArmyNodeHeader koristi istu vojnu terminologiju', () => {
   const groups = [
     { id: 10, parentGroupId: null, type: 'holding', name: '1. brigada', isDefault: false, totalWeaponCount: 15, directTotalWeaponCount: 5, points: 10 }
   ];

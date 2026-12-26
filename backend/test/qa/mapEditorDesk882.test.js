@@ -11,7 +11,6 @@ const h = React.createElement;
 const template = JSON.parse(readFileSync(new URL('../../src/presets/maps/balkan-1950.json', import.meta.url), 'utf8'));
 const { templateToDraft, MAP_EDITOR_STEPS } = load('utils/mapDraftUi.js');
 const desk = load('utils/mapEditorDeskUi.js');
-const { UiStyleProvider } = load('context/UiStyleContext.jsx');
 const { ConfirmProvider } = load('components/ui/index.js');
 const useMapDraft = load('hooks/useMapDraft.js').default;
 const StepView = load('components/mapeditor/MapEditorStepView.jsx').default;
@@ -29,7 +28,7 @@ async function open(t, style) {
     const [stepKey, setStepKey] = React.useState('states');
     const draft = useMapDraft(React.useMemo(() => templateToDraft(template), []), { stepKey });
     Object.assign(seen, { draft, setStepKey });
-    return h(ConfirmProvider, null, h(UiStyleProvider, { value: style }, h(StepView, { stepKey, draft })));
+    return h(ConfirmProvider, null, h(StepView, { stepKey, draft }));
   }
   const view = await mount(h(Editor));
   t.after(() => view.unmount());
@@ -116,10 +115,8 @@ test('spisak: redovi država, ključ izbora i opis onoga što je zadato', () => 
   assert.deepEqual(desk.describeTitular(scenario, { name: 'B' }), { text: 'Nije izabrana', isMissing: true });
 });
 
-test('okvir editora i njegova učitavanja su u stilu, a stari prikaz ostaje iza prekidača', () => {
+test('okvir editora i njegova učitavanja su u Komandnom stolu', () => {
   const read = (path) => readFileSync(new URL(path, SRC), 'utf8');
-  const modules = load('utils/uiModules.js');
-  assert.equal(modules.getModuleView('mapEditor'), 'komanda');
-  assert.match(read('components/mapeditor/MapEditorWorkspace.jsx'), /<StyleScope active={desk} className={desk \? 'me-root ks-map-editor' : 'me-root'}>/);
-  assert.equal((read('pages/MapEditorPage.jsx').match(/<StyleScope active={desk}/g) ?? []).length, 2);
+  assert.match(read('components/mapeditor/MapEditorWorkspace.jsx'), /<StyleScope className="me-root ks-map-editor">/);
+  assert.equal((read('pages/MapEditorPage.jsx').match(/<StyleScope/g) ?? []).length, 2);
 });

@@ -12,13 +12,12 @@ import ConfederationBudgetBulkPanel from './ConfederationBudgetBulkPanel';
 import ConfederationBudgetMemberList from './ConfederationBudgetMemberList';
 import ConfederationBudgetMemberPanel from './ConfederationBudgetMemberPanel';
 import ConfederationBudgetRequestHistory from './ConfederationBudgetRequestHistory';
-import DashCard from './DashCard';
 
 const RULES_TOOLTIP = `${BUDGET_REQUEST_RULES_NOTE} Premijer KF šalje preporuke i sam uz svaki primijenjen budžet.`;
 
 // Budzetske preporuke KF republikama (REQ-SW-874, REQ-SW-878, REQ-SW-1344, REQ-SW-1346, REQ-SW-1347):
 // u desk rezimu bez ugnijezdenih ploca i bez skrola stranice, sa karticama Jednoj republici / Svima isto / Istorija.
-function ConfederationBudgetRequestsCard({ simulationId, stateId, selectedMemberId = null, desk = false }) {
+function ConfederationBudgetRequestsCard({ simulationId, stateId, selectedMemberId = null }) {
   const { ownsState } = useMultiplayer();
   const { notify } = useToast();
   const canEdit = ownsState ? ownsState(Number(stateId)) : true;
@@ -121,11 +120,11 @@ function ConfederationBudgetRequestsCard({ simulationId, stateId, selectedMember
   const modeTabs = [
     { key: 'single', label: 'Jednoj republici' },
     { key: 'all', label: `Svima isto (${counts.eligible.length})` },
-    ...(desk ? [{ key: 'history', label: `Istorija (${historyCount})` }] : [])
+    ...[{ key: 'history', label: `Istorija (${historyCount})` }]
   ];
 
   const body = (
-    <div className={desk ? 'ks-kf-rec-desk' : 'ks-kf-rec-legacy'}>
+    <div className="ks-kf-rec-desk">
       <div className="ks-kf-rec-toolbar">
         <div className="ks-kf-rec-mode-tabs" role="tablist" aria-label="Prikaz budžetskih preporuka">
           {modeTabs.map((tab) => (
@@ -149,7 +148,7 @@ function ConfederationBudgetRequestsCard({ simulationId, stateId, selectedMember
 
       {error ? <p className="form-message error ks-kf-rec-error" role="alert">{error}</p> : null}
 
-      {record && mode === 'history' && desk ? (
+      {(record && mode === 'history') ? (
         <div className="ks-kf-rec-history-pane">
           <ConfederationBudgetRequestHistory history={record.history} />
         </div>
@@ -185,16 +184,10 @@ function ConfederationBudgetRequestsCard({ simulationId, stateId, selectedMember
         </div>
       ) : null}
 
-      {record && !desk ? <ConfederationBudgetRequestHistory history={record.history} /> : null}
     </div>
   );
 
-  if (desk) return body;
-  return (
-    <DashCard title="Budžetske preporuke republikama" meta="stvarno ulaganje · očekivanje KF · smjernice" className="confederation-budget-requests-card">
-      {body}
-    </DashCard>
-  );
+  return body;
 }
 
 export default ConfederationBudgetRequestsCard;

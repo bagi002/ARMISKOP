@@ -37,26 +37,10 @@ test('CompanyDetailView ima DossierHeader i GameTabs', () => {
   assert.equal(/companies-sections|aria-pressed/.test(detail), false);
 });
 
-test('CompaniesView koristi GameTabs i ErrorState', () => {
-  const view = read(`${COMPANIES_DIR}/CompaniesView.jsx`);
-  assert.match(view, /GameTabs/);
-  assert.match(view, /ErrorState/);
-  assert.equal(/<Link\b/.test(view), false);
-});
-
 test('statistika kompanija koristi GamePanel i stanja kita', () => {
   const stats = read(`${COMPANIES_DIR}/CompaniesStatisticsView.jsx`);
   for (const name of ['GamePanel', 'EmptyState', 'ErrorState', 'LoadingState']) assert.match(stats, new RegExp(name));
   assert.match(read(`${COMPANIES_DIR}/CompanyBusinessTable.jsx`), /DataTable/);
-});
-
-test('industrija: kartica je GamePanel article, rang lista je DataTable, disclosure GamePanel', () => {
-  assert.match(read(`${COMPANIES_DIR}/IndustryCompanyCard.jsx`), /GamePanel as="article"/);
-  assert.match(read(`${COMPANIES_DIR}/IndustryCompanyCard.jsx`), /FillBar/);
-  assert.match(read(`${COMPANIES_DIR}/IndustryRankingTable.jsx`), /DataTable/);
-  const overview = read(`${COMPANIES_DIR}/IndustryOverview.jsx`);
-  assert.match(overview, /IndustryRankingTable/);
-  assert.match(overview, /GamePanel as="details"/);
 });
 
 test('sekcije detalja koriste DataTable umjesto rucnih tabela', () => {

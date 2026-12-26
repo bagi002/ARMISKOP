@@ -23,7 +23,7 @@ const fixture = {
   expenses: { last: prior }, incomes: { last: { ...prior, total: 90 } }, years: { income: [year], expense: [year] },
   budgets: { expectedIncome: 50, categories: [{ key: 'military', label: 'Vojska', share: 100, balance: 100, mandatory: 40 }] }
 };
-const props = { desk: true, stateId: 3, simulationId: 4, state, simulation };
+const props = { stateId: 3, simulationId: 4, state, simulation };
 const finances = (record, error = '') => ({ record, error, reload() {} });
 
 test('obračun koristi postojeću računicu za manjak, pokriće i suficit', () => {
@@ -67,7 +67,7 @@ test('nedostupna procjena i potvrda imaju odvojene oznake, a stari URL i prava �
   t.after(oldLink.unmount);
   assert.match(oldLink.container.querySelector('[role="tab"][aria-selected="true"]').textContent, /Knjiga/);
   assert.ok(oldLink.container.querySelector('section[aria-label="Knjiga prihoda"]'));
-  assert.deepEqual(resolveEconomyViews(true, { desk: true, memberReadOnly: true }).map(({ key }) => key), ['flow', 'ledger']);
+  assert.deepEqual(resolveEconomyViews(true, { memberReadOnly: true }).map(({ key }) => key), ['flow', 'ledger']);
 });
 
 test('finansije ostaju u istom opsegu pri kasnom odgovoru i osvježenju', async (t) => {

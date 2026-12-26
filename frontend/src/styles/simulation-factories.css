@@ -22,7 +22,7 @@
 .factory-level-badge {
   padding: 0.15rem 0.55rem;
   border-radius: 0;
-  background: color-mix(in srgb, var(--ui-green-deep) 30%, transparent);
+  background: color-mix(in srgb, var(--ui-line-strong) 30%, transparent);
   font-size: 0.8rem;
   font-weight: 700;
   white-space: nowrap;

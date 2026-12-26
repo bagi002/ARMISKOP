@@ -1,106 +1,5 @@
 /* Kartice organizacione seme u stilu igre (REQ-SW-588): tamni panel, boja roda gore, zlatna linija izbora dole. */
-.armyv3-node {
-  position: relative;
-  width: 140px;
-  border: 1px solid var(--ui-line);
-  border-radius: 0;
-  background: var(--ui-surface-raised);
-  display: grid;
-  /* Kolona ne smije da se siri na min-content sadrzaja (npr. dug cip "Na mapi · grad"), inace sadrzaj izlazi iz kartice. */
-  grid-template-columns: minmax(0, 1fr);
-  transition: border-color var(--ui-dur-fast) ease, transform var(--ui-dur-fast) ease;
-}
 
-.armyv3-node:hover {
-  z-index: 3;
-  border-color: var(--ui-line-strong);
-}
-
-.armyv3-node.is-holding {
-  border-top: 3px solid var(--ui-blue);
-}
-
-.armyv3-node.is-unit {
-  border-top: 3px solid var(--ui-green);
-}
-
-.armyv3-node.is-army {
-  width: 152px;
-  border-top: 3px solid var(--ui-gold);
-  background: linear-gradient(150deg, var(--ui-gold-soft), var(--ui-surface-raised));
-}
-
-.armyv3-node.is-selected {
-  border-color: var(--ui-gold);
-  background: var(--ui-surface-selected);
-  box-shadow: inset 0 -3px 0 var(--ui-gold);
-}
-
-.armyv3-node.is-matched {
-  border-color: var(--ui-line-strong);
-  box-shadow: 0 0 0 2px var(--ui-gold-soft);
-}
-
-.armyv3-node .state-badge {
-  padding: 0.08rem 0.32rem;
-  font-size: 0.58rem;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.armyv3-node-select {
-  border: none;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  padding: 0.38rem 0.42rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.3rem;
-  min-width: 0;
-}
-
-.armyv3-node-select:hover {
-  background: var(--ui-gold-soft);
-}
-
-.armyv3-node-select:focus-visible {
-  outline: 2px solid var(--ui-focus);
-  outline-offset: -2px;
-}
-
-.armyv3-node-title {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.22rem;
-}
-
-.armyv3-node-title strong {
-  font-size: 0.82rem;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-.armyv3-node-headline {
-  display: grid;
-  gap: 0.06rem;
-  border-top: 1px solid color-mix(in srgb, var(--ui-moss) 32%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--ui-moss) 32%, transparent);
-  padding: 0.26rem 0;
-}
-
-.armyv3-node-headline > span {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.3rem;
-  min-width: 0;
-}
-
-.armyv3-node-headline em,
 .armyv3-node-categories em {
   color: var(--ui-dim);
   font-style: normal;
@@ -108,11 +7,6 @@
   letter-spacing: 0;
   text-transform: none;
   line-height: 1.25;
-}
-
-.armyv3-node-headline strong {
-  font-size: 0.78rem;
-  line-height: 1.2;
 }
 
 .armyv3-node-categories {
@@ -134,12 +28,6 @@
   visibility: hidden;
   pointer-events: none;
   transition: opacity 0.12s ease;
-}
-
-.armyv3-node-select:hover .armyv3-node-categories,
-.armyv3-node-select:focus-visible .armyv3-node-categories {
-  opacity: 1;
-  visibility: visible;
 }
 
 .armyv3-node-categories-title {

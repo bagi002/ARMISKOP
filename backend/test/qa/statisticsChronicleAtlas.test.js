@@ -48,13 +48,12 @@ test('legenda prati izabrani potez, a tastatura ga pomjera u granicama grafikona
   assert.equal(rows[0].values[2], undefined);
 });
 
-test('grafikon prikazuje jedinicu, legendu sa vrijednostima i fokus za tastaturu; tabela iste brojeve', () => {
+test('grafikon ima jedinicu u nazivu, legendu sa vrijednostima i fokus za tastaturu; tabela iste brojeve', () => {
   const Chart = loadFrontendModule(fromFrontend('components/StatisticsLineChart.jsx')).default;
   const format = (value) => `${value} km²`;
   const chart = renderInRouter(React.createElement(Chart, { turns: TURNS, lines: LINES, formatValue: format, unit: 'km²', label: 'Teritorija' }));
-  assert.match(chart, /class="stats-chart-unit"[^>]*>km²</);
   assert.match(chart, /tabindex="0" role="group" aria-label="Teritorija \(km²\)\. Strelice lijevo i desno biraju potez\."/);
-  assert.match(chart, /Posljednji potez: 3 · 07\/1960[\s\S]*Jugoslavija[\s\S]*210 km²[\s\S]*Rumunija[\s\S]*120 km²/);
+  assert.match(chart, /Posljednji potez: 3 · 07\/1960[\s\S]*Jugoslavija[\s\S]*210 km²[\s\S]*Rumunija/);
   const Table = loadFrontendModule(fromFrontend('components/StatisticsSeriesTable.jsx')).default;
   const table = renderInRouter(React.createElement(Table, { turns: TURNS, lines: LINES, formatValue: format, unit: 'km²', label: 'Teritorija' }));
   assert.match(table, /<caption>Jedinica: km²<\/caption>/);

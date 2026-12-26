@@ -123,12 +123,12 @@
 .ks-readonly svg { flex: none; width: 14px; height: 14px; fill: currentColor; }
 
 /* Najmanje slovo na stolu je 13 px (REQ-SW-1283): oznake naslijeđene iz starih prikaza bile su od 8 do 12 px. */
-[data-ui-style='komanda'].ks-screen :is(.state-estimate-tag, .education-chip-count, .stats-cell-meta, .army-readiness-badge, .armyv3-node .state-badge, .army-node-title .state-badge, .university-card-profile, .engineer-confederation, .engineer-career-meter, .map-unit-depth-title) { font-size: calc(13px * var(--ks-slovo)); letter-spacing: 0; text-transform: none; }
+[data-ui-style='komanda'].ks-screen :is(.state-estimate-tag, .education-chip-count, .stats-cell-meta, .army-readiness-badge, .army-node-title .state-badge, .university-card-profile, .engineer-confederation, .engineer-career-meter, .map-unit-depth-title) { font-size: calc(13px * var(--ks-slovo)); letter-spacing: 0; text-transform: none; }
 [data-ui-style='komanda'].ks-screen :is(.ui-table td .ui-muted, .ui-table td small, .nationality-list small, .battle-rules-grid dt, .procurement-detail-facts dt) { font-size: calc(14px * var(--ks-slovo)); letter-spacing: 0; text-transform: none; }
 [data-ui-style='komanda'].ks-screen .procurement-detail-facts dt { font-family: var(--ui-font-body); }
 [data-ui-style='komanda'].ks-screen .engineer-avatar.size-sm { width: 30px; height: 30px; font-size: calc(13px * var(--ks-slovo)); }
 [data-ui-style='komanda'].ks-screen .engineer-avatar.size-sm .engineer-avatar-level { min-width: 16px; font-size: calc(13px * var(--ks-slovo)); line-height: 16px; }
-[data-ui-style='komanda'].ks-screen :is(.city-quick-point span, .ks-people-desk small, .ks-army-branch-ratio small, .ks-army-branch-ratio small b, .army-fill-bar strong, .army-facts dt, .city-attraction small, .skill-chip, .gov-perk-badge, .chronicle-timeline-when small) { font-size: calc(14px * var(--ks-slovo)); letter-spacing: 0; text-transform: none; }
+[data-ui-style='komanda'].ks-screen :is(.city-quick-point span, .ks-people-desk small, .ks-army-branch-ratio small, .ks-army-branch-ratio small b, .army-fill-bar strong, .city-attraction small, .skill-chip, .gov-perk-badge, .chronicle-timeline-when small) { font-size: calc(14px * var(--ks-slovo)); letter-spacing: 0; text-transform: none; }
 
 /* Kratki prelazi kartica, redova, polja, panela i dijaloga (REQ-SW-1400, #902).
    Animiraju se samo opacity, transform, boja i ivica; nijedna radnja ne čeka kraj animacije.

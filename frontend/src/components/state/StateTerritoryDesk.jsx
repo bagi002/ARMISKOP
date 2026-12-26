@@ -41,7 +41,7 @@ function TerritoryActions({ simulationId, record, manage, isIndustry, onOpenSect
         {canDevelop && isIndustry && factories.length > 0
           ? <StateDevelopmentActions kind="factory" {...record} {...manage} /> : null}
         {canDevelop && !isIndustry && (!state.isExile || record.cities.length > 0)
-          ? <StateCitiesActions simulationId={simulationId} record={record} manage={manage} desk /> : null}
+          ? <StateCitiesActions simulationId={simulationId} record={record} manage={manage} /> : null}
         {state.isExile ? <p>Država nema teritoriju. Mogućnosti povratka su u prikazu Ustanak.</p> : null}
       </div>
       <div className="ks-territory-links">
@@ -76,7 +76,7 @@ function StateTerritoryDesk({ simulationId, record, manage, activeKey, onOpenSec
               emptyText="Fabrike se grade u dosijeu grada." />
           : <StateCitiesDirectory simulationId={simulationId} cities={cities}
               showState={state.isConfederation} state={state} onChangeCapital={manage.onChangeCapital}
-              busyAction={manage.busyAction} desk />}
+              busyAction={manage.busyAction} />}
       </section>
       <TerritoryActions simulationId={simulationId} record={record} manage={manage} isIndustry={isIndustry} onOpenSection={onOpenSection} />
     </div>

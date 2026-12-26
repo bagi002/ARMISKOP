@@ -8,7 +8,6 @@ import { defenseDeskHref, resolveDefenseReturn } from '../../../frontend/src/uti
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../../frontend/src/${path}`, import.meta.url)));
 const { Routes, Route } = requireFrontend('react-router-dom');
 const { MultiplayerProvider } = load('context/MultiplayerContext.jsx');
-const { setModuleView } = load('utils/uiModules.js');
 const StatePage = load('pages/SimulationStatePage.jsx').default;
 const Defense = load('components/government/defense/StateDefenseDesk.jsx').default;
 const GameShell = load('components/shell/GameShell.jsx').default;
@@ -71,7 +70,6 @@ async function openDefense(t, { mode = 'single_player', scenario = 'filled', pat
     await view.unmount();
     globalThis.fetch = originalFetch;
     globalThis.localStorage.removeItem('armiskop.multiplayer.seat.41');
-    setModuleView('defense', 'komanda');
   });
   return view;
 }

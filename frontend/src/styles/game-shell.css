@@ -9,26 +9,20 @@
 }
 
 .gs-root {
-  --gs-rail-width: 236px;
   min-height: 100vh;
   min-height: 100dvh;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--ui-bg) 40%, transparent), color-mix(in srgb, var(--ui-bg) 95%, transparent)),
-    radial-gradient(circle at 80% 0%, color-mix(in srgb, var(--ui-green-deep) 12%, transparent), transparent 50%),
-    var(--ui-bg);
-  color: var(--ui-ink);
+  background: var(--ks-dno);
+  color: var(--ks-tekst);
 }
 
-.gs-root.rail-collapsed { --gs-rail-width: 64px; }
-
 /* Prvi Tab na ekranu partije; vidljiv samo dok ima fokus (REQ-SW-953). */
-.gs-skip { position: fixed; top: var(--ui-space-2); left: var(--ui-space-3); z-index: 38; }
-.gs-skip:not(:focus) { clip-path: inset(50%); pointer-events: none; }
+.gs-root > .gs-skip.ui-button { position: fixed; top: var(--ui-space-2); left: var(--ui-space-3); z-index: 38; }
+.gs-root > .gs-skip:not(:focus) { clip-path: inset(50%); pointer-events: none; }
 .gs-content:focus { outline: none; }
 
 .gs-body {
   display: grid;
-  grid-template-columns: var(--gs-rail-width) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
 }
 
@@ -36,9 +30,6 @@
   min-width: 0;
   padding: var(--ui-space-4) clamp(0.75rem, 2vw, 1.75rem) var(--ui-space-5);
 }
-
-/* Ekrani su ranije imali svoju kolonu za bocni meni; u ljusci to radi komandna traka. */
-.gs-content .simulation-home-layout { grid-template-columns: minmax(0, 1fr); }
 
 .gs-menu-page {
   min-height: 100vh;
@@ -55,8 +46,3 @@
 }
 
 .gs-menu-page-content { padding: var(--ui-space-4) clamp(0.75rem, 2vw, 1.75rem) var(--ui-space-5); }
-
-@media (max-width: 920px) {
-  .gs-root { --gs-rail-width: 0px; }
-  .gs-body { grid-template-columns: minmax(0, 1fr); }
-}

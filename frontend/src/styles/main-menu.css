@@ -1,4 +1,4 @@
-/* Glavni meni igre preko cijelog ekrana (REQ-SW-569); raspored u Atlasu REQ-SW-959. */
+/* Glavni meni igre preko cijelog ekrana (REQ-SW-569); raspored REQ-SW-959. */
 .mm-root {
   /* Glavni meni koristi tokene dizajn sistema igre (REQ-SW-571). */
   --mm-ink: var(--ui-ink);

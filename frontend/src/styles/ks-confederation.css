@@ -40,7 +40,6 @@
 
 /* Budžetske preporuke KF: Komandni sto raspored bez ugniježdenih ploča (#851, #856, #857). */
 .ks-kf-rec-desk { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; overflow: hidden; }
-.ks-kf-rec-legacy { display: grid; gap: 10px; min-width: 0; }
 .ks-kf-rec-toolbar {
   display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between;
   padding-bottom: 8px; border-bottom: 1px solid var(--ks-linija); flex-shrink: 0;

@@ -6,7 +6,7 @@ import GameButton from '../ui/GameButton';
 
 // Forma korisnicke podrske u meniju pauze (REQ-SW-636/724); bugovi nose i isjecak konzole.
 // Nacrt drži meni pauze, pa "Nazad" ili Esc ne brišu upisan tekst dok je pauza otvorena (REQ-SW-1092).
-function PauseFeedbackForm({ pageContext, draft = EMPTY_FEEDBACK, onDraftChange, onBack, desk = false }) {
+function PauseFeedbackForm({ pageContext, draft = EMPTY_FEEDBACK, onDraftChange, onBack }) {
   const [status, setStatus] = useState({ tone: null, message: '' });
   const [busy, setBusy] = useState(false);
   const form = draft;
@@ -53,7 +53,7 @@ function PauseFeedbackForm({ pageContext, draft = EMPTY_FEEDBACK, onDraftChange,
       <header className="gs-feedback-head">
         <h2 id="gs-feedback-title" className="gs-pause-title">Podrška</h2>
         <p className="so-note">
-          {desk ? 'Otvoreno sa stranice ' : 'Stranica: '}
+          {'Otvoreno sa stranice '}
           <code>{pageContext?.pagePath ?? '/'}</code>
         </p>
       </header>

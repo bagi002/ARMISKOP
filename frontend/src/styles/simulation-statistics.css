@@ -6,30 +6,6 @@
 .stats-workspace-head.is-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; }
 .stats-metric-note { margin: 0; font-size: 0.88rem; }
 
-.stats-metric-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-.stats-metric-tab {
-  border: 1px solid var(--ui-line);
-  background: var(--ui-surface-raised);
-  padding: 0.5rem 0.95rem;
-  color: var(--ui-dim);
-  font-weight: 700;
-  cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
-}
-
-.stats-metric-tab:hover { color: var(--ui-ink); }
-
-.stats-metric-tab.active {
-  border-color: var(--ui-gold);
-  background: color-mix(in srgb, var(--ui-gold) 18%, var(--ui-surface-raised));
-  color: var(--ui-ink);
-}
-
 .stats-controls {
   display: flex;
   flex-wrap: wrap;

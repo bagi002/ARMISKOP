@@ -18604,13 +18604,11 @@
   status: In Review
   refines: REQ-002
   description: >
-    Issue #625. Ekran koji pređe na Komandni sto upisuje se u UI_MODULES i od tada ga koristi; prvi je Odnosi na kartici
-    države. U SP-u i običnom MP-u pet ulaza važi na svakoj stranici (REQ-SW-1292). U GM-u, dok je ekran Komandnog
-    stola otvoren, okvir umjesto lijevog menija ima gornju traku sa ulazima Središte, Mapa, Država, Vojska i Svijet,
-    koja sadrži svako odredište lijevog menija. Razvojni pregled /dev/ui vraća pojedini
-    modul na postojeći prikaz (localStorage armiskop.uiModules), na istoj adresi i nad istim podacima. Nijedan podatak
+    Issue #625. Svaki ekran igre je na Komandnom stolu (REQ-SW-1471, REQ-SW-1472). U SP-u i običnom MP-u pet ulaza važi na
+    svakoj stranici (REQ-SW-1292). U GM-u okvir ima gornju traku sa ulazima Središte, Mapa, Država, Vojska i Svijet,
+    koja sadrži svako odredište ranijeg lijevog menija. Nijedan podatak
     ni radnja postojećeg prikaza ne smije nestati: rjeđe radnje i arhiva su u meniju "Još", a klik na ime države
-    otvara njeno puno zaglavlje. To provjerava test koji poredi oba prikaza nad istim podacima. Registar prvo pokazuje rat i šta
+    otvara njeno puno zaglavlje. Registar prvo pokazuje rat i šta
     čeka odgovor, a dosije ponudu sa rokom i posljedicama prihvatanja i odbijanja iz pravila igre. Poslije odgovora nudi
     sljedeću ponudu.
 
@@ -21253,3 +21251,24 @@
     izabrati i iz spiska poredanog po udaljenosti. Ispod su Premjesti, Zadaj prostor, Nova formacija i rezervni sastav. Popuna,
     elitnost i automatska popuna su na Karti pod „Još“ → „Popuna, elitnost i automatska popuna“. Spisak podređenih se ne ponavlja u
     ploči izbora, jer ga pokazuju Stablo, Spisak i spisak formacija na Karti.
+
+- id: REQ-SW-1471
+  name: Komandni sto je jedini stil, bez izbora prikaza
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1106. Dopuna REQ-SW-1283 i REQ-SW-1285. Igra ima jedan interfejs, Komandni sto, i ne nudi izbor prikaza ni igraču ni
+    na razvojnoj stranici /dev/ui. Ranije sačuvan izbor u pregledaču (armiskop.uiModules) se ne čita. Stil stoji na <body>
+    (data-ui-style="komanda"), pa ga imaju ekran, okvir, prozori, ladice i poruke u svim modovima igre. Igrač i dalje bira
+    samo paletu boja: Standardna ili Roza.
+
+- id: REQ-SW-1472
+  name: Stari prikazi Atlas i Štab uklonjeni iz koda i stilova
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1107. Zamjenjuje varijante iz REQ-SW-951 i dopunjuje REQ-SW-1471. Komponente, stilovi i tokeni starih prikaza ne
+    postoje u kodu; tokeni su na :root u ks-tokens.css. GM Središte, kartice države koje otvara GM, pločice izabrane jedinice,
+    baze i legende na mapi, mirovni sporazumi i prozori vojske koriste Komandni sto. GM na svakoj stranici ima istu gornju
+    traku kao u REQ-SW-1285, a lijevi meni ne postoji. Podaci, adrese, dozvole i radnje ostaju isti. Test provjerava da u
+    kodu nema imena starih varijanti, izbora prikaza ni grananja po stilu.

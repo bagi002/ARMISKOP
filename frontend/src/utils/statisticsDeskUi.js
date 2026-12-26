@@ -29,13 +29,13 @@ function resolveSeriesValue(line, value, format) {
   return (line.hasSnapshots ?? line.values.size > 0) ? 'Nedostupno' : 'Nema serije';
 }
 
-function statisticsSummaryRow(series, line, readValue, desk) {
+function statisticsSummaryRow(series, line, readValue) {
   return {
     id: line.key,
     label: line.label,
     color: line.color,
     summary: summarizeValues(series, readValue),
-    missingLabel: desk && line.values.size === 0 ? resolveSeriesValue(line, undefined, String) : null
+    missingLabel: line.values.size === 0 ? resolveSeriesValue(line, undefined, String) : null
   };
 }
 
