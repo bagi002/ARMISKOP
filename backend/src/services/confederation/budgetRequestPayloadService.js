@@ -1,5 +1,6 @@
-import { buildBudgetRequest, recommendEducation } from '../../../../shared/confederation/index.js';
+import { buildBudgetRequest, recommendEducation, resolveRecommendationAnchor } from '../../../../shared/confederation/index.js';
 import { PREMIER_POST, normalizePremierParams } from '../../../../shared/government/index.js';
+import { findLatestMemberBudgetRequest } from '../../repositories/confederation/budgetRequestRepository.js';
 import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
 import { loadBudgetShares } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { listSimulationUniversities } from '../../repositories/simulationUniversityRepository.js';
@@ -28,24 +29,32 @@ function resolveMemberEducation(member, confederationId, universityStats) {
   return recommendEducation({ universityControl: member.universityControl, ...universityStats(member.stateId, confederationId) });
 }
 
+// Osnova preporuke (REQ-SW-1498): dok republika prati preporuku iste KF, nova polazi od iste osnove, ne od vec povecanih procenata.
+async function loadRecommendationAnchor(simulationId, memberId, confederationId, currentShares) {
+  const previous = (await findLatestMemberBudgetRequest(simulationId, memberId))?.payload;
+  return Number(previous?.confederationId) === Number(confederationId) ? resolveRecommendationAnchor(previous, currentShares) : currentShares;
+}
+
 // Payload ili null (republika daje skoro sve). pots = null znaci preporucene kase; funding = doprinos clanica KF.
 async function buildMemberBudgetRequest(simulationId, {
   confederationId, confederationName, member, turnNumber, cycleTurns, pots = null, manual = false,
   universityStats, funding = null, targetShares = null, note = ''
 }) {
   const baselineShares = await loadBudgetShares(member.stateId);
+  const anchorShares = await loadRecommendationAnchor(simulationId, member.stateId, confederationId, baselineShares);
   const payload = buildBudgetRequest({
     confederationId, confederationName, memberId: member.stateId, memberName: member.name,
     contributionPercent: member.contributionPercent, turnNumber, cycleTurns, pots,
     education: resolveMemberEducation(member, confederationId, universityStats), funding,
-    currentShares: baselineShares, targetShares, note
+    currentShares: baselineShares, anchorShares, targetShares, note
   });
   if (!payload) return null;
   return {
     ...payload,
     manual: Boolean(manual),
-    // Provjera da li republika slijedi preporuku poslije jednog budzetskog ciklusa republike (REQ-SW-876).
+    // Ocjena ispunjenja poslije jednog budzetskog ciklusa republike (REQ-SW-876): od osnove ka preporuci.
     baselineShares,
+    anchorShares,
     checkTurn: Number(turnNumber) + await loadBudgetCycleTurns(member.stateId)
   };
 }

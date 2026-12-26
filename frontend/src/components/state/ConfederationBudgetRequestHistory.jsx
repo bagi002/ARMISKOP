@@ -1,5 +1,6 @@
-import { Chip, DataTable } from '../ui';
-import { describeCompliance, describePots, describeRecommendationChanges } from '../../utils/confederationBudgetRequestUi';
+import { DataTable } from '../ui';
+import { describePots, describeRecommendationChanges } from '../../utils/confederationBudgetRequestUi';
+import RecommendationFulfilment from './RecommendationFulfilment';
 
 const HISTORY_COLUMNS = [
   { key: 'createdTurn', label: 'Potez' },
@@ -26,21 +27,13 @@ const HISTORY_COLUMNS = [
     )
   },
   {
-    key: 'compliance',
-    label: 'Slijedi preporuku',
-    render: (request) => {
-      const compliance = describeCompliance(request);
-      return (
-        <span className="budget-request-compliance">
-          <Chip tone={compliance.tone}>{compliance.label}</Chip>
-          {compliance.hint ? <small className="ui-muted">{compliance.hint}</small> : null}
-        </span>
-      );
-    }
+    key: 'fulfilment',
+    label: 'Ispunjava preporuku',
+    render: (request) => <RecommendationFulfilment request={request} detailed />
   }
 ];
 
-// Posljednje budzetske preporuke KF sa preporucenom raspodjelom i ishodom provjere (REQ-SW-878, Issue #351).
+// Posljednje budzetske preporuke KF sa preporucenom raspodjelom i procentom ispunjenja (REQ-SW-878, REQ-SW-1498).
 function ConfederationBudgetRequestHistory({ history }) {
   return (
     <DataTable

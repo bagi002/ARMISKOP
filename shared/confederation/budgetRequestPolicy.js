@@ -6,7 +6,7 @@ import { DEFAULT_REQUEST_POTS, recommendRequestPots } from './budgetRequestPots.
 
 // Budzetske preporuke KF republikama (REQ-SW-856, REQ-SW-879, Issue #337/#351; kase i obrazovanje REQ-SW-873/875, #345).
 // Kad republika zadrzava dio prihoda, KF je obavjestava koliko sama smanjuje ulaganja i preporucuje joj raspodjelu
-// budzeta, da zbirni efekat bude kao da KF upravlja cijelim budzetom. Preporuka se ne prihvata niti odbija.
+// budzeta, da zbirni efekat bude kao da KF upravlja cijelim budzetom. Republika je prati koliko zeli i moze (#1120).
 const BUDGET_REQUEST_KIND = 'confederation_budget_request';
 
 const BUDGET_REQUEST = Object.freeze({
@@ -14,8 +14,8 @@ const BUDGET_REQUEST = Object.freeze({
   minMemberDelegated: 0.15,
   // Vazi dva ciklusa budzeta KF.
   validCycles: 2,
-  // AI premijer republike dok preporuka vazi: tezina x (1 + 0.8 x zadrzani udio) za infrastrukturu i industriju,
-  // vojska x (1 - 0.3 x zadrzani udio), jer odbranu nosi KF. Pri doprinosu 50%: x1.4 i x0.85.
+  // Preporucena raspodjela: infrastruktura i industrija x (1 + 0.8 x zadrzani udio), vojska x (1 - 0.3 x zadrzani udio),
+  // jer odbranu nosi KF. Pri doprinosu 50%: x1.4 i x0.85. Koliko AI republika prati: budgetUptakePolicy (REQ-SW-1498).
   memberBoost: Object.freeze({ infrastructure: 0.8, industry: 0.8 }),
   memberMilitaryEase: 0.3
 });
@@ -41,11 +41,12 @@ function describeFactors(factors) {
 
 // Payload preporuke ili null kada republika daje skoro sve (nema sta da preuzme).
 // pots: rucni izbor KF; bez njega infrastruktura i fabrike, plus obrazovanje kada ga preporuka trazi.
-// funding: doprinos clanica KF (REQ-SW-855) za iznos smanjenja ulaganja KF; currentShares: raspodjela republike.
+// funding: doprinos clanica KF (REQ-SW-855) za iznos smanjenja ulaganja KF; currentShares: raspodjela republike;
+// anchorShares: osnova od koje rastu preporucene kase dok republika prati raniju preporuku (REQ-SW-1498).
 // targetShares/note: opcionalno rucno zadati procenti (zbir 100) i smjernica KF (REQ-SW-1344, #851).
 function buildBudgetRequest({
   confederationId, confederationName, memberId, memberName, contributionPercent, turnNumber, cycleTurns, pots = null, education = null,
-  funding = null, currentShares = null, targetShares = null, note = ''
+  funding = null, currentShares = null, anchorShares = null, targetShares = null, note = ''
 }) {
   const memberDelegated = resolveMemberDelegated(contributionPercent);
   if (memberDelegated < BUDGET_REQUEST.minMemberDelegated) return null;
@@ -54,9 +55,10 @@ function buildBudgetRequest({
   const factors = customShares
     ? resolveTargetFactors(currentShares, targetShares)
     : resolveMemberFactors(memberDelegated, chosen, education?.boost ?? 0);
+  const base = anchorShares ? { ...currentShares, ...Object.fromEntries(chosen.map((pot) => [pot, anchorShares[pot]])) } : currentShares;
   const recommendedShares = customShares
     ? completeShares(targetShares)
-    : resolveRecommendedShares(currentShares, factors, chosen);
+    : resolveRecommendedShares(base, factors, chosen);
   const cleanNote = normalizeRecommendationNote(note).note ?? '';
   return {
     confederationId: Number(confederationId), confederationName, memberId: Number(memberId), memberName,
@@ -74,17 +76,7 @@ function describeBudgetRequest(payload) {
   return describeBudgetRecommendation({ ...payload, baselineShares: payload.baselineShares ?? payload.currentShares });
 }
 
-// Preporuka koja jos vazi mijenja situacione faktore AI premijera republike.
-function applyMemberBudgetRequest(situation, payload, turnNumber) {
-  if (!payload?.factors || Number(turnNumber) > Number(payload.validUntilTurn)) return situation;
-  const base = situation ?? { factors: { military: 1, education: 1, industry: 1, infrastructure: 1, foreign: 1 }, reasons: [] };
-  const factors = { ...base.factors };
-  Object.entries(payload.factors).forEach(([key, value]) => { factors[key] = round2((factors[key] ?? 1) * value); });
-  const reason = `preporuka KF ${payload.confederationName}: ${describeFactors(payload.factors)} (do poteza ${payload.validUntilTurn})`;
-  return { factors, reasons: [...(base.reasons ?? []), reason] };
-}
-
 export {
-  BUDGET_REQUEST, BUDGET_REQUEST_KIND, applyMemberBudgetRequest, buildBudgetRequest,
-  describeBudgetRequest, describeFactors, resolveMemberDelegated, resolveMemberFactors
+  BUDGET_REQUEST, BUDGET_REQUEST_KIND, buildBudgetRequest, describeBudgetRequest,
+  describeFactors, resolveMemberDelegated, resolveMemberFactors
 };

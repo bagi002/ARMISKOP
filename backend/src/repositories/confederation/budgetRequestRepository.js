@@ -61,14 +61,20 @@ async function listSimulationBudgetRequests(simulationId) {
   return rows.map(mapRow);
 }
 
-// Ishod provjere ispunjenja se cuva u payload-u zahtjeva (provjera se radi jednom, a niz oglusivanja ga cita).
-async function saveBudgetRequestCompliance(requestId, compliance) {
+async function savePayloadField(requestId, field, value) {
   await run(
-    "UPDATE simulation_pending_decisions SET payload_json = json_set(COALESCE(payload_json, '{}'), '$.compliance', json(?)) WHERE id = ?;",
-    [JSON.stringify(compliance), Number(requestId)]
+    "UPDATE simulation_pending_decisions SET payload_json = json_set(COALESCE(payload_json, '{}'), '$.' || ?, json(?)) WHERE id = ?;",
+    [field, JSON.stringify(value), Number(requestId)]
   );
 }
 
+// Ocjena ispunjenja preporuke se cuva u njenom payload-u (provjera se radi jednom, REQ-SW-876).
+const saveBudgetRequestCompliance = (requestId, compliance) => savePayloadField(requestId, 'compliance', compliance);
+
+// Odluka AI vlade republike koliko prati preporuku (REQ-SW-1498).
+const saveBudgetRequestUptake = (requestId, uptake) => savePayloadField(requestId, 'uptake', uptake);
+
 export {
-  findActiveBudgetRequest, findLatestMemberBudgetRequest, listConfederationBudgetRequests, listSimulationBudgetRequests, saveBudgetRequestCompliance
+  findActiveBudgetRequest, findLatestMemberBudgetRequest, listConfederationBudgetRequests, listSimulationBudgetRequests,
+  saveBudgetRequestCompliance, saveBudgetRequestUptake
 };

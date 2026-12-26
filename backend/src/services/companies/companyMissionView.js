@@ -1,7 +1,7 @@
 import { resolveWeakestGoal } from '../../companies/agent/agentGoals.js';
 import { GOAL_LEVERS } from '../../companies/agent/policyExperimentPolicy.js';
 import { findParameterDefinition } from '../../companies/agentParameterCatalog.js';
-import { GOAL_KEYS, findCompanyProfile } from '../../companies/companyProfiles.js';
+import { GOAL_KEYS, findCompanyProfile, listProfileCategories } from '../../companies/companyProfiles.js';
 
 // Misija kako je vide pravila (REQ-SW-156, REQ-SW-170): fokus kategorija, pozicije, profil proizvoda,
 // nagib pocetnih parametara, tezine ciljeva i poluge kojima eksperiment popravlja najslabiji cilj. Tekst misije ne postoji.
@@ -25,7 +25,9 @@ function buildMissionProfile(company) {
     title: company.missionTitle,
     primaryCategory: profile?.primary ?? null,
     secondaryCategory: profile?.secondary ?? null,
+    tertiaryCategory: profile?.tertiary ?? null,
     positions: profile?.positions ?? { primary: [], secondary: [] },
+    categories: profile ? listProfileCategories(profile) : [],
     productMix: profile?.mix ?? 'balanced',
     tilt: describeTilt(profile),
     goalLevers: describeGoalLevers(),

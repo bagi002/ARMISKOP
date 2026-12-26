@@ -1,6 +1,8 @@
 import { PRODUCT_MIX_LABELS, formatParameterValue } from '../../utils/companyAgentUi';
-import { POSITION_LABELS, categoryLabel } from '../../utils/procurementUi';
+import { POSITION_LABELS, categoryLabel, formatPercent } from '../../utils/procurementUi';
 import { GamePanel } from '../ui';
+
+const RANK_LABELS = { primary: 'Glavna kategorija', secondary: 'Sporedna kategorija', tertiary: 'Dodatna kategorija' };
 
 function formatPositions(positions) {
   return [...new Set(positions ?? [])].map((position) => POSITION_LABELS[position] ?? position).join(', ') || '-';
@@ -11,8 +13,9 @@ function CompanyMissionCard({ mission }) {
   return (
     <GamePanel eyebrow="Misija u pravilima" title={mission.title} chamfered={false} className="companies-mission-card">
       <dl className="companies-mission-facts">
-        <div><dt>Glavna kategorija (70% kapaciteta)</dt><dd>{categoryLabel(mission.primaryCategory)} · {formatPositions(mission.positions?.primary)}</dd></div>
-        <div><dt>Sporedna kategorija (30%)</dt><dd>{categoryLabel(mission.secondaryCategory)} · {formatPositions(mission.positions?.secondary)}</dd></div>
+        {(mission.categories ?? []).map((entry) => (
+          <div key={entry.rank}><dt>{RANK_LABELS[entry.rank]} ({formatPercent(entry.share, 0)} početnog kapaciteta)</dt><dd>{categoryLabel(entry.category)} · {formatPositions(entry.positions)}</dd></div>
+        ))}
         <div><dt>Profil novih proizvoda</dt><dd>{PRODUCT_MIX_LABELS[mission.productMix] ?? mission.productMix}</dd></div>
       </dl>
       <div>

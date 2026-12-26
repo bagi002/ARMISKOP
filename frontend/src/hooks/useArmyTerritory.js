@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { applyBattleProgress } from '../utils/mapEngine';
-import { AREA_LEVELS, applyLayoutToNodes, buildTerritoryBase, describeTerritory, resolveFocusDomain } from '../utils/armyTerritoryUi';
+import { AREA_LEVELS, applyLayoutToNodes, buildTerritoryBase, describeTerritory, resolveSelectionDomain } from '../utils/armyTerritoryUi';
 import { cellsByOwner } from '../utils/armyBorderPlanUi';
 import { buildOwnerGeometry } from '../utils/mapRenderGeometry';
 
@@ -28,17 +28,18 @@ function drawTerritory({ grid, territory }) {
 
 // Prostor formacija na karti vojske (REQ-SW-1432). Zone se računaju kada se jedinice ili teritorija promijene, a izbor nivoa,
 // roda i formacije samo slaže već izračunate zone. drawPreview crta iste prostore za raspored poslije reorganizacije.
-function useArmyTerritory({ record, nodes, visibleIds, focusId, positions, isActive }) {
+function useArmyTerritory({ record, nodes, visibleIds, selectedIds, positions, isActive }) {
   const { map, battles, states } = record;
+  const focusId = selectedIds.size === 1 ? [...selectedIds][0] : null;
   const [level, setLevel] = useState(readLevel);
   const [domain, setDomain] = useState(null);
-  const [lastFocus, setLastFocus] = useState(null);
+  const [lastSelection, setLastSelection] = useState(null);
   const holderKeys = useMemo(() => (map && isActive ? applyBattleProgress(map, battles).map(String) : null), [map, battles, isActive]);
   const base = useMemo(() => (holderKeys ? buildTerritoryBase({ map, holderKeys, nodes, states, visibleIds }) : null), [map, holderKeys, nodes, states, visibleIds]);
-  // Izbor avijacijske ili PVO formacije prikazuje njen rod; poslije toga igrač može izabrati drugi.
-  if (base && focusId !== lastFocus) {
-    setLastFocus(focusId);
-    setDomain(resolveFocusDomain(base, focusId) ?? domain);
+  // Izbor avijacije ili PVO, formacije ili jedinice (REQ-SW-1497), prikazuje njen rod; poslije toga igrač može izabrati drugi.
+  if (base && selectedIds !== lastSelection) {
+    setLastSelection(selectedIds);
+    setDomain(resolveSelectionDomain(base, selectedIds) ?? domain);
   }
   const draw = (source, focus) => drawTerritory({ grid: source.grid, territory: describeTerritory(source, { level, domain, focusId: focus }) });
   const territory = useMemo(() => (base ? draw(base, focusId) : null), [base, level, domain, focusId]); // eslint-disable-line react-hooks/exhaustive-deps

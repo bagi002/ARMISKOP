@@ -19,6 +19,7 @@ function modernizationQuote(stack) {
   if (Number(stack.modernization_level ?? 0) >= MAX_MODERNIZATION_LEVEL) return null;
   const base = resolveBaseStats(stack);
   const quote = resolveModernizationQuote({ category: stack.category, ...base });
+  if (!quote.hasGain) return null;
   return { unitCost: quote.unitCost, pointsGain: resolveWeaponUnitPoints(quote.after) - resolveWeaponUnitPoints(base) };
 }
 

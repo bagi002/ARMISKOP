@@ -4,9 +4,9 @@ import { listSimulationBudgetRequests, saveBudgetRequestCompliance } from '../..
 import { listConfederationRules } from '../../repositories/confederation/confederationRulesRepository.js';
 import { loadBudgetShares } from '../../repositories/simulationStateBudgetPotRepository.js';
 
-// Provjera da li republika slijedi budzetsku preporuku KF (REQ-SW-876, Issue #345/#351): poslije jednog budzetskog
-// ciklusa republike poredi se raspodjela preporucenih kasa sa onom pri slanju. Ishod je samo informacija za panel
-// i izvjestaj premijera KF: bez dogadjaja odnosa i bez kazni (REQ-SW-877).
+// Ocjena koliko procenata preporuke KF republika ispunjava (REQ-SW-876, REQ-SW-1498, Issue #345/#351/#1120): poslije
+// jednog budzetskog ciklusa republike njena raspodjela se poredi sa osnovom i preporukom. Ocjena je samo informacija
+// za panel i izvjestaj premijera KF: bez dogadjaja odnosa i bez kazni (REQ-SW-877).
 function isDue(request, turnNumber) {
   if (request.status !== PENDING_DECISION_STATUS.CONFIRMED || request.payload.compliance) return false;
   if (!request.payload.baselineShares || request.payload.checkTurn === undefined) return false;
@@ -15,17 +15,11 @@ function isDue(request, turnNumber) {
 
 async function checkRequest(request, turnNumber) {
   const { payload } = request;
-  const evaluation = evaluateBudgetCompliance({
-    pots: payload.pots,
-    factors: payload.factors,
-    baselineShares: payload.baselineShares,
-    currentShares: await loadBudgetShares(request.stateId),
-    recommendedShares: payload.recommendedShares ?? null
-  });
+  const evaluation = evaluateBudgetCompliance(payload, await loadBudgetShares(request.stateId));
   const compliance = { ...evaluation, turn: turnNumber };
   await saveBudgetRequestCompliance(request.id, compliance);
   request.payload = { ...payload, compliance };
-  return `${describeBudgetCompliance(payload.memberName, payload.pots, evaluation)}.`;
+  return `${describeBudgetCompliance(payload.memberName, evaluation)}.`;
 }
 
 async function loadMemberSets(simulationId, confederationIds) {

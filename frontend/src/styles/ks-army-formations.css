@@ -51,7 +51,7 @@
 .ks-formation-filters .ui-tab:hover { border-color: var(--ks-ivica); color: var(--ks-tekst); }
 .ks-formation-desk .ks-formation-filters .ui-tab[aria-pressed='true'] { border-color: var(--ks-tekst); background: var(--ks-udubljeno); box-shadow: none; color: var(--ks-tekst); }
 .ks-formation-filters .ui-tab[aria-pressed='true']::before { content: '✓'; margin-right: 5px; }
-.ks-formation-filters .ui-tab .ui-chip { margin-left: 6px; padding: 0; border: 0; background: none; color: inherit; font-size: calc(15px * var(--ks-slovo)); font-weight: 700; }
+:is(.ks-formation-filters, .ks-formation-levels) .ui-tab .ui-chip { margin-left: 6px; padding: 0; border: 0; background: none; color: inherit; font-size: calc(15px * var(--ks-slovo)); font-weight: 700; }
 
 /* Karta: preko cijele površine, do ivica ekrana; alatke su na njoj kao na glavnoj mapi. */
 .ks-formation-map { position: relative; display: flex; flex-direction: column; padding: 4px; }

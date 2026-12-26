@@ -4,11 +4,12 @@ import { validateBoardDecision } from '../../companies/agent/agentActionValidato
 import { OFFER_VALIDITY_TURNS } from '../../companies/companyConstants.js';
 import { describeAdjustment } from '../../companies/marketPricePolicy.js';
 import { recordLedger } from '../../repositories/simulationCompanyRepository.js';
-import { cancelStockOrders, markLineSold } from '../../repositories/simulationCompanyAssetRepository.js';
+import { cancelStockOrders } from '../../repositories/simulationCompanyAssetRepository.js';
 import { insertDecision } from '../../repositories/simulationCompanyMemoryRepository.js';
 import { updateProduct } from '../../repositories/simulationCompanyProductRepository.js';
 import { insertNegotiation } from '../../repositories/simulationProcurementNegotiationRepository.js';
 import { allocateResearch, enterCategory, startDevelopment, startExperiment, startLineInvestment } from './companyBoardProjects.js';
+import { sellLine } from './companyLineSales.js';
 import { buildContractOffer } from './procurementOfferService.js';
 
 // Primena odobrenih odluka sjednice u transakciji firme (REQ-SW-165, REQ-SW-169); SAVEPOINT po akciji.
@@ -31,7 +32,7 @@ async function applyAction(context, company, option, action) {
       return updateProduct(option.productId, { targetAdjustment: Number(action.value), adjustmentReason: Number(action.value) === option.recommended ? option.reason : describeAdjustment(Number(action.value), { agent: { value: Number(action.value), reason: 'odluka agenta' } }) });
     case 'STOP_NEW_PRODUCTION':
       await cancelStockOrders(option.productId);
-      return updateProduct(option.productId, { productionStatus: 'stopped', phase: 'clearance' });
+      return updateProduct(option.productId, { productionStatus: 'stopped', phase: 'clearance', clearanceTurn: context.timeline.turn });
     case 'START_LINE_INVESTMENT':
       return startLineInvestment(context, company, option);
     case 'START_PRODUCT_DEVELOPMENT':
@@ -41,7 +42,7 @@ async function applyAction(context, company, option, action) {
     case 'ALLOCATE_RESEARCH':
       return allocateResearch(context, company, option);
     case 'SELL_LINE':
-      if (!(await markLineSold(option.lineId))) return null;
+      if (!(await sellLine(context, option.lineId))) return null;
       return recordLedger({ simulationId: context.simulationId, companyId: company.id, turn: context.timeline.turn, entryType: 'line_sale', amount: option.salvage, note: 'Prodaja konzervisane linije' });
     case 'SEND_PROACTIVE_OFFER':
       return sendProactiveOffer(context, company, option, action.reason);

@@ -1,7 +1,7 @@
 // Domeni zone odgovornosti (REQ-SW-1246): kopnene, vazdusne (avioni/helikopteri, Issue #672) i samostalne
-// PVO formacije (Issue #678) nezavisno pokrivaju teritoriju drzave. Formacija RV i PVO koja ima i avijaciju i
-// PVO, a nema kopnenih jedinica (vazduhoplovna divizija sa PVO, REQ-SW-816), nema svoj domen: njena djeca
-// ulaze svako u svoj domen, a njena zona je unija zona djece.
+// PVO formacije i bataljoni (Issue #678, REQ-SW-1497) nezavisno pokrivaju teritoriju drzave. Formacija RV i PVO
+// koja ima i avijaciju i PVO, a nema kopnenih jedinica (vazduhoplovna divizija sa PVO, REQ-SW-816), nema svoj
+// domen: njena djeca ulaze svako u svoj domen, a njena zona je unija zona djece.
 const AIR_ZONE_TYPES = new Set(['aviation', 'helicopter', 'air_mixed']);
 const ZONE_SPLIT = 'split';
 
@@ -27,16 +27,12 @@ function typeDomain(type) {
   return type === 'air_defense' ? 'air_defense' : 'ground';
 }
 
-// 'air', 'air_defense', 'ground' ili ZONE_SPLIT. PVO unutar kopnene formacije ostaje u njenoj zoni; samostalni
-// PVO bataljon na vrhu je kopneni (kao i ranije), a u mjesovitoj RV i PVO formaciji pripada PVO domenu.
-function resolveZoneDomain(node, children, { insideSplit = false } = {}) {
+// 'air', 'air_defense', 'ground' ili ZONE_SPLIT. PVO unutar kopnene formacije ostaje u njenoj zoni.
+function resolveZoneDomain(node, children) {
   const types = collectTypedLeafTypes(node, children);
   const domains = new Set((types.length ? types : [node?.unitType]).map(typeDomain));
   if (domains.has('ground')) return 'ground';
-  if (domains.size > 1) return ZONE_SPLIT;
-  const [domain] = domains;
-  if (domain === 'air_defense' && !insideSplit && !isZoneFormation(node)) return 'ground';
-  return domain;
+  return domains.size > 1 ? ZONE_SPLIT : [...domains][0];
 }
 
 function isAirZoneNode(node, children) {
@@ -46,17 +42,26 @@ function isAirZoneNode(node, children) {
 // Korijeni domena: najvisi cvorovi sa jednim domenom; mjesovita RV i PVO formacija se preskace do djece.
 function collectDomainRoots(starts, children) {
   const roots = new Map();
-  const visit = (node, insideSplit) => {
-    const domain = resolveZoneDomain(node, children, { insideSplit });
+  const visit = (node) => {
+    const domain = resolveZoneDomain(node, children);
     if (domain === ZONE_SPLIT) {
-      (children.get(node.id) ?? []).forEach((child) => visit(child, true));
+      (children.get(node.id) ?? []).forEach(visit);
       return;
     }
     if (!roots.has(domain)) roots.set(domain, []);
     roots.get(domain).push(node);
   };
-  starts.forEach((node) => visit(node, false));
+  starts.forEach(visit);
   return roots;
 }
 
-export { AIR_ZONE_TYPES, ZONE_SPLIT, collectDomainRoots, isAirZoneNode, isZoneFormation, resolveZoneDomain };
+// Ko dijeli prostor na jednom nivou. Kopneni bataljon pored brigada nema svoj dio (Issue #665). U avijaciji i PVO ga ima
+// i jedinica bez formacije (REQ-SW-1497): te jedinice stoje po gradovima i bazama, pa ih je malo u brigadama i pukovima.
+function listZoneMembers(members, domain) {
+  const formations = domain === 'ground' ? members.filter(isZoneFormation) : [];
+  return formations.length ? formations : members;
+}
+
+const holdsLoneZone = (node, domain = typeDomain(node?.unitType)) => node?.type === 'unit' && (domain === 'air' || domain === 'air_defense');
+
+export { AIR_ZONE_TYPES, ZONE_SPLIT, collectDomainRoots, holdsLoneZone, isAirZoneNode, isZoneFormation, listZoneMembers, resolveZoneDomain };

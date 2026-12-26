@@ -29,7 +29,8 @@ function useFormationBorders({ formations, isMap, isLocked, onBatch }) {
   const grid = useMemo(() => (record.map ? createHexGrid(record.map.cols, record.map.rows) : null), [record.map]);
 
   const shown = settled ?? territory?.ownerByCell;
-  const edges = useMemo(() => (isAvailable ? listBorderEdges(grid, shown) : []), [isAvailable, grid, shown]);
+  // Prostor se zadaje samo formaciji, pa se granica jedinice bez formacije (REQ-SW-1497) ne hvata.
+  const edges = useMemo(() => (isAvailable ? listBorderEdges(grid, shown).filter(({ pair }) => pair.every((id) => rowById.get(id)?.kind === 'formation')) : []), [isAvailable, grid, shown, rowById]);
   const drawn = useMemo(() => (current ? territoryView.drawOwners(current) : null), [current]); // eslint-disable-line react-hooks/exhaustive-deps
   // Prijedlog prati miša, ali ne zadržava kartu: računa se za posljednji položaj koji stigne.
   const wanted = useDeferredValue(current);

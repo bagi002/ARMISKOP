@@ -1,6 +1,7 @@
 import { resolveProductionFunding } from '../../companies/companyFinancePolicy.js';
 import { executeProductionTurn } from '../../companies/productionSchedulePolicy.js';
 import { resolveSetupCost } from '../../companies/productCostPolicy.js';
+import { applyTechGain, resolveProductionGain } from '../../companies/technologyPolicy.js';
 import { recordLedger, updateCompany } from '../../repositories/simulationCompanyRepository.js';
 import { updateLine, updateOrderProgress } from '../../repositories/simulationCompanyAssetRepository.js';
 import { insertLot, saveReservations } from '../../repositories/simulationCompanyInventoryRepository.js';
@@ -57,6 +58,15 @@ async function recordCompletion(context, company, order, product) {
   product.cumulativeUnits += order.completedNow;
 }
 
+// Udio kapaciteta kategorije koji je potez proveo za kupce: ugovori i dopuna zalihe modela koji se prodaje.
+function resolveBuyerShare(orders, productsById, lines, category) {
+  const capacity = lines.filter((line) => line.category === category).reduce((sum, line) => sum + line.capacityPoints, 0);
+  const work = orders.filter((order) => order.completedNow > 0 && productsById.get(order.productId)?.category === category
+    && (order.contractBatchId || productsById.get(order.productId).ordersLast4 > 0))
+    .reduce((sum, order) => sum + order.completedNow * productsById.get(order.productId).workPoints, 0);
+  return capacity > 0 ? work / capacity : 0;
+}
+
 async function runCompanyProduction(context, company, urgentBatchIds = new Set()) {
   const { timeline } = context;
   // Rad staje samo kad kupac ne placa; zastoj predaje vojsci ne zaustavlja proizvodnju (REQ-SW-223).
@@ -105,7 +115,9 @@ async function runCompanyProduction(context, company, urgentBatchIds = new Set()
 
   for (const category of touchedCategories) {
     const competency = context.competencies.find((entry) => entry.companyId === company.id && entry.category === category);
-    if (competency) await upsertCompetency(company.id, { ...competency, lastActiveTurn: timeline.turn });
+    if (!competency) continue;
+    const gain = resolveProductionGain(competency.techLevel, resolveBuyerShare(result.orders, productsById, lines, category));
+    await upsertCompetency(company.id, applyTechGain(competency, gain, timeline.turn));
   }
 }
 

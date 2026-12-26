@@ -1,49 +1,70 @@
-import { DEFAULT_BUDGET_SHARES } from '../economy/stateBudgetPolicy.js';
-import { DEFAULT_REQUEST_POTS, describeRequestPots } from './budgetRequestPots.js';
+import { BUDGET_KEYS, DEFAULT_BUDGET_SHARES } from '../economy/stateBudgetPolicy.js';
+import { POT_NAMES } from './budgetRecommendation.js';
+import { DEFAULT_REQUEST_POTS } from './budgetRequestPots.js';
 
-// Provjera da li republika slijedi budzetsku preporuku KF (REQ-SW-876, Issue #345/#351). Samo informacija u panelu
-// i izvjestaju premijera KF: preporuka se ne prihvata niti odbija i nema posljedica na odnos (REQ-SW-877).
-const BUDGET_COMPLIANCE = Object.freeze({
-  // Republika slijedi preporuku kada zbir procenata preporucenih kasa poraste bar 1 procentni poen po kasi
-  // u odnosu na raspodjelu kad je preporuka poslata, ili kada vec dostize ciljni nivo (preporucena raspodjela).
-  raisePerPot: 1
-});
+// Koliko procenata budzetske preporuke KF republika ispunjava (REQ-SW-876, REQ-SW-1498, Issue #345/#351/#1120).
+// Samo informacija za KF i republiku: preporuka nema posljedica na odnos (REQ-SW-877).
+const BUDGET_COMPLIANCE_RESULT = Object.freeze({ VOID: 'void' });
 
-const BUDGET_COMPLIANCE_RESULT = Object.freeze({ FULFILLED: 'fulfilled', PARTIAL: 'partial', UNFULFILLED: 'unfulfilled', VOID: 'void' });
+const clamp01 = (value) => Math.max(0, Math.min(1, value));
+const shareOf = (shares, key) => Number(shares?.[key]) || 0;
 
-const round1 = (value) => Math.round(value * 10) / 10;
-
-function sumShares(shares, pots) {
-  return round1(pots.reduce((sum, pot) => sum + (Number(shares?.[pot]) || 0), 0));
+// Preporuceni procenat kase; stariji zahtjevi bez raspodjele imaju samo faktor na podrazumijevani procenat.
+function targetOf(key, { factors, recommendedShares }) {
+  if (recommendedShares) return shareOf(recommendedShares, key);
+  return Math.round(DEFAULT_BUDGET_SHARES[key] * (Number(factors?.[key]) || 1));
 }
 
-// Cilj: zbir preporucenih procenata kasa; za starije zahtjeve bez preporucene raspodjele podrazumijevani procenat x faktor.
-function resolveComplianceTarget(pots, factors, recommendedShares = null) {
-  if (recommendedShares) return sumShares(recommendedShares, pots);
-  return round1(pots.reduce((sum, pot) => sum + DEFAULT_BUDGET_SHARES[pot] * (Number(factors?.[pot]) || 1), 0));
+// Zadati procenti vaze za svih 5 kasa; automatska preporuka ocjenjuje samo kase koje KF prepusta republici.
+function askedKeys({ pots, customShares }) {
+  if (customShares) return BUDGET_KEYS;
+  return pots?.length ? pots : DEFAULT_REQUEST_POTS;
 }
 
-// { result, baseline, current, delta, required, target }: poredi raspodjelu republike sa onom pri slanju preporuke.
-function evaluateBudgetCompliance({ pots, factors, baselineShares, currentShares, recommendedShares = null }) {
-  const chosen = pots?.length ? pots : DEFAULT_REQUEST_POTS;
-  const baseline = sumShares(baselineShares, chosen);
-  const current = sumShares(currentShares, chosen);
-  const delta = round1(current - baseline);
-  const required = BUDGET_COMPLIANCE.raisePerPot * chosen.length;
-  const target = resolveComplianceTarget(chosen, factors, recommendedShares);
-  let result = BUDGET_COMPLIANCE_RESULT.UNFULFILLED;
-  if (delta >= required || current >= target) result = BUDGET_COMPLIANCE_RESULT.FULFILLED;
-  else if (delta > 0) result = BUDGET_COMPLIANCE_RESULT.PARTIAL;
-  return { result, baseline, current, delta, required, target };
+// { percent, rows: [{ key, from, now, target }] }: predjeni dio puta od osnove (raspodjela pri slanju) do preporuke.
+// Kasa koja predje preporuku ne nadoknadjuje onu koja zaostaje.
+function evaluateBudgetCompliance(request, currentShares) {
+  const anchor = request.anchorShares ?? request.baselineShares;
+  const rows = askedKeys(request)
+    .map((key) => ({ key, from: shareOf(anchor, key), now: shareOf(currentShares, key), target: targetOf(key, request) }));
+  const moving = rows.filter((row) => row.target !== row.from && (request.customShares || row.target > row.from));
+  if (!moving.length) {
+    // Preporuka trazi ono sto republika vec radi: ocjenjuje se koliko je raspodjela ostala ista.
+    const off = request.customShares ? rows.reduce((sum, row) => sum + Math.abs(row.now - row.target), 0) / 2 : 0;
+    return { percent: Math.round(Math.max(0, 100 - off)), rows };
+  }
+  const weight = (row) => Math.abs(row.target - row.from);
+  const done = moving.reduce((sum, row) => sum + weight(row) * clamp01((row.now - row.from) / (row.target - row.from)), 0);
+  return { percent: Math.round((done / moving.reduce((sum, row) => sum + weight(row), 0)) * 100), rows: moving };
 }
 
-function describeBudgetCompliance(memberName, pots, evaluation) {
-  const shares = `udio kasa ${describeRequestPots(pots)} ${evaluation.baseline}% -> ${evaluation.current}% (preporuka ${evaluation.target}%)`;
-  if (evaluation.result === BUDGET_COMPLIANCE_RESULT.FULFILLED) return `${memberName} slijedi budžetsku preporuku KF: ${shares}`;
-  if (evaluation.result === BUDGET_COMPLIANCE_RESULT.PARTIAL) return `${memberName} djelimično slijedi budžetsku preporuku KF: ${shares}`;
-  return `${memberName} ne slijedi budžetsku preporuku KF: ${shares}`;
+// Osnova nove preporuke (REQ-SW-1498): republika koja prati prethodnu ne dobija novu, jos vecu preporuku na vec
+// povecane procente. Bez prethodne, ili kad je republika ne prati, osnova je njena sadasnja raspodjela.
+function resolveRecommendationAnchor(previous, currentShares) {
+  const anchor = previous?.anchorShares ?? previous?.baselineShares;
+  if (!anchor || !previous.recommendedShares) return currentShares;
+  return evaluateBudgetCompliance(previous, currentShares).percent > 0 ? anchor : currentShares;
+}
+
+// Sacuvan ishod kao procenat: raniji ishodi (slijedi / ne slijedi) imaju zbirove kasa, pa se racuna isti dio puta.
+function readCompliancePercent(compliance) {
+  if (!compliance || compliance.result === BUDGET_COMPLIANCE_RESULT.VOID) return null;
+  if (Number.isFinite(compliance.percent)) return compliance.percent;
+  const { baseline, current, target } = compliance;
+  if (![baseline, current, target].every(Number.isFinite)) return null;
+  return target > baseline ? Math.round(clamp01((current - baseline) / (target - baseline)) * 100) : 100;
+}
+
+function describeComplianceRows(rows) {
+  return (rows ?? []).map((row) => `${POT_NAMES[row.key]} ${row.from}% → ${row.now}% (preporuka ${row.target}%)`).join(', ');
+}
+
+function describeBudgetCompliance(memberName, evaluation) {
+  const detail = describeComplianceRows(evaluation.rows);
+  return `${memberName} ispunjava ${evaluation.percent}% budžetske preporuke KF${detail ? `: ${detail}` : ''}`;
 }
 
 export {
-  BUDGET_COMPLIANCE, BUDGET_COMPLIANCE_RESULT, describeBudgetCompliance, evaluateBudgetCompliance, resolveComplianceTarget
+  BUDGET_COMPLIANCE_RESULT, describeBudgetCompliance, describeComplianceRows, evaluateBudgetCompliance, readCompliancePercent,
+  resolveRecommendationAnchor
 };

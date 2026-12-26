@@ -1,3 +1,5 @@
+import { addCompanyColumns } from './companySchemaUpgrades.js';
+
 // Tabele AI kompanija (REQ-SW-156..160): kompanije, kompetencije, proizvodi, linije, zalihe, nalozi, projekti, ledger.
 const COMPANY_TABLES = [
   `CREATE TABLE IF NOT EXISTS simulation_market_policy (
@@ -180,18 +182,7 @@ async function ensureCompanyCoreSchema(run, all) {
   for (const statement of COMPANY_TABLES) {
     await run(statement);
   }
-  // Starije baze nemaju prekidac ucenja agenata; dodaje se kolona (stare kolone ostaju neiskoriscene).
-  const policyColumns = await all('PRAGMA table_info(simulation_market_policy);');
-  if (!policyColumns.some((column) => column.name === 'learning_enabled')) {
-    await run('ALTER TABLE simulation_market_policy ADD COLUMN learning_enabled INTEGER NOT NULL DEFAULT 1;');
-  }
-  const productColumns = await all('PRAGMA table_info(simulation_company_products);');
-  if (!productColumns.some((column) => column.name === 'withdrawn_turn')) {
-    await run('ALTER TABLE simulation_company_products ADD COLUMN withdrawn_turn INTEGER;');
-  }
-  // Proizvodi povuceni pre evidencije dobijaju oznaku -9999 ("pre evidencije"); obracun poteza uvek upisuje stvarni potez.
-  await run(`UPDATE simulation_company_products SET withdrawn_turn = -9999
-    WHERE withdrawn_turn IS NULL AND (phase = 'archived' OR sales_status IN ('withdrawn', 'unavailable'));`);
+  await addCompanyColumns(run, all);
 }
 
 export { ensureCompanyCoreSchema };

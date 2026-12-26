@@ -15,6 +15,7 @@ function CompanyProductCard({ product, threshold, timeline }) {
           <h4>{product.name}{product.isManual ? ' · GM' : ''}</h4></div>
         <Chip>{PHASE_LABELS[product.phase] ?? product.phase}</Chip>
       </header>
+      <p className="ui-muted companies-product-model">{[product.roleLabel, product.modelYear ? `model ${product.modelYear}.` : null, `${product.generation ?? 1}. generacija`].filter(Boolean).join(' · ')}</p>
       <p className="companies-product-price"><strong>{formatMoney(product.price)}</strong><span className="ui-muted"> / komad iz proizvodnje</span></p>
       <p className="ui-muted companies-product-listed">Na tržištu od <strong>{formatListedDate(product, timeline)}</strong> · {describeListing(product)}</p>
       <CompanyMetrics items={[

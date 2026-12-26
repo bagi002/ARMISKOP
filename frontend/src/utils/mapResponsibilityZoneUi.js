@@ -1,12 +1,12 @@
-import { createHexGrid, isZoneFormation, resolveResponsibilityZone } from './mapEngine.js';
+import { createHexGrid, holdsLoneZone, isZoneFormation, resolveResponsibilityZone } from './mapEngine.js';
 import { buildOwnerGeometry } from './mapRenderGeometry.js';
 
 // Zona odgovornosti izabrane formacije na mapi (REQ-SW-1246). Zonu ima samo formacija iznad bataljona
-// (brigada, divizija, armija/korpus); bataljon i pojedinacna jedinica je nemaju.
+// (brigada, divizija, armija/korpus), a u avijaciji i PVO i jedinica koja nije ni u jednoj formaciji (REQ-SW-1497).
 const ZONE_KEY = 'zona';
 
 function canShowResponsibilityZone(node) {
-  return isZoneFormation(node);
+  return isZoneFormation(node) || ((node?.parentId ?? null) === null && holdsLoneZone(node));
 }
 
 // Jedna izabrana formacija -> { unitId, name, color, cells, path } (path je SVG d u koordinatama mape); inace null.

@@ -119,4 +119,4 @@
 .confederation-budget-recommendation-card .budget-recommendation-pot { text-transform: capitalize; }
 .budget-recommendation-table .is-up { color: var(--ui-green); font-weight: 600; }
 .budget-recommendation-table .is-down { color: var(--ui-red); font-weight: 600; }
-.budget-recommendation-check { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.budget-recommendation-check { display: flex; align-items: baseline; gap: 6px; margin-top: 8px; }

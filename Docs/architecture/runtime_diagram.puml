@@ -6209,7 +6209,7 @@ alt drzava je KF
   Adjust855 -> Funding855 : resolveConfederationFunding (doprinos ponderisan bruto prihodom)
   Adjust855 -> Funding855 : applyConfederationFunding (infra/industrija zelja x(1-1.5p), obrazovanje x(1-0.8p), vojska tezina x(1+2p))
 else republika sa vazecom preporukom KF
-  Adjust855 -> Adjust855 : findActiveBudgetRequest -> applyMemberBudgetRequest (infra/industrija x(1+0.8d), vojska x(1-0.3d))
+  Adjust855 -> Adjust855 : findActiveBudgetRequest + resolveUptakeWill -> input.confederationRequest (REQ-SW-1498)
 end
 Budget855 -> Budget855 : planStateBudget
 alt KF i priliv manji nego u prethodnom primijenjenom ciklusu (REQ-SW-885, #360)
@@ -6227,9 +6227,10 @@ alt budzet KF primijenjen
     REQ-SW-879 (#351): payload kfCuts (smanjenje ulaganja KF po kasi)
     i recommendedShares (preporucena raspodjela republike, zbir 100%).
     Bez odluke na cekanju, bez prihvatanja/odbijanja i bez dogadjaja odnosa.
-    Nova preporuka zamjenjuje raniju neprovjerenu (compliance void).
+    Nova preporuka zamjenjuje raniju neprovjerenu (compliance void), osim one
+    ciji je potez ocjene dosao.
   end note
-  Member857 -> Member857 : AI premijer republike uvazava preporuku dok vazi (findActiveBudgetRequest)
+  Member857 -> Member857 : AI vlada republike je prati koliko zeli i moze (applyBudgetUptake, REQ-SW-1498)
 end
 
 
@@ -6251,14 +6252,14 @@ participant "ConfederationBudgetRecommendationCard" as RecCard880
 participant "budgetRequestRecordService" as Record880
 User -> RecCard880 : Ekonomija republike -> Budzeti
 RecCard880 -> Record880 : GET /states/:stateId/confederation-budget-recommendation
-Record880 --> RecCard880 : posljednja preporuka (kfCuts, rows: kasa/sada/preporuka/razlika, active, compliance)
+Record880 --> RecCard880 : posljednja preporuka (kfCuts, rows: kasa/sada/preporuka/razlika, active, fulfilment, uptake)
 
-' REQ-SW-876/877: provjera da li republika slijedi preporuku (samo informacija, #351)
+' REQ-SW-876/877: koliko procenata preporuke republika ispunjava (samo informacija, #351, #1120)
 Turn876 -> Turn876 : premijeri (budzet vlada) faza before
 Turn876 -> Compliance876 : checkBudgetRequestCompliance(simulationId, turnNumber)
 loop primljena preporuka, potez >= checkTurn, bez ishoda
-  Compliance876 -> Compliance876 : evaluateBudgetCompliance (raspodjela sada vs pri slanju, cilj = recommendedShares)
-  Compliance876 -> DB : saveBudgetRequestCompliance (slijedi / djelimicno / ne slijedi) - bez dogadjaja odnosa (#351)
+  Compliance876 -> Compliance876 : evaluateBudgetCompliance (dio puta od osnove do recommendedShares)
+  Compliance876 -> DB : saveBudgetRequestCompliance {percent, rows, turn} - bez dogadjaja odnosa (#351)
 end
 Compliance876 --> Turn876 : tekstovi -> izvjestaj premier.budget KF
 
@@ -9124,4 +9125,67 @@ State1485 -> Tender1485 : izbor ponude i avans
 Tender1485 -> Turn1485 : projekat razvoja i ugovor sa serijama
 Turn1485 -> Turn1485 : razvoj, linija čeka model, pa nalozi
 Turn1485 --> State1485 : isporuke po serijama
+
+newpage Potez kompanije bez narudzbi (#1115, REQ-SW-1488..1496)
+participant "Obracun poteza" as Turn1490
+participant "coreCategoryPolicy" as Core1490R
+participant "Knjiga firme" as Ledger1490
+participant "Sjednica uprave" as Board1491
+participant "modelNamingService" as Naming1488R
+actor "Igrac" as Player1496
+Turn1490 -> Turn1490 : proizvodnja, iskustvo iz prodatog naoruzanja
+Turn1490 -> Core1490R : zadrzane kategorije i linija bez posla
+Core1490R --> Ledger1490 : izvoz i remont = odrzavanje linije
+Turn1490 -> Turn1490 : popust rasprodaje raste, poslije 8 poteza ostatak u izvoz
+Turn1490 -> Board1491 : presjek sa zadnjim modelom i novijom porodicom
+Board1491 -> Board1491 : model stariji od roka misije i novac iznad rezerve
+Board1491 -> Naming1488R : godina izlaska, znanje i uloga
+Naming1488R --> Board1491 : nova porodica ili nova verzija sa nazivom
+Board1491 -> Turn1490 : projekat razvoja
+Player1496 -> Board1491 : GET /companies/:id
+Board1491 --> Player1496 : U razvoju: model, uloga, generacija, datum
+
+newpage Prostor jedinice PVO bez brigade (#1118, REQ-SW-1497)
+actor "Igrač" as Player1118
+participant "FormationMapCanvas" as Canvas1118
+participant "useArmyTerritory" as Hook1118
+participant "armyTerritoryUi" as Terr1118
+participant "responsibilityZones (shared)" as Zones1118
+Player1118 -> Canvas1118 : Raspored → Karta → RV i PVO
+Canvas1118 -> Hook1118 : jedinice vida
+Hook1118 -> Terr1118 : buildTerritoryBase
+Terr1118 -> Zones1118 : buildStateZones
+Zones1118 --> Terr1118 : zone avijacije i PVO, i za jedinice bez formacije
+Terr1118 --> Canvas1118 : prostori, boje, broj po rodu
+Player1118 -> Canvas1118 : izbor PVO bataljona na karti, u stablu ili spisku
+Canvas1118 -> Hook1118 : izabrane jedinice
+Hook1118 -> Terr1118 : resolveSelectionDomain
+Terr1118 --> Hook1118 : PVO
+Hook1118 --> Canvas1118 : podjela PVO, istaknut prostor izabranog
+
+newpage Republika prati preporuku KF koliko želi i može (#1120, REQ-SW-1498)
+actor "Igrač koji vodi KF" as Player1498
+participant "premierBudgetService\n(vlada republike)" as Budget1498
+participant "confederationBudgetAdjust" as Adjust1498
+participant "budgetUptakePolicy (shared)" as Uptake1498
+participant "budgetRequestComplianceService" as Compliance1498
+participant "budgetRequestRecordService" as Record1498
+participant "RecommendationFulfilment" as View1498
+database "simulation_pending_decisions" as Db1498
+Budget1498 -> Adjust1498 : loadBudgetInput
+Adjust1498 -> Uptake1498 : resolveUptakeWill (stav, odnos sa KF)
+Adjust1498 --> Budget1498 : confederationRequest {payload, will, atWar}
+Budget1498 -> Budget1498 : planStateBudget (sopstvena raspodjela)
+Budget1498 -> Uptake1498 : applyBudgetUptake
+alt volja 0%
+  Uptake1498 --> Budget1498 : raspodjela ostaje ista
+else
+  Uptake1498 --> Budget1498 : pomak ka preporuci do granice obaveza, rata i potreba kasa
+end
+Budget1498 -> Db1498 : raspodjela + saveBudgetRequestUptake
+Compliance1498 -> Db1498 : konačna ocjena u procentima (potez >= checkTurn)
+Player1498 -> View1498 : Ekonomija KF → Budžet republika
+View1498 -> Record1498 : GET confederation-budget-requests
+Record1498 --> View1498 : fulfilment {percent, detail, final, turn}, uptake.text
+View1498 --> Player1498 : „Ispunjava 62%“, kase i razlog vlade
 @enduml

@@ -227,6 +227,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Armije. Klik na teritoriju bira formaciju i tada se vide njene jedinice; „Jedinice“ prikazuje sve. „Reorganizacija“ u spisku formacija nudi „Male izmjene“, „Novi
   sastav“ i „Premještanje“ dalekih jedinica u bliži grad; „Sada / Poslije“ pokazuje ishod prije potvrde. Izabrana jedinica
   prelazi u drugu formaciju sa „Premjesti“ ili „Prebaci ovdje“ u spisku formacija.
+- **Prostor u RV i PVO** (REQ-SW-1497): na Karti, uz „RV i PVO“, biraš Avijaciju ili PVO. Svoj prostor ima i eskadrila ili PVO
+  bataljon koji nije ni u jednoj formaciji. Izbor jedinice sam prebacuje kartu na njen rod i ističe prostor koji pokriva.
 - **Prostor formacije** (REQ-SW-1377): na Karti izaberi brigadu ili diviziju, pa „Zadaj prostor“ i zaokruži ga mišem. Svaka
   brigada dobija svoj povezan dio, a jedinice gradove u njemu; potvrda šalje sve odjednom. Zadati
   prostor je isprekidana linija, a obojeno ostaje ono što formacija drži dok jedinice ne stignu. „Rasporedi ponovo“ vraća jedinice
@@ -497,18 +499,19 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       KF vise cuva vojsku, a najvise smanjuje infrastrukturu i fabrike (pri 50%: zelja infrastrukture/fabrika x0.25,
       tezina vojske x2). Uz primijenjen budzet KF salje republikama koje zadrzavaju bar 15% budzetsku preporuku
       (Issue #351, REQ-SW-879/880): koliko KF smanjuje svoja ulaganja po kasi (npr. infrastruktura -75%) i koliko
-      budzeta preporucuje republici po kasama (sada -> preporuka, zbir 100%). Preporuka se ne prihvata niti odbija i
-      nema posljedica na odnos; AI premijer republike je uvazava dok vazi, a igrac je vidi na Ekonomiji republike ->
-      Budzeti (kartica "Preporuka KF")
+      budzeta preporucuje republici po kasama (sada -> preporuka, zbir 100%). Preporuka nema posljedica na odnos;
+      AI vlada republike je prati koliko zeli (stav i odnos prema KF) i koliko moze (obaveze, rat, kase koje vec imaju
+      dovoljno novca), a separatisticka je potpuno preskoci (Issue #1120, REQ-SW-1498). Igrac je vidi na Ekonomiji
+      republike -> Budzeti (kartica "Preporuka KF")
     - KF cuva vojni budzet kada prihod padne (Issue #360, REQ-SW-885): ako je ocekivani priliv manji nego u
       prethodnom primijenjenom ciklusu, premijer KF dize procenat Vojske (najvise 50%) dok vojska ne dobije isti
       iznos po potezu; razliku daju infrastruktura i industrija, pa obrazovanje, pa spoljne obaveze (ne ispod obaveza)
     - igrac koji vodi KF salje preporuku i rucno (Issue #345, REQ-SW-873..878): Ekonomija KF -> Konfederacija ->
       kartica "Budzetske preporuke republikama" (izbor kasa: infrastruktura, fabrike, obrazovanje i univerziteti;
       preporucene su oznacene sa *). Obrazovanje se preporucuje po upravljanju univerzitetima (autonomija x1.3,
-      smjernice KF x1.2 pri doprinosu 50%; bez univerziteta jos vise i savjet za prvi univerzitet). Poslije jednog
-      budzetskog ciklusa republike KF samo biljezi da li republika slijedi preporuku (rast bar 1 poen po kasi ili
-      preporuceni nivo) - u panelu KF i izvjestaju budzeta premijera KF, bez kazni
+      smjernice KF x1.2 pri doprinosu 50%; bez univerziteta jos vise i savjet za prvi univerzitet). KF i republika
+      vide koliko procenata preporuke republika ispunjava (dio puta od ranijih do preporucenih procenata) i zasto; konacna
+      ocjena je poslije jednog budzetskog ciklusa republike, u panelu KF i izvjestaju budzeta premijera KF, bez kazni
     - kad konfederacija ostane sa jednom clanicom, automatski se raspada: novac, vojske, teritorija i UN
       stolica prelaze na tu clanicu, a KF prestaje da postoji (REQ-SW-648)
     - naplacuje po jednu aktivnu kreditnu ratu (duznik -> poverilac) za svaki otvoren kredit
@@ -917,7 +920,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - svaki model ima predefinisan naziv za sva tri nivoa modernizacije (REQ-SW-1473), npr. T-55 → T-55M → T-55AM2 → T-55AMV; prozor prikazuje nazive preostalih nivoa
   - u prozoru se bira predefinisan, ranije korišćen, sadašnji ili svoj naziv; popunjen je posljednji naziv koji je igrač sam izabrao, inače predefinisani
   - predlozi se pamte po simulaciji nakon svake modernizacije, a dodatno se izvode iz vec postojecih stackova (isto market naoruzanje na nivou modernizacije +1), pa rade i za modernizacije uradjene ranije
-  - modernizacija je moguca do 3 nivoa po stack-u, svaki nivo daje +20% ATK/DEF/HELTH
+  - modernizacija je moguca do 3 nivoa po stack-u, svaki nivo daje +20% ATK/DEF/HELTH, najvise do
+    apsolutnog maksimuma kategorije; dio preko granice kategorije kosta kao u novom modelu, 3-6 puta vise (REQ-SW-1495)
   - modernizacija naplacuje razliku izvedene vrednosti posle i pre poboljsanja po jedinici i skida se sa budzeta drzave vlasnika vojske
   - podrzana je delimicna modernizacija kolicine iz stack-a (stack se po potrebi razdvaja)
   - modernizovana kolicina se uvek spaja sa postojecim stackom identicnih karakteristika u istoj grupi, pa se ne stvaraju dupli redovi istog naoruzanja
@@ -1120,6 +1124,15 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     dostupni su u dodatnim detaljima. Misija, istorija ucenja i dnevnik odluka su sklopive cjeline u sekciji Agent
   - **agent kompanije je klasicni AI**: skup parametrizovanih pravila i formula, bez jezickog modela i neuronske mreze.
     Pravila racunaju troskove, rokove, kapacitet, cene i korisnost opcija; agent bira prema misiji i parametrima firme
+  - **modeli prate godinu** (REQ-SW-1488..1489): svaka verzija ima godinu pojave i ulogu. Scenario iz 1945. pocinje sa
+    T-34-85 i F-80A, a nova porodica ne izlazi prije svoje godine (najvise 5 godina ranije za firmu sa najvise znanja).
+    Dok nova porodica nije stigla, firma pravi novu verziju, npr. T-34-85 M1947. Uloga mijenja odnos napada, odbrane i zdravlja
+  - **firma bez narudzbi ne propada** (REQ-SW-1490..1491): glavna kategorija i kategorija posljednjeg proizvodjaca se ne
+    zatvaraju, izvoz i remont pokrivaju odrzavanje jedne linije, a novac iznad rezerve ide u novi model i istrazivanje
+    glavne kategorije. Firme sa povoljnim naoruzanjem ulazu i u jeftiniju izradu (do 9%)
+  - firma sa znanjem od 0,8 moze sama ponuditi jedan premijum model preko granice kategorije (REQ-SW-1492)
+  - rasprodaja traje najvise 8 poteza: popust raste od 10% do 40%, pa ostatak ide u izvoz (REQ-SW-1493)
+  - Pregled kompanije ima odjeljak **U razvoju** sa nazivom modela, ulogom, generacijom i datumom izlaska (REQ-SW-1496)
   - **misija nema slobodan tekst**: to su fokus kategorija, pozicije proizvoda, nagib pocetnih parametara i tezine
     ciljeva, jer pravila citaju samo te podatke
   - **ucenje je samostalna korekcija parametara prema trzistu**: svaki potez agent posmatra poslednja 4 poteza
@@ -1746,7 +1759,7 @@ Na stranici vojske klikni olovku ✎ pored naslova, upiši novo ime i potvrdi sa
   (blago zasjencena i sa obrisom), a panel pise "Zona odgovornosti: <naziv>". Najvise formacije drzave dijele svu
   teritoriju koju drzava drzi; svaka formacija dijeli svoju zonu medju podredjenima bez preklapanja, srazmjerno
   snazi i prema njihovom polozaju na mapi. Bataljon nema zonu, a samostalni bataljon pored formacija ne pokriva
-  teritoriju (Issue #665). Vazdusne formacije (avioni i helikopteri), samostalne PVO formacije i kopnene
+  teritoriju (Issue #665); u avijaciji i PVO jedinica bez formacije ima svoju zonu (Issue #1118, REQ-SW-1497). Vazdusne formacije (avioni i helikopteri), samostalne PVO formacije i kopnene
   formacije imaju nezavisna pokrivanja teritorije — ne dijele zonu jedne sa drugima, dok PVO unutar kopnene
   formacije ostaje u njenoj zoni (Issue #672, #678). Isto vazi i u mjesovitoj vazduhoplovnoj diviziji RV i PVO
   (helikopterski puk i PVO brigada): puk ostaje u vazdusnom, a brigada u PVO pokrivanju, dok je zona divizije
@@ -2569,7 +2582,7 @@ Države i gradove koje mapa prikazuje moguće je izabrati i tastaturom: dugme �
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **2.25.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **2.26.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

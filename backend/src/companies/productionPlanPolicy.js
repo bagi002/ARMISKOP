@@ -9,9 +9,9 @@ function resolveCategoryShareDemand({ ordersLast4, offersCount, closedShare = 0 
 }
 
 // Osnovna traznja: deo poteza ucinka linije, podeljen medju proizvodima firme u kategoriji.
-function resolveBaselineDemand({ phase, canProduce, unitsPerTurn, siblingCount }) {
+function resolveBaselineDemand({ phase, canProduce, unitsPerTurn, siblingCount, hasBuyers = true }) {
   if (!canProduce || !BASE_STOCK_RULES.phases.includes(phase)) return 0;
-  return Math.max(0, Number(unitsPerTurn || 0)) * BASE_STOCK_RULES.outputShare / Math.max(1, Number(siblingCount || 1));
+  return Math.max(0, Number(unitsPerTurn || 0)) * BASE_STOCK_RULES.outputShare * (hasBuyers ? 1 : BASE_STOCK_RULES.idleMarketShare) / Math.max(1, Number(siblingCount || 1));
 }
 
 function resolvePlanningDemand({ forecast, categoryShare = 0, baseline = 0, demandBoost = 0 }) {

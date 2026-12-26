@@ -2,6 +2,10 @@ import { resolveCategoryUtilization } from '../../companies/agent/commercialPoli
 import { buyersPreferPrice } from '../../companies/agent/estimateLearning.js';
 import { resolveWorkPoints } from '../../companies/productDesignPolicy.js';
 import { parameterMap } from '../../companies/agentParameterCatalog.js';
+import { resolveClearanceAge, resolveClearanceDiscount, resolveProductLimits } from '../../companies/clearancePolicy.js';
+import { PROJECT_RULES } from '../../companies/companyConstants.js';
+import { findCompanyProfile } from '../../companies/companyProfiles.js';
+import { resolvePrimaryCategory } from '../../companies/coreCategoryPolicy.js';
 import { all } from '../../config/database.js';
 import {
   describeAdjustment,
@@ -21,6 +25,7 @@ import { listEstimates, listExperiments } from '../../repositories/simulationCom
 import { listCustomerFamilies } from '../../repositories/simulationProcurementDeliveryRepository.js';
 import { countOpenProactiveOffers, listLastProactiveTurns } from '../../repositories/simulationProcurementNegotiationRepository.js';
 import { resolveCompanyHarvest } from './companyHarvestView.js';
+import { findNewerFamily, loadUsedFamilies } from './modelNamingService.js';
 import { resolveComparableCompetitorLevel } from './companyProductViews.js';
 
 // Snimak jedne firme za sjednicu uprave (REQ-SW-169): brojke racunaju pravila, bez privatnih podataka drugih firmi.
@@ -29,6 +34,9 @@ function leadTime(product) {
 }
 
 function enrichProduct(context, company, product, parameters, companyProducts) {
+  const turn = context.timeline.turn;
+  const limits = resolveProductLimits(product, context.limits, turn);
+  const clearanceAge = resolveClearanceAge(product, turn);
   const competitors = context.productViews.filter((other) => other.companyId !== company.id && other.category === product.category && other.available);
   const comparables = competitors.filter((other) => Math.abs(other.combatPoints - product.combatPoints) <= 0.25 * product.combatPoints)
     .map((other) => ({ valueForMoney: other.valueForMoney, leadTimeTurns: leadTime(other), isAvailable: true }));
@@ -40,7 +48,7 @@ function enrichProduct(context, company, product, parameters, companyProducts) {
     supply: resolveSupplyDemandSignal({
       freeStock: product.freeStock, forecast: product.forecast, soldOutTurns: product.soldOutTurns,
       ordersRatio: product.ordersLast4 / Math.max(1, product.forecast * 4), turnsAvailableNoSale: product.turnsAvailableNoSale,
-      isClearance: product.phase === 'clearance', isDormant: product.dormant
+      clearanceDiscount: clearanceAge === null ? 0 : resolveClearanceDiscount(clearanceAge), isDormant: product.dormant
     }),
     competition: resolveCompetitionSignal({ valueForMoney: product.valueForMoney, leadTimeTurns: leadTime(product) }, comparables),
     cost: resolveCostSignal(product.unitCost, product.baseValue),
@@ -53,7 +61,7 @@ function enrichProduct(context, company, product, parameters, companyProducts) {
     liquidity: resolveLiquiditySignal({ inCrisis: company.status === 'crisis', freeStock: product.freeStock, forecast: product.forecast })
   };
   const liquidation = product.freeStock > 0 && (product.dormant || product.phase === 'clearance');
-  const recommendedAdjustment = resolveTargetAdjustment(parts, context.limits, { liquidation });
+  const recommendedAdjustment = resolveTargetAdjustment(parts, limits, { liquidation });
   const share = stats.ordersLast4 > 0 ? product.ordersLast4 / stats.ordersLast4 : 0;
   const shareBefore = stats.ordersPrev4 > 0 ? product.ordersPrev4 / stats.ordersPrev4 : share;
   const competency = context.competencies.find((entry) => entry.companyId === company.id && entry.category === product.category);
@@ -66,7 +74,7 @@ function enrichProduct(context, company, product, parameters, companyProducts) {
   return {
     ...product,
     recommendedAdjustment,
-    adjustmentFloor: resolveAdjustmentFloor(context.limits, liquidation),
+    adjustmentFloor: resolveAdjustmentFloor(limits, liquidation),
     adjustmentReason: describeAdjustment(recommendedAdjustment, parts),
     share,
     shareBefore,
@@ -78,7 +86,8 @@ function enrichProduct(context, company, product, parameters, companyProducts) {
     hasSpecializedVariant: family.some((other) => other.variant === 'specialized'),
     successorExists,
     liveSuccessor,
-    stopRecommended: product.phase === 'decline' && (successorExists || product.price < product.unitCost * (1 + parameters.minNewProductionMargin))
+    // Posljednji model kategorije koju firma ne napusta ceka nasljednika (REQ-SW-1490).
+    stopRecommended: product.phase === 'decline' && !product.isLastModel && (successorExists || product.price < product.unitCost * (1 + parameters.minNewProductionMargin))
   };
 }
 
@@ -113,6 +122,15 @@ function resolveCategoryUtilizationMap(context, company, lines) {
   }));
 }
 
+// Naziv novije porodice kojoj je vrijeme doslo; null znaci da firma moze samo na novu verziju (REQ-SW-1488).
+async function attachNewerFamilies(context, company, products) {
+  const launchTurn = context.timeline.turn + PROJECT_RULES.family.turns;
+  const used = await loadUsedFamilies(context.simulationId);
+  return products.map((product) => ({
+    ...product, newerFamily: ['trial', 'clearance'].includes(product.phase) ? null : findNewerFamily(context, company, product, launchTurn, used)?.name ?? null
+  }));
+}
+
 async function buildAgentSnapshot(context, company) {
   const parameterRows = context.parametersByCompany.get(company.id) ?? [];
   const parameters = parameterMap(parameterRows);
@@ -139,7 +157,8 @@ async function buildAgentSnapshot(context, company) {
     parameterRows,
     kpis: company.kpis,
     finance: company.finance,
-    products: companyProducts.filter((product) => product.phase !== 'archived').map((product) => enrichProduct(context, company, product, parameters, companyProducts)),
+    products: await attachNewerFamilies(context, company, companyProducts.filter((product) => product.phase !== 'archived').map((product) => enrichProduct(context, company, product, parameters, companyProducts))),
+    mission: { code: company.missionCode, primaryCategory: resolvePrimaryCategory(company), productMix: findCompanyProfile(company.code)?.mix ?? 'balanced' },
     lines,
     categoryUtilization,
     recentOfferRejectRate,

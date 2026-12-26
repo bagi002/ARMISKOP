@@ -4,6 +4,7 @@ import { formatPercent, formatTurn } from '../../../utils/procurementUi';
 import { DossierSection } from '../../komanda';
 import { DataTable } from '../../ui';
 import { BUYER_COLUMNS, buildGoalColumns } from '../CompanyOverviewSection';
+import CompanyDevelopmentDesk from './CompanyDevelopmentDesk';
 
 // Pregled kompanije u dosijeu (REQ-SW-1389): strategija, sjednica uprave, ciljevi i kupci bez skrivenih dijelova.
 function CompanyOverviewDesk({ detail, summary }) {
@@ -19,6 +20,7 @@ function CompanyOverviewDesk({ detail, summary }) {
           {summary?.focus && summary.focus !== board?.reason ? <div><dt>Fokus</dt><dd>{summary.focus}</dd></div> : null}
         </dl>
       </DossierSection>
+      <CompanyDevelopmentDesk projects={detail.projects} timeline={timeline} />
       <DossierSection title="Posljednja sjednica uprave">
         {board ? (
           <>

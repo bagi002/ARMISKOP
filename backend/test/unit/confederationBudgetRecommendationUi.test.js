@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  BUDGET_REQUEST_RULES_NOTE, buildMemberDrafts, describeCompliance,
+  BUDGET_REQUEST_RULES_NOTE, buildMemberDrafts, describeFulfilment,
   describeKfCutChips, describeMemberResors, describeRecommendationChanges, formatShareDelta,
   shortBlockedLabel, summarizeBulkRecipients
 } from '../../../frontend/src/utils/confederationBudgetRequestUi.js';
@@ -22,12 +22,23 @@ test('smanjenja KF i promjene raspodjele kao kratke oznake', () => {
   assert.deepEqual([5, -3, 0].map(formatShareDelta), ['+5', '−3', '—']);
 });
 
-test('pravila panela: bez prihvatanja, odbijanja i posljedica na odnos', () => {
-  assert.match(BUDGET_REQUEST_RULES_NOTE, /ne prihvata niti odbija/);
-  assert.doesNotMatch(BUDGET_REQUEST_RULES_NOTE, /odnos \+|oglusivanje/);
-  const compliance = describeCompliance({ status: 'confirmed', compliance: { result: 'fulfilled', baseline: 35, current: 40, target: 41 } });
-  assert.equal(compliance.label, 'Slijedi');
-  assert.equal(compliance.hint, '35% → 40% (preporuka 41%)');
+test('pravila panela: preporuka nije obaveza i nema posljedica na odnos', () => {
+  assert.match(BUDGET_REQUEST_RULES_NOTE, /Nije obaveza i nema posljedica na odnos/);
+  assert.match(BUDGET_REQUEST_RULES_NOTE, /koliko želi .* i koliko može/);
+  assert.doesNotMatch(BUDGET_REQUEST_RULES_NOTE, /odnos \+|slijedi/);
+});
+
+test('ispunjenje preporuke je procenat sa rokom ocjene (#1120)', () => {
+  const live = (percent, extra = {}) => ({ fulfilment: { percent, detail: 'infrastruktura 15% → 18% (preporuka 21%)', final: false, turn: 8, waiting: false, ...extra } });
+  assert.deepEqual(describeFulfilment(live(50)), {
+    percent: 50, label: '50%', tone: 'warn', note: 'infrastruktura 15% → 18% (preporuka 21%) · konačna ocjena u potezu 8'
+  });
+  assert.deepEqual([90, 20].map((percent) => describeFulfilment(live(percent)).tone), ['good', 'bad']);
+  assert.match(describeFulfilment(live(0, { waiting: true })).note, /još nije donijela budžet/);
+  assert.equal(describeFulfilment(live(0, { waiting: true })).tone, 'waiting', 'tek poslata preporuka nije loša ocjena');
+  assert.match(describeFulfilment(live(70, { final: true, turn: 4 })).note, /ocjena u potezu 4$/);
+  assert.equal(describeFulfilment({ superseded: true, fulfilment: null }).label, 'Zamijenjena');
+  assert.deepEqual([describeFulfilment(null).label, describeFulfilment({ fulfilment: null, checkTurn: 9 }).note], ['—', 'ocjena u potezu 9']);
 });
 
 test('nacrt ocekivanih procenata, smjernice i sazetak resora republike (#851)', () => {

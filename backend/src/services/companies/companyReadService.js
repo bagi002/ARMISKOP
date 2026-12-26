@@ -8,6 +8,7 @@ import { listNegotiations } from '../../repositories/simulationProcurementNegoti
 import { notFoundError } from '../warErrors.js';
 import { parsePositiveInteger } from '../simulationWarValidation.js';
 import { buildAgentSnapshot } from './companyAgentSnapshot.js';
+import { describeModels, describeProjects } from './companyDevelopmentView.js';
 import { buildMissionProfile } from './companyMissionView.js';
 import { findCompanyInContext, loadIndustryContext } from './companyContextService.js';
 import { ensureSimulationCompanies } from './companySeedService.js';
@@ -19,7 +20,7 @@ function publicCompany(company, context) {
   const mission = buildMissionProfile(company);
   return {
     id: company.id, code: company.code, name: company.name, style: company.style, missionTitle: company.missionTitle,
-    primaryCategory: mission.primaryCategory, secondaryCategory: mission.secondaryCategory, weakestGoal: mission.weakestGoal,
+    primaryCategory: mission.primaryCategory, secondaryCategory: mission.secondaryCategory, tertiaryCategory: mission.tertiaryCategory, weakestGoal: mission.weakestGoal,
     goals: company.goals, status: company.status, cash: company.cash, creditDrawn: company.creditDrawn, dueDebt: company.dueDebt,
     finance: {
       freeCash: company.finance.freeCash, developmentFund: company.finance.developmentFund, creditLimit: company.finance.creditLimit,
@@ -71,16 +72,17 @@ async function getCompanyDetail(simulationIdValue, companyIdValue, options = {})
   const company = findCompanyInContext(context, parsePositiveInteger(companyIdValue, 'ID kompanije'));
   if (!company) throw notFoundError('Kompanija nije pronađena.', 'company_not_found');
   const snapshot = await buildAgentSnapshot(context, company);
-  const archived = context.productViews.filter((product) => product.companyId === company.id && product.phase === 'archived');
+  const owned = context.productViews.filter((product) => product.companyId === company.id);
+  const archived = owned.filter((product) => product.phase === 'archived');
 
   return {
     timeline: context.timeline,
     policy: context.policy,
     company: publicCompany(company, context),
     mission: buildMissionProfile(company),
-    products: [...snapshot.products, ...archived],
+    products: describeModels([...snapshot.products, ...archived], owned),
     lines: context.lines.filter((line) => line.companyId === company.id),
-    projects: context.projects.filter((project) => project.companyId === company.id),
+    projects: describeProjects(context.projects.filter((project) => project.companyId === company.id), owned),
     competencies: snapshot.competencies,
     orders: context.orders.filter((order) => order.companyId === company.id),
     contracts: await listContracts(context.simulationId, { companyId: company.id }),

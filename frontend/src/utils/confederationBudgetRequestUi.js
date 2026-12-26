@@ -1,5 +1,5 @@
 import {
-  BUDGET_COMPLIANCE, BUDGET_REQUEST, MAX_RECOMMENDATION_NOTE, POT_NAMES, REQUEST_POTS, describeFactors,
+  BUDGET_REQUEST, MAX_RECOMMENDATION_NOTE, POT_NAMES, REQUEST_POTS, describeFactors,
   describeForeignAutonomy, describeUniversityControl
 } from '../../../shared/confederation/index.js';
 import { BUDGET_KEYS, validateBudgetShares } from '../../../shared/economy/stateBudgetPolicy.js';
@@ -28,28 +28,27 @@ const STATUS_LABELS = Object.freeze({
   failed: { label: 'Nije poslata', tone: 'neutral' }
 });
 
-const COMPLIANCE_LABELS = Object.freeze({
-  fulfilled: { label: 'Slijedi', tone: 'green' },
-  partial: { label: 'Djelimično', tone: 'gold' },
-  unfulfilled: { label: 'Ne slijedi', tone: 'red' },
-  void: { label: 'Zamijenjena', tone: 'neutral' }
-});
-
 function describeStatus(request) {
   return STATUS_LABELS[request?.status] ?? { label: 'Nema preporuke', tone: 'neutral' };
 }
 
-function describeCompliance(request) {
-  if (!request) return { label: '—', tone: 'neutral', hint: '' };
-  const result = request.compliance;
-  if (result?.result && COMPLIANCE_LABELS[result.result]) {
-    const shares = result.baseline === undefined ? '' : `${result.baseline}% → ${result.current}% (preporuka ${result.target}%)`;
-    return { ...COMPLIANCE_LABELS[result.result], hint: shares };
+const fulfilmentTone = (percent) => (percent >= 67 ? 'good' : percent >= 34 ? 'warn' : 'bad');
+
+// Koliko procenata preporuke republika ispunjava (REQ-SW-1498): dok preporuka vazi, prema sadasnjoj raspodjeli.
+function describeFulfilment(request) {
+  const value = request?.fulfilment;
+  if (!value) {
+    if (request?.superseded) return { percent: null, tone: '', label: 'Zamijenjena', note: 'nova preporuka je stigla prije ocjene' };
+    return { percent: null, tone: '', label: '—', note: request?.checkTurn ? `ocjena u potezu ${request.checkTurn}` : '' };
   }
-  if (request.status === 'confirmed' && request.checkTurn !== null) {
-    return { label: `Provjera u potezu ${request.checkTurn}`, tone: 'blue', hint: '' };
-  }
-  return { label: '—', tone: 'neutral', hint: '' };
+  const when = value.final
+    ? (value.turn === null ? '' : `ocjena u potezu ${value.turn}`)
+    : (value.turn === null ? '' : `konačna ocjena u potezu ${value.turn}`);
+  const waiting = value.waiting ? 'republika još nije donijela budžet' : '';
+  return {
+    percent: value.percent, label: `${value.percent}%`, tone: value.waiting ? 'waiting' : fulfilmentTone(value.percent),
+    note: [value.detail, waiting, when].filter(Boolean).join(' · ')
+  };
 }
 
 function describePots(pots) {
@@ -120,9 +119,10 @@ function describeMemberResors(member) {
 }
 
 const BUDGET_REQUEST_RULES_NOTE = 'Preporuka obavještava republiku koliko KF smanjuje svoja ulaganja, koje civilne kase '
-  + 'očekuje da republika vodi, željenu raspodjelu po svih 5 kasa i opcionalnu pismenu smjernicu. Republika je ne prihvata '
-  + 'niti odbija i nema posljedica na odnos. Vlada republike je uvažava dok važi. Poslije jednog ciklusa KF bilježi '
-  + `da li republika slijedi preporuku (rast bar ${BUDGET_COMPLIANCE.raisePerPot} poen po kasi ili preporučeni nivo).`;
+  + 'očekuje da republika vodi, željenu raspodjelu po svih 5 kasa i opcionalnu pismenu smjernicu. Nije obaveza i nema '
+  + 'posljedica na odnos. Vlada republike je prati onoliko koliko želi (stav i odnos prema KF) i koliko može (obaveze, rat, '
+  + 'kase koje već imaju dovoljno novca), a može je i potpuno preskočiti. Procenat kaže koliki je dio puta od ranije '
+  + 'raspodjele do preporuke republika prešla.';
 
 function describeKfCutChips(kfCuts) {
   return (kfCuts?.cuts ?? []).map((cut) => {
@@ -143,7 +143,7 @@ function describeRecommendationChanges(rows) {
 
 export {
   BUDGET_REQUEST_RULES_NOTE, EQUAL_BULK_SHARES, MAX_RECOMMENDATION_NOTE, POT_DISPLAY, POT_OPTIONS,
-  MAX_CONTRIBUTION, buildMemberDrafts, describeCompliance, describeKfCutChips, hasNoOwnBudget,
+  MAX_CONTRIBUTION, buildMemberDrafts, describeFulfilment, describeKfCutChips, hasNoOwnBudget,
   describeMemberResors, describePots, describeRecommendationChanges, describeRequestFactors,
   describeShares, describeStatus, formatShareDelta, memberSharesFromLatest, shortBlockedLabel,
   summarizeBulkRecipients, togglePot

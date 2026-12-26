@@ -1,3 +1,4 @@
+import { WEAPON_STAT_KEYS, resolveModernizedStats, resolveProductionStats } from '../../../shared/weapons/weaponLimits.js';
 import { normalizeStackMergeNumber } from './armyWeaponStackMergeModel.js';
 
 // Internal balance constants: never expose these through API/UI configuration.
@@ -22,16 +23,23 @@ function resolveWeaponPrice({ category, attack, defense, health }) {
   return price;
 }
 
+function resolveWorkPrice({ category, ...stats }) {
+  return resolveWeaponPrice({ category, ...resolveProductionStats(category, stats) });
+}
+
+// Snaga preko granice kategorije kosta isto kao u novom modelu (REQ-SW-1495), pa modernizacija starog i kupovina
+// novog naoruzanja ostaju uporedive. beforePrice i afterPrice su vrijednost naoruzanja, a unitCost cijena radova.
 function resolveModernizationQuote(weapon) {
-  const after = {
-    category: weapon.category,
-    attack: normalizeStackMergeNumber(Number(weapon.attack) * 1.2),
-    defense: normalizeStackMergeNumber(Number(weapon.defense) * 1.2),
-    health: normalizeStackMergeNumber(Number(weapon.health) * 1.2)
+  const stats = resolveModernizedStats(weapon.category, weapon);
+  const after = { category: weapon.category, ...Object.fromEntries(WEAPON_STAT_KEYS.map((key) => [key, normalizeStackMergeNumber(stats[key])])) };
+  const before = { category: weapon.category, attack: Number(weapon.attack), defense: Number(weapon.defense), health: Number(weapon.health) };
+  return {
+    after,
+    beforePrice: resolveWeaponPrice(before),
+    afterPrice: resolveWeaponPrice(after),
+    unitCost: resolveWorkPrice(after) - resolveWorkPrice(before),
+    hasGain: WEAPON_STAT_KEYS.some((key) => after[key] > before[key] * 1.001)
   };
-  const beforePrice = resolveWeaponPrice(weapon);
-  const afterPrice = resolveWeaponPrice(after);
-  return { after, beforePrice, afterPrice, unitCost: afterPrice - beforePrice };
 }
 
 // SQL is generated from the same policy, not a second copy of the coefficients.

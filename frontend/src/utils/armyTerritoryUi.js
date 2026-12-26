@@ -1,4 +1,4 @@
-import { ZONE_SPLIT, isZoneFormation, resolveZoneDomain } from '../../../shared/map/zoneDomains.js';
+import { ZONE_SPLIT, holdsLoneZone, isZoneFormation, resolveZoneDomain } from '../../../shared/map/zoneDomains.js';
 import { buildStateZones } from '../../../shared/map/responsibilityZones.js';
 import { neighborIndex } from '../../../shared/map/hexGrid.js';
 import { cellAtPoint, createHexGrid } from './mapEngine.js';
@@ -7,9 +7,9 @@ import { FORMATION_COLORS, resolveFormationColor } from './armyLayoutUi.js';
 // Stvarni prostor formacija na karti vojske (REQ-SW-1432): isti račun kao zona odgovornosti na glavnoj mapi (REQ-SW-1246),
 // za sve formacije izabranog nivoa odjednom. Prostori jednog nivoa i jednog roda pokrivaju teritoriju i ne preklapaju se.
 const AREA_LEVELS = Object.freeze([
-  { key: 1, label: 'Brigade', loose: 'Van brigada' },
-  { key: 2, label: 'Divizije', loose: 'Van divizija' },
-  { key: 3, label: 'Armije', loose: 'Van armija' }
+  { key: 1, label: 'Brigade', airLabel: 'Pukovi i brigade', loose: 'Van brigada' },
+  { key: 2, label: 'Divizije', airLabel: 'Divizije', loose: 'Van divizija' },
+  { key: 3, label: 'Armije', airLabel: 'Korpusi', loose: 'Van armija' }
 ]);
 const AREA_DOMAINS = Object.freeze([
   { key: 'ground', label: 'Kopnene' }, { key: 'air', label: 'Avijacija' }, { key: 'air_defense', label: 'PVO' }
@@ -40,22 +40,32 @@ function buildFormationTree(nodes, visibleIds) {
 // Rod je rod najviše formacije: PVO brigada unutar kopnene divizije dijeli kopneni prostor.
 function resolveDomains(tops, children) {
   const domains = new Map();
-  const visit = (node, inherited, insideSplit) => {
-    const domain = inherited ?? resolveZoneDomain(node, children, { insideSplit });
+  const visit = (node, inherited) => {
+    const domain = inherited ?? resolveZoneDomain(node, children);
     domains.set(node.id, domain);
-    const isSplit = domain === ZONE_SPLIT;
-    (children.get(node.id) ?? []).forEach((child) => visit(child, isSplit ? null : domain, isSplit));
+    (children.get(node.id) ?? []).forEach((child) => visit(child, domain === ZONE_SPLIT ? null : domain));
   };
-  tops.forEach((node) => visit(node, null, false));
+  tops.forEach((node) => visit(node, null));
   return domains;
 }
 
-const formationsUnder = (tree, id) => (tree.children.get(id) ?? []).filter((node) => tree.levels.has(node.id));
-const listLevels = (tree) => AREA_LEVELS.filter(({ key }) => [...tree.levels.values()].includes(key));
+// Prostor drži formacija, a u avijaciji i PVO i jedinica koja nije ni u jednoj (REQ-SW-1497).
+const isLoneHolder = (tree, node) => holdsLoneZone(node, tree.domains.get(node.id));
+const isHolder = (tree, node) => tree.levels.has(node.id) || isLoneHolder(tree, node);
+function holdersUnder(tree, id) {
+  const below = tree.children.get(id) ?? [];
+  return below.some((node) => tree.levels.has(node.id)) ? below.filter((node) => isHolder(tree, node)) : [];
+}
 
 function listDomains(tree) {
-  const held = new Set([...tree.levels.keys()].map((id) => tree.domains.get(id)));
+  const held = new Set([...tree.byId.values()].filter((node) => isHolder(tree, node)).map((node) => tree.domains.get(node.id)));
   return AREA_DOMAINS.filter(({ key }) => held.has(key));
+}
+
+// U RV i PVO prvi nivo su pukovi avijacije i brigade PVO.
+function listLevels(tree) {
+  const isAir = [...tree.levels.keys()].every((id) => tree.domains.get(id) !== 'ground');
+  return AREA_LEVELS.filter(({ key }) => [...tree.levels.values()].includes(key)).map((level) => (isAir ? { ...level, label: level.airLabel } : level));
 }
 
 // Zona formacije u jednom rodu; mješovita formacija RV i PVO drži zbir zona svojih podređenih tog roda.
@@ -70,11 +80,11 @@ function cellsOf(tree, zones, node, domain) {
 function cutFormations(tree, level, openIds = new Set()) {
   const shown = [];
   const visit = (node) => {
-    const below = formationsUnder(tree, node.id);
+    const below = holdersUnder(tree, node.id);
     if (below.length && (tree.levels.get(node.id) > level || openIds.has(node.id))) below.forEach(visit);
     else shown.push(node);
   };
-  tree.tops.filter((node) => tree.levels.has(node.id)).forEach(visit);
+  tree.tops.filter((node) => isHolder(tree, node)).forEach(visit);
   return shown;
 }
 
@@ -99,9 +109,11 @@ function findTouching(grid, areas) {
 // Boja po redu formacije u svom nivou; susjed koji bi dobio istu uzima sljedeću slobodnu. Ne zavisi od izbora.
 function colorFormations({ tree, zones, grid }) {
   const colorById = new Map();
-  listLevels(tree).forEach(({ key }) => {
-    const shown = cutFormations(tree, key).filter((node) => tree.levels.get(node.id) === key);
-    const touching = AREA_DOMAINS.map((domain) => findTouching(grid, shown.map((node) => ({ id: node.id, cells: cellsOf(tree, zones, node, domain.key) }))));
+  const levels = listLevels(tree).map(({ key }) => key);
+  (levels.length ? levels : [null]).forEach((key) => {
+    const cut = cutFormations(tree, key);
+    const shown = cut.filter((node) => (tree.levels.has(node.id) ? tree.levels.get(node.id) === key : !colorById.has(node.id)));
+    const touching = AREA_DOMAINS.map((domain) => findTouching(grid, cut.map((node) => ({ id: node.id, cells: cellsOf(tree, zones, node, domain.key) }))));
     shown.forEach(({ id }, order) => {
       const taken = new Set(touching.flatMap((byId) => [...byId.get(id)]).map((other) => colorById.get(other)));
       const wanted = FORMATION_COLORS.map((_color, step) => resolveFormationColor(order + step));
@@ -147,16 +159,17 @@ function describeTerritory(base, { level: wantedLevel, domain: wantedDomain, foc
     else loose.push(node.id);
   });
   return {
-    level, levels, domain, domains, areas, areaByUnit, loose, colorById,
+    level, levels, domain, areas, areaByUnit, loose, colorById,
+    domains: domains.map(({ key, label }) => ({ key, label, count: shown.filter((node) => cellsOf(tree, zones, node, key).length).length })),
     ownerByCell: new Map(areas.flatMap((area) => area.cells.map((cell) => [cell, area.id]))),
     focus: focus && !held.has(focus.id) ? { id: focus.id, color: colorById.get(focus.id), cells: cellsOf(tree, zones, focus, domain) } : null
   };
 }
 
-// Rod izabrane formacije, da prikaz pređe na avijaciju ili PVO kada igrač izabere takvu formaciju.
-function resolveFocusDomain(base, focusId) {
-  const domain = base.tree.levels.has(focusId) ? base.tree.domains.get(focusId) : null;
-  return base.domains.some(({ key }) => key === domain) ? domain : null;
+// Rod izbora, da prikaz pređe na avijaciju ili PVO i kada igrač izabere samo jedinicu; miješan izbor ga ne mijenja.
+function resolveSelectionDomain(base, ids) {
+  const held = new Set([...ids].map((id) => base.tree.domains.get(id)));
+  return held.size === 1 ? base.domains.find(({ key }) => held.has(key))?.key ?? null : null;
 }
 
 // Čvorovi poslije reorganizacije: ko je pod kojom formacijom i na kojoj ćeliji, sa novom snagom formacija.
@@ -176,4 +189,4 @@ function applyLayoutToNodes(nodes, layout, positions, map) {
   return moved.map((node) => (changed.has(node.id) ? { ...node, soldiers: sum(node.id, 'soldiers'), personnel: sum(node.id, 'personnel') } : node));
 }
 
-export { AREA_LEVELS, applyLayoutToNodes, buildTerritoryBase, describeTerritory, resolveFocusDomain };
+export { AREA_LEVELS, applyLayoutToNodes, buildTerritoryBase, describeTerritory, resolveSelectionDomain };

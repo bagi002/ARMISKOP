@@ -1,4 +1,5 @@
 import { detectCrisis, resolveCompanyStatus, resolveCreditMovement, resolveFreeCash, resolvePeriodInterest } from '../../companies/companyFinancePolicy.js';
+import { resolveExportIncome } from '../../companies/coreCategoryPolicy.js';
 import { recordLedger, updateCompany } from '../../repositories/simulationCompanyRepository.js';
 import { resolveFixedCostsPerTurn } from '../companies/companyFinanceViews.js';
 
@@ -20,9 +21,19 @@ function resolveTurnInterest(context, company) {
   return resolvePeriodInterest({ openingDrawn: company.creditDrawn - drawn + repaid, drawnInTurn: drawn });
 }
 
+// Bez posla u glavnoj kategoriji mali izvoz i remont pokrivaju odrzavanje jedne linije (REQ-SW-1490).
+async function earnExportIncome(context, company, state) {
+  const amount = resolveExportIncome(company, context.lines);
+  if (amount <= 0) return;
+  await recordLedger({ simulationId: context.simulationId, companyId: company.id, turn: context.timeline.turn, entryType: 'export', amount, note: 'Izvoz i remont: održavanje glavne linije' });
+  state.cash += amount;
+}
+
 async function processCompanyCosts(context, company) {
   const fixed = resolveFixedCostsPerTurn(company, context);
   const state = { cash: company.cash, dueDebt: 0 };
+
+  await earnExportIncome(context, company, state);
 
   await payCost(context, company, state, 'overdue_costs', company.dueDebt, 'Izmirenje zaostalih troškova');
   await payCost(context, company, state, 'maintenance', fixed.maintenance, 'Održavanje linija');

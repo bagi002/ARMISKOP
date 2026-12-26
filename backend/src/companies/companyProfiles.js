@@ -19,12 +19,12 @@ const COMPANY_PROFILES = Object.freeze([
     positions: { primary: ['economy', 'standard'], secondary: ['economy'] }
   },
   {
-    code: 'C03', name: 'Meridian', style: 'western', primary: 'artillery', secondary: 'pvo',
+    code: 'C03', name: 'Meridian', style: 'western', primary: 'artillery', secondary: 'pvo', tertiary: 'tanks',
     missionCode: 'reliable_partner',
     missionTitle: 'Najpouzdaniji partner',
     goals: { profit: 0.3, growth: 0.1, safety: 0.2, reliability: 0.4, innovation: 0 },
     tilt: { stockTargetTurns: 2, concessionRate: 0.4, buyerStrictness: -0.25 },
-    positions: { primary: ['standard', 'premium'], secondary: ['standard'] }
+    positions: { primary: ['standard', 'premium'], secondary: ['standard'], tertiary: ['standard'] }
   },
   {
     code: 'C04', name: 'Orion', style: 'eastern', primary: 'artillery', secondary: 'small_arms',
@@ -61,6 +61,18 @@ const COMPANY_PROFILES = Object.freeze([
   }
 ]);
 
+// Udio kapaciteta po redu kategorije. Treca kategorija postoji da svako trziste na pocetku ima dva proizvodjaca (REQ-SW-1494).
+const CATEGORY_SHARES = Object.freeze({
+  two: Object.freeze({ primary: 0.7, secondary: 0.3 }),
+  three: Object.freeze({ primary: 0.55, secondary: 0.2, tertiary: 0.25 })
+});
+
+function listProfileCategories(profile) {
+  if (!profile) return [];
+  return Object.entries(profile.tertiary ? CATEGORY_SHARES.three : CATEGORY_SHARES.two)
+    .map(([rank, share]) => ({ rank, share, category: profile[rank], positions: [...new Set(profile.positions[rank])] }));
+}
+
 const GOAL_KEYS = Object.freeze(['profit', 'growth', 'safety', 'reliability', 'innovation']);
 const GOAL_LABELS = Object.freeze({
   profit: 'Profitabilnost', growth: 'Rast', safety: 'Sigurnost', reliability: 'Pouzdanost', innovation: 'Inovacija'
@@ -82,4 +94,4 @@ function normalizeGoalWeights(weights) {
   return Object.fromEntries(GOAL_KEYS.map((key, index) => [key, Number((clamped[index] / total).toFixed(4))]));
 }
 
-export { COMPANY_PROFILES, GOAL_KEYS, GOAL_LABELS, NAMING_STYLES, findCompanyProfile, normalizeGoalWeights };
+export { COMPANY_PROFILES, GOAL_KEYS, GOAL_LABELS, NAMING_STYLES, findCompanyProfile, listProfileCategories, normalizeGoalWeights };

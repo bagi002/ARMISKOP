@@ -1,4 +1,4 @@
-import { PROJECT_STATUS_LABELS, PROJECT_TYPE_LABELS } from '../../utils/companyUi';
+import { PROJECT_STATUS_LABELS, projectTypeLabel } from '../../utils/companyUi';
 import { categoryLabel, formatMoney, formatTurn } from '../../utils/procurementUi';
 import { Chip, DataTable, EmptyState, FillBar, GamePanel } from '../ui';
 
@@ -20,7 +20,9 @@ function CompanyDevelopmentSection({ detail }) {
     { key: 'hasLines', label: 'Linije', render: (entry) => (entry.hasLines ? 'Da' : 'Ne') }
   ];
   const projectColumns = [
-    { key: 'type', label: 'Projekat', render: (project) => PROJECT_TYPE_LABELS[project.projectType] ?? project.projectType },
+    { key: 'type', label: 'Projekat', render: projectTypeLabel },
+    { key: 'model', label: 'Model', longText: true, render: (project) => project.modelName ?? '-' },
+    { key: 'generation', label: 'Generacija', render: (project) => `${project.generation}.` },
     { key: 'category', label: 'Kategorija', render: (project) => categoryLabel(project.category) },
     { key: 'base', label: 'Osnova', render: (project) => (project.baseProductId ? productName(project.baseProductId) : '-') },
     { key: 'cost', label: 'Trošak', render: (project) => formatMoney(project.cost) },
@@ -29,8 +31,7 @@ function CompanyDevelopmentSection({ detail }) {
     { key: 'status', label: 'Status', sortable: true,
       render: (project) => <Chip tone={{ active: 'gold', done: 'green', cancelled: 'red' }[project.status]}>
         {PROJECT_STATUS_LABELS[project.status] ?? project.status}
-      </Chip> },
-    { key: 'result', label: 'Rezultat', longText: true, render: (project) => (project.resultProductId ? productName(project.resultProductId) : '-') }
+      </Chip> }
   ];
 
   return (
