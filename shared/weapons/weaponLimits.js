@@ -107,12 +107,25 @@ function resolveProductionStats(category, stats) {
   });
 }
 
+// Modernizacija (REQ-SW-1495) podize svaku osobinu za 20 %, ali nikad preko apsolutnog maksimuma kategorije.
+// Naoruzanje koje je vec iznad maksimuma ne gubi nista.
+const MODERNIZATION_FACTOR = 1.2;
+
+function resolveModernizedStats(category, stats) {
+  const ceiling = resolveAbsoluteMaximum(category);
+  return mapStats((key) => {
+    const current = Number(stats[key]);
+    return Math.max(current, Math.min(current * MODERNIZATION_FACTOR, ceiling[key]));
+  });
+}
+
 export {
   ABSOLUTE_SHARE,
   OVER_LIMIT_PENALTY,
   WEAPON_CATEGORY_LIMITS,
   WEAPON_STAT_KEYS,
   resolveAbsoluteMaximum,
+  resolveModernizedStats,
   resolveOverLimitShare,
   resolveProductionStats,
   resolveStandardMaximum,

@@ -3,12 +3,14 @@ import { resolveExperimentMetric } from '../../companies/agent/policyExperimentP
 import { resolveReferenceProduct } from '../../companies/productCostPolicy.js';
 import { applyTechGain, resolveResearchGain } from '../../companies/technologyPolicy.js';
 import { findCompany, recordLedger, updateCompany } from '../../repositories/simulationCompanyRepository.js';
-import { insertLine, insertProject, markLineSold } from '../../repositories/simulationCompanyAssetRepository.js';
+import { insertLine, insertProject } from '../../repositories/simulationCompanyAssetRepository.js';
 import { insertAnnouncement } from '../../repositories/simulationCompanyMarketRepository.js';
 import { insertExperiment, setEstimate } from '../../repositories/simulationCompanyMemoryRepository.js';
 import { updateParameter } from '../../repositories/simulationCompanyParameterRepository.js';
 import { upsertCompetency } from '../../repositories/simulationCompanyProductRepository.js';
 import { resolveExperimentMetrics } from './companyExperimentMetrics.js';
+import { sellLine } from './companyLineSales.js';
+import { nameEntryModel, nameProjectModel } from './modelNamingService.js';
 
 // Kapitalne i razvojne odluke agenta (REQ-SW-167): placaju se odmah, traju, najavljuju se javno.
 async function payFromCash(context, companyId, amount, entryType, note) {
@@ -31,18 +33,26 @@ async function startLineInvestment(context, company, option) {
   }, turn);
 }
 
+// Unapredjenje izrade nema novi model; ostali projekti odmah dobijaju naziv modela koji ce izaci (REQ-SW-1488).
+async function planDevelopment(context, company, option, base) {
+  if (option.projectType === 'process') return { projectType: 'process', naming: null };
+  return nameProjectModel(context, company, { projectType: option.projectType, category: option.category, base, launchTurn: option.readyTurn });
+}
+
 async function startDevelopment(context, company, option) {
   const turn = context.timeline.turn;
   const base = context.productViews.find((product) => product.id === option.baseProductId);
   await payFromCash(context, company.id, option.cost, 'development', `Razvoj (${option.projectType}) ${option.baseProductName}`);
+  const { projectType, naming } = await planDevelopment(context, company, option, base);
   const projectId = await insertProject({
-    simulationId: context.simulationId, companyId: company.id, projectType: option.projectType, category: option.category,
+    simulationId: context.simulationId, companyId: company.id, projectType, category: option.category,
     baseProductId: option.baseProductId, cost: option.cost, startTurn: turn, readyTurn: option.readyTurn,
-    details: { position: base?.position ?? 'standard', launchStrategy: option.projectType === 'economy' ? 'penetration' : 'neutral' }
+    details: { position: base?.position ?? 'standard', launchStrategy: projectType === 'economy' ? 'penetration' : 'neutral', ...(naming ? { naming } : {}), ...(option.design ?? {}) }
   });
-  if (option.projectType === 'family') {
+  if (projectType === 'family' || projectType === 'special') {
     await insertAnnouncement({ simulationId: context.simulationId, companyId: company.id, category: option.category, kind: 'family', position: base?.position ?? 'standard', expectedTurn: option.readyTurn, createdTurn: turn });
   }
+  if (projectType === 'process') return;
   await setEstimate(company.id, `expect:project:${projectId}`, {
     category: option.category, expectedUnitsPerTurn: Math.max(0.5, base?.forecast ?? 1), startTurn: option.readyTurn, horizonTurn: option.readyTurn + 8
   }, turn);
@@ -51,7 +61,7 @@ async function startDevelopment(context, company, option) {
 // Preusmeravanje (REQ-SW-188): linije iz kategorija u zetvi prodaju se pre placanja ulaska, najvise koliko treba.
 async function sellPivotLines(context, company, option) {
   for (const entry of option.salvageLines ?? []) {
-    if (!(await markLineSold(entry.lineId))) continue;
+    if (!(await sellLine(context, entry.lineId))) continue;
     await recordLedger({ simulationId: context.simulationId, companyId: company.id, turn: context.timeline.turn, entryType: 'line_sale', amount: entry.salvage, referenceType: 'line', referenceId: entry.lineId, note: `Prodaja linije radi ulaska u ${option.category}` });
   }
 }
@@ -60,11 +70,13 @@ async function enterCategory(context, company, option) {
   const turn = context.timeline.turn;
   await sellPivotLines(context, company, option);
   await payFromCash(context, company.id, option.cost, 'development', `Ulazak u kategoriju ${option.category}`);
+  // Model za tender dobija naziv uz ugovor, prema uslovima narucioca.
+  const naming = option.tenderBidId ? null : await nameEntryModel(context, company, { category: option.category, launchTurn: turn + option.turns });
   const projectId = await insertProject({
     simulationId: context.simulationId, companyId: company.id, projectType: 'category', category: option.category,
     linePoints: resolveReferenceProduct(option.category).modulePoints * CAPACITY_RULES.entryModuleShare, cost: option.cost,
     startTurn: turn, readyTurn: turn + option.turns,
-    details: { entryLevel: option.entryLevel, sourceCategory: option.sourceCategory, ...(option.tenderBidId ? { tenderBidId: option.tenderBidId } : {}) }
+    details: { entryLevel: option.entryLevel, sourceCategory: option.sourceCategory, ...(option.tenderBidId ? { tenderBidId: option.tenderBidId } : { naming }) }
   });
   await updateCompany(company.id, { lastCategoryEntryTurn: turn });
   await insertAnnouncement({ simulationId: context.simulationId, companyId: company.id, category: option.category, kind: 'category', expectedTurn: turn + option.turns, createdTurn: turn });

@@ -1,7 +1,7 @@
 import ArmyModalFooter from './army/ArmyModalFooter';
 import { useId, useEffect, useMemo, useState } from 'react';
 import ArmyWeaponModernizeNameField from './ArmyWeaponModernizeNameField';
-import { resolveModernizationCost } from '../utils/weaponModernizationCostUi';
+import { resolveModernizationCost, resolveModernizationGain } from '../utils/weaponModernizationCostUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 import { listModernizedNames } from '../../../shared/weapons/modernizationNames.js';
 import { listModernizationNameOptions, resolveDefaultModernizedName, resolveModernizationSuggestions } from '../utils/weaponModernizationPresetUi';
@@ -67,8 +67,10 @@ function ArmyWeaponModernizeModal({
   const namePlan = listModernizedNames(stack.name, modernizationLevel);
   // Prazno polje znači predefinisani naziv.
   const normalizedName = name.trim() || (namePlan[0]?.name ?? '');
+  const gain = resolveModernizationGain(stack);
   const canSubmit =
     !isMaxModernized &&
+    gain?.hasGain !== false &&
     normalizedQuantity > 0 &&
     normalizedQuantity <= Number(stack.quantity ?? 0) &&
     hasEnoughBudget &&
@@ -94,7 +96,7 @@ function ArmyWeaponModernizeModal({
             {isMaxModernized ? ' (maksimum dostignut)' : ` -> nakon akcije: ${modernizationLevel + 1}/3`}
           </p>
           <p className="ui-muted">
-            Modernizacija podiže bazne performanse za 20% i podmlađuje naoružanje do 4 godine istrošenosti.
+            Modernizacija podiže bazne performanse za 20%, najviše do maksimuma kategorije, i podmlađuje naoružanje do 4 godine istrošenosti.
           </p>
 
           <div className="form-grid army-modal-grid">
@@ -141,7 +143,14 @@ function ArmyWeaponModernizeModal({
             </p>
             {!isMaxModernized ? (
               <p>
-                Naplaćuje se razlika vrijednosti prije i poslije poboljšanja. Efekat modernizacije: <strong>+20%</strong> na ATK / DEF / HELTH.
+                {gain ? <>Osobine: <strong>{gain.label}</strong>. </> : null}
+                Naplaćuje se razlika vrijednosti prije i poslije poboljšanja
+                {gain?.isOverLimit ? '; dio preko granice kategorije košta kao u novom modelu, tri do šest puta više.' : '.'}
+              </p>
+            ) : null}
+            {gain?.hasGain === false ? (
+              <p className="form-message error">
+                Naoružanje je već na maksimumu svoje kategorije, pa modernizacija ne donosi ništa.
               </p>
             ) : null}
           </div>

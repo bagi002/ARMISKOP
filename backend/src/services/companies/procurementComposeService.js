@@ -8,6 +8,7 @@ import {
   resolvePaymentProbability,
   resolvePublicRisk
 } from '../../companies/buyerRiskPolicy.js';
+import { resolveOfferUnitCost } from '../../companies/clearancePolicy.js';
 import { resolveFinancingRate } from '../../companies/contractCashflowPolicy.js';
 import { composeContractPackages } from '../../companies/contractOfferComposer.js';
 import { resolveCounterRejection, satisfiesCounter } from '../../companies/counterOfferPolicy.js';
@@ -81,15 +82,16 @@ function prepareOffer(input) {
   const creditRoom = context.policy.creditEnabled ? Math.max(0, company.finance.creditLimit - company.creditDrawn) : 0;
   const ownFree = Math.max(0, Number(company.finance.freeCash || 0));
   const productionCost = Math.max(0, input.quantity - product.freeStock) * product.unitCost;
+  const unitCost = resolveOfferUnitCost(product);
   const baseInput = {
     financingRate: resolveFinancingRate({ ownFree, productionCost }),
-    unitCost: product.unitCost,
+    unitCost,
     currentTurn,
     quantity: input.quantity,
     product: { baseValue: product.baseValue, marketAdjustment: product.marketAdjustment },
     governmentPriceFactor: buyer.governmentPriceFactor ?? 1,
     stock: { freeQuantity: product.freeStock, unitBaseValue: product.stockBaseValue },
-    limits: context.limits,
+    limits: { ...context.limits, floor: product.priceFloor ?? context.limits.floor },
     buyerTerms: profile.terms,
     preferredAdvance: parameters.preferredAdvance,
     loyaltyDiscount: input.isExistingCustomer ? parameters.loyaltyDiscount : 0,
@@ -115,7 +117,7 @@ function prepareOffer(input) {
   const minContractMargin = resolveEffectiveMinContractMargin(parameters.minContractMargin, marginSource);
   // Linija vec postoji: priprema = cekanje u rasporedu, ne puni setupCost koji unisti marzu (PRICE).
   const evaluate = (pkg) => evaluatePackage(atListPrice(pkg), {
-    paymentProbability: profile.paymentProbability, unitCost: product.unitCost, forecast: product.forecast, freeStock: product.freeStock,
+    paymentProbability: profile.paymentProbability, unitCost, forecast: product.forecast, freeStock: product.freeStock,
     marketPrice: product.price, currentTurn, strategicFlags: flags, strategicWeight: parameters.strategicWeight,
     minContractMargin, setupCost: 0, opportunityFactor,
     ownFree, creditRoom

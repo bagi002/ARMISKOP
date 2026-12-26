@@ -917,7 +917,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - svaki model ima predefinisan naziv za sva tri nivoa modernizacije (REQ-SW-1473), npr. T-55 → T-55M → T-55AM2 → T-55AMV; prozor prikazuje nazive preostalih nivoa
   - u prozoru se bira predefinisan, ranije korišćen, sadašnji ili svoj naziv; popunjen je posljednji naziv koji je igrač sam izabrao, inače predefinisani
   - predlozi se pamte po simulaciji nakon svake modernizacije, a dodatno se izvode iz vec postojecih stackova (isto market naoruzanje na nivou modernizacije +1), pa rade i za modernizacije uradjene ranije
-  - modernizacija je moguca do 3 nivoa po stack-u, svaki nivo daje +20% ATK/DEF/HELTH
+  - modernizacija je moguca do 3 nivoa po stack-u, svaki nivo daje +20% ATK/DEF/HELTH, najvise do
+    apsolutnog maksimuma kategorije; dio preko granice kategorije kosta kao u novom modelu, 3-6 puta vise (REQ-SW-1495)
   - modernizacija naplacuje razliku izvedene vrednosti posle i pre poboljsanja po jedinici i skida se sa budzeta drzave vlasnika vojske
   - podrzana je delimicna modernizacija kolicine iz stack-a (stack se po potrebi razdvaja)
   - modernizovana kolicina se uvek spaja sa postojecim stackom identicnih karakteristika u istoj grupi, pa se ne stvaraju dupli redovi istog naoruzanja
@@ -1120,6 +1121,15 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     dostupni su u dodatnim detaljima. Misija, istorija ucenja i dnevnik odluka su sklopive cjeline u sekciji Agent
   - **agent kompanije je klasicni AI**: skup parametrizovanih pravila i formula, bez jezickog modela i neuronske mreze.
     Pravila racunaju troskove, rokove, kapacitet, cene i korisnost opcija; agent bira prema misiji i parametrima firme
+  - **modeli prate godinu** (REQ-SW-1488..1489): svaka verzija ima godinu pojave i ulogu. Scenario iz 1945. pocinje sa
+    T-34-85 i F-80A, a nova porodica ne izlazi prije svoje godine (najvise 5 godina ranije za firmu sa najvise znanja).
+    Dok nova porodica nije stigla, firma pravi novu verziju, npr. T-34-85 M1947. Uloga mijenja odnos napada, odbrane i zdravlja
+  - **firma bez narudzbi ne propada** (REQ-SW-1490..1491): glavna kategorija i kategorija posljednjeg proizvodjaca se ne
+    zatvaraju, izvoz i remont pokrivaju odrzavanje jedne linije, a novac iznad rezerve ide u novi model i istrazivanje
+    glavne kategorije. Firme sa povoljnim naoruzanjem ulazu i u jeftiniju izradu (do 9%)
+  - firma sa znanjem od 0,8 moze sama ponuditi jedan premijum model preko granice kategorije (REQ-SW-1492)
+  - rasprodaja traje najvise 8 poteza: popust raste od 10% do 40%, pa ostatak ide u izvoz (REQ-SW-1493)
+  - Pregled kompanije ima odjeljak **U razvoju** sa nazivom modela, ulogom, generacijom i datumom izlaska (REQ-SW-1496)
   - **misija nema slobodan tekst**: to su fokus kategorija, pozicije proizvoda, nagib pocetnih parametara i tezine
     ciljeva, jer pravila citaju samo te podatke
   - **ucenje je samostalna korekcija parametara prema trzistu**: svaki potez agent posmatra poslednja 4 poteza

@@ -9124,4 +9124,23 @@ State1485 -> Tender1485 : izbor ponude i avans
 Tender1485 -> Turn1485 : projekat razvoja i ugovor sa serijama
 Turn1485 -> Turn1485 : razvoj, linija čeka model, pa nalozi
 Turn1485 --> State1485 : isporuke po serijama
+
+newpage Potez kompanije bez narudzbi (#1115, REQ-SW-1488..1496)
+participant "Obracun poteza" as Turn1490
+participant "coreCategoryPolicy" as Core1490R
+participant "Knjiga firme" as Ledger1490
+participant "Sjednica uprave" as Board1491
+participant "modelNamingService" as Naming1488R
+actor "Igrac" as Player1496
+Turn1490 -> Turn1490 : proizvodnja, iskustvo iz prodatog naoruzanja
+Turn1490 -> Core1490R : zadrzane kategorije i linija bez posla
+Core1490R --> Ledger1490 : izvoz i remont = odrzavanje linije
+Turn1490 -> Turn1490 : popust rasprodaje raste, poslije 8 poteza ostatak u izvoz
+Turn1490 -> Board1491 : presjek sa zadnjim modelom i novijom porodicom
+Board1491 -> Board1491 : model stariji od roka misije i novac iznad rezerve
+Board1491 -> Naming1488R : godina izlaska, znanje i uloga
+Naming1488R --> Board1491 : nova porodica ili nova verzija sa nazivom
+Board1491 -> Turn1490 : projekat razvoja
+Player1496 -> Board1491 : GET /companies/:id
+Board1491 --> Player1496 : U razvoju: model, uloga, generacija, datum
 @enduml

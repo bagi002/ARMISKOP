@@ -10,6 +10,7 @@ import {
   SUPPORT_RATES,
   TRIAL_SERIES_SHARE
 } from './companyConstants.js';
+import { resolveProcessFactor } from './processPolicy.js';
 import { WORK_FACTORS, resolveBaseValue, resolveWorkPoints } from './productDesignPolicy.js';
 
 // Troskovi (plan 5.5): referentni proizvod kategorije je sredina limita statistika.
@@ -67,7 +68,8 @@ function resolveUnitCost(product, learningFactor = 1) {
   const baseValue = resolveBaseValue(product);
   const workPoints = resolveWorkPoints(product);
   const factor = Math.max(1, Number(learningFactor) || 1);
-  return COST_RATES.material * baseValue + (COST_RATES.labor * reference.baseValue * (workPoints / reference.workPoints)) / factor;
+  const cost = COST_RATES.material * baseValue + (COST_RATES.labor * reference.baseValue * (workPoints / reference.workPoints)) / factor;
+  return cost * resolveProcessFactor(product.processLevel);
 }
 
 function resolveTrialUnits(product, linePoints) {

@@ -73,7 +73,9 @@ async function modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId,
     throw new Error('Država ove vojske nije pronađena u simulaciji.');
   }
 
-  const modernizationUnitCost = resolveBaseModernizationQuote(sourceStack).unitCost;
+  const quote = resolveBaseModernizationQuote(sourceStack);
+  if (!quote.hasGain) throw new Error('Naoružanje je već na maksimumu svoje kategorije, pa modernizacija ne donosi ništa.');
+  const modernizationUnitCost = quote.unitCost;
   const modernizationCost = modernizationUnitCost * Number(payload.quantity);
   const stateBudget = Number(stateBudgetRow.starting_budget ?? 0);
 

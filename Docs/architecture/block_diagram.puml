@@ -5196,4 +5196,27 @@ Bid1485 --> Capacity1486
 LimitsService1483 --> Special1485
 Criteria1487 --> Limits1483 : granice bez servera
 Criteria1487 --> LimitsService1483 : GET /tenders/limits
+
+' REQ-SW-1488..1496: rad kompanija i razvoj naoruzanja (#1115)
+component "names/*Names.js\n(porodice sa ulogom i godinama)" as Catalogue1488
+component "nameRegistry.js\n(izbor porodice i sljedece verzije)" as Registry1488
+component "modelEraPolicy.js\n(godina kataloga i prednost znanja)" as Era1488
+component "modelNamingService.js" as Naming1488
+component "weaponRoles.js + launchDesignPolicy.js" as Roles1489
+component "coreCategoryPolicy.js\n(zadrzane kategorije, izvoz, donja granica znanja)" as Core1490
+component "agent/missionOptions.js\n(obnova modela, izrada, premijum)" as Mission1491
+component "clearancePolicy.js + turnClearance.js" as Clearance1493
+component "weaponPricingPolicy.js\n(cijena modernizacije)" as Modernization1495
+component "companyDevelopmentView.js" as DevelopmentView1496
+component "CompanyDevelopmentDesk.jsx" as DevelopmentDesk1496
+Registry1488 --> Catalogue1488
+Naming1488 --> Registry1488
+Naming1488 --> Era1488
+Roles1489 --> Catalogue1488
+Mission1491 --> Naming1488 : ima li novije porodice
+Mission1491 --> Core1490
+Clearance1493 --> Core1490 : posljednji model
+Modernization1495 --> Limits1483 : granica, maksimum i penal
+DevelopmentDesk1496 --> DevelopmentView1496 : GET /companies/:id
+DevelopmentView1496 --> Roles1489
 @enduml

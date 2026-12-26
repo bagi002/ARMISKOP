@@ -7,6 +7,7 @@ import { resolveCategoryEntry, resolveResearchGain } from '../technologyPolicy.j
 import { countProductionPortfolio, lineOptions, resolvePivotSalvage } from './agentAssetOptions.js';
 import { resolveOptionUtility } from './agentGoals.js';
 import { resolveBottleneck, resolveContractCoverage, resolveExpansionScale, summarizeCategoryLoad } from './capacityBottleneck.js';
+import { MISSION_UTILITY, isMissionResearch, isPrimary, premiumOptions, processOptions, resolveMissionProject } from './missionOptions.js';
 
 const CATEGORY_ENTRY_RISK = Object.freeze({ base: 0.1, costWeight: 0.2 });
 // Blag dodatak koristi rasta i profita za ulazak u ispraznjenu kategoriju (REQ-SW-237); prag, finansiranje i rizik ostaju.
@@ -65,10 +66,16 @@ function widensPortfolio(type) {
   return type === 'economy' || type === 'specialized';
 }
 
+function describeDevelopment(product, type, { mission, params, portfolio }) {
+  if (type === mission) return `misija: novi model glavne kategorije poslije ${product.ageTurns} poteza`;
+  const full = widensPortfolio(type) && portfolio >= params.portfolioWidth ? `; portfolio pun (${portfolio}/${params.portfolioWidth})` : '';
+  return `SNI ${product.sni.toFixed(2)} (prag ${params.successorThreshold.toFixed(2)})${full}`;
+}
+
 function developmentOptions(snapshot, params, weights) {
   const activeProjects = snapshot.projects.filter((project) => project.status === 'active').length;
   if (activeProjects >= MAX_PARALLEL_PROJECTS) return [];
-  const options = [];
+  const options = [...processOptions(snapshot, params, weights), ...premiumOptions(snapshot, params, weights)];
   const portfolio = countProductionPortfolio(snapshot);
 
   const cash = Math.max(1, Number(snapshot.company.cash || 0));
@@ -76,10 +83,14 @@ function developmentOptions(snapshot, params, weights) {
 
   // Jedan projekat po proizvodu; zivi naslednik (proba ili prodaja) iskljucuje novu verziju i porodicu (REQ-SW-201).
   for (const product of snapshot.products.filter((entry) => ['growth', 'maturity', 'decline'].includes(entry.phase) && !busy.has(entry.id))) {
-    if (Number(product.sni) < params.successorThreshold - 0.15) continue;
+    const mission = resolveMissionProject(snapshot, product);
+    if (!mission && Number(product.sni) < params.successorThreshold - 0.15) continue;
     const competency = snapshot.competencies.find((entry) => entry.category === product.category);
-    const preferred = chooseSuccessorType({ ...product, techGap: product.sniParts?.techGap, buyersPreferPrice: snapshot.market.buyersPreferPrice?.[product.category] });
-    const types = [...new Set([preferred, 'upgrade', 'family'])].filter((type) => widensPortfolio(type) || !product.liveSuccessor);
+    const chosen = chooseSuccessorType({ ...product, techGap: product.sniParts?.techGap, buyersPreferPrice: snapshot.market.buyersPreferPrice?.[product.category] });
+    // Porodica novija od postojece postoji tek kad joj dodje godina (REQ-SW-1488); do tada firma radi novu verziju.
+    const hasFamily = product.newerFamily !== null;
+    const preferred = chosen === 'family' && !hasFamily ? 'upgrade' : chosen;
+    const types = [...new Set([preferred, 'upgrade', ...(hasFamily ? ['family'] : [])])].filter((type) => widensPortfolio(type) || !product.liveSuccessor);
     for (const type of types) {
       const cost = resolveProjectCost(type, product.category);
       const turns = resolveProjectTurns(type);
@@ -88,10 +99,10 @@ function developmentOptions(snapshot, params, weights) {
         baseProductName: product.name, category: product.category, cost, turns, readyTurn: snapshot.turn + turns,
         expectedTech: Number(resolveProjectedTech(type, competency?.techLevel ?? product.level).toFixed(4)),
         sni: product.sni, preferredType: preferred,
-        recommended: type === preferred && product.sni >= params.successorThreshold && cost <= snapshot.finance.developmentFund
-          && !(widensPortfolio(type) && portfolio >= params.portfolioWidth),
-        utility: resolveOptionUtility({ benefits: { innovation: 0.5 * product.sni, growth: 0.3 * product.sni, profit: 0.1 }, weights, risk: cost / cash * 0.2, riskAversion: params.riskAversion }),
-        reason: `SNI ${product.sni.toFixed(2)} (prag ${params.successorThreshold.toFixed(2)})${widensPortfolio(type) && portfolio >= params.portfolioWidth ? `; portfolio pun (${portfolio}/${params.portfolioWidth})` : ''}`
+        recommended: type === mission || (type === preferred && product.sni >= params.successorThreshold && cost <= snapshot.finance.developmentFund
+          && !(widensPortfolio(type) && portfolio >= params.portfolioWidth)),
+        utility: Number((resolveOptionUtility({ benefits: { innovation: 0.5 * product.sni, growth: 0.3 * product.sni, profit: 0.1 }, weights, risk: cost / cash * 0.2, riskAversion: params.riskAversion }) + (type === mission ? MISSION_UTILITY : 0)).toFixed(4)),
+        reason: describeDevelopment(product, type, { mission, params, portfolio })
       });
     }
   }
@@ -103,13 +114,15 @@ function categoryEntryOptions(snapshot, params, weights) {
   const harvested = new Set(snapshot.harvestedCategories ?? []);
   const owned = new Set(snapshot.competencies.filter((entry) => Number(entry.techLevel) > 0 && entry.hasLines).map((entry) => entry.category));
   const held = new Set([...owned].filter((category) => !harvested.has(category)));
-  if (held.size >= params.maxCategories) return [];
-  if (Number(snapshot.lastCategoryEntryTurn ?? -99) > snapshot.turn - CATEGORY_ENTRY_COOLDOWN_TURNS) return [];
+  // Firma koja je izgubila glavnu kategoriju vraca se u nju prije svega ostalog (REQ-SW-1491).
+  const returning = COMPANY_CATEGORIES.find((category) => isPrimary(snapshot, category) && !owned.has(category));
+  if (!returning && held.size >= params.maxCategories) return [];
+  if (!returning && Number(snapshot.lastCategoryEntryTurn ?? -99) > snapshot.turn - CATEGORY_ENTRY_COOLDOWN_TURNS) return [];
   if (snapshot.projects.some((project) => project.status === 'active' && project.projectType === 'category')) return [];
   const fund = Math.max(0, Number(snapshot.finance.developmentFund || 0));
   const salvageAvailable = resolvePivotSalvage(snapshot, Infinity).available;
 
-  return COMPANY_CATEGORIES.filter((category) => !owned.has(category)).map((category) => {
+  return COMPANY_CATEGORIES.filter((category) => (returning ? category === returning : !owned.has(category))).map((category) => {
     const entry = resolveCategoryEntry(snapshot.competencies, category);
     const stats = snapshot.market.categories[category] ?? {};
     const reference = resolveReferenceProduct(category);
@@ -130,11 +143,11 @@ function categoryEntryOptions(snapshot, params, weights) {
       optionId: `enter:${category}`, type: 'ENTER_CATEGORY', category, cost, turns: resolveProjectTurns('category', entry.costMultiplier),
       entryLevel: entry.level, sourceCategory: entry.sourceCategory, attractiveness, capability, score,
       salvageLines: pivot.lines, cashCost, vacant, underserved,
-      recommended: score >= params.categoryEntryThreshold && fundable && countProductionPortfolio(snapshot) < params.portfolioWidth,
-      utility: resolveOptionUtility({ benefits: { growth: score + bonus.growth, innovation: 0.3, profit: 0.2 * attractiveness + bonus.profit }, weights, risk, riskAversion: params.riskAversion }),
+      recommended: fundable && (Boolean(returning) || (score >= params.categoryEntryThreshold && countProductionPortfolio(snapshot) < params.portfolioWidth)),
+      utility: resolveOptionUtility({ benefits: { growth: score + bonus.growth, innovation: 0.3, profit: 0.2 * attractiveness + bonus.profit }, weights, risk, riskAversion: params.riskAversion }) + (returning ? MISSION_UTILITY : 0),
       reason: `privlačnost ${attractiveness.toFixed(2)} x sposobnost ${capability.toFixed(2)}${vacant ? '; tržište bez proizvođača uz ozbiljnu nestašicu' : underserved ? '; premalo proizvođača uz ozbiljnu nestašicu' : ''}${pivot.lines.length > 0 ? `; prodaja ${pivot.lines.length} linije iz kategorija u žetvi` : ''}`
     };
-  }).filter((option) => option.score >= params.categoryEntryThreshold * 0.8);
+  }).filter((option) => returning || option.score >= params.categoryEntryThreshold * 0.8);
 }
 
 // Istrazivanje ide u kategorije sa prodajom ili privlacnim trzistem, nikad u zetvu (REQ-SW-188).
@@ -155,7 +168,8 @@ function researchOptions(snapshot, params, weights) {
     return [0.1, 0.25].map((share) => Math.min(budget, share * quarter)).filter((amount) => amount > 0).map((amount) => ({
       optionId: `research:${competency.category}:${Math.round(amount)}`, type: 'ALLOCATE_RESEARCH', category: competency.category,
       amount, expectedGain: Number(resolveResearchGain(competency.techLevel, amount, quarter).toFixed(4)),
-      recommended: marketCase && snapshot.finance.developmentFund >= 2 * amount && (snapshot.finance.operatingProfit4 > 0 || snapshot.finance.developmentFund > quarter),
+      recommended: isMissionResearch(snapshot, competency.category, amount)
+        || (marketCase && snapshot.finance.developmentFund >= 2 * amount && (snapshot.finance.operatingProfit4 > 0 || snapshot.finance.developmentFund > quarter)),
       utility: resolveOptionUtility({ benefits: { innovation: 0.4 * amount / quarter / 0.25 * (0.5 + attractiveness) }, weights, risk: 0.05, riskAversion: params.riskAversion }),
       reason: `T ${Number(competency.techLevel).toFixed(2)} u kategoriji, privlačnost ${attractiveness.toFixed(2)}${hasSales ? ', firma prodaje' : ''}`
     }));

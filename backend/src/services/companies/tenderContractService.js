@@ -12,8 +12,8 @@ import { insertNegotiation, setNegotiationStatus } from '../../repositories/simu
 import { updateTender } from '../../repositories/simulationTenderRepository.js';
 import { findArmyDefaultGroupId } from '../../repositories/simulationArmyStructureShared.js';
 import { conflictError } from '../warErrors.js';
-import { resolveProjectName } from '../procurementTurn/turnProjects.js';
 import { listCategoryLines } from './companyCapacityView.js';
+import { nameEntryModel } from './modelNamingService.js';
 
 // Ugovor sa tendera sa razvojem (REQ-SW-290, REQ-SW-297): potpisuje se pri izboru ponude, za model koji je u razvoju.
 // Bez sopstvene transakcije; pozivalac je u transakciji izbora ponude ili obracuna poteza.
@@ -73,11 +73,10 @@ function resolveTenderTrialUnits(context, company, tender, bid, stats) {
 // Model se imenuje i upisuje odmah u fazi "development": nije na marketu niti u zivotnom ciklusu do kraja razvoja.
 // Ponude date prije REQ-SW-1485 nemaju nivo i profil modela, pa vazi raniji standardni model ulaska.
 async function designTenderProduct(context, company, tender, bid, readyTurn) {
-  const { entryLevel, techLevel, mix = 'balanced', position = 'standard' } = bid.details;
+  const { entryLevel, mix = 'balanced', position = 'standard' } = bid.details;
   const level = bid.details.level ?? resolveProductLevel(entryLevel, 'standard');
   const stats = resolveDesignStats(tender.category, level, mix, { ceiling: ABSOLUTE_SHARE });
-  const project = { projectType: 'category', category: tender.category, details: {} };
-  const naming = await resolveProjectName(context, company, project, null, Math.max(level, Number(techLevel ?? entryLevel ?? 0)));
+  const naming = await nameEntryModel(context, company, { category: tender.category, launchTurn: readyTurn, mix });
   return insertProduct({
     simulationId: context.simulationId, companyId: company.id, ...naming, variant: 'base', category: tender.category, ...stats,
     level, position, mix, phase: 'development', productionStatus: 'trial', forecast: 0.5,

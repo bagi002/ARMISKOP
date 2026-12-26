@@ -1,0 +1,75 @@
+import { family } from './familyEntry.js';
+
+// Stvarne oznake oklopnih vozila po stilu, od starijih ka novijim, sa ulogom i godinom pojave (REQ-SW-1488).
+const ARMORED_VEHICLE_NAMES = Object.freeze({
+  eastern: [
+    family('BA-64', 'recon', { 'BA-64': 1942, 'BA-64B': 1943 }),
+    family('BTR-40', 'recon', { 'BTR-40': 1950, 'BTR-40A': 1951, 'BTR-40B': 1957 }),
+    family('BTR-152', 'carrier', { 'BTR-152': 1950, 'BTR-152V': 1955, 'BTR-152K': 1961 }),
+    family('BTR-50', 'carrier', { 'BTR-50P': 1954, 'BTR-50PK': 1958 }),
+    family('BTR-60', 'carrier', { 'BTR-60P': 1960, 'BTR-60PB': 1965 }),
+    family('BRDM-2', 'recon', { 'BRDM-2': 1962, 'BRDM-2M': 1999 }),
+    family('OT M-60', 'carrier', { 'OT M-60P': 1962, 'OT M-60PB': 1970 }),
+    family('MT-LB', 'carrier', 1964),
+    family('BMP-1', 'infantry_fighting', { 'BMP-1': 1966, 'BMP-1P': 1979 }),
+    family('BMD-1', 'infantry_fighting', { 'BMD-1': 1969, 'BMD-1P': 1979 }),
+    family('TAB-71', 'carrier', 1971),
+    family('BTR-70', 'carrier', { 'BTR-70': 1972, 'BTR-70M': 2003 }),
+    family('BMP-2', 'infantry_fighting', { 'BMP-2': 1980, 'BMP-2D': 1982, 'BMP-2M': 2005 }),
+    family('BVP M-80', 'infantry_fighting', { 'BVP M-80': 1980, 'BVP M-80A': 1983, 'BVP M-80AB1': 2003 }),
+    family('BOV', 'recon', { BOV: 1983, 'BOV-3': 1984, 'BOV-VP': 1987 }),
+    family('BTR-80', 'carrier', { 'BTR-80': 1986, 'BTR-80A': 1994 }),
+    family('BMP-3', 'infantry_fighting', { 'BMP-3': 1987, 'BMP-3M': 2004 }),
+    family('BMD-4', 'infantry_fighting', 2004),
+    family('Lazar', 'protected', { 'Lazar 1': 2008, 'Lazar 2': 2013, 'Lazar 3': 2017 }),
+    family('BTR-82', 'carrier', { 'BTR-82': 2011, 'BTR-82A': 2013 })
+  ],
+  western: [
+    family('M3 Half-track', 'carrier', { 'M3 Half-track': 1941, 'M3A1 Half-track': 1942 }),
+    family('M8 Greyhound', 'recon', 1943),
+    family('M75', 'carrier', 1952),
+    family('M113', 'carrier', { M113: 1960, M113A1: 1964, M113A2: 1979, M113A3: 1987 }),
+    family('AAV-7', 'carrier', 1972),
+    family('M2 Bradley', 'infantry_fighting', { 'M2 Bradley': 1981, 'M2A2 Bradley': 1988, 'M2A3 Bradley': 2000 }),
+    family('LAV-25', 'infantry_fighting', 1983),
+    family('HMMWV', 'recon', { 'HMMWV M998': 1984, 'HMMWV M1114': 1995, 'HMMWV M1151': 2005 }),
+    family('M1117', 'protected', 1999),
+    family('M1126 Stryker', 'carrier', { 'M1126 Stryker': 2002, 'M1296 Stryker Dragoon': 2017 }),
+    family('MaxxPro', 'protected', 2007),
+    family('M-ATV', 'protected', 2009),
+    family('JLTV', 'protected', { 'JLTV M1278': 2016, 'JLTV M1280': 2016 }),
+    family('AMPV', 'carrier', 2020)
+  ],
+  european: [
+    family('Panhard 178', 'recon', 1937),
+    family('Universal Carrier', 'carrier', 1938),
+    family('Daimler Dingo', 'recon', 1940),
+    family('Humber', 'recon', 1941),
+    family('Staghound', 'recon', 1943),
+    family('Panhard EBR', 'recon', { 'Panhard EBR-75': 1951, 'Panhard EBR-90': 1963 }),
+    family('Saracen', 'carrier', 1952),
+    family('Ferret', 'recon', 1953),
+    family('AMX-VCI', 'infantry_fighting', 1957),
+    family('Saladin', 'recon', 1958),
+    family('AML-90', 'recon', 1961),
+    family('Saurer 4K', 'carrier', 1961),
+    family('FV432', 'carrier', 1963),
+    family('Pbv 302', 'carrier', 1966),
+    family('Marder', 'infantry_fighting', { 'Marder 1': 1971, 'Marder 1A2': 1984, 'Marder 1A3': 1988 }),
+    family('AMX-10P', 'infantry_fighting', 1973),
+    family('VAB', 'carrier', 1976),
+    family('Fuchs', 'carrier', 1979),
+    family('Leonidas', 'carrier', { 'Leonidas I': 1982, 'Leonidas II': 1987 }),
+    family('Piranha', 'carrier', { 'Piranha II': 1985, 'Piranha III': 1996, 'Piranha V': 2010 }),
+    family('Warrior', 'infantry_fighting', 1987),
+    family('CV90', 'infantry_fighting', { CV9040: 1993, CV9030: 1998, CV9035: 2007 }),
+    family('Pandur', 'carrier', { 'Pandur I': 1996, 'Pandur II': 2001 }),
+    family('Dardo', 'infantry_fighting', 1998),
+    family('Patria AMV', 'carrier', { 'Patria AMV': 2004, 'Patria AMV XP': 2013 }),
+    family('VBCI', 'infantry_fighting', 2008),
+    family('Boxer', 'carrier', 2009),
+    family('Puma', 'infantry_fighting', 2015)
+  ]
+});
+
+export { ARMORED_VEHICLE_NAMES };
