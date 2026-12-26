@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-// Issue #345/#351: rucna budzetska preporuka KF i provjera da li je republika slijedi (REQ-SW-874..878) na pravoj bazi.
+// Issue #345/#351: rucna budzetska preporuka KF i procenat ispunjenja (REQ-SW-874..878, REQ-SW-1498) na pravoj bazi.
 process.env.ARMISKOP_DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'armiskop-budget-manual-')), 'bm.sqlite');
 
 const { all, initializeDatabase, run } = await import('../../src/config/database.js');
@@ -23,7 +23,7 @@ const eventsOf = (id, stateId) => all(
   [id, stateId]
 );
 
-test('igrac KF rucno salje preporuku; provjera samo biljezi da li republika slijedi preporuku, bez odnosa (#351)', async () => {
+test('igrac KF rucno salje preporuku; ocjena samo biljezi koliko je republika ispunjava, bez odnosa (#351, #1120)', async () => {
   const { id, states } = await createSimulationFromTemplate({
     mapTemplateId: 'balkan-1950', mode: 'single_player', players: [{ name: 'Ana' }], stateControl: { s0: 0 }
   });
@@ -61,14 +61,14 @@ test('igrac KF rucno salje preporuku; provjera samo biljezi da li republika slij
   await run('UPDATE simulations SET turn_number = 4 WHERE id = ?;', [id]);
   const texts = (await checkBudgetRequestCompliance(id, 4)).get(federation);
   assert.equal(texts.length, 2);
-  assert.match(texts.join(' '), /NR Crna Gora slijedi budžetsku preporuku KF/);
-  assert.match(texts.join(' '), /NR Makedonija ne slijedi budžetsku preporuku KF/);
+  assert.match(texts.join(' '), /NR Crna Gora ispunjava [1-9]\d*% budžetske preporuke KF: infrastruktura 15% → 19%/);
+  assert.match(texts.join(' '), /NR Makedonija ispunjava 0% budžetske preporuke KF/);
   assert.doesNotMatch(texts.join(' '), /odnos/);
   assert.equal((await eventsOf(id, loyal)).length + (await eventsOf(id, lazy)).length, 0, 'bez događaja odnosa');
   assert.equal((await checkBudgetRequestCompliance(id, 5)).size, 0, 'provjera se radi jednom');
 
   const after = await getConfederationBudgetRequestsRecord(id, federation);
-  assert.equal(after.members.find((member) => member.stateId === lazy).latest.compliance.result, 'unfulfilled');
+  assert.equal(after.members.find((member) => member.stateId === lazy).latest.fulfilment.percent, 0);
   assert.deepEqual(await loadBudgetShares(lazy), { ...base, infrastructure: 14, military: 36 }, 'provjera ne mijenja budžet republike');
 });
 

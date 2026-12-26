@@ -41,6 +41,7 @@ export * from './confederationMilitaryFloorPolicy.js';
 export * from './budgetRequestPolicy.js';
 export * from './budgetRequestPots.js';
 export * from './budgetRequestCompliance.js';
+export * from './budgetUptakePolicy.js';
 export * from './budgetRecommendation.js';
 export * from './secessionPreparationPolicy.js';
 export * from './territorialDefenseGrant.js';

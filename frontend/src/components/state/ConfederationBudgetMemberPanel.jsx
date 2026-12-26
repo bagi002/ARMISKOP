@@ -1,23 +1,24 @@
 import { confederationDeskPath } from '../../utils/confederationDeskUi';
 import { describeDraftBlocker } from '../../utils/budgetShareDraftUi';
 import {
-  MAX_CONTRIBUTION, describeCompliance, describeMemberResors, describeRecommendationChanges, describeStatus, hasNoOwnBudget
+  MAX_CONTRIBUTION, describeMemberResors, describeRecommendationChanges, describeStatus, hasNoOwnBudget
 } from '../../utils/confederationBudgetRequestUi';
 import { Chip, GameButton } from '../ui';
 import BudgetRequestFields from './BudgetRequestFields';
 import BudgetShareEditor from './BudgetShareEditor';
+import RecommendationFulfilment from './RecommendationFulfilment';
 
 function LatestRequest({ latest }) {
   if (!latest) return null;
-  const compliance = describeCompliance(latest);
   return (
     <div className="ks-kf-rec-latest">
       <div className="budget-request-compliance">
         <span className="ks-kf-rec-label">Posljednja preporuka:</span>
         <Chip tone={describeStatus(latest).tone}>Potez {latest.createdTurn}</Chip>
         {latest.customShares ? <Chip tone="gold">Zadato ručno</Chip> : null}
-        <Chip tone={compliance.tone} title={compliance.hint}>{compliance.label}</Chip>
       </div>
+      <p className="ks-kf-rec-fulfilment"><span className="ks-kf-rec-label">Republika ispunjava:</span> <RecommendationFulfilment request={latest} detailed /></p>
+      {latest.uptake ? <p>{latest.uptake.text}</p> : null}
       {latest.rows?.length ? <p className="ui-muted">{describeRecommendationChanges(latest.rows)}</p> : null}
       {latest.note ? <p className="ks-kf-rec-latest-note">Poruka: {latest.note}</p> : null}
     </div>

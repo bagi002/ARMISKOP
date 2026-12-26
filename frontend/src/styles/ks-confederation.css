@@ -134,6 +134,17 @@
 .ks-kf-rec-latest { display: grid; gap: 4px; padding-top: 8px; border-top: 1px solid var(--ks-linija); font-size: calc(14px * var(--ks-slovo)); }
 .ks-kf-rec-latest p { margin: 0; }
 .ks-kf-rec-latest-note { color: var(--ks-tekst); }
+.ks-kf-fulfilment { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; font-size: calc(15px * var(--ks-slovo)); }
+td .ks-kf-fulfilment { justify-content: flex-end; }
+.ks-kf-fulfilment .ui-fill-bar { width: 72px; }
+.ks-kf-fulfilment strong { font-variant-numeric: tabular-nums; }
+.ks-kf-fulfilment .is-good { color: var(--ks-dobar); }
+.ks-kf-fulfilment .is-warn { color: var(--ks-paznja); }
+.ks-kf-fulfilment .is-bad { color: var(--ks-los); }
+.ks-kf-fulfilment .ui-fill-bar.waiting .ui-fill-value { fill: var(--ks-tih); }
+.ks-kf-fulfilment small { flex-basis: 100%; font-size: calc(14px * var(--ks-slovo)); color: var(--ks-tih); }
+.ks-kf-rec-fulfilment { display: flex; align-items: baseline; gap: 8px; }
+.ks-kf-rec-fulfilment .ks-kf-rec-label, .budget-recommendation-check .budget-recommendation-label { flex-shrink: 0; }
 .ks-kf-history-detail { display: grid; gap: 2px; }
 .ks-kf-history-detail small { font-size: calc(14px * var(--ks-slovo)); color: var(--ks-tekst); }
 .ks-kf-finance-panel .budget-recommendation-note { margin: 6px 0; font-size: calc(15px * var(--ks-slovo)); }

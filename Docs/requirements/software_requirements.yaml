@@ -16331,20 +16331,20 @@
     Industrija x(1 + 0.8 d), Vojska x(1 - 0.3 d) (pri doprinosu 50%: x1.4, x1.4
     i x0.85). Republika dobija najvise jednu preporuku po potezu; nova
     preporuka zamjenjuje raniju neprovjerenu (njena provjera otpada, ishod
-    void). Preporuka koja jos vazi mnozi situacione faktore budzeta republike
-    (REQ-SW-715), pa AI premijer republike vise ulaze u preporucene kase i
-    tako zajedno sa KF daje efekat kao da KF upravlja cijelim budzetom. Vlada u
-    egzilu se ne mijenja.
+    void). Koliko AI vlada republike prati vazecu preporuku odredjuje
+    REQ-SW-1498 (Issue #1120): republika koja je prati cijelu zajedno sa KF
+    daje efekat kao da KF upravlja cijelim budzetom. Vlada u egzilu se ne
+    mijenja.
 
 - id: REQ-SW-857
   name: Republika ne odgovara na budzetsku preporuku KF
   status: In Review
   refines: REQ-011
   description: >
-    Issue #337, izmijenjeno Issue #351. Budzetska preporuka KF je samo
-    obavjestenje: republika je ne prihvata niti odbija. AI premijer republike
-    (AI drzava ili ukljucen premier.budget) uvazava svaku vazecu preporuku
-    (REQ-SW-856); igrac je vidi na Ekonomiji republike (REQ-SW-880) i sam
+    Issue #337, izmijenjeno Issue #351 i #1120. Budzetska preporuka KF je samo
+    obavjestenje: republika na nju ne odgovara. AI vlada republike (AI drzava
+    ili ukljucen premier.budget) je prati koliko zeli i koliko moze, a smije je
+    i potpuno preskociti (REQ-SW-1498); igrac je vidi na Ekonomiji republike (REQ-SW-880) i sam
     odlucuje o raspodjeli. Stare odluke na cekanju (prije #351) se mogu
     potvrditi ili odbiti bez ikakve posljedice.
 
@@ -16371,9 +16371,10 @@
     Automatska preporuka obuhvata infrastrukturu i fabrike, a obrazovanje kada
     ga preporuka za obrazovanje (REQ-SW-875) trazi. Faktor kase je
     1 + pojacanje x d (d = zadrzani udio): infrastruktura i industrija 0.8,
-    obrazovanje po preporuci; vojska uvijek x(1 - 0.3 d). Vazeca preporuka
-    mnozi sve te faktore u situaciji budzeta AI premijera republike. Payload
-    pamti raspodjelu republike pri slanju (baselineShares) i potez provjere
+    obrazovanje po preporuci; vojska uvijek x(1 - 0.3 d). Faktori odredjuju
+    preporucenu raspodjelu (REQ-SW-879), a ne tezine vlade republike
+    (REQ-SW-1498). Payload pamti raspodjelu republike pri slanju
+    (baselineShares), osnovu za ocjenu (anchorShares) i potez provjere
     (checkTurn = potez slanja + ciklus budzeta republike, podrazumijevano 4).
     Pravilo placanja doprinosa (REQ-SW-739) se ne mijenja.
 
@@ -16410,21 +16411,18 @@
     ih odrzava KF) ide u opis zahtjeva i u panel KF.
 
 - id: REQ-SW-876
-  name: Provjera da li republika slijedi budzetsku preporuku KF
+  name: Ocjena koliko republika ispunjava budzetsku preporuku KF
   status: In Review
   refines: REQ-011
   description: >
-    Issue #345, izmijenjeno Issue #351. U svakom potezu, poslije budzeta
-    premijera (faza before), provjeravaju se primljene preporuke ciji je
-    potez provjere dosao (i bar potez poslije slanja). Poredi se zbir
-    procenata preporucenih kasa u raspodjeli republike sa zbirom pri slanju.
-    Slijedi: rast bar 1 poen po kasi ili zbir vec na preporucenom nivou (zbir
-    preporucenih procenata tih kasa; za starije zahtjeve podrazumijevani
-    procenat x faktor). Djelimicno: rast manji od toga. Ne slijedi: bez rasta.
-    Ishod se cuva u payload-u preporuke (provjera jednom) i vidi u panelu KF,
-    na kartici republike i u izvjestaju budzeta premijera KF; nema dogadjaja
-    odnosa ni posljedica (REQ-SW-858). Republika koja je izasla iz KF se ne
-    provjerava.
+    Issue #345, izmijenjeno Issue #351 i #1120. U svakom potezu, poslije budzeta
+    premijera (faza before), ocjenjuju se primljene preporuke ciji je potez
+    provjere dosao (i bar potez poslije slanja). Ocjena je procenat puta od
+    osnove do preporucenih procenata kasa (REQ-SW-1498); za starije zahtjeve
+    bez raspodjele cilj je podrazumijevani procenat x faktor. Ocjena se cuva u
+    payload-u preporuke (jednom) i vidi u panelu KF, na kartici republike i u
+    izvjestaju budzeta premijera KF; nema dogadjaja odnosa ni posljedica
+    (REQ-SW-858). Republika koja je izasla iz KF se ne ocjenjuje.
 
 - id: REQ-SW-877
   name: Bez kazni za neslijedjenje budzetske preporuke KF
@@ -16434,7 +16432,7 @@
     Issue #345, izmijenjeno Issue #351 (odluka vlasnika: bez posljedica).
     Ranije kazne za oglusivanje i neispunjen zahtjev (-3/-4 i -2 po
     oglusivanju zaredom) su ukinute, kao i brojanje oglusivanja zaredom.
-    Neslijedjenje preporuke se samo biljezi kao informacija (REQ-SW-876).
+    Ispunjenje preporuke se samo biljezi kao procenat (REQ-SW-876).
 
 - id: REQ-SW-878
   name: Panel budzetskih preporuka na Ekonomiji KF
@@ -16445,13 +16443,13 @@
     Konfederacija), ispod pravila republika, kartica "Budzetske preporuke
     republikama" (GET .../confederation-budget-requests) prikazuje za svaku
     republiku doprinos, raspodjelu (infrastruktura, fabrike, obrazovanje),
-    posljednju preporuku (potez, da li je republika slijedi i kratak opis
+    posljednju preporuku (potez, procenat ispunjenja i kratak opis
     promjena raspodjele, npr. "infrastruktura 15->21%"), preporuku za
     obrazovanje i univerzitete i izbor kasa (preporucene oznacene sa *) sa
     dugmetom "Posalji preporuku"; razlog blokade se prikazuje umjesto dugmeta.
     Ispod je istorija posljednjih 12 preporuka (kase, preporucena raspodjela,
-    slijedi li je republika). Napomena pravila kaze da se preporuka ne
-    prihvata niti odbija i da nema posljedica na odnos. Clanica i posmatrac
+    procenat ispunjenja). Napomena pravila kaze da preporuka nije obaveza,
+    da je vlada prati koliko zeli i moze i da nema posljedica na odnos. Clanica i posmatrac
     vide karticu samo za citanje. Stil prati full-screen meni (DashCard,
     DataTable, Chip), samo za PC.
 
@@ -16486,8 +16484,9 @@
     da je istekla), napomenu da je to samo preporuka bez prihvatanja,
     odbijanja i posljedica, oznake smanjenja ulaganja KF (npr.
     "Infrastruktura -75%") i tabelu Kasa / Sada / Preporuka KF / Razlika za
-    svih 5 kasa (rast zeleno, pad crveno), napomenu za obrazovanje i ishod
-    provjere (REQ-SW-876) kad postoji. Bez preporuke kartica se ne prikazuje.
+    svih 5 kasa (rast zeleno, pad crveno; dok preporuka vazi, "Sada" je
+    sadasnja raspodjela), napomenu za obrazovanje, procenat ispunjenja
+    (REQ-SW-876) i razlog AI vlade (REQ-SW-1498). Bez preporuke kartica se ne prikazuje.
     Stil prati full-screen meni (DashCard, DataTable, Chip), samo za PC.
 
 - id: REQ-SW-881
@@ -21536,3 +21535,25 @@
     u RV i PVO zove „Pukovi i brigade“. Spisak „Formacije“ uz kartu navodi i jedinice bez formacije, sa bojom prostora i gradom u
     kojem su. Na glavnoj mapi klik na takvu jedinicu iscrtava njenu zonu odgovornosti, istu kao na karti vojske.
     Prostor se i dalje zadaje samo formaciji, pa se granica jedinice bez formacije ne pomjera mišem.
+
+- id: REQ-SW-1498
+  name: Republika prati preporuku KF koliko želi i može, a ekran pokazuje procenat
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #1120. Dopuna REQ-SW-857, REQ-SW-876 i REQ-SW-878. AI vlada republike ne mora prihvatiti ništa iz budžetske preporuke
+    KF. Najprije sama napravi svoju raspodjelu po svojim potrebama, pa je pomjeri ka preporuci za onaj dio koji želi i može.
+    Koliko želi (0 do 100%): 70% odanost KF (obrnuto od separatizma, REQ-SW-671) i 30% odnos republike i KF; ispod 0,25 zbira
+    volja je 0%, od 0,80 je 100%. Separatistička republika zato preporuku potpuno preskoči, a lojalna je prati cijelu.
+    Koliko može: kasa se ne smanjuje ispod obaveza ciklusa ni ispod namjenske rezerve, Vojska se ne smanjuje dok je republika u
+    ratu, a kasa čiji ministar nema gdje da uloži novac ne dobija više od njegove želje. Ko više nije u toj KF, ne prati je.
+    Odluka (volja, pomjereni poeni i ograničenja) čuva se uz preporuku i piše u izvještaju budžeta premijera republike.
+    Ispunjenje je procenat, a ne „slijedi / ne slijedi“: koliki je dio puta od osnove do preporučenih procenata republika prešla,
+    ponderisan veličinom tražene promjene; kasa preko preporuke ne pokriva drugu koja zaostaje. Automatska preporuka ocjenjuje
+    kase koje KF prepušta republici, a zadati procenti svih pet kasa u oba smjera. Dok preporuka važi, procenat prati sadašnju
+    raspodjelu; konačna ocjena se upisuje poslije jednog budžetskog ciklusa republike, i kad u tom potezu stigne nova preporuka.
+    Osnova ostaje ista dok republika prati preporuku, pa KF ne traži novo povećanje na već povećane procente.
+    KF na „Budžet republika“ u spisku vidi kolonu „Ispunjava“ (procenat i traka), a kod republike i u poslatim preporukama i
+    kase „od → sada (preporuka)“ sa rokom ocjene; ispod stoji koliko vlada želi da prati preporuku i šta je ograničava. Republika
+    isto vidi na kartici preporuke. Ocjene iz ranijih partija prikazuju se kao procenat iz sačuvanih brojeva. Nema prihvatanja,
+    kazni ni posljedica na odnos.
