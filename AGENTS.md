@@ -74,7 +74,7 @@ Za svaki dobijeni prompt zahtjev, AI agent mora izvršiti sledeće korake u nave
 - **Zabranjeno:** `git reset --hard`, force-push koji prepisuje historiju, discard tudjeg necommitovanog rada. Detalji: `CONTRIBUTING.md`.
 - **In-game Podrska:** Esc → Podrska → `POST /api/feedback` kreira **GitHub Issue** sa type+priority (token ili `gh auth`). MD u `Docs/feedback/` je legacy/arhiva.
 - **Testovi:** novi test ide u `backend/test/unit`, `integration` ili `qa` prema onome što koristi (REQ-SW-1465); pogrešan nivo obara statičku analizu. Prije PR-a: `npm --prefix backend run test:izmjene` i `node ci/staticka.mjs`.
-- **CI i izdanje:** zabilježi rezultate provjera. Ako CI poslovi nisu pokrenuti zbog problema sa servisom, zabilježi uzrok i rezultate dostupnih lokalnih provjera i nastavi. Izdanje ide kroz PR iz `dev` u `main`, pa tag i GitHub Release na spojenom commitu. `start.sh` uvijek ispisuje verziju sa **`main`** (`VERSION`).
+- **CI i izdanje:** zabilježi rezultate provjera. Ako CI poslovi nisu pokrenuti zbog problema sa servisom, zabilježi uzrok i rezultate dostupnih lokalnih provjera i nastavi. Izdanje ide kroz workflow `Izdanje` (REQ-SW-1468): ručno pokretanje ili PR iz `dev` u `main` sa novim `VERSION`; tag i GitHub Release pravi workflow, ne agent. `start.sh` uvijek ispisuje verziju sa **`main`** (`VERSION`).
 - **Suggestion / nejasan bug / nesiguran improvement:** ostavi Issue otvoren, pitaj čoveka u Issue komentaru — ne implementiraj u magli.
 - **Regresija:** novi Issue sa linkom na stari (`Fixes`/`Related`) i kratkim „zašto prvi fix nije držao“.
 - Full guide: `CONTRIBUTING.md`. Legacy board: `http://localhost:3001/feedback-board/`.

@@ -61,7 +61,7 @@ Rules:
 3. Which agent did the work may appear **only in the PR description** — never in the branch name.
 4. Open a PR **into `dev`** (agent **creates** the PR).
 5. Agents open and merge PRs within the assigned work and update linked issues. These steps require no separate owner approval.
-6. For an assigned release, open and merge the `dev` → `main` PR, then publish the GitHub Release from a tag on the merged commit.
+6. For an assigned release, run the **Izdanje** workflow (see “Noćna provjera i izdanje”). It verifies `dev`, merges it into `main`, tags and publishes. Do not tag or publish by hand.
 7. During transition, `master` may still exist; prefer `main` / `dev`.
 
 ## Work model (Issue → PR)
@@ -99,6 +99,15 @@ ti izvori; `Docs/sphinx/_gen` i `Docs/build` nastaju pri gradnji.
 - Test se veže za zahtjev kad u naslovu ili komentaru navede oznaku, npr. `REQ-SW-1465`.
 - Novu cjelinu u PUML fajlu počni sa `== REQ-SW-N: naslov ==` (runtime) ili `' REQ-SW-N: naslov` (block, class).
 - YAML vrijednost koja sadrži `: ` stavi pod navodnike.
+
+## Noćna provjera i izdanje
+
+- **Noćna provjera** svake noći pokreće sve provjere na `dev` i `main`. Pad otvara tiket sa oznakom `nocna-provjera`, a prolaz ga zatvara.
+- **Izdanje:** Actions → **Izdanje** → *Run workflow* → vrsta (minor, patch, major). Uključi **Proba** za sve provjere i pregled
+  izmjena bez objave. Workflow provjerava `dev`, podiže verziju, spaja `dev` u `main`, pravi tag i GitHub Release i objavljuje dokumentaciju.
+- Ako `dev` mijenja `.github/workflows`, izdanje ide kroz PR: `node ci/izdanje.mjs podigni 2.26.0` na radnoj grani, PR u `dev`,
+  pa PR `dev` → `main`. Objava se poslije spajanja pokreće sama. Isto važi kad više voliš izdanje kroz PR.
+- Bilješke nastaju iz naslova commit-a, zato naslov piši kao rečenicu za igrača i završi ga brojem tiketa: `(#123)`.
 
 ## PR review (agents)
 

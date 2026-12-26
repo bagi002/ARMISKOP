@@ -1,0 +1,184 @@
+# Objava nove verzije (REQ-SW-1468). Dva puta do izdanja:
+#   ručno: Actions → Izdanje → Run workflow → vrsta izdanja; sam podiže verziju i spaja dev u main
+#   PR dev → main u kojem je već podignut VERSION: izdanje se objavljuje poslije spajanja
+name: Izdanje
+
+on:
+  workflow_dispatch:
+    inputs:
+      vrsta:
+        description: Koji dio verzije raste (major.minor.patch)
+        type: choice
+        options: [minor, patch, major]
+        default: minor
+      proba:
+        description: 'Proba: sve provjere i pregled izmjena, bez objave'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: [VERSION]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: izdanje
+  cancel-in-progress: false
+
+jobs:
+  priprema:
+    name: Priprema
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      verzija: ${{ steps.verzija.outputs.verzija }}
+      commit: ${{ steps.verzija.outputs.commit }}
+      nastavi: ${{ steps.verzija.outputs.nastavi }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'dev' || github.sha }}
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: ci
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Odredi verziju i pregledaj izmjene
+        id: verzija
+        env:
+          VRSTA: ${{ inputs.vrsta }}
+          PROBA: ${{ inputs.proba }}
+        run: |
+          prethodni="$(git describe --tags --abbrev=0 --match 'v*' origin/main 2>/dev/null || true)"
+          if [ -n "$VRSTA" ]; then verzija="$(node ci/izdanje.mjs sljedeca "$VRSTA")"; else verzija="$(cat VERSION)"; fi
+          nastavi=true
+          if git rev-parse -q --verify "refs/tags/v$verzija" >/dev/null; then
+            if [ -n "$VRSTA" ]; then echo "::error::Izdanje v$verzija već postoji."; exit 1; fi
+            nastavi=false
+          fi
+          # GitHub ne dozvoljava ugrađenom tokenu da na granu upiše izmjenu workflow-a.
+          if [ -n "$VRSTA" ] && [ "$PROBA" != "true" ] && ! git diff --quiet origin/main...HEAD -- .github/workflows; then
+            echo "::error::dev mijenja .github/workflows, a to se na main spaja samo kroz PR. Prvo spoji PR iz dev u main, pa ponovo pokreni izdanje."
+            exit 1
+          fi
+          {
+            echo "verzija=$verzija"
+            echo "commit=$(git rev-parse HEAD)"
+            echo "nastavi=$nastavi"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "# ARMISKOP $verzija"
+            if [ "$nastavi" = "false" ]; then echo "Tag v$verzija već postoji, nema šta da se objavi."; fi
+            node ci/izdanje.mjs biljeske "$prethodni" | tail -n +2
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  provjere:
+    name: Provjere
+    needs: priprema
+    if: needs.priprema.outputs.nastavi == 'true'
+    uses: ./.github/workflows/provjere.yml
+    with:
+      ref: ${{ needs.priprema.outputs.commit }}
+      oznaka: izdanje
+      verzija: ${{ needs.priprema.outputs.verzija }}
+
+  objava:
+    name: Verzija, tag i GitHub Release
+    needs: [priprema, provjere]
+    if: ${{ !inputs.proba }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERZIJA: ${{ needs.priprema.outputs.verzija }}
+      COMMIT: ${{ needs.priprema.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'dev' || github.sha }}
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            ci
+            backend/src/config
+            frontend/src/api
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Podigni verziju i spoji dev u main
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$COMMIT" ]; then
+            echo "::error::dev se promijenio dok su provjere trajale. Pokreni izdanje ponovo."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c dev-izdanje
+          node ci/izdanje.mjs podigni "$VERZIJA"
+          git commit -am "Pripremi izdanje ARMISKOP $VERZIJA"
+          git switch -c main-izdanje origin/main
+          git merge --no-ff dev-izdanje -m "Izdanje $VERZIJA"
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: '{igra,dokumentacija}-izdanje'
+          path: ${{ runner.temp }}
+      - name: Napravi bilješke i pakete
+        run: |
+          prethodni="$(git describe --tags --abbrev=0 --match 'v*' HEAD^1 2>/dev/null || true)"
+          mkdir -p "$RUNNER_TEMP/paket"
+          node ci/izdanje.mjs biljeske "$prethodni" > "$RUNNER_TEMP/biljeske.md"
+          {
+            echo; echo "## Provjere"; echo
+            echo "Statička analiza, svi testovi, build sa probom pokretanja i dokumentacija su prošli: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo; echo "Dokumentacija: https://bagi002.github.io/ARMISKOP/dokumentacija/"
+          } >> "$RUNNER_TEMP/biljeske.md"
+          tar -czf "$RUNNER_TEMP/paket/armiskop-$VERZIJA-frontend.tar.gz" -C "$RUNNER_TEMP/igra-izdanje" .
+          tar -czf "$RUNNER_TEMP/paket/armiskop-$VERZIJA-dokumentacija.tar.gz" -C "$RUNNER_TEMP/dokumentacija-izdanje" .
+      # Grane i tag stižu zajedno ili nikako, pa neuspjela objava ne ostavlja pola izdanja.
+      - name: Objavi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git tag "v$VERZIJA"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            git push --atomic origin dev-izdanje:dev main-izdanje:main "refs/tags/v$VERZIJA"
+          else
+            git push origin "refs/tags/v$VERZIJA"
+          fi
+          gh release create "v$VERZIJA" "$RUNNER_TEMP"/paket/* --verify-tag --latest \
+            --title "ARMISKOP $VERZIJA" --notes-file "$RUNNER_TEMP/biljeske.md"
+
+  stranice:
+    name: Dokumentacija na GitHub Pages
+    needs: [priprema, objava]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: stranice
+      - uses: actions/download-artifact@v8
+        with:
+          name: dokumentacija-izdanje
+          path: nova
+      # Mijenja se samo folder dokumentacija/; ranije objavljene analize ostaju na svojim adresama.
+      - name: Zamijeni folder dokumentacija/
+        env:
+          VERZIJA: ${{ needs.priprema.outputs.verzija }}
+        run: |
+          rm -rf stranice/dokumentacija
+          mv nova stranice/dokumentacija
+          cd stranice
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dokumentacija
+          if git diff --cached --quiet; then echo "Dokumentacija je ista kao prije."; exit 0; fi
+          git commit -m "Dokumentacija za ARMISKOP $VERZIJA"
+          git push origin HEAD:gh-pages

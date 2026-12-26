@@ -7131,6 +7131,13 @@ class NivoTesta1465 <<ci/nivoi.mjs>> {
 }
 PlanProvjera1465 --> GrafZavisnosti1465
 NivoTesta1465 --> GrafZavisnosti1465 : samo uvozi
+' REQ-SW-1468: verzija i bilješke izdanja
+class AlatIzdanja1468 <<ci/izdanje.mjs>> {
+  +nextVersion(current, kind)
+  +setPackageVersion() / setReadmeVersion()
+  +formatNotes(subjects, version)
+}
+AlatIzdanja1468 ..> DeliveryRecord724 : releaseTag
 ' REQ-SW-1466: objekti dokumentacije
 class HighLevelZahtjev1466 <<req>> {
   +id, title, status

@@ -2814,6 +2814,20 @@ TestLevels1465 --> SphinxDocs1466 : test
 SphinxDocs1466 --> PlantUml1466
 Ci724 --> SphinxDocs1466 : gradnja na PR-u
 SphinxDocs1466 --> DocsPages1466 : pri izdanju
+' REQ-SW-1467 / REQ-SW-1468: noćna provjera i izdanje
+component "provjere.yml\n(zajednički koraci)" as SharedChecks1467
+component "Noćna provjera\n(dev i main, sve provjere)" as Nightly1467
+component "ci/nocni-tiket.sh" as NightlyIssue1467
+component "Izdanje\n(ručno ili nov VERSION na main)" as ReleaseFlow1468
+component "ci/izdanje.mjs\n(verzija i bilješke)" as ReleaseTool1468
+Ci724 --> SharedChecks1467 : samo ono na šta izmjena utiče
+Nightly1467 --> SharedChecks1467 : sve
+Nightly1467 --> NightlyIssue1467
+NightlyIssue1467 --> GhIssues724 : otvara, dopunjava i zatvara jedan tiket
+ReleaseFlow1468 --> SharedChecks1467 : sve
+ReleaseFlow1468 --> ReleaseTool1468
+ReleaseFlow1468 --> Release724 : tag, bilješke i paketi
+ReleaseFlow1468 --> DocsPages1466
 actor "Agent koji pregleda PR" as ReviewAgent724
 component "GitHub PR" as ReviewedPr724
 Branches724 --> ReviewedPr724 : PR u dev

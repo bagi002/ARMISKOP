@@ -15,7 +15,7 @@ REPOSITORY = "https://github.com/bagi002/ARMISKOP"
 
 project = "ARMISKOP"
 author = "ARMISKOP"
-release = version = (ROOT / "VERSION").read_text("utf-8").strip()
+release = version = os.environ.get("ARMISKOP_VERZIJA") or (ROOT / "VERSION").read_text("utf-8").strip()
 language = "sr@latin"
 extensions = ["sphinx_needs"]
 templates_path = ["sabloni"]

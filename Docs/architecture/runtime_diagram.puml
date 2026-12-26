@@ -1948,6 +1948,41 @@ Uml1466 --> Conf1466 : SVG ili broj linije sa greškom
 Conf1466 -> Needs1466 : req, sreq, arh i test sa vezama
 Needs1466 --> Build1466 : Docs/build/html
 
+== REQ-SW-1467: Noćna provjera ==
+participant "GitHub Actions: Noćna provjera" as Nightly1467
+participant "provjere.yml" as Shared1467
+participant "GitHub Issues" as NightIssues1467
+par
+  Nightly1467 -> Shared1467 : dev, sve provjere
+  Nightly1467 -> Shared1467 : main, sve provjere
+end
+alt neka provjera je pala
+  Nightly1467 -> NightIssues1467 : otvori ili dopuni „Noćna provjera ne prolazi“
+else sve prolazi
+  Nightly1467 -> NightIssues1467 : zatvori otvoreni tiket
+end
+
+== REQ-SW-1468: Izdanje nove verzije ==
+actor "Vlasnik ili agent isporuke" as Owner1468
+participant "GitHub Actions: Izdanje" as Flow1468
+participant "provjere.yml" as Shared1468
+participant "Git: dev, main, tag" as Git1468
+participant "GitHub Release" as Release1468
+participant "GitHub Pages" as Pages1468
+alt ručno pokretanje
+  Owner1468 -> Flow1468 : minor | patch | major, proba
+else PR dev -> main sa novim VERSION
+  Owner1468 -> Git1468 : spoji PR
+  Git1468 -> Flow1468 : push na main
+end
+Flow1468 -> Flow1468 : verzija, tag ne postoji, pregled izmjena
+Flow1468 -> Shared1468 : sve provjere
+opt nije proba
+  Flow1468 -> Git1468 : verzija + spajanje (samo ručno), tag; sve ili ništa
+  Flow1468 -> Release1468 : bilješke, frontend i dokumentacija
+  Flow1468 -> Pages1468 : zamijeni folder dokumentacija/
+end
+
 == REQ-SW-639: HTML tabla (Issues + legacy MD) ==
 actor "Covek" as Human639
 participant "start.sh" as Start639
