@@ -1,0 +1,47 @@
+REQ-005 · Kreiranje nove simulacije
+===================================
+
+.. req:: Kreiranje nove simulacije
+   :id: REQ-005
+   :status: In Review
+   :layout: zahtjev
+
+   Na stranici za kreiranje nove simulacije, korisnik treba da moze da:
+
+   - Unese naziv simulacije
+
+   - Dada odgovarajuce drzave i to za svaku unosi
+
+   - Naziv drzave
+
+   - POcetni Budzet drzave
+
+   - Teritorije drzave
+
+   - Bira pocetnu godinu simulacije
+
+   - Klikne na dugme "Kreiraj Simulaciju" da bi se simulacija kreirala i sacuvala u bazi podataka
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Stranica za kreiranje simulacije
+   :id: REQ-SW-004
+   :status: Finished
+   :refines: REQ-005
+
+   Implementirati stranicu za kreiranje simulacije sa unosom naziva, pocetne godine i automatskim dinamicnim unosom drzava bez posebnog dugmeta "Dodaj drzavu": cim je tekuca drzava kompletno popunjena, UI prikazuje naredno prazno polje. Obicna drzava ima naziv, budzet u EUR i teritoriju u km^2, gde je 1 km^2 jedna jedinica teritorije. Konfederaciju je moguce definisati vec pri kreiranju simulacije unosom naziva i budzeta holding drzave, kao i clanica konfederacije sa njihovim nazivom, pocetnim budzetom, teritorijom i procentom budzeta koji daju konfederaciji po potezu. Slanje podataka ide prema backend API-ju bez praznih nacrta drzava.
+
+.. sreq:: API i cuvanje simulacije u SQLite bazi
+   :id: REQ-SW-005
+   :status: Finished
+   :refines: REQ-005
+
+   Implementirati backend rute, servis i repozitorijum za validaciju i cuvanje simulacije i njenih drzava u SQLite bazu podataka uz semantiku: budzet u evrima i teritorija u km^2. API mora podrzati i inicijalno kreiranje konfederacije sa novokreiranim clanicama, pri cemu je konfederacija holding drzava bez sopstvene teritorije, a teritorija se dobija kao zbir teritorija njenih clanica.
+
+.. sreq:: Preusmeravanje nakon kreiranja simulacije
+   :id: REQ-SW-007
+   :status: Finished
+   :refines: REQ-005
+
+   Nakon uspesnog POST kreiranja simulacije, frontend mora automatski da preusmeri korisnika na pocetnu stranicu novokreirane simulacije (/simulations/:simulationId).

@@ -1,0 +1,1296 @@
+<!doctype html>
+<html class="no-js" lang="sr@latin" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Индекс" href="../../genindex.html"><link rel="search" title="Претрага" href="../../search.html"><link rel="next" title="Dijagram klasa · 3. dio od 11" href="klase-3.html"><link rel="prev" title="Dijagram klasa · 1. dio od 11" href="klase-1.html">
+
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>Dijagram klasa · 2. dio od 11 - ARMISKOP 2.26.0</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-data-viewer/jsonview.bundle.css?v=f6ef2277" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_core.css?v=f5b60a78" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_links.css?v=2150a916" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_style.css?v=92936fa5" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_toggle.css?v=5c6620df" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/needstable.css?v=7b67799e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/modern.css?v=c1bc121d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">ARMISKOP 2.26.0</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
+  
+  <span class="sidebar-brand-text">ARMISKOP 2.26.0</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Pretraga" name="q" aria-label="Pretraga">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../zahtjevi/index.html">Zahtjevi</a><input aria-label="Toggle navigation of Zahtjevi" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-001.html">REQ-001 · Tehnologije u aplikaciji</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-002.html">REQ-002 · Stil i dizajn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-003.html">REQ-003 · Funkcionalnosti</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-004.html">REQ-004 · Pocetna stranica</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-005.html">REQ-005 · Kreiranje nove simulacije</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-006.html">REQ-006 · Pocetna stranica simulacije</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-007.html">REQ-007 · Sledeci potez</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-008.html">REQ-008 · Kategorije nazoruzanja</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-009.html">REQ-009 · Naoruzanje</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-010.html">REQ-010 · Stranica "Drzave u simulaciji"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-011.html">REQ-011 · Drzava konfederacija</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-012.html">REQ-012 · Stranica "Vojske"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-013.html">REQ-013 · Stranica konkretne vojske</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-014.html">REQ-014 · Prebacivanje oruzija i grupa izmedju vojski</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-015.html">REQ-015 · Stranica "Vojni market"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-016.html">REQ-016 · Kreiranje novog naoruzanja</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-017.html">REQ-017 · Modernizacija naoruzanja</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-018.html">REQ-018 · Racunanje poena jedinica i drzava</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-019.html">REQ-019 · Stranica "Ratovi i bitke"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-020.html">REQ-020 · Stranica "UN"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-021.html">REQ-021 · Rezolucije UN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-022.html">REQ-022 · AI bot za upravljanje marketom naoruzanja</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-023.html">REQ-023 · Savez</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-024.html">REQ-024 · Stranica saveza</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-025.html">REQ-025 · Vojska saveza</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-026.html">REQ-026 · AI bot za upravljanje vojskom</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-027.html">REQ-027 · RAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-028.html">REQ-028 · Bitka</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-029.html">REQ-029 · Gubitci i racunice u bitkama</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-030.html">REQ-030 · Mirovni sporazum</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-031.html">REQ-031 · Teritorijalna mapa svijeta</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-032.html">REQ-032 · Mapa u ratovima i bitkama</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-033.html">REQ-033 · Nacionalnost stanovnistva</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-034.html">REQ-034 · Selidba stanovnistva izmedju drzava</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-035.html">REQ-035 · Drzava bez teritorije, ustanak i obnova drzave</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-036.html">REQ-036 · Multiplayer simulacija</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-037.html">REQ-037 · Ljudstvo, tipovi jedinica, formacijska tablica i puske</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-038.html">REQ-038 · Sabloni imenovanja jedinica</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-039.html">REQ-039 · NATO oznake jedinica</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-040.html">REQ-040 · Nova mapa sa detaljima i nivoima zuma</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-041.html">REQ-041 · Jedinice na mapi i kretanje</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-042.html">REQ-042 · Nove bitke (susret jedinica) i vazduhoplovne baze</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-043.html">REQ-043 · Diplomatija (odnosi, reputacija, sporazumi i ultimatumi)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-044.html">REQ-044 · Zajednicki okvir upravljanja drzavom (mandati v2)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-045.html">REQ-045 · Budzeti vojski i plate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-046.html">REQ-046 · General (AI upravljanje vojskom)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-047.html">REQ-047 · Ministar odbrane</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-048.html">REQ-048 · Premijer i godisnji budzet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-049.html">REQ-049 · Rat i mir iz vlade</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-050.html">REQ-050 · Ministar finansija i ministar unutrasnjih poslova</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zahtjevi/req-051.html">REQ-051 · Ministar spoljnih poslova</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">Arhitektura</a><input aria-label="Toggle navigation of Arhitektura" checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2 has-children"><a class="reference internal" href="blok.html">Blok dijagram</a><input aria-label="Toggle navigation of Blok dijagram" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="blok-1.html">Blok dijagram · 1. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="blok-2.html">Blok dijagram · 2. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="blok-3.html">Blok dijagram · 3. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="blok-4.html">Blok dijagram · 4. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="blok-5.html">Blok dijagram · 5. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="blok-6.html">Blok dijagram · 6. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="blok-7.html">Blok dijagram · 7. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="blok-8.html">Blok dijagram · 8. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="blok-9.html">Blok dijagram · 9. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="blok-10.html">Blok dijagram · 10. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="blok-11.html">Blok dijagram · 11. dio od 11</a></li>
+</ul>
+</li>
+<li class="toctree-l2 current has-children"><a class="reference internal" href="klase.html">Dijagram klasa</a><input aria-label="Toggle navigation of Dijagram klasa" checked="" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="klase-1.html">Dijagram klasa · 1. dio od 11</a></li>
+<li class="toctree-l3 current current-page"><a class="current reference internal" href="#">Dijagram klasa · 2. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="klase-3.html">Dijagram klasa · 3. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="klase-4.html">Dijagram klasa · 4. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="klase-5.html">Dijagram klasa · 5. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="klase-6.html">Dijagram klasa · 6. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="klase-7.html">Dijagram klasa · 7. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="klase-8.html">Dijagram klasa · 8. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="klase-9.html">Dijagram klasa · 9. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="klase-10.html">Dijagram klasa · 10. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="klase-11.html">Dijagram klasa · 11. dio od 11</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="tok.html">Dijagram toka</a><input aria-label="Toggle navigation of Dijagram toka" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="tok-1.html">Dijagram toka · 1. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tok-2.html">Dijagram toka · 2. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tok-3.html">Dijagram toka · 3. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tok-4.html">Dijagram toka · 4. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tok-5.html">Dijagram toka · 5. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tok-6.html">Dijagram toka · 6. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tok-7.html">Dijagram toka · 7. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tok-8.html">Dijagram toka · 8. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tok-9.html">Dijagram toka · 9. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tok-10.html">Dijagram toka · 10. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tok-11.html">Dijagram toka · 11. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tok-12.html">Dijagram toka · 12. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tok-13.html">Dijagram toka · 13. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tok-14.html">Dijagram toka · 14. dio od 14</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../testovi/index.html">Testovi</a><input aria-label="Toggle navigation of Testovi" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../testovi/unit.html">Unit testovi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../testovi/integration.html">Integracioni testovi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../testovi/qa.html">QA testovi</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../sljedivost.html">Sljedivost</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/bagi002/ARMISKOP">Izvorni kod</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/bagi002/ARMISKOP/issues">Tiketi</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/bagi002/ARMISKOP/releases">Izdanja</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="https://github.com/bagi002/ARMISKOP/blob/main/Docs/sphinx/_gen/arhitektura/klase-2.rst?plain=true" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div><div class="edit-this-page">
+  <a class="muted-link" href="https://github.com/bagi002/ARMISKOP/edit/main/Docs/sphinx/_gen/arhitektura/klase-2.rst" rel="edit" title="Edit this page">
+    <svg><use href="#svg-pencil"></use></svg>
+    <span class="visually-hidden">Edit this page</span>
+  </a>
+</div><div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="dijagram-klasa-2-dio-od-11">
+<h1>Dijagram klasa · 2. dio od 11<a class="headerlink" href="#dijagram-klasa-2-dio-od-11" title="Link to this heading">¶</a></h1>
+<div class="need_container docutils container" id="SNCB-69ac324f">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-4D8F2287">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-274..276: Prosirena hronika</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-4D8F2287" title="ARH-KLASE-4D8F2287">ARH-KLASE-4D8F2287</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-007.html#REQ-SW-274" title="ARH-KLASE-4D8F2287">REQ-SW-274</a>, <a class="reference internal" href="../zahtjevi/req-007.html#REQ-SW-275" title="ARH-KLASE-4D8F2287">REQ-SW-275</a>, <a class="reference internal" href="../zahtjevi/req-007.html#REQ-SW-276" title="ARH-KLASE-4D8F2287">REQ-SW-276</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 6379.</p>
+<img alt="Dijagram klasa: dio od linije 6379" loading="lazy" src="../../_images/klase-2e850a484613.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-0602ed28">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-68E4439F">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-277: Vojne vesti</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-68E4439F" title="ARH-KLASE-68E4439F">ARH-KLASE-68E4439F</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-007.html#REQ-SW-277" title="ARH-KLASE-68E4439F">REQ-SW-277</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 6414.</p>
+<img alt="Dijagram klasa: dio od linije 6414" loading="lazy" src="../../_images/klase-4566f30b39b3.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-68a1a13e">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-49015673">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-278: Fabrike, krediti, trgovina oruzjem i ulaganja</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-49015673" title="ARH-KLASE-49015673">ARH-KLASE-49015673</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-007.html#REQ-SW-278" title="ARH-KLASE-49015673">REQ-SW-278</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 6427.</p>
+<img alt="Dijagram klasa: dio od linije 6427" loading="lazy" src="../../_images/klase-abaf1aa090ee.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-06051660">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-22EB3C72">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-280..284: Uredjivacka pravila, diplomatija rata, trziste, politika, ekonomske serije</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-22EB3C72" title="ARH-KLASE-22EB3C72">ARH-KLASE-22EB3C72</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-007.html#REQ-SW-280" title="ARH-KLASE-22EB3C72">REQ-SW-280</a>, <a class="reference internal" href="../zahtjevi/req-007.html#REQ-SW-281" title="ARH-KLASE-22EB3C72">REQ-SW-281</a>, <a class="reference internal" href="../zahtjevi/req-007.html#REQ-SW-282" title="ARH-KLASE-22EB3C72">REQ-SW-282</a>, <a class="reference internal" href="../zahtjevi/req-007.html#REQ-SW-283" title="ARH-KLASE-22EB3C72">REQ-SW-283</a>, <a class="reference internal" href="../zahtjevi/req-007.html#REQ-SW-284" title="ARH-KLASE-22EB3C72">REQ-SW-284</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 6484.</p>
+<img alt="Dijagram klasa: dio od linije 6484" loading="lazy" src="../../_images/klase-c0e232526c1d.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-85642ed7">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-E2AF6038">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-285: fabrika sa najvecim ulaganjem poteza; REQ-SW-241: iznosi sa EUR</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-E2AF6038" title="ARH-KLASE-E2AF6038">ARH-KLASE-E2AF6038</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-007.html#REQ-SW-241" title="ARH-KLASE-E2AF6038">REQ-SW-241</a>, <a class="reference internal" href="../zahtjevi/req-007.html#REQ-SW-285" title="ARH-KLASE-E2AF6038">REQ-SW-285</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 6545.</p>
+<img alt="Dijagram klasa: dio od linije 6545" loading="lazy" src="../../_images/klase-bef6d8da69c1.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-c623dca6">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-55BAC173">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-244..251: Univerziteti i inzenjeri</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-55BAC173" title="ARH-KLASE-55BAC173">ARH-KLASE-55BAC173</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-244" title="ARH-KLASE-55BAC173">REQ-SW-244</a>, <a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-245" title="ARH-KLASE-55BAC173">REQ-SW-245</a>, <a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-246" title="ARH-KLASE-55BAC173">REQ-SW-246</a>, <a class="reference internal" href="../zahtjevi/req-007.html#REQ-SW-247" title="ARH-KLASE-55BAC173">REQ-SW-247</a>, <a class="reference internal" href="../zahtjevi/req-007.html#REQ-SW-248" title="ARH-KLASE-55BAC173">REQ-SW-248</a>, <a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-249" title="ARH-KLASE-55BAC173">REQ-SW-249</a>, <a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-250" title="ARH-KLASE-55BAC173">REQ-SW-250</a>, <a class="reference internal" href="../zahtjevi/req-007.html#REQ-SW-251" title="ARH-KLASE-55BAC173">REQ-SW-251</a>, <a class="reference internal" href="../zahtjevi/req-002.html#REQ-SW-572" title="ARH-KLASE-55BAC173">REQ-SW-572</a>, <a class="reference internal" href="../zahtjevi/req-002.html#REQ-SW-630" title="ARH-KLASE-55BAC173">REQ-SW-630</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 6558.</p>
+<img alt="Dijagram klasa: dio od linije 6558" loading="lazy" src="../../_images/klase-c868f57ca901.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-80c39226">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-C7E87F42">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-252: grupisani meni i putanja</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-C7E87F42" title="ARH-KLASE-C7E87F42">ARH-KLASE-C7E87F42</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-002.html#REQ-SW-252" title="ARH-KLASE-C7E87F42">REQ-SW-252</a>, <a class="reference internal" href="../zahtjevi/req-002.html#REQ-SW-572" title="ARH-KLASE-C7E87F42">REQ-SW-572</a>, <a class="reference internal" href="../zahtjevi/req-002.html#REQ-SW-598" title="ARH-KLASE-C7E87F42">REQ-SW-598</a>, <a class="reference internal" href="../zahtjevi/req-002.html#REQ-SW-599" title="ARH-KLASE-C7E87F42">REQ-SW-599</a>, <a class="reference internal" href="../zahtjevi/req-002.html#REQ-SW-600" title="ARH-KLASE-C7E87F42">REQ-SW-600</a>, <a class="reference internal" href="../zahtjevi/req-002.html#REQ-SW-632" title="ARH-KLASE-C7E87F42">REQ-SW-632</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 6698.</p>
+<img alt="Dijagram klasa: dio od linije 6698" loading="lazy" src="../../_images/klase-91f1b028f01f.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-31aefe46">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-D7415AE2">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-253: stranica grada u karticama (lista + detalj)</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-D7415AE2" title="ARH-KLASE-D7415AE2">ARH-KLASE-D7415AE2</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-253" title="ARH-KLASE-D7415AE2">REQ-SW-253</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 6729.</p>
+<img alt="Dijagram klasa: dio od linije 6729" loading="lazy" src="../../_images/klase-d613be5e178f.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-84d6d7a3">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-BF7B82EB">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-254: univerziteti sveta</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-BF7B82EB" title="ARH-KLASE-BF7B82EB">ARH-KLASE-BF7B82EB</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-254" title="ARH-KLASE-BF7B82EB">REQ-SW-254</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 6777.</p>
+<img alt="Dijagram klasa: dio od linije 6777" loading="lazy" src="../../_images/klase-cf289eb1f885.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-3ade77c2">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-BF16C49E">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-1070..1074 (#488): Atlas imenik obrazovanja</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-BF16C49E" title="ARH-KLASE-BF16C49E">ARH-KLASE-BF16C49E</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-002.html#REQ-SW-572" title="ARH-KLASE-BF16C49E">REQ-SW-572</a>, <a class="reference internal" href="../zahtjevi/req-002.html#REQ-SW-1070" title="ARH-KLASE-BF16C49E">REQ-SW-1070</a>, <a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-1071" title="ARH-KLASE-BF16C49E">REQ-SW-1071</a>, <a class="reference internal" href="../zahtjevi/req-002.html#REQ-SW-1072" title="ARH-KLASE-BF16C49E">REQ-SW-1072</a>, <a class="reference internal" href="../zahtjevi/req-002.html#REQ-SW-1073" title="ARH-KLASE-BF16C49E">REQ-SW-1073</a>, <a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-1074" title="ARH-KLASE-BF16C49E">REQ-SW-1074</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 6782.</p>
+<img alt="Dijagram klasa: dio od linije 6782" loading="lazy" src="../../_images/klase-4d8b29a6641a.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-00a721cc">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-DF2A4AAC">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-255: redizajn stranice drzave</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-DF2A4AAC" title="ARH-KLASE-DF2A4AAC">ARH-KLASE-DF2A4AAC</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-255" title="ARH-KLASE-DF2A4AAC">REQ-SW-255</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 6827.</p>
+<img alt="Dijagram klasa: dio od linije 6827" loading="lazy" src="../../_images/klase-9ee15f1528d0.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-3220d3bd">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-0D462915">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-256: vojni market sa karticama naoruzanja</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-0D462915" title="ARH-KLASE-0D462915">ARH-KLASE-0D462915</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-015.html#REQ-SW-256" title="ARH-KLASE-0D462915">REQ-SW-256</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 6870.</p>
+<img alt="Dijagram klasa: dio od linije 6870" loading="lazy" src="../../_images/klase-e53bdfc6d8e2.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-25b60e04">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-53847052">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-257: MMF predlozi odobreni rezolucijom</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-53847052" title="ARH-KLASE-53847052">ARH-KLASE-53847052</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-020.html#REQ-SW-257" title="ARH-KLASE-53847052">REQ-SW-257</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 6898.</p>
+<img alt="Dijagram klasa: dio od linije 6898" loading="lazy" src="../../_images/klase-a7876b9aa49e.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-24c3c66c">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-0035DD45">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-258: zajednicki imenik inzenjera i univerziteta</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-0035DD45" title="ARH-KLASE-0035DD45">ARH-KLASE-0035DD45</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-258" title="ARH-KLASE-0035DD45">REQ-SW-258</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 6910.</p>
+<img alt="Dijagram klasa: dio od linije 6910" loading="lazy" src="../../_images/klase-2aa33c4a0c48.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-4517f03e">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-9B0D72CB">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-259: stranica drzave kao komandni centar</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-9B0D72CB" title="ARH-KLASE-9B0D72CB">ARH-KLASE-9B0D72CB</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-259" title="ARH-KLASE-9B0D72CB">REQ-SW-259</a>, <a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-261" title="ARH-KLASE-9B0D72CB">REQ-SW-261</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 6949.</p>
+<img alt="Dijagram klasa: dio od linije 6949" loading="lazy" src="../../_images/klase-d6f2ef018634.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-3bd2ebce">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-84A6ABC5">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-260: usmerenje univerziteta (tezine vestina)</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-84A6ABC5" title="ARH-KLASE-84A6ABC5">ARH-KLASE-84A6ABC5</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-260" title="ARH-KLASE-84A6ABC5">REQ-SW-260</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 6983.</p>
+<img alt="Dijagram klasa: dio od linije 6983" loading="lazy" src="../../_images/klase-5fb3d456b876.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-0d5090f1">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-B8CCEA47">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-261: indeks znanja drzave</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-B8CCEA47" title="ARH-KLASE-B8CCEA47">ARH-KLASE-B8CCEA47</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-261" title="ARH-KLASE-B8CCEA47">REQ-SW-261</a>, <a class="reference internal" href="../zahtjevi/req-002.html#REQ-SW-630" title="ARH-KLASE-B8CCEA47">REQ-SW-630</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7006.</p>
+<img alt="Dijagram klasa: dio od linije 7006" loading="lazy" src="../../_images/klase-2a16044e4462.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-a87e7da4">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-4490ADEF">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-633: kompanije na UI kit</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-4490ADEF" title="ARH-KLASE-4490ADEF">ARH-KLASE-4490ADEF</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-002.html#REQ-SW-633" title="ARH-KLASE-4490ADEF">REQ-SW-633</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7030.</p>
+<img alt="Dijagram klasa: dio od linije 7030" loading="lazy" src="../../_images/klase-c7b31ef5ccb6.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-5ea22b1c">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-F759AA1C">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-634: trziste, tenderi i ugovori na UI kit</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-F759AA1C" title="ARH-KLASE-F759AA1C">ARH-KLASE-F759AA1C</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-002.html#REQ-SW-634" title="ARH-KLASE-F759AA1C">REQ-SW-634</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7058.</p>
+<img alt="Dijagram klasa: dio od linije 7058" loading="lazy" src="../../_images/klase-6753dbdb97a3.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-a49ff16e">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-AEAF21E2">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-635: stranica grada na UI kit</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-AEAF21E2" title="ARH-KLASE-AEAF21E2">ARH-KLASE-AEAF21E2</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-002.html#REQ-SW-635" title="ARH-KLASE-AEAF21E2">REQ-SW-635</a>, <a class="reference internal" href="../zahtjevi/req-002.html#REQ-SW-1327" title="ARH-KLASE-AEAF21E2">REQ-SW-1327</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7068.</p>
+<img alt="Dijagram klasa: dio od linije 7068" loading="lazy" src="../../_images/klase-31dd1d042476.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-5e40cf3c">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-A46BDCFA">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-636 / REQ-SW-724: Podrska → GitHub Issue</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-A46BDCFA" title="ARH-KLASE-A46BDCFA">ARH-KLASE-A46BDCFA</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-002.html#REQ-SW-636" title="ARH-KLASE-A46BDCFA">REQ-SW-636</a>, <a class="reference internal" href="../zahtjevi/req-002.html#REQ-SW-724" title="ARH-KLASE-A46BDCFA">REQ-SW-724</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7094.</p>
+<img alt="Dijagram klasa: dio od linije 7094" loading="lazy" src="../../_images/klase-c10afed8d4f8.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-fc236c92">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-4720720D">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-1465: plan provjera</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-4720720D" title="ARH-KLASE-4720720D">ARH-KLASE-4720720D</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-001.html#REQ-SW-1465" title="ARH-KLASE-4720720D">REQ-SW-1465</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7118.</p>
+<img alt="Dijagram klasa: dio od linije 7118" loading="lazy" src="../../_images/klase-7597a464c00a.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-b61604c0">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-38F82CC9">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-1468: verzija i bilješke izdanja</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-38F82CC9" title="ARH-KLASE-38F82CC9">ARH-KLASE-38F82CC9</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-001.html#REQ-SW-1468" title="ARH-KLASE-38F82CC9">REQ-SW-1468</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7134.</p>
+<img alt="Dijagram klasa: dio od linije 7134" loading="lazy" src="../../_images/klase-0344dcc9910a.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-81d5a855">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-F4C47580">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-1466: objekti dokumentacije</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-F4C47580" title="ARH-KLASE-F4C47580">ARH-KLASE-F4C47580</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-002.html#REQ-SW-630" title="ARH-KLASE-F4C47580">REQ-SW-630</a>, <a class="reference internal" href="../zahtjevi/req-001.html#REQ-SW-1466" title="ARH-KLASE-F4C47580">REQ-SW-1466</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7141.</p>
+<img alt="Dijagram klasa: dio od linije 7141" loading="lazy" src="../../_images/klase-1eab3add21c9.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-b9978585">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-715D27D4">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-262: knjiga rashoda drzave po potezu</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-715D27D4" title="ARH-KLASE-715D27D4">ARH-KLASE-715D27D4</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-007.html#REQ-SW-262" title="ARH-KLASE-715D27D4">REQ-SW-262</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7209.</p>
+<img alt="Dijagram klasa: dio od linije 7209" loading="lazy" src="../../_images/klase-09fa6ee023a6.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-a067fb8d">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-64B48325">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-263 / REQ-SW-264: kartica Ekonomija na stranici drzave</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-64B48325" title="ARH-KLASE-64B48325">ARH-KLASE-64B48325</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-263" title="ARH-KLASE-64B48325">REQ-SW-263</a>, <a class="reference internal" href="../zahtjevi/req-020.html#REQ-SW-264" title="ARH-KLASE-64B48325">REQ-SW-264</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7223.</p>
+<img alt="Dijagram klasa: dio od linije 7223" loading="lazy" src="../../_images/klase-45155ae1ebea.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-fab0c2a3">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-8929048B">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-265: knjiga prihoda drzave i grupe za krug</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-8929048B" title="ARH-KLASE-8929048B">ARH-KLASE-8929048B</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-265" title="ARH-KLASE-8929048B">REQ-SW-265</a>, <a class="reference internal" href="../zahtjevi/req-013.html#REQ-SW-271" title="ARH-KLASE-8929048B">REQ-SW-271</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7269.</p>
+<img alt="Dijagram klasa: dio od linije 7269" loading="lazy" src="../../_images/klase-f048c74d31fd.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-17edfc15">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-C40B1C46">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-268: rezervni sastav jedinice</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-C40B1C46" title="ARH-KLASE-C40B1C46">ARH-KLASE-C40B1C46</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-013.html#REQ-SW-268" title="ARH-KLASE-C40B1C46">REQ-SW-268</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7333.</p>
+<img alt="Dijagram klasa: dio od linije 7333" loading="lazy" src="../../_images/klase-a9d90d1be91d.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-690cf582">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-3B922559">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-270: zaglavlje stranice vojske i dijagram</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-3B922559" title="ARH-KLASE-3B922559">ARH-KLASE-3B922559</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-013.html#REQ-SW-270" title="ARH-KLASE-3B922559">REQ-SW-270</a>, <a class="reference internal" href="../zahtjevi/req-013.html#REQ-SW-482" title="ARH-KLASE-3B922559">REQ-SW-482</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7359.</p>
+<img alt="Dijagram klasa: dio od linije 7359" loading="lazy" src="../../_images/klase-812deff2c995.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-7a229e6e">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-321E2AC0">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-271: pod-kartice, stablo jedinica i bocni panel naoruzanja</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-321E2AC0" title="ARH-KLASE-321E2AC0">ARH-KLASE-321E2AC0</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-013.html#REQ-SW-271" title="ARH-KLASE-321E2AC0">REQ-SW-271</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7364.</p>
+<img alt="Dijagram klasa: dio od linije 7364" loading="lazy" src="../../_images/klase-f6bb4d06a3ab.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-849eba37">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-78B6CD58">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-269: sledeci obracun, prilivi od kredita i odrzavanje po naoruzanju</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-78B6CD58" title="ARH-KLASE-78B6CD58">ARH-KLASE-78B6CD58</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-269" title="ARH-KLASE-78B6CD58">REQ-SW-269</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7411.</p>
+<img alt="Dijagram klasa: dio od linije 7411" loading="lazy" src="../../_images/klase-7b9a4f60ac68.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-cd5e7147">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-6AADEB7F">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-287..292: tenderi drzave</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-6AADEB7F" title="ARH-KLASE-6AADEB7F">ARH-KLASE-6AADEB7F</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-015.html#REQ-SW-287" title="ARH-KLASE-6AADEB7F">REQ-SW-287</a>, <a class="reference internal" href="../zahtjevi/req-022.html#REQ-SW-288" title="ARH-KLASE-6AADEB7F">REQ-SW-288</a>, <a class="reference internal" href="../zahtjevi/req-015.html#REQ-SW-289" title="ARH-KLASE-6AADEB7F">REQ-SW-289</a>, <a class="reference internal" href="../zahtjevi/req-022.html#REQ-SW-290" title="ARH-KLASE-6AADEB7F">REQ-SW-290</a>, <a class="reference internal" href="../zahtjevi/req-022.html#REQ-SW-291" title="ARH-KLASE-6AADEB7F">REQ-SW-291</a>, <a class="reference internal" href="../zahtjevi/req-015.html#REQ-SW-292" title="ARH-KLASE-6AADEB7F">REQ-SW-292</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7449.</p>
+<img alt="Dijagram klasa: dio od linije 7449" loading="lazy" src="../../_images/klase-5a4347f6fcc4.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-7f25b056">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-70BD3373">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-293: tender iz modala nabavke vojske</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-70BD3373" title="ARH-KLASE-70BD3373">ARH-KLASE-70BD3373</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-015.html#REQ-SW-293" title="ARH-KLASE-70BD3373">REQ-SW-293</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7507.</p>
+<img alt="Dijagram klasa: dio od linije 7507" loading="lazy" src="../../_images/klase-d8dd205725cd.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-beaf44fd">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-21FCBA05">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-294: tenderi u toku u panelu nabavki vojske</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-21FCBA05" title="ARH-KLASE-21FCBA05">ARH-KLASE-21FCBA05</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-015.html#REQ-SW-294" title="ARH-KLASE-21FCBA05">REQ-SW-294</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7518.</p>
+<img alt="Dijagram klasa: dio od linije 7518" loading="lazy" src="../../_images/klase-f367309b9211.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-ad0cf067">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-BE9B6F09">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-295: zakljucen tender je ugovor i raspored odmah</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-BE9B6F09" title="ARH-KLASE-BE9B6F09">ARH-KLASE-BE9B6F09</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-022.html#REQ-SW-295" title="ARH-KLASE-BE9B6F09">REQ-SW-295</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7525.</p>
+<img alt="Dijagram klasa: dio od linije 7525" loading="lazy" src="../../_images/klase-c9a499adb35a.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-20a558e6">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-D2EC52F6">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-296: minimalni borbeni poeni po jedinici</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-D2EC52F6" title="ARH-KLASE-D2EC52F6">ARH-KLASE-D2EC52F6</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-015.html#REQ-SW-296" title="ARH-KLASE-D2EC52F6">REQ-SW-296</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7538.</p>
+<img alt="Dijagram klasa: dio od linije 7538" loading="lazy" src="../../_images/klase-fbe033e6bb47.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-dbaf4fe4">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-DD6AD8FD">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-297: ugovor sa razvojem potpisan odmah</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-DD6AD8FD" title="ARH-KLASE-DD6AD8FD">ARH-KLASE-DD6AD8FD</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-022.html#REQ-SW-297" title="ARH-KLASE-DD6AD8FD">REQ-SW-297</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7541.</p>
+<img alt="Dijagram klasa: dio od linije 7541" loading="lazy" src="../../_images/klase-51cc5cf2adbb.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-767f9593">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-20C5C1A6">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-298: nabavka preko tendera kao obicna nabavka</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-20C5C1A6" title="ARH-KLASE-20C5C1A6">ARH-KLASE-20C5C1A6</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-022.html#REQ-SW-298" title="ARH-KLASE-20C5C1A6">REQ-SW-298</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7554.</p>
+<img alt="Dijagram klasa: dio od linije 7554" loading="lazy" src="../../_images/klase-da57f79a871a.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-a0092250">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-FB0C8606">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-299: Rezerva i rezervni sastav ne ucestvuju u bitci</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-FB0C8606" title="ARH-KLASE-FB0C8606">ARH-KLASE-FB0C8606</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-013.html#REQ-SW-299" title="ARH-KLASE-FB0C8606">REQ-SW-299</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7561.</p>
+<img alt="Dijagram klasa: dio od linije 7561" loading="lazy" src="../../_images/klase-b5bc672835f8.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-607563f0">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_arh docutils align-default" id="ARH-KLASE-12D516E9">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Arhitektura</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">REQ-SW-300: ponude na tenderu iste kao direktna narudzbina</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#ARH-KLASE-12D516E9" title="ARH-KLASE-12D516E9">ARH-KLASE-12D516E9</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span></span></span></div>
+<div class="line"><span><div class="line">Prikazuje: <span class="prikazuje"><span><a class="reference internal" href="../zahtjevi/req-022.html#REQ-SW-300" title="ARH-KLASE-12D516E9">REQ-SW-300</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p><code class="docutils literal notranslate"><span class="pre">class_diagram.puml</span></code>, od linije 7573.</p>
+<img alt="Dijagram klasa: dio od linije 7573" loading="lazy" src="../../_images/klase-661ddef021a9.svg" />
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="klase-3.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Dijagram klasa · 3. dio od 11</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="klase-1.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Dijagram klasa · 1. dio od 11</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            Made with 
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer no-toc">
+      
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/jquery.js?v=5d32c60e"></script>
+    <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+    <script src="../../_static/documentation_options.js?v=cf4114ad"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/translations.js?v=3390f6e8"></script>
+    <script src="../../_static/sphinx-data-viewer/jsonview.bundle.js?v=18cd53c5"></script>
+    <script src="../../_static/sphinx-data-viewer/jsonview_loader.js?v=f7ff7e7d"></script>
+    <script src="../../_static/sphinx-needs/libs/html/sphinx_needs_collapse.js?v=dca66431"></script>
+    </body>
+</html>

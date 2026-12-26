@@ -1,0 +1,83 @@
+REQ-033 · Nacionalnost stanovnistva
+===================================
+
+.. req:: Nacionalnost stanovnistva
+   :id: REQ-033
+   :status: In Review
+   :layout: zahtjev
+
+   Svaki stanovnik grada ima nacionalnost. Stanovnik je one nacionalnosti u cijoj drzavi se rodi; rodjeni u okupiranom gradu su nacionalnosti zvanicnog vlasnika grada. Na pocetku su svi stanovnici grada nacionalnosti zvanicnog vlasnika grada. Nacionalnost se nikad ne menja: ne menja je ni osvajanje grada, ni mirovni sporazum, ni selidba. Za svaki grad i svaku drzavu moze se videti sastav stanovnistva po nacionalnostima (koliko i koliko u procentima stanovnika je koje nacionalnosti), prikazan kruznim grafikonom i listom.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Nacionalni sastav stanovnistva grada
+   :id: REQ-SW-209
+   :status: In Review
+   :refines: REQ-033
+   :pominje: REQ-SW-641, REQ-SW-115, REQ-SW-642, REQ-SW-123, REQ-SW-131, REQ-SW-210
+
+   Za svaki grad cuva se broj stanovnika po nacionalnosti u tabeli simulation\_city\_population\_nationalities (simulation\_id, city\_id, nationality\_id, population); nacionalnost je zapis kataloga partije (REQ-SW-641), ne drzava. Zbir nacionalnosti grada uvek je jednak population grada. Usaglasavanje se radi pri svakoj sinhronizaciji gradova (syncSimulationCities): grad bez zapisa dobija ceo broj stanovnika kao titularnu nacionalnost zvanicnog vlasnika celije grada (officials; ako ga nema, drzave koja drzi grad), visak stanovnika se dodaje toj nacionalnosti, a manjak se oduzima srazmerno sastavu (metod najveceg ostatka). Tako postojece simulacije i novi gradovi dobijaju pocetnu nacionalnost (grad iz scenarija dobija sastav scenarija). Svaki potez: umrli (REQ-SW-115) se oduzimaju srazmerno sastavu grada; rodjeni se dijele po shemi rodjenih grada (REQ-SW-642), koju okupacija ne mijenja; odseljeni u svakoj selidbi (unutar drzave REQ-SW-123, iz okupacije REQ-SW-131, svetska REQ-SW-210) se uzimaju srazmerno trenutnom sastavu izvornog grada, sabiraju u zajednicki skup selidbe (po drzavi, po maticnoj drzavi, ceo svet) i iz njega dele odredisnim gradovima srazmerno njihovom broju useljenih, tako da svaki odseljeni stanovnik zadrzi nacionalnost i da je zbir odseljenih jednak zbiru useljenih. Novi broj stanovnika grada je zbir njegovih nacionalnosti. Osvajanje, okupacija i mirovni sporazum ne menjaju nacionalnost. Pravila su u shared/economy nationalityPolicy.
+
+.. sreq:: Prikaz nacionalnog sastava grada i drzave
+   :id: REQ-SW-211
+   :status: In Review
+   :refines: REQ-033
+   :pominje: REQ-SW-214
+
+   Stranica grada i stranica drzave prikazuju karticu "Stanovnistvo po nacionalnosti": kruzni (donut) grafikon u bojama nacionalnosti iz kataloga i listu nacionalnosti sa brojem stanovnika i procentom, poredanu od najbrojnije. Za drzavu se sabiraju svi gradovi koje drzava drzi. Male nacionalnosti preko osme se u grafikonu spajaju u "Ostali". Uz sastav se prikazuje udeo domace nacionalnosti (titularna zvanicnog vlasnika grada, odnosno same drzave i njenih clanica). Stranica grada pokazuje i koliko je stanovnika prethodnog poteza doslo ili otislo svetskom selidbom. Na stranici grada kartica je kompaktna ("Nacionalnosti") i stoji u levoj koloni ispod kartice "Stanovnistvo" (REQ-SW-214): mali donut (oko 96 px) sa udelom domace nacionalnosti i lista pored njega (ime i procenat; broj stanovnika u opisu pri prelazu misem). Podaci dolaze iz GET /cities/:cityId (nationalities) i GET /states/:stateId/economy (nationalities).
+
+.. sreq:: Stanovnistvo po nacionalnosti u kartici "Statistika"
+   :id: REQ-SW-213
+   :status: In Review
+   :refines: REQ-033
+   :pominje: REQ-SW-120, REQ-SW-209, REQ-SW-121
+
+   Snimak zavrsnog stanja poteza (REQ-SW-120) za svaku drzavu cuva i broj stanovnika po nacionalnosti (zbir sastava gradova koje drzava drzi, REQ-SW-209; konfederacija = zbir clanica) u tabeli simulation\_population\_nationality\_stats. Prikazuje se na postojecem grafikonu "Drzave kroz vreme" u Statistici (REQ-SW-121): kada je izabran pokazatelj "Stanovnistvo", prekidac "Po drzavama" / "Po nacionalnosti" menja raspodelu; "Po nacionalnosti" umesto izbora drzava nudi izbor drzave ili "Ceo svet" (zbir svih drzava koje nisu konfederacije) i prikaz "Broj stanovnika" ili "Udeo %", a isti grafikon kroz poteze prikazuje po jednu liniju za svaku nacionalnost (ime i boja nacionalnosti; do 8 najbrojnijih, ostale zbirno kao "Ostali"), donut sastava u poslednjem snimku i tabela nacionalnosti sa trenutnom vrednoscu, promenom od prethodnog poteza i od prvog snimka. Potezi pre uvodjenja nacionalnosti nemaju vrednost; dok nema nijednog snimka sa nacionalnoscu, grafikon prikazuje poruku da se podaci pojavljuju posle sledeceg poteza. Brisanje drzave brise i njene snimke. Domaci udio u donutu je titularna izabrane drzave (nationalityId u seriji). API: GET /simulations/:id/statistics dodaje nationalities [{ id, name, color }] i u svakoj tacki serije drzave nationalities { nationalityId: broj } (ili null ako snimak nema nacionalnosti).
+
+.. sreq:: Nacionalnost kao zaseban entitet i titularna nacionalnost drzave
+   :id: REQ-SW-641
+   :status: In Review
+   :refines: REQ-033
+
+   Nacionalnost ima samo naziv i opcionu boju (uz tehnicki kljuc). Katalog zivi u scenariju mape (scenario.nationalities [{ id, name, color? }]) i pri kreiranju partije se slika u simulation\_nationalities; tokom igre se ne siri i nema API za dodavanje. Svaka drzava, i konfederacija, ima tacno jednu titularnu (scenario.stateNationalities po imenu drzave -> simulation\_states.nationality\_id); UN je nema. "Svoja" nacija drzave je svuda titularna: kazna okupacije, egzil, ustanak, povod za rat, udio za ministre, asimilacija Integratora, regrutacija, inzenjeri, statistika i hronika. Nema zamjene sa ID-jem drzave. Validacija (shared/game scenarioNationalities): kljucevi iz kataloga, jedinstveni nazivi, poznate drzave i gradovi, procenti sa zbirom 100. Sablon bez kataloga ili bez titularne neke drzave moze da se otvori i sacuva, ali partija ne pocinje: katalog mapa vraca startProblem, a POST /api/simulations 400. Svako kreiranje (i seed skripte) nosi nationalitySetup. Nove drzave: igrac uvijek bira postojecu (POST /states nationalityId, conversionMembers[].nationalityId, form-republic nationalityId); konfederacija nastala pretvaranjem zadrzava svoju. Automatsko stvaranje drzave danas ne postoji; pravilo za buduci automatski put je titularna konfederacije osnivaca, a za drzavu van konfederacije najbrojnija nacionalnost njene teritorije, uvijek iz kataloga. Stare partije: jednokratna migracija nationality-entity-v1 pravi kopiju baze (VACUUM INTO u data/backups), zatim samo dodaje - svaka drzava dobija nacionalnost svog imena i boje, sastav i statistika se prepisuju u nove tabele, inzenjeri i ustanci dobijaju nationality\_id, a shema rodjenih je 100% titularna zvanicnog vlasnika. Stare tabele i kolone se ne mijenjaju. Zato stara partija ne dobija realne nacije mape niti parove za ujedinjenje; za to je potrebna nova partija.
+
+.. sreq:: Shema rodjenih grada i ulaganje u udio nacionalnosti
+   :id: REQ-SW-642
+   :status: In Review
+   :refines: REQ-033
+   :pominje: REQ-SW-209, REQ-SW-650
+
+   Grad ima dva odvojena pojma: sastav zivih (REQ-SW-209) i shemu rodjenih (simulation\_city\_birth\_shares: nationality\_id, percent, zbir 100). Scenario ih zadaje u cities.<ime grada>.nationalities i .birthNationalities; bez unosa i za nov grad vazi 100% titularna vlasnika, a kasnija promjena vlasnika ne mijenja shemu. Rodjeni grada u potezu se dijele po shemi: cijeli dio po procentu, a ostatak deterministickim pomjerajem po potezu i gradu, pa i mala manjina dugorocno dobija svoj udio. Ulaganje: POST /simulations/:id/cities/:cityId/birth-share { points: 1-100, payer? }. Ulaze drzava koja drzi grad (zvanicno ili okupacijom) ili njena konfederacija, kao kod infrastrukture, i to uvijek u svoju titularnu naciju. Udio raste za poene do 100%, ostali se smanjuju srazmjerno. Cijena je 0.2 x max(stanovnici, 1000) x (1 + udio / 100) po procentnom poenu (zbir samo za dobijeni udio), uz popust vlade za infrastrukturu, iz kase Infrastruktura. Stranica grada: traka i lista udjela rodjenih pored nacionalnog sastava i forma ulaganja u kartici Infrastruktura. API grada: birthScheme { entries, investors { state, confederation }, maxPointsPerAction }. U tudjem gradu drzava ulaze po trostrukoj cijeni posebnom radnjom (REQ-SW-650).
+
+.. sreq:: Ulaganje u svoju nacionalnost u gradovima druge drzave
+   :id: REQ-SW-650
+   :status: In Review
+   :refines: REQ-033
+   :pominje: REQ-SW-642, REQ-SW-820
+
+   Drzava ili konfederacija (ne UN) moze podici udio svoje titularne nacionalnosti u shemi rodjenih grada koji drzi druga drzava. Cijena je tacno 3 x cijena domaceg ulaganja (REQ-SW-642) za isti grad, udio i broj poena, iz kase Spoljne obaveze (REQ-SW-820) i uz isti popust vlade platioca. Tudji grad je svaki koji platilac ne drzi; konfederaciji grad njene clanice nije tudji. Okupiran grad je domaci za okupatora, a tudji za zvanicnog vlasnika. Sastav zivih se ne mijenja; udio moze do 100%. API: POST /simulations/:id/states/:stateId/national-support/birth-share { cityId, points }, samo vlasnik drzave koja placa. UI: ista kartica, tabela tudjih gradova sa cijenom prije ulaganja.
+
+.. sreq:: Rast nacije van svoje drzave iz kase Spoljne obaveze
+   :id: REQ-SW-820
+   :status: In Review
+   :refines: REQ-033
+   :pominje: REQ-SW-650, REQ-SW-642, REQ-SW-707, REQ-SW-805
+
+   Issue #269 (pravilo potvrdio vlasnik). Ulaganje u udio svoje nacije u rodjenima grada van svoje drzave (REQ-SW-650) placa se iz kase Spoljne obaveze, kao vlada u egzilu i ustanak; ulaganje u svom gradu (REQ-SW-642) i dalje ide iz kase Infrastruktura. Rashod ima svoju kategoriju kin\_birth\_investment ("Rast nacije u tudjim gradovima", grupa Spoljne obaveze). AI vlada u egzilu i ustanicka drzava (REQ-SW-707, REQ-SW-805) planiraju rast nacije prema stanju kase Spoljne obaveze. UI kartice Sunarodnici -> Rast nacije pokazuje kasu Spoljne obaveze, a opis ima razmak izmedju recenica ("(35,0%). 3x skuplje").
+
+.. sreq:: Vise vlada u egzilu jedne drzave sponzora
+   :id: REQ-SW-821
+   :status: In Review
+   :refines: REQ-033
+   :pominje: REQ-SW-702, REQ-SW-705, REQ-SW-950
+
+   Issue #272. Drzava igraca moze osnovati vise vlada u egzilu, po jednu za svaku drzavu dijaspore (jurisdikciju); ranije je postojanje jedne vlade zabranjivalo osnivanje druge. Druga vlada za istu drzavu se odbija ("Vec finansiras vladu u egzilu ... za ovu drzavu"). Osnivanje zabranjuje i: vlada u egzilu ne osniva svoju vladu u egzilu, i drzava bez svoje nacije u drzavi druge titularne nacije. Ustanak u drzavi vodi prva sponzorova vlada sa jurisdikcijom nad njom (moze odbiti, REQ-SW-702); bez nje nastaje nova. Mete ustanka su sve drzave sa dovoljno sunarodnika, uz oznaku koja vlada vodi ustanak. AI drzava (form\_state, REQ-SW-705) moze voditi po jednu vladu u egzilu za svaki svoj cilj (REQ-SW-950). UI: drzava dijaspore koja vec ima vladu je oznacena ("vlada: naziv") i ne bira se, a pregled pokazuje broj vlada u egzilu.
+
+.. sreq:: Agresivnije ulaganje u svoju naciju dok nema vecinu
+   :id: REQ-SW-934
+   :status: In Review
+   :refines: REQ-033
+   :pominje: REQ-SW-642, REQ-SW-313
+
+   Issue #423. Dopunjava shemu rodjenih (REQ-SW-642) i mandat ministra infrastrukture (REQ-SW-313); cijena ulaganja se ne mijenja. Kada titularna nacija cini ispod 50% stanovnika svih gradova koje drzava drzi, ministar infrastrukture sa ukljucenim mandatom prije ostalih ciljeva ulaze u udio rodjenih svoje nacije. Jacina = 0.4 + 0.6 x (manjak do 50% / 50). Dio dozvoljenog budzeta ministra = 0.8 x jacina, a u miru i neutroseni ostatak, ukupno najvise 75%; u ratu dio je upola manji i bez ostatka. Cilj traje do 55% (histereza po posljednjem izvjestaju ministra), bez upisa u bazu. Grad se bira po korisnosti: blizu vecine, vise rodjenih, oduzet (okupiran, uzet ustankom ili pripojen mirom) i manji sadasnji udio u rodjenima. AI drzava ulaze u sve zvanicno svoje gradove, i kada su ostali na listi iskljucenih iz vremena okupacije; za okupirane gradove i za drzavu igraca vaze filteri mandata. Konfederacija, UN i drzava bez titularne nacionalnosti nemaju cilj. Razlog je u izvjestaju i pregledu ministra, a u Vladi se vidi izveden cilj "Vecina svoje nacije u gradovima" (posljednji po prioritetu, ne mijenja ostale ciljeve).

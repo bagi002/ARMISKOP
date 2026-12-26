@@ -1,0 +1,35 @@
+REQ-017 · Modernizacija naoruzanja
+==================================
+
+.. req:: Modernizacija naoruzanja
+   :id: REQ-017
+   :status: In Review
+   :layout: zahtjev
+
+   Svako naoruzanje koje je vec  kupljeno u vojsku moze se modernizovati do 3 puta Svaka modernizacija povecava bazne performanse naoruzanja za 20% i podmladjuje naoruzanje za 4 godine istrosenosti (ne vise od njegove starosti). Placa se po jedinici razlika vrijednosti baznih performansi posle i pre modernizacije.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Modernizacija kupljenog naoruzanja u strukturi vojske
+   :id: REQ-SW-022
+   :status: In Review
+   :refines: REQ-017
+   :pominje: REQ-SW-1473, REQ-SW-105, REQ-SW-092
+
+   Implementirati modernizaciju postojeceg stacka kupljenog naoruzanja kroz endpoint POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/modernize i modalnu UI akciju "Modernizuj" na stranici detalja vojske, gde korisnik unosi novi naziv naoruzanja koji je podrazumevano popunjen po pravilima REQ-SW-1473 (poslednji naziv koji je igrac sam izabrao, inace predefinisani naziv). Svaka modernizacija mora podici bazne ATK/DEF/HELTH za 20% i podmladiti stack po REQ-SW-105, povecati nivo modernizacije stacka za 1 (maksimalno 3), naplatiti razliku izmedju vrednosti baznih parametara posle i pre modernizacije po REQ-SW-092 za svaku modernizovanu jedinicu sa budzeta drzave vlasnika vojske i podrzati delimicnu modernizaciju kroz razdvajanje stacka na modernizovani i nemodernizovani deo uz osvezavanje prikaza budzeta i strukture vojske. Modernizovana kolicina se uvek mora upisati kroz spajanje sa postojecim stackom identicnih karakteristika u istoj grupi (ukljucujuci i modernizaciju cele kolicine stacka), tako da se u bazi ne stvaraju dva odvojena stacka sa istim nazivom i istim karakteristikama. Kada se modernizacija pokrece sa holding agregiranog reda (objedinjeni prikaz vise source stackova), UI mora izracunati ukupnu cenu modernizacije kao zbir backend polja modernizationUnitCost svakog izvornog stacka iz plana podele kolicine, prikazati taj zbir korisniku i blokirati slanje zahteva ako budzet drzave nije dovoljan za ukupni iznos.
+
+.. sreq:: Pamcenje i predlaganje naziva modernizacije naoruzanja
+   :id: REQ-SW-037
+   :status: Finished
+   :refines: REQ-017
+
+   Sistem mora da pamti svaku izvrsenu modernizaciju kao vezu "izvorno naoruzanje -> modernizovano naoruzanje" u okviru jedne simulacije, kako korisnik ne bi morao ponovo da unosi isti naziv pri sledecoj modernizaciji istog naoruzanja. Zapis mora sadrzati izvorni naziv, nivo modernizacije izvornog stacka, naziv modernizovanog naoruzanja, broj upotreba i vreme poslednje upotrebe, uz normalizovan kljuc naziva tako da se ista veza ne duplira (ponovna upotreba samo uvecava brojac i osvezava vreme). Zapisi se cuvaju po simulaciji i brisu se zajedno sa simulacijom. Pored eksplicitno zapamcenih veza, sistem mora izvesti predloge i iz vec postojeceg stanja simulacije: ako u simulaciji postoji stack istog market naoruzanja (isti market\_weapon\_id) na nivou modernizacije za jedan veci od izvornog i sa drugacijim nazivom, ta veza se nudi kao predlog. Time predlozi rade i za modernizacije izvrsene pre uvodjenja pamcenja, kao i za modernizacije uradjene u drugoj vojsci iste simulacije. Izvedeni predlozi ne smeju duplirati zapamcene veze. Izvedeni predlog se sme ponuditi samo ako je nedvosmislen: ako se isto modernizovano naoruzanje na nivou L+1 moze dovesti u vezu sa vise razlicitih naziva na nivou L (npr. A je modernizovano u B i u C, a zatim je B modernizovano u D), takav par se ne sme nuditi ni za jedan od tih naziva, jer se stvarno poreklo ne moze utvrditi iz stanja stackova. U tom slucaju vaze samo zapamcene veze, tako da se D nudi za B ali ne i za C. Backend mora izloziti endpoint GET /api/simulations/:simulationId/weapon-modernization-presets (sa opcionim filterima sourceName i modernizationLevel) koji vraca uniju zapamcenih (sortiranih od poslednje ka najstarije koriscenoj) i izvedenih predloga. U modalu "Modernizuj naoruzanje" UI mora, kada za izabrani stack (isti normalizovani naziv i isti nivo modernizacije) postoji bar jedan zapamcen naziv, prikazati padajucu listu predlozenih modernizacija sa dodatnom opcijom za rucni unos novog naziva, a polje naziva podrazumevano popuniti poslednje koriscenim predlogom. Ako zapamcenih predloga nema, polje ostaje podrazumevano popunjeno starim nazivom stacka. Izbor iz padajuce liste mora odmah popuniti polje naziva, koje korisnik i dalje moze slobodno izmeniti. Predlozi se moraju osveziti pri svakom otvaranju modala modernizacije i nakon svake uspesne modernizacije, a greska pri ucitavanju predloga ne sme blokirati modernizaciju.
+
+.. sreq:: Predefinisani nazivi za sva tri nivoa modernizacije
+   :id: REQ-SW-1473
+   :status: In Review
+   :refines: REQ-017
+   :pominje: REQ-SW-022, REQ-SW-037
+
+   Issue #1097. Dopuna REQ-SW-022 i REQ-SW-037. Svaki model naoružanja ima predefinisan naziv za nivoe 1, 2 i 3. Poznati modeli iz registra kompanija imaju svoj niz u shared/weapons/modernizationNameTable.js (T-55 → T-55M → T-55AM2 → T-55AMV), a svi ostali naziv sa oznakom nivoa (Leclerc M1; kad model već ima oznaku kao M113, M113 Mod 1). Predefinisan naziv nikad nije naziv drugog modela iz registra. Prozor Modernizuj prikazuje nazive preostalih nivoa i nudi predefinisan naziv, ranije korišćene nazive, sadašnji naziv i ručni unos. Popunjava se posljednji naziv koji je igrač sam izabrao, inače predefinisani. Zahtjev bez naziva dobija predefinisani naziv na serveru, a isti nazivi važe i kada modernizuje general.

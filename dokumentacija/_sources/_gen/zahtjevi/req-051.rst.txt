@@ -1,0 +1,153 @@
+REQ-051 · Ministar spoljnih poslova
+===================================
+
+.. req:: Ministar spoljnih poslova
+   :id: REQ-051
+   :status: In Review
+   :layout: zahtjev
+
+   Ministar spoljnih poslova može da vodi sporazume i ultimatume, UN politiku (članstvo, glasanje, rezolucije, uplate), sastavlja i ocjenjuje jednostavne mirovne sporazume, odgovara na zahtjeve drugih država, daje grantove i vodi odnos prema konfederaciji. Svaka radnja je posebna opcija mandata.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Opcije ministra spoljnih poslova i redoslijed u potezu
+   :id: REQ-SW-434
+   :status: In Review
+   :refines: REQ-051
+
+   Ministar spoljnih poslova ima opcije foreign.treaties, foreign.un, foreign.peaceTerms, foreign.consent, foreign.grants i foreign.confederation, svaka sa prekidacem i parametrima (pragovi) koje mijenja GM, a premijer kada smije. Posle rata i mira premijera idu sporazumi, UN, grantovi i konfederacija, pa na kraju faza saglasnosti koja odgovara na zahtjeve upucene drzavi u istom potezu.
+
+.. sreq:: Sporazumi po pragovima odnosa
+   :id: REQ-SW-435
+   :status: In Review
+   :refines: REQ-051
+
+   Opcija foreign.treaties prihvata ponudu sporazuma kada je odnos sa posiljaocem bar prag te vrste umanjen za marginu, inace je odbija. Najvise jednom po potezu predlaze sporazum (nenapadanje, trgovina, prolaz, savez) drzavi sa kojom je odnos bar prag vrste, a sporazum ne postoji i ponuda ne ceka.
+
+.. sreq:: Odgovor na ultimatume i slanje ultimatuma
+   :id: REQ-SW-436
+   :status: In Review
+   :refines: REQ-051
+
+   Opcija foreign.treaties odgovara na ultimatume: prihvata kada je posiljalac jaci za zadati odnos vojnih poena i zahtjev nije glavni grad ni vise od praga novca, inace odbija. Uz poseban parametar (iskljucen podrazumijevano) salje ultimatum (novac u % priliva ili granicne celije) samo slabijem susjedu sa odnosom ispod praga.
+
+.. sreq:: UN politika
+   :id: REQ-SW-437
+   :status: In Review
+   :refines: REQ-051
+
+   Opcija foreign.un: podnosi zahtjev za clanstvo kada drzava nije clanica (parametar), glasa o zahtjevima za clanstvo (za kada je odnos bar prag) i o rezolucijama (protiv kada mjera pogadja nas ili saveznika, za kada je predlagac u dobrom odnosu, inace uzdrzan), predlaze finansijske sankcije drzavi koja ratuje protiv nas (parametar) i uplacuje dobrovoljni doprinos u % viska spoljne kase.
+
+.. sreq:: Sabloni mirovnih uslova
+   :id: REQ-SW-438
+   :status: In Review
+   :refines: REQ-051
+
+   Opcija foreign.peaceTerms odredjuje sablon ponude mira premijera: prekid vatre na N poteza, mir status quo (granice prije rata), mir "zadrzi okupirano" i opcione reparacije (% bruto prihoda K poteza koje placa drzava koja nudi). Bez opcije ponuda je prekid vatre premijera. Kod odgovora premijer ima konacnu odluku, a ministar ocjenjuje uslove: odbija mir "zadrzi okupirano" dok drzimo manje nego sto protivnik drzi nase i nismo izgubili rat, a reparacije bar zadatog % cine ponudu prihvatljivom.
+
+.. sreq:: Saglasnost na zahtjeve drugih drzava
+   :id: REQ-SW-439
+   :status: In Review
+   :refines: REQ-051
+
+   Opcija foreign.consent odgovara na poziv saveznika u rat (prihvata kada je odnos bar prag i vojna kasa nije prazna), na zahtjev za kredit od nas (odnos bar prag, iznos najvise X% spoljne kase uz ostatak za obaveze), na ponudu kredita nama (kamata najvise prag) i na zahtjev za pristup nasoj konfederaciji (odnos bar prag). Bez opcije odgovara GM, u multiplayeru vlasnik.
+
+.. sreq:: Grantovi za odnose
+   :id: REQ-SW-440
+   :status: In Review
+   :refines: REQ-051
+
+   Opcija foreign.grants daje grant iz spoljne kase susjedu sa odnosom izmedju donjeg i ciljnog praga (prednost jacem susjedu), najvise X% kase po potezu i samo iz viska iznad obaveza za zadati broj poteza.
+
+.. sreq:: Pristup, izlazak i doprinos konfederaciji
+   :id: REQ-SW-441
+   :status: In Review
+   :refines: REQ-051
+   :pominje: REQ-SW-523, REQ-SW-645
+
+   Drzava koja nije konfederacija ni clanica salje zahtjev za pristup konfederaciji sa najboljim odnosom bar praga; zahtjev je odluka koju potvrdjuje konfederacija (njen foreign.consent, inace GM ili vlasnik), a potvrda je upisuje kao clanicu sa zadatim procentom doprinosa. Clanica ne izlazi tihim brisanjem clanstva: kada odnos sa konfederacijom padne ispod praga (ne dok je teritorijalni nosilac aktivne bitke) pokrece proglasenje nezavisnosti (REQ-SW-523) umjesto prostog izlaska. Clanica takodje tezi nezavisnosti kada postoji samostalna drzava iste titularne nacionalnosti (REQ-SW-645). Podesava svoj procenat doprinosa prema parametru. Sve su to dijelovi opcije foreign.confederation.
+
+.. sreq:: Pregled i odluke ministra spoljnih poslova
+   :id: REQ-SW-442
+   :status: In Review
+   :refines: REQ-051
+
+   Panel mandata ministra spoljnih poslova za svaku opciju prikazuje plan sledeceg poteza i zadnji izvjestaj. Zahtjevi za pristup konfederaciji i ponude mira sa sablonom se vide na traci "Odluke koje cekaju potvrdu".
+
+.. sreq:: Najava raskida saveza pri losem odnosu
+   :id: REQ-SW-445
+   :status: In Review
+   :refines: REQ-051
+
+   Opcija foreign.treaties ima parametre "Najavljuje raskid saveza pri losem odnosu" (podrazumijevano ukljuceno) i "Raskida savez kada je odnos ispod" (podrazumijevano 0). Za svaki nas savez bez najavljenog raskida, sa odnosom ispod praga, ministar najavljuje raskid istim tokom kao GM (savez vazi jos 2 poteza). Ostali sporazumi se ne raskidaju jer traju do isteka roka.
+
+.. sreq:: Izlazak iz UN pod mjerama UN
+   :id: REQ-SW-446
+   :status: In Review
+   :refines: REQ-051
+
+   Opcija foreign.un ima parametre "Izlazi iz UN pod mjerama UN" (podrazumijevano iskljuceno) i "Izlazi kada na nas vazi bar N mjera UN" (podrazumijevano 2; broje se embargo, finansijske sankcije i neutralnost u ratu). Clanica sa bar N mjera izlazi iz UN (nacin "withdrawal") i u tom potezu ne radi nista drugo u UN; dok mjere vaze ne trazi ponovo clanstvo.
+
+.. sreq:: Mandat UN vojske protiv agresora i ukidanje rezolucija
+   :id: REQ-SW-447
+   :status: In Review
+   :refines: REQ-051
+   :pominje: REQ-SW-437
+
+   Opcija foreign.un ima parametre "Trazi mandat UN vojske protiv agresora" i "Predlaze ukidanje rezolucija protiv nas" (podrazumijevano iskljuceni). Clanica predlaze najvise jednu rezoluciju dok njena ranija ceka glasanje, po prednosti: (1) ukidanje usvojene neopozvane rezolucije koja nas pogadja (pravila prema nama, embargo, sankcije ili neutralnost koja vazi za nas, mandat UN vojske protiv nase strane) i koju niko vec ne predlaze za ukidanje; (2) mandat UN vojske za stranu B (napadnuti) u aktivnom ratu u kojem smo mi ili nas saveznik na strani B, ako za taj rat nema usvojenog ni otvorenog mandata; (3) finansijske sankcije protivniku (REQ-SW-437).
+
+.. sreq:: AI glasa o rezolucijama UN po sadrzaju
+   :id: REQ-SW-466
+   :status: In Review
+   :refines: REQ-051
+   :pominje: REQ-SW-519
+
+   Ministar spoljnih poslova (opcija "UN politika") glasa o svakoj rezoluciji na glasanju i ne ostaje uzdrzan samo zato sto je odnos sa predlagacem neutralan. Redosled odluke: nasa rezolucija je za; mjera ili pravilo protiv nas ili saveznika je protiv; mjera protiv drzave sa kojom smo u ratu je za; odnos sa predlagacem od resolutionVoteRelation (20) je za, a do resolutionAgainstRelation (-20) protiv. U neutralnom odnosu: globalno ogranicenje (embargo, limit) je protiv, globalna UN taksa do acceptUnTaxPercent (1%) je za, a veca protiv; rezolucija koja ne pogadja nas ni saveznike je za. Pravila sa ciljem drzave i ciljevi rezolucije se racunaju kao pogodjene drzave, kao i mjere osim ekonomske pomoci. Sadrzaj rezolucije ima prednost nad odnosom sa predlagacem po REQ-SW-519.
+
+.. sreq:: AI glasanje o rezolucijama UN - pomoc, rat i interes prije predlagaca
+   :id: REQ-SW-519
+   :status: In Review
+   :refines: REQ-051
+   :pominje: REQ-SW-466
+
+   AI ministar spoljnih poslova prvo odlucuje po sadrzaju rezolucije, a tek onda po odnosu sa predlagacem. Protiv: mjera ili pravilo protiv nas ili saveznika; mandat UN vojske ili obaveza ulaska u rat (war\_entry) na strani protiv nas ili saveznika; pomoc drzavi sa kojom smo u ratu; globalno ogranicenje i UN taksa veca od acceptUnTaxPercent, i kada je predlagac prijatelj; mjera protiv drzave sa kojom imamo odnos bar resolutionVoteRelation. Za: pomoc nama, savezniku ili drzavi sa odnosom bar resolutionVoteRelation; mjera, mandat ili obaveza rata protiv drzave sa kojom smo u ratu. Ekonomska pomoc neutralnoj drzavi je protiv kada ukupan iznos premasuje UN trezor ili kada je primalac bogatiji od prosjeka clanica UN (budzet drzave) bar aidMaxWealthRatio puta (podrazumijevano 1), jer pomoc placaju clanice. Inace odlucuje odnos sa predlagacem (REQ-SW-466), pa odnos sa pogodjenom drzavom (dobar je protiv, los za); pomoc siromasnijoj drzavi koju trezor moze da plati je za.
+
+.. sreq:: Jacanje AI UN predloga, glasanja i sporazuma
+   :id: REQ-SW-565
+   :status: In Review
+   :refines: REQ-051
+   :pominje: REQ-SW-435, REQ-SW-437, REQ-SW-446, REQ-SW-466, REQ-SW-519, REQ-SW-554, REQ-SW-556
+
+   AI ministar spoljnih poslova aktivno koristi UN i diplomatiju: (1) podrazumijevano ukljuceni predlozi mandata, sankcija/embarga, ukidanja i mirovne misije; u ratu autoProposeInConflict predlaze i kad su pojedine zastavice iskljucene. (2) Mandat UN vojske ide na nasu stranu (ne uvijek B) sa missionMode po odnosu snaga (defend\_only / restore\_territory / full\_support). (3) Predlaze se i arms embargo i peacekeepingMission. (4) Glasanje: mirovna misija u ratu je za; prazna/niska interes rezolucija je uzdrzan (none), ne automatski za. (5) Clanstvo UN odbija neprijatelja / neprijatelja saveznika. (6) Sporazumi: preferira susjede i zajednicke neprijatelje; savez sa neprijateljem se odbija. (7) Mir: vojna nadmoc smanjuje prihvatanje praznog CF i u patu favorizuje keep\_occupied. Dopuna REQ-SW-435/437/446/466/519/554/556.
+
+.. sreq:: AI ministar spoljnih poslova predlaze UN taksu (prihod UN)
+   :id: REQ-SW-717
+   :status: In Review
+   :refines: REQ-051
+   :pominje: REQ-SW-437, REQ-SW-466, REQ-SW-565
+
+   Bez vazece UN takse UN nema prihod (trezor 0) pa ni pomoc, mirovne misije ni MMF. Opcija foreign.un dobija parametre proposeUnTax (podrazumijevano ukljuceno) i unTreasuryTurns (8). Kada je drzava clanica, nema svoje rezolucije na glasanju, nema ratnih predloga, a u UN nema ni vazece ni takse na glasanju, AI predlaze rezoluciju "Budzet UN: taksa X%" (globalno pravilo un\_tax, X = acceptUnTaxPercent, 0.5..2%) dok je trezor ispod zbira budzeta clanica x X% x unTreasuryTurns. Pri glasanju cista globalna taksa u granici acceptUnTaxPercent je "za" bez obzira na odnos sa predlagacem; veca taksa ostaje "protiv". Dopuna REQ-SW-437/466/565.
+
+.. sreq:: Nacionalni cilj Saveznistvo salje pravu ponudu saveza
+   :id: REQ-SW-729
+   :status: In Review
+   :refines: REQ-051
+   :pominje: REQ-SW-435, REQ-SW-686
+
+   Dopuna REQ-SW-435 i REQ-SW-686 (Issue #36). Kada drzava ima aktivan cilj alliance\_with i ukljucene predloge sporazuma, ministar spoljnih poslova prvo provjerava savez sa ciljnom drzavom (ciljevi po prioritetu), pa tek onda ostale sporazume. Uz jak favor (bar 3) prag "Savez od odnosa" je 5 nizi, kao kod ujedinjenja. Ne predlaze se kada savez vec postoji, ponuda ceka, ponuda je odbijena u zadnjih 8 poteza, sa ciljem smo u ratu ili on ratuje protiv naseg saveznika. Predlog u izvjestaju nosi "nacionalni cilj". Druga strana i dalje odlucuje po svojim pragovima.
+
+.. sreq:: Pravo prolaza samo uz vojnu potrebu i interes
+   :id: REQ-SW-773
+   :status: In Review
+   :refines: REQ-051
+   :pominje: REQ-SW-435, REQ-SW-1120
+
+   Issue #146. Mijenja REQ-SW-435 za vrstu prolaz (passage). AI ministar predlaze prolaz samo kada je potreban: drzava je u ratu i trazeni susjed granici sa njenim neprijateljem, premijer priprema rat i susjed granici sa metom, ili je drzava vlada u egzilu a trazena drzava je iste nacije ili susjed drzave jurisdikcije. Drzava koja prolaz vec ima kroz savez ga ne trazi. Van egzila je potrebna zajednicka granica sa drzavom od koje se prolaz trazi. Predlog je jednosmjeran (samo posiljaocu) i ima prednost nad drugim sporazumima. AI drzava prihvata ponudu samo ako je odnos bar passageRelation (acceptMargin ne vazi), ako je prolaz posiljaocu potreban i ako ima interes: zajednicki neprijatelj, odnos -40 ili losiji sa drzavom protiv koje prolaz sluzi, ili ista nacija. Odbija prolaz usmjeren protiv svog saveznika. Kada posiljalac nudi prolaz AI drzavi (to\_receiver), prihvata se ako je prolaz njoj potreban. Isto vazi za ponude igraca. Postojeci sporazumi traju do isteka, a prolaz iz mirnog izlaska iz konfederacije (REQ-SW-1120) se ne mijenja.
+
+.. sreq:: AI ministar spoljnih poslova postuje ogranicenja sporazuma
+   :id: REQ-SW-911
+   :status: In Review
+   :refines: REQ-051
+
+   Issue #393. Ministar spoljnih poslova (foreign.treaties) i odgovor AI drzava na ponude koriste isto pravilo kao backend: zabranjene vrste se dodaju u blockedKinds kandidata (ne predlazu se, ni savez iz nacionalnog cilja), ultimatum se ne salje drzavi kojoj ga clanica ne smije poslati, a ponudu koju drzava ne smije prihvatiti AI odbija sa razlogom u izvjestaju.

@@ -1,0 +1,156 @@
+REQ-027 · RAT
+=============
+
+.. req:: RAT
+   :id: REQ-027
+   :status: In Review
+   :layout: zahtjev
+
+   RAT je sukob izmedju dve ili vise drzava desava se tako sto se nastranici ratova kreira novi rat njemu se kasnije na obje strane mogu pridruzivati i druge drzave Rat se moze zavrsiti na sledece nacine:
+
+   - Mirovnim sporazumom
+
+   - Potpunim unistenjem jedne strane U svakom ratu u svakom potezu je moguce dodati po jednu bitku sa tim da psotoji period hladjenja izmedju dodavanja bitke do sledece bitke od 3 poteza U svakom ratu mzoe biti vec broj bitaka tacnije moze biti od 0 do N bitaka Za svaki rat se prikazuju sve aktivne bitke i zavrsene bitke i to u odvojenim prikazima Prikazuju se i statistike gubitaka svake strane i to po svakoj kategoriji naoruzanja Takodje se na osnovu statusa bitaka prikazuje is tanje rata ko vodi ako i trajnje sukoba Prikazuje se godia i mjesec pocetka rata kao i koliko rat traje u mjesecima i godinama
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Trajni domenski model rata i njegovog zivotnog ciklusa
+   :id: REQ-SW-055
+   :status: In Review
+   :refines: REQ-027
+
+   Uvesti trajni model rata vezan za jednu simulaciju. Rat mora imati jedinstveni identifikator, naziv, dve suprotstavljene strane A i B sa korisnicki citljivim nazivima, status active ili completed, redni broj poteza i in-game godinu i mesec pocetka, opcioni potez i datum zavrsetka, kao i razlog zavrsetka peace ili side\_destroyed, odnosno mutual\_destruction kada su obe strane unistene. Ucesce politickog aktera mora se cuvati kao poseban istorijski zapis sa stranom, datumom i potezom ulaska, statusom active ili exited, datumom izlaska i vezom ka mirovnom sporazumu ili razlogu unistenja. Aktivni rat u svakom trenutku mora imati najmanje jednog aktivnog ucesnika na obe strane; kada taj uslov prestane da vazi, rat se zavrsava u istoj transakciji. Zavrseni rat, njegovi ucesnici, bitke, gubici i promene teritorije ostaju neizmenjiva istorija i ne smeju se fizicki brisati kroz korisnicki interfejs.
+
+.. sreq:: Kreiranje rata i upravljanje stranama i ucesnicima
+   :id: REQ-SW-057
+   :status: In Review
+   :refines: REQ-027
+   :pominje: REQ-SW-089, REQ-SW-127, REQ-SW-694, REQ-SW-735
+
+   Kreiranje rata mora zahtevati naziv rata, opcione nazive strana i najmanje jednog razlicitog aktivnog politickog aktera na svakoj strani. Isti akter ne sme biti na obe strane niti vise puta u istom ratu. Obicne drzave i konfederacije mogu biti politicki ucesnici; UN entitet nije politicki ucesnik rata, vec svoje vojske moze poslati u bitke kao UN kontingent po REQ-SW-089, samo na stranu iz vazeceg mandata UN rezolucije (REQ-SW-127). Aktivnom ratu je dozvoljeno dodavanje novih ucesnika na izabranu stranu, uz cuvanje trenutnog poteza i in-game datuma ulaska. Editovanje aktivnog rata sme promeniti samo naziv rata i citljive nazive strana ili dodati ucesnike; ne sme menjati strane postojecih ucesnika ni istorijske datume. Ucesnik se ne moze direktno ukloniti iz edit forme, promeniti na suprotnu stranu niti ponovo prikljuciti dok mu je prethodno ucesce aktivno; izlazak se sprovodi iskljucivo kroz mirovni sporazum. Ucesce drzave u jednom ratu ne blokira njeno ucesce u drugom ratu, ali ista vojna jedinica ne sme istovremeno biti angazovana u dve aktivne bitke. Clanice konfederacije ne ulaze automatski u rat konfederacije, niti konfederacija automatski ulazi u rat clanice — izuzeci su uslovni ulazak po stavu clanice (REQ-SW-694) i napad na clanicu (REQ-SW-735).
+
+.. sreq:: Mirovni sporazumi, izlazak ucesnika i zavrsetak rata
+   :id: REQ-SW-058
+   :status: In Review
+   :refines: REQ-027
+   :pominje: REQ-SW-134, REQ-SW-080, REQ-SW-135
+
+   Omoguciti kreiranje mirovnog sporazuma samo u aktivnom ratu. Sporazum mora imati naziv, opcioni opis, potpisnike sa obe strane, listu jednog ili vise aktivnih ucesnika koji izlaze iz rata i trenutni potez i in-game datum. Delimicni sporazum uklanja samo navedene ucesnike; sveobuhvatni sporazum uklanja sve aktivne ucesnike i zavrsava rat. Ako posle delimicnog sporazuma jedna strana ostane bez aktivnog ucesnika, sistem mora zavrsiti rat mirom i oznaciti preostale ucesnike kao izasle zbog zavrsetka rata. Sudbinu okupiranih celija odredjuje teritorijalni princip sporazuma i odluke po zonama (REQ-SW-134); dodatna korekcija teritorije postoji samo kada je izricito ugovorena izvrsivom odredbom iz REQ-SW-080 i REQ-SW-135. Angazovanja ucesnika koji izlazi moraju se osloboditi; aktivna bitka se zavrsava na trenutnoj liniji fronta ako izlazi njen vodeci napadac ili ciljana odbrambena drzava, ili ako nakon povlacenja jedna strana bitke nema vise angazovanih jedinica. Ako izlazi samo saveznik koji nije vodeci akter i obe strane i dalje imaju snage, bitka ostaje aktivna bez njegovih jedinica. Sve promene sporazuma, bitaka, teritorije, angazovanja i statusa rata moraju biti atomske.
+
+.. sreq:: Integracija bitaka sa sledecim potezom i cooldown novih bitaka
+   :id: REQ-SW-066
+   :status: In Review
+   :refines: REQ-027
+   :pominje: REQ-SW-090
+
+   Simulacija mora imati monotono celobrojno polje turnNumber koje pocinje od 0 i uvecava se zajedno sa postojecim pomeranjem datuma od tri meseca. U jednom ratu moze se kreirati najvise jedna bitka u istom turnNumber-u, a nova bitka je dozvoljena samo ako rat nema prethodnu bitku ili je currentTurnNumber-lastBattleCreatedTurn >= 3. Bitka kreirana u potezu T prvi borbeni krug izvrsava pri sledecem potezu T->T+1; T+1 i T+2 ostaju unutar cooldown-a, a novo kreiranje je moguce u T+3. POST next-turn mora u jednoj transakciji i stabilnim redosledom po battle ID-u: ucitati snapshot aktivnih bitaka, izracunati jedan krug svake bitke, primeniti ga u obliku koji je korisnik odobrio po REQ-SW-090, automatski zatvoriti bitke i ratove koji ispunjavaju uslove, zatim nad prezivelim stackovima izvrsiti postojece budzetske, kreditne, UN i degradacione mutacije i na kraju uvecati datum i turnNumber. Jedinstveno ogranicenje (battleId, resolvedTurn) mora spreciti da ponovljen zahtev ili retry dvaput obradi isti krug.
+
+.. sreq:: Potpuno unistenje strane i automatski zavrsetak rata
+   :id: REQ-SW-067
+   :status: In Review
+   :refines: REQ-027
+   :pominje: REQ-SW-218
+
+   Posle svakog borbenog kruga sistem mora proveriti ukupno operativno naoruzanje svih vojski svih aktivnih ucesnika svake strane rata, ukljucujuci angazovane i neangazovane jedinice. Strana je potpuno unistena samo kada je zbir kolicina svih njenih army weapon stackova jednak nuli; gubitak samo angazovanih snaga zavrsava konkretnu bitku, ali ne i rat ako postoje rezerve. Ako je potpuno unistena tacno jedna strana, rat se zavrsava razlogom side\_destroyed, sve njegove druge aktivne bitke poravnavaju se na trenutnim linijama fronta, a sva angazovanja i rezervacije se oslobadjaju. Ako su obe strane istovremeno bez naoruzanja, rat se zavrsava kao mutual\_destruction bez proglasenja vodece strane. Provera i zatvaranje svih povezanih zapisa moraju biti deo iste next-turn transakcije. Rat se takodje automatski zavrsava kada sve drzave jedne strane ostanu bez teritorije (REQ-SW-218).
+
+.. sreq:: Detalj rata, statistike, vodjstvo i hronologija
+   :id: REQ-SW-068
+   :status: In Review
+   :refines: REQ-027
+
+   Implementirati /simulations/:simulationId/wars/:warId sa komandnim zaglavljem koje prikazuje status, kalendarski datum pocetka, trajanje u mesecima i godinama, trenutnog lidera i akcije dozvoljene statusom. Interni broj poteza ne sme se prikazivati ni u zaglavlju, stanju hladjenja, mirovnim sporazumima ni hronologiji; svi takvi rokovi i dogadjaji prikazuju se samo kao in-game mesec i godina. Trajanje se interno racuna kao (zavrsni ili trenutni turnNumber - startTurnNumber)\*3 meseca i ne koristi sistemski sat. Glavni prikaz mora imati dve paralelne kolone strana sa ucesnicima, datumima ulaska/izlaska, brojem aktivnih vojski i gubicima po svih sest kategorija, kao i tabove "Pregled", "Aktivne bitke", "Zavrsene bitke", "Mirovni sporazumi" i "Hronologija". Detalj mora ucitati mapu clanica svih konfederacija u simulaciji kako bi wizard bitke mogao ponuditi validnog teritorijalnog nosioca i kod rata konfederacije protiv sopstvene clanice. Neto teritorijalni rezultat strane A je zbir konacnih teritorijalnih promena zavrsenih bitaka i trenutnih pozicija aktivnih frontova normalizovanih prema strani vodeceg napadaca: front je pozitivan za A kada napadac pripada A, a negativan kada napadac pripada B; strana B ima obrnut znak. Vodi strana sa pozitivnim neto rezultatom; ako je rezultat nula, vodi strana koja je unistila vise neprijateljskih poena; ako su i ti rezultati jednaki, prikazuje se "Izjednaceno". Gubici se prikazuju i kao kolicina i kao poeni, zbirno i po bitci, drzavi i kategoriji.
+
+.. sreq:: Trajno kreiranje rata sa dve strane
+   :id: REQ-SW-076
+   :status: In Review
+   :refines: REQ-027
+   :pominje: REQ-SW-057, REQ-SW-070
+
+   Implementirati SQLite model, GET i POST API ugovor za listu i kreiranje ratova u konkretnoj simulaciji. Novi rat ima naziv, citljive nazive strana A i B, status active, verziju, trenutni redni broj poteza i in-game datum pocetka. Kreiranje zahteva najmanje jednu razlicitu drzavu ili konfederaciju na svakoj strani; isti akter ne sme biti dupliran niti se pojaviti na obe strane, a UN entitet nije dozvoljen. Rat i svi pocetni ucesnici moraju biti upisani atomski, uz snapshot naziva ucesnika. Forma za kreiranje mora biti siroki modal sa dve ravnopravne strane i mora odmah ukloniti vec izabranog aktera iz ponude suprotne strane. Preko ovog osnovnog ugovora nadogradjeni su i ugovori za detalj rata, dodavanje ucesnika, mirovne sporazume i bitke, definisani zahtevima REQ-SW-057 do REQ-SW-070.
+
+.. sreq:: Uslovni ulazak clanica u rat konfederacije
+   :id: REQ-SW-694
+   :status: In Review
+   :refines: REQ-027
+   :pominje: REQ-SW-787, REQ-SW-057
+
+   Kada je KF ucesnik aktivnog rata, syncConfederationMemberWars uskladjuje clanice (hook posle declare/join/independence-war + faza next-turn). Gradjanski rat (independence crisis.war\_id): ulaze samo clanice za jaku KF (powerBias >= 1, independenceDesire < 60); ostale skip. Vanjski rat: desire >= 85 AI proglasava nezavisnost (declareIndependence; prisilno vracena republika samo uz novu priliku, REQ-SW-787); 60..84 skip; ispod 60 join. AI join odmah (joinWarParticipants); igrac-clanica dobija pending join\_war. Igrac ne dobija auto-declare. Politika: confederationWarJoinPolicy.resolveMemberWarJoin. Izuzetak od "bez auto ulaska" u REQ-SW-057.
+
+.. sreq:: Napad na clanicu uvodi konfederaciju u rat
+   :id: REQ-SW-735
+   :status: In Review
+   :refines: REQ-027
+   :pominje: REQ-SW-057, REQ-SW-801, REQ-SW-694, REQ-SW-769
+
+   Mijenja REQ-SW-057 (Issue #31). Kada pocne rat u kome je clanica konfederacije na napadnutoj strani (strana B), konfederacija odmah ulazi u taj rat na istoj strani, i kada je vodi igrac. Vazi za svaki nacin pocetka rata: odluka premijera (AI ili igrac) i kreiranje rata na stranici ratova; ustanak ne uvodi konfederaciju u rat (REQ-SW-801). Ostale clanice zatim ulaze po stavu (REQ-SW-694). Konfederacija ne ulazi ako je vec ucesnik tog rata, ako je na strani napadaca clanica iste konfederacije, ako vec ratuje protiv napadnute clanice, ili ako sa napadacem ima pakt o nenapadanju iz mirovnog sporazuma (rat clanici se tada ipak objavljuje). Posredovanje u ustanku i prijem ustanika uređuje REQ-SW-769. Sporazume izmedju napadaca i konfederacije krsi napadac, ne konfederacija. Rat koji je clanica sama objavila ili u koji je usla dobrovoljno, kao i ratovi zapoceti ranije, ne uvode konfederaciju. Kada drzava udje u rat na bilo koji nacin (rucno, odluka premijera, odbrana clanice, prihvacen poziv saveznika, rezolucija UN-a), svi njeni otvoreni pozivi saveznika na tu stranu tog rata zatvaraju se kao prihvaceni, bez kazne za odbijanje. Ulazak na suprotnu stranu nije prihvatanje: poziv ostaje otvoren i istekom se racuna kao odbijen.
+
+.. sreq:: Ustanak protiv clanice ne uvodi konfederaciju u rat
+   :id: REQ-SW-801
+   :status: In Review
+   :refines: REQ-027
+   :pominje: REQ-SW-735, REQ-SW-694, REQ-SW-769, REQ-SW-795, REQ-SW-796
+
+   Issue #171. Mijenja REQ-SW-735. Rat koji pocne ustankom protiv drzave clanice ne uvodi konfederaciju automatski u rat na strani napadnute clanice, pa ni ostale clanice ne ulaze po stavu (REQ-SW-694). Konfederacija ostaje van ustanka, prati stanje i posreduje po REQ-SW-769, REQ-SW-795 i REQ-SW-796; ako napadnuta clanica pobijedi i unisti ustanak, konfederacija to ne sprecava. Napad druge drzave na clanicu i dalje uvodi konfederaciju u rat po REQ-SW-735.
+
+.. sreq:: Revansizam poslije mira u ratu nastalom ustankom
+   :id: REQ-SW-804
+   :status: In Review
+   :refines: REQ-027
+   :pominje: REQ-SW-770, REQ-SW-1122, REQ-SW-753, REQ-SW-308, REQ-SW-787, REQ-SW-735, REQ-SW-694
+
+   Issue #181. Dopunjava REQ-SW-770, REQ-SW-1122 i REQ-SW-753. Kada je rat iz ustanka zavrsen (simulation\_uprisings.war\_id sa statusom completed), a ustanicka drzava i dalje drzi bar jedan grad, obje strane imaju trajan cilj jedna prema drugoj, izveden iz evidencije ustanaka (bez upisa u bazu, vazi i za ranije zavrsene ratove). Ustanicka drzava: "Oslobadjanje sunarodnika u drzavi od koje smo se otcijepili" nad gradovima koje drzi napadnuta drzava sa udjelom njene titularne nacije bar na pragu ustanka (UPRISING\_NATIONAL\_SHARE 0.35 uz red i mir mete, REQ-SW-308); cilj je ispunjen kada takvih gradova nema. Napadnuta drzava: "Povratak teritorije koju drzi ustanicka drzava" nad svim gradovima ustanicke drzave. Ciljevi su prvi na listi ciljeva (iza povratka iz REQ-SW-770), daju teritorijalnu pretenziju, povod za rat "revansizam poslije ustanka", gradove sa prednoscu u ratu i ukidaju zastitu od napada koju drugi ciljevi daju protivniku i njegovoj konfederaciji. Pogodna prilika (shared/government/revanchePolicy.js, findRevancheOpportunity) dodaje ratnoj napetosti 20 (REVANCHE.opportunityTension) kada je protivnik u drugom ratu u kome drzava ne ucestvuje ili kada protivnik (sa blokom koji ga brani) nije bar 1.2x jaci (isti prag kao pogodan trenutak otcjepljenja, REQ-SW-787). Uz aktivan pakt o nenapadanju (mirovni ili ugovor) prilike nema, a objavu rata i dalje sprecava mirovni pakt (ensureNoNonAggressionConflict). Prag napetosti, sansa i priprema vojske premijera ostaju isti, pa AI objavljuje rat prvom pogodnom prilikom; igrac odlucuje sam. Kada su obje drzave clanice iste konfederacije, protivnik iz ustanka je izuzetak od pravila da clanice nisu mete (REQ-SW-1122); u procjeni snage tada se ne racuna blok KF, jer KF ne ulazi u rat izmedju svojih clanica (REQ-SW-735), a ostale clanice ne ulaze po stavu (REQ-SW-694). Formacija clanice KF i dalje ne napada (REQ-SW-753), ali kada bi inace napala neprijatelja, prvo zauzima njegove gradove sa prednoscu (capture\_cities, first), tj. vraca teritoriju i oslobadja sunarodnike.
+
+.. sreq:: Trece drzave ne ulaze u ratove za nezavisnost i ustanke
+   :id: REQ-SW-905
+   :status: In Review
+   :refines: REQ-027
+
+   Issue #398. U ratu za nezavisnost (kriza nezavisnosti republike u statusu rata) i u ustanku (rat iz simulation\_uprisings) smiju ratovati samo matica i pobunjene drzave. Za rat za nezavisnost: konfederacija, njene trenutne clanice, republika i druge republike u aktivnom ratu za nezavisnost protiv iste KF. Za ustanak: ciljna drzava, njena KF sa clanicama (ako je clanica), ustanicka drzava i drugi ustanici protiv iste ciljne drzave. Sve ostale drzave su trece i ne mogu postati ucesnik: zajednicka tacka ulaska (insertWarParticipant: GM, odluka premijera, poziv saveznika, KF) odbija ulazak greskom independence\_war\_foreign\_entry; premijer AI drzave takve ratove ne nudi kao dobrovoljni ulazak; mjera UN "ulazak u rat" za trecu drzavu dobija ishod blocked; poziv saveznika trecoj drzavi u takav rat je zastario (expired, bez kazne za odbijanje i bez ulaska u rat). Pravila rata (dozvoljene drzave, matica, pobunjenik) cita repozitorijum independenceWarRulesRepository.
+
+.. sreq:: Bezbjedan izlazak trecih drzava vec usle u rat za nezavisnost
+   :id: REQ-SW-906
+   :status: In Review
+   :refines: REQ-027
+   :pominje: REQ-SW-905
+
+   Issue #398. Na pocetku AI faza poteza (prije uskladjivanja clanica KF) svaka treca drzava (REQ-SW-905) koja je jos aktivan ucesnik rata za nezavisnost ili ustanka izlazi iz rata bez mirovnog sporazuma: exit\_reason independence\_foreign\_withdrawal, oslobadjaju se njena angazovanja i poravnavaju bitke pogodjene izlaskom, a otvoreni pozivi u taj rat zastarijevaju. Teritorija po principu status quo ante: tek kada su upisani svi izlasci, svako polje koje treca drzava drzi (ili je njeno, a drzi ga drugi) i vise nije u aktivnom sukobu vraca se zvanicnom vlasniku zajedno sa km2, pa se gradovi uskladjuju. Ratni plijen se ne priznaje. U odnosima se upisuje dogadjaj independence\_withdrawal (sa brojem vracenih polja, jednom po drzavi), koji je i vijest hronike. Postupak je idempotentan. Issue #409: povlacenje se poziva i na pocetku obracuna poteza, prije provjere i obracuna bitaka, kao i prije pregleda bitaka za odobravanje i podrazumijevanih odobrenja u partiji sa vise igraca, pa prvi potez vise ne obracunava rat trece drzave. Bitka zatvorena povlacenjem dobija razlog foreign\_withdrawal ("Povlacenje trece drzave iz rata"), a njena angazovanja razlog oslobadjanja foreign\_withdrawal; hronika navodi povlacenje umjesto mira. Mirovni sporazum i dalje koristi peace\_agreement.
+
+.. sreq:: Cilj jacanja vojske dok protivnik drzi gradove drzave
+   :id: REQ-SW-926
+   :status: In Review
+   :refines: REQ-027
+   :pominje: REQ-SW-770, REQ-SW-804
+
+   Issue #415. Dopunjava REQ-SW-770 i REQ-SW-804. Drzava ciji su gradovi u rukama ustanicke ili okupatorske strane dobija cilj "Jacanje vojske za oslobodjenje gradova" (strengthen\_army), izveden iz evidencije bez upisa u bazu, pa vazi i za tekuce partije. Broje se gradovi izgubljeni u ustanku, gradovi ustanicke drzave poslije zavrsenog rata (REQ-SW-804) i zvanicni gradovi drzave koje drzi druga drzava; gradovi saveznika, konfederacije drzave i njenih clanica se ne broje. Konfederacija nema ovaj cilj (njen vojni budzet se ne mijenja). Cilj je ispunjen kada takvih gradova nema. Jacina = 0.4 + 0.6 x udio izgubljenih u zbiru izgubljenih i drzanih gradova. Cilj se vidi u Vladi iza ciljeva povratka, revansizma i spora, a ne mijenja tezine ostalih ciljeva i nije dostupan u uredjivacu scenarija.
+
+.. sreq:: Vojni budzet i cilj snage za oslobodjenje gradova
+   :id: REQ-SW-927
+   :status: In Review
+   :refines: REQ-027
+   :pominje: REQ-SW-926, REQ-SW-886, REQ-SW-418, REQ-SW-804
+
+   Issue #415. Dok traje cilj iz REQ-SW-926: (1) strateski profil ostaje Militaristicki kao pri okupaciji; (2) situaciona tezina kase Vojska mnozi se sa 1 + 0.5 x jacina (najvise x1.5); (3) zelja za vojsku u miru mnozi se sa 1 + 0.3 x jacina (najvise x1.3); (4) cilj snage vojske je 1.1x najjaceg drzaoca gradova, u koraku najvise 1.5x sadasnje snage. U miru je zelja ogranicena tako da obavezno i zelja Vojske ne prelaze 80% priliva ciklusa; obavezni izdaci svih kasa i dalje se pokrivaju prvi. U ratu ostaju ratna pravila zelje. Trka u naoruzanju prema susjedu slicne velicine (REQ-SW-886), porezi i doprinos KF se ne mijenjaju. Objava rata i dalje zavisi od napetosti, odnosa snaga, kase i pakta (REQ-SW-418, REQ-SW-804). Brojke su u shared/government/reclaimArmamentPolicy.js i cekaju potvrdu vlasnika.
+
+.. sreq:: Sporni gradovi dvije ustanicke drzave
+   :id: REQ-SW-928
+   :status: In Review
+   :refines: REQ-027
+
+   Issue #415. Dvije ustanicke drzave nastale iz iste maticne drzave, razlicitih nacija, koje drze gradove i nisu u istoj konfederaciji, imaju spor kada jedna drzi grad koji druga trazi: nacija druge cini bar 20% stanovnika, grad je u njenom aktivnom cilju control\_cities ili form\_state, ili je bio u njenom ustanku. Obje dobijaju izveden cilj "Sporni gradovi sa drugom ustanickom drzavom" nad svim spornim gradovima; gradovi koje drzi protivnik su teritorijalna pretenzija i imaju prednost u ratu. Bez preklapanja nema spora. Dok obje imaju istog neprijatelja u aktivnom ratu spor je odlozen.
+
+.. sreq:: Neprijateljstvo zbog spornih gradova
+   :id: REQ-SW-929
+   :status: In Review
+   :refines: REQ-027
+   :pominje: REQ-SW-928, REQ-SW-804
+
+   Issue #415. Dok spor iz REQ-SW-928 traje, odnos dvije drzave pada 2 po spornom gradu, najvise 4 po potezu, i to se prikazuje u prognozi odnosa ("sporni gradovi"). Spor je povod za rat "sporni gradovi ustanickih drzava", a pogodna prilika (REQ-SW-804, +20 napetosti) vazi i za spor. Pakt, odnos snaga, kasa Vojska i prag napetosti i dalje odlucuju o ratu. Brojke su u shared/government/territorialDisputePolicy.js i cekaju potvrdu vlasnika.
+
+.. sreq:: Igrač objavljuje rat uz odnos snaga i posljedice prije potvrde
+   :id: REQ-SW-1392
+   :status: In Review
+   :refines: REQ-027
+   :pominje: REQ-SW-590, REQ-SW-958
+
+   Issue #886. Dopuna REQ-SW-590 i REQ-SW-958. U Samostalnoj i Mrežnoj igri dugme „Objavi rat“ (Ratovi i bitke, Odnosi, pregled tuđe države) otvara prozor u kojem igrač bira samo protivnika; moguće je dodati više protivnika i više svojih država. Server (POST /simulations/:id/wars/preview) izvršava pravu objavu u probnoj transakciji koja se uvijek poništi, pa posljedice slijede ista pravila: odnosi, reputacija, sporazumi koji se krše ili prestaju, diplomate, ko odmah ulazi u rat, pozivi saveznicima i članice konfederacije koje odlučuju na kraju poteza. Saveznik koji sam odlučuje „može ući u rat“. Snage su iz javnog profila države; nepoznat podatak piše „nije poznato“, a članica se ne broji uz svoju konfederaciju. UN se pominje samo kad postoji pravilo ili otvoreno glasanje, bez vjerovatnoće. Potvrda je zaseban korak sa predloženim nazivom i dugmetom „Objavi rat“ i šalje otisak viđenog pregleda. Ako se stanje promijenilo, server vraća 409 war\_preview\_changed sa novim pregledom i rat ne nastaje. Kad server ne dozvoljava rat, radnja je zaključana njegovim razlogom. Pregled traži vlasništvo nad našom stranom. Igrač ne vidi „Strana A/B“; GM zadržava obrazac sa dvije strane.

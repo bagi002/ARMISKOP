@@ -1,0 +1,191 @@
+REQ-021 · Rezolucije UN
+=======================
+
+.. req:: Rezolucije UN
+   :id: REQ-021
+   :status: In Review
+   :layout: zahtjev
+
+   Svaka rezolucija Sadrzi naziv rezolucije i opis rezoolucije Sadrzi i broj rezolucije koji se automatski generise i povecava za 1 sa svakom novom rezolucijom krece od 1000 Rezolucija moze biti usvojena ili odbijena Rezolucija moze biti usvojena ako dobije 50% + 1 glasova od svih clanica UN Rezolucija sadrzi fiksna pravila koja je definisu biraju se jedno vise ili sva i bira se za svako koje je vezano za specificnu drzavu i njenne vosjke ili  vazi globlano Tipovi pravila su:
+
+   - Ogranicenja:
+
+   - zabrana kupovine naoruzanja sa vojnog marketa
+
+   - zabrana kupovine naoruzanja od odredjenih kategorija sa vojnog marketa
+
+   - Nivo budzeta koji drzava clanica daje UNu
+
+   - Uslovi:
+
+   - Ogranicavanje snage vojske u poenima
+
+   - Broj naoruzanja koje drzava smije imatu u nekoj kategoriji
+
+   - Povrsina teritorija koju drzava smije imati Svakka rezolucija ima ogranicanja koja uvjek vaze ali i ako je neki uslov ispunjen mogu vaziti i dodatna ogranicenja
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: UN rezolucije sastavljene od pojedinacnih mera
+   :id: REQ-SW-027
+   :status: In Review
+   :refines: REQ-021
+   :pominje: REQ-SW-048, REQ-SW-051, REQ-SW-052
+
+   Rezolucija se vise ne definise kroz fiksni skup polja (osnovna ogranicenja + jedan uslov + dodatna ogranicenja), nego kao lista pojedinacnih mera koje se cuvaju u zasebnoj tabeli, tako da jedna rezolucija moze imati proizvoljan broj mera. Svaka mera ima vrstu i tip:
+
+   - Mere koje vaze odmah (restriction): embargo na market, zabrana kupovine po kategoriji (posebna mera za svaku kategoriju) i UN taksa u procentu bruto prihoda poteza, prema REQ-SW-048.
+
+   - Obaveze clanice (limit): najvise poena vojske, najvise teritorija i najvise komada po kategoriji, pri cemu se maksimum unosi zasebno za svaku kategoriju naoruzanja, umesto ranijeg jednog uslova sa jednom kategorijom i jednim pragom.
+
+   - Sankcije (sanction): embargo na market, zabrana po kategoriji, dodatna UN taksa i novcana kazna; primenjuju se automatski dok clanica krsi bilo koju obavezu iz iste rezolucije i mogu se definisati samo uz bar jednu obavezu. Rezolucija se numerise automatski od 1000 i usvaja se sa 50% + 1 glas. Rezolucija sa trajnim merama moze prestati da vazi iskljucivo usvajanjem nove rezolucije o ukidanju prema REQ-SW-051 ili nove rezolucije koja je u celosti zamenjuje prema REQ-SW-052; direktno povlacenje bez glasanja nije dozvoljeno. Rezolucije napravljene po starom modelu moraju se pri pokretanju backend-a automatski prevesti u novi model mera bez gubitka podataka. Unos rezolucije u UI mora biti sastavljanje mera: korisnik bira samo mere koje su mu potrebne (dodavanje i uklanjanje mere jednim klikom), svaka izabrana mera otvara sopstveni editor, a pre slanja se prikazuje citljiv spisak svih mera koje rezolucija sadrzi.
+
+.. sreq:: UN tabla nadzora sprovedbe rezolucija
+   :id: REQ-SW-041
+   :status: In Review
+   :refines: REQ-021
+   :pominje: REQ-SW-124
+
+   UN modul mora prikazati tablu nadzora koja za svaku aktivnu clanicu izracunava i prikazuje stvarno dejstvo svih usvojenih i vazecih rezolucija: da li vazi potpuna zabrana kupovine sa marketa, koje kategorije naoruzanja su zabranjene, koji je efektivni procenat takse ka UN i koliko iznosi procenjena taksa u sledecem potezu. Procena mora koristiti bruto prihod poteza (REQ-SW-124) izracunat iz trenutnog stanja teritorija, gradova i fabrika kao osnovicu, nezavisno od trenutnog budzeta i svih drugih prihoda ili rashoda; tabla prikazuje i tu osnovicu (grossIncome). Za svaku obavezu iz rezolucija (najvise poena vojske, najvise komada po pojedinacnoj kategoriji naoruzanja, najvise teritorija) tabla mora prikazati trenutnu vrednost clanice, dozvoljeni maksimum i status uskladjenosti, a prekoracen maksimum mora biti oznacen kao prekrsaj sa nazivom i brojem rezolucije koja je prekrsena. Za clanice u prekrsaju mora se prikazati i aktivna novcana kazna. Ukupan broj prekrsaja mora biti prikazan u metrikama UN zaglavlja. Backend snapshot UN modula mora vracati ove izracunate podatke kako UI ne bi ponavljao logiku sprovedbe. Broj rezolucija na snazi sme obuhvatiti samo usvojene, nezamenjene i neukinute rezolucije koje imaju trajne mere; usvojene jednokratne rezolucije ne smeju se prikazivati kao aktivne.
+
+.. sreq:: Ukidanje UN rezolucije drugom rezolucijom i status prema trajnom dejstvu
+   :id: REQ-SW-051
+   :status: In Review
+   :refines: REQ-021
+   :pominje: REQ-SW-203, REQ-SW-257
+
+   Usvojena UN rezolucija sa trajnim merama ne sme imati direktnu akciju niti poseban API endpoint za stavljanje van snage. Korisnik mora predloziti novu rezoluciju vrste "ukidanje", izabrati jednu konkretnu usvojenu i vazecu rezoluciju sa trajnim merama i sprovesti redovno skupstinsko glasanje sa pragom 50% + 1 glas. Tek kada rezolucija o ukidanju bude usvojena, ciljna rezolucija se u istoj transakciji oznacava kao stavljena van snage, sa in-game datumom i trajnom vezom ka broju rezolucije koja ju je ukinula. Odbijena rezolucija o ukidanju ne menja ciljnu rezoluciju. Ne sme biti moguce otvoriti vise paralelnih predloga za ukidanje iste rezolucije niti ukidati vec zamenjenu ili ukinutu, odbijenu, jednokratnu ili rezoluciju bez trajnih mera. Postojece ogranicenje da se rezolucija ne moze ukinuti dok je po njoj aktivan MMF kredit ostaje na snazi, a novi MMF kredit se ne sme otvoriti ako je ukidanje njegove rezolucije vec na glasanju. Status "Na snazi" i metrika aktivnih rezolucija pripadaju samo usvojenim, nezamenjenim i neukinutim rezolucijama koje sadrze trajne mere. Usvojena rezolucija o ukidanju ima status "Usvojena", izvrsava jednokratno ukidanje cilja i ne smatra se aktivnom jer sama nema trajne posledice. Arhiva mora prikazati vezu u oba smera: koju rezoluciju jednokratna odluka ukida i kojom je rezolucijom ranija trajna odluka stavljena van snage. Izmenjeno sa REQ-SW-203: ukidanje moze navesti vise vazecih rezolucija, ukljucujuci mandat i rezolucije sa merama. Izmenjeno sa REQ-SW-257: isplaceni MMF kredit ne zavisi od rezolucije i vise ne sprecava njeno ukidanje.
+
+.. sreq:: Zamena postojece UN rezolucije novom rezolucijom
+   :id: REQ-SW-052
+   :status: In Review
+   :refines: REQ-021
+   :pominje: REQ-SW-203, REQ-SW-257
+
+   Korisnik mora moci predloziti rezoluciju vrste "zamena" koja referencira jednu konkretnu usvojenu, vazecu rezoluciju sa trajnim merama i istovremeno definise kompletan novi ciljni opseg i kompletan novi skup trajnih mera. Zamena ne menja staru rezoluciju dok je glasanje otvoreno i odbijena zamena nema nikakvo dejstvo. Kada zamenska rezolucija dobije 50% + 1 glas, ona se u istoj transakciji usvaja i postaje "Na snazi", dok prethodna rezolucija prestaje da vazi sa istim in-game datumom i trajnom vezom ka rezoluciji koja ju je zamenila. Mere stare i nove rezolucije ne smeju se spajati: od trenutka usvajanja sprovodi se iskljucivo kompletan skup mera nove rezolucije. Zameniti se moze samo rezolucija koja je trenutno na snazi; nije dozvoljeno menjati odbijenu, vec zamenjenu ili ukinutu, jednokratnu ili rezoluciju bez trajnih mera. Za istu ciljnu rezoluciju ne smeju paralelno postojati ni dva predloga zamene niti kombinacija otvorenog predloga zamene i ukidanja. Postojece ogranicenje aktivnog MMF kredita vazi i za zamenu: cilj se ne moze zameniti dok je kredit po njemu aktivan, a novi kredit se ne sme otvoriti dok je zamena ciljne rezolucije na glasanju. Arhiva mora prikazati koju rezoluciju nova rezolucija zamenjuje i kojom je rezolucijom prethodna prestala da vazi. Zamenska rezolucija ima trajne mere, racuna se u metriku aktivnih rezolucija i ostaje "Na snazi" sve dok i sama kasnije ne bude ukinuta ili zamenjena drugom rezolucijom. Izmenjeno sa REQ-SW-203: zamena je vrsta "izmena", moze navesti vise rezolucija, a novi sadrzaj su sve odredbe (pravila, mere, mandat). Izmenjeno sa REQ-SW-257: isplaceni MMF kredit ne zavisi od rezolucije i vise ne sprecava njenu zamenu.
+
+.. sreq:: Prikaz UN limita i embarga kategorije pri kupovini naoruzanja
+   :id: REQ-SW-125
+   :status: In Review
+   :refines: REQ-021
+   :pominje: REQ-SW-027
+
+   Detalji konkretne vojske (GET vojske i odgovor svake mutacije strukture vojske) sadrze unPurchasePolicy drzave vlasnika vojske: isUnMember, marketPurchaseBan, blockedCategories i categoryLimits. categoryLimits nastaje iz vazecih rezolucija (iste koje se sprovode, REQ-SW-027) koje ciljaju drzavu ili vaze globalno, iz limita tipa category\_quantity\_limit; za svaku kategoriju sadrzi obavezujuci prag (najmanji prag svih rezolucija za tu kategoriju), trenutni broj komada te kategorije zbirno u svim vojskama drzave, preostalo do limita, da li je limit vec prekrsen i listu rezolucija (broj, naziv, prag). Drzava koja nije clanica UN (i vojske UN) dobija isUnMember = false i bez limita. U modalu "Kupi naoruzanje" padajuca lista kategorija uz naziv kategorije prikazuje "UN limit N" ili "UN embargo". Za izabranu kategoriju ispod izbora prikazuje se kartica sa limitom: najvise N komada, koliko drzava sada ima, preostalo do limita, koliko ce imati posle kupovine izabrane kolicine i rezolucije iz kojih limit potice. Ako bi kupovina presla limit (ili je limit vec prekrsen) kartica je upozoravajuca i objasnjava da je kupovina dozvoljena ali da prekrsen limit aktivira sankcije rezolucije. Ako je kategorija pod embargom (ili je zabranjena sva kupovina sa marketa) kartica to navodi, a dugme za kupovinu je onemoguceno, u skladu sa backend zabranom kupovine (REQ-SW-027). Spajanje limita je cista funkcija (unPurchasePolicyModel buildUnPurchasePolicy), a prikaz koristi armyUnPurchaseLimitUi i komponentu ArmyUnPurchaseLimitNotice.
+
+.. sreq:: Rezolucija o mandatu UN vojske u ratu
+   :id: REQ-SW-126
+   :status: In Review
+   :refines: REQ-021
+   :pominje: REQ-SW-127, REQ-SW-203
+
+   Uvodi se nova vrsta UN rezolucije "Mandat UN vojske u ratu" (resolutionType = war\_mandate) kojom UN daje dozvolu svojim vojskama da ucestvuju u izabranom aktivnom ratu na izabranoj strani (A ili B).
+
+   - Predlog: pored naziva, predlagaca i obrazlozenja bira se aktivan rat i strana; mandat nema trajne mere niti ciljanu clanicu i vazi za sve UN vojske. Backend odbija predlog za nepostojeci ili zavrsen rat, predlog dok za isti rat postoji otvoreno glasanje o mandatu i predlog za stranu za koju mandat vec vazi. Mandat se cuva kao rezolucija bez mera sa kolonama war\_mandate\_war\_id i war\_mandate\_side.
+
+   - Glasanje i usvajanje idu istim pravilima kao ostale rezolucije (50% + 1). Usvojen mandat za drugu stranu istog rata automatski stavlja van snage raniji mandat tog rata (promena strane), uz trajno belezenje datuma i rezolucije koja ga je ukinula.
+
+   - Mandat je "Na snazi" dok je usvojen, nije ukinut i rat je aktivan. Moze se ukinuti rezolucijom o ukidanju, ali se ne moze zameniti rezolucijom sa trajnim merama.
+
+   - UN snapshot vraca listu aktivnih ratova sa vazecim mandatom (mandateWarOptions), a svaka rezolucija polje warMandate (rat, strana, naziv strane, status rata). Kartica rezolucije i Hronologija UN prikazuju rat i stranu mandata. Pravila angazovanja UN vojski u bitkama na osnovu mandata definise REQ-SW-127. Izmenjeno sa REQ-SW-203: mandat vise nije zasebna vrsta, nego odredba rezolucije (warMandate) uz moguca pravila i mere; moze se i izmeniti.
+
+.. sreq:: Mere UN rezolucija sa parametrima
+   :id: REQ-SW-148
+   :status: In Review
+   :refines: REQ-021
+   :pominje: REQ-SW-203
+
+   Pored trajnih pravila, zamene, ukidanja i mandata UN vojske, rezolucija moze biti mera sa parametrima iz zajednickog kataloga (shared/un/unMeasureCatalog.js): war\_entry (obaveza ulaska u rat), economic\_aid (ekonomska pomoc), war\_neutrality (zabrana ulaska u rat), arms\_trade\_embargo (embargo na trgovinu oruzjem) i financial\_sanctions (finansijske sankcije). Svaka mera navodi 1-20 razlicitih aktivnih clanica UN; ratne mere navode aktivan rat, a obaveza ulaska i stranu (A/B). Rezolucija sa merom nema trajna pravila, cuva se kao policy, a parametri u tabeli simulation\_un\_resolution\_measures (jedna mera po rezoluciji). Mera vazi dok je rezolucija usvojena i neukinuta, a ratne mere samo dok je rat aktivan, ekonomska pomoc dok nisu isplacene sve rate. Rezolucija sa merom moze se samo ukinuti (ne i zameniti). Forma za predlog grupise vrste (Pravila i izmene / Rat i bezbednost), uz izabranu meru prikazuje njenu posledicu, bira clanice potvrdnim poljima, a pregled, arhiva i hronologija UN prikazuju tekst mere i njen tok (isplacene rate, odlaganja, ishod ulaska u rat po drzavi). Izmenjeno sa REQ-SW-203: mere su odredbe rezolucije (lista measures, do 8 po rezoluciji) uz moguca trajna pravila i mandat, a ne zasebne vrste.
+
+.. sreq:: Obaveza ulaska u rat i zabrana ulaska u rat
+   :id: REQ-SW-149
+   :status: In Review
+   :refines: REQ-021
+
+   Predlog ratne mere se odbija ako rat nije aktivan ili ako neka navedena clanica vec aktivno ucestvuje u tom ratu. Usvajanjem obaveze ulaska (u istoj transakciji kao odluka o rezoluciji) svaka navedena clanica ulazi u rat na zadatu stranu sa datumom i potezom usvajanja; clanica koja to ne moze (vec je na toj ili suprotnoj strani, pakt o nenapadanju iz mirovnog sporazuma ili zabrana ulaska UN) se preskace, a ishod po drzavi (joined, already\_active, opposing\_side, blocked, war\_inactive) se cuva uz meru. Dok zabrana ulaska vazi, dodavanje navedene drzave u taj rat na bilo koju stranu se odbija porukom sa brojem rezolucije.
+
+.. sreq:: Embargo na trgovinu oruzjem i finansijske sankcije
+   :id: REQ-SW-151
+   :status: In Review
+   :refines: REQ-021
+
+   Dok embargo na trgovinu oruzjem vazi, navedena drzava ne moze prodati naoruzanje trecoj strani, niti ucestvovati kao prodavac ili kupac u prodaji naoruzanja izmedju drzava. Dok finansijske sankcije vaze, navedena drzava ne moze slati ni primati transfere budzeta (bespovratne ni kredite) izmedju drzava. Odbijanje navodi drzavu i broj rezolucije.
+
+.. sreq:: UN rezolucija kao skup odredbi
+   :id: REQ-SW-203
+   :status: In Review
+   :refines: REQ-021
+   :pominje: REQ-SW-051, REQ-SW-052, REQ-SW-126, REQ-SW-148, REQ-SW-204, REQ-SW-257
+
+   Vrsta UN rezolucije govori samo o odnosu prema ranijim rezolucijama: "nova" (ne dira postojece), "izmena" (navodi 1-5 vazecih rezolucija koje prestaju da vaze i nosi kompletan novi skup odredbi) i "ukidanje" (navodi 1-5 vazecih rezolucija, bez odredbi). Sve ostalo su odredbe iste rezolucije i slobodno se kombinuju: trajna pravila (ogranicenja, obaveze, sankcije, UN taksa; cilj sve clanice ili jedna clanica vazi za pravila), 0-8 mera sa parametrima (obaveza i zabrana ulaska u rat, ekonomska pomoc, embargo na trgovinu oruzjem, finansijske sankcije, vise mera iste vrste je dozvoljeno) i najvise jedan mandat UN vojske u ratu. Nova i izmena moraju imati bar jednu odredbu. Veze ka rezolucijama koje se menjaju ili ukidaju cuvaju se u tabeli simulation\_un\_resolution\_supersessions; ranije veze (repeals/replaces kolone) prenose se pri pokretanju backend-a, a tabela mera gubi ogranicenje jedne mere po rezoluciji bez gubitka podataka. Izmeniti ili ukinuti se moze usvojena, vazeca rezolucija koja nije ukidanje, bez aktivnog MMF kredita i bez drugog otvorenog predloga koji je menja ili ukida; to vazi i za mandat i mere (mandat se moze izmeniti, npr. zameniti pravilima). Usvajanjem u istoj transakciji: navedene rezolucije prestaju da vaze uz vezu ka novoj, izvrsavaju se sve obaveze ulaska u rat iz rezolucije, a mandat zamenjuje raniji mandat istog rata. Rezolucija je "Na snazi" dok vazi bar jedna odredba (pravilo, mera u toku ili mandat za aktivan rat). API vraca resolutionKind, provisionTypes, supersedes, measures (lista), warMandate i rules. Forma ima korake: osnovni podaci i vrsta (sa izborom vise rezolucija za izmenu/ukidanje), odredbe (pravila, lista mera sa dodavanjem i uklanjanjem, mandat) i pregled svih odredbi; arhiva prikazuje oznake vrste i svih vrsta odredbi i filtrira po njima. Menja nacin predlaganja iz REQ-SW-051, REQ-SW-052, REQ-SW-126 i REQ-SW-148. Izmenjeno sa REQ-SW-204: cilj se zadaje po pravilu, a ne za celu rezoluciju. Izmenjeno sa REQ-SW-257: odredba moze biti i odobravanje predloga MMF kredita; aktivan MMF kredit ne sprecava izmenu ili ukidanje.
+
+.. sreq:: Cilj po odredbi UN rezolucije i preuredjena forma predloga
+   :id: REQ-SW-204
+   :status: In Review
+   :refines: REQ-021
+   :pominje: REQ-SW-203, REQ-SW-257
+
+   Cilj se zadaje po odredbi tamo gde ima smisla, umesto jednog cilja cele rezolucije. Svako trajno pravilo koje vazi odmah (UN taksa, embargo na market, zabrana kategorija) i svaka obaveza clanice (limiti) odnosi se na sve clanice ili na izabrane clanice; za vise izabranih clanica cuva se po jedno pravilo za svaku (kolone target\_scope i target\_state\_id u tabeli simulation\_un\_resolution\_rules, jedinstvenost po vrsti, tipu, kategoriji i cilju). Sankcije nemaju cilj: aktiviraju se samo za clanicu koja krsi obavezu iz iste rezolucije koja se na nju odnosi. Mere sa parametrima vec imaju sopstvenu listu clanica, a mandat UN vojske se odnosi na rat i stranu. Pri pokretanju backend-a raniji cilj rezolucije prenosi se na njena pravila (osim sankcija), a nove rezolucije ne cuvaju cilj na nivou rezolucije; zahtev sa ranijim ciljem rezolucije vazi za pravila bez sopstvenog cilja. Nadzor, UN taksa i blokade kupovine racunaju se po pravilima koja se odnose na clanicu. MMF kredit i iskljucenje clanice traze vazecu rezoluciju koja ima bar jedno pravilo ciljano na tu clanicu. API za rezoluciju vraca cilj i naziv ciljane clanice uz svako pravilo i listu targetStateIds/targetStateNames. Forma predloga ima dve kolone: levo osnovni podaci (vrsta kao tri kartice, rezolucije koje se menjaju ili ukidaju kao lista za izbor) i odredbe, a desno stalno vidljiv pregled sa brojem odredbi, porukom sta jos nedostaje i dugmetom za slanje. Odredbe se dodaju iz jedne palete grupisane po temi (Ekonomija, Naoruzanje i trgovina, Rat i bezbednost, Obaveze clanica, Sankcije) i prikazuju kao kartice sa oznakom vrste, opisom, parametrima, izborom cilja i uklanjanjem; sankcije su dostupne tek uz bar jednu obavezu, a uklanjanjem poslednje obaveze uklanjaju se i sankcije. Glasanja prikazuju iste oznake vrste i odredbi kao arhiva. Menja cilj rezolucije iz REQ-SW-203. Izmenjeno sa REQ-SW-257: MMF kredit ne trazi ciljanu rezoluciju, vec ga rezolucija odobrava kao odredbu.
+
+.. sreq:: UN hover prikazuje ko je glasao
+   :id: REQ-SW-551
+   :status: In Review
+   :refines: REQ-021
+
+   Na traci ZA/PROTIV (otvorena glasanja i arhiva odbijenih/usvojenih) hover (title) nabraja imena drzava koje su glasale ZA i PROTIV iz resolution.votes; podaci vec postoje u payloadu.
+
+.. sreq:: Mirovna misija - slanje bataljona u UN vojsku
+   :id: REQ-SW-554
+   :status: In Review
+   :refines: REQ-021
+   :pominje: REQ-SW-317, REQ-SW-203
+
+   Odredba UN rezolucije "Mirovna misija" (peacekeepingMission) omogucava aktivnim clanicama da posalju jedan bataljon (list unit grupa, bez default Rezerve) pod komandu UN vojske na period durationTurns (1-60, podrazumijevano 12). Usvojena, neukinuta rezolucija sa tom odredbom drzi ovlascenje na snazi; clanica bira svoju vojsku/bataljon i ciljnu UN vojsku (API contribute). Issue #203: kada važi više misija, članica bira rezoluciju (resolutionId) po nazivu rata, broju i trajanju. API prihvata samo važeću rezoluciju iz iste partije; izbor ukinute misije ili završenog rata odbija bez slanja bataljona. Stariji zahtjev bez resolutionId koristi najnovije važeće ovlašćenje. Prebacaj koristi postojeći transfer grupe (REQ-SW-317) i cuva zapis kontingenta (contributor, source army, group, un army, start/return turn, resolution). Po isteku perioda ili ukidanju rezolucije bataljon se vraca donoru; ako je unisten u bitci, kontingent se oznacava lost. UI: odredba u paleti "Rat i bezbednost", kartica na stranici drzave za slanje, pregled aktivnih kontingenata na UN. Dopuna REQ-SW-203.
+
+.. sreq:: Tipovi misije mandata UN vojske
+   :id: REQ-SW-556
+   :status: In Review
+   :refines: REQ-021
+   :pominje: REQ-SW-127, REQ-SW-126, REQ-SW-552
+
+   Mandat UN vojske (warMandate) pored rata i strane nosi tip misije (missionMode): full\_support (podrazumijevano) — napad na protivnike odobrene strane; restore\_territory — samo oslobadjanje zvanicnih gradova te strane (bez napada na maticnu teritoriju neprijatelja); defend\_only — odbrana granice / kontingenta bez napada i oslobadjanja. AI general gradi ciljeve prema tipu (planUnMandateGoals); dozvola angazovanja u bitci i dalje prati stranu mandata (REQ-SW-127). Forma predloga i prikaz rezolucije pokazuju tip misije. Dopuna REQ-SW-126/552.
+
+.. sreq:: Paket MMF kredita i MMF samo za clanice UN
+   :id: REQ-SW-719
+   :status: In Review
+   :refines: REQ-021
+   :pominje: REQ-SW-257
+
+   Ministar finansija samo prijavi zahtjev za MMF kredit (bez rezolucije); ministar spoljnih poslova clanice UN skuplja zahtjeve na cekanju u jednu rezoluciju "Paket MMF kredita (N)" kada ih ima bar 2 ili kada najstariji ceka bar 6 mjeseci (najvise 10 u paketu). MMF kredit traze i dobijaju samo clanice UN: predlagac i korisnik moraju biti aktivne clanice (backend provjera), AI drzava van UN ne trazi MMF, paket preskace zahtjeve drzava van UN, a AI glasa protiv kredita drzavi van UN. Tekst usvojene rezolucije u Hronici navodi kredite kao odredbe (odjeljak "MMF krediti"). Mijenja REQ-SW-257 (ranije je i drzava van UN mogla biti korisnik).
+
+.. sreq:: UN mandat u ratu je tampon, napad samo uz tesku povredu
+   :id: REQ-SW-782
+   :status: In Review
+   :refines: REQ-021
+   :pominje: REQ-SW-556, REQ-SW-565, REQ-SW-041, REQ-SW-808
+
+   Issue #157. Mijenja REQ-SW-556 i REQ-SW-565. Podrazumijevani tip misije mandata UN vojske je defend\_only (tampon zona). Misije full\_support i restore\_territory dozvoljene su samo ako je drzava na protivnickoj strani pocinila tesku povredu. Teska povreda je (1) pakt o nenapadanju ili savez sa drzavom podrzane strane prekrsen ovim ratom (dogadjaj treaty\_broken od pocetka rata) ili (2) krsenje limita vazece UN rezolucije na tabli nadzora (REQ-SW-041). U ratu za nezavisnost (zapis krize nezavisnosti sa ratom) UN ni uz tesku povredu ne daje mandat strani drzave od koje se druga strana otcijepila; otcijepljenu stranu smije braniti. Pravilo provjerava server pri predlaganju, i za igraca i za AI, a forma ga prikazuje. Igrac i dalje slobodno glasa. AI predlaze samo dozvoljen mandat, glasa protiv mandata i obaveze ulaska u rat koji krse pravilo i, osim ako mandat podrzava njega ili saveznika, glasa za ukidanje ranijeg mandata koji ga krsi. Ranije usvojeni mandati se ne mijenjaju. Za ustanke važi ograničenje primjene iz REQ-SW-808.
+
+.. sreq:: Neutralne mirovne misije i ograničena zaštita u ustanku
+   :id: REQ-SW-808
+   :status: In Review
+   :refines: REQ-021
+   :pominje: REQ-SW-554
+
+   Issue #191. AI članica UN s uključenim predlaganjem mirovnih misija razmatra sve aktivne ratove, uključujući rat bez nje ili saveznika. Predlog se veže za konkretan rat. Opšta ranija misija i mandat jedne strane ne pokrivaju drugi rat. Otvoren ili važeći predlog sprečava duplikat, a od odbijanja do novog AI predloga prolazi godina igre. Čista mirovna misija ni jednu stranu ne uvodi u rat. Po završetku rata ne prima nove kontingente. Uz više aktivnih ratova država bira misiju pri slanju bataljona prema REQ-SW-554 (Issue #203). U ustanku UN može samo braniti bilo koju stranu, uključujući ustanike u gradovima iz prvobitnog ustanka. Zaštita obuhvata zvaničnu teritoriju branjene države i prvobitne gradove ustanika, bez drugih okupiranih gradova. Pobjeda odbrane uz UN kontingent u ustanku ne prenosi teritoriju napadača. Raniji ofanzivni mandat u ustanku primjenjuje se kao odbrambeni. Rezolucija ne može narediti drugim državama da uđu u ustanak.
+
+.. sreq:: UN reaguje na svaki aktivni rat
+   :id: REQ-SW-835
+   :status: In Review
+   :refines: REQ-021
+   :pominje: REQ-SW-782
+
+   Kada traje vise ratova (npr. rat za nezavisnost Hrvatske i ustanak RSK), UN ne ostaje pasivan ni za jedan. AI clanica u ratu predlaze sankcije i embargo redom svakom neprijatelju (od najjaceg) koji jos nema tu mjeru, ne samo najjacem. Neutralna AI clanica UN predlaze odbrambeni mandat UN vojske (defend\_only) za rat bez mandata u kojem postoji maticna strana: UN brani stranu koja se otcijepila ili digla ustanak, nikad maticnu drzavu (REQ-SW-782). Odbijen predlog mandata ponavlja se tek posle 12 mjeseci.
+
+.. sreq:: Neutralne clanice podrzavaju odbrambeni mandat UN
+   :id: REQ-SW-838
+   :status: In Review
+   :refines: REQ-021
+   :pominje: REQ-SW-782
+
+   Odbrambeni mandat UN vojske (defend\_only, bez drugih mjera) ne napada drugu stranu, pa dobar odnos neutralne drzave sa tom stranom ne obara glas (npr. susjedi SFRJ vise ne odbijaju zastitu Slovenije). Neutralna AI clanica glasa za odbrambeni mandat; protiv glasa samo kada mandat ide protiv nje ili njenog saveznika, kada krsi pravila UN (REQ-SW-782) ili kada je los odnos sa predlagacem presudan po sadrzaju.

@@ -1,0 +1,152 @@
+REQ-030 · Mirovni sporazum
+==========================
+
+.. req:: Mirovni sporazum
+   :id: REQ-030
+   :status: In Review
+   :layout: zahtjev
+
+   Mirovni sporazum je sporazum izmedju dve ili vise drzava koji zavrsava rat i bitke izmedju tih drzava Sporazum moze biti delimicni i sveobuhvatni sporazum kao i privremeni prekid vatre Kod privreenog prekida vatre strane se dogovaraju da nece napadati jedna drugu u narednih N meseci U tih N mjeseci strane nece moci da dodaju nove bitke u rat iako rat traje Svaki mirovni sporazum treba da omoguci dodavanje odredjenih odredbi Rat je doni oneke promjene  teritorije i odnosu na stanje pre rata to je moguce korigovati moguce su novcane reparacije i to u novcu kroz formu klredita kao da jedna drzava vraca kredit koji nije dalal (reparacija) NEka clanica prestaje biti clanica konfederacije ...
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Tipovi mirovnog sporazuma i privremeni prekid vatre
+   :id: REQ-SW-079
+   :status: In Review
+   :refines: REQ-030
+   :pominje: REQ-SW-058
+
+   Mirovni sporazum se kreira samo nad aktivnim ratom i mora biti tipa partial, comprehensive ili ceasefire. Svaki tip zahteva naziv i najmanje jednog aktivnog potpisnika sa obe strane rata. Delimicni i sveobuhvatni sporazum zadrzavaju pravila izlaska i zavrsetka iz REQ-SW-058. Privremeni prekid vatre ne izvodi ucesnike i ne zavrsava rat, vec zahteva trajanje od najmanje 3 meseca u koracima od po 3 meseca, cuva potez i datum isteka i do tada blokira kreiranje novih bitaka. Postojece aktivne bitke ostaju sacuvane sa istim frontom, rezervacijama i angazovanjima, ali automatski borbeni krugovi se ne izvrsavaju dok je prekid vatre na snazi. Novi sporazum moze produziti period mira, dok kraci preklopljeni prekid ne sme skratiti vec vazeci.
+
+.. sreq:: Tipizovane i atomski izvrsive odredbe mirovnog sporazuma
+   :id: REQ-SW-080
+   :status: In Review
+   :refines: REQ-030
+   :pominje: REQ-SW-141, REQ-SW-142, REQ-SW-145
+
+   Sporazum moze sadrzati uredjenu listu do 20 odredbi iz kataloga REQ-SW-141 (territory\_transfer, territory\_restoration, reparation, confederation\_withdrawal i nove odredbe REQ-SW-142 do REQ-SW-145). Opsta odredba (general) bez parametara se vise ne prihvata; stari zapisi ostaju citljivi u istoriji. Odredba territory\_transfer odmah prenosi pozitivan celobrojni broj km2 izmedju dva razlicita aktivna potpisnika. Obicna drzava koristi sopstvenu teritoriju, dok se za potpisnika koji je konfederacija mora izabrati konkretna clanica kao teritorijalni nosilac po istim pravilima kao u bitci: clanica mora pripadati konfederaciji, biti obicna drzava i ne sme biti aktivni ucesnik suprotne strane rata. Prenos ne sme koristiti teritoriju rezervisanu u aktivnim bitkama i mora biti odvojen od poravnanja fronta. Odredba territory\_restoration ponistava neto teritorijalne promene nastale od pocetka tog rata do potpisivanja: sabira sva zavrsena poravnanja bitaka i ranije izvrsene teritorijalne odredbe, ukljucujuci ranija ponistavanja, a zatim deterministicki prenosi teritoriju od neto dobitnika ka neto gubitnicima. Nove territory\_transfer odredbe iz istog sporazuma nisu deo vracanja stanja do trenutka potpisivanja. Ako bilo koji neto dobitnik nema dovoljno nerezervisane teritorije, ceo sporazum se odbija bez parcijalne promene. Svaki stvarni prenos cuva drzave-nosioce, smer, iznos, poreklo direct/restoration i redosled radi trajnog audita. Reparacija vezuje dva potpisnika kao duznika i poverioca, cuva ukupan iznos i broj rata i od narednog poteza automatski prenosi jednu jednaku ratu, uz preostali iznos, broj placenih rata i status active/completed. Odredba o konfederaciji moze ukloniti postojecu clanicu samo iz konfederacije koja je aktivni potpisnik; uklanjanje nije dozvoljeno dok je ta clanica teritorijalni nosilac aktivne bitke. Upis sporazuma, strane, izlazak ucesnika, poravnanje bitaka, sve odredbe, promena teritorije, otvaranje reparacija, promena clanstva i status rata moraju uspeti ili se ponistiti kao jedna transakcija.
+
+.. sreq:: API i korisnicki tok detaljnog mirovnog sporazuma
+   :id: REQ-SW-081
+   :status: In Review
+   :refines: REQ-030
+
+   POST /api/simulations/:simulationId/wars/:warId/peace-agreements mora prihvatiti tip sporazuma, potpisnike, izlazece ucesnike, trajanje prekida vatre, uredjenu listu odredbi i optimistic expectedVersion. Modal mora nuditi tri jasno opisana tipa, zahtevati potpisnika sa obe strane, prikazati trajanje samo za prekid vatre i omoguciti dodavanje i uklanjanje svake vrste odredbe sa izborom dozvoljenih aktera. Za konfederacijskog davaoca ili primaoca teritorije modal mora zahtevati izbor konkretne clanice i prikazati i politickog potpisnika i teritorijalnog nosioca. Pre druge potvrde prikazuje se sazetak izlazaka, zavrsetka rata i bitaka, perioda zamrzavanja i svih ekonomskih, teritorijalnih i konfederalnih posledica, ukljucujuci nameru ponistavanja dotadasnjih promena. Detalj rata i hronologija moraju prikazati tip, rok prekida vatre, odredbe, stvarne teritorijalne prenose sa nosiocima i trenutno stanje reparacija, a zaglavlje aktivnog rata mora objasniti kada je nova bitka blokirana vazecim prekidom vatre.
+
+.. sreq:: Trajnost i provere prosirenog modela mirovnog sporazuma
+   :id: REQ-SW-082
+   :status: In Review
+   :refines: REQ-030
+
+   SQLite migracija mora sacuvati postojece delimicne i sveobuhvatne sporazume i dodati tip sporazuma, datum isteka prekida, odredbe i planove reparacija bez brisanja istorije. Integracione provere moraju pokriti obavezne potpisnike sa obe strane, blokadu nove bitke i zamrzavanje kruga tokom prekida vatre, nastavak nakon isteka, teritorijalni prenos obicne drzave i konfederacije uz izbor clanice i rezervacije, ponistavanje neto promena iz bitaka i ranijih mirovnih odredbi, obradu reparacija po potezu, istupanje iz konfederacije i potpuni rollback kada bilo koja odredba nije validna. Migracija mora trajno evidentirati stvarne teritorijalne prenose bez gubitka starih odredbi. UI policy provere moraju pokriti tri tipa sporazuma, lokalnu validaciju svih odredbi, obavezan izbor clanice konfederacije i citljiv prikaz sacuvane istorije.
+
+.. sreq:: Teritorijalno razgranicenje mira, zone i povratak saveznicima
+   :id: REQ-SW-134
+   :status: In Review
+   :refines: REQ-030
+
+   Delimicni i sveobuhvatni sporazum biraju teritorijalni princip: uti\_possidetis (svaka strana zadrzava sto drzi i to postaje zvanicno), status\_quo\_ante (okupirane celije se vracaju zvanicnoj drzavi) ili exchange - razgranicenje razmenom (podrazumevano): ako strana A drzi X celija zemlje strane B, a strana B drzi Y celija zemlje strane A, obe strane vracaju E = min(X, Y) celija, a strana sa vecim zauzecem zadrzava razliku. E se raspodeljuje po zonama strane metodom najveceg ostatka srazmerno velicini zona. Cetvrti princip je manual - rucno razgranicenje: zona bez odluke je cela nerasporedjena dok je korisnik ne rasporedi. Prekid vatre nema princip i ne menja granice. Poravnanje ima dva koraka. Prvi korak je automatski povratak saveznicima: svaka celija koju drzi drzava iste strane rata kao zvanicna drzava (saveznik) vraca se zvanicnoj drzavi zajedno sa km2. Drugi korak su okupacione zone: skup celija sa istim parom (drzalac, zvanicna drzava) suprotnih strana ovog rata koje posle sporazuma vise nisu aktivni protivnici. Za pojedinacnu zonu sporazum moze zadati udeo vracanja returnShare od 0 do 1 (0 = zadrzava drzalac, 1 = vraca se sve; stari unos decision annex/return znaci 0/1) ili tacan spisak celija koje se vracaju (returnCells) i opciono koje ostaju (keepCells), rucno na mapi; celije van zone se ignorisu, a sa keepCells celije van oba spiska su nerasporedjene. Time se zona izuzima iz principa. Server nerasporedjene celije pri potpisu priznaje drzaocu, a forma ne dozvoljava potpis dok postoji nerasporedjena celija. Vraca se broj celija round(udeo x velicina zone), i to celije najblize teritoriji zvanicne drzave (visestruka pretraga od njene granice), pa se linija razgranicenja pomera od granice ka dubini; ostatak zone postaje zvanicno vlasnistvo drzaoca. Celije rezervisane u bitkama koje nastavljaju se preskacu. Zajednicka cista funkcija buildPeaceTerritorialPlan (shared/map) racuna plan i za server i za formu. Svaki deo se trajno belezi (vrsta ally\_return ili occupation, par drzava sa imenima, odluka return/annex, broj celija, km2 i celije), a vracanja ulaze u neto bilans rata. Gradovi prate celije.
+
+.. sreq:: Mapa i razgranicenje u formi mirovnog sporazuma
+   :id: REQ-SW-136
+   :status: In Review
+   :refines: REQ-030
+
+   Korak Teritorija forme sporazuma nudi tri principa (razgranicenje razmenom, zadrzavanje osvojenog, povratak okupiranog) sa sazetkom razmene po stranama (koliko svaka strana drzi, koliko se razmenjuje, sta ostaje). Ispod su automatske posledice: bitke koje sporazum zatvara sa km2 na liniji fronta i povratak saveznicima (drzava i km2). Za svaku okupacionu zonu prikazuje se velicina, deo koji se vraca i deo koji ostaje, uz klizac udela vracanja (0-100%, korak 5%) i dugmad "Zadrzi", "Vrati" i "Po principu". Mapa prikazuje zatvaranje frontova, povratak saveznicima, delove zona koji se vracaju (srafirano) i priznaju (zeleni obris); klik na zonu prebacuje je izmedju "vrati sve" i "zadrzi sve". Za korekciju teritorije forma nudi nacin "duz granice" (km2 i klik na tacku, prikaz tacno onih celija koje ce server preneti) ili "celije na mapi" (cetka, Dodaj/Ukloni, broj celija, km2 i greska validacije); izbor se racuna nad stanjem posle razgranicenja i ranije dodatih odredbi. Bez mape forma radi samo sa km2. Mapa forme podrazumevano prikazuje stanje posle sporazuma: svaka celija je u boji drzave koja ce je drzati; teritorija vracena savezniku odmah je u boji saveznika bez srafure, a srafirane su samo celije koje jos nisu rasporedjene (i okupacija koja ostaje u ratu), pa srafura nestaje kako se zone rasporedjuju. Celije koje menjaju drzaoca imaju isprekidan beli obris; prekidac "Posle sporazuma / Sada i plan" prikazuje trenutno stanje sa slojevima plana, a legenda navodi boje ukljucenih drzava. Alati mape su klik na celu zonu i cetka (1, 7 ili 19 celija) "vraca se", "ostaje" i "nerasporedjeno"; zona tada dobija rucni spisak celija, dok klizac ili "Po principu" ponistavaju rucni izbor. Korak Teritorija je zavrsen tek kada nema nerasporedjenih celija. Mapa prikazuje gradove (sa imenima pri zumu), a korak Teritorija navodi gradove koji po sporazumu menjaju drzavu.
+
+.. sreq:: Tok forme mirovnog sporazuma u koracima
+   :id: REQ-SW-138
+   :status: In Review
+   :refines: REQ-030
+
+   Forma sporazuma je podeljena na korake "Osnovno" (naziv, opis, tip, trajanje prekida), "Strane" (potpisnici i ucesnici koji izlaze), "Teritorija" (princip, zone i mapa; za prekid vatre objasnjenje linije razgranicenja), "Odredbe" i "Pregled" (sazetak posledica ukljucujuci teritorijalni bilans po drzavama: km2 koji se vracaju, pripajaju i prenose). Korak se moze otvoriti direktno, a potpisivanje je dostupno tek na pregledu kada su svi uslovi ispunjeni; druga potvrda ostaje.
+
+.. sreq:: Bilans rata ukljucuje povratak saveznicima iz bitaka
+   :id: REQ-SW-140
+   :status: In Review
+   :refines: REQ-030
+   :pominje: REQ-SW-133
+
+   Pri zavrsetku bitke server uz bitku cuva listu povrataka saveznicima (drzava saveznika i km2) po REQ-SW-133. Neto bilans rata koji koristi odredba territory\_restoration racuna za svaku bitku prenos od gubitnika ka dobitniku, zatim od dobitnika ka saveznicima za vracene km2, pa ponistavanje vraca teritoriju stvarnim neto dobitnicima. Starije bitke bez zapisa racunaju se kao ranije.
+
+.. sreq:: Katalog odredbi mira sa jasnim parametrima
+   :id: REQ-SW-141
+   :status: In Review
+   :refines: REQ-030
+
+   Zajednicki katalog (shared/peace/peaceClauseCatalog.js) koji koriste i server i forma definise vrste odredbi, kategorije naoruzanja i granice parametara: territory\_transfer, territory\_restoration, demilitarized\_zone, reparation, lump\_sum\_payment, income\_tribute, disarmament, arms\_limitation, non\_aggression i confederation\_withdrawal. Opsta odredba (general, slobodan tekst bez posledica) se ne nudi u formi, a server je odbija porukom da izabere odredbu sa konkretnim posledicama; stari zapisi se i dalje prikazuju kao "Opsta odredba (stari zapis)". Svaka vrsta ima sopstvena obavezna polja, validaciju u formi i na serveru, opis posledice koji se prikazuje pri izboru i tekst u listi i istoriji. Vremenske obaveze traju od 3 do 240 meseci u koracima od 3 meseca (jedan potez) i vaze od poteza potpisivanja do poteza isteka (bez njega). Svi akteri odredbe moraju biti aktivni potpisnici sporazuma. Parametri i rezultat izvrsenja (npr. imena drzava, datum isteka, broj uklonjenih komada) cuvaju se uz odredbu (kolona parameters), a vremenske obaveze u tabeli simulation\_peace\_obligations. Tabela odredbi nema CHECK nad tipom; starije baze se jednom prepisuju u novu tabelu bez gubitka zapisa i veza.
+
+.. sreq:: Finansijske odredbe - jednokratna isplata i danak
+   :id: REQ-SW-142
+   :status: In Review
+   :refines: REQ-030
+
+   Odredba lump\_sum\_payment ima platioca, primaoca (razliciti potpisnici) i pozitivan iznos u EUR; pri potpisivanju iznos odmah prelazi iz budzeta platioca u budzet primaoca, a sporazum se odbija ako platilac nema dovoljno budzeta. Odredba income\_tribute ima platioca, primaoca, procenat (ceo broj 1-50) i trajanje; svaki potez dok obaveza vazi platilac placa zadati procenat svog bruto prihoda poteza (isti obracun kao doprinos konfederaciji i UN taksa) primaocu, a ukupno placeno se cuva i prikazuje.
+
+.. sreq:: Vojne odredbe - razoruzanje i ogranicenje naoruzanja
+   :id: REQ-SW-143
+   :status: In Review
+   :refines: REQ-030
+
+   Odredba disarmament ima drzavu, kategoriju naoruzanja i procenat (1-100); pri potpisivanju se uklanja round(ukupna kolicina x procenat) komada te kategorije iz svih vojski drzave, raspodeljeno po stekovima srazmerno kolicini (najveci ostatak), a prazni stekovi se brisu; uz odredbu se cuvaju ukupna i uklonjena kolicina. Odredba arms\_limitation ima drzavu, kategoriju, najvecu ukupnu kolicinu (ceo broj 0 ili vise) i trajanje; dok vazi, kupovina naoruzanja te kategorije koja bi ukupnu kolicinu drzave podigla iznad praga se odbija porukom sa pragom, trenutnom kolicinom, preostalim prostorom i datumom isteka. Vise ogranicenja iste kategorije primenjuje najstroze.
+
+.. sreq:: Pakt o nenapadanju
+   :id: REQ-SW-144
+   :status: In Review
+   :refines: REQ-030
+
+   Odredba non\_aggression ima dve razlicite drzave potpisnice i trajanje. Dok pakt vazi: nije dozvoljeno objaviti rat u kome su te drzave na suprotnim stranama, nijedna ne moze uci u rat na stranu suprotnu aktivnom ucescu druge, niti se moze pokrenuti bitka u kojoj su one (kao vodeci akteri ili teritorijalni nosioci) na suprotnim stranama. Odbijanje navodi drzave, sporazum i datum isteka pakta.
+
+.. sreq:: Prikaz odredbi u formi i istoriji sporazuma
+   :id: REQ-SW-146
+   :status: In Review
+   :refines: REQ-030
+
+   Izbor vrste odredbe je grupisan (Teritorija, Finansije, Vojska, Bezbednost, Politika) i uz izbor prikazuje posledicu odredbe. Polja imaju jedinice i pomocne napomene (npr. rata po potezu za reparaciju), trajanje se bira iz ponudjenih vrednosti u mesecima i godinama, a kategorija naoruzanja iz kataloga. Lista odredbi i istorija rata prikazuju grupu, naziv i potpun tekst odredbe sa parametrima, a za izvrsene odredbe i rezultat (uklonjeni komadi, placeni danak, datum isteka).
+
+.. sreq:: Raspodjela federalne teritorije u mirovnom sporazumu
+   :id: REQ-SW-529
+   :status: In Review
+   :refines: REQ-030
+
+   U mirovnom sporazumu postoji odredba confederation\_territory\_assign: bira se konfederacija-ucesnik i ciljna republika (postojeca clanica ili novoformirana), te celije ili zona koju konfederacija trenutno drzi kao holder; te celije prelaze na republiku (holder i, po principu mira, official). Time se federalni plijen raspodjeljuje clanicama tek u miru, a ne tokom rata.
+
+.. sreq:: Ratovi, bitke i mir kao ratna soba (UI-09)
+   :id: REQ-SW-590
+   :status: In Review
+   :refines: REQ-030
+   :pominje: REQ-SW-1392, REQ-SW-958
+
+   Ucesnici rata nose boju drzave (stateColor iz simulation\_states uz listu ratova i detalj rata). Lista ratova ima SectionHeader "Ratna soba" sa dugmetom "Kreiraj rat" (za igraca "Objavi rat", REQ-SW-1392), pokazatelje kao StatTile, Aktivni/Zavrseni kao GameTabs i kartice ratova u stilu igre: strana A i B u boji vodece drzave (prvi aktivni ucesnik sa bojom, inace crveno/plavo), zlatna linija strane koja vodi, cipovi ucesnika sa bojom drzave, "Otvori ratnu sobu". Detalj rata ima zaglavlje dosijea (strane u bojama, VS, cinjenice kao StatTile, komande kao GameButton) i prikaze kao GameTabs. Detalj bitke je takticki pregled: zaglavlje u panelu igre sa crvenom linijom, tabovi bitke u stilu igre uz istu ARIA vezu tab-panel. Svi modali koji koriste WarModalShell (rat, ucesnici, preimenovanje, obracun bitaka, povlacenje, mir, mapa mira, osnivanje grada, konfederacije) su GameModal. Carobnjak mira ima traku koraka kao nova igra i oznaku "Korak N / 5"; Esc prvo povlaci potvrdu potpisa, zatim vraca korak nazad, a zatvara carobnjak tek na prvom koraku. Mehanike se ne mijenjaju. Dopuna REQ-SW-958: u varijanti Štab spisak i detalj rata više ne koriste DossierHeader ni drugi red pločica; detalj ima sažeto zaglavlje sa putanjom, stranama, statusom i jednim redom činjenica (WarCommandHead).
+
+.. sreq:: Pregovor o miru sa kontra-ponudama (SP/MP)
+   :id: REQ-SW-609
+   :status: In Review
+   :refines: REQ-030
+   :pominje: REQ-SW-574, REQ-SW-954, REQ-SW-958
+
+   U partiji sa sjedistima mir je pregovor: lanac rundi u jednom ratu. Runda nosi uslove mira (isti oblik kao mirovni sporazum: obim, potpisnici, ko izlazi, prekid vatre, teritorijalni princip, zone i odredbe), posiljaoca (igrac ili AI drzava) i ko mora odgovoriti: vlasnici svih potpisnika i drzava koje izlaze iz rata osim posiljaoca (igraci i AI drzave). Na rundu se odgovara sa Prihvati, Odbij ili Kontra-ponuda (nova runda sa izmijenjenim uslovima upucena ostalima); posiljalac moze povuci rundu koja ceka. Najvise 6 rundi: na posljednju se samo prihvata ili odbija. Kada svi prihvate, mir se potpisuje istim putem kao mirovni sporazum (neuspjeh = pregovor "Nije potpisano"); odbijanje zatvara pregovor; rat koji se u medjuvremenu zavrsi cini pregovor zastarjelim (na radnji ili u obracunu poteza). Isti protokol vazi za sve strane: igrac otvara pregovor dugmetom "Ponudi mir" (ruta mirovnog sporazuma u partiji sa sjedistima pravi pregovor umjesto predloga; GM i dalje potpisuje direktno); AI premijer drzavi igraca nudi mir kao pregovor (ne kao odluku u depesama), uz pauzu od 3 poteza po ratu; AI drzava na kraju poteza odgovara na rundu: prihvata po pravilu pristanka na mir (REQ-SW-574), a ako odbija samo zbog tereta (teritorija, novac, razoruzanje) i sama bi prihvatila iste uslove bez njih, salje kontra-ponudu (bez tih odredbi; teritorijalni teret -> prekid vatre od 12 mjeseci). AI prema AI i dalje koristi odluku peace\_offer. Stranica rata ima tab "Pregovori" (runde kao koraci, uslovi tekuce runde, ko jos odgovara, jedna odluka za igraca), a kontra-ponuda otvara carobnjak mira popunjen uslovima tekuce runde. Srediste broji "Ponude mira" i svaku vodi na tab "Pregovori" tog rata (?tab=negotiations, REQ-SW-954). Tabele simulation\_peace\_negotiations i simulation\_peace\_negotiation\_rounds; pravila u shared/peace/negotiationPolicy.js; API GET/POST /wars/:warId/peace-negotiations[/:id/accept\|reject\|counter\|withdraw]. Dopuna REQ-SW-958: kartica pregovora pokazuje status i rok ("Runda N od 6", posljednja runda označena) kao tekst; radnje Prihvati / Kontra-ponuda / Odbij / Povuci ponudu koriste stanje busy; greška ima ponovni pokušaj.
+
+.. sreq:: Detalj bitke kao ratna soba
+   :id: REQ-SW-627
+   :status: In Review
+   :refines: REQ-030
+   :pominje: REQ-SW-958
+
+   Task 38 (US-UX-4): ekran bitke ima dva prikaza (Ratna soba i Jedinice). Zaglavlje (DossierHeader) postavlja napadaca i branioca u bojama drzava jedan naspram drugog (boja drzave koja se bori, inace boja strane rata), sa plocicama Status, Runde (opis posljednje runde isti kao describeLastRound u ratnom hubu), Teritorija u igri (ciljana teritorija i zaledje; bitka susreta "Nema") i Pocetak. Front i odnos snaga su jedna traka: polozaj fronta (km2) na SVG skali od zaledja do ciljane teritorije sa oznakama i opisom, ili u bitki susreta snaga strana prema pragu poraza; ispod odnos snaga po domenu (kopno, vazduh, prodor) kao suprotstavljeni stubici u bojama strana sa presudom i procjenom sljedeceg kruga. Panel Odluke za uloge kojima igrac smije da djeluje: Pojacaj (mapa), Povuci se (BattleWithdrawalModal), Zavrsi bitku (potvrda kita; nema je u bitki susreta) i Ponudi mir (stranica rata sa ?peace=1 odmah otvara mirovni sporazum aktivnog rata), svaka sa posljedicom ispod dugmeta; posmatrac vidi napomenu, zavrsena bitka ishod. Runde su vremenska linija (runda -> pomak fronta -> gubici strana iz te runde po casualties.roundId), gubici su jedna DataTable po kategoriji, mala mapa okoline bitke susreta je panel kita sa scenom glavne mape. Jedinice: po strani fondovi, naoruzanje po kategoriji (DataTable) i angazovane/oslobodjene jedinice. Battle\* komponente detalja nemaju starih klasa ni inline stilova (dinamicke trake su SVG; i pregled fronta na kartici bitke i traka udjela u odobravanju kruga). API i mehanike se ne mijenjaju. Logika: battleRoomUi; stil battle-room.css. Dopuna REQ-SW-958: zaglavlje bitke je WarCommandHead (putanja "Ratovi i bitke › rat › bitka", status kao tekst uz boju, "Nazad na mapu" uz ?from= ili "Otvori mapu"); pločica Status je postala oznaka u zaglavlju.
+
+.. sreq:: Mir, pregovori i ratni modali u UI kitu
+   :id: REQ-SW-629
+   :status: In Review
+   :refines: REQ-030
+
+   Task 42 (UX-5): carobnjak mira (PeaceAgreementModal preko WarModalShell / GameModal), koraci PeaceStepNav, odredbe i posljedice, te ratni modali (uredi rat, ucesnici, preimenuj, odobravanje kruga bitke, povlacenje) koriste UI kit bez starih klasa (panel-card, muted-text, form-message, form-actions, simulation-form, war-modal-note). Napomene su so-note; akcije ui-modal-actions; forme war-kit-form. Pregovori (PeaceNegotiationPanel) su kartice GamePanel sa Prihvati / Odbij / Kontra kao odluke Vlade, EmptyState / ErrorState za prazno i gresku. Pravila bitaka (BattleRulesPanel) su GamePanel. Prazne liste bitaka, hronologije i sporazuma koriste EmptyState. Mrtva pravila starog carobnjaka bitke uklonjena iz simulation-battle-wizard.css i simulation-battle-review.css; CSS mira/rata ima ravne ivice. API i mehanike se ne mijenjaju.
+
+.. sreq:: Status republike i granice po zavrsetku rata za nezavisnost
+   :id: REQ-SW-767
+   :status: In Review
+   :refines: REQ-030
+   :pominje: REQ-SW-786, REQ-SW-787
+
+   Issue #121. Zavrsni sporazum mora izricito priznati nezavisnost ili vratiti republiku u maticnu konfederaciju. Pri povratku se obnavljaju sacuvana prava clanstva. U starijoj partiji bez sacuvanih prava primjenjuju se podrazumijevana prava i doprinos iz pravila konfederacije. Issue #136. Prisilni povratak zabranjuje članstvo u UN, zatvara otvorene zahtjeve za prijem i bilježi povlačenje postojeće članice iz UN. Ako je vojska dozvoljena, limit je najviše 500 vojnika uz zadržavanje strožih ograničenja. Postojeće jedinice i oružje ostaju. Uticaj republike se postavlja na powerBias najviše -40, težnja ka nezavisnosti na najmanje 90%, a odnos prema konfederaciji na najviše -70. Dalja dinamika stava i pregovori o pravima rade po postojećim pravilima. Nema perioda čekanja do novog proglašenja nezavisnosti (REQ-SW-786, Issue #156); AI republika čeka pogodan trenutak (REQ-SW-787) i do tada može tražiti veća prava. Sporne celije ovog rata vracaju se zvanicnim vlasnicima, osim zona u kojima drugi aktivni rat i dalje suprotstavlja drzaoca i zvanicnog vlasnika. Primirje zadrzava okupaciju i status krize. Ishod je vidljiv u detaljima rata i pregovorima. Ako standardni obracun utvrdi jasnog pobjednika, isti ishod primjenjuje se pri kapitulaciji. Kod obostranog unistenja ishod se dogovara. Izvjestaj AI ponude navodi broj okupiranih zvanicnih celija, ukupnu zvanicnu teritoriju i prag korišćen pri odluci (Issue #127). U simulaciji 253 ponistava se pogresni zavrsni sporazum 16, ponovo se otvara rat 28 i njegove aneksije se vracaju u status okupacije.

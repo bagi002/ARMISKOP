@@ -1,0 +1,402 @@
+Blok dijagram · 1. dio od 11
+============================
+
+.. arh:: Osnova sistema
+   :id: ARH-BLOK-ECAA7680
+   :prikazuje: REQ-SW-572, REQ-SW-959, REQ-SW-569, REQ-SW-579, REQ-SW-543, REQ-SW-482, REQ-SW-286, REQ-SW-483, REQ-SW-1330, REQ-SW-1329, REQ-SW-484, REQ-SW-620, REQ-SW-1328, REQ-SW-271, REQ-SW-208, REQ-SW-1350, REQ-SW-203, REQ-SW-204, REQ-SW-1222, REQ-SW-1226, REQ-SW-1230, REQ-SW-1233, REQ-SW-1239, REQ-SW-252, REQ-SW-953, REQ-SW-129, REQ-SW-132, REQ-SW-133, REQ-SW-541, REQ-SW-552, REQ-SW-558, REQ-SW-794, REQ-SW-026, REQ-SW-097, REQ-SW-098
+
+   ``block_diagram.puml``, od linije 1.
+
+   .. image:: slike/blok-40d0460a2837.svg
+      :alt: Blok dijagram: dio od linije 1
+      :loading: lazy
+
+.. arh:: Teritorijalna mapa (REQ-031/032, REQ-SW-099..104)
+   :id: ARH-BLOK-96CEB3B1
+   :prikazuje: REQ-031, REQ-032, REQ-SW-099, REQ-SW-579, REQ-SW-586
+
+   ``block_diagram.puml``, od linije 627.
+
+   .. image:: slike/blok-beeca4c6a15f.svg
+      :alt: Blok dijagram: dio od linije 627
+      :loading: lazy
+
+.. arh:: Starenje naoruzanja, poeni i borba battle-v4 (REQ-SW-021/024/105..108)
+   :id: ARH-BLOK-8CBA7F61
+   :prikazuje: REQ-SW-021, REQ-SW-024, REQ-SW-105, REQ-SW-106, REQ-SW-107, REQ-SW-108, REQ-SW-097
+
+   ``block_diagram.puml``, od linije 661.
+
+   .. image:: slike/blok-0539e151a87f.svg
+      :alt: Blok dijagram: dio od linije 661
+      :loading: lazy
+
+.. arh:: Gradovi, stanovnistvo i ekonomija (REQ-003/007/031, REQ-SW-109..119)
+   :id: ARH-BLOK-E4236816
+   :prikazuje: REQ-003, REQ-007, REQ-031, REQ-SW-109, REQ-SW-579, REQ-SW-543, REQ-SW-129, REQ-SW-123, REQ-SW-122, REQ-SW-212, REQ-SW-214, REQ-SW-130, REQ-SW-131
+
+   ``block_diagram.puml``, od linije 675.
+
+   .. image:: slike/blok-ffdd6501ef8d.svg
+      :alt: Blok dijagram: dio od linije 675
+      :loading: lazy
+
+.. arh:: Nacionalnost i svetska selidba (REQ-033/034, REQ-SW-209..211)
+   :id: ARH-BLOK-D5440F63
+   :prikazuje: REQ-033, REQ-034, REQ-SW-209, REQ-SW-123, REQ-SW-212, REQ-SW-214, REQ-SW-131, REQ-SW-210, REQ-SW-642, REQ-SW-211
+
+   ``block_diagram.puml``, od linije 755.
+
+   .. image:: slike/blok-c27f65307a3e.svg
+      :alt: Blok dijagram: dio od linije 755
+      :loading: lazy
+
+.. arh:: Statistika kroz vreme (REQ-003/007, REQ-SW-120..121)
+   :id: ARH-BLOK-A7EA7547
+   :prikazuje: REQ-003, REQ-007, REQ-SW-120, REQ-SW-211, REQ-SW-213
+
+   ``block_diagram.puml``, od linije 778.
+
+   .. image:: slike/blok-7f1ed22d12e7.svg
+      :alt: Blok dijagram: dio od linije 778
+      :loading: lazy
+
+.. arh:: Statistika marketa i kompanija (REQ-SW-182, REQ-SW-183)
+   :id: ARH-BLOK-3ED7BEBA
+   :prikazuje: REQ-SW-182, REQ-SW-183, REQ-SW-132, REQ-SW-133, REQ-SW-603, REQ-SW-206, REQ-SW-207
+
+   ``block_diagram.puml``, od linije 796.
+
+   .. image:: slike/blok-3dce4538c30a.svg
+      :alt: Blok dijagram: dio od linije 796
+      :loading: lazy
+
+.. arh:: Odredbe mira sa parametrima i obaveze (REQ-SW-141..147)
+   :id: ARH-BLOK-5AE1183D
+   :prikazuje: REQ-SW-141, REQ-SW-142, REQ-SW-143, REQ-SW-144, REQ-SW-145, REQ-SW-146, REQ-SW-147
+
+   ``block_diagram.puml``, od linije 821.
+
+   .. image:: slike/blok-47ea8c2cba30.svg
+      :alt: Blok dijagram: dio od linije 821
+      :loading: lazy
+
+.. arh:: Mere UN rezolucija sa parametrima (REQ-SW-148..151)
+   :id: ARH-BLOK-2D249B48
+   :prikazuje: REQ-SW-148, REQ-SW-149, REQ-SW-150, REQ-SW-151
+
+   ``block_diagram.puml``, od linije 845.
+
+   .. image:: slike/blok-555a79ad1905.svg
+      :alt: Blok dijagram: dio od linije 845
+      :loading: lazy
+
+.. arh:: Prodaja naoruzanja (REQ-SW-152..153)
+   :id: ARH-BLOK-BE37E6D1
+   :prikazuje: REQ-SW-152, REQ-SW-153
+
+   ``block_diagram.puml``, od linije 864.
+
+   .. image:: slike/blok-fabb17dfaedc.svg
+      :alt: Blok dijagram: dio od linije 864
+      :loading: lazy
+
+.. arh:: Arhiva UN rezolucija po statusu (REQ-SW-154)
+   :id: ARH-BLOK-BD53E8A2
+   :prikazuje: REQ-SW-154
+
+   ``block_diagram.puml``, od linije 877.
+
+   .. image:: slike/blok-9a3b0fa8db55.svg
+      :alt: Blok dijagram: dio od linije 877
+      :loading: lazy
+
+.. arh:: Preimenovanje fabrike i panel fabrika (REQ-SW-155)
+   :id: ARH-BLOK-66187F0A
+   :prikazuje: REQ-SW-155, REQ-SW-253, REQ-SW-1324, REQ-SW-1327
+
+   ``block_diagram.puml``, od linije 882.
+
+   .. image:: slike/blok-554c197154a3.svg
+      :alt: Blok dijagram: dio od linije 882
+      :loading: lazy
+
+.. arh:: AI kompanije, market ugovora i nabavka (REQ-013/015/016/022, REQ-SW-156..175)
+   :id: ARH-BLOK-9D52AC64
+   :prikazuje: REQ-013, REQ-015, REQ-016, REQ-022, REQ-SW-156, REQ-SW-252, REQ-SW-953, REQ-SW-572, REQ-SW-603, REQ-SW-205, REQ-SW-206, REQ-SW-207, REQ-SW-191, REQ-SW-193, REQ-SW-194, REQ-SW-195, REQ-SW-196, REQ-SW-197, REQ-SW-190, REQ-SW-192, REQ-SW-198, REQ-SW-199, REQ-SW-200, REQ-SW-201, REQ-SW-202, REQ-SW-692, REQ-SW-235
+
+   ``block_diagram.puml``, od linije 888.
+
+   .. image:: slike/blok-1bbb081e3557.svg
+      :alt: Blok dijagram: dio od linije 888
+      :loading: lazy
+
+.. arh:: REQ-SW-176/177: kompanije i kontraponude
+   :id: ARH-BLOK-FFAD7564
+   :prikazuje: REQ-SW-176, REQ-SW-177
+
+   ``block_diagram.puml``, od linije 975.
+
+   .. image:: slike/blok-aaa9e4923808.svg
+      :alt: Blok dijagram: dio od linije 975
+      :loading: lazy
+
+.. arh:: REQ-SW-017/174
+   :id: ARH-BLOK-6E2281A2
+   :prikazuje: REQ-SW-017, REQ-SW-174
+
+   ``block_diagram.puml``, od linije 988.
+
+   .. image:: slike/blok-6a39f6653222.svg
+      :alt: Blok dijagram: dio od linije 988
+      :loading: lazy
+
+.. arh:: REQ-035 / REQ-SW-215..221: drzava bez teritorije, ustanak i obnova drzave
+   :id: ARH-BLOK-22B5A9CC
+   :prikazuje: REQ-035, REQ-SW-215, REQ-SW-702
+
+   ``block_diagram.puml``, od linije 993.
+
+   .. image:: slike/blok-3de18bcfe245.svg
+      :alt: Blok dijagram: dio od linije 993
+      :loading: lazy
+
+.. arh:: REQ-SW-222: datum postavljanja/povlacenja i odvojena tabela povucenog naoruzanja
+   :id: ARH-BLOK-41C6B77B
+   :prikazuje: REQ-SW-222
+
+   ``block_diagram.puml``, od linije 1016.
+
+   .. image:: slike/blok-7ec0dc061d9b.svg
+      :alt: Blok dijagram: dio od linije 1016
+      :loading: lazy
+
+.. arh:: REQ-SW-223: ispravke proizvodnje, zivotnog ciklusa, penala i otkaza
+   :id: ARH-BLOK-624BF5E2
+   :prikazuje: REQ-SW-223
+
+   ``block_diagram.puml``, od linije 1023.
+
+   .. image:: slike/blok-a1ec59cdf287.svg
+      :alt: Blok dijagram: dio od linije 1023
+      :loading: lazy
+
+.. arh:: REQ-SW-224: najveca kolicina za narudzbinu
+   :id: ARH-BLOK-6CC70901
+   :prikazuje: REQ-SW-224
+
+   ``block_diagram.puml``, od linije 1032.
+
+   .. image:: slike/blok-e82e8afaca0c.svg
+      :alt: Blok dijagram: dio od linije 1032
+      :loading: lazy
+
+.. arh:: REQ-SW-225: reakcija na nestasicu
+   :id: ARH-BLOK-147652AD
+   :prikazuje: REQ-SW-225
+
+   ``block_diagram.puml``, od linije 1036.
+
+   .. image:: slike/blok-c099455fb1cd.svg
+      :alt: Blok dijagram: dio od linije 1036
+      :loading: lazy
+
+.. arh:: REQ-SW-226: nestasica kategorije na trzistu
+   :id: ARH-BLOK-512BD4AB
+   :prikazuje: REQ-SW-226, REQ-SW-236, REQ-SW-237
+
+   ``block_diagram.puml``, od linije 1042.
+
+   .. image:: slike/blok-56f8fe0109f7.svg
+      :alt: Blok dijagram: dio od linije 1042
+      :loading: lazy
+
+.. arh:: REQ-SW-227..232: multiplayer simulacija
+   :id: ARH-BLOK-F636F060
+   :prikazuje: REQ-SW-227, REQ-SW-228, REQ-SW-229, REQ-SW-230, REQ-SW-231, REQ-SW-232, REQ-SW-489
+
+   ``block_diagram.puml``, od linije 1051.
+
+   .. image:: slike/blok-4e6e7bc5d090.svg
+      :alt: Blok dijagram: dio od linije 1051
+      :loading: lazy
+
+.. arh:: REQ-SW-571: dizajn sistem igre
+   :id: ARH-BLOK-363970D2
+   :prikazuje: REQ-SW-571, REQ-SW-959, REQ-SW-569, REQ-SW-618, REQ-SW-620, REQ-SW-952, REQ-SW-1199
+
+   ``block_diagram.puml``, od linije 1061.
+
+   .. image:: slike/blok-107a1a2c953f.svg
+      :alt: Blok dijagram: dio od linije 1061
+      :loading: lazy
+
+.. arh:: REQ-SW-572: ljuska partije
+   :id: ARH-BLOK-508BCEAD
+   :prikazuje: REQ-SW-572, REQ-SW-1189, REQ-SW-953, REQ-SW-1323
+
+   ``block_diagram.puml``, od linije 1070.
+
+   .. image:: slike/blok-2ea1b23c2d8f.svg
+      :alt: Blok dijagram: dio od linije 1070
+      :loading: lazy
+
+.. arh:: REQ-SW-1197: nepoznata adresa (#570)
+   :id: ARH-BLOK-F49A76DF
+   :prikazuje: REQ-SW-1197
+
+   ``block_diagram.puml``, od linije 1078.
+
+   .. image:: slike/blok-cbf7e0ff1208.svg
+      :alt: Blok dijagram: dio od linije 1078
+      :loading: lazy
+
+.. arh:: REQ-SW-1206: oporavak od greške prikaza (#579)
+   :id: ARH-BLOK-F66DC5CF
+   :prikazuje: REQ-SW-1206, REQ-SW-252, REQ-SW-953, REQ-SW-572, REQ-SW-571, REQ-SW-618, REQ-SW-620, REQ-SW-952, REQ-SW-1189
+
+   ``block_diagram.puml``, od linije 1081.
+
+   .. image:: slike/blok-9705799badee.svg
+      :alt: Blok dijagram: dio od linije 1081
+      :loading: lazy
+
+.. arh:: REQ-SW-570: cetiri moda igre
+   :id: ARH-BLOK-BFF4D425
+   :prikazuje: REQ-SW-570, REQ-SW-569, REQ-SW-489, REQ-SW-572, REQ-SW-593
+
+   ``block_diagram.puml``, od linije 1094.
+
+   .. image:: slike/blok-fde670037516.svg
+      :alt: Blok dijagram: dio od linije 1094
+      :loading: lazy
+
+.. arh:: REQ-SW-238..242: Hronika
+   :id: ARH-BLOK-C175B1FD
+   :prikazuje: REQ-SW-238, REQ-SW-239, REQ-SW-240, REQ-SW-241, REQ-SW-242, REQ-SW-1379, REQ-SW-243, REQ-SW-272
+
+   ``block_diagram.puml``, od linije 1117.
+
+   .. image:: slike/blok-6d27ad8c8238.svg
+      :alt: Blok dijagram: dio od linije 1117
+      :loading: lazy
+
+.. arh:: REQ-SW-315: ceo tekst usvojene UN rezolucije u vesti
+   :id: ARH-BLOK-F303D67A
+   :prikazuje: REQ-SW-315, REQ-SW-1379, REQ-SW-272
+
+   ``block_diagram.puml``, od linije 1140.
+
+   .. image:: slike/blok-c4ef7de5078d.svg
+      :alt: Blok dijagram: dio od linije 1140
+      :loading: lazy
+
+.. arh:: REQ-SW-316: imenovanja u vladi u hronici
+   :id: ARH-BLOK-71E0CE9E
+   :prikazuje: REQ-SW-316, REQ-SW-1379
+
+   ``block_diagram.puml``, od linije 1146.
+
+   .. image:: slike/blok-1b7a4eb82ad7.svg
+      :alt: Blok dijagram: dio od linije 1146
+      :loading: lazy
+
+.. arh:: REQ-SW-274..276: Prosirena hronika
+   :id: ARH-BLOK-4D8F2287
+   :prikazuje: REQ-SW-274, REQ-SW-275, REQ-SW-276, REQ-SW-279, REQ-SW-277, REQ-SW-278
+
+   ``block_diagram.puml``, od linije 1152.
+
+   .. image:: slike/blok-78c7b1db7e57.svg
+      :alt: Blok dijagram: dio od linije 1152
+      :loading: lazy
+
+.. arh:: REQ-SW-280..284: Uredjivacka pravila i nove vesti
+   :id: ARH-BLOK-84417190
+   :prikazuje: REQ-SW-280, REQ-SW-281, REQ-SW-282, REQ-SW-283, REQ-SW-284, REQ-SW-1379, REQ-SW-285
+
+   ``block_diagram.puml``, od linije 1166.
+
+   .. image:: slike/blok-cd6d371c1d55.svg
+      :alt: Blok dijagram: dio od linije 1166
+      :loading: lazy
+
+.. arh:: REQ-SW-244..251: Univerziteti i inzenjeri
+   :id: ARH-BLOK-55BAC173
+   :prikazuje: REQ-SW-244, REQ-SW-245, REQ-SW-246, REQ-SW-247, REQ-SW-248, REQ-SW-249, REQ-SW-250, REQ-SW-251, REQ-SW-114
+
+   ``block_diagram.puml``, od linije 1186.
+
+   .. image:: slike/blok-88061eb5974e.svg
+      :alt: Blok dijagram: dio od linije 1186
+      :loading: lazy
+
+.. arh:: REQ-SW-252..254: navigacija, stranica grada u karticama, univerziteti sveta
+   :id: ARH-BLOK-FBF7CFCF
+   :prikazuje: REQ-SW-252, REQ-SW-253, REQ-SW-254, REQ-SW-953, REQ-SW-572, REQ-SW-1324, REQ-SW-1327, REQ-SW-598, REQ-SW-632, REQ-SW-599, REQ-SW-600, REQ-SW-1292
+
+   ``block_diagram.puml``, od linije 1211.
+
+   .. image:: slike/blok-fe7a26bab9e7.svg
+      :alt: Blok dijagram: dio od linije 1211
+      :loading: lazy
+
+.. arh:: REQ-SW-255: stranica drzave
+   :id: ARH-BLOK-CD8E268B
+   :prikazuje: REQ-SW-255
+
+   ``block_diagram.puml``, od linije 1237.
+
+   .. image:: slike/blok-31fc6512a43b.svg
+      :alt: Blok dijagram: dio od linije 1237
+      :loading: lazy
+
+.. arh:: REQ-SW-256: vojni market - kartice naoruzanja
+   :id: ARH-BLOK-537B3660
+   :prikazuje: REQ-SW-256
+
+   ``block_diagram.puml``, od linije 1242.
+
+   .. image:: slike/blok-ec0876c81430.svg
+      :alt: Blok dijagram: dio od linije 1242
+      :loading: lazy
+
+.. arh:: REQ-SW-257: MMF predlozi
+   :id: ARH-BLOK-C8313063
+   :prikazuje: REQ-SW-257
+
+   ``block_diagram.puml``, od linije 1247.
+
+   .. image:: slike/blok-0fac9444d125.svg
+      :alt: Blok dijagram: dio od linije 1247
+      :loading: lazy
+
+.. arh:: REQ-SW-258: zajednicki imenik inzenjera i univerziteta
+   :id: ARH-BLOK-0035DD45
+   :prikazuje: REQ-SW-258
+
+   ``block_diagram.puml``, od linije 1254.
+
+   .. image:: slike/blok-8f718bce14a7.svg
+      :alt: Blok dijagram: dio od linije 1254
+      :loading: lazy
+
+.. arh:: REQ-SW-259: komandni centar drzave i imenik gradova
+   :id: ARH-BLOK-35F07D87
+   :prikazuje: REQ-SW-259
+
+   ``block_diagram.puml``, od linije 1261.
+
+   .. image:: slike/blok-baf6b9c30bfc.svg
+      :alt: Blok dijagram: dio od linije 1261
+      :loading: lazy
+
+.. arh:: REQ-SW-260: usmerenje univerziteta (tezine vestina)
+   :id: ARH-BLOK-84A6ABC5
+   :prikazuje: REQ-SW-260
+
+   ``block_diagram.puml``, od linije 1265.
+
+   .. image:: slike/blok-25aa7b9ee766.svg
+      :alt: Blok dijagram: dio od linije 1265
+      :loading: lazy

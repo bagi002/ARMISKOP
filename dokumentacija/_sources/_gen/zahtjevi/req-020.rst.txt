@@ -1,0 +1,199 @@
+REQ-020 · Stranica "UN"
+=======================
+
+.. req:: Stranica "UN"
+   :id: REQ-020
+   :status: In Review
+   :layout: zahtjev
+
+   UN predstavljaju centralno medjunarodno tijelo U startu kada nema clanica u UN drzava koja zatrazi automatski postaje clanica UN Kada UN ima vise od 2 clanice za ulazak nakon sto neka drzava podnse zahtjev za ulazak u UN Drzave glasaju i trebau donjeti rezoliuciju o prijemu nove drzave u UN sa 50% + 1 glasova Drzave clanice u obavezi su da se pridrzavaju rezolucija UN Svakka clanica moze da podnese rezoluciju UN i da se glasa o njoj Rezolucija se usvaja ako dobije 50% + 1 glas UN ima svoj budzet i moze imati svoje vojske kao i drzave UN budzet dobija puttem transfera drzava ka UNu i taksom koju drzave placaju UNu Svaka drzava daje odredjeni procenat budzeta UNu to se definise rezolucijamma default nakon pristupanja je 0
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Zivotni ciklus clanstva u UN
+   :id: REQ-SW-026
+   :status: In Review
+   :refines: REQ-020
+   :pominje: REQ-SW-204
+
+   Implementirati kompletan zivotni ciklus clanstva u UN na ruti /simulations/:simulationId/un, pri cemu i drzave i konfederacije mogu biti kandidati i aktivne clanice.
+
+   - Prijem: podnosenje zahteva za ulazak otvara glasanje; dok UN ima manje od tri aktivne clanice zahtev se usvaja automatski, a nakon toga je potrebno 50% + 1 glas aktivnih clanica. Vlada u egzilu nema pravo na prijem ni članstvo. Ustanici mogu tražiti prijem poslije potpisanog mira u ratu ustanka, dok drže priznatu teritoriju. Oba uslova se ponovo provjeravaju pri prijemu. Zahtjevi i članstva bez uslova uklanjaju se u obračunu poteza.
+
+   - Istupanje i iskljucenje: aktivna clanica mora moci da istupi iz UN (dobrovoljno) ili da bude iskljucena, kroz endpoint DELETE /api/simulations/:simulationId/un/members/:stateId sa poljem mode ("withdrawal" ili "expulsion"). Iskljucenje je dozvoljeno samo ako postoji usvojena i vazeca rezolucija ciljana na tu clanicu.
+
+   - Hronologija: svaka promena clanstva (prijem, odbijen prijem, istupanje, iskljucenje) mora se trajno beleziti sa godinom i mesecom simulacije. UI prikazuje jedinstvenu "Hronologiju UN" (ne samo clanstva) koja, sortirana od najnovijeg ka najstarijem po datumu simulacije, spaja: promene clanstva, podnete zahteve za prijem, predlozene rezolucije, usvojene i odbijene rezolucije (uz oznaku koju rezoluciju ukidaju ili zamenjuju), ukinute rezolucije (uz broj rezolucije koja ih je ukinula) i odobrene MMF kredite (primalac, iznos, broj rezolucije). Unutar istog meseca predlog/zahtev ide pre odluke, a odluka pre ukidanja. Hronologija ima filtere "Sve", "Clanstvo", "Rezolucije" i "MMF" sa brojem dogadjaja. Hronologija se gradi iz postojeceg UN snapshot-a, bez novih endpoint-a. Drzava koja je istupila ili bila iskljucena mora ponovo moci da podnese zahtev za prijem, a sve UN obaveze (takse, ogranicenja) prestaju da vaze za nju od trenutka prestanka clanstva. Izmenjeno sa REQ-SW-204: rezolucija je ciljana na clanicu ako ima bar jedno pravilo upuceno toj clanici.
+
+.. sreq:: Reimplementirana UN stranica u vizuelnom jeziku aplikacije
+   :id: REQ-SW-029
+   :status: In Review
+   :refines: REQ-020
+
+   Stranicu /simulations/:simulationId/un reimplementirati od nule tako da koristi isti vizuelni jezik kao ostatak aplikacije (tamna zeleno-siva paleta iz base.css, panel-card povrsine, tabele u stilu stranice drzava), bez zlatno-braon i plavo-sivih povrsina koje su odudarale od aplikacije. Raspored stranice mora biti:
+
+   - hero zaglavlje sa nazivom simulacije i trakom UN metrika (clanice, prag vecine, trezor, otvorena glasanja, prekrsaji),
+
+   - segmentirani tabovi Skupstina / Rezolucije / Nadzor / Trezor,
+
+   - tab Skupstina: tabela aktivnih clanica sa akcijama, forma za prijem nove clanice, otvorena glasanja o prijemu i hronologija clanstva,
+
+   - tab Rezolucije: forma za predlog nove trajne rezolucije, potpune zamene postojece rezolucije ili jednokratnog ukidanja druge rezolucije, glasanja u toku i arhiva sa vezama izmedju nove i prethodne rezolucije, bez direktne akcije stavljanja van snage. Tab mora imati sekundarnu navigaciju "Glasanja / Novi predlog / Arhiva" sa brojem zapisa, tako da se istovremeno prikazuje samo izabrana radna celina. Stavke glasanja i arhive moraju prvo prikazati sazetak, a kompletne mere i glasacki listic tek nakon prosirenja izabrane stavke. Promena radne celine ne sme obrisati zapoceti nacrt predloga,
+
+   - tab Nadzor: tabla sprovedbe rezolucija po clanicama,
+
+   - tab Trezor: stalni sazetak raspolozivog iznosa, ocekivane takse i aktivnih MMF kredita, zatim sekundarna navigacija "Prilivi / MMF krediti / UN vojske" koja prikazuje samo izabranu radnu celinu. Forme za rucni transfer, novi MMF kredit i novu UN vojsku otvaraju se na zahtev, a kreditni podaci moraju biti prikazani u citljivim responzivnim karticama umesto jedne preopterecene siroke tabele. Implementacija mora biti modularna (svaka komponenta ispod 200 linija) i stilovi razdvojeni u zasebne UN stil fajlove.
+
+.. sreq:: MMF kreditni mehanizam u okviru UN modula
+   :id: REQ-SW-031
+   :status: In Review
+   :refines: REQ-020
+   :pominje: REQ-SW-042, REQ-SW-204, REQ-SW-257
+
+   Uvesti MMF (medjunarodni monetarni fond) kao operativni podsistem UN povezan direktno sa UN trezorom. UN mora moci da odobri kredit samo clanici u krizi (budzet <= 0 ili aktivna zaduzenja), i to iskljucivo uz prethodno usvojenu UN rezoluciju ciljanu na tu clanicu. Isplata glavnice mora umanjiti UN trezor i uvecati budzet ciljne clanice, a otplata rata mora se automatski obracunavati svakim sledecim potezom tako da povecava UN trezor do zatvaranja kredita. Sve promene trezora u okviru MMF-a moraju ici kroz zajednicki modul trezora iz REQ-SW-042. UI na tabu Trezor mora omoguciti odobravanje MMF kredita, pregled aktivnih/zatvorenih kredita i istoriju nedavnih otplata. Izmenjeno sa REQ-SW-204: rezolucija je ciljana na clanicu ako ima bar jedno pravilo upuceno toj clanici. Izmenjeno sa REQ-SW-257: kredit je predlog bez uslova krize i clanstva, a odobrava ga rezolucija koja ga navodi kao odredbu.
+
+.. sreq:: Skupstinsko glasanje UN kroz jedinstveni glasacki listic
+   :id: REQ-SW-040
+   :status: Finished
+   :refines: REQ-020
+
+   Glasanje o prijemu clanica i o rezolucijama mora se obavljati kroz jedinstveni glasacki listic na kome su prikazane sve aktivne clanice UN, tako da se glas svake clanice daje jednim klikom (ZA / PROTIV / BEZ GLASA) bez biranja glasaca iz padajuce liste. Glas clanice mora se moci promeniti ili ukloniti dok je glasanje otvoreno, sto se na backendu realizuje kao upis, izmena ili brisanje glasa te clanice (endpoint za glasanje prima vote "yes", "no" ili "none"). Glasanje se zatvara automatski kada broj glasova ZA dostigne 50% + 1 aktivnih clanica, kada broj glasova PROTIV onemoguci vecinu ili kada su sve aktivne clanice glasale. Pored toga, korisnik mora imati akciju za rucno zatvaranje glasanja (POST .../membership-requests/:requestId/close i POST .../resolutions/:resolutionId/close), pri cemu se odluka donosi po tekucem rezultatu, a clanice bez glasa se racunaju kao uzdrzane. Listic mora prikazivati zivi rezultat: broj glasova ZA i PROTIV, broj clanica bez glasa, potreban prag i napredak ka pragu.
+
+.. sreq:: Integritet UN trezora
+   :id: REQ-SW-042
+   :status: In Review
+   :refines: REQ-020
+
+   UN trezor i budzet UN entiteta u tabeli drzava moraju uvek biti ista vrednost. Do sada je stanje trezora cuvano nezavisno, pa je svaka naredna UN transakcija prepisivala budzet UN entiteta i time ponistavala potrosnju UN vojski na vojnom marketu. Sve UN operacije (rucni transfer clanice ka UN, automatska taksa u potezu, isplata i otplata MMF kredita) moraju menjati stanje trezora kroz zajednicki modul koji u istoj transakciji azurira i budzet UN entiteta i evidenciju trezora, a citanje stanja trezora mora se vrsiti iz budzeta UN entiteta, tako da se kupovina naoruzanja za UN vojske ispravno odbija od trezora i ostaje odbijena. Svaka direktna promena budzeta UN entiteta, ukljucujuci kupovinu i modernizaciju naoruzanja, mora u istoj transakciji automatski sinhronizovati ogledalo trezora.
+
+.. sreq:: Sankcije i novcane kazne za krsenje UN obaveza
+   :id: REQ-SW-043
+   :status: In Review
+   :refines: REQ-020
+
+   Clanstvo u UN mora imati posledice: dok clanica krsi bilo koju obavezu iz usvojene i vazece rezolucije, automatski se primenjuju sankcije te iste rezolucije. Pored embarga i dodatne takse, uvodi se i novcana kazna kao fiksan iznos koji se svakog sledeceg poteza naplacuje sa budzeta clanice u prekrsaju i uplacuje u UN trezor, uz evidenciju u istoriji priliva sa oznakom da je rec o kazni. Naplata se vrsi u istoj transakciji kao i UN taksa. Dodatna taksa iz sankcije mora se sabirati sa redovnim procentima UN takse, a ne zameniti ih ili uzeti samo najveci procenat. Ogranicenje raspolozivim budzetom odnosi se samo na fiksnu novcanu kaznu; procentualna taksa se naplacuje i kada je budzet clanice nula ili negativan.
+
+.. sreq:: Potvrda opasnih UN akcija u korisnickom interfejsu
+   :id: REQ-SW-044
+   :status: In Review
+   :refines: REQ-020
+   :pominje: REQ-SW-051, REQ-SW-052
+
+   Akcije prestanka clanstva koje se ne mogu lako ponistiti (istupanje i iskljucenje clanice) moraju traziti potvrdu u samom interfejsu stranice, kroz dvostepenu potvrdu uz jasno pitanje i akcije "Potvrdi"/"Odustani". Sistemski confirm dijalog se ne sme koristiti, jer u ugradjenim pregledacima moze biti blokiran, pa akcija tiho izostane. Rezolucija se ne stavlja van snage ovom vrstom direktne akcije, vec redovnim predlogom i glasanjem o rezoluciji za ukidanje iz REQ-SW-051 ili o rezoluciji koja je u celosti zamenjuje iz REQ-SW-052.
+
+.. sreq:: Osnovica procentualnih doprinosa iz bruto prihoda poteza
+   :id: REQ-SW-048
+   :status: In Review
+   :refines: REQ-020
+   :pominje: REQ-SW-124
+
+   Procentualni doprinos drzave UN mora se pri prelasku na sledeci potez racunati iskljucivo na bruto prihod tekuceg poteza te drzave prema REQ-SW-124 (2 x km2 teritorije + porez gradova + profit fabrika; za konfederaciju doprinosi koje prima od clanica), a ne na trenutno ili ukupno stanje njenog budzeta. Osnovica se utvrdjuje pre otplate kredita, MMF rata, kazni, konfederacijskih doprinosa i svih drugih prihoda ili rashoda, pa ti tokovi ne umanjuju niti uvecavaju procentualni doprinos. Doprinos se naplacuje i kada je stanje budzeta nula ili negativno i tada budzet moze postati jos negativniji. Pravilo izracuna osnovice i procentualnog iznosa mora biti izdvojeno kao zajednicka logika koja se moze ponovo koristiti za buduce saveze, bez uvodjenja saveza pre nego sto za njih budu definisani posebni requirements.
+
+.. sreq:: Prikaz budzeta UN trezora pri kupovini i modernizaciji naoruzanja UN vojske
+   :id: REQ-SW-087
+   :status: In Review
+   :refines: REQ-020
+
+   Kada se na stranici vojske kupuje ili modernizuje naoruzanje za UN vojsku, modal mora prikazati raspolozivi budzet UN trezora (vlasnik budzeta "UN trezor"), ukupnu cenu i preostali iznos nakon operacije, umesto budzeta 0. Vlasnik budzeta vojske se na frontendu razresava kroz jedinstveni pomocni modul: ako je drzava vlasnik vojske UN entitet (armyStateId iz UN snapshot-a simulacije), raspolozivi budzet je stanje UN trezora (treasuryBudget), u suprotnom je to budzet drzave iz liste drzava simulacije. Isto razresavanje koristi i provera dovoljnog budzeta pre modernizacije agregiranih stackova, tako da UN vojska moze kupovati i modernizovati naoruzanje do visine stanja UN trezora.
+
+.. sreq:: Ekonomska pomoc iz UN trezora
+   :id: REQ-SW-150
+   :status: In Review
+   :refines: REQ-020
+
+   Mera economic\_aid ima primaoce, iznos po drzavi (pozitivan EUR) i broj rata (1-40). Svaki potez, posle UN takse i MMF rata, UN trezor svakom primaocu isplacuje po jednu ratu (iznos / broj rata zaokruzen na centu, poslednja rata nosi ostatak). Ako trezor nema dovoljno za ratu svih primalaca, isplata se odlaze za naredni potez i broj odlaganja se cuva. Cuvaju se isplacene rate i ukupno isplaceno; posle poslednje rate mera vise ne vazi.
+
+.. sreq:: Pregledna arhiva UN rezolucija po statusu
+   :id: REQ-SW-154
+   :status: In Review
+   :refines: REQ-020
+   :pominje: REQ-SW-1306
+
+   Arhiva rezolucija (tab Rezolucije, radna celina Arhiva) svaku odlucenu rezoluciju svrstava u tacno jednu grupu: Na snazi (usvojena, nije ukinuta i ima dejstvo koje traje), Zavrsene (usvojena bez trajnog dejstva: ukidanje, isplacena pomoc, mera ili mandat za zavrsen rat), Zamenjene i ukinute (stavljena van snage kasnijom rezolucijom) i Odbijene. Traka filtera nudi tabove Sve / Na snazi / Zavrsene / Zamenjene i ukinute / Odbijene sa brojem zapisa (prazna grupa je onemogucena), pretragu po broju, naslovu, opisu, predlagacu i ciljnoj drzavi, filter po vrsti rezolucije (samo vrste koje postoje u arhivi) i redosled (najnovije ili najstarije odluke, po broju). U prikazu Sve rezultati su podeljeni u odeljke po grupi sa naslovom, brojem i objasnjenjem; izabrana grupa prikazuje samo svoje zapise i objasnjenje. Svaka kartica ima boju svoje grupe, broj, oznaku vrste, vezu sa drugom rezolucijom (menja, ukida, zamenjena/ukinuta rezolucijom), datum odluke, predlagaca, status i traku odnosa glasova ZA/PROTIV, a kompletan sadrzaj se vidi tek posle prosirenja. Kada filteri nemaju rezultat, prikazuje se poruka i akcija za povratak na celu arhivu. Prikaz na Komandnom stolu prati REQ-SW-1306.
+
+.. sreq:: Redizajnirana UN stranica sa plavom temom
+   :id: REQ-SW-208
+   :status: In Review
+   :refines: REQ-020
+   :pominje: REQ-SW-1306
+
+   UN stranica je redizajnirana radi preglednosti i brzine rada; funkcionalnosti UN-a se ne menjaju. Zaglavlje ima UN amblem, naziv simulacije, opis i kartice metrika (clanice i prag vecine, otvorena glasanja, rezolucije na snazi, prekrsaji, trezor), a kartice koje traze paznju su istaknute. Glavni tabovi su Pregled, Skupstina, Rezolucije, Nadzor i Trezor, svaki sa opisom i oznakom broja stavki koje traze paznju. Pregled je pocetni tab: lista "Trazi paznju" (otvorena glasanja o prijemu i rezolucijama sa trakom glasova i clanice u prekrsaju), stanje trezora sa poslednjim prilivima i MMF dugom, clanice kao oznake sa inicijalima i najnoviji dogadjaji; svaka stavka ima precicu koja otvara tacan tab i celinu. Svaki tab ima zaglavlje sa naslovom i segmentiranom podnavigacijom celina (sa brojem zapisa). Skupstina: clanice kao kartice (budzet, teritorije, poeni vojski, UN taksa, ogranicenja kao oznake, istupanje/iskljucenje u podnozju) sa pretragom i sortiranjem (naziv, budzet, poeni vojski, prekrsaji); prijem u dve kolone (forma sa pravilom prijema levo, otvorena glasanja desno); hronologija kao vertikalna linija grupisana po godinama. Glasanje: slozena traka ZA / PROTIV / bez glasa sa oznakom praga vecine i porukom koliko glasova nedostaje, a listic je mreza plocica clanica sa segmentiranim izborom ZA / PROTIV / bez glasa; otvorena rezolucija prikazuje sadrzaj i glasanje jedno pored drugog. Nadzor: sazetak u karticama, filteri Sve / Sa prekrsajima / Sa ogranicenjima / Uskladjene, pretraga, prekrsioci prvi, a svaki prag je traka trenutno / dozvoljeno (crvena kada je prekrsen). Trezor: kartice metrika, zbir priliva po vrsti (rucni transferi, takse, kazne), knjiga priliva i MMF otplata sa oznakom vrste i iznosom, UN vojske kao kartice. Prazna stanja objasnjavaju sledeci korak. Sve boje UN stranice su plavi tonovi izvedeni iz CSS promenljivih jedne teme (frontend/src/styles/simulation-un-theme.css) vezane za koren .un-page, tako da se paleta menja izmenom nekoliko vrednosti; semanticke boje (upozorenje, prekrsaj) ostaju zasebne. Atlas ima glavni izbor oblasti lijevo i precice iz Pregleda. Oblast i potkartica su u URL-u i imaju vezu tab-panel; precica premjesta fokus na otvorenu oblast. Filteri arhive ostaju u URL-u. Pocetno ucitavanje, greska s ponovnim pokusajem i prazna arhiva imaju posebne prikaze. Prikaz na Komandnom stolu prati REQ-SW-1306.
+
+.. sreq:: MMF kredit kao predlog koji odobrava UN rezolucija
+   :id: REQ-SW-257
+   :status: In Review
+   :refines: REQ-020
+
+   MMF kredit se vise ne odobrava direktno uz postojecu rezoluciju. Bilo koja drzava simulacije (osim samog UN entiteta) predlaze kredit bilo kojoj drzavi, bez uslova clanstva u UN ili krize (budzet, zaduzenja): predlog sadrzi drzavu predlagaca, korisnika, glavnicu, kamatu i broj rata i cuva se sa statusom "Predlog" bez isplate. Predlog se odobrava kroz rezoluciju: u formi predloga rezolucije postoji odredba "Odobravanje MMF kredita" sa listom predloga na cekanju, a rezolucija moze navesti vise predloga uz druge odredbe ili samo njih. Navedeni predlog je rezervisan dok traje glasanje (druga rezolucija ga ne moze navesti, predlagac ga ne moze povuci). Usvojena rezolucija isplacuje predloge redom: glavnica ide iz UN trezora u budzet korisnika, kredit postaje "Aktivan" sa datumom i brojem rezolucije i otplacuje se ratama kao ranije; ako trezor nema dovoljno, kredit dobija status "Nije isplacen". Odbijena rezolucija vraca predloge na cekanje. Predlagac moze povuci predlog koji nije u rezoluciji na glasanju (status "Povucen"). Isplaceni kredit ne zavisi od rezolucije, pa ne sprecava njenu izmenu ili ukidanje. U multiplayeru igrac predlaze i povlaci samo u ime svojih drzava. Trezor > MMF krediti prikazuje formu "Predlozi kredit", predloge na cekanju (sa rezolucijom u kojoj su, ako jesu, i dugmetom "Povuci predlog") i odobrene/zatvorene kredite sa otplatom; hronologija UN prikazuje samo isplacene kredite. Postojece baze se prenose pri pokretanju backend-a bez gubitka kredita i istorije otplata.
+
+.. sreq:: Kartica "Ekonomija" - krediti, placanja UN i obaveze sledeceg poteza
+   :id: REQ-SW-264
+   :status: In Review
+   :refines: REQ-020
+   :pominje: REQ-SW-269, REQ-SW-266
+
+   Kartica "Ekonomija" na stranici drzave prikazuje: (1) "Krediti i rate": nas preostali dug (sa brojem aktivnih), koliko mi placamo po potezu, koliko drugi duguju drzavi (sa brojem aktivnih) i koliko nama stize po potezu; tabelu obaveza koje drzava otplacuje (MMF krediti sa brojem rezolucije, krediti drugih drzava i ratne reparacije) sa poveriocem, vrstom, glavnicom, kamatom, ratom po potezu (1 rata = 1 potez), placenim/ukupnim i preostalim ratama, preostalim dugom i statusom (otplacuje se, predlog u UN, otplaceno, bez pokrica); i tabelu potrazivanja (krediti koje je drzava dala, reparacije koje prima) sa iznosom koji po potezu stize u budzet. (2) "Placanja UN": clanstvo, procenat UN takse, procena takse i kazne za sledeci obracun, iznos UN i MMF placanja u poslednjem potezu i ukupno placeno od pocetka (taksa, kazne, dobrovoljne uplate, otplata MMF kredita). (3) Odlivi sledeceg obracuna ("Sta se placa pri obracunu" u pod-kartici "Pregled", REQ-SW-269): rata MMF kredita, rata kredita drzava, rata reparacija, UN taksa i kazna, danak i doprinos konfederaciji (procena na trenutnom bruto prihodu), odrzavanje naoruzanja (REQ-SW-266, na trenutnom stanju vojski), odrzavanje univerziteta koji rade i rate ugovora o nabavci koje dospevaju na pocetku sledeceg poteza, sa zbirom i upozorenjem kada trenutni budzet ne pokriva obaveze.
+
+.. sreq:: UN vojska AI general po mandatu rezolucije
+   :id: REQ-SW-552
+   :status: In Review
+   :refines: REQ-020
+   :pominje: REQ-SW-126, REQ-SW-127
+
+   Svaka UN vojska uvijek ima ukljucenog AI generala (sve general.\* opcije). Ciljevi i neprijatelji dolaze iskljucivo iz vazecih usvojenih mandata rezolucija (warMandate side A/B): napad na drzave na suprotnoj strani rata; bez mandata nema napada (samo mirnodopski raspored). Priprema (enable + sync ciljeva) radi prije poteza generala i pri kreiranju UN vojske. Rucna izmjena ciljeva nije dozvoljena. Dopuna REQ-SW-126/127.
+
+.. sreq:: UN snage slobodno na mapi, borba samo po mandatu
+   :id: REQ-SW-555
+   :status: In Review
+   :refines: REQ-020
+   :pominje: REQ-SW-126, REQ-SW-127, REQ-SW-552, REQ-SW-089, REQ-SW-348
+
+   UN vojske smiju se kretati i drzati na bilo kojoj drzanoj celiji mape (freeMap za is\_un\_entity), nezavisno od clanstva i rata. Ulazak u borbu i dalje samo po vazecem mandatu UN vojske (REQ-SW-126/127/552): bez mandata nema napada ni kontingenta u bitci; sa mandatom AI ciljevi i angazovanje samo na odobrenoj strani. UN i dalje ne zauzima teritoriju (capture null). Dopuna REQ-SW-089 i REQ-SW-348.
+
+.. sreq:: Automatsko formiranje UN vojske uz mandat ili mirovnu misiju
+   :id: REQ-SW-558
+   :status: In Review
+   :refines: REQ-020
+   :pominje: REQ-SW-552, REQ-SW-554
+
+   UN nema vladu ni defense.createArmy, pa usvajanje mandata (warMandate) ili mirovne misije (peacekeepingMission) ne otvara vojsku samo od sebe. Pri usvajanju takve rezolucije, pri pripremi UN generala dok je mandat ili mirovna misija na snazi, i pri slanju kontingenta, sistem osigurava bar jednu UN vojsku (naziv "UN Force", ili "UN Force N" ako je zauzet). Rucno kreiranje preko trezora i dalje radi. Dopuna REQ-SW-552/554.
+
+.. sreq:: Uplata u UN trezor koji je u minusu
+   :id: REQ-SW-794
+   :status: In Review
+   :refines: REQ-020
+   :pominje: REQ-SW-042
+
+   Issue #161. Dopunjava REQ-SW-042. UN trezor moze otici u minus zbog odrzavanja UN vojski. Uplata u trezor (taksa, kazna, dobrovoljna uplata clanice, rata i prijevremena otplata MMF kredita) uvijek prolazi i smanjuje minus. Samo isplata (MMF kredit, sprovodjenje mjera) trazi da trezor poslije nje ne bude u minusu. Negativan trezor ne zaustavlja obracun poteza.
+
+.. sreq:: UN vojska sa odbrambenim mandatom ne napada
+   :id: REQ-SW-783
+   :status: In Review
+   :refines: REQ-020
+   :pominje: REQ-SW-127, REQ-SW-552, REQ-SW-556
+
+   Issue #157. Dopunjava REQ-SW-127, REQ-SW-552 i REQ-SW-556. Uz mandat defend\_only UN jedinice mogu uci samo u bitku u kojoj podrzana strana brani; ucesce i pojacanje na napadackoj strani se odbija (un\_mandate\_defensive\_only), a forma bitke ih ne prihvata kod napadaca. AI general UN vojske dobija cilj odbrane granice na teritoriji branjene strane prema protivniku (protectedStateIds). Clanica UN koja je protivnik u mandatu ne racuna se u svoje drzave UN vojske, pa se tampon ne postavlja u njenoj unutrasnjosti.
+
+.. sreq:: UN vojska u miru i ratu - stalni sastav, regulisan budzet i tampon na zaristima
+   :id: REQ-SW-818
+   :status: In Review
+   :refines: REQ-020
+   :pominje: REQ-SW-558, REQ-SW-552, REQ-SW-782
+
+   Issue #261. UN je bio neaktivan: vojska je nastajala tek uz mandat, a general je trosio UN trezor bez ogranicenja. (1) UN uvijek ima vojsku (stalni mali sastav): priprema UN generala kreira "UN Force" cim postoji UN entitet, i bez mandata ili mirovne misije (prosiruje REQ-SW-558). (2) Regulisan budzet: general UN dobija svoje parametre (kupovina najvise 15% raspolozivog budzeta, sigurnosna rezerva 20 poteza, najvise 3 jedinice iz viska; regrutacija 10%; modernizacija 10%). (3) Sastav UN su lake mirovne snage: 70% pjesadija, 30% mehanizovana, bez trke u naoruzanju, vodstva, rasta iz viska i obaveznih RV/PVO; cilj je 3 jedinice u miru + 2 po zaristu, najvise 12, najvise 2 nove jedinice po planu. (4) Zarista (unHotspotPolicy): aktivni rat dvije strane drzave (ocjena 3), napeti susjedi sa zajednickom granicom i odnosom -50 ili losijim (ocjena 1..2, ne clanice iste konfederacije) i gradovi sa rizikom ustanka (ocjena 1..2): manjina od bar 35% cija maticna drzava ima odnos -20 ili losiji sa drzavom grada. Tampon gradovi su gradovi clanica UN na obje strane granice u pojasu 80 km (do 3, bez grada u pojasu najblizi do 200 km); za rizik ustanka sam grad. (5) U miru (bez sektora mandata) UN ne pravi teritorijalni garnizon: bez zarista sve jedinice cekaju u baznom gradu; sa zaristima se jedinice dijele srazmjerno ocjeni (svako izabrano zariste bar jednu), postojeci garnizon na tamponu se zadrzava, a najvise trecina sastava (zaokruzeno navise) dobija novi nalog u jednom potezu - za rat bez ogranicenja. (6) U ratu sa mandatom vaze ciljevi mandata (REQ-SW-552, REQ-SW-782); bez mandata UN ne ulazi u borbu. (7) Pregled poteza navodi zarista, raspodjelu tampona i broj zadrzanih, novih i odlozenih naloga.
+
+.. sreq:: Premještanje isključenja članice UN u meni „Još“ uz provjeru važeće rezolucije
+   :id: REQ-SW-1350
+   :status: In Review
+   :refines: REQ-020
+   :pominje: REQ-SW-208, REQ-SW-1283
+
+   Issue #933. Dopuna REQ-SW-208 i REQ-SW-1283. Na kartici članice UN-a uklonjeno je stalno vidljivo crveno dugme „Isključenje“ iz podnožja. Na igračevoj državi (u samostalnoj i mrežnoj igri) ostaje samo radnja „Istupanje“, bez menija „Još“ i bez isključenja. Na ostalim članicama (i u GM modu bez sjedišta) radnja „Isključenje“ prelazi u popover meni „Još“ (\ ``HudPopover``\ ) usklađen sa stilom Komandnog stola (Standardna i Roza paleta, \ ``--ks-los``\  isključivo na \ ``--ks-udubljeno``\ , Esc zatvara meni i potvrdu te vraća fokus na okidač „Još“). Isključenje je dostupno samo kada postoji usvojena, važeća i neopozvana policy rezolucija sa pravilom ciljanim na tu članicu; u suprotnom je stavka onemogućena (\ ``aria-disabled="true"``\ ) uz jasan razlog „Nema važeće rezolucije ciljane na ovu članicu.“. Server u \ ``getSimulationUnSnapshot``\  vraća \ ``canExpel``\  i \ ``expulsionResolutionNumbers``\  za svaku članicu, a \ ``endUnMembership``\  atomično u transakciji provjerava uslov preko \ ``ensureExpulsionResolutionExists``\ . Tekst potvrde i serverske greške ispisani su na ijekavici sa kvačicama.
+
+.. sreq:: Ulazni ekran UN-a sa posljedicom za moju državu
+   :id: REQ-SW-1412
+   :status: In Review
+   :refines: REQ-020
+   :pominje: REQ-SW-208, REQ-SW-1306
+
+   Issue #895. Dopuna REQ-SW-208 i REQ-SW-1306. UN se otvara na Pregledu. Lijevo su otvorena glasanja, prvo ona koja čekaju glas igrača: predlagač i datum, moj glas, stanje glasova sa pragom i posljedica za svaku moju članicu. Posljedicu računa server istim pravilima kojima se UN mjere sprovode, kao razliku između onoga što važi sada i onoga što bi važilo poslije usvajanja (taksa, kazna, zabrane kupovine, ograničenja sa trenutnom vrijednošću), uz mjere, MMF kredit, mandat i mirovnu misiju iz rezolucije; slobodan opis predlagača se ne koristi, a bez promjene piše „Ne mijenja ništa za našu državu“. Glasa se na kartici, bez drugog ekrana. Glasanje u UN-u nema rok: ekran to piše i pokazuje koliko glasova nedostaje. Kad se ništa ne glasa, glavna radnja je „Predloži rezoluciju“, a ispod je posljednjih šest odluka. Desno su pravila koja važe za moju članicu, da li ih krši i koja rezolucija ih traži, zatim druge članice u prekršaju, trezor, članice, hronologija i prečice. Nečlanica vidi kako da pristupi i podnosi zahtjev odatle, ili stvarni razlog zašto ne može. Veze sa oznakom rezolucije i dalje otvaraju njen dosije.

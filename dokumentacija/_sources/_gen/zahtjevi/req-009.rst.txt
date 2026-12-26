@@ -1,0 +1,73 @@
+REQ-009 · Naoruzanje
+====================
+
+.. req:: Naoruzanje
+   :id: REQ-009
+   :status: In Review
+   :layout: zahtjev
+
+   Svako naoruzanje pripada jednoj aktegoriji i zadovoljava sve definicije iz REQ-008 Kada se naoruzanje kupi u vojnu jedinicu Ono se posmatra nezavisno od vrste naoruzanj akupljene na vojnom marketu i to nezavisno od njegove izvorne vrste na markaetu mu se degradiraju performanse Biljezi se godina i mjesec kupovine.
+
+   Svako naoruzanje ima bazne performanse i stanje (procenat od baznih). Stvarne performanse su bazne performanse puta stanje. Stanje se racuna iz starosti naoruzanja, a ne mnozenjem vec umanjenih vrijednosti, pa se degradacija ne gomila. Procenti su godisnji i primjenjuju se srazmjerno svakom potezu (potez je 3 mjeseca).
+
+   Istrosenost vec kupljenog oruzija u vojskama (starost od kupovine): do 10 godina gubi 1.5% baznih performansi godisnje od 10 do 20 godina gubi 3% godisnje preko 20 godina gubi 5% godisnje stanje nikad ne pada ispod 25% (staro naoruzanje ostaje upotrebljiva rezerva)
+
+   Zastarjevanje naoruzanja koje je na vojnom marketu (starost od izlaska na market): do 10 godina gubi 1% godisnje od 10 do 20 godina gubi 2% godisnje preko 20 godina gubi 4% godisnje stanje nikad ne pada ispod 40% Kupljeno naoruzanje za bazu dobija trenutne performanse sa marketa (zastarjela konstrukcija ostaje slabija), a istrosenost krece od kupovine. Cijena se uvijek izvodi iz trenutnih performansi pa prati stanje.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Prikaz godine kupovine za stackove naoruzanja
+   :id: REQ-SW-023
+   :status: Finished
+   :refines: REQ-009
+
+   Na stranici detalja vojske u tabeli konkretnog naoruzanja prikazati godinu kupovine za svaki stack, koristeci vrednost purchaseYear iz backend modela. Ako godina nije dostupna, UI treba da prikaze oznaku "N/A" umesto praznog polja.
+
+.. sreq:: Starosna degradacija naoruzanja po potezu
+   :id: REQ-SW-024
+   :status: In Review
+   :refines: REQ-009
+   :pominje: REQ-SW-105, REQ-SW-092
+
+   Sledeci potez mora za svaki army stack i aktivnu market stavku ponovo izracunati tekuce ATK/DEF/HELTH kao bazne parametre puta stanje po REQ-SW-105, za novi datum simulacije (godina i mesec). Vrednosti se nikad ne mnoze prethodnim umanjenim vrednostima, pa se degradacija ne gomila i ne zavisi od broja poteza vec samo od starosti. Market stavka bez zapamcenih baznih parametara (nova stavka) za bazu uzima svoje tekuce parametre pri prvom obracunu. Posle promene parametara cena se ponovo izvodi po REQ-SW-092. Ne primenjuje se zaseban faktor starenja na cenu.
+
+.. sreq:: Udvostrucavanje HELTH balansa postojeceg i AI-generisanog naoruzanja
+   :id: REQ-SW-083
+   :status: In Review
+   :refines: REQ-009
+   :pominje: REQ-SW-092, REQ-SW-093
+
+   Jednokratna, idempotentna i auditovana SQLite migracija mora u svim sacuvanim simulacijama pomnoziti HELTH svakog aktivnog army weapon stacka i svake aktivne ili istorijski povucene market stavke faktorom 2, bez promene ATK, DEF, cene, kolicine ili prodaje. Snapshot HELTH svake bitke koja je aktivna u trenutku migracije mora se uskladiti istim faktorom kako bi prikaz, zakljucano angazovanje i naredni borbeni krug koristili istu vrednost. Migracija mora pre prve izmene napraviti SQLite backup, sve promene izvrsiti u jednoj transakciji, proveriti referencijalni integritet i sacuvati jedinstven marker koji sprecava ponovno mnozenje. Buduca redovna i naucena izdanja AI market bota moraju primeniti faktor 2 samo na konacni HELTH koji bi vazeci algoritam ranije generisao; postojeci algoritam ATK, DEF ostaje nepromenjen. Istorijska migracija ne menja cene, dok buduca izdanja i naknadna rekalkulacija cena primenjuju REQ-SW-092/093.
+
+.. sreq:: Jedinstvena izvedena cena naoruzanja i vrednost modernizacije
+   :id: REQ-SW-092
+   :status: In Review
+   :refines: REQ-009
+   :pominje: REQ-SW-163, REQ-SW-105
+
+   Cena po primerku je (attack \* 120 + defense \* 90 + health \* 45) \* KF (utrostruceno uz ekonomiju gradova; pri pokretanju backend-a trigeri se prave iznova i sve sacuvane cene se svode na tekucu formulu), gde je KF 1 za armored\_vehicles/artillery/tanks, a 1.5 za aircraft/helicopters/pvo. Koeficijenti su privatna backend politika i nisu prikazani niti isporuceni interfejsu. Nema dodatnih faktora starosti, izvora, prodaje, kupovne cene ili modernizacije, cenovnih limita ili rucne korekcije; jedini izuzetak je ugovorni iznos kompanije koji na ovu baznu vrednost primenjuje trzisnu i ugovornu korekciju po REQ-SW-163, dok predati stack i modernizacija i dalje koriste cenu iz statistika. Racun koristi punu numericku preciznost; zaokruzivanje novcanog prikaza ne menja skladistenu cenu. Rucni proizvod kompanije, proizvodi kompanija, kupovina, transfer i degradacija koriste istu politiku; cena u aktivnim, povucenim market stavkama, zivim army stackovima i naucenim sablonima mora odgovarati njihovim sopstvenim tekucim parametrima. Modernizacija i dalje daje +20% i najvise tri nivoa; trosak je razlika vrednosti nakon i pre promene kanonski zaokruzenih baznih parametara (REQ-SW-105), puta kolicina. Backend vraca modernizationUnitCost uz svaki stack za pojedinacni i holding prikaz, a pri izvrsenju sam ponovo racuna trosak. POST market-weapons/price-preview vraca samo izracunatu cenu validnih parametara bez upisa podataka.
+
+.. sreq:: Bazni parametri i stanje naoruzanja po starosti
+   :id: REQ-SW-105
+   :status: In Review
+   :refines: REQ-009
+   :pominje: REQ-SW-267
+
+   Army stack cuva bazne ATK/DEF/HELTH, godinu i mesec kupovine i mesece podmladjivanja (refit); market stavka cuva bazne ATK/DEF/HELTH i datum izlaska na market. Tekuci ATK/DEF/HELTH su uvek bazni puta stanje, gde je stanje deo-po-deo linearna funkcija starosti u mesecima (backend politika weaponAgingPolicy). Vojska (istrosenost od kupovine, starost umanjena za refit i uvecana za dodatne mesece iz rezerve, REQ-SW-267): 1.5% godisnje do 10 godina, 3% od 10 do 20, 5% preko 20, najmanje 25%. Market (zastarevanje od izlaska): 1% do 10 godina, 2% od 10 do 20, 4% preko 20, najmanje 40%. Pri predaji po ugovoru bazni parametri stacka su specifikacija proizvoda, tekuci parametri su specifikacija puta stanje serije po vojnom profilu starenja, a datum kupovine je datum proizvodnje serije (roba sa zalihe stari od proizvodnje). Modernizacija mnozi bazne parametre sa 1.2 i dodaje 48 meseci refit-a, ali ukupni refit ne sme biti veci od starosti stacka u tom trenutku; tekuci parametri se odmah ponovo izracunavaju. Transfer, podela i spajanje stacka prenose bazne parametre, datum kupovine i refit; stackovi se spajaju samo ako se poklapaju i ta polja. API stacka vraca bazne parametre, mesec kupovine, refit i conditionPercent, a tabela naoruzanja vojske prikazuje kolonu Stanje. Kada tabela u jednom redu objedinjuje vise stackova istog oruzja (holding prikaz ili stackovi unutar tolerancije), Stanje tog reda je prosek conditionPercent izvornih stackova ponderisan kolicinom, a ne "N/A".
+
+.. sreq:: Automatska jednokratna obnova degradacije postojecih podataka
+   :id: REQ-SW-108
+   :status: In Review
+   :refines: REQ-009
+   :pominje: REQ-SW-105
+
+   Pri inicijalizaciji baze, ako trajni marker weapon-aging-v2 ne postoji, backend pravi kopiju SQLite fajla u data/backups i u jednoj transakciji rekonstruise bazne parametre: market stavke deljenjem tekucih parametara proizvodom starih faktora po potezu od izlaska do sada (ili do povlacenja); army stackovi preko povezane market stavke (originalni parametri puta novo stanje marketa na datum kupovine puta 1.2^nivo modernizacije), pri cemu se mesec kupovine bira kao termin poteza u godini kupovine koji najbolje objasnjava tekuci ATK po starim pravilima; bez market veze bazni parametri se dobijaju deljenjem starim faktorima od sredine godine kupovine. Stack bez godine kupovine dobija tekuci datum i tekuce parametre kao bazne. Zatim se tekuci parametri racunaju po REQ-SW-105 i upisuje marker. Povucene market stavke dobijaju stanje sa datuma povlacenja (poseban marker weapon-aging-v2-withdrawn, primenjiv i na vec migrirane baze). Kolicine, budzeti i istorija bitaka se ne menjaju.
+
+.. sreq:: Odrzavanje naoruzanja vojske po komadu zavisno od cene
+   :id: REQ-SW-266
+   :status: In Review
+   :refines: REQ-009
+   :pominje: REQ-SW-092, REQ-SW-267, REQ-SW-268, REQ-SW-262
+
+   Pri svakom obracunu poteza drzava (i UN za svoje vojske) placa odrzavanje svakog komada naoruzanja u svim svojim vojskama: tekuca cena komada (izvedena iz tekucih performansi, REQ-SW-092, pa prati stanje) puta stopa po potezu. Stopa je 2.5% za aktivno naoruzanje i naoruzanje u prebacivanju (ukljucujuci jedinice koje ulaze u rezervni sastav ili se aktiviraju), 5 puta manja (0.5%) za naoruzanje u rezervi (REQ-SW-267) i 3 puta manja za naoruzanje u jedinici u rezervnom sastavu (REQ-SW-268); konstante su u shared/weapons/armyReadinessPolicy.js. Placa se pre starenja poteza, na stanju zatecenom pri obracunu, budzet moze otici u minus, a iznos se knjizi kao rashod army\_upkeep "Odrzavanje naoruzanja" u grupi Vojska (REQ-SW-262) u potez koji se zatvara. API strukture vojske vraca upkeep (perTurn i za active, reserve, formation, transit: kolicina, vrednost, odrzavanje) i za svaki stack readiness i upkeepPerTurn; komandna traka vojske prikazuje odrzavanje po potezu i podelu Aktivno / Rezerva / Rezervni sastav / U prebacivanju. Kartica "Ekonomija" drzave u "Obaveze sledeceg poteza" prikazuje procenu odrzavanja naoruzanja na trenutnom stanju vojski.

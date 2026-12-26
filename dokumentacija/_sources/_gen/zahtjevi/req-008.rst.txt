@@ -1,0 +1,44 @@
+REQ-008 · Kategorije nazoruzanja
+================================
+
+.. req:: Kategorije nazoruzanja
+   :id: REQ-008
+   :status: In Review
+   :layout: zahtjev
+
+   Svo naoruzanje u igri podjeljeno je u 6 kategorija:
+
+   - Oklopna vozila
+
+   - Artiljerija
+
+   - Tenkovi
+
+   - PVO
+
+   - Helikopteri
+
+   - Avioni Svaku vrstu naoruzanja kojoj god kategoriji da pripadala karakterise:
+
+   - Naziv naoruzanja
+
+   - Kategorija naoruzanja
+
+   - ATK (napadacka snaga)
+
+   - DEF (odbrambena snaga)
+
+   - HELTH (izdrzljivost)
+
+   - CENA (cena na vojnom marketu)
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Kategorijski parametri naoruzanja i izvedena cena
+   :id: REQ-SW-030
+   :status: In Review
+   :refines: REQ-008
+   :pominje: REQ-SW-092
+
+   Kategorijska ogranicenja ATK/DEF/HELTH ostaju validacija rucnog unosa. Cena se izvodi iskljucivo prema REQ-SW-092, bez starih raspona cena, validacije EUR/poen, cenovnog zaokruzivanja na stotine ili rucne korekcije. Poeni ostaju (ATK + DEF + HELTH) / 3 i ne predstavljaju cenovnik.

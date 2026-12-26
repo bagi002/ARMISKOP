@@ -1,0 +1,215 @@
+REQ-044 · Zajednicki okvir upravljanja drzavom (mandati v2)
+===========================================================
+
+.. req:: Zajednicki okvir upravljanja drzavom (mandati v2)
+   :id: REQ-044
+   :status: In Review
+   :layout: zahtjev
+
+   Svaka funkcija u vladi (premijer i svi ministri) i general svake vojske imaju mandat sastavljen od opcija. Svaka opcija se posebno ukljucuje i podesava. GM uvijek moze mijenjati mandate, a premijer samo kod ministara kod kojih mu je GM to dozvolio. Mandat radi i kada funkcija nema nosioca, preko vrsioca duznosti bez perka. Kada su sve opcije ukljucene, drzava moze funkcionisati bez intervencije GM-a.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Registar funkcija i opcija mandata
+   :id: REQ-SW-373
+   :status: In Review
+   :refines: REQ-044
+   :pominje: REQ-SW-312, REQ-SW-313, REQ-SW-314, REQ-SW-375
+
+   Zajednicki registar (shared/government/mandateRegistry.js) poznaje funkcije premier, defense, foreign, finance, interior, industry, infrastructure, education i general:<armyId> (jedna po vojsci). Mandat funkcije je skup opcija; svaka opcija ima kljuc (<funkcija>.<opcija>), oznaku, kratak opis "sta radi", prekidac, parametre sa normalizacijom i podrazumijevanim vrijednostima, opcioni planer (pregled sledeceg poteza) i oznaku da li njene odluke cekaju potvrdu. Postojeci mandati ministara postaju opcije industry.invest (ulaganje u fabrike, REQ-SW-312), infrastructure.build (ulaganje u infrastrukturu, REQ-SW-313) i education.invest (ulaganje u univerzitete, REQ-SW-314), sa istim parametrima i planerom. Premijer dobija opciju premier.tuneMinisters (smije mijenjati mandate ministara uz dozvolu, REQ-SW-375). Ostale funkcije za sada nemaju opcija; dobijaju ih paketi B-I bez izmjene okvira.
+
+.. sreq:: Podaci mandata i prelaz sa mandata ministarstava
+   :id: REQ-SW-374
+   :status: In Review
+   :refines: REQ-044
+
+   Tabele: simulation\_mandates (simulation\_id, state\_id, post, army\_id, option\_key, enabled, params\_json, updated\_turn; jedan red po drzavi, funkciji i opciji), simulation\_mandate\_posts (state\_id, post, premier\_may\_tune), simulation\_mandate\_changes (istorija izmjena), simulation\_mandate\_reports (izvjestaj opcije po potezu: nosilac ili vrsilac duznosti, raspolozivo, potroseno, akcije i preskoceno; cuva se zadnjih 20 po opciji) i simulation\_pending\_decisions. Pri pokretanju servera, ako postoje stare tabele simulation\_ministry\_directives i simulation\_ministry\_reports, njihovi redovi se jednom prepisu u nove tabele kao opcije industry.invest, infrastructure.build i education.invest, pa se stare tabele brisu. Rucni prelaz nije potreban.
+
+.. sreq:: Ko smije mijenjati mandat i istorija izmjena
+   :id: REQ-SW-375
+   :status: In Review
+   :refines: REQ-044
+
+   GM (u multiplayeru vlasnik drzave) uvijek moze ukljuciti, iskljuciti i podesiti svaku opciju svake funkcije svoje drzave. Svaka funkcija ministra ima zastavicu "Premijer smije mijenjati" (podrazumijevano iskljucena) koju postavlja samo GM ili vlasnik. Premijer mijenja prekidace i parametre opcija nekog ministra samo kada je njegova opcija premier.tuneMinisters ukljucena i kada ta funkcija ima zastavicu; funkcije premijera i generala premijer ne mijenja. Provjera je u zajednickoj funkciji (canPremierTunePost) koju koriste servis i paket B. Svaka izmjena (opcija, prekidac, parametri, zastavica) biljezi se u istoriji: ko (GM, igrac ili premijer), u kom potezu i sta je promijenjeno (lista izmijenjenih polja); cuva se zadnjih 50 izmjena po funkciji i prikazuje se u panelu funkcije.
+
+.. sreq:: Vrsilac duznosti
+   :id: REQ-SW-376
+   :status: In Review
+   :refines: REQ-044
+   :pominje: REQ-SW-310, REQ-SW-312, REQ-SW-313, REQ-SW-314
+
+   Ukljucena opcija radi i kada funkcija nema nosioca: tada je vodi "vrsilac duznosti" bez perka (bonusi vlade i dalje zavise samo od imenovanih nosilaca, REQ-SW-310). Izvjestaj poteza biljezi nosioca ili oznaku v.d. Ovo mijenja ranije pravilo iz REQ-SW-312..314 da mandat ministra radi samo uz imenovanog ministra.
+
+.. sreq:: Pregled sledeceg poteza i izvjestaj proslog poteza po opciji
+   :id: REQ-SW-377
+   :status: In Review
+   :refines: REQ-044
+
+   Svaka opcija sa planerom daje pregled "sta bih uradio sledeceg poteza" uzivo (isti planer i ulaz kao potez, i nad nesacuvanim nacrtom) i izvjestaj "sta sam uradio proslog poteza" iz simulation\_mandate\_reports. Panel funkcije za svaku opciju prikazuje kratak rezime proslog poteza.
+
+.. sreq:: Odluke koje cekaju potvrdu
+   :id: REQ-SW-378
+   :status: In Review
+   :refines: REQ-044
+
+   Opcija cije odluke cekaju potvrdu (npr. objava rata u paketu F) ne izvrsava odluku odmah, vec pravi zapis u simulation\_pending\_decisions (drzava, funkcija, opcija, vrsta, payload, opis, potez kada je vidljiva, potez isteka = vidljiva + 1, status pending / confirmed / rejected / expired / failed). Zapis vidi i potvrdjuje ili odbija GM, odnosno vlasnik drzave u multiplayeru. Potvrda poziva izvrsioca registrovanog za tu vrstu odluke; ako izvrsilac odbije odluku, zapis dobija status failed sa razlogom. Zapis koji nije potvrdjen do obracuna poteza u kojem istice dobija status expired. Okvir ne zavisi od vrste odluke; vrste i izvrsioce dodaju paketi koji ih koriste.
+
+.. sreq:: API mandata i odluka na cekanju
+   :id: REQ-SW-379
+   :status: In Review
+   :refines: REQ-044
+
+   GET /api/simulations/:id/states/:stateId/government/mandates/:post vraca funkciju, nosioca ili v.d., zastavicu premierMayTune, opcije (kljuc, oznaka, opis, ukljucenost, parametri, zadnji izvjestaj) i istoriju izmjena. POST .../mandates/:post/options/:optionKey ({ enabled?, params? }) cuva opciju, POST .../mandates/:post/settings ({ premierMayTune }) cuva zastavicu. GET .../government/pending-decisions vraca odluke na cekanju, a POST .../pending-decisions/:decisionId/confirm i /reject ih rjesava. Postojece rute .../government/directives/:ministry ostaju i citaju/pisu odgovarajucu opciju (sa upisom u istoriju). Odgovor vlade (GET .../government) dobija mandates (po funkciji broj ukljucenih opcija i zastavicu) i pendingDecisions. U multiplayeru POST rute smije samo vlasnik drzave.
+
+.. sreq:: Kartica Upravljanje u panelu funkcije i traka odluka na cekanju
+   :id: REQ-SW-380
+   :status: In Review
+   :refines: REQ-044
+
+   Kartica Vlada ostaje sema. Klik na bilo koju funkciju otvara panel sa karticom "Upravljanje": prekidac "Premijer smije mijenjati" (samo kod ministara), lista opcija kao kartice (prekidac, kratko "sta radi", rezime proslog poteza, parametri na klik; opcije ulaganja otvaraju postojeci uredjivac ciljeva, novca i gradova sa trakom sledeceg poteza), poruka da funkciju vodi vrsilac duznosti kada nema nosioca i istorija izmjena. Funkcija bez opcija prikazuje da ce opcije stici sa narednim paketima. Sedista sa bar jednom ukljucenom opcijom imaju oznaku "Upravlja". Na vrhu kartice Vlada je traka "Odluke koje cekaju potvrdu" sa dugmadima Potvrdi i Odbij (samo kada postoje zapisi).
+
+.. sreq:: Kes stanja u AI fazama poteza
+   :id: REQ-SW-476
+   :status: In Review
+   :refines: REQ-044
+
+   Faze premijera, ministra odbrane, ostalih ministara i generala dijele kes jedne faze: mapa, susjedstvo drzava, gradovi, imena drzava, pravila bitke, jedinice na mapi, nacionalnosti gradova, vojni poeni, snage/ kategorije stekova i market ponude citaju se jednom po fazi umjesto za svaku opciju svake drzave/vojske. Ratovi, sporazumi, odnosi, kase, vojske i odluke se i dalje citaju svjeze. Radnja koja mijenja mapu ili (kod generala) naoruzanje/naredjenja u fazi brise kes. Odgovori na ponude mira i saglasnosti rade van kesa, a van faza (pregledi) kes ne postoji.
+
+.. sreq:: Ubrzanje obracuna poteza bez promjene AI
+   :id: REQ-SW-562
+   :status: In Review
+   :refines: REQ-044
+   :pominje: REQ-SW-476
+
+   Obracun poteza zadrzava isti redosled faza i iste AI odluke, ali smanjuje ponavljanje skupih citanja: (1) faza generala koristi phase cache kao odbrana/premijer (mapa, gradovi, stekovi, engazmani, market); kes se brise posle opcije koja je nesto upisala. (2) Opcije mandata generala se citaju jednim upitom po vojsci. (3) SQLite WAL + synchronous NORMAL. (4) Opciono mjerenje faza sa ARMISKOP\_TURN\_TIMING=1. Dopuna REQ-SW-476.
+
+.. sreq:: Kes citanja u obracunu poteza i bez stack trace-a u SQLite sloju
+   :id: REQ-SW-742
+   :status: In Review
+   :refines: REQ-044
+   :pominje: REQ-SW-562, REQ-SW-791
+
+   Dopunjava REQ-SW-562 (Issue #65). Sledeci potez daje isti ishod kao ranije, bit po bit, ali traje oko 20% kraci: (1) tokom obracuna poteza (osnovni obracun i AI faze) ista SELECT naredba sa istim parametrima, bez ijednog upisa izmedju, ne ide ponovo u SQLite nego se vraca iz kesa (kopije redova). Kes pripada asinhronom kontekstu (AsyncLocalStorage) jednog obracuna: paralelan API poziv izvan njega ide direktno u SQLite i ne cita niti puni kes. Kljuc je JSON liste [upit, [[tip, vrijednost]...]], pa razdjelnici u tekstu ne prave sudar. Svaki upis na zajednickoj konekciji (iz bilo kojeg konteksta; INSERT/UPDATE/ DELETE, BEGIN/COMMIT/ROLLBACK, DDL) pocetkom i krajem brise kes svih aktivnih obracuna, pa kesirani red nikad nije stariji od poslednjeg upisa. Naredbe koje zavise od sata ili slucajnog broja (CURRENT\_TIMESTAMP, RANDOM, DATETIME...) i naredbe sa nepoznatim tipom parametra se ne kesiraju; van poteza kesa nema. (2) sqlite3.verbose() (stack trace uz svaki poziv, oko 10% trajanja) se ukljucuje samo sa ARMISKOP\_SQLITE\_VERBOSE=1; poruke gresaka se ne mijenjaju. Redosled poziva, AI odluke i upisi ostaju nepromijenjeni. Pravilo ponistavanja (upis brise sve) zamjenjuje REQ-SW-791.
+
+.. sreq:: Nacionalni ciljevi drzave (scenarijski AI bias)
+   :id: REQ-SW-686
+   :status: In Review
+   :refines: REQ-044
+   :pominje: REQ-SW-705, REQ-SW-711
+
+   Svaka drzava (ukljucujuci clanice KF) moze u scenariju mape imati listu nacionalnih ciljeva (stateGoals, max 4, prioritet 1 najvazniji). Tipovi: independence, unify\_with, control\_cities, form\_state, protect\_kin, status\_quo, economic\_power, alliance\_with. form\_state: formedStateName + hostStateName (+ opcioni fokus gradovi); complete kad postoji drzava tog imena. Ciljevi su AI driver (nema win/lose): blagi bias (GOAL\_LEAN ~0.2) na diplomatiju, kredite/grantove, strategiju budzeta, zelju vojne kase, pripremu napada i ujedinjenje; form\_state / protect\_kin dodatno pokrecu kin vladu u egzilu (REQ-SW-705). AI ostaje balansiran. U premier.war aktivni cilj unify\_with blago umanjuje napetost prema zasticenoj meti ili njenoj konfederaciji (8 poena, jednom po meti). Meta ostaje moguca ako ostali razlozi prevagnu. Korekcija se odnosi na procjenu pokretanja napada; postojece odluke o odbrani ostaju na svom putu. Completable tipovi prestaju uticati kad su ispunjeni; ongoing ostaju. control\_cities je trajna teritorijalna pretenzija (ongoing, oznaka "Teritorijalna pretenzija", REQ-SW-711): ne zavrsava se, a utice samo na trazene gradove koje drzava trenutno ne drzi. Vrijede za AI-vodjene drzave; igracka drzava ih ignorise dok je pod covjekom. U partiji se prikazuju samo GM-u; igraci ih ne vide.
+
+.. sreq:: Oporavak AI vlade i poravnanje generala sa vojskom
+   :id: REQ-SW-689
+   :status: In Review
+   :refines: REQ-044
+
+   Pri obracunu poteza, prije premijera/ministara/generala, repairAiGovernance (aiGovernanceRepairService) (1) pomjera general.\* mandate, mandate\_posts i general\_goals na state\_id vlasnika vojske kada su razdvojeni (inace JOIN u generalTurnService ne izvrsi generala); (2) za AI drzave (player\_id NULL u SP/MP) bez ukljucenog premier.\* mandata, a koje su KF ili imaju vojsku ili kasu >10k, ponovo pali Full AI preko bootstrapStateMilitaryAi. Pri merge vlade u ujedinjenju generali prate samo vojske koje su zavrsile na hostu; naknadno se svi general.\* mandati poravnaju sa army.state\_id. Sprecava gomilanje doprinosa na "mrtvoj" AI KF (npr. BiH) koja prima clanarine a nema ko da trosi budzet.
+
+.. sreq:: Raspored nacionalnih ciljeva po godinama (goalSchedule)
+   :id: REQ-SW-704
+   :status: Finished
+   :refines: REQ-044
+   :pominje: REQ-SW-611
+
+   Scenario stateGoals moze biti lista (legacy) ili zapis { goals, goalSchedule } gdje je goalSchedule lista raspona { fromYear, toYear?, goals, note? } bez preklapanja. Pri startu partije applyScenarioStateGoals sije aktivne ciljeve za startYear i cuva raspored u simulation\_state\_goal\_schedules. Na kraj godine applyStateGoalScheduleTurn zamjenjuje ciljeve AI drzava (bez igraca) kad se promijeni aktivni raspon (poredjenje sa svim ciljevima drzave, ukljucujuci ispunjene, nezavisno od redoslijeda, da isti raspon ne vraca ispunjen cilj u aktivne). Teznja (npr. independence od 1980) je AI bias (GOAL\_LEAN), ne instant izlazak iz KF — cilj se complete-uje tek kad se uslovi steknu. Kompatibilno sa stanceSchedule (REQ-SW-611).
+
+.. sreq:: AI potjera form\_state i protect\_kin preko vlade u egzilu
+   :id: REQ-SW-705
+   :status: In Review
+   :refines: REQ-044
+   :pominje: REQ-SW-649, REQ-SW-707, REQ-SW-950
+
+   Za AI drzave (bez igraca) sa aktivnim form\_state ili protect\_kin, applyFormStateGoalTurn (posle goalSchedule u foreign fazi) radi jednu kin-akciju po potezu: (1) osnivanje vlade u egzilu imena formedStateName u hostStateId uz min. uplatu, (2) dopunsko finansiranje postojeceg pokreta, (3) sponzorisani ustanak u hostu kad ima dovoljno gradova sa udjelom nacionalnosti (jedinstven prag 35% kao REQ-SW-649/REQ-SW-707; AI nema blazi prag od igraca). Vise form\_state ciljeva: po jedna vlada u egzilu za svaku drzavu domacina, uz prednost viseg prioriteta (REQ-SW-950). protect\_kin bez form\_state samo finansira postojeci pokret i blago povecava militaryDesire / favor kin pokreta u grantovima. Igrac-kontrolisane drzave se ne diraju. Cilj form\_state se complete-uje tek kad drzava tog imena drzi teritoriju (vlada u egzilu jos nije formirana drzava), tako da pokret do ustanka zadrzava svoj cilj i fokus prag. Domacin je spreman (osnivanje i ustanak) kada nije u sponzorovoj konfederaciji ili kao clanica ima teznju ka nezavisnosti >= 70 (FORM\_STATE\_HOST\_DESIRE); unutar mirne federacije AI ceka. Nizi prag ustanka prosljedjuje se servisu interno (ne iz API tijela).
+
+.. sreq:: Balkanika - scenarijska AI pravila za vlade u egzilu (Srbija, Hrvatska, Albanija)
+   :id: REQ-SW-1279
+   :status: In Review
+   :refines: REQ-044
+
+   Issue #652. U scenariju Balkanika (balkan-1950; prepoznaju se i stare partije sa mapom Balkan 1950 / Balkan 1960) AI matična država poštuje dodatne uslove za vlade u egzilu u drugoj republici. Uslovi važe samo kad državom pokroviteljem upravlja AI; igrač nema ograničenja. Države se prepoznaju po imenu sa starta (simulation\_state\_name\_schedules), a pravila su mala tabela u shared/government/scenarioExileAiRules.js. Srbija (domaćini Hrvatska i BiH: RSK, RS) i Hrvatska (domaćin BiH: Herceg-Bosna): (1) osnivanje, finansiranje i sponzorisani ustanak (koji plaća vladu) tek kad je pokrovitelj sam izašao iz federacije; (2) odobrenje formiranja jedinica tek kad je domaćin proglasio nezavisnost (postoji zapis u simulation\_independence\_crises ili je već van federacije); (3) odobrenje ustanka tek kad je domaćin van federacije i na njegovoj teritoriji nema jedinica vojske federacije (JNA). Albanija (domaćin Srbija ili federacija: Kosovo): (1) finansiranje i osnivanje tek kad je počeo raspad federacije (neka republika je izašla ili proglasila nezavisnost); (2) jedinice najmanje 3 godine, (3) ustanak najmanje 5 godina poslije formiranja krnje federacije (prva promjena imena federacije u ime iz stavke federation\_rump nameSchedule-a, npr. SR Jugoslavija; bez tog zapisa uslov nije ispunjen). AI planer form\_state preskače zabranjene radnje i bira dozvoljenu; ministar spoljnih poslova AI matične države odbija zahtjev za jedinicu ili ustanak sa razlogom "scenario: ...". Ostali scenariji i ekonomska pravila se ne mijenjaju.
+
+.. sreq:: Teritorijalne pretenzije u ratu i kao povod za rat
+   :id: REQ-SW-711
+   :status: In Review
+   :refines: REQ-044
+   :pominje: REQ-SW-418
+
+   Gradovi iz nacionalnih ciljeva control\_cities i form\_state (fokus gradovi) su pretenzija drzave; vaze samo oni koje drzava trenutno ne drzi (loadStateGoalBias). Premijer: drzava koja drzi bar jedan trazeni grad daje povod "teritorijalna pretenzija" (+15 ratne napetosti, najvise 2 povoda ukupno, REQ-SW-418); bez losih odnosa ili nadmoci to samo ne vodi u rat. Ministar odbrane: u ratu u kom vojska napada drzavu koja drzi trazene gradove, ispred cilja "Napad na drzavu" dodaje "Zauzmi gradove" sa tim gradovima (shared/military/claimGoalPlanner.js, planArmyGoals); poredjenje ciljeva ukljucuje spisak gradova. Balkan 1960 ima raspored ciljeva po periodima sa pretenzijama: Hrvatska i BiH (povrat svojih gradova od 1990/ 1992), Srbija (RSK, RS, Kosovo), Crna Gora (Dubrovnik 1991-1995), Makedonija (Pirin i Egej od 1990), Bugarska (Dimitrovgrad, Strumica), Grcka (Sjeverni Epir, jaci za vrijeme hunte 1967-1974), Albanija (Kosovo, Camerija, Republika Kosovo 1997-2008), Rumunija (Juzna Dobrudza), Jugoslavija (zastita Makedonaca 1960-1979).
+
+.. sreq:: Uravnotezen AI budzet premijera i ministara
+   :id: REQ-SW-715
+   :status: In Review
+   :refines: REQ-044
+
+   Premijer (premier.budget) raspodjeljuje priliv bez skokova iz krajnosti u krajnost. (1) Tezina kase = tezina profila x situacioni faktor (resolveBudgetSituation): kontinualno po nezaposlenosti (5% -> 50%: industrija do x1.5, infrastruktura do x0.65; ispod 6% obrazovanje do x1.6, industrija do x0.6), obrazovanje bar x1.15 dok drzava nema univerzitet, infrastruktura x1.15 kada je prosjek ispod 40. (2) Kada zelje premasuju priliv, svaka kasa dobija dio po tezini, najvise svoju neto zelju, a visak se dijeli ostalima (water-filling) - velika zelja jednog ministra ne guta budzet. (3) Visak kase umanjuje zelju samo upola. (4) Priliv preko svih zelja dijele civilna ministarstva koja nesto traze: koje ulaze visak po punoj tezini, ostala po 35% tezine; Vojska samo kada ulaze (rat, separatizam). (5) Posle prvog budzeta vlade novi procenat zadrzava 30% prethodnog (inercija); kasa bez zelje i obaveza pada odmah, obavezno se uvijek pokriva. (6) Ministar ciji je najjeftiniji projekat skuplji od gornje granice zelje (npr. univerzitet male republike) trazi novac za taj projekat (najvise jedan ciklus priliva) i stedi za njega. Podesavanje ministara: ekonomski profil drzi obrazovanje na Uravnotezenom; drzava bez univerziteta nikad ne drzi obrazovanje na Cuvaru; pri labavom trzistu industrija je Zaposljavac a infrastruktura najvise Uravnotezena. Ministar obrazovanja: drzava bez univerziteta gradi prvi u najvecem gradu i ispod praga velicine grada. Ministar odbrane u miru: zelja vojne kase x 0.9 bez neprijateljskih susjeda, a do x1.4 prema odnosu najjaceg susjeda sa odnosom <= -20 i nase vojske (resolvePeaceThreat); u ratu vazi ratni faktor. Napomene odluke navode situacione faktore i postepenu promjenu.
+
+.. sreq:: Industrija Zaposljavac i pri umjerenoj nezaposlenosti
+   :id: REQ-SW-728
+   :status: In Review
+   :refines: REQ-044
+   :pominje: REQ-SW-713, REQ-SW-715
+
+   Dopuna REQ-SW-713 i REQ-SW-715 (Issue #23). Kada je nezaposlenost drzave iznad 5% a ispod 10%, premijer industriju sa stila Profiter prebacuje na Zaposljavaca, jer Profiter nema ciljeve "Zaposljavanje" i "Nova fabrika", pa gradovi bez fabrike ostaju bez posla. Ostali stilovi i infrastruktura ostaju po profilu; pravila za zategnuto (<= 3%) i labavo (>= 10%) trziste se ne mijenjaju. Granica je strogo iznad 5%, jer ministar na samom pragu trziste jos smatra zategnutim. Napomena odluke navodi nezaposlenost.
+
+.. sreq:: Prednost obrazovanja dok drzava stedi za prvi univerzitet
+   :id: REQ-SW-736
+   :status: In Review
+   :refines: REQ-044
+   :pominje: REQ-SW-715, REQ-SW-758
+
+   Dopunjava REQ-SW-715 (Issue #27). Dok drzava nema nijedan univerzitet, a ministar obrazovanja bi ga po svom mandatu gradio cim skupi novac, premijer kasi Obrazovanje daje najmanje polovinu ostatka priliva posle obaveznog, ali nikad vise nego sto joj jos fali do cijene; ostatak se redovno dijeli medju ostalim kasama (applyPriorityFloors). Fali se racuna od stvarnog stanja kase do iznosa pri kom ministar smije platiti (procenat kase i rezerva iz mandata; Uravnotezen 75% -> 200.000 EUR za cijenu 150.000 EUR). Obavezno se pokriva prvo, a zbir procenata ostaje 100. Granica (zaokruzena na cijeli procenat navise) vazi za konacno dodijeljeni udio, i posle inercije i zavrsne korekcije minimuma (withPriorityMinimums). Prednost vazi i u ratu (REQ-SW-758). Nema je kada mandat ne gradi univerzitet, kada bi po mandatu trebalo vise od dvije cijene, niti za vladu u egzilu. Napomena odluke navodi prednost i iznos koji jos fali.
+
+.. sreq:: Namjenska rezerva za prvi univerzitet
+   :id: REQ-SW-758
+   :status: In Review
+   :refines: REQ-044
+   :pominje: REQ-SW-736
+
+   Issue #38. Dopuna REQ-SW-736. Dok drzava (konfederacija: ona i clanice) nema nijedan univerzitet, stanje kase Obrazovanje iznad obaveza ciklusa je namjenska rezerva do ciljnog salda: cijena gradnje podijeljena procentom kase iz mandata, najmanje cijena + rezerva mandata. Zelja ministra je ono sto fali do cilja, a rezerva se ne racuna kao visak koji pokriva zelju. Prednost u ostatku priliva posle obaveza vazi i u miru i u ratu; bez raspolozivog priliva rezerva se prenosi. Ako mandat trazi vise od dvije cijene, ne gradi ili nije ukljucen, prednosti nema, a razlog se navodi. Odluka premijera i kasa Obrazovanje na kartici Budzeti pokazuju koliko je rezervisano, koliko fali i zasto uplata izostaje. Hitni prenos za obaveze drzave i dalje smije uzeti novac. Prvi univerzitet gasi rezervu i prednost.
+
+.. sreq:: Povratak teritorije izgubljene u ustanku i prioriteti ustanika
+   :id: REQ-SW-770
+   :status: In Review
+   :refines: REQ-044
+   :pominje: REQ-SW-704, REQ-SW-711, REQ-SW-753
+
+   Issue #142. Država protiv koje je podignut ustanak trajno ima cilj da vrati gradove obuhvaćene tim ustankom pod svoju kontrolu, bez obzira na to ko ih sada drži. Cilj se izvodi iz evidencije ustanaka (simulation\_uprisings), pa važi i za ranije ustanke i ne briše ga raspored ciljeva po godinama (REQ-SW-704). Prikazuje se GM-u kao prvi cilj, a ostali se pomjeraju za jedno mjesto. Utiče samo dok država ne drži neki od tih gradova: uz teritorijalnu pretenziju (REQ-SW-711) daje i drugi povod za rat "teritorija izgubljena u ustanku" i ukida zaštitu od napada koju drugi ciljevi daju državi koja drži te gradove ili njenoj konfederaciji. Prag napetosti, paktovi i procjena snaga važe kao i do sada. Država čiji je rat iz ustanka aktivan prvenstveno oslobađa gradove protivnika iz tog rata u kojima živi najmanje 10% stanovnika njene nacionalnosti, uvijek pet gradova sa najvećim udjelom (LIBERATION\_RULE). U ratu u kome vojska napada državu koja drži te gradove ministar odbrane dodaje "Zauzmi gradove" sa oznakom first ispred oslobađanja i drugih napada (najviše 30 gradova po vojsci). General sektorima sa tom oznakom prvima među napadima dodjeljuje snage; odbrana ostaje ispred napada. Članica konfederacije i dalje samo brani i oslobađa (REQ-SW-753).
+
+.. sreq:: Ponistavanje kesa poteza po tabelama
+   :id: REQ-SW-791
+   :status: In Review
+   :refines: REQ-044
+   :pominje: REQ-SW-742
+
+   Issue #159. Dopunjava REQ-SW-742. Upis brise iz kesa poteza samo citanja koja pominju tabelu u koju se pise ili tabelu koju taj upis moze posredno promijeniti. Zavisnosti se citaju iz stvarne seme baze na pocetku obracuna: strani kljucevi sa akcijom (ON DELETE/ON UPDATE, kroz sve nivoe) i tabele koje pominje triger. Cijeli kes brisu ROLLBACK, promjena seme i svaka naredba koja se ne prepozna; BEGIN, COMMIT, SAVEPOINT i RELEASE ne brisu nista. Poslije promjene seme, uz VIEW u bazi ili ako sema nije ucitana, svaki upis brise sve. Citanje tokom kojeg je pogodjena tabela mijenjana se ne cuva. Ishod poteza je isti, bajt po bajt. Upise drugog procesa u istu bazu kes ne vidi do kraja obracuna, pa se skripte popravki pokrecu dok potez ne traje.
+
+.. sreq:: Zajednicki izvedeni podaci u obracunu poteza
+   :id: REQ-SW-792
+   :status: In Review
+   :refines: REQ-044
+
+   Issue #159. cachedTurnLoad(kljuc, ucitavac) u toku poteza pamti rezultat cistog ucitavaca dok se ne upise u neku od tabela koje je stvarno procitao; tabele se biljeze same, i kroz ugnijezdene ucitavace. Ucitavac koji upisuje ili cita sat/RANDOM se ne pamti, a van poteza se ucitava svaki put. Rezultat je zamrznut: pokusaj izmjene baca gresku. Koriste ga nacionalni sastav gradova, jurisdikcije vlada u egzilu, mapa za ekonomiju, prihodi drzava, fabrike, prikaz gradova, bonusi vlade, zone i odrzavanje vojski, UN mjere drzave, kandidati za vladu i uskladjivanje gradova koje nije nista upisalo.
+
+.. sreq:: Potez bez suvisnih citanja i racuna
+   :id: REQ-SW-793
+   :status: In Review
+   :refines: REQ-044
+
+   Issue #159. (1) Izmjene vojske koje izda AI general ne grade prikaz vojske za API, jer ga general ne koristi; popravka strukture jedinica ostaje, a API pozivi i dalje vracaju cijeli prikaz. (2) Procjena odrzavanja jedne drzave cita samo njene stekove, istim redom kao ranije. (3) Nacionalni sastav grada se upisuje jednom naredbom. (4) Slobodan kapacitet se racuna jednom po firmi i kategoriji, a granicne celije jednom po rasporedu avijacije. Ishod poteza ostaje isti, bajt po bajt.
+
+.. sreq:: Albanija finansira Kosovo i Iliridu kroz vise vlada u egzilu
+   :id: REQ-SW-950
+   :status: In Review
+   :refines: REQ-044
+
+   Issue #463. U scenariju Balkan 1950 Albanija od 1997. ima dva cilja form\_state: Republika Kosovo u Srbiji (prioritet 1) i Republika Ilirida u Makedoniji (prioritet 3: Tetovo, Gostivar, Debar, Kicevo). Ciljevi traju i poslije 2008. dok se ne ispune. U scenariju Balkan 1997 cilj je samo Kosovo, jer Makedonija na toj mapi nema grad sa dovoljno Albanaca za ustanak. AI drzava sa vise ciljeva form\_state vodi po jednu vladu u egzilu za svaku drzavu domacina, i dalje uz jednu akciju po potezu. Uplatu dobija vlada (ili osnivanje nove) koja je, srazmjerno prioritetu cilja, do sada dobila najmanje, pa Kosovo dobija trostruko vise od Iliride. Ustanak nizeg cilja ceka dok kasa pokriva i ustanak viseg. Dok takav cilj ima svoju vladu u egzilu, zelja kase Spoljne obaveze AI drzave raste za 5% gornje granice ciklusa. Postojeca partija dobija ciljeve skriptom backend/scripts/addAlbanianGoals463.js.
+
+.. sreq:: Najavljeni saldo uključuje planirana ulaganja ministara po mandatu
+   :id: REQ-SW-1396
+   :status: In Review
+   :refines: REQ-044
+   :pominje: REQ-SW-264, REQ-SW-312, REQ-SW-313, REQ-SW-314, REQ-SW-1285
+
+   Issue #878. Dopuna REQ-SW-264, REQ-SW-312..314 i REQ-SW-1285. \ ``getStateFinanceRecord``\  dodaje \ ``ministerForecast``\  izračunat istom \ ``planMinistry``\  logikom kao obračun poteza, uz projektovanu kasu poslije očekivanog priliva. \ ``resolveSettlement``\  i \ ``resolveDeskSettlement``\  uključuju \ ``ministerForecast.total``\  u odliv i stanje poslije obračuna, pa gornja traka, Središte i Ekonomija pokazuju istu računicu. U Ekonomiji se prikazuje red „Očekivana ulaganja ministara“ sa raspodjelom po resorima, dok \ ``stateBudgetPlanService``\  zadržava samo obavezne rashode za minimalne procente kasa.

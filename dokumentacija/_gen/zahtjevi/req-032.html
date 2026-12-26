@@ -1,0 +1,736 @@
+<!doctype html>
+<html class="no-js" lang="sr@latin" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Индекс" href="../../genindex.html"><link rel="search" title="Претрага" href="../../search.html"><link rel="next" title="REQ-033 · Nacionalnost stanovnistva" href="req-033.html"><link rel="prev" title="REQ-031 · Teritorijalna mapa svijeta" href="req-031.html">
+
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>REQ-032 · Mapa u ratovima i bitkama - ARMISKOP 2.26.0</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-data-viewer/jsonview.bundle.css?v=f6ef2277" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_core.css?v=f5b60a78" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_links.css?v=2150a916" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_style.css?v=92936fa5" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_toggle.css?v=5c6620df" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/needstable.css?v=7b67799e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/modern.css?v=c1bc121d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">ARMISKOP 2.26.0</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
+  
+  <span class="sidebar-brand-text">ARMISKOP 2.26.0</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Pretraga" name="q" aria-label="Pretraga">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">Zahtjevi</a><input aria-label="Toggle navigation of Zahtjevi" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="req-001.html">REQ-001 · Tehnologije u aplikaciji</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-002.html">REQ-002 · Stil i dizajn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-003.html">REQ-003 · Funkcionalnosti</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-004.html">REQ-004 · Pocetna stranica</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-005.html">REQ-005 · Kreiranje nove simulacije</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-006.html">REQ-006 · Pocetna stranica simulacije</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-007.html">REQ-007 · Sledeci potez</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-008.html">REQ-008 · Kategorije nazoruzanja</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-009.html">REQ-009 · Naoruzanje</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-010.html">REQ-010 · Stranica "Drzave u simulaciji"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-011.html">REQ-011 · Drzava konfederacija</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-012.html">REQ-012 · Stranica "Vojske"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-013.html">REQ-013 · Stranica konkretne vojske</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-014.html">REQ-014 · Prebacivanje oruzija i grupa izmedju vojski</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-015.html">REQ-015 · Stranica "Vojni market"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-016.html">REQ-016 · Kreiranje novog naoruzanja</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-017.html">REQ-017 · Modernizacija naoruzanja</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-018.html">REQ-018 · Racunanje poena jedinica i drzava</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-019.html">REQ-019 · Stranica "Ratovi i bitke"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-020.html">REQ-020 · Stranica "UN"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-021.html">REQ-021 · Rezolucije UN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-022.html">REQ-022 · AI bot za upravljanje marketom naoruzanja</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-023.html">REQ-023 · Savez</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-024.html">REQ-024 · Stranica saveza</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-025.html">REQ-025 · Vojska saveza</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-026.html">REQ-026 · AI bot za upravljanje vojskom</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-027.html">REQ-027 · RAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-028.html">REQ-028 · Bitka</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-029.html">REQ-029 · Gubitci i racunice u bitkama</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-030.html">REQ-030 · Mirovni sporazum</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-031.html">REQ-031 · Teritorijalna mapa svijeta</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">REQ-032 · Mapa u ratovima i bitkama</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-033.html">REQ-033 · Nacionalnost stanovnistva</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-034.html">REQ-034 · Selidba stanovnistva izmedju drzava</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-035.html">REQ-035 · Drzava bez teritorije, ustanak i obnova drzave</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-036.html">REQ-036 · Multiplayer simulacija</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-037.html">REQ-037 · Ljudstvo, tipovi jedinica, formacijska tablica i puske</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-038.html">REQ-038 · Sabloni imenovanja jedinica</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-039.html">REQ-039 · NATO oznake jedinica</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-040.html">REQ-040 · Nova mapa sa detaljima i nivoima zuma</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-041.html">REQ-041 · Jedinice na mapi i kretanje</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-042.html">REQ-042 · Nove bitke (susret jedinica) i vazduhoplovne baze</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-043.html">REQ-043 · Diplomatija (odnosi, reputacija, sporazumi i ultimatumi)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-044.html">REQ-044 · Zajednicki okvir upravljanja drzavom (mandati v2)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-045.html">REQ-045 · Budzeti vojski i plate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-046.html">REQ-046 · General (AI upravljanje vojskom)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-047.html">REQ-047 · Ministar odbrane</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-048.html">REQ-048 · Premijer i godisnji budzet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-049.html">REQ-049 · Rat i mir iz vlade</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-050.html">REQ-050 · Ministar finansija i ministar unutrasnjih poslova</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-051.html">REQ-051 · Ministar spoljnih poslova</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../arhitektura/index.html">Arhitektura</a><input aria-label="Toggle navigation of Arhitektura" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../arhitektura/blok.html">Blok dijagram</a><input aria-label="Toggle navigation of Blok dijagram" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-1.html">Blok dijagram · 1. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-2.html">Blok dijagram · 2. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-3.html">Blok dijagram · 3. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-4.html">Blok dijagram · 4. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-5.html">Blok dijagram · 5. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-6.html">Blok dijagram · 6. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-7.html">Blok dijagram · 7. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-8.html">Blok dijagram · 8. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-9.html">Blok dijagram · 9. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-10.html">Blok dijagram · 10. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-11.html">Blok dijagram · 11. dio od 11</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../arhitektura/klase.html">Dijagram klasa</a><input aria-label="Toggle navigation of Dijagram klasa" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-1.html">Dijagram klasa · 1. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-2.html">Dijagram klasa · 2. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-3.html">Dijagram klasa · 3. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-4.html">Dijagram klasa · 4. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-5.html">Dijagram klasa · 5. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-6.html">Dijagram klasa · 6. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-7.html">Dijagram klasa · 7. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-8.html">Dijagram klasa · 8. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-9.html">Dijagram klasa · 9. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-10.html">Dijagram klasa · 10. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-11.html">Dijagram klasa · 11. dio od 11</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../arhitektura/tok.html">Dijagram toka</a><input aria-label="Toggle navigation of Dijagram toka" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-1.html">Dijagram toka · 1. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-2.html">Dijagram toka · 2. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-3.html">Dijagram toka · 3. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-4.html">Dijagram toka · 4. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-5.html">Dijagram toka · 5. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-6.html">Dijagram toka · 6. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-7.html">Dijagram toka · 7. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-8.html">Dijagram toka · 8. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-9.html">Dijagram toka · 9. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-10.html">Dijagram toka · 10. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-11.html">Dijagram toka · 11. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-12.html">Dijagram toka · 12. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-13.html">Dijagram toka · 13. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-14.html">Dijagram toka · 14. dio od 14</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../testovi/index.html">Testovi</a><input aria-label="Toggle navigation of Testovi" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../testovi/unit.html">Unit testovi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../testovi/integration.html">Integracioni testovi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../testovi/qa.html">QA testovi</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../sljedivost.html">Sljedivost</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/bagi002/ARMISKOP">Izvorni kod</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/bagi002/ARMISKOP/issues">Tiketi</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/bagi002/ARMISKOP/releases">Izdanja</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="https://github.com/bagi002/ARMISKOP/blob/main/Docs/sphinx/_gen/zahtjevi/req-032.rst?plain=true" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div><div class="edit-this-page">
+  <a class="muted-link" href="https://github.com/bagi002/ARMISKOP/edit/main/Docs/sphinx/_gen/zahtjevi/req-032.rst" rel="edit" title="Edit this page">
+    <svg><use href="#svg-pencil"></use></svg>
+    <span class="visually-hidden">Edit this page</span>
+  </a>
+</div><div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="req-032-mapa-u-ratovima-i-bitkama">
+<h1>REQ-032 · Mapa u ratovima i bitkama<a class="headerlink" href="#req-032-mapa-u-ratovima-i-bitkama" title="Link to this heading">¶</a></h1>
+<div class="need_container docutils container" id="SNCB-9049b99f">
+<table class="need needs_grid_simple needs_layout_zahtjev needs_style_none needs_type_req docutils align-default" id="REQ-032">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">High-level zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Mapa u ratovima i bitkama</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-032" title="REQ-032">REQ-032</a></span></span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Bitka se moze voditi samo izmedju drzava koje granice na mapi. Pri kreiranju bitke bira se deo granice na kojem se bitka vodi i na mapi se oznacava i moze korigovati podrucje koje se napada. Promene teritorija tokom rata vide se na mapi srafirano, kao nepriznate; po zavrsetku rata i mirovnim sporazumom postaju zvanicne granice. Prenosi teritorije iz mirovnih sporazuma i podela drzave pri pretvaranju u konfederaciju prikazuju se na mapi.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="softverski-zahtjevi">
+<h2>Softverski zahtjevi<a class="headerlink" href="#softverski-zahtjevi" title="Link to this heading">¶</a></h2>
+<div class="need_container docutils container" id="SNCB-4ceead7d">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-103">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Deo granice i podrucje bitke na mapi</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-103" title="REQ-SW-103">REQ-SW-103</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-032" title="REQ-SW-103">REQ-032</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>U simulaciji sa mapom bitka se kreira samo izmedju teritorijalnih aktera koji na mapi granice (po stvarnom drzanju). Korisnik u koraku teritorije klikom bira deo granice i sirinu fronta; mapa oznacava podrucje napada (zemlja odbrane iza granice, velicine cilja) i zaledje napadaca, bez preklapanja sa podrucjima drugih aktivnih bitaka. Korisnik koriguje podrucje pomeranjem tacke i sirine; km2 cilja i zaledja se ne menjaju. Server ponovo racuna podrucja i cuva ih uz bitku. Mehanika bitke ostaje ista. Pri zavrsetku bitke km2 dobitka napadaca uzimaju se iz podrucja napada, a dobitka odbrane iz zaledja napadaca, od granice ka dubini; celije menjaju drzavu koja ih drzi, ali ne i zvanicnu drzavu.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-9b525667">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-104">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Mir, kraj rata i konfederacija na mapi</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-104" title="REQ-SW-104">REQ-SW-104</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-032" title="REQ-SW-104">REQ-032</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="req-030.html#REQ-SW-134" title="REQ-SW-104">REQ-SW-134</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Prenos teritorije mirovnom odredbom crta se duz zajednicke granice dve drzave; vracanje na stanje pre rata prvo vraca bas celije koje je rat promenio. Celije prenete sporazumom su zvanicno priznate. Okupacione zone ovog rata poravnavaju se po principu sporazuma (REQ-SW-134); posle toga sve preostale celije ciji drzalac i zvanicna drzava vise nisu protivnici u aktivnom ratu postaju zvanicne i srafura nestaje. Pri pretvaranju drzave u konfederaciju korisnik na mapi rasporedjuje nove clanice unutar teritorije drzave istim alatom kao pri kreiranju.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-4c44d7c1">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-130">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Okupirani gradovi tokom rata i glavni grad napadnute drzave</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-130" title="REQ-SW-130">REQ-SW-130</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-032" title="REQ-SW-130">REQ-032</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="req-031.html#REQ-SW-111" title="REQ-SW-130">REQ-SW-111</a>, <a class="reference internal" href="req-003.html#REQ-SW-128" title="REQ-SW-130">REQ-SW-128</a>, <a class="reference internal" href="req-035.html#REQ-SW-215" title="REQ-SW-130">REQ-SW-215</a>, <a class="reference internal" href="req-035.html#REQ-SW-219" title="REQ-SW-130">REQ-SW-219</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="req-031.html#REQ-SW-111" title="REQ-SW-130">REQ-SW-111</a>, <a class="reference internal" href="req-007.html#REQ-SW-123" title="REQ-SW-130">REQ-SW-123</a>, <a class="reference internal" href="req-003.html#REQ-SW-128" title="REQ-SW-130">REQ-SW-128</a>, <a class="reference internal" href="#REQ-SW-131" title="REQ-SW-130">REQ-SW-131</a>, <a class="reference internal" href="#REQ-SW-133" title="REQ-SW-130">REQ-SW-133</a>, <a class="reference internal" href="req-003.html#REQ-SW-214" title="REQ-SW-130">REQ-SW-214</a>, <a class="reference internal" href="req-035.html#REQ-SW-215" title="REQ-SW-130">REQ-SW-215</a>, <a class="reference internal" href="req-035.html#REQ-SW-217" title="REQ-SW-130">REQ-SW-217</a>, <a class="reference internal" href="req-035.html#REQ-SW-218" title="REQ-SW-130">REQ-SW-218</a>, <a class="reference internal" href="req-042.html#REQ-SW-355" title="REQ-SW-130">REQ-SW-355</a>, <a class="reference internal" href="#REQ-SW-944" title="REQ-SW-130">REQ-SW-944</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-1.html#ARH-BLOK-E4236816" title="REQ-SW-130">ARH-BLOK-E4236816</a>, <a class="reference internal" href="../arhitektura/klase-1.html#ARH-KLASE-2D6B8F68" title="REQ-SW-130">ARH-KLASE-2D6B8F68</a>, <a class="reference internal" href="../arhitektura/klase-1.html#ARH-KLASE-96CEB3B1" title="REQ-SW-130">ARH-KLASE-96CEB3B1</a>, <a class="reference internal" href="../arhitektura/tok-1.html#ARH-TOK-E4236816" title="REQ-SW-130">ARH-TOK-E4236816</a></span></span></div>
+<div class="line">Provjeren u: <span class="provjerava"><span><a class="reference internal" href="../testovi/integration.html#TEST-thirdPartyOccupation" title="REQ-SW-130">TEST-thirdPartyOccupation</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Grad pripada drzavi koja efektivno drzi njegovu celiju na mapi: stvarni drzalac (holders) uz napredak fronta aktivne bitke, tj. isto sto prikazuje mapa. Cim front aktivne bitke obuhvati celiju grada (ili napadac zauzme celiju), grad nestaje sa spiska gradova drzave branioca i prelazi napadacu kao okupiran grad (zvanicna granica - officials - i dalje pripada braniocu). Okupiran grad: 1. daje napadacu samo 30% prihoda: porez stanovnistva i profit fabrika umanjeni su za kaznu okupacije od 70% (shared/economy OCCUPIED_CITY_INCOME_PENALTY); isto umanjenje vazi za procenu na stranicama, bruto prihod poteza (statistika, doprinos konfederaciji, UN taksa) i stvarno knjizenje poreza i profita u budzet pri sledecem potezu; 2. ne daje nikakav prihod braniocu dok ga ne povrati; 3. ne moze biti glavni grad napadaca (409 city_occupied, REQ-SW-128). Ako napadac zauzme glavni grad, grad pri prelasku gubi status glavnog grada, a glavni grad branioca se automatski premesta na njegov najveci grad (po broju stanovnika, pa po ID-u) koji i dalje drzi. Uskladjivanje gradova (REQ-SW-111) se radi posle svake runde bitaka, posle zavrsetka bitke, posle finalizacije promena mape, pri citanju mape i ekonomije i na pocetku obracuna poteza. Ako se front povuce pre nego sto obuhvati celiju, grad se vraca braniocu. Kada branilac povrati celiju, grad mu se vraca punopravno (bez kazne), ali bez automatskog vracanja statusa glavnog grada. Kada se potpise mirovni sporazum ili rat zavrsi (celije postaju zvanicne), okupiran grad postaje punopravno vlasnistvo napadaca sa punim prihodom. API gradova vraca isOccupied, occupiedFromStateId, occupiedFromStateName i occupationPenalty, a drzava occupiedCityCount i occupationPenalty. Stranica grada prikazuje oznaku &quot;Okupiran (drzava)&quot;, a tabele gradova kratku oznaku &quot;Okupiran&quot; (drzava i pravila u tooltipu) (kazna ne vazi kada je vecina stanovnika nacionalnosti okupatora, REQ-SW-215; glavni grad drzave bez neokupiranih gradova, REQ-SW-219) koja ne sme da prelama naziv grada (naziv ostaje u jednom redu, oznake po potrebi prelaze u novi red); uz prihod se prikazuje -70%, a kartica Ekonomija na stranici drzave broj okupiranih gradova i iznos kazne po potezu. Pri gubitku kontrolisanog glavnog grada pamti se njegov ID. Kada država ponovo drži taj grad i grad je na njenoj zvaničnoj teritoriji, vraća mu se status glavnog grada. Ručni izbor novog glavnog grada mijenja zapamćeni izbor (Issue #130).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-3fc89bc9">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-131">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Iseljavanje stanovnistva iz okupiranih gradova tokom rata</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-131" title="REQ-SW-131">REQ-SW-131</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-032" title="REQ-SW-131">REQ-032</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="req-007.html#REQ-SW-123" title="REQ-SW-131">REQ-SW-123</a>, <a class="reference internal" href="#REQ-SW-130" title="REQ-SW-131">REQ-SW-130</a>, <a class="reference internal" href="req-033.html#REQ-SW-209" title="REQ-SW-131">REQ-SW-209</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="req-007.html#REQ-SW-123" title="REQ-SW-131">REQ-SW-123</a>, <a class="reference internal" href="req-033.html#REQ-SW-209" title="REQ-SW-131">REQ-SW-209</a>, <a class="reference internal" href="req-003.html#REQ-SW-214" title="REQ-SW-131">REQ-SW-214</a>, <a class="reference internal" href="req-034.html#REQ-SW-884" title="REQ-SW-131">REQ-SW-884</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-1.html#ARH-BLOK-D5440F63" title="REQ-SW-131">ARH-BLOK-D5440F63</a>, <a class="reference internal" href="../arhitektura/blok-1.html#ARH-BLOK-E4236816" title="REQ-SW-131">ARH-BLOK-E4236816</a>, <a class="reference internal" href="../arhitektura/klase-1.html#ARH-KLASE-2D6B8F68" title="REQ-SW-131">ARH-KLASE-2D6B8F68</a>, <a class="reference internal" href="../arhitektura/tok-1.html#ARH-TOK-E4236816" title="REQ-SW-131">ARH-TOK-E4236816</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Svaki sledeci potez, dok je grad okupiran (REQ-SW-130, samo tokom rata), iz njega odlazi floor(2% stanovnika grada, stanje pre promena poteza) u neokupirane gradove maticne drzave (zvanicni vlasnik celije grada - officials) koje ona i dalje kontrolise. Iseljeni se rasporedjuju srazmerno broju stanovnika odredisnih gradova, metodom najveceg ostatka. Ako maticna drzava nema nijedan svoj neokupiran grad, niko ne odlazi. Okupiran grad ne ucestvuje u migraciji po nezaposlenosti (REQ-SW-123). Iseljavanje se sabira u neto migraciju grada (last_migration) i broj odseljenih poteza (simulation_economy_turns.migrants), pa se vidi u koloni &quot;Promena (pret. potez)&quot;. Posle mirovnog sporazuma ili kraja rata grad postaje punopravno vlasnistvo drzave koja ga je dobila, vise nije okupiran i iseljavanje prestaje. Pravila su u shared/economy occupationMigrationPolicy (OCCUPATION_EXODUS_RATE = 0.02); tooltip oznake okupacije navodi pravilo. Iseljeni zadrzavaju nacionalnost (REQ-SW-209).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-abfe62fb">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-133">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Vracanje saveznicke teritorije posle bitke</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-133" title="REQ-SW-133">REQ-SW-133</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-032" title="REQ-SW-133">REQ-032</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-130" title="REQ-SW-133">REQ-SW-130</a>, <a class="reference internal" href="#REQ-SW-139" title="REQ-SW-133">REQ-SW-139</a>, <a class="reference internal" href="req-030.html#REQ-SW-140" title="REQ-SW-133">REQ-SW-140</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="req-030.html#REQ-SW-140" title="REQ-SW-133">REQ-SW-140</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-1.html#ARH-BLOK-3ED7BEBA" title="REQ-SW-133">ARH-BLOK-3ED7BEBA</a>, <a class="reference internal" href="../arhitektura/blok-1.html#ARH-BLOK-ECAA7680" title="REQ-SW-133">ARH-BLOK-ECAA7680</a>, <a class="reference internal" href="../arhitektura/klase-1.html#ARH-KLASE-7EDA7413" title="REQ-SW-133">ARH-KLASE-7EDA7413</a>, <a class="reference internal" href="../arhitektura/tok-1.html#ARH-TOK-803650AA" title="REQ-SW-133">ARH-TOK-803650AA</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Kada se bitka zavrsi i strana koja je dobila teritoriju preuzme celije mape, svaka preuzeta celija koja zvanicno (officials) pripada savezniku pobednika vraca se tom savezniku: stvarni drzalac celije postaje saveznik, a odgovarajuci km2 (broj celija x velicina celije, najvise koliko pobednik ima) prelaze sa pobednika na saveznika. Saveznici su aktivni ucesnici iste strane rata kome bitka pripada, ukljucujuci clanice njihovih konfederacija. Pravilo vazi za obe strane bitke (napadac koji osvoji podrucje napada i branilac koji osvoji zaledje), samo za celije prenete tom bitkom i izvrsava se u istoj transakciji kao poravnanje bitke, pre uskladjivanja gradova, pa gradovi na vracenim celijama pripadaju savezniku bez statusa okupacije. Tokom bitke prikaz fronta i gradova i dalje prati napredak napadaca (REQ-SW-130). Zapis bitke (territory_transfer) ostaje ukupna teritorija koju je bitka prenela, a povratci saveznicima se cuvaju uz bitku (allied_returns: drzava i km2) za bilans rata (REQ-SW-140). Pri zavrsetku bitke prelazi round(km2 / velicina celije) celija, isto kao prikaz fronta (REQ-SW-139). Pravila su u simulationAlliedTerritoryRepository.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-f6a5c41f">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-135">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Korekcija teritorije izborom celija ili tacke na granici</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-135" title="REQ-SW-135">REQ-SW-135</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-032" title="REQ-SW-135">REQ-032</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="req-027.html#REQ-SW-058" title="REQ-SW-135">REQ-SW-058</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/tok-1.html#ARH-TOK-0F85C51E" title="REQ-SW-135">ARH-TOK-0F85C51E</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Odredba territory_transfer ima dva nacina. Nacin &quot;duz granice&quot; zadrzava km2 iznos i opcionu tacku na mapi (mapAnchor) od koje se celije biraju duz zajednicke granice davaoca i primaoca. Nacin &quot;celije na mapi&quot; salje listu celija (mapCells, najvise 2000): svaka celija mora biti u stvarnom drzanju teritorijalnog nosioca davaoca posle poravnanja okupacionih zona, ne sme biti rezervisana u aktivnoj bitci, a sve izabrane celije moraju kroz izbor biti povezane sa teritorijom primaoca (bez enklava). Iznos km2 je tada broj celija x velicina celije, proverava se nerezervisana teritorija davaoca, a bas te celije prelaze primaocu i odmah su zvanicno priznate. Validacija izbora je zajednicka funkcija za server i formu (shared/map peaceSettlement), pa forma prikazuje istu gresku pre slanja.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-3d749d7c">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-137">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Zapis celija sporazuma i prikaz sporazuma na mapi</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-137" title="REQ-SW-137">REQ-SW-137</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-032" title="REQ-SW-137">REQ-032</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/tok-1.html#ARH-TOK-96CEB3B1" title="REQ-SW-137">ARH-TOK-96CEB3B1</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Svaki stvarni teritorijalni prenos sporazuma (direktna odredba, ponistavanje, poravnanje zone) cuva listu celija koje su promenile drzaoca. Detalj rata za svaki sporazum prikazuje teritorijalni princip, poravnate zone (par drzava, odluka, km2) i dugme &quot;Prikazi na mapi&quot; koje otvara mapu sa istaknutim celijama tog sporazuma: vraceno savezniku, pripojeno, vraceno i preneto odredbom, svako svojom bojom, uz legendu. Stari sporazumi bez zapisa celija prikazuju samo tekstualni zapis.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-500f0fd6">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-139">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Tacna procena teritorije mira istim redosledom kao server</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-139" title="REQ-SW-139">REQ-SW-139</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-032" title="REQ-SW-139">REQ-032</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="req-030.html#REQ-SW-134" title="REQ-SW-139">REQ-SW-134</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-133" title="REQ-SW-139">REQ-SW-133</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/tok-1.html#ARH-TOK-0F85C51E" title="REQ-SW-139">ARH-TOK-0F85C51E</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Forma mira racuna projekciju mape istim redosledom kao server: (1) poravnanje samo bitaka koje sporazum zavrsava, na njihovoj trenutnoj liniji fronta, (2) povratak saveznicima i okupacione zone po REQ-SW-134, uz rezervisane celije samo bitaka koje nastavljaju, (3) odredbe o korekciji teritorije redom kojim su dodate, gde nacin &quot;duz granice&quot; bira celije istom funkcijom kao server (selectTransferLocals, uz tacku na granici kroz computeBattleAreas). Da bi rezultat bio jednak prikazu, broj celija koje prelaze pri zavrsetku bitke, prenosu &quot;duz granice&quot; i ponistavanju je round(km2 / velicina celije) (najvise koliko davalac drzi), isto kao prikaz napretka fronta. Pregled prikazuje bilans po drzavi: km2 iz bitaka, povratak saveznicima, vracene zone, odredbe, neto promenu i priznatu (pripojenu) teritoriju, kao i sazetak razmene po stranama (koliko svaka strana drzi, koliko se razmenjuje, koliko ostaje).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-13a2411f">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-145">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Demilitarizovana zona na mapi</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-145" title="REQ-SW-145">REQ-SW-145</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-032" title="REQ-SW-145">REQ-032</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="req-030.html#REQ-SW-080" title="REQ-SW-145">REQ-SW-080</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-1.html#ARH-BLOK-5AE1183D" title="REQ-SW-145">ARH-BLOK-5AE1183D</a>, <a class="reference internal" href="../arhitektura/klase-1.html#ARH-KLASE-5AE1183D" title="REQ-SW-145">ARH-KLASE-5AE1183D</a>, <a class="reference internal" href="../arhitektura/tok-1.html#ARH-TOK-5AE1183D" title="REQ-SW-145">ARH-TOK-5AE1183D</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Odredba demilitarized_zone ima listu celija kopna mape (1-2000) i trajanje; oznacava se cetkom na mapi posle sporazuma. Dok zona vazi, njene celije se pri postavljanju nove bitke tretiraju kao rezervisane, pa front i zaledje nove bitke ne mogu ulaziti u zonu (server i pregled u formi bitke koriste isti ulaz; mapa bitke prikazuje zonu i legendu). Postojece bitke se ne menjaju. Mapa simulacije vraca aktivne zone (celije, sporazum, datum isteka), a prikaz sporazuma na mapi istice celije zone posebnom bojom. Bez mape simulacije odredba se odbija.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-b2e70834">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-147">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Crtanje po mapi sporazuma cetkom</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-147" title="REQ-SW-147">REQ-SW-147</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-032" title="REQ-SW-147">REQ-032</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-1.html#ARH-BLOK-5AE1183D" title="REQ-SW-147">ARH-BLOK-5AE1183D</a>, <a class="reference internal" href="../arhitektura/klase-1.html#ARH-KLASE-5AE1183D" title="REQ-SW-147">ARH-KLASE-5AE1183D</a>, <a class="reference internal" href="../arhitektura/tok-1.html#ARH-TOK-5AE1183D" title="REQ-SW-147">ARH-TOK-5AE1183D</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Na mapama sporazuma (raspored okupacionih zona, korekcija teritorije izborom celija i demilitarizovana zona) cetka crta prevlacenjem: pritisak levog dugmeta zapocinje potez, a sve celije ispod cetke tokom prevlacenja se primenjuju od stanja na pocetku poteza, bez gubitka celija pri brzom pokretu. Shift + prevlacenje ili alat &quot;Pomeri mapu&quot; pomera mapu, tockic zumira. Obris cetke (heksagoni, boja prema alatu) prati kursor, velicine su 1, 7, 19 i 37 celija. Dugme &quot;Ponisti&quot; i Ctrl+Z (van polja za unos) vracaju stanje pre poslednjeg poteza ili izmene na mapi (do 50 koraka). Traka alata ima imenovane grupe (prikaz, alat, velicina), a statusna linija opisuje zonu ispod kursora (drzalac, zvanicna drzava, celije, km2, koliko se vraca, ostaje i nije rasporedjeno) ili uputstvo za alat.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-eca5a5d6">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-527">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Privremena direktna kontrola osvojene teritorije od strane konfederacije</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-527" title="REQ-SW-527">REQ-SW-527</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-032" title="REQ-SW-527">REQ-032</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="req-011.html#REQ-SW-528" title="REQ-SW-527">REQ-SW-528</a>, <a class="reference internal" href="req-030.html#REQ-SW-529" title="REQ-SW-527">REQ-SW-529</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="req-041.html#REQ-SW-771" title="REQ-SW-527">REQ-SW-771</a>, <a class="reference internal" href="req-011.html#REQ-SW-772" title="REQ-SW-527">REQ-SW-772</a>, <a class="reference internal" href="#REQ-SW-944" title="REQ-SW-527">REQ-SW-944</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/tok-4.html#ARH-TOK-61B26C6D" title="REQ-SW-527">ARH-TOK-61B26C6D</a>, <a class="reference internal" href="../arhitektura/tok-1.html#ARH-TOK-C36E44AB" title="REQ-SW-527">ARH-TOK-C36E44AB</a>, <a class="reference internal" href="../arhitektura/tok-1.html#ARH-TOK-C221EFF7" title="REQ-SW-527">ARH-TOK-C221EFF7</a></span></span></div>
+<div class="line">Provjeren u: <span class="provjerava"><span><a class="reference internal" href="../testovi/integration.html#TEST-confederationCivilWar" title="REQ-SW-527">TEST-confederationCivilWar</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Kada se u ratu konfederacije osvaja teritorija neprijatelja (zona kontrole, pad grada, dzepovi ili bitka), holder tih celija postaje sama konfederacija, a ne clanica (ni nosioc bitke, ni clanica sa najduzom granicom dzepa). Zvanicni vlasnik ostaje nepriznat do mira (srafura / okupacija). Konfederacija ne dobija prihod od nepriznate teritorije. Celije ciji je holder konfederacija ne postaju zvanicno njene automatski na kraju rata (finalize ne priznaje konfederaciju kao official); raspodjeljuju se mirovnim sporazumom republikama clanicama ili formiranjem nove republike (REQ-SW-528, REQ-SW-529). Staro pravilo da osvajanje ide clanici-nosiocu sa najvise celija vise ne vazi za federalno osvajanje.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-d92e131e">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-944">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Teritorija trece drzave se ne priznaje drzaocu bez rata sa njom</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-944" title="REQ-SW-944">REQ-SW-944</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-032" title="REQ-SW-944">REQ-032</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-130" title="REQ-SW-944">REQ-SW-130</a>, <a class="reference internal" href="#REQ-SW-527" title="REQ-SW-944">REQ-SW-527</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-8.html#ARH-BLOK-6E196086" title="REQ-SW-944">ARH-BLOK-6E196086</a>, <a class="reference internal" href="../arhitektura/klase-8.html#ARH-KLASE-D7EC991F" title="REQ-SW-944">ARH-KLASE-D7EC991F</a>, <a class="reference internal" href="../arhitektura/tok-10.html#ARH-TOK-04F17171" title="REQ-SW-944">ARH-TOK-04F17171</a></span></span></div>
+<div class="line">Provjeren u: <span class="provjerava"><span><a class="reference internal" href="../testovi/integration.html#TEST-thirdPartyOccupation" title="REQ-SW-944">TEST-thirdPartyOccupation</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Issue #428. Dopunjava REQ-SW-130. Po sklapanju bilo kog mira ili zavrsetku rata polje ciji drzalac i zvanicni vlasnik nisu aktivni protivnici postaje svojina drzaoca samo ako su te dvije drzave (ili njihove konfederacije) nekada bile na suprotnim stranama istog rata. Ako nikad nisu ratovale (drzalac je polje oteo drugoj drzavi koja ga je drzala okupiranim), polje i grad ostaju okupirani dok drzalac ucestvuje u bilo kom ratu ili je polje u aktivnoj bici, a pri prvom sljedecem miru bez toga vracaju se zvanicnom vlasniku zajedno sa km2. Federalni plijen (REQ-SW-527) i polja UN ostaju po postojecim pravilima.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="req-033.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">REQ-033 · Nacionalnost stanovnistva</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="req-031.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">REQ-031 · Teritorijalna mapa svijeta</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            Made with 
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">REQ-032 · Mapa u ratovima i bitkama</a><ul>
+<li><a class="reference internal" href="#softverski-zahtjevi">Softverski zahtjevi</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/jquery.js?v=5d32c60e"></script>
+    <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+    <script src="../../_static/documentation_options.js?v=cf4114ad"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/translations.js?v=3390f6e8"></script>
+    <script src="../../_static/sphinx-data-viewer/jsonview.bundle.js?v=18cd53c5"></script>
+    <script src="../../_static/sphinx-data-viewer/jsonview_loader.js?v=f7ff7e7d"></script>
+    <script src="../../_static/sphinx-needs/libs/html/sphinx_needs_collapse.js?v=dca66431"></script>
+    </body>
+</html>

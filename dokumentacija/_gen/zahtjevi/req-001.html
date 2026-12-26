@@ -1,0 +1,766 @@
+<!doctype html>
+<html class="no-js" lang="sr@latin" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Индекс" href="../../genindex.html"><link rel="search" title="Претрага" href="../../search.html"><link rel="next" title="REQ-002 · Stil i dizajn" href="req-002.html"><link rel="prev" title="Zahtjevi" href="index.html">
+
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>REQ-001 · Tehnologije u aplikaciji - ARMISKOP 2.26.0</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-data-viewer/jsonview.bundle.css?v=f6ef2277" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_core.css?v=f5b60a78" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_links.css?v=2150a916" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_style.css?v=92936fa5" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_toggle.css?v=5c6620df" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/needstable.css?v=7b67799e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/modern.css?v=c1bc121d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">ARMISKOP 2.26.0</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
+  
+  <span class="sidebar-brand-text">ARMISKOP 2.26.0</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Pretraga" name="q" aria-label="Pretraga">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">Zahtjevi</a><input aria-label="Toggle navigation of Zahtjevi" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">REQ-001 · Tehnologije u aplikaciji</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-002.html">REQ-002 · Stil i dizajn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-003.html">REQ-003 · Funkcionalnosti</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-004.html">REQ-004 · Pocetna stranica</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-005.html">REQ-005 · Kreiranje nove simulacije</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-006.html">REQ-006 · Pocetna stranica simulacije</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-007.html">REQ-007 · Sledeci potez</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-008.html">REQ-008 · Kategorije nazoruzanja</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-009.html">REQ-009 · Naoruzanje</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-010.html">REQ-010 · Stranica "Drzave u simulaciji"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-011.html">REQ-011 · Drzava konfederacija</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-012.html">REQ-012 · Stranica "Vojske"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-013.html">REQ-013 · Stranica konkretne vojske</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-014.html">REQ-014 · Prebacivanje oruzija i grupa izmedju vojski</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-015.html">REQ-015 · Stranica "Vojni market"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-016.html">REQ-016 · Kreiranje novog naoruzanja</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-017.html">REQ-017 · Modernizacija naoruzanja</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-018.html">REQ-018 · Racunanje poena jedinica i drzava</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-019.html">REQ-019 · Stranica "Ratovi i bitke"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-020.html">REQ-020 · Stranica "UN"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-021.html">REQ-021 · Rezolucije UN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-022.html">REQ-022 · AI bot za upravljanje marketom naoruzanja</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-023.html">REQ-023 · Savez</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-024.html">REQ-024 · Stranica saveza</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-025.html">REQ-025 · Vojska saveza</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-026.html">REQ-026 · AI bot za upravljanje vojskom</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-027.html">REQ-027 · RAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-028.html">REQ-028 · Bitka</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-029.html">REQ-029 · Gubitci i racunice u bitkama</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-030.html">REQ-030 · Mirovni sporazum</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-031.html">REQ-031 · Teritorijalna mapa svijeta</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-032.html">REQ-032 · Mapa u ratovima i bitkama</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-033.html">REQ-033 · Nacionalnost stanovnistva</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-034.html">REQ-034 · Selidba stanovnistva izmedju drzava</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-035.html">REQ-035 · Drzava bez teritorije, ustanak i obnova drzave</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-036.html">REQ-036 · Multiplayer simulacija</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-037.html">REQ-037 · Ljudstvo, tipovi jedinica, formacijska tablica i puske</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-038.html">REQ-038 · Sabloni imenovanja jedinica</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-039.html">REQ-039 · NATO oznake jedinica</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-040.html">REQ-040 · Nova mapa sa detaljima i nivoima zuma</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-041.html">REQ-041 · Jedinice na mapi i kretanje</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-042.html">REQ-042 · Nove bitke (susret jedinica) i vazduhoplovne baze</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-043.html">REQ-043 · Diplomatija (odnosi, reputacija, sporazumi i ultimatumi)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-044.html">REQ-044 · Zajednicki okvir upravljanja drzavom (mandati v2)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-045.html">REQ-045 · Budzeti vojski i plate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-046.html">REQ-046 · General (AI upravljanje vojskom)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-047.html">REQ-047 · Ministar odbrane</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-048.html">REQ-048 · Premijer i godisnji budzet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-049.html">REQ-049 · Rat i mir iz vlade</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-050.html">REQ-050 · Ministar finansija i ministar unutrasnjih poslova</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-051.html">REQ-051 · Ministar spoljnih poslova</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../arhitektura/index.html">Arhitektura</a><input aria-label="Toggle navigation of Arhitektura" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../arhitektura/blok.html">Blok dijagram</a><input aria-label="Toggle navigation of Blok dijagram" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-1.html">Blok dijagram · 1. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-2.html">Blok dijagram · 2. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-3.html">Blok dijagram · 3. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-4.html">Blok dijagram · 4. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-5.html">Blok dijagram · 5. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-6.html">Blok dijagram · 6. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-7.html">Blok dijagram · 7. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-8.html">Blok dijagram · 8. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-9.html">Blok dijagram · 9. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-10.html">Blok dijagram · 10. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-11.html">Blok dijagram · 11. dio od 11</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../arhitektura/klase.html">Dijagram klasa</a><input aria-label="Toggle navigation of Dijagram klasa" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-1.html">Dijagram klasa · 1. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-2.html">Dijagram klasa · 2. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-3.html">Dijagram klasa · 3. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-4.html">Dijagram klasa · 4. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-5.html">Dijagram klasa · 5. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-6.html">Dijagram klasa · 6. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-7.html">Dijagram klasa · 7. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-8.html">Dijagram klasa · 8. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-9.html">Dijagram klasa · 9. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-10.html">Dijagram klasa · 10. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-11.html">Dijagram klasa · 11. dio od 11</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../arhitektura/tok.html">Dijagram toka</a><input aria-label="Toggle navigation of Dijagram toka" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-1.html">Dijagram toka · 1. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-2.html">Dijagram toka · 2. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-3.html">Dijagram toka · 3. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-4.html">Dijagram toka · 4. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-5.html">Dijagram toka · 5. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-6.html">Dijagram toka · 6. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-7.html">Dijagram toka · 7. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-8.html">Dijagram toka · 8. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-9.html">Dijagram toka · 9. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-10.html">Dijagram toka · 10. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-11.html">Dijagram toka · 11. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-12.html">Dijagram toka · 12. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-13.html">Dijagram toka · 13. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-14.html">Dijagram toka · 14. dio od 14</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../testovi/index.html">Testovi</a><input aria-label="Toggle navigation of Testovi" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../testovi/unit.html">Unit testovi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../testovi/integration.html">Integracioni testovi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../testovi/qa.html">QA testovi</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../sljedivost.html">Sljedivost</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/bagi002/ARMISKOP">Izvorni kod</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/bagi002/ARMISKOP/issues">Tiketi</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/bagi002/ARMISKOP/releases">Izdanja</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="https://github.com/bagi002/ARMISKOP/blob/main/Docs/sphinx/_gen/zahtjevi/req-001.rst?plain=true" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div><div class="edit-this-page">
+  <a class="muted-link" href="https://github.com/bagi002/ARMISKOP/edit/main/Docs/sphinx/_gen/zahtjevi/req-001.rst" rel="edit" title="Edit this page">
+    <svg><use href="#svg-pencil"></use></svg>
+    <span class="visually-hidden">Edit this page</span>
+  </a>
+</div><div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="req-001-tehnologije-u-aplikaciji">
+<h1>REQ-001 · Tehnologije u aplikaciji<a class="headerlink" href="#req-001-tehnologije-u-aplikaciji" title="Link to this heading">¶</a></h1>
+<div class="need_container docutils container" id="SNCB-91e299a4">
+<table class="need needs_grid_simple needs_layout_zahtjev needs_style_none needs_type_req docutils align-default" id="REQ-001">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">High-level zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Tehnologije u aplikaciji</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-001" title="REQ-001">REQ-001</a></span></span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Web aplikacija ce koristiti sledeće tehnologije:</p>
+<ul class="simple">
+<li><p>Frontend: React.js</p></li>
+<li><p>Backend: Node.js sa Express frameworkom</p></li>
+<li><p>Baza podataka: LiteSQL</p></li>
+<li><p>Autentifikacija: JWT (JSON Web Tokens)</p></li>
+<li><p>Hosting: Localno okruženje (localhost)</p></li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="softverski-zahtjevi">
+<h2>Softverski zahtjevi<a class="headerlink" href="#softverski-zahtjevi" title="Link to this heading">¶</a></h2>
+<div class="need_container docutils container" id="SNCB-73fd63be">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-001">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Kostur React i Express aplikacije</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-001" title="REQ-SW-001">REQ-SW-001</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">Finished</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-001" title="REQ-SW-001">REQ-001</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="req-031.html#REQ-SW-564" title="REQ-SW-001">REQ-SW-564</a>, <a class="reference internal" href="#REQ-SW-1404" title="REQ-SW-001">REQ-SW-1404</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Implementirati pocetni kostur aplikacije sa odvojenim frontend i backend modulima, osnovnim paketima, folder strukturom i skriptama za lokalni razvoj.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-92aba194">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-006">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">CORS podrska za lokalnu mrezu</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-006" title="REQ-SW-006">REQ-SW-006</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">Finished</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-001" title="REQ-SW-006">REQ-001</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Implementirati CORS konfiguraciju backend-a koja dozvoljava razvojni frontend sa localhost i LAN adresa (npr. 172.16.x.x) kako bi POST/OPTIONS zahtevi ka /api/simulations radili bez CORS blokade.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-782ea39d">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-596">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Test harness budzeta vojske i UI politike bitke</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-596" title="REQ-SW-596">REQ-SW-596</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-001" title="REQ-SW-596">REQ-001</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="req-045.html#REQ-SW-383" title="REQ-SW-596">REQ-SW-383</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-2.html#ARH-BLOK-F816D88B" title="REQ-SW-596">ARH-BLOK-F816D88B</a>, <a class="reference internal" href="../arhitektura/klase-6.html#ARH-KLASE-ACA811B2" title="REQ-SW-596">ARH-KLASE-ACA811B2</a>, <a class="reference internal" href="../arhitektura/tok-3.html#ARH-TOK-F816D88B" title="REQ-SW-596">ARH-TOK-F816D88B</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Automatski testovi koji direktno INSERT-uju vojsku (warBattleTestHarness createArmyWithUnit) odmah upisuju simulation_army_budget_pots i udio 100%, jer nabavka, modernizacija i prodaja drzavi placaju iz budzeta vojske (REQ-SW-383), ne iz golong starting_budget. Frontend moduli battleForceSelectionUi, battleWizardUi, battleMapPlacementUi i battleWizardConflictUi ostaju u repou jer ih UI i backend UI-testovi koriste za izbor snaga i wizard bitke. Pregled bitke u testu ocekuju akciju &quot;Povuci jedinice&quot; (pojacanje ide sa mape), u skladu sa trenutnim BattleOverview UI.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-38424d86">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-597">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Modularizacija fajlova preko 200 linija (UN politika, nezavisnost, rute, obrazovanje, bitke, baza)</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-597" title="REQ-SW-597">REQ-SW-597</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-001" title="REQ-SW-597">REQ-001</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-2.html#ARH-BLOK-F816D88B" title="REQ-SW-597">ARH-BLOK-F816D88B</a>, <a class="reference internal" href="../arhitektura/blok-3.html#ARH-BLOK-FE6F12A7" title="REQ-SW-597">ARH-BLOK-FE6F12A7</a>, <a class="reference internal" href="../arhitektura/klase-1.html#ARH-KLASE-7EDA7413" title="REQ-SW-597">ARH-KLASE-7EDA7413</a>, <a class="reference internal" href="../arhitektura/klase-6.html#ARH-KLASE-662FC989" title="REQ-SW-597">ARH-KLASE-662FC989</a>, <a class="reference internal" href="../arhitektura/tok-3.html#ARH-TOK-F816D88B" title="REQ-SW-597">ARH-TOK-F816D88B</a></span></span></div>
+<div class="line">Provjeren u: <span class="provjerava"><span><a class="reference internal" href="../testovi/unit.html#TEST-modularityLimits" title="REQ-SW-597">TEST-modularityLimits</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Fajlovi koji su prelazili 200 linija podijeljeni su u manje module bez promjene javnog API-ja ni ponasanja. foreignUnProposalPolicy ostaje ulaz (pickUnProposal + re-export), a logika je u foreignUnProposalHelpers i foreignUnProposalPlans. independenceService je barrel: declare u independenceDeclareService, odgovori u independenceRespondService, zajednicko u independenceServiceShared. simulationRoutes registruje armiju/oruzje preko simulationArmyRoutes i ratove/UN preko simulationWarUnRoutes. educationMinisterPlanner ostaje planEducationMinister; ciljevi i visak su u educationMinisterGoals i educationMinisterSurplus. createSimulationBattle je u simulationBattleCreateRepository, a simulationBattleRepository i dalje izvozi createSimulationBattle, addBattleReinforcements i applyBattleReinforcements. database.js zadrzava initializeDatabase i re-export run/all/getDatabasePath; konekcija je u databaseConnection, a osnovne CREATE/ALTER u databaseCoreSchema. Test modularityLimits potvrdjuje da navedeni moduli i njihovi dijelovi imaju najvise 200 linija.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-2868bbdb">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-1404">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Podjela koda po ekranima i oporavak od nedostajućeg dijela</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-1404" title="REQ-SW-1404">REQ-SW-1404</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-001" title="REQ-SW-1404">REQ-001</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-001" title="REQ-SW-1404">REQ-SW-001</a>, <a class="reference internal" href="req-002.html#REQ-SW-1206" title="REQ-SW-1404">REQ-SW-1206</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-1420" title="REQ-SW-1404">REQ-SW-1420</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-10.html#ARH-BLOK-5D49F806" title="REQ-SW-1404">ARH-BLOK-5D49F806</a>, <a class="reference internal" href="../arhitektura/klase-10.html#ARH-KLASE-5D49F806" title="REQ-SW-1404">ARH-KLASE-5D49F806</a>, <a class="reference internal" href="../arhitektura/tok-12.html#ARH-TOK-5D49F806" title="REQ-SW-1404">ARH-TOK-5D49F806</a></span></span></div>
+<div class="line">Provjeren u: <span class="provjerava"><span><a class="reference internal" href="../testovi/qa.html#TEST-lazyRoutes925" title="REQ-SW-1404">TEST-lazyRoutes925</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Issue #925. Dopuna REQ-SW-001 i REQ-SW-1206. Početni meni (<code class="docutils literal notranslate"><span class="pre">HomePage</span></code>) ostaje u glavnom dijelu, dok se ostali ekrani u <code class="docutils literal notranslate"><span class="pre">App.jsx</span></code> učitavaju po potrebi kroz <code class="docutils literal notranslate"><span class="pre">React.lazy</span></code> (<code class="docutils literal notranslate"><span class="pre">frontend/src/utils/lazyRoutes.js</span></code>), a <code class="docutils literal notranslate"><span class="pre">vite.config.js</span></code> izdvaja <code class="docutils literal notranslate"><span class="pre">vendor-react</span></code> (<code class="docutils literal notranslate"><span class="pre">react</span></code>, <code class="docutils literal notranslate"><span class="pre">react-dom</span></code>, <code class="docutils literal notranslate"><span class="pre">react-router-dom</span></code>). Čekanje prikazuje <code class="docutils literal notranslate"><span class="pre">RouteLoadingFallback</span></code> preko postojećeg <code class="docutils literal notranslate"><span class="pre">LoadingState</span></code> (i unutar <code class="docutils literal notranslate"><span class="pre">AppLayout</span></code> kako bi ljuska igre ostala vidljiva). Poslije ulaska u partiju (<code class="docutils literal notranslate"><span class="pre">SimulationMultiplayerGate.jsx</span></code>), <code class="docutils literal notranslate"><span class="pre">prefetchGamePages()</span></code> unaprijed povlači Mapu, Državu i Vojsku. Ako dio koda ne stigne (npr. poslije nove verzije), <code class="docutils literal notranslate"><span class="pre">chunkLoadError.js</span></code> i <code class="docutils literal notranslate"><span class="pre">RenderRecovery.jsx</span></code> prikazuju jasnu poruku i dugme „Učitaj ponovo“.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-a81095c8">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-1405">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Uklanjanje duplih GET zahtjeva pri otvaranju ekrana</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-1405" title="REQ-SW-1405">REQ-SW-1405</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-001" title="REQ-SW-1405">REQ-001</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="req-036.html#REQ-SW-954" title="REQ-SW-1405">REQ-SW-954</a>, <a class="reference internal" href="req-036.html#REQ-SW-1235" title="REQ-SW-1405">REQ-SW-1235</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-1420" title="REQ-SW-1405">REQ-SW-1420</a>, <a class="reference internal" href="req-002.html#REQ-SW-1475" title="REQ-SW-1405">REQ-SW-1475</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-10.html#ARH-BLOK-BAE630C1" title="REQ-SW-1405">ARH-BLOK-BAE630C1</a>, <a class="reference internal" href="../arhitektura/klase-10.html#ARH-KLASE-CE378251" title="REQ-SW-1405">ARH-KLASE-CE378251</a>, <a class="reference internal" href="../arhitektura/tok-12.html#ARH-TOK-58B7C702" title="REQ-SW-1405">ARH-TOK-58B7C702</a></span></span></div>
+<div class="line">Provjeren u: <span class="provjerava"><span><a class="reference internal" href="../testovi/qa.html#TEST-sharedRequests924" title="REQ-SW-1405">TEST-sharedRequests924</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Issue #924. Dopuna REQ-SW-954 i REQ-SW-1235. <code class="docutils literal notranslate"><span class="pre">frontend/src/api/sharedGetRequest.js</span></code> dijeli istovremene GET zahtjeve u toku po adresi i mjestu igrača (<code class="docutils literal notranslate"><span class="pre">seat|url</span></code>) bez prekidanja tuđeg pozivaoca kod <code class="docutils literal notranslate"><span class="pre">AbortSignal</span></code>, i briše unos odmah po završetku (nije keš). Koriste ga <code class="docutils literal notranslate"><span class="pre">simulationsApi</span></code>, <code class="docutils literal notranslate"><span class="pre">simulationChronicleApi</span></code>, <code class="docutils literal notranslate"><span class="pre">simulationMapApi</span></code>, <code class="docutils literal notranslate"><span class="pre">simulationWarsApi</span></code>, <code class="docutils literal notranslate"><span class="pre">simulationMultiplayerApi</span></code> i <code class="docutils literal notranslate"><span class="pre">simulationGovernmentApi</span></code>. <code class="docutils literal notranslate"><span class="pre">simulationSharedCache.js</span></code> drži po jedan zapis partije (<code class="docutils literal notranslate"><span class="pre">simulation</span></code>), posljednjeg izdanja Hronike (<code class="docutils literal notranslate"><span class="pre">latestChronicle</span></code>) i mape (<code class="docutils literal notranslate"><span class="pre">map</span></code>) po <code class="docutils literal notranslate"><span class="pre">(partija,</span> <span class="pre">sjedište)</span></code>, koji dijele <code class="docutils literal notranslate"><span class="pre">useSimulationOwnership</span></code>, <code class="docutils literal notranslate"><span class="pre">useShellSimulation</span></code>, <code class="docutils literal notranslate"><span class="pre">useLatestChronicle</span></code>, <code class="docutils literal notranslate"><span class="pre">useChronicleAutoOpen</span></code>, <code class="docutils literal notranslate"><span class="pre">useMapPreview</span></code>, <code class="docutils literal notranslate"><span class="pre">useSimulationMapRecord</span></code> i <code class="docutils literal notranslate"><span class="pre">useStateOverviewData</span></code>. Promjena mjesta, poteza ili uspješna izmjena partije (<code class="docutils literal notranslate"><span class="pre">multiplayerSeat.js</span></code>) odmah brišu zahtjeve u toku i keširane zapise.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-bb75996f">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-1420">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Ekran se otvara bez poruke učitavanja</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-1420" title="REQ-SW-1420">REQ-SW-1420</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-001" title="REQ-SW-1420">REQ-001</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="req-002.html#REQ-SW-620" title="REQ-SW-1420">REQ-SW-620</a>, <a class="reference internal" href="req-002.html#REQ-SW-1205" title="REQ-SW-1420">REQ-SW-1205</a>, <a class="reference internal" href="#REQ-SW-1404" title="REQ-SW-1420">REQ-SW-1404</a>, <a class="reference internal" href="#REQ-SW-1405" title="REQ-SW-1420">REQ-SW-1405</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-10.html#ARH-BLOK-F3D76062" title="REQ-SW-1420">ARH-BLOK-F3D76062</a>, <a class="reference internal" href="../arhitektura/klase-10.html#ARH-KLASE-538A16A9" title="REQ-SW-1420">ARH-KLASE-538A16A9</a>, <a class="reference internal" href="../arhitektura/tok-13.html#ARH-TOK-92111CDB" title="REQ-SW-1420">ARH-TOK-92111CDB</a></span></span></div>
+<div class="line">Provjeren u: <span class="provjerava"><span><a class="reference internal" href="../testovi/qa.html#TEST-screenMemory1007" title="REQ-SW-1420">TEST-screenMemory1007</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Issue #1007. Dopuna REQ-SW-1404, REQ-SW-1405, REQ-SW-1205 i REQ-SW-620. <code class="docutils literal notranslate"><span class="pre">screenMemory.js</span></code> pamti posljednje podatke svakog otvorenog ekrana po partiji i sjedištu, a <code class="docutils literal notranslate"><span class="pre">screenRecords.js</span></code> je jedini spisak tih podataka. Povratak na ekran u istom potezu odmah prikazuje posljednje podatke; novi se traže u pozadini i zamijene ih, a nepromijenjen odgovor ne crta ekran ponovo. Završen potez, uspješna radnja i promjena sjedišta brišu zapise partije, a odgovor na zahtjev poslat prije toga se ne pamti, pa podaci jednog igrača nikad nisu vidljivi drugom. Pri prvom otvaranju <code class="docutils literal notranslate"><span class="pre">ScreenGate</span></code> zadržava prethodni ekran dok ne stignu kod i podaci novog, najviše 400 ms. Poruka učitavanja se vidi tek poslije 400 ms od otvaranja, na mjestu koje je već rezervisano u okviru ekrana, i uz smanjene pokrete. Kod i podaci ekrana kreću čim pokazivač ili fokus stane na stavku menija ili sekciju države. Greška, ponovni pokušaj i provjera radnji na serveru ostaju isti.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-6b344acd">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-1440">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Brza pretraga cijele igre</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-1440" title="REQ-SW-1440">REQ-SW-1440</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-001" title="REQ-SW-1440">REQ-001</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="req-019.html#REQ-SW-1441" title="REQ-SW-1440">REQ-SW-1441</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-11.html#ARH-BLOK-03D350F6" title="REQ-SW-1440">ARH-BLOK-03D350F6</a>, <a class="reference internal" href="../arhitektura/klase-11.html#ARH-KLASE-03D350F6" title="REQ-SW-1440">ARH-KLASE-03D350F6</a>, <a class="reference internal" href="../arhitektura/tok-13.html#ARH-TOK-E89AEEEE" title="REQ-SW-1440">ARH-TOK-E89AEEEE</a></span></span></div>
+<div class="line">Provjeren u: <span class="provjerava"><span><a class="reference internal" href="../testovi/unit.html#TEST-quickSearch891" title="REQ-SW-1440">TEST-quickSearch891</a>, <a class="reference internal" href="../testovi/qa.html#TEST-quickSearchWorkflow891" title="REQ-SW-1440">TEST-quickSearchWorkflow891</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Issue #891. Ctrl+K, Cmd+K i lupa u gornjoj traci otvaraju pretragu cijele partije. Rezultati su po grupama: države, gradovi, vojske i jedinice, fabrike, ekrani i radnje, najviše pet po grupi, uz ukupan broj. Prvo ide početak naziva, pa početak riječi, pa sadržaj, pa opis; unutar toga moje, susjedi, pa ostalo. Tekst se poredi bez kvačica, a đ se nalazi i kao dj i kao d. Prije upisa se vide posljednja otvorena mjesta i ekrani; pamte se samo adrese, po partiji i mjestu za stolom. Strelice biraju, Enter otvara, Esc zatvara i vraća fokus, a čitač ekrana dobija broj rezultata. Prečica radi i iz polja za kucanje; ne otvara se preko drugog prozora, obrade poteza ni tutorijala. Koriste se zapisi koje igra već šalje ekranima igrača: tuđi grad i fabrika vode u registar, a tuđe vojske i jedinice se ne navode. Radnje ne troše ništa: „Završi potez“ samo vodi na dugme, „Naruči naoružanje“ na Nabavku, a tu su i „Prikaži na mapi“, Podešavanja i Podrška. Odziv je ispod 100 ms uz 253 fabrike. Prečice 1–9, M i K za naredbu jedinici ostaju iste.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-5776b49d">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-1465">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">CI provjere na PR-u po nivoima i samo za ono na šta izmjena utiče</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-1465" title="REQ-SW-1465">REQ-SW-1465</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-001" title="REQ-SW-1465">REQ-001</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="req-002.html#REQ-SW-724" title="REQ-SW-1465">REQ-SW-724</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="req-002.html#REQ-SW-724" title="REQ-SW-1465">REQ-SW-724</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-5.html#ARH-BLOK-013CE7C5" title="REQ-SW-1465">ARH-BLOK-013CE7C5</a>, <a class="reference internal" href="../arhitektura/blok-5.html#ARH-BLOK-85A32ED5" title="REQ-SW-1465">ARH-BLOK-85A32ED5</a>, <a class="reference internal" href="../arhitektura/blok-5.html#ARH-BLOK-15794D6C" title="REQ-SW-1465">ARH-BLOK-15794D6C</a>, <a class="reference internal" href="../arhitektura/blok-5.html#ARH-BLOK-F5EA2F79" title="REQ-SW-1465">ARH-BLOK-F5EA2F79</a>, <a class="reference internal" href="../arhitektura/klase-2.html#ARH-KLASE-4720720D" title="REQ-SW-1465">ARH-KLASE-4720720D</a>, <a class="reference internal" href="../arhitektura/tok-2.html#ARH-TOK-105307CA" title="REQ-SW-1465">ARH-TOK-105307CA</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Issue #1089. Dopuna REQ-SW-724. Testovi stoje u <code class="docutils literal notranslate"><span class="pre">backend/test/unit</span></code> (pravila bez baze i ekrana), <code class="docutils literal notranslate"><span class="pre">integration</span></code> (servisi, API i potez nad SQLite bazom) i <code class="docutils literal notranslate"><span class="pre">qa</span></code> (iscrtani ekrani, tokovi igrača, stilovi i tekst). Statička analiza obara test koji stoji na pogrešnom nivou. PR u dev i main i svaka spojena izmjena pokreću workflow <code class="docutils literal notranslate"><span class="pre">CI</span></code>: plan, statičku analizu, testove po nivoima, build i probu pokretanja izgrađene igre u pregledaču. Plan gradi graf od uvoza, pročitanih fajlova i pregledanih foldera i bira samo testove do kojih izmjena stiže. Obrisan fajl pogađa sve koji na njega još pokazuju. Izmjena u <code class="docutils literal notranslate"><span class="pre">ci/</span></code>, <code class="docutils literal notranslate"><span class="pre">.github/</span></code> ili u <code class="docutils literal notranslate"><span class="pre">package.json</span></code>/<code class="docutils literal notranslate"><span class="pre">package-lock.json</span></code> pokreće sve. Statička analiza gleda izmijenjene fajlove i one koji ih direktno uvoze (ESLint), te izmijenjene shell, Python i workflow fajlove. <code class="docutils literal notranslate"><span class="pre">CI</span> <span class="pre">ishod</span></code> pada ako bilo koja provjera padne ili bude prekinuta. Iste provjere se lokalno pokreću preko <code class="docutils literal notranslate"><span class="pre">ci/testovi.mjs</span></code> i <code class="docutils literal notranslate"><span class="pre">ci/staticka.mjs</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-88bb58f3">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-1466">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Sphinx-Needs dokumentacija iz postojećih izvora</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-1466" title="REQ-SW-1466">REQ-SW-1466</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-001" title="REQ-SW-1466">REQ-001</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-5.html#ARH-BLOK-F5EA2F79" title="REQ-SW-1466">ARH-BLOK-F5EA2F79</a>, <a class="reference internal" href="../arhitektura/klase-2.html#ARH-KLASE-F4C47580" title="REQ-SW-1466">ARH-KLASE-F4C47580</a>, <a class="reference internal" href="../arhitektura/tok-2.html#ARH-TOK-C81636D4" title="REQ-SW-1466">ARH-TOK-C81636D4</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Issue #1090. <code class="docutils literal notranslate"><span class="pre">Docs/sphinx/izgradi.sh</span></code> gradi sajt u <code class="docutils literal notranslate"><span class="pre">Docs/build/html</span></code>. Izvori ostaju YAML zahtjevi, PUML dijagrami i testovi; stranice nastaju pri gradnji i ne upisuju se u repozitorijum. Objekti su high-level zahtjev, softverski zahtjev, cjelina arhitekture i fajl sa testovima, a veze među njima vide se u oba smjera. Cjelina arhitekture je dio velikog PUML dijagrama od jednog zaglavlja <code class="docutils literal notranslate"><span class="pre">==</span></code> ili komentara sa oznakom zahtjeva do sljedećeg. Test je vezan za svaki zahtjev čiju oznaku navodi. Strana Sljedivost pokazuje pokrivenost po high-level zahtjevu, zahtjeve bez testa i zahtjeve bez dijagrama. Gradnju obaraju neispravan YAML, ponovljen ID, nepoznat status, nepostojeći <code class="docutils literal notranslate"><span class="pre">refines</span></code>, sintaksna greška u PUML-u i svako Sphinx upozorenje. PR gradi dokumentaciju kad se promijeni neki njen izvor. Pri izdanju ide na GitHub Pages, u folder <code class="docutils literal notranslate"><span class="pre">dokumentacija/</span></code>, a ostale objavljene stranice ostaju na svojim adresama.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-bf74bb97">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-1467">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Noćna provjera grana dev i main</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-1467" title="REQ-SW-1467">REQ-SW-1467</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-001" title="REQ-SW-1467">REQ-001</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-5.html#ARH-BLOK-013CE7C5" title="REQ-SW-1467">ARH-BLOK-013CE7C5</a>, <a class="reference internal" href="../arhitektura/tok-2.html#ARH-TOK-68B3626E" title="REQ-SW-1467">ARH-TOK-68B3626E</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Issue #1091. Workflow <code class="docutils literal notranslate"><span class="pre">Noćna</span> <span class="pre">provjera</span></code> svake noći i na zahtjev provjerava dev i main kroz iste korake kao PR, ali bez izbora: cijela statička analiza, svi testovi sva tri nivoa, build sa probom pokretanja i dokumentacija. Uz to mjeri pokrivenost koda testovima i u sažetku navodi pakete sa poznatim propustom visoke ili kritične ozbiljnosti; propust u paketu ne obara provjeru. Pad otvara tiket „Noćna provjera ne prolazi“ (Bug, High, oznaka <code class="docutils literal notranslate"><span class="pre">nocna-provjera</span></code>) sa spiskom palih poslova. Dok je tiket otvoren, sljedeći pad ga dopunjava, a prolaz ga zatvara.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-8a7e7f69">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-1468">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Izdanje nove verzije kroz GitHub Actions</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-1468" title="REQ-SW-1468">REQ-SW-1468</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-001" title="REQ-SW-1468">REQ-001</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="req-002.html#REQ-SW-724" title="REQ-SW-1468">REQ-SW-724</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-5.html#ARH-BLOK-013CE7C5" title="REQ-SW-1468">ARH-BLOK-013CE7C5</a>, <a class="reference internal" href="../arhitektura/klase-2.html#ARH-KLASE-38F82CC9" title="REQ-SW-1468">ARH-KLASE-38F82CC9</a>, <a class="reference internal" href="../arhitektura/tok-2.html#ARH-TOK-B0A14EB9" title="REQ-SW-1468">ARH-TOK-B0A14EB9</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Issue #1092. Dopuna REQ-SW-724. Workflow <code class="docutils literal notranslate"><span class="pre">Izdanje</span></code> se pokreće ručno, sa izborom minor, patch ili major i probom koja ništa ne objavljuje. Provjerava dev kroz sve korake, podiže verziju u <code class="docutils literal notranslate"><span class="pre">VERSION</span></code>, README-u i paketima, spaja dev u main i zajedno šalje obje grane i tag. Zatim pravi GitHub Release sa bilješkama iz naslova commit-a po tiketu, izgrađenim frontendom i dokumentacijom, i mijenja folder <code class="docutils literal notranslate"><span class="pre">dokumentacija/</span></code> na GitHub Pages. Kada PR iz dev u main donese nov <code class="docutils literal notranslate"><span class="pre">VERSION</span></code>, isti koraci se pokreću sami, bez podizanja verzije i spajanja. Ništa se ne objavljuje ako provjera padne, ako tag već postoji ili ako se dev promijenio dok su provjere trajale. Izmjene u <code class="docutils literal notranslate"><span class="pre">.github/workflows</span></code> stižu na main samo kroz PR, jer ih ugrađeni token ne smije upisati; ručno izdanje tada staje na početku i to objašnjava.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-e6db9160">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-1474">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Dotjerivanje teksta novog Issue-a uz Copilot</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-1474" title="REQ-SW-1474">REQ-SW-1474</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-001" title="REQ-SW-1474">REQ-001</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="req-002.html#REQ-SW-636" title="REQ-SW-1474">REQ-SW-636</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-11.html#ARH-BLOK-2FDD6D8E" title="REQ-SW-1474">ARH-BLOK-2FDD6D8E</a>, <a class="reference internal" href="../arhitektura/klase-11.html#ARH-KLASE-03D350F6" title="REQ-SW-1474">ARH-KLASE-03D350F6</a>, <a class="reference internal" href="../arhitektura/tok-13.html#ARH-TOK-006B93E1" title="REQ-SW-1474">ARH-TOK-006B93E1</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Issue #1111. Dopuna REQ-SW-636. Kad vlasnik ili saradnik otvori Issue, i iz igre, workflow <code class="docutils literal notranslate"><span class="pre">Dotjeraj</span> <span class="pre">Issue</span></code> uz GitHub Copilot CLI ispravlja greške u naslovu i opisu, piše kratke rečenice i dopunjava samo ono što se vidi iz podataka prijave. Ako nešto nije jasno, dodaje najviše dva pitanja. Podaci prijave, konzola, slike, oznake i tip ostaju, a izvorni tekst se čuva na dnu. Copilot dobija samo tekst prijave, bez alata, koda i tokena repozitorijuma. Odgovor koji dodaje link, korisnika, broj tiketa ili HTML, izostavlja dio prijave ili je predug se odbija i Issue ostaje isti. Isto važi kad je Issue u međuvremenu izmijenjen. Tekst agenta, predug i već dotjeran tekst se preskaču. Pristup daje secret COPILOT_PAT; bez njega posao samo ispisuje obavještenje. Ručno pokretanje prima broj Issue-a.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="req-002.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">REQ-002 · Stil i dizajn</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="index.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Zahtjevi</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            Made with 
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">REQ-001 · Tehnologije u aplikaciji</a><ul>
+<li><a class="reference internal" href="#softverski-zahtjevi">Softverski zahtjevi</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/jquery.js?v=5d32c60e"></script>
+    <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+    <script src="../../_static/documentation_options.js?v=cf4114ad"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/translations.js?v=3390f6e8"></script>
+    <script src="../../_static/sphinx-data-viewer/jsonview.bundle.js?v=18cd53c5"></script>
+    <script src="../../_static/sphinx-data-viewer/jsonview_loader.js?v=f7ff7e7d"></script>
+    <script src="../../_static/sphinx-needs/libs/html/sphinx_needs_collapse.js?v=dca66431"></script>
+    </body>
+</html>

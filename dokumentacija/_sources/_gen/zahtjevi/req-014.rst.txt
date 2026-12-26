@@ -1,0 +1,49 @@
+REQ-014 · Prebacivanje oruzija i grupa izmedju vojski
+=====================================================
+
+.. req:: Prebacivanje oruzija i grupa izmedju vojski
+   :id: REQ-014
+   :status: In Review
+   :layout: zahtjev
+
+   Treba omoguciti lako prebacivanje oruzija i grupa izmedju vojski Kada se prebacuje grupa izmedju vojski ona se prebacuje sa svim svojim naoruzanjem i jedinicama koje su u njoj ako je holding grupa prebacice sve grupe i holding grupe koje su u njoj takodje moguce je prebacivati i naoruzanje bez da se prebaci grupa gdje se bira koje naoruznaje i iz  koje grupe se prebacuje
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Komandni slot za transfer izmedju vojski i modal transfera unutar vojske
+   :id: REQ-SW-019
+   :status: Finished
+   :refines: REQ-014
+   :pominje: REQ-SW-046, REQ-SW-045
+
+   Na stranici detalja vojske klik na akciju "Prebaci" u prikazu konkretnog naoruzanja mora otvoriti iskacuci modal za prebacivanje tog naoruzanja u drugu grupu iste vojske. U zaglavlju akcija komandni slot "Prebaci u drugu vojsku" mora biti aktivan i otvarati modal transfera grupe/jedinice u drugu vojsku iz REQ-SW-046, dok se transfer naoruzanja u drugu vojsku iz REQ-SW-045 pokrece akcijom "U drugu vojsku" u redu konkretnog naoruzanja.
+
+.. sreq:: Prebacivanje naoruzanja izmedju vojski
+   :id: REQ-SW-045
+   :status: Finished
+   :refines: REQ-014
+   :pominje: REQ-SW-018
+
+   Implementirati endpoint POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/transfer-to-army koji prebacuje izabranu kolicinu jednog stacka naoruzanja iz izvorne vojske u izabranu grupu ciljne vojske, bez prebacivanja grupe. Backend mora validirati da ciljna vojska postoji u istoj simulaciji i da nije ista kao izvorna, da ciljna grupa pripada ciljnoj vojsci i da trazena kolicina nije veca od raspolozive u stacku. Naoruzanje zadrzava sve svoje karakteristike (naziv, kategorija, ATK/DEF/HELTH, cena, godina kupovine i nivo modernizacije) i u ciljnoj grupi se spaja sa identicnim stackom ako on vec postoji. Ako je ciljna grupa holding, primenjuju se pravila raspodele iz REQ-SW-018 nad jedinicama podstabla ciljne vojske (podrazumevano ravnomerno, uz mogucnost rucne raspodele). Cela operacija se izvrsava u jednoj transakciji: kolicina se najpre skida sa izvornog stacka (stack se brise ako se prebacuje ceo), a zatim upisuje u ciljnu vojsku, tako da ukupan broj primeraka naoruzanja u simulaciji ostaje nepromenjen. Transfer je besplatan i ne dira budzete drzava. Odgovor endpointa je azurirana struktura izvorne vojske.
+
+.. sreq:: Prebacivanje grupe sa celim podstablom izmedju vojski
+   :id: REQ-SW-046
+   :status: In Review
+   :refines: REQ-014
+
+   Implementirati endpoint POST /api/simulations/:simulationId/armies/:armyId/groups/:groupId/transfer-to-army koji prebacuje izabranu grupu iz izvorne u ciljnu vojsku zajedno sa celim podstablom: svim podgrupama i holding grupama u njoj i svim naoruzanjem svih jedinica tog podstabla. Korisnik bira ciljnu vojsku i opciono ciljnu nadredjenu holding grupu; ako nadredjena grupa nije izabrana, grupa postaje korenska grupa ciljne vojske. Backend mora validirati da ciljna vojska postoji u istoj simulaciji i da nije ista kao izvorna, da je izabrana nadredjena grupa tipa holding i da pripada ciljnoj vojsci, kao i da se default grupa "Rezerva", niti bilo koji roditelj cije je ona potomak, ne moze prebaciti, kako izvorna vojska ne bi ostala bez podrazumevanog odredista za kupovinu. Prebacene grupe u ciljnoj vojsci nikada ne nose oznaku default grupe. Cela operacija se izvrsava u jednoj transakciji nad grupama i stackovima podstabla, cime se poeni i brojevi naoruzanja automatski prenose sa izvorne na ciljnu vojsku. Odgovor endpointa je azurirana struktura izvorne vojske.
+
+.. sreq:: Korisnicki interfejs transfera naoruzanja i grupa izmedju vojski
+   :id: REQ-SW-047
+   :status: In Review
+   :refines: REQ-014
+
+   Na stranici konkretne vojske korisnik mora imati dva ulaza za transfer ka drugoj vojsci: akciju "U drugu vojsku" u redu konkretnog naoruzanja i komandnu akciju "Prebaci u drugu vojsku" za izabranu grupu/jedinicu (dostupna i u komandnoj traci i u zaglavlju detalja cvora). Oba modala prikazuju listu ostalih vojski u simulaciji sa nazivom vojske i drzavom kojoj pripada, a nakon izbora ciljne vojske dinamicki ucitavaju njenu strukturu grupa i nude izbor konkretne ciljne grupe. Modal transfera naoruzanja dodatno nudi izbor kolicine i, kada je cilj holding grupa, pregled i rucno podesavanje ravnomerne raspodele po jedinicama ciljne vojske. Kada objedinjeni red obuhvata vise izvornih stackova, frontend mora ceo plan poslati jednim batch zahtevom, a backend ga validirati i izvrsiti u jednoj transakciji, tako da greska ne moze ostaviti delimican transfer. Modal transfera grupe nudi izbor nadredjene holding grupe ciljne vojske ili opciju da grupa postane korenska, uz pregled onoga sto se prebacuje (broj podgrupa, ukupno naoruzanje i poeni). Objedinjeni holding redovi naoruzanja moraju i za transfer ka drugoj vojsci raditi nad svim svojim izvornim stackovima. Po uspesnom transferu prikaz izvorne vojske se odmah osvezava.
+
+.. sreq:: Prodaja naoruzanja drugoj drzavi
+   :id: REQ-SW-153
+   :status: In Review
+   :refines: REQ-014
+
+   Drzava moze prodati izabranu kolicinu naoruzanja drugoj drzavi (ne sopstvenoj niti UN): komadi prelaze u izabranu grupu vojske kupca (podrazumevano njena rezerva) sa svim karakteristikama, godinom kupovine i modernizacijom, a cena po komadu je dogovoreni procenat trzisne cene, ceo broj od 80% do 110%. Kupac placa, prodavac dobija ukupan iznos atomski, zajedno sa prenosom komada. Prodaja se odbija ako kupac nema dovoljno budzeta, ako mu UN rezolucije zabranjuju kupovinu te kategorije, ako bi prekoracio ogranicenje naoruzanja iz mirovnog sporazuma, pod UN embargom za bilo koju stranu ili za naoruzanje angazovano u aktivnoj bitci. Na stranici vojske dugme "Povuci / prodaj" otvara prozor sa izborom: povlacenje bez naknade, prodaja trecoj strani ili drugoj drzavi (vojska i grupa kupca, klizac cene 80-110%), uz obracun trzisne vrednosti, iznosa prodavcu i budzeta obe strane posle prodaje; objedinjeni red se prodaje po izvornim stekovima.

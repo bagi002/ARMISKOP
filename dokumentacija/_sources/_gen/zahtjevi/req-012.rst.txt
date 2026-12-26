@@ -1,0 +1,46 @@
+REQ-012 · Stranica "Vojske"
+===========================
+
+.. req:: Stranica "Vojske"
+   :id: REQ-012
+   :status: In Review
+   :layout: zahtjev
+
+   Na kartici "Vojske", korisnik treba da moze da vidi listu svih vojki u simulaciji sa sledecim informacijama:
+
+   - Naziv vojske
+
+   - Drzava kojoj vojska pripada
+
+   - Broj poena koje vojska ima
+
+   - Broj naoruzanja za svaku kategoriju naoruzanja koje vojska posjeduje Moguce je tu sortirati vojske po svakoj od tih kategorija Defaultno vojske su sortirane  po broju poena koje imaju
+
+   NA toj stranici treba omoguciti i dodavanje nove vojske Prilikom dodavanja nove vojske korisnik bira drzavu kojoj vojska pripada i njeno ime
+
+   Klikom na odredjenu vojsku ide se na stranicu te vojske
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Stranica "Vojske" sa listom, sortiranjem i kreiranjem vojske
+   :id: REQ-SW-015
+   :status: Finished
+   :refines: REQ-012
+
+   Implementirati stranicu /simulations/:simulationId/armies sa tabelarnim prikazom svih vojski u simulaciji (naziv vojske, drzava, poeni i broj naoruzanja po kategorijama), sortiranjem po svim prikazanim kolonama i podrazumevanim sortiranjem po poenima opadajuce. Omoguciti kreiranje nove vojske kroz modal (ime + pripadajuca drzava) i osvezavanje prikaza odmah po uspesnom cuvanju. Klik na red vojske mora voditi na stranicu konkretne vojske. Kolona poena u tabeli vojski treba da prikazuje vrednost zaokruzenu na ceo broj.
+
+.. sreq:: Brisanje kompletne vojske bez naoruzanja
+   :id: REQ-SW-054
+   :status: In Review
+   :refines: REQ-012
+
+   Na stranici konkretne vojske korisnik mora imati akciju za brisanje cele vojske uz prethodnu potvrdu. Brisanje je dozvoljeno samo kada vojska nema nijedan stack naoruzanja ni u jednoj svojoj jedinici ili holding grupi. Korisnicki interfejs ne sme prikazati akciju za brisanje sve dok naoruzanje postoji; akcija postaje vidljiva tek kada je vojska potpuno bez stackova. Backend mora nezavisno i autoritativno proveriti stvarne zapise naoruzanja pre brisanja. Uspesnim brisanjem uklanjaju se vojska i sve njene prazne grupe, ukljucujuci default grupu "Rezerva", a korisnik se vraca na azuriranu listu vojski iste simulacije.
+
+.. sreq:: Automatski izbor prve vojske u registru i direktan ulaz za jednu vojsku
+   :id: REQ-SW-1366
+   :status: In Review
+   :refines: REQ-012
+   :pominje: REQ-SW-957, REQ-SW-1292
+
+   Issue #929. Dopuna REQ-SW-957 i REQ-SW-1292. U registru Vojski na Komandnom stolu (\ ``ArmyRegistryDesk``\ ), kada adresa ne sadrži \ ``?army=``\  (ili kada traženi ID nije u prikazanom spisku), automatski je izabrana prva vojska po važećem sortiranju tabele (\ ``sortArmyRows``\  + \ ``selectedDirectoryEntry``\ , po uzoru na registre Svijeta), pa bočni panel „Izabrana vojska“ više nije prazan dok postoje vojske. Kada igrač ima tačno jednu vojsku u opsegu (jedna vlastita vojska za ulaz „Vojska“ u HUD-u preko \ ``resolveSingleArmyId``\  / \ ``resolvePlayEntryHref``\ , odnosno jedna vidljiva vlastita vojska pri ulasku na registar bez eksplicitnih parametara \ ``list``\ , \ ``army``\ , \ ``q``\ , \ ``sort``\ , \ ``dir``\ ), ulaz vodi pravo u njen dosije. Povratak iz dosijea na registar (putanja „Moje vojske“ / „Vojske“ preko \ ``resolveArmyCrumb(..., { explicitList })``\ , dugme „Nazad na vojske“ i odredište „Vojske“ u drugoj traci HUD-a) dodaje parametar \ ``?list=1``\  kada adresa nema druge eksplicitne parametre registra, pa povratak nikada ne odbija igrača nazad u dosije i registar ostaje dostupan. Pri otvaranju vojske iz registra \ ``SimulationArmiesPage``\  čuva \ ``army=<id>``\  u povratnom URL-u. Bez ijedne vojske u opsegu ostaju prazna poruka i dugme „Kreiraj vojsku“ bez natpisa „Izaberi vojsku iz registra.“.

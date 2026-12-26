@@ -1,0 +1,77 @@
+REQ-045 · Budzeti vojski i plate
+================================
+
+.. req:: Budzeti vojski i plate
+   :id: REQ-045
+   :status: In Review
+   :layout: zahtjev
+
+   Vojna kasa drzave dijeli se na budzete vojski i jedan nerasporedjeni dio ministarstva odbrane. Svaki priliv u vojnu kasu ide vojskama po procentima. Iz budzeta vojske placaju se plate vojnika (vojnik u rezervi 20% plate), odrzavanje naoruzanja i nabavka, s tim da se kupuje samo ono sto ostane posle plata i odrzavanja.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Budzeti vojski unutar kase Vojska i nerasporedjeni dio
+   :id: REQ-SW-381
+   :status: In Review
+   :refines: REQ-045
+   :pominje: REQ-SW-307
+
+   Kasa Vojska drzave (REQ-SW-307) ostaje ukupan iznos vojnog novca i dijeli se na budzete vojski (simulation\_army\_budget\_pots: army\_id, state\_id, balance) i nerasporedjeni dio ministarstva odbrane. Nerasporedjeni dio se ne cuva posebno: jednak je stanju kase Vojska minus zbir budzeta vojski te drzave. Budzet vojske moze biti u minusu. Prenos iz kase Vojska u druge kase drzave smije uzeti najvise pozitivan nerasporedjeni dio. Rashodi vojske se dodatno knjize po vojsci u simulation\_army\_turn\_expenses (army\_id, potez, kategorija, iznos), dok knjiga rashoda drzave (simulation\_state\_turn\_expenses) ostaje ista. UN vojske nemaju budzete i trose iz UN trezora kao do sada.
+
+.. sreq:: Raspodjela priliva kase Vojska po procentima vojski
+   :id: REQ-SW-382
+   :status: In Review
+   :refines: REQ-045
+
+   Svaka vojska drzave ima procenat priliva (simulation\_army\_budget\_shares: state\_id, army\_id, percent; cijeli broj 0-100). Zbir procenata vojski je najvise 100; ostatak do 100 je procenat nerasporedjenog dijela. Kada priliv drzave stigne u kasu Vojska (podjela po procentima kasa), dio kase Vojska se odmah dijeli vojskama po njihovim procentima (zaokruzeno na cente), a ostatak ostaje nerasporedjen. Budzeti se akumuliraju. Procente postavlja GM (u multiplayeru vlasnik drzave); kasnije ih postavlja ministar odbrane (paket H). Nova vojska dobija 0% dok je neko ne rasporedi.
+
+.. sreq:: Placanje vojnih rashoda iz budzeta vojske
+   :id: REQ-SW-383
+   :status: In Review
+   :refines: REQ-045
+   :pominje: REQ-SW-320, REQ-SW-266
+
+   Iz budzeta vojske placaju se: plate vojnika te vojske (REQ-SW-320; aktivan vojnik 2 EUR po potezu, rezervni sastav 20%), odrzavanje njenog naoruzanja (REQ-SW-266, sa bonusom vlade), rate ugovora o nabavci i uplate pri potpisu i ranije uplate za ugovore te vojske, kupovina naoruzanja od druge drzave u tu vojsku i modernizacija njenog naoruzanja. Plate i odrzavanje su obavezni i placaju se i kada budzet vojske ode u minus. Rata ugovora se placa ako budzet vojske pokriva ratu, inace ugovor ceka kao do sada. Ugovor bez vojske i izgradnja i odrzavanje vazduhoplovnih baza placaju se iz nerasporedjenog dijela.
+
+.. sreq:: Kupovina samo od onoga sto ostane posle obaveza
+   :id: REQ-SW-384
+   :status: In Review
+   :refines: REQ-045
+
+   Kupovina naoruzanja od druge drzave, modernizacija, uplata pri potpisu ugovora o nabavci i ranija uplata rata odbijaju se ako budzet vojske ne pokriva iznos plus obaveze vojske sledeceg obracuna (plate, odrzavanje i rate njenih ugovora koje dospijevaju do sledeceg poteza). Poruka navodi vojsku, raspolozivo i obaveze.
+
+.. sreq:: Brisanje vojske i prelaz postojecih simulacija
+   :id: REQ-SW-385
+   :status: In Review
+   :refines: REQ-045
+
+   Brisanje vojske brise njen budzet i procenat; njen novac time ostaje u nerasporedjenom dijelu, a procenat prelazi nerasporedjenom dijelu. Pri prvom pokretanju servera sa novim tabelama sve postojece vojske drzava (bez UN) dobijaju jednake procente (zbir 100, ostatak po najvecem ostatku), a postojeci novac kase Vojska ostaje u nerasporedjenom dijelu. Prelaz vojske u drugu drzavu u sistemu jos ne postoji; kada nastane, nosi i budzet vojske.
+
+.. sreq:: Prenos novca izmedju budzeta vojski i nerasporedjenog dijela
+   :id: REQ-SW-386
+   :status: In Review
+   :refines: REQ-045
+
+   GM (u multiplayeru vlasnik drzave) prebacuje novac izmedju nerasporedjenog dijela i budzeta vojske ili izmedju dvije vojske iste drzave. Izvor mora imati pozitivno stanje koje pokriva iznos. Iznos smije biti bilo koji pozitivan iznos do stanja izvora (korak 0.01 EUR); UI ne smije forsirati korak od 1000 EUR. Dugme "Sve" upisuje tacno stanje izvora.
+
+.. sreq:: API budzeta vojski
+   :id: REQ-SW-387
+   :status: In Review
+   :refines: REQ-045
+
+   GET /api/simulations/:id/states/:stateId/army-budgets vraca kasu Vojska, nerasporedjeni dio (stanje, procenat) i za svaku vojsku: procenat, stanje, obaveze sledeceg obracuna (plate, odrzavanje, rate), pokrivenost u potezima i rashode proslog poteza. POST .../army-budgets/shares ({ shares: { armyId: percent } }) cuva procente, a POST .../army-budgets/transfer ({ fromArmyId \| null, toArmyId \| null, amount }) prebacuje novac. Detalj vojske (GET .../armies/:armyId) dobija budget (stanje, procenat, obaveze, raspolozivo za kupovinu). U multiplayeru POST rute smije samo vlasnik drzave.
+
+.. sreq:: Prikaz budzeta vojski
+   :id: REQ-SW-388
+   :status: In Review
+   :refines: REQ-045
+
+   Stranica drzave, kartica Vojska: ispod spiska vojski je sekcija "Budzeti vojski" (ne za UN): sazetak (kasa Vojska, nerasporedjeni dio sa procentom, obaveze vojski po potezu, vojske u minusu), kartica po vojsci (stanje, mjerilo pokrivenosti u potezima, plate, odrzavanje i rate po potezu, raspolozivo za kupovinu, potroseno proslog poteza, klizac procenta priliva), traka raspodjele priliva sa nerasporedjenim dijelom, cuvanje procenata (i "Jednako svima") i prenos novca. Karta Vojska u Ekonomija -> Budzeti ima vezu "Budzeti vojski" ka toj kartici. Komandna traka vojske prikazuje "Budzet vojske" (stanje i raspolozivo posle obaveza). Forme za kupovinu i modernizaciju naoruzanja vojske prikazuju budzet vojske umjesto kase Vojska.
+
+.. sreq:: Održavanje i zaštita poslate jedinice
+   :id: REQ-SW-938
+   :status: In Review
+   :refines: REQ-045
+
+   Issue #426. Troškovi plate i održavanja pripadaju pošiljaocu. Odred primaoca je izuzet iz upravljanja generala i ministra odbrane primaoca. Ručne izmjene sastava i opreme odreda su blokirane.

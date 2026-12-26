@@ -1,0 +1,11 @@
+Arhitektura
+===========
+
+Dijagrami su podijeljeni na cjeline po zahtjevima. Svaka cjelina vodi na zahtjeve koje prikazuje.
+
+.. toctree::
+   :maxdepth: 2
+
+   blok
+   klase
+   tok

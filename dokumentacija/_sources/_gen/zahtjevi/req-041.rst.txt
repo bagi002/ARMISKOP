@@ -1,0 +1,256 @@
+REQ-041 · Jedinice na mapi i kretanje
+=====================================
+
+.. req:: Jedinice na mapi i kretanje
+   :id: REQ-041
+   :status: In Review
+   :layout: zahtjev
+
+   Svaka vojna jedinica ima polozaj na mapi i vidljiva je na mapi. Jedinica dobija naredjenje (kreni, napadni, drzi poziciju, pridruzi se bici, povlacenje, garnizon, patrola) i izvrsava ga kroz poteze brzinom koja zavisi od tipa. Naredjenje formaciji vazi za sve njene podjedinice. U miru se jedinice krecu samo po svojoj i teritoriji sa pravom prolaza ili savezom, a u ratu i po neprijateljskoj. Teritorija u ratu mijenja vlasnika iskljucivo kretanjem jedinica: celije oko jedinice bez neprijatelja padaju, a odsjeceni dio neprijateljske teritorije bez jedinica i gradova pada automatski. Grupa Rezerva je u glavnom gradu i nije na mapi, a jedinice u rezervnom sastavu stoje u gradu i ne krecu se.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Polozaj jedinica, bazni grad i rezervni sastav
+   :id: REQ-SW-346
+   :status: In Review
+   :refines: REQ-041
+   :pominje: REQ-SW-941, REQ-SW-942
+
+   Svaka jedinica (list) van zone Rezerve ima celiju mape (map\_cell) i ostatak koraka (move\_progress); holding nema polozaj nego teziste svojih jedinica. Grupa Rezerva i jedinice u zoni Rezerve nemaju polozaj (Rezerva je u glavnom gradu). Vojska ima bazni grad (base\_city\_id, podrazumijevano glavni grad; mora biti grad drzave vojske, konfederacija: clanica, UN: clanica UN-a; okupirani grad ne moze biti baza, REQ-SW-941). Jedinica bez polozaja (nova bez izabranog grada, REQ-SW-942, ili izasla iz Rezerve) dobija celiju baznog grada, a ako on nije dozvoljen glavnog, pa najveceg dozvoljenog grada svojih drzava (REQ-SW-941). U rezervni sastav ulazi samo jedinica (ili holding sa svim jedinicama) koja stoji u celiji grada; njena naredjenja se brisu i u sastavu ne prima nova.
+
+.. sreq:: Naredjenja jedinicama i formacijama
+   :id: REQ-SW-347
+   :status: In Review
+   :refines: REQ-041
+   :pominje: REQ-SW-948
+
+   Naredjenja: Kreni (celija), Napadni (neprijateljska jedinica, grad ili celija), Drzi poziciju, Pridruzi se bici (aktivna bitka), Povlacenje (celija; angazovana jedinica odmah napusta bitku postojecim dobrovoljnim povlacenjem), Garnizon (grad), Patrola (dvije celije) i za vazduhoplovne i helikopterske jedinice samo "Premjesti u bazu" (grad, izvrsava se na kraju poteza). Naredjenje se cuva kao JSON (map\_order) sa ciljem, putanjom i formationId. Naredjenje holdingu dobijaju sve njegove jedinice na mapi sa istim formationId. Po naredjenju igraca sve idu na istu izabranu celiju (REQ-SW-948); po naredjenju generala svaka cilja tacku cilja plus svoj pomak od tezista formacije (najbliza dozvoljena celija), pa formacija zadrzava raspored. Posebno naredjenje jedinici je izdvaja iz formacije. Putanje se racunaju pri davanju naredjenja; nedozvoljen cilj ili cilj bez puta se odbija porukom. API: POST i DELETE /simulations/:id/armies/:armyId/groups/:groupId/order; u multiplayeru samo vlasnik vojske.
+
+.. sreq:: Brzine, putanja i dozvoljena teritorija
+   :id: REQ-SW-348
+   :status: In Review
+   :refines: REQ-041
+
+   Brzine (celija po potezu): pjesadijska 6, motorizovana 12, mehanizovana 10, oklopna 10, artiljerijska 8, PVO 8, specijalna 8; bez tipa 6; formacija ide brzinom najsporije jedinice. Putanja je najkraci put po dozvoljenim celijama (A\* na hex mrezi, teren ne utice). U miru vojska smije samo na celije svojih drzava (konfederacija: clanice, UN: clanice UN-a; bez paketa diplomatije nema prava prolaza), a u ratu i na celije neprijatelja i drzava na istoj strani rata. U jednoj celiji smije biti vise jedinica. Ista pravila (shared/movement) koristi i prikaz putanje.
+
+.. sreq:: Kretanje u 12 koraka u obracunu poteza
+   :id: REQ-SW-349
+   :status: In Review
+   :refines: REQ-041
+
+   Posle rundi bitaka obracun poteza pomjera jedinice u 12 koraka: u svakom koraku jedinica napreduje brzina/12 celija (ostatak se pamti). Jedinica u bici se ne krece osim sa naredjenjem Povlacenje. Zabranjena sledeca celija pokrece novo trazenje puta; bez puta jedinica prelazi na "Drzi poziciju". Po dolasku: Kreni, Povlacenje i Napadni na grad ili celiju prelaze u Drzi poziciju; Garnizon ostaje u gradu; Napadni na jedinicu prati njenu trenutnu celiju; Patrola se okrece ka drugoj tacki; Pridruzi se bici ukljucuje jedinicu u bitku kao pojacanje na strani njene drzave. Susret jedinica, bitke iz kretanja i pad grada dolaze sa paketom bitaka.
+
+.. sreq:: Zona kontrole i dzepovi
+   :id: REQ-SW-350
+   :status: In Review
+   :refines: REQ-041
+
+   Posle svakog koraka celije drzave sa kojom je vojska u ratu na celiji jedinice i u prstenu od 1 celije oko nje prelaze drzavi jedinice kao okupirane (srafirane, nezvanicne), ako u njima nema jedinice drzave sa kojom je vojska u ratu i nisu celije grada. Zauzima samo aktivna kopnena jedinica sa ljudima; konfederacija zauzima za svoju clanicu sa najvise celija, UN ne zauzima. Posle kretanja svaki povezani dio teritorije drzave u ratu koji nije povezan sa njenim glavnim (ili najvecim) gradom i nema njenih jedinica ni gradova prelazi drzavi u ratu sa njom koja drzi najduzi dio granice tog dijela. Km2 teritorije se prenose, gradovi se uskladjuju postojecom funkcijom, a rat se zavrsava ako strana ostane bez teritorije. Okupacija postaje zvanicna mirom ili krajem rata kao ranije.
+
+.. sreq:: Jedinice na mapi i panel naredjenja
+   :id: REQ-SW-351
+   :status: In Review
+   :refines: REQ-041
+   :pominje: REQ-SW-540
+
+   Odgovor mape ima jedinice (buildVisibleMapUnits; za sada svi vide sve) sa poljima NATO oznake, ljudima, vojnicima, popunjenoscu, celijom, naredjenjem sa putanjom, brzinom i angazovanjem. Issue #619: ljudi, vojnici i popunjenost formacije racunaju se iz indeksa "formacija -> jedinice ispod" (indexUnitsByAncestor) koji svaka jedinica gradi jednim prolazom kroz pretke, pa vrijeme odgovora mape i naredjenja raste linearno sa brojem grupa (1000 grupa ispod jedne milisekunde). Mapa crta oznake u boji drzave (vise jedinica u celiji se rasporedi oko centra) i grupise ih po nivou zuma.     Klik na oznaku bira jedinicu ili formaciju (pogodak prati istu podlogu oznake kao crtanje, ne mali fiksni okvir), Shift + prevlacenje bira okvirom, desni klik daje "Kreni ovdje", "Napadni" na tudjoj jedinici ili gradu i "Pridruzi se bici". Za izabranu samo avijaciju/helikoptere nema "Kreni ovdje"; desni klik na svoj grad ili vazduhoplovnu bazu daje "Rebaziraj ovdje" (REQ-SW-540), a grad ima prednost nad oznakom. Dok traje izbor cilja Garnizon ili Premjesti u bazu, klik na oznaku jedinice u gradu racuna se kao klik na taj grad (grad ima prednost nad oznakom). Običan klik bira oznaku iznad grada i kada je avijacija već izabrana (#745). Panel izabrane jedinice pokazuje oznaku, naziv, tip, vojnike i ljude, popunjenost, naredjenje sa brojem poteza do cilja i dugmad naredjenja; dugme zapocinje izbor cilja klikom na mapi. Putanja izabranih jedinica se crta sa oznakom poteza dolaska. Tudje jedinice se vide, ali naredjenja daje samo vlasnik.
+
+.. sreq:: Zona odgovornosti formacije na mapi
+   :id: REQ-SW-1246
+   :status: In Review
+   :refines: REQ-041
+   :pominje: REQ-SW-816
+
+   Klik na formaciju iznad bataljona (brigada, divizija, armija/korpus; group\_type holding sa nivoom naziva >= 1) na mapi simulacije iscrtava njenu zonu odgovornosti: poluprozirna ispuna u boji drzave i obris, ispod oznaka jedinica; panel izabrane jedinice pokazuje "Zona odgovornosti: <naziv>". Bataljon, jedinica i izbor vise grupa nemaju zonu. Zona se racuna na klijentu (shared/map responsibilityZones + zoneGrowth) iz jedinica mape i kontrole celija (holderKeys): najvise formacije jedne drzave dijele sve celije koje drzava drzi, a svaka formacija dijeli svoju zonu medju direktnom djecom, rekurzivno. Podjela je ponderisani rast iz polozaja djece (jedinica = njena celija, formacija = teziste celija njenih jedinica, pomjereno na najblizu slobodnu celiju roditelja) brzinom sqrt(vojnika, ili ljudi), pa jaca jedinica dobija vise; nedostizne celije (ostrva) dobija najblize dijete. Dijete bez jedinica na mapi nema zonu, a ostala djeca pokrivaju cijeli prostor roditelja. Svojstva: particija (bez preklapanja, unija = zona roditelja), nista van roditelja, determinizam (ne zavisi od redoslijeda ulaza). Magla rata vazi: zona tudje formacije racuna se samo iz jedinica koje igrac vidi. Issue #660: vojska konfederacije dijeli celije koje drze clanice (i sama KF ako ih drzi), jer holderKeys na mapi nose id clanice, ne federacije. Zona brigade, divizije ili armije KF zato pokriva teritoriju clanica. Clanica i dalje dijeli samo celije koje sama drzi. Issue #665: zona je blago zasjencena (tamna poluprozirna ispuna, ne boja drzave, jer je teritorija vec u toj boji) sa obrisom. Samostalni bataljon (jedinica ili bataljon-holding na istom nivou sa formacijom iznad bataljona) ne ulazi u podjelu: ako medju djecom istog roditelja (ili medju najvisim jedinicama drzave) postoji formacija, dijele samo formacije; bez formacija (npr. bataljoni u brigadi) dijele sve. Jedna brigada i jedan samostalni bataljon: brigada pokriva cijelu teritoriju. Issue #672: vazdusne formacije (avioni i helikopteri; unitType aviation, helicopter ili air\_mixed) i kopnene formacije imaju dva nezavisna pokrivanja teritorije drzave — kopnene formacije dijele teritoriju samo medju sobom, a vazdusne samo medju sobom (npr. dvije kopnene brigade dijele cijelu SFRJ, dok jedna vazdusna brigada sama pokriva cijelu SFRJ). Issue #678: samostalna PVO formacija (holding sa unitType air\_defense na vrhu drzave) ima svoj nezavisan domen pokrivanja, odvojen i od kopnenih i od vazdusnih formacija; PVO unutar kopnene formacije ostaje u njenoj zoni. Issue #680: svaka jedinica je u svojoj zoni i u zoni svake nadredjene formacije (npr. svi bataljoni brigade su u zoni brigade). Rast zone formacije polazi iz svih celija na kojima stoje njene jedinice, ne samo iz tezista; celiju koju dijele jedinice dvije formacije dobija jaca. Jedinica van teritorije drzave ostaje van zone. Issue #690: kada AI general rasporedi jedinice formacije u povezan sektor, zona te brigade, divizije ili armije na povezanoj teritoriji je jedan komad (ostrva drzave smiju dati dodatne komade). Prikaz i dalje raste iz celija jedinica, pa razbacane jedinice ostaju u svojoj zoni dok ih general ne skupi. Mjesovita formacija RV i PVO (dopuna Issue #672/#678): domen se odredjuje po jedinicama u podstablu, ne po efektivnom tipu formacije. Formacija bez kopnenih jedinica koja ima i avijaciju/helikoptere i PVO (vazduhoplovna divizija sa PVO, REQ-SW-816) nema svoj domen: njena djeca ulaze svako u svoj domen kao da su na vrhu drzave (helikopterski puk u vazdusni, PVO brigada i PVO bataljon u PVO domen), a zona te formacije je unija zona njene djece. Formacija sa bar jednom kopnenom jedinicom ostaje kopnena.
+
+.. sreq:: Lokacija jedinica na stranici vojske
+   :id: REQ-SW-352
+   :status: In Review
+   :refines: REQ-041
+   :pominje: REQ-SW-941
+
+   Detalji vojske vracaju za svaku grupu celiju (mapCell) i lokaciju (locationName: najblizi grad jedinici ili tezistu holdinga), a za vojsku bazni grad i gradove za izbor (dozvoljeni gradovi, REQ-SW-941). Zaglavlje vojske ima izbor baznog grada (PATCH /simulations/:id/armies/:armyId/base-city), a zaglavlje izabranog cvora pokazuje "Lokacija" i dugme "Prikazi na mapi", koje otvara mapu sa izabranom i centriranom jedinicom (?unit=id).
+
+.. sreq:: Desni klik avijacije — Rebaziraj ovdje umjesto Kreni ovdje
+   :id: REQ-SW-540
+   :status: In Review
+   :refines: REQ-041
+
+   Kada su na mapi izabrane samo vazduhoplovne ili helikopterske jedinice, kontekstni meni (desni klik) ne nudi "Kreni ovdje". Na svom gradu ili vazduhoplovnoj bazi nudi "Rebaziraj ovdje" (naredjenje rebase). Pri desnom kliku i izboru cilja za takvu selekciju grad ima prednost nad oznakom jedinice (preferCity), da se lako pogodi grad ispod oznake. "Ukljuci u bitku" na ikoni bitke ostaje. Kopnene jedinice zadrzavaju "Kreni ovdje" / "Napadni".
+
+.. sreq:: Automatski povratak jedinica sa zabranjene teritorije
+   :id: REQ-SW-568
+   :status: In Review
+   :refines: REQ-041
+   :pominje: REQ-SW-348, REQ-SW-366
+
+   Na pocetku koraka kretanja u obracunu poteza (prije 12 koraka), svaka kopnena jedinica na mapi koja stoji na celiji na koju po territoryAccess (REQ-SW-348/366) nema pravo (nije svoja, nije prolaz/ savez, a van rata nije ni neprijateljska) automatski dobija prinudno naredjenje povlacenja ka najblizoj dozvoljenoj celiji. Ako put postoji preko dozvoljenih celija, ide tim putem; ako je odsjecena u tudjoj unutrasnjosti, probija se preko bilo kojeg kopna do najblize dozvoljene celije (bez gubitaka od proboja). Naredjenje je forced/illegalStayReturn i ne moze se otkazati ni zamijeniti dok jedinica ne stigne (kao prinudno povlacenje iz bitke). Ne dira avijaciju/helikoptere, jedinice u aktivnoj bici, ni jedinice koje vec imaju kretanje ka dozvoljenoj celiji ili aktivno prinudno povlacenje iz bitke. U ratu pravilo ne tjera jedinice sa neprijateljske teritorije jer je ona dozvoljena. Jezgro: shared/movement/illegalStayReturnPolicy; primjena u movementTurnModel.runMovementTurn.
+
+.. sreq:: Gerilske jedinice vlade u egzilu
+   :id: REQ-SW-698
+   :status: In Review
+   :refines: REQ-041
+   :pominje: REQ-SW-697, REQ-SW-700
+
+   Dok je drzava vlada u egzilu i ima jurisdikciju (REQ-SW-697), njene kopnene jedinice (list jedinica, ne podrazumijevana grupa, ne avijacija) mogu biti oznacene kao gerilske (simulation\_army\_groups.is\_guerrilla). Jedinica vlade u egzilu koja nije gerilska nema polozaj na mapi (kao do sada). Gerilska jedinica bez polozaja nastaje u gradu drzave jurisdikcije sa najvise stanovnika nacionalnosti vlade u egzilu (pa najveci grad jurisdikcije). Vojske vlade u egzilu smiju se kretati po celijama drzave jurisdikcije (relations.guerrillaHosts) i drzava koje im daju pravo prolaza (REQ-SW-700). Kada drzava prestane biti vlada u egzilu (ustanak, obnova, bilo koja celija), sve oznake gerile se brisu u istom koraku (executeUprising i sinhronizacija na pocetku koraka kretanja) i jedinice postaju regularne. Iskljucena oznaka gerile dok je drzava u egzilu sklanja jedinicu sa mape. API (samo vlasnik drzave): GET /simulations/:id/states/:stateId/guerrilla vraca { isExile, canUse, reason, jurisdiction, units: [{ id, name, armyId, armyName, unitType, isGuerrilla, cell }], clashes: zadnjih 10 okrsaja }; POST istog puta sa { groupIds, enabled } postavlja oznaku. UI: panel "Gerila" u sekciji Ustanak stranice vlade u egzilu (ispod panela Ustanak; prikazuje i jurisdikciju) sa listom jedinica, prekidacem po jedinici i dugmetom "Sve u gerilu"; mapa u panelu jedinice prikazuje oznaku "Gerila". GET mapa jedinica vraca isGuerrilla.
+
+.. sreq:: Utociste gerile u drzavi iste nacionalnosti
+   :id: REQ-SW-700
+   :status: In Review
+   :refines: REQ-041
+   :pominje: REQ-SW-366, REQ-SW-568, REQ-SW-701
+
+   Gerilske jedinice mogu preci i boraviti na teritoriji drzave iste titularne nacionalnosti (ili bilo koje druge) samo ako im ta drzava da postojece pravo prolaza (REQ-SW-366); bez prava prolaza vazi automatski povratak sa zabranjene teritorije (REQ-SW-568). Gradovi drzava koje daju prolaz su utociste za AI gerile (REQ-SW-701). Na teritoriji utocista nema okrsaja jer tu nema jedinica drzave jurisdikcije osim u ratu.
+
+.. sreq:: Konfederacija ne osvaja teritoriju u ratu u kome ne ucestvuje
+   :id: REQ-SW-771
+   :status: In Review
+   :refines: REQ-041
+   :pominje: REQ-SW-348, REQ-SW-527, REQ-SW-769
+
+   Issue #149. Dopunjava REQ-SW-348, REQ-SW-527 i REQ-SW-769. Konfederacija ima neprijatelje samo iz ratova u kojima je aktivni ucesnik; rat koji clanica vodi sama (npr. ustanak podignut prije njenog povratka u konfederaciju) ne daje neprijatelje konfederaciji. Zato njene jedinice ne zauzimaju celije ustanika, a plijen clanice iz tog rata ostaje clanici. Dok ustanak protiv clanice traje, vojska konfederacije smije prolaziti kroz teritoriju ustanika, jer je konfederacija smatra teritorijom svoje clanice; prolaz ne vazi za vojske drugih clanica. Kada konfederacija udje u taj rat, vaze obicna pravila rata i federalnog plijena. Skripta backend/scripts/repairUprisingTerritory253.js vraca ustanicima celije koje je konfederacija greskom oduzela u partiji 253 (bez --apply samo ispisuje plan; prije upisa pravi kopiju baze).
+
+.. sreq:: Razlicita oznaka gerilskih jedinica na mapi
+   :id: REQ-SW-830
+   :status: In Review
+   :refines: REQ-041
+   :pominje: REQ-SW-698
+
+   Gerilska jedinica vlade u egzilu (REQ-SW-698) se na mapi razlikuje od redovne: oko oznake je isprekidan narandzasti okvir i znacka "G". Grupisana oznaka dobija istu oznaku kada je bar jedna njena jedinica gerilska. Legenda mape objasnjava oznaku kada su gerilske jedinice prikazane.
+
+.. sreq:: Komanda i prikaz poslate jedinice
+   :id: REQ-SW-937
+   :status: In Review
+   :refines: REQ-041
+
+   Issue #426. Poslata jedinica nosi oznaku primaoca i učestvuje na njegovoj strani u bitkama. Komandu i podatke o porijeklu dobija pošiljalac. Mapa i pregled vojske pošiljaoca prikazuju poslate jedinice i akciju povratka. Vidljivost drugim igračima prati postojeća pravila magle rata za jedinice primaoca.
+
+.. sreq:: Povratak jedinice na zahtjev pošiljaoca
+   :id: REQ-SW-939
+   :status: In Review
+   :refines: REQ-041
+
+   Issue #426. Pošiljalac može vratiti aktivnu poslatu jedinicu. Izlazak iz bitke i povratak upisuju se u jednoj transakciji. Jedinica se vraća s preostalim ljudstvom i naoružanjem u izvornu vojsku, ili u odgovarajuću vojsku pošiljaoca ako izvorna više ne postoji.
+
+.. sreq:: Dozvoljeni gradovi mobilizacije
+   :id: REQ-SW-941
+   :status: In Review
+   :refines: REQ-041
+   :pominje: REQ-SW-346, REQ-SW-536
+
+   Issue #427. Drzava mobilise novu jedinicu u bilo kom gradu koji je zvanicno njen (officials) I koji ona drzi (holders). Nije dozvoljen njen grad pod tudjom okupacijom ni tudji grad koji ona okupira. Konfederacija koristi gradove clanica sa kojima nije u ratu, kada ih drzi sama clanica ili konfederacija. Bez izabranog grada jedinica nastaje u baznom gradu vojske, pa glavnom, pa najvecem gradu, ali samo medju dozvoljenim, pa drzava ciji je glavni grad okupiran koristi drugi dozvoljeni grad; okupirani grad ne moze biti bazni grad. Vojska bez ijednog dozvoljenog grada zadrzava ranije pravilo (REQ-SW-346: bilo koji grad ili celija koju drzi). UN i gerila vlade u egzilu zadrzavaju svoja pravila. Cijena, izvor ljudstva i pad grada (REQ-SW-536) se ne mijenjaju.
+
+.. sreq:: Izbor grada pri stvaranju jedinice
+   :id: REQ-SW-942
+   :status: In Review
+   :refines: REQ-041
+   :pominje: REQ-SW-941
+
+   Issue #427. Forma nove jedinice (pojedinacno i grupno) ima polje "Grad mobilizacije" sa dozvoljenim gradovima (REQ-SW-941); podrazumijevano je bazni / glavni grad. Polje se ne prikazuje za jedinicu u Rezervi, vojsku bez dozvoljenih gradova ni UN. API prima opcioni cityId (POST groups i groups/bulk); nedozvoljen ili nepostojeci grad i grad za jedinicu u zoni Rezerve vracaju jasnu gresku i ne prave jedinicu. Jedinica odmah dobija celiju grada.
+
+.. sreq:: Formacija se po naredjenju igraca okuplja na izabranoj celiji
+   :id: REQ-SW-948
+   :status: In Review
+   :refines: REQ-041
+   :pominje: REQ-SW-949
+
+   Issue #447. Kada igrac izabere formaciju (holding) i da naredjenje sa ciljem na mapi, sve njene jedinice koje primaju naredjenje idu na istu izabranu celiju, bez pomaka od tezista. Jedinica u prinudnom povlacenju i jedinica bez puta do cilja ne zaustavljaju ostale; naredjenje se odbija samo kada nijedna ne moze krenuti. Odgovor (skipped: reserve, forced, air, noPath) nosi broj jedinica koje nisu krenule, a panel na mapi ga prikazuje sa razlogom. Rezervni sastav ide po svom pravilu (REQ-SW-949). Kod vise izabranih grupa greska jedne ne prekida naredjenje ostalima. Klik na oznaku formacije, koja nema svoju celiju, kao cilj uzima celiju ispod misa. Naredjenja generala (AI) zadrzavaju dosadasnji raspored.
+
+.. sreq:: Formacija krece i kada su joj jedinice u rezervnom sastavu
+   :id: REQ-SW-949
+   :status: In Review
+   :refines: REQ-041
+
+   Issue #455. Igracevo naredjenje Kreni ili Garnizon holdingu vazi za sve njegove jedinice, svaku po pravilu njenog sastava: aktivne idu na izabranu celiju, a kopnene u rezervnom sastavu duplo sporije u svoj grad najblizi cilju (ili u sam cilj ako je njihov grad). Put rezervnog sastava (reserveMove), i pri naredjenju i u obracunu poteza, ide preko svoje, saveznicke i teritorije sa pravom prolaza, nikad preko neprijateljske. Ako do najblizeg grada nema puta, uzima se sledeci od najvise sest. Isto vazi kada su sve jedinice holdinga u rezervnom sastavu, pa se Kreni vise ne odbija. Izricit Garnizon samog rezervnog sastava ide tacno u izabrani grad. Premjesti u bazu obuhvata i avijaciju u rezervnom sastavu. Ostala naredjenja ne vaze za rezervni sastav. Na mapi se holding cije su sve jedinice u sastavu prikazuje kao rezervni sastav ("Premjesti u grad", klik i van grada). Odgovor (reserveCities) nosi gradove, a panel ih prikazuje. General (AI) radi kao do sada.
+
+.. sreq:: Formacija sa avijacijom na mapi — sastav izbora po avijaciji
+   :id: REQ-SW-1000
+   :status: In Review
+   :refines: REQ-041
+   :pominje: REQ-SW-540
+
+   Formacija (holding, npr. vazduhoplovna brigada) nema svoj tip jedinice, pa se na mapi (frontend/src/utils/mapAirSelectionUi.js) sastav izbora računa po njenim jedinicama na mapi, i u podformacijama: "air" kada su sve jedinice avijacija ili helikopteri (isBaseBound), "mixed" kada ima i kopnenih, "ground" kada nema avijacije (i za formaciju bez jedinica). useMapUnits vraća isAirOnly (svi izabrani čvorovi koji primaju naređenje su "air") i hasAir (bar jedan je "air" ili "mixed"). Izabrana formacija samo od avijacije se ponaša kao izabrana jedinica avijacije (REQ-SW-540): bez "Kreni ovdje", sa "Rebaziraj ovdje" na svom gradu ili bazi, preferCity i plavi krug dometa baze. Backend se ne mijenja: naređenje rebase formaciji već daje novu bazu samo njenoj avijaciji (pickMovers), po istim pravilima kao pojedinačnoj jedinici (svoj grad ili svoja vazduhoplovna baza, premještanje na kraju poteza).
+
+.. sreq:: Mješovita formacija — "Rebaziraj avijaciju ovdje" uz kopnene radnje
+   :id: REQ-SW-1001
+   :status: In Review
+   :refines: REQ-041
+
+   Kada izbor sadrži avijaciju, a nije samo avijacija (mješovita formacija ili izbor formacija različitog sastava), desni klik zadržava kopnene stavke ("Kreni ovdje", "Napadni", "Pridruži se bici") i na svom gradu dodaje "Rebaziraj avijaciju ovdje" (rebase, targetCityId), a na svojoj vazduhoplovnoj bazi "Rebaziraj avijaciju ovdje" (rebase, targetBaseId). Rebaziranje pomjera samo avijaciju formacije; kopnene jedinice zadržavaju svoje naređenje. "Kreni ovdje" i ostala kopnena naređenja pomjeraju samo kopnene jedinice, a avijacija ostaje u bazi uz postojeću napomenu o izostavljenim jedinicama. Panel izabrane mješovite formacije uz kopnena naređenja ima dugme "Rebaziraj avijaciju" (cilj: svoj grad ili vazduhoplovna baza). Izbor bez avijacije više ne dobija stavku rebaziranja na vazduhoplovnoj bazi, jer je server odbija. U izboru više formacija rebaziranje se šalje samo formacijama koje imaju avijaciju na mapi, pa kopnena formacija iz istog izbora ne dobija grešku servera.
+
+.. sreq:: Testovi rebaziranja formacija sa avijacijom
+   :id: REQ-SW-1002
+   :status: In Review
+   :refines: REQ-041
+
+   backend/test/qa/formationAirRebase504.test.js provjerava: sastav formacije (air, mixed, ground, i kroz podformacije), isAirOnly/hasAir izbora, stavke desnog klika na svom gradu i vazduhoplovnoj bazi za brigadu avijacije, mješovitu i kopnenu formaciju, da rebase formacije pomjera samo avijaciju (pickMovers) i dugmad panela za brigadu avijacije i mješovitu formaciju.
+
+.. sreq:: Napad na uočenu gerilsku jedinicu
+   :id: REQ-SW-1170
+   :status: In Review
+   :refines: REQ-041
+   :pominje: REQ-SW-347, REQ-SW-1150, REQ-SW-698, REQ-SW-353, REQ-SW-699
+
+   Issue #545 (podjela #506). Dopuna REQ-SW-347 i REQ-SW-1150. Naredba "Napadni" sa metom gerilske jedinice (isGuerrilla, REQ-SW-698) prihvata se kada vojska pripada državi u ratu sa vladom u egzilu te gerile (ishod je obična bitka susreta na istoj ćeliji, REQ-SW-353 i REQ-SW-699) ili državi jurisdikcije na čijoj teritoriji gerila djeluje i bez rata (ishod je okršaj na istoj ćeliji sa postojećim gubicima, povlačenjem i padom odnosa, REQ-SW-699). Ranije je država jurisdikcije bila odbijena jer nije u ratu sa vladom u egzilu. Ostalim državama naredba se odbija porukom GUERRILLA\_ATTACK\_DENIED\_MESSAGE. U modovima sa maglom rata (Samostalna i Mrežna igra) meta mora biti uočena po pravilu REQ-SW-1150: jedinica država napadača (resolveOwnStates) na istom ili susjednom polju ili gerila u bitki te strane; inače se naredba odbija porukom GUERRILLA\_NOT\_SPOTTED\_MESSAGE, pa se skrivena gerila ne može napasti ni slanjem ID-ja mimo mape. GM i GM multiplayer vide sve, pa uslov uočavanja ne važi. Napad na ćeliju ("Napadni" na polje) i "Kreni" ostaju po starom.
+
+.. sreq:: Praćenje uočene gerile tokom kretanja
+   :id: REQ-SW-1171
+   :status: In Review
+   :refines: REQ-041
+
+   Issue #545. Cilj naredbe napada na gerilu nosi target { groupId, cell, guerrilla: true, attackMode ('battle' \| 'clash'), guerrillaFog }. Pri svakom koraku kretanja (movementUnitStep.refreshAttackTarget) napad sa guerrillaFog = true prati trenutnu ćeliju gerile samo dok je strana napadača uočava (resolveGuerrillaPursuitCell); kada gerila izmakne, jedinica ide na zadnju poznatu ćeliju i tamo čeka sa naredbom napada, pa nastavlja čim je gerila ponovo uočena. Bez magle rata napad prati gerilu kao svaku jedinicu. Pravila su u shared/movement/guerrillaAttackPolicy.js (resolveGuerrillaAttackMode, isGuerrillaSpottedBy, resolveGuerrillaPursuitCell), a uočavanje koristi canSpotGuerrilla iz shared/map/guerrillaFog.js; provjera naredbe je u backend/src/repositories/movement/guerrillaAttackTargetResolver.js.
+
+.. sreq:: Stavka "Napadni gerilu" u meniju mape
+   :id: REQ-SW-1172
+   :status: In Review
+   :refines: REQ-041
+   :pominje: REQ-SW-1150
+
+   Issue #545. Desni klik na uočenu tuđu gerilsku jedinicu sa izabranim kopnenim jedinicama nudi stavku "Napadni gerilu" sa objašnjenjem da jedinice prate gerilu dok je vide i da je u ratu ishod bitka, a inače okršaj na istoj ćeliji. Neuočena gerila se ne šalje na mapu (REQ-SW-1150), pa za nju stavka ne postoji.
+
+.. sreq:: Testovi napada na uočenu gerilu
+   :id: REQ-SW-1173
+   :status: In Review
+   :refines: REQ-041
+
+   Issue #545. backend/test/integration/guerrillaAttack545.test.js provjerava: način napada (bitka u ratu, okršaj za državu jurisdikcije, odbijanje treće države); uočavanje jedinicom na istom ili susjednom polju i bitkom strane napadača; praćenje gerile samo dok je uočena i praćenje bez magle u GM-u; naredbu "Napadni" u Samostalnoj igri (uočena meta prihvaćena, skrivena i treća država odbijene) i u GM modu (bez uslova uočavanja).
+
+.. sreq:: Mobilizacija bataljona sa panela grada na mapi
+   :id: REQ-SW-1280
+   :status: In Review
+   :refines: REQ-041
+   :pominje: REQ-SW-941
+
+   Issue #659. Na mapi, panel svog grada (vlasnik ili konfederacija koja vodi clanicu) nudi mobilizaciju pjesadijskog bataljona u tom gradu, ne samo u glavnom. Bira se vojska igraca koja smije mobilisati u tom gradu (REQ-SW-941: zvanicno njen i pod njenom kontrolom). POST groups salje cityId; jedinica nastaje u celiji grada. Bez vojske ili bez dozvoljenog grada panel kaze zasto. Tudji i okupirani grad nemaju tu radnju.
+
+.. sreq:: Forma nove jedinice unaprijed bira grad sa mape
+   :id: REQ-SW-1281
+   :status: In Review
+   :refines: REQ-041
+   :pominje: REQ-SW-942
+
+   Issue #659. Sa panela grada "Napredna mobilizacija" otvara Raspored vojske (?view=structure&cityId=). Forma nove jedinice unaprijed bira taj grad mobilizacije (REQ-SW-942). Poslije otvaranja cityId se skida iz adrese.
+
+.. sreq:: Promjena sastava sa glavne mape
+   :id: REQ-SW-1363
+   :status: In Review
+   :refines: REQ-041
+
+   Issue #863. Panel izabranih jedinica na glavnoj mapi ima odjeljak Promijeni sastav: izbor prelazi u drugu formaciju, poređanu po udaljenosti, ili u novu formaciju. Važi za jednu ili više jedinica iste svoje vojske; jedinica kod saveznika ga nema. Vojska se učitava tek kada se odjeljak otvori, a poslije izmjene mapa odmah pokazuje nove oznake i nazive.
+
+.. sreq:: Prikaz jednog vida vojske na mapi
+   :id: REQ-SW-1418
+   :status: In Review
+   :refines: REQ-041
+   :pominje: REQ-SW-955
+
+   Issue #1010 (zatvara i #858). Dopuna REQ-SW-955. Uz „Jedinice“ stoji izbor Sve, KoV i RV i PVO. Vid se određuje po tipu jedinice (avijacija, helikopteri i PVO su RV i PVO), a ne po formaciji: PVO bataljon u kopnenoj brigadi vidi se samo u prikazu RV i PVO. Formacija ostaje na mapi dok ima bar jednu jedinicu izabranog vida. Filter važi i za vidljive tuđe jedinice; magla rata se ne mijenja. Klik i izbor okvirom rade samo sa prikazanim jedinicama. Izabrana jedinica koja se sakrije više nije izabrana, ni kad se prikaz vrati. Naređenje formaciji koja ima sakrivene jedinice dobijaju samo njeni prikazani dijelovi, a panel kaže koliko je jedinica sakriveno. Zona odgovornosti se računa iz cijele formacije. Izbor vida ostaje u povratnoj adresi mape (\ ``mapBranch``\ ), pa ga povratak iz dosijea vraća. „Prikaži na mapi“ za jedinicu drugog vida vraća prikaz na Sve.
+
+.. sreq:: Tri glavne naredbe jedinice i pregled puta pri izboru cilja
+   :id: REQ-SW-1436
+   :status: In Review
+   :refines: REQ-041
+   :pominje: REQ-SW-351, REQ-SW-1361
+
+   Issue #910. Dopuna REQ-SW-351 i REQ-SW-1361. Panel izabrane jedinice na mapi i u rasporedu vojske ima u prvom redu velike naredbe Kreni, Napadni i Garnizon sa simbolom i prečicom K, N i G; avijacija ima Premjesti u bazu (G) i Uključi u bitku. Ostale naredbe, Otkaži naređenje i Odustani od cilja su u drugom redu. Naredba koja sada nije moguća ostaje na svom mjestu zaključana, dostupna je tastaturi i kaže razlog: prinudno povlačenje, rezervni sastav, država nije u ratu a nema uočene gerile, nema bitke u vidokrugu, nema naređenja. Prečica pritišće isto dugme, poštuje izbor „Jednim tasterom / Uz Shift / Isključene“ i ne reaguje dok igrač kuca ili je otvoren dijalog. Dok se bira cilj, uz pokazivač stoje trajanje puta i odnos snaga. Trajanje daje server (\ ``GET /api/simulations/:id/armies/:armyId/groups/:groupId/order-preview``\ ) istim obračunom kojim se naređenje izdaje, bez upisa, a mogu ga tražiti samo oni koji komanduju jedinicom. Odnos snaga računa se samo iz jedinica koje igrač vidi na mapi; kada protivnik na cilju nije vidljiv ili mu snaga nije poznata, to piše umjesto broja. Avijacija, gerila, rezerva i mješovit izbor zadržavaju svoje naredbe, a desni klik i postojeće prečice rade isto.

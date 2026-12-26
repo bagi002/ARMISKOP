@@ -1,0 +1,42 @@
+REQ-034 · Selidba stanovnistva izmedju drzava
+=============================================
+
+.. req:: Selidba stanovnistva izmedju drzava
+   :id: REQ-034
+   :status: In Review
+   :layout: zahtjev
+
+   Svaki potez racuna se prosecna nezaposlenost celog sveta. Iz gradova sa nezaposlenoscu iznad svetskog proseka stanovnici se iseljavaju: sto je nezaposlenost grada veca u odnosu na prosek, iseljava se vise, najvise 0.5% stanovnika grada (grad tik iznad proseka gotovo 0%, grad sa 100% nezaposlenosti 0.5%). Iseljeni se rasporedjuju u gradove sa nezaposlenoscu ispod svetskog proseka, bez obzira na drzavu: sto je nezaposlenost grada manja, vise ljudi tu dolazi. Broj iseljenih jednak je broju useljenih. Pri selidbi stanovnici zadrzavaju svoju nacionalnost. Postojece selidbe (unutar drzave i iz okupiranih gradova) ostaju i takodje cuvaju nacionalnost.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Svetska selidba po nezaposlenosti
+   :id: REQ-SW-210
+   :status: In Review
+   :refines: REQ-034
+   :pominje: REQ-SW-209
+
+   Svaki sledeci potez, uz smrtnost, rodjenja i postojece selidbe, a na stanju gradova pre promena poteza, racuna se svetska prosecna nezaposlenost A = (zbir nezaposlenih svih gradova / zbir stanovnika svih gradova) x 100. Iz grada sa stopom u > A iseljava se floor(stanovnici x 0.5% x (u - A) / (100 - A)) stanovnika (npr. A = 40%: grad sa 41% gotovo 0, grad sa 100% tacno 0.5%). Odredista su svi gradovi sveta sa u < A, bez obzira na drzavu i okupaciju, sa tezinom (A - u); ukupan broj iseljenih deli se na njih metodom najveceg ostatka, pa je broj useljenih jednak broju iseljenih. Ako nema izvora ili odredista, niko se ne seli. Selidba cuva nacionalnost (REQ-SW-209), sabira se u neto migraciju grada (last\_migration) i broj odseljenih poteza (simulation\_economy\_turns.migrants), a broj svetski iseljenih poteza cuva se u simulation\_economy\_turns.world\_migrants. Pravila su u shared/economy worldMigrationPolicy.
+
+.. sreq:: Ratna selidba stanovnistva
+   :id: REQ-SW-304
+   :status: In Review
+   :refines: REQ-034
+
+   Pored postojecih selidbi, svaki potez dok traje aktivan rat stanovnistvo se iseljava iz drzava u ratu: iz svakog grada drzave koja gubi rat odlazi 1% stanovnika, a iz drzave koja pobedjuje ili je rat izjednacen 0.5%. Pobednik je vodeca strana rata (vise osvojene teritorije, pa vise unistenih poena). Clanice konfederacije koja ratuje dele njen status; drzava u vise ratova dobija najlosiji status (gubi > izjednaceno > pobedjuje). Grad se racuna po zvanicnom vlasniku. Iseljeni odlaze u neokupirane gradove drzava koje pobedjuju ili nisu u ratu, osim sopstvene drzave: drzava dobija udeo srazmeran jacini ekonomije (zbir poreza i profita fabrika njenih gradova u potezu), a unutar drzave gradovi dobijaju po broju stanovnika. Migranti zadrzavaju nacionalnost, broj iseljenih jednak je broju useljenih, a ratna selidba se sabira u postojecu migraciju grada bez posebnog prikaza.
+
+.. sreq:: Selidba naroda u ratu iz ustanka
+   :id: REQ-SW-884
+   :status: In Review
+   :refines: REQ-034
+   :pominje: REQ-SW-131, REQ-SW-209
+
+   Issue #356. Dopuna REQ-SW-131 i REQ-SW-209. Dok traje rat iz ustanka, svaki potez peti kanal selidbe (planUprisingMigration, shared/economy/uprisingMigrationPolicy) seli: 3% stanovnika nacije ustanika iz svakog grada koji drzi napadnuta drzava u gradove koje drzi ustanicka drzava, i 3% stanovnika ostalih nacija iz gradova ustanicke drzave u neokupirane gradove napadnute drzave (ako ih nema, u sve njene gradove). Odredista dobijaju srazmerno broju stanovnika, a grupa kanala ima filter nacionalnosti ({ only } / { except }), pa se seli samo trazeni narod. Iz gradova ustanicke drzave ne ide obican egzodus iz okupacije (2%), koji bi odvodio i narod ustanika. Selidba ulazi u broj iseljenih i useljenih grada (uprisingNet po gradu). Poslije mira kanal prestaje.
+
+.. sreq:: Grupno kreiranje jedinica u strukturi vojske
+   :id: REQ-SW-890
+   :status: In Review
+   :refines: REQ-034
+
+   Issue #361. Dopuna kreiranja grupe/jedinice. Forma "Kreiraj novu grupu/jedinicu" za tip jedinica ima polje "Broj jedinica" (1-20); za vise od jedne frontend salje POST /api/simulations/:id/armies/:armyId/groups/bulk sa sablonom (isti oblik kao pojedinacno kreiranje: nadredjena grupa, tip, ljudstvo, automatska popuna, i polja ranga kada ih forma ima) i brojem komada. Backend u jednoj transakciji pravi sve jedinice (greska ponistava sve), a nazivi se daju po sablonu sa rednim brojem (npr. "1. ...", "2. ..."). Vlada u egzilu formira jedinice pojedinacno uz odobrenje maticne drzave, pa je grupno kreiranje za nju odbijeno.

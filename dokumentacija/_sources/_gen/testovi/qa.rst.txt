@@ -1,0 +1,2779 @@
+QA testovi
+==========
+
+Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
+
+.. test:: actionToastUi
+   :id: TEST-actionToastUi
+   :nivo: qa
+   :provjerava: REQ-SW-592
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/actionToastUi.test.js>`__
+
+   - toast se salje samo kada se poruka pojavi ili promijeni
+   - frontend nema window.confirm ni alert(
+   - stari modali (modal-overlay) su zamijenjeni GameModal-om
+
+.. test:: armyAirTerritory1118
+   :id: TEST-armyAirTerritory1118
+   :nivo: qa
+   :provjerava: REQ-SW-1497
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyAirTerritory1118.test.js>`__
+
+   - PVO bataljoni bez brigade dijele teritoriju i svako ima svoju boju
+   - eskadrila pored pukova ima svoj dio, a na nivou divizija je u prostoru svoje divizije
+   - vojska samo sa PVO bataljonima nema nivoe, ali ima prostor
+   - izbor jedinice prebacuje kartu na njen rod i ističe njen prostor
+   - kopneni bataljon pored brigade i dalje nema svoj prostor (#665)
+   - glavna mapa za jedinicu RV i PVO bez formacije crta isti prostor kao karta vojske
+   - alatka nudi rod sa brojem prostora i kada nema nivoa, a spisak pokazuje boju jedinice
+   - spisak uz kartu navodi i PVO bataljon bez brigade, sa bojom i gradom, a pretraga ga filtrira
+
+.. test:: armyBrief1018
+   :id: TEST-armyBrief1018
+   :nivo: qa
+   :provjerava: REQ-SW-1431
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyBrief1018.test.js>`__
+
+   - aktivni i rezervni sastav zajedno su ukupno ljudstvo, a vrste ukupan broj jedinica
+   - stvarno fali je isti broj kao u Naoružanju i Nabavci, najveći prvi
+   - popuna se nudi samo za ono što se odmah može prebaciti
+   - tri ploče, jedno dugme po kategoriji, a trošak otvara razradu i spremnost
+   - snaga po naoružanju: poeni i procenat svih sedam kategorija, zbir kao odnos vidova (#1081)
+   - prazna i popunjena vojska nemaju tabelu manjka
+   - slaba popuna i oprema za obnovu se broje; tri klika na kolonu vraćaju formacije
+
+.. test:: armyCategoryCoverage
+   :id: TEST-armyCategoryCoverage
+   :nivo: qa
+   :provjerava: REQ-SW-1334, REQ-SW-1335, REQ-SW-1339
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyCategoryCoverage.test.js>`__
+
+   - kategorija se prepoznaje po ključu, pa puške imaju poene, udio i tip
+   - red ponude u nabavci pokazuje poene puške sa decimalama, ne 0
+   - manjak cijele vojske i holdinga odbija Rezervu i narudžbe koje stižu u Rezervu
+   - popunjena jedinica ne preuzima narudžbe cijele vojske
+   - zbirni broj čvora i tabela kategorija pokazuju fali, naručeno i stvarno fali
+   - udio sa naručenim i odnos snage KoV i RV i PVO računaju otvorene ugovore
+
+.. test:: armyFormationsDesk863
+   :id: TEST-armyFormationsDesk863
+   :nivo: qa
+   :provjerava: REQ-SW-1361, REQ-SW-1363, REQ-SW-1375
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyFormationsDesk863.test.js>`__
+
+   - Spisak ima sve jedinice, stanje Rezerve i prostornu provjeru, a Stablo je na jedan klik
+   - Karta ima formacije, prebacivanje izbora i sve radnje na istom mjestu; bez mape nema prijedloga
+   - više izabranih jedinica jednim zahtjevom prelazi u drugu i u novu formaciju
+   - greška mape ne zaustavlja spisak
+   - glavna mapa učitava vojsku tek kad se sastav otvori i osvježi jedinice poslije izmjene
+
+.. test:: armyFormationsUi863
+   :id: TEST-armyFormationsUi863
+   :nivo: qa
+   :provjerava: REQ-SW-1361, REQ-SW-1362
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyFormationsUi863.test.js>`__
+
+   - spisak ide redom stabla, bez Rezerve, sa rasponom formacije i udaljenošću jedinice
+   - filter broji jedinice i zadržava njihove formacije, a skupljena formacija krije podređene
+   - klik bira jedan red, Ctrl dodaje i skida, Shift bira niz
+   - zbir izbora ne broji jedinicu dvaput kada je izabrana i njena formacija
+   - ciljevi: moguće formacije po udaljenosti, izbor sam sebi nije cilj, a nemoguće nose razlog
+   - načini reorganizacije kažu ishod, a skinuta stavka vraća formaciju na staro
+   - premještanje šalje samo daleku jedinicu u slobodan grad blizu njene formacije
+   - okupljanje šalje samo udaljenu jedinicu u slobodan grad bliže sredini
+   - poruke kažu šta je urađeno i šta nije
+   - naređenja na stranici vojske su ista kao na mapi
+   - popuna sa manjkom nikad nije 100%, a karta kadrira vojsku
+
+.. test:: armyNodeCategoryHoverUi
+   :id: TEST-armyNodeCategoryHoverUi
+   :nivo: qa
+   :provjerava: REQ-SW-1330
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyNodeCategoryHoverUi.test.js>`__
+
+   - hover kategorija pokazuje ima i planirano, a okvir ne siječe brojeve
+
+.. test:: armyNodeReserveTransferUi
+   :id: TEST-armyNodeReserveTransferUi
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyNodeReserveTransferUi.test.js>`__
+
+   - jedinica ima dugme Prebaci iz Rezerve, a nema narucivanja za cvor
+   - holding i Rezerva nemaju dugme za prebacivanje ni narucivanje
+   - prazna Rezerva onemogucava dugme
+
+.. test:: armyRegistryDesk
+   :id: TEST-armyRegistryDesk
+   :nivo: qa
+   :provjerava: REQ-SW-1431
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyRegistryDesk.test.js>`__
+
+   - registar pokazuje javne vojske i vlastiti egzil u SP i MP, uz razlog za tuđu vojsku
+   - GM zadržava pregled obje vojske u egzilu
+   - povratak iz detalja vraća opseg, pretragu, sortiranje i izabranu vojsku
+   - više vojski bez ?army= odmah bira prvu vojsku po sortiranju
+   - jedna vojska otvara dosije, a povratak na registar (?list=1) ne vraća nazad u dosije
+   - bez ijedne vojske ostaju poruka i dugme za osnivanje
+   - duboki čvor se čuva kroz stablo i naoružanje uz staru adresu i kategoriju
+   - nestala jedinica daje cijelu vojsku i čuva povratak na mapu
+   - stare adrese tuđe i nestale vojske imaju razlog i povratak bez komandi
+   - Pregled otvara kategoriju iz registra, a inventar nudi tehničke podatke i dosije reda
+   - jedinice ispod 70% otvaraju spisak sa najslabijom na vrhu
+
+.. test:: armyScreensRender
+   :id: TEST-armyScreensRender
+   :nivo: qa
+   :provjerava: REQ-SW-957
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyScreensRender.test.js>`__
+
+   - naslov i filter spiska: Moje vojske, Sve vojske i GM bez filtera
+   - putanja detalja i povratak na mapu
+   - spisak, Raspored sa izabranom jedinicom, Naoružanje i Nabavke se renderuju
+
+.. test:: armySelectionActions1088
+   :id: TEST-armySelectionActions1088
+   :nivo: qa
+   :provjerava: REQ-SW-1469, REQ-SW-1470
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armySelectionActions1088.test.js>`__
+
+   - Stablo i Spisak nude sastav i popunu, a kretanje i prostor samo Karta
+   - mješoviti izbor nudi oba smjera sastava i traži potvrdu
+   - sastav se nudi samo u smjeru koji izbor može, a „Još“ ne ponavlja brze radnje
+   - naređenje na Karti kaže sljedeći korak, a garnizon se bira i iz spiska gradova
+
+.. test:: armyStructureUi
+   :id: TEST-armyStructureUi
+   :nivo: qa
+   :provjerava: REQ-SW-502
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyStructureUi.test.js>`__
+
+   - bocni GameModal backdrop ne gutuje klikove po stranici
+   - modali vojske zadrzavaju onClose tokom cuvanja
+   - useDragScroll ignorise interactive elemente i cisti pointer na window
+
+.. test:: armyTabsDesk951
+   :id: TEST-armyTabsDesk951
+   :nivo: qa
+   :provjerava: REQ-SW-1371, REQ-SW-1372, REQ-SW-1373, REQ-SW-1374
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyTabsDesk951.test.js>`__
+
+   - stil generala prvo pokazuje izmjene, a čuva se tek potvrdom i jednim zahtjevom
+   - izabrana opcija generala ima plan, prošli potez i parametre
+   - Nabavke pokazuju ugovore i naredne poteze; isporuka otvara svoj ugovor sa radnjama
+   - stvarni manjak vodi na narudžbu te kategorije, a ono što pokriva ugovor nema dugme
+   - kalendar sabira zaostalo u tekući potez
+
+.. test:: armyTaskPanel1019
+   :id: TEST-armyTaskPanel1019
+   :nivo: qa
+   :provjerava: REQ-SW-1417
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyTaskPanel1019.test.js>`__
+
+   - prikaz, vid vojske i filteri su tri odvojena izbora, a filteri stoje iznad spiska na koji se odnose
+   - bez izbora ploča kaže šta se može, a svaka radnja ima svoju ploču i put nazad
+   - izbor jedinica, pretraga, filter i vid vojske ostaju pri prelasku Stablo, Karta, Spisak
+   - nova formacija od izbora vraća na izbor sa novom formacijom
+   - posao ploče: jedan u svakom trenutku, a prekinuto crtanje i drugi prikaz vode na izbor
+   - prostor ima razlog zabrane, a sve rijetke radnje čvora ostaju u „Još“
+   - karta ide preko cijele površine, vojska staje u dio bez ploče, a cijeli ekran nije ispod traka igre
+
+.. test:: armyTerminologyUi
+   :id: TEST-armyTerminologyUi
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyTerminologyUi.test.js>`__
+
+   - ArmyGroupTargetOptions koristi Grupe i Jedinice bez velikih slova
+   - ArmyNodeHeader koristi istu vojnu terminologiju
+   - util poruke i CSS ne sadrže stare nazive ni velika slova na oznakama čvorova
+
+.. test:: armyTerritory1020
+   :id: TEST-armyTerritory1020
+   :nivo: qa
+   :provjerava: REQ-SW-1432
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyTerritory1020.test.js>`__
+
+   - prostor svake formacije je isti kao na glavnoj mapi, a nivo dijeli cijelu teritoriju
+   - nude se samo nivoi koje vojska ima, a izbor divizije otvara njene brigade
+   - bataljoni van formacija izabranog nivoa su izdvojeni
+   - susjedi nemaju istu boju, a boja ne zavisi od izbora
+   - avijacija i PVO se ne miješaju sa kopnom niti međusobno
+   - vojska konfederacije drži teritoriju članica
+   - „Poslije“ računa prostor iz novog sastava
+   - klik na teritoriju bira formaciju, a država ispod nje ustupa mjesto nazivima formacija
+   - karta bez izbora nema oznake jedinica; pojavljuju se izbor, pogoci filtera i jedinice iz prijedloga
+   - pomjeranje karte ne crta prostore ponovo
+   - strelica se crta samo za kretanje
+   - alatke nude nivoe, bataljone van formacija i prikaz svih jedinica
+
+.. test:: armyTreeDesk951
+   :id: TEST-armyTreeDesk951
+   :nivo: qa
+   :provjerava: REQ-SW-1370
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyTreeDesk951.test.js>`__
+
+   - Raspored otvara cijelo stablo; stara adresa šeme vodi na njega
+   - klik i Ctrl biraju kartice, ploča prati izbor, a dvoklik otvara naoružanje
+   - Kopnena vojska i skupljanje mijenjaju prikaz, a svi brojevi kartice su u okviru uz pokazivač
+   - prevlačenje na formaciju premješta, na prazno mjesto pravi novu, a svoja formacija ne prima
+   - stablo preko cijelog ekrana ima traku radnji, a Esc ga vraća prije menija pauze
+   - pravila stabla: vidovi, stupci i jedna oznaka po kartici
+
+.. test:: armyUpgradePreview1023
+   :id: TEST-armyUpgradePreview1023
+   :nivo: qa
+   :provjerava: REQ-SW-1435
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyUpgradePreview1023.test.js>`__
+
+   - prijedlog zamjene obećava tačno onoliko poena i komada koliko zamjena donese
+   - nepoznata kategorija se odbija prije bilo kakve izmjene
+
+.. test:: armyWeaponBrief1023
+   :id: TEST-armyWeaponBrief1023
+   :nivo: qa
+   :provjerava: REQ-SW-1435
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyWeaponBrief1023.test.js>`__
+
+   - nalaz nudi popunu dok Rezerva ima šta fali, zatim zamjenu jačim, pa narudžbu
+   - jedinica koja mijenja sastav čeka: nema dugmeta koje ne bi uradilo ništa
+   - manjak je isti kao na Pregledu i u Nabavci, a oprema u prevozu se ne nudi
+   - red kategorije ima najslabije i najjače naoružanje čvora i zamjenu samo jačim
+   - Rezerva kaže koliko odmah može u jedinice i popunjava cijelu vojsku
+   - zamjena jačim prvo pokaže poene i traži potvrdu
+   - popuna i izbor kategorije rade iz istog reda, a glavna radnja je jedna
+   - najslabije jedinice su prve, bez propisane popune na kraju, a pretraga i dalje važi
+
+.. test:: battleMap918
+   :id: TEST-battleMap918
+   :nivo: qa
+   :provjerava: REQ-SW-1452
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/battleMap918.test.js>`__
+
+   - krug bitke zauzima 60% visine karte, i za drugi radijus
+   - bitka uz ivicu svijeta je u sredini i cijela u kadru
+   - jedinica van bitke je prigušena i može se izabrati, a glavna mapa ostaje ista
+   - naslov je „Ko je bliži porazu“, a prag dolazi iz pravila bitke
+
+.. test:: battleRoomUi
+   :id: TEST-battleRoomUi
+   :nivo: qa
+   :provjerava: REQ-SW-627
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/battleRoomUi.test.js>`__
+
+   - boje strana: drzava koja se bori, inace boja strane rata
+   - plocice: runde opisane kao u ratnom hubu, teritorija u igri; bitka susreta bez teritorije
+   - front: polozaj na skali, popuna od pocetne linije i vodeca strana
+   - runde: najnovija prva, pomak fronta i gubici strana iz te runde
+   - odluke: samo za uloge kojima igrac smije da djeluje; mir vodi na rat sa ?peace=1; zavrsena bitka nema odluka
+
+.. test:: battleWorkspaceUi
+   :id: TEST-battleWorkspaceUi
+   :nivo: qa
+   :provjerava: REQ-SW-627, REQ-SW-958
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/battleWorkspaceUi.test.js>`__
+
+   - ratna soba bitke (REQ-SW-627) renderuje stvarni API model: zaglavlje, front, odluke, runde, gubici i jedinice
+
+.. test:: candidateFilterUi
+   :id: TEST-candidateFilterUi
+   :nivo: qa
+   :provjerava: REQ-SW-1313
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/candidateFilterUi.test.js>`__
+
+   - staž se računa od diplome, a filter staža i perka sužava listu
+   - izbor ministra: staž najviše 20 poteza krije kandidata pred penzijom, filter ostaje za sljedeće imenovanje
+
+.. test:: cashHistory914
+   :id: TEST-cashHistory914
+   :nivo: qa
+   :provjerava: REQ-SW-1449
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/cashHistory914.test.js>`__
+
+   - istorija ima najviše 12 stvarnih vrijednosti, sadašnju kasu i procjenu iz računice
+   - minus je označen linijom nule, tekstom i u tabeli, a kratka istorija ima vrijednosti umjesto linije
+   - predlog fabrike je stvarna razlika prihoda i nestaje kad je kasa ne može platiti
+   - otplata kredita se predlaže samo kad je kasa pokriva i ima još rata
+   - predlozi vode na grad i kredit
+
+.. test:: chronicleArchiveFilters
+   :id: TEST-chronicleArchiveFilters
+   :nivo: qa
+   :provjerava: REQ-SW-1196
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/chronicleArchiveFilters.test.js>`__
+
+   - automatski izbor prelazi na prvi rezultat filtera, a čekanje je označeno
+   - prazan rezultat filtera daje jasno prazno stanje umjesto starog izdanja
+   - izdanje iz direktnog linka van filtera ostaje uz objašnjenje i prelaz na prvi rezultat
+
+.. test:: chronicleDeskWorkflow
+   :id: TEST-chronicleDeskWorkflow
+   :nivo: qa
+   :provjerava: REQ-SW-1379
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/chronicleDeskWorkflow.test.js>`__
+
+   - tastatura bira starije izdanje i prelazi sa arhive u dugi članak i nazad
+   - povratak iz članka zadržava filter i primjenjivo automatsko izdanje
+   - prozor poslije poteza vodi na tačno izdanje i potvrđuje čitanje
+   - rubrika vodi na stranu sa kratkom vijesti, a puni prikaz se zatvara sa Esc
+
+.. test:: chronicleReader907
+   :id: TEST-chronicleReader907
+   :nivo: qa
+   :provjerava: REQ-SW-1455
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/chronicleReader907.test.js>`__
+
+   - najvažnija priča o igraču ide na vrh, a nijedna vijest ne nestaje
+   - sadašnji naslov ostaje bez priče o igraču i kad je glavna vijest već o njemu
+   - radnja prati predmet: pregovor, rat ili odnosi, a za završen je nema
+   - radnja stoji samo ispod glavne priče
+   - server šalje stanje rata uz izdanje, a zapis u bazi ostaje isti
+
+.. test:: cityFactoryUnemploymentUi
+   :id: TEST-cityFactoryUnemploymentUi
+   :nivo: qa
+   :provjerava: REQ-SW-1324
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/cityFactoryUnemploymentUi.test.js>`__
+
+   - zbir fabrika nosi nezaposlenost grada; bez podatka nula, ne NaN
+   - kartica Fabrike prikazuje nezaposlenost grada ${label}
+   - zaglavlje grada na Komandnom stolu drži nezaposlenost uz kasu na svakoj kartici
+
+.. test:: cityRegistryAccess
+   :id: TEST-cityRegistryAccess
+   :nivo: qa
+   :provjerava: REQ-SW-1221
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/cityRegistryAccess.test.js>`__
+
+   - registar gradova: link za svoj grad i grad članice moje konfederacije, ostali gradovi bez linka
+   - pored imena grada je samo znak glavnog grada; okupacija i fabrike koje padaju su u svojim kolonama (Issue #750)
+
+.. test:: cityScreenUi
+   :id: TEST-cityScreenUi
+   :nivo: qa
+   :provjerava: REQ-SW-635
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/cityScreenUi.test.js>`__
+
+   - scope 44 obuhvata komponente grada
+   - komponente grada nemaju stare klase, rucne tabele ni inline trake
+   - SelectableTable i njegov CSS su obrisani
+   - SimulationCityPage ima GameTabs sa cetiri kartice i Infrastrukturu
+   - pregled vodi na infrastrukturu umjesto da je ugradjuje
+   - liste su DataTable sa izborom reda
+   - trake zaposlenosti i XP-a su SVG (SegmentFillBar / FillBar)
+   - paneli grada su GamePanel, a gradnja i ulaganje su u panelu Odluke
+   - prazna stanja lista koriste DataTable EmptyState
+   - CSS grada je ravan, do 200 linija i bez --ui-forest
+
+.. test:: compactHudUi
+   :id: TEST-compactHudUi
+   :nivo: qa
+   :provjerava: REQ-SW-1348
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/compactHudUi.test.js>`__
+
+   - SP i MP: ime države i povratak su u drugoj traci, a sekcije se ne ponavljaju
+   - Ustanak ostaje dostupan jer nije među odredištima
+   - GM nema drugu traku, pa sve sekcije ostaju na ekranu
+   - prelazak na drugu državu čuva sekciju, i na Odnosima
+   - visina gornje trake se mjeri, prati promjenu i briše se pri izlasku
+   - traka modula drži naslov, kartice, sažetak i radnje u jednom zaglavlju
+   - raspuštanje konfederacije je jednom na Odnosima, u traci modula
+   - zaglavlja tabele gradova Naroda stoje iznad svojih vrijednosti
+   - Komandni sto nema uvećanje prikaza ni pravila za ekrane na kojima se igra ne igra
+
+.. test:: companiesDesk865
+   :id: TEST-companiesDesk865
+   :nivo: qa
+   :provjerava: REQ-SW-1389
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/companiesDesk865.test.js>`__
+
+   - bez firme u adresi otvoren je dosije prve firme u registru
+   - izbor firme i odjeljka stoji u putanji, a sortiranje i filteri ostaju
+   - prazan rezultat nudi izlaz, a dosije ne prikazuje firmu van filtera
+   - link iz Hronike otvara dosije kompanije, a greška ima ponovni pokušaj
+   - igrač nema GM odjeljke ni kartice, a GM ih ima sve
+   - Kompanije su u meniju Svijet
+
+.. test:: companyDevelopment1115
+   :id: TEST-companyDevelopment1115
+   :nivo: qa
+   :provjerava: REQ-SW-1496
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/companyDevelopment1115.test.js>`__
+
+   - odjeljak U razvoju prikazuje naziv, ulogu, vrstu projekta i generaciju, a završene projekte ne
+   - kompanija bez projekata to i kaže
+   - kartica misije prikazuje stvarne udjele i dodatnu kategoriju
+
+.. test:: companyScreenUi
+   :id: TEST-companyScreenUi
+   :nivo: qa
+   :provjerava: REQ-SW-633
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/companyScreenUi.test.js>`__
+
+   - scope 39 obuhvata sve company komponente
+   - company komponente nemaju stare klase ni rucne tabele
+   - CompanyDetailView ima DossierHeader i GameTabs
+   - statistika kompanija koristi GamePanel i stanja kita
+   - sekcije detalja koriste DataTable umjesto rucnih tabela
+   - GM forme su GamePanel forme sa kit klasama
+   - CSS kompanija je ravan i bez panel-card zavisnosti
+
+.. test:: confederationBudgetDesk1093
+   :id: TEST-confederationBudgetDesk1093
+   :nivo: qa
+   :provjerava: REQ-SW-1478
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/confederationBudgetDesk1093.test.js>`__
+
+   - jedna republika: brzi izbor mijenja procente i šalje tačno njih
+   - sve republike odmah vide iste procente i jedno slanje
+   - republika bez svog budžeta kaže zašto i vodi na doprinose
+
+.. test:: confederationDeskWorkflow
+   :id: TEST-confederationDeskWorkflow
+   :nivo: qa
+   :provjerava: REQ-SW-1477
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/confederationDeskWorkflow.test.js>`__
+
+   - poređenje razlikuje izričito traženu nulu i ne dodaje prava izvan zahtjeva
+   - KF iz registra otvara zahtjev po roku i bilježi stvarni ishod za istu članicu
+   - registar članica: filter i sortiranje su u adresi, a otvoreni dosije ostaje (REQ-SW-1477)
+   - javni prikaz zadržava važeća prava i ne učitava privatne zahtjeve
+   - finansije čuvaju nacrt kroz kartice i šalju samo izmijenjeni doprinos, uključujući nulu
+
+.. test:: confederationDissolutionUi
+   :id: TEST-confederationDissolutionUi
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/confederationDissolutionUi.test.js>`__
+
+   - završeni krug prikazuje samo sažetak i vraća fokus iz izvještaja — ${label}
+   - aktivno glasanje zadržava radnje i ovlašćenja, a stara ponuda ostaje u izvještaju
+   - primijenjeni zapis iz stare partije pokazuje datum ponude
+
+.. test:: confederationRightsAnswer
+   :id: TEST-confederationRightsAnswer
+   :nivo: qa
+   :provjerava: REQ-SW-664
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/confederationRightsAnswer.test.js>`__
+
+   - AI KF odgovara u sljedecem potezu: status, jedna depesa, Pročitano
+   - odgovor premijera "${answerKind}" odmah stize clanici
+   - neizvrsen zahtjev takodje stize clanici
+   - istek roka pravi tacno jednu depesu
+   - pregovor vide vlasnik i GM, ne drugi igrac ni posmatrac
+
+.. test:: confederationStanceView
+   :id: TEST-confederationStanceView
+   :nivo: qa
+   :provjerava: REQ-SW-673
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/confederationStanceView.test.js>`__
+
+   - Odnosi: KF i članica dobijaju stav svih članica (bias, želja, snaga, režim, raspored)
+   - UI: opis zona i kartica stava članica
+   - UI: panel članice bez klizaca i pregled KF
+
+.. test:: confederationTakeoverPanelUi
+   :id: TEST-confederationTakeoverPanelUi
+   :nivo: qa
+   :provjerava: REQ-SW-1367
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/confederationTakeoverPanelUi.test.js>`__
+
+   - sklopljen red ima tačan naslov, nema variant="primary", potvrda čuva fokus na Esc i izvršava tek poslije potvrde
+   - greška servera ostavlja potvrdu otvorenom i prikazuje poruku greške
+   - kad radnja nije moguća, reda nema ni u samom panelu ni na Pregledu (desk i klasični)
+   - na Pregledu je sklopljeni red na dnu, bez variant="primary" dugmeta
+
+.. test:: confederationTakesMinister975
+   :id: TEST-confederationTakesMinister975
+   :nivo: qa
+   :provjerava: REQ-SW-1390
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/confederationTakesMinister975.test.js>`__
+
+   - konfederacija uzima ministra i premijera republike, a mjesta u republici ostaju prazna
+   - republika ne uzima ministra konfederacije ni druge republike, a konfederacija ni strane države
+   - rekonstrukcija konfederacije prima ministre republika i čuva razmak
+   - AI premijer konfederacije bira samo slobodne inženjere
+
+.. test:: confederationTerritoryDisplay
+   :id: TEST-confederationTerritoryDisplay
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/confederationTerritoryDisplay.test.js>`__
+
+   - resolveEffectiveTerritoryKm2 sabira članice za konfederaciju i ne dira obične države
+   - backend vraća isti zbir teritorija članica na registru, stranici države i u UN snimku
+   - StateTerritoryDesk i UnMemberCard prikazuju tačnu površinu konfederacije i obične države
+
+.. test:: currentMinisterCompare1094
+   :id: TEST-currentMinisterCompare1094
+   :nivo: qa
+   :provjerava: REQ-SW-1476
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/currentMinisterCompare1094.test.js>`__
+
+   - sadašnji ministar stoji iznad kandidata sa istim podacima
+   - prazno mjesto nema sadašnjeg nosioca
+
+.. test:: dataMotion903
+   :id: TEST-dataMotion903
+   :nivo: qa
+   :provjerava: REQ-SW-1414
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/dataMotion903.test.js>`__
+
+   - odbrojavanje: krivulja kreće od stare vrijednosti i staje tačno na novoj
+   - kasa: prvo učitavanje stoji, čitač odmah ima tačan broj, brze promjene završavaju tačno
+   - kasa: druga država, ista zaokružena vrijednost i smanjeno kretanje ne odbrojavaju
+   - red: zasvijetli samo kad se prikazan broj promijeni poslije radnje, i poslije ponovnog montiranja
+   - traka: prvi prikaz stoji, a poslije ponovnog montiranja klizi od ranije vrijednosti
+   - traka odnosa prelazi preko sredine bez promjene širine
+
+.. test:: decisionDossierOutcomes
+   :id: TEST-decisionDossierOutcomes
+   :nivo: qa
+   :provjerava: REQ-SW-1343
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/decisionDossierOutcomes.test.js>`__
+
+   - zahtjev republike za prava/doprinos prikazuje tačnu razliku i stvarne efekte na odnos
+   - kredit prikazuje uslove kredita, a obavještenja koja se samo čitaju nemaju blok prednosti/mana
+
+.. test:: defenseArmyBudgetsDesk
+   :id: TEST-defenseArmyBudgetsDesk
+   :nivo: qa
+   :provjerava: REQ-SW-1325
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/defenseArmyBudgetsDesk.test.js>`__
+
+   - redovi i nalaz: nacrt, razlika, neraspoređeno i vojske u minusu
+   - Budžeti vojski su ploča Komandnog stola bez starih kartica i sa svim podacima starog panela
+   - nacrt procenata se čuva, a izbor reda otvara dosije i prenos ka toj vojsci
+   - samo pregled za tuđu državu i kartica Izvan države kada država šalje jedinice
+   - Odbrana više ne koristi stari ArmyBudgetsPanel
+
+.. test:: defenseMandateEditor
+   :id: TEST-defenseMandateEditor
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/defenseMandateEditor.test.js>`__
+
+   - granice i parametri smjernice odgovaraju zajedničkom katalogu
+   - validacija i greška čuvaju nacrt, potvrda prikazuje posljedice i uspjeh vodi u isti izvještaj
+   - dozvola premijeru se potvrđuje kroz postojeću zasebnu radnju
+
+.. test:: defenseOverview888
+   :id: TEST-defenseOverview888
+   :nivo: qa
+   :provjerava: REQ-SW-1411
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/defenseOverview888.test.js>`__
+
+   - stare adrese otvaraju Pregled sa pravim detaljem, a kartice su samo radne
+   - manjak je zbir po vojskama, Rezerva jedne ne pokriva drugu, a dugme naručuje za jednu vojsku
+   - kasa pokazuje priliv, samo vojne obaveze i stanje poslije obračuna
+   - posljednje odluke su pet najnovijih i znaju svoju smjernicu
+   - server računa manjak po vojsci iste države
+
+.. test:: deltaColorSemantics874
+   :id: TEST-deltaColorSemantics874
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/deltaColorSemantics874.test.js>`__
+
+   - PaperFront boji pad nezaposlenosti i ratova zeleno, a rast crveno (#874)
+   - buildStateTrends prikazuje „bez promjene“ kad se razlika zaokruži na 0 EUR (#874)
+
+.. test:: demandRulesUi899
+   :id: TEST-demandRulesUi899
+   :nivo: qa
+   :provjerava: REQ-SW-1444
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/demandRulesUi899.test.js>`__
+
+   - nacrt pravila ponavlja odgovor iz odluke
+   - izvještaj poteza kaže šta je pravilo odgovorilo i s kojom posljedicom
+   - iz odluke: pravilo se čuva sa pragom koji igrač promijeni, a odluka ostaje otvorena
+   - spisak: bez pravila nudi dodavanje, a postojeće se gasi jednim klikom
+
+.. test:: destructiveConfirmUi
+   :id: TEST-destructiveConfirmUi
+   :nivo: qa
+   :provjerava: REQ-SW-1198
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/destructiveConfirmUi.test.js>`__
+
+   - otkaz ugovora: potvrda igre sa posljedicom i naknadom; Odustani ne šalje i vraća fokus
+   - otkaz ugovora: potvrda šalje jedan zahtjev, dugmad su zauzeta, greška se prikazuje
+   - brisanje države: potvrda igre, Odustani ne šalje, potvrda pokazuje rad i grešku
+
+.. test:: diplomaticStateViewUi
+   :id: TEST-diplomaticStateViewUi
+   :nivo: qa
+   :provjerava: REQ-SW-615
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/diplomaticStateViewUi.test.js>`__
+
+   - OwnedEntityRoute ne blokira tudju drzavu; StateEntry grana na DiplomaticStateView
+   - DiplomaticStateView koristi javne izvore (bez economy)
+
+.. test:: directiveTabsPanels
+   :id: TEST-directiveTabsPanels
+   :nivo: qa
+   :provjerava: REQ-SW-1220
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/directiveTabsPanels.test.js>`__
+
+   - direktiva: svaka kartica ima panel, strelica mijenja karticu, a paneli ostaju montirani
+
+.. test:: dissolutionChoicePanelUi
+   :id: TEST-dissolutionChoicePanelUi
+   :nivo: qa
+   :provjerava: REQ-SW-1319
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/dissolutionChoicePanelUi.test.js>`__
+
+   - panel nudi bivše republike i šalje prvu izabranu; poslije izbora nestaje
+   - „Ostajem“ šalje null i zatvara izbor; bez ponude panel se ne prikazuje
+
+.. test:: documentLanguage
+   :id: TEST-documentLanguage
+   :nivo: qa
+   :provjerava: REQ-SW-1199
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/documentLanguage.test.js>`__
+
+   - index.html deklariše srpski jezik latiničnim pismom
+   - nijedan dio interfejsa ne vraća engleski kao jezik dokumenta
+
+.. test:: dutiesByTurn1014
+   :id: TEST-dutiesByTurn1014
+   :nivo: qa
+   :provjerava: REQ-SW-1427
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/dutiesByTurn1014.test.js>`__
+
+   - zbir prvog dijela jednak je dospjelim plaćanjima u Novcu, i prije nego što ugovori stignu
+   - kasnije rate su po potezu, potraživanja su posebno, a završeni dugovi na dnu
+   - spisak na ekranu ima dijelove sa zbirom, a filter vrste radi u svakom
+
+.. test:: dutyDocument1015
+   :id: TEST-dutyDocument1015
+   :nivo: qa
+   :provjerava: REQ-SW-1428
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/dutyDocument1015.test.js>`__
+
+   - svaka vrsta obaveze ima nadležno ministarstvo, broj, zbir i potpis
+   - radnje su ispod papira, a puna tabela naoružanja se otvara posebno
+   - zapis finansija nosi imena nosilaca funkcija
+
+.. test:: economyFourTabs889
+   :id: TEST-economyFourTabs889
+   :nivo: qa
+   :provjerava: REQ-SW-1387
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/economyFourTabs889.test.js>`__
+
+   - stare vrijednosti adrese vode na nove kartice, a članica KF vidi samo Novac i Knjigu
+   - spisak obaveza je po roku, bez duplog brojanja dugova i rata
+   - učinak upisanog procenta vidi se i kad zbir nije 100%, a čuva se tek na 100%
+   - stara adresa raspodjele otvara kasu u Novcu, a stavka obračuna mijenja desni detalj
+   - dosije duga ima uslove i prijevremenu otplatu, a izbor i filter ostaju u adresi
+
+.. test:: educationAtlasDirectory
+   :id: TEST-educationAtlasDirectory
+   :nivo: qa
+   :provjerava: REQ-SW-1070, REQ-SW-1074
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/educationAtlasDirectory.test.js>`__
+
+   - pretraga, filteri i smjer sortiranja univerziteta čitaju se iz adrese
+   - klik na zaglavlje mijenja smjer, nova kolona kreće od svog smjera, a filteri ostaju
+   - poništavanje vraća sve stavke, a prikaz i sortiranje ostaju
+   - inženjeri: sortiranje bez kolone ne označava zaglavlje, kolone imaju ključ iz adrese
+   - univerzitet iz imenika otvara grad sa povratkom na iste filtere
+   - tabela univerziteta prikazuje jedinice i aktivno sortiranje iz adrese
+   - stanje filtera najavljuje broj i nudi povratak samo kad je filter aktivan
+   - kartica univerziteta u gradu vraća na filtrirani imenik samo za adresu iste partije
+
+.. test:: educationKitUi
+   :id: TEST-educationKitUi
+   :nivo: qa
+   :provjerava: REQ-SW-630
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/educationKitUi.test.js>`__
+
+   - FillBar i SegmentFillBar postoje u UI kitu
+   - scope 43 nema starih klasa ni inline width/height/left traka
+   - NationalityCard je GamePanel; indeks znanja StatTile+SVG; inzenjer DossierHeader
+
+.. test:: educationScopeDefault
+   :id: TEST-educationScopeDefault
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/educationScopeDefault.test.js>`__
+
+   - resolveEducationScope poštuje GM, eksplicitni scope i filtere u URL-u
+   - withEducationFilterParam čuva podrazumijevani opseg Moji i pri unosu filtera i izboru stavke
+   - Univerziteti: bez filtera igrač kreće od Moji (sa članicom), a prekidač prikazuje sve
+   - Inženjeri: bez filtera igrač kreće od Moji (rad, državljanstvo, članica), a scope=all prikazuje sve
+   - Igrač bez univerziteta i bez inženjera vidi jasnu poruku i dugme Prikaži sve
+   - univerziteti
+   - inženjeri
+   - GM kreće od svih univerziteta i inženjera bez ScopeSwitch prekidača
+   - univerziteti
+   - inženjeri
+
+.. test:: embassyUi
+   :id: TEST-embassyUi
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/embassyUi.test.js>`__
+
+   - ambasada: gradnja, mjesta i razlog promjene odnosa
+   - pošiljalac je moja država, nikad domaćin
+   - domaćin vidi ko ima ambasadu i diplomate
+
+.. test:: endTurnKeyUi
+   :id: TEST-endTurnKeyUi
+   :nivo: qa
+   :provjerava: REQ-SW-1184
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/endTurnKeyUi.test.js>`__
+
+   - Enter i razmak na redu tabele biraju red i ne šalju potez, a prazna površina ga šalje
+   - prečica poteza: kontrole po oznaci ili ulozi i polja je isključuju, prazna površina ne
+
+.. test:: engineerPlacement912
+   :id: TEST-engineerPlacement912
+   :nivo: qa
+   :provjerava: REQ-SW-1448
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/engineerPlacement912.test.js>`__
+
+   - svaki inženjer je na jednom mjestu, zbir je ukupan broj, a dobitak je stvarna razlika prihoda
+   - objašnjenje slobodnih zavisi od fabrika i dobitka
+   - ekran pokazuje dijelove, republike i kako se dobijaju inženjeri
+
+.. test:: entryDeskWorkflow
+   :id: TEST-entryDeskWorkflow
+   :nivo: qa
+   :provjerava: REQ-SW-1460, REQ-SW-1438
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/entryDeskWorkflow.test.js>`__
+
+   - početni meni koristi stvarnu kartu i prikazuje prvi ulaz, SP ili poznatog MP igrača
+   - stara GM partija ostaje otvoriva iz Biblioteke i preko direktne adrese
+   - učitavanje partije, greška i ponovni pokušaj ostaju na Komandnom stolu
+   - GM iz direktnog linka za novu igru daje objašnjenje i ostavlja izbor SP ili MP
+   - domaćin dobija potvrdu prisustva, a gost oporavak veze i ponovni ulaz
+   - domaćin na localhostu dobija mrežnu adresu u čarobnjaku i tačnu vezu na izboru igrača
+   - čarobnjak mrežne igre prikazuje adresu Biblioteke
+   - izbor igrača prikazuje adresu konkretne partije
+
+.. test:: feedbackUi
+   :id: TEST-feedbackUi
+   :nivo: qa
+   :provjerava: REQ-SW-636
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/feedbackUi.test.js>`__
+
+   - capturePauseContext pamti putanju, query i simulationId
+   - PauseMenu ima stavku Podrska
+   - PauseFeedbackForm prikazuje zapamtenu stranicu i polja
+
+.. test:: fixedGeography
+   :id: TEST-fixedGeography
+   :nivo: qa
+   :provjerava: REQ-SW-594
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/fixedGeography.test.js>`__
+
+   - geografija se provjerava: celije u mrezi, bez ponavljanja, svaka sa poznatom drzavom
+   - Balkan 1950 ima stvarnu geografiju: povrsine odgovaraju celijama, gradovi su na celijama svoje drzave
+   - pregled crta gotovu geografiju, a mapa se otvara u editoru
+   - cetka: dodijeli drzavi samo kopno, dodaj kopno iz mora, napravi more
+   - brisanje i promjena drzava preslikavaju kljuceve celija
+   - generisani raspored se zamrzava, a nacrt i cuvanje nose geografiju; server racuna povrsine
+
+.. test:: focusedMapNeighborsUi
+   :id: TEST-focusedMapNeighborsUi
+   :nivo: qa
+   :provjerava: REQ-SW-1353
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/focusedMapNeighborsUi.test.js>`__
+
+   - buildStateMiniMap daje isti rezultat na Središtu i Pregledu države i ne otkriva skrivena naselja
+   - MapPreview crta sloj magle sa evenodd pravilom i legendom
+   - CSS fokusirane karte koristi jedno poluprovidno pravilo za maglu i susjede
+
+.. test:: foreignStateComparison894
+   :id: TEST-foreignStateComparison894
+   :nivo: qa
+   :provjerava: REQ-SW-1391
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/foreignStateComparison894.test.js>`__
+
+   - poređenje čita javne podatke, a istorija samo zabilježene poteze i sadašnju vrijednost
+   - poređenje je čitanje bez vlasništva, pa ne traži pravo na tuđu državu
+   - najavljena korist diplomate jednaka je promjeni odnosa u obračunu
+   - nepoznat podatak piše „nije poznato“, a poznata nula ostaje nula
+   - glavna radnja prati odnos, sklopljene sporazume i zabrane
+   - grafikon: nula je u okviru, a jedna tačka se ne crta kao kretanje
+   - ambasada piše korist koju je izračunao server, a republika svoje uslove
+
+.. test:: formationAirRebase504
+   :id: TEST-formationAirRebase504
+   :nivo: qa
+   :provjerava: REQ-SW-1000, REQ-SW-1001, REQ-SW-1002, REQ-SW-1341
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/formationAirRebase504.test.js>`__
+
+   - sastav formacije po avijaciji gleda sve njene jedinice na mapi, i u podformacijama
+   - vazduhoplovna brigada je izbor samo od avijacije, mjesovita formacija ima avijaciju
+   - desni klik na svoj grad: brigada avijacije dobija "Rebaziraj ovdje", mjesovita formacija i kopnene stavke
+   - vazduhoplovna baza nudi rebaziranje samo izboru sa avijacijom
+   - rebaziranje formacije pomjera samo njenu avijaciju; kopnene jedinice ostaju
+   - panel formacije: brigada avijacije ima naredjenja avijacije, mjesovita i "Rebaziraj avijaciju"
+   - konfederacija: desni klik na grad članice nudi "Rebaziraj ovdje" za avijaciju i holding grupu
+
+.. test:: formationBorders1021
+   :id: TEST-formationBorders1021
+   :nivo: qa
+   :provjerava: REQ-SW-1434
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/formationBorders1021.test.js>`__
+
+   - granica se pomjera za mišem: što jedna dobije druga gubi, a treća se ne mijenja
+   - formacija ne ostaje bez prostora, a granica kaže zbog koga je stala
+   - ostrvo ostaje svojoj formaciji, a odsječen komad prelazi susjedu
+   - miš hvata samo granicu između dvije formacije, ne obalu ni unutrašnjost
+   - ko je u svom novom prostoru ostaje, ostali idu u najbliži slobodan grad
+   - u miru jedinica bez grada u svom prostoru dijeli grad ili ide u najbliži, u ratu drži teren
+   - dodatna jedinica kreće samo kada bi dobijeni dio i dalje držao susjed, a ponovljen prijedlog ne pokreće nikoga
+   - prostor od ćelija se čuva kao rasponi i odbija neuredan zapis
+   - prijedlog navodi ko kreće, koliko ko dobija i zašto neko ostaje
+   - polazi se od zadatih prostora, a server dobija i susjede i više formacije čiji se prostor mijenja
+   - „Rasporedi ponovo“ za pomjeren prostor vraća samo onoga ko je van njega
+   - ploča pokazuje dobitak, gubitak i jednu potvrdu, a Karta drži zadatak dok se granica ne potvrdi ili poništi
+
+.. test:: frontendDomHarness
+   :id: TEST-frontendDomHarness
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/frontendDomHarness.test.js>`__
+
+   - poređenje elemenata pada sa kratkom porukom, bez ispisa React stabla
+   - testovi nad lažnim DOM-om ne porede elemente kroz assert.equal
+
+.. test:: gameFrameUi
+   :id: TEST-gameFrameUi
+   :nivo: qa
+   :provjerava: REQ-SW-953
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/gameFrameUi.test.js>`__
+
+   - SP: Završi potez, obrada i ponovni pokušaj poslije neuspjelog obračuna
+   - MP: spremnost, povlačenje i obrada su različita stanja, a broj spremnih je zaseban
+   - igrač bez države dobija poruku umjesto radnje, a MP bez potvrde servera i dalje može biti spreman
+   - spisak spremnosti ima tekst uz boju i označava mene
+   - izabrana država dolazi iz vlasništva: otvorena stranica, pa zapamćeni izbor, pa prva
+   - izbor države se pamti po partiji i radi bez localStorage
+   - budžet je izabrane države, a nepoznato vlasništvo ili igrač bez države ne vide tuđe iznose
+   - polje države: poruke, jedna država kao link i izbor samo među svojim
+   - detalj moje države i vojske označava moje stavke samo u play meniju
+   - prva grupa play menija ima direktne ulaze, a svaka stavka se javlja jednom
+   - GM zadržava svoj potez u istom HUD-u
+   - kontrola poteza postoji samo u HUD-u, a zadržan Enter ne završava još jedan potez
+
+.. test:: gameMusic1009
+   :id: TEST-gameMusic1009
+   :nivo: qa
+   :provjerava: REQ-SW-1429
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/gameMusic1009.test.js>`__
+
+   - muzika ne kreće prije prve radnje i učitava samo numeru koja se svira
+   - numere se smjenjuju prelazom pred kraj, a rat traži ozbiljniju
+   - prva numera je nasumična, a igra ima numere i za mir i za rat
+   - numera koja ne radi se preskače, a bez ispravne nastaje tišina
+   - jačina se pamti, isključena ostaje isključena, a kartica u pozadini ćuti
+   - Podešavanja: klizač „Muzika“ i sljedeća numera postoje samo kad igra ima numere
+   - svaka numera ima datoteku, raspoloženje, autora i zapisanu licencu
+   - bez numera se ne postavljaju slušaoci, a sa njima prva radnja pušta muziku
+
+.. test:: gameSound900
+   :id: TEST-gameSound900
+   :nivo: qa
+   :provjerava: REQ-SW-1413
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/gameSound900.test.js>`__
+
+   - zvuk ne kreće prije prve radnje igrača i ne gomila se
+   - datoteka koja ne stigne utiša samo svoj zvuk
+   - jačina: 50 na početku, pamti se, isključen ostaje isključen, oštećen zapis se vraća na 50
+   - u pozadini se čuje samo novi potez
+   - potpis i objava rata prate potvrđenu radnju, a predlog drugom igraču ćuti
+   - datoteke idu uz igru: pet zvukova, ispod 300 kB, sa zapisanom licencom
+   - Podešavanja: klizač mijenja jačinu, strelice gore i dolje biraju stavku, Enter isključuje
+
+.. test:: governmentCabinetDesk
+   :id: TEST-governmentCabinetDesk
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/governmentCabinetDesk.test.js>`__
+
+   - registar daje prednost roku odluka, zatim penziji i praznom mjestu
+   - mjesta idu ukrug od premijera, a svako ima jednu oznaku stanja i broj odluka
+   - odluke su u sredini stola po roku i vode u prozor svog ministra
+   - prozor ministra pokazuje učinak i plan, a zatvaranje vraća fokus na mjesto
+   - nesačuvana izmjena ostaje uz drugu smjernicu, a zatvaranje prvo pita
+   - prazno mjesto odmah nudi kandidate bez prozora
+   - stare adrese vode na sto, prozor ili zamjenu ministara
+   - zamjena ministara se bira na stolu, čuva nacrt pri odbijanju i šalje jednu skupnu potvrdu
+   - Vlada samo za čitanje zadržava izvještaje i ne nudi izmjene kabineta
+   - svaka smjernica vlade ima grupu, naziv i rečenicu
+   - vlada čiji ministri daju bonuse ispisuje njihov tekst (#976)
+
+.. test:: governmentCabinetUi
+   :id: TEST-governmentCabinetUi
+   :nivo: qa
+   :provjerava: REQ-SW-624, REQ-SW-917
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/governmentCabinetUi.test.js>`__
+
+   - kabinet: premijer odvojeno, inicijali, kompetencija kao traka, prazno mjesto i oznaka AI/igrac samo na zahtjev
+   - pokazatelji kabineta: popunjenost, koordinacija, odluke i resori pod mandatom
+   - kartica odluke: predlagač sa imenom nosioca, posljedica po vrsti i rok
+   - vremenska linija resora: izmjene smjernica i riješene odluke samo te funkcije, najnovije prvo
+   - poređenje kandidata: snaga u procentima, traka prema najboljem i razlika prema sadasnjem nosiocu
+   - nacrt rekonstrukcije označava izabrana mjesta bez diranja ostalih (REQ-SW-917)
+
+.. test:: governmentShortage869
+   :id: TEST-governmentShortage869
+   :nivo: qa
+   :provjerava: REQ-SW-1385
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/governmentShortage869.test.js>`__
+
+   - razlog navodi gdje inženjeri rade, a ne da ih nema
+   - izbor kandidata piše razlog i vodi na Narod
+   - „Imenuj“ je zaključano sa razlogom samo kada nema nijednog kandidata
+   - rekonstrukcija bez uslova navodi sve što nedostaje
+
+.. test:: headquartersChanges1008
+   :id: TEST-headquartersChanges1008
+   :nivo: qa
+   :provjerava: REQ-SW-1423
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/headquartersChanges1008.test.js>`__
+
+   - brojevi su isti kao u izvještaju poteza, a događaj vodi na svoje mjesto
+   - vođena država vidi samo svoje događaje i brojeve
+   - prije prvog poteza nema nula, a bez događaja je traka jedan red
+   - konfederacija vidi i vijesti članice koju ne vodi, a rat i mir su prvi
+
+.. test:: headquartersDeskUi
+   :id: TEST-headquartersDeskUi
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/headquartersDeskUi.test.js>`__
+
+   - SP otvara tačne pregovore iz prve odluke i vraća izbor, dug red i fokus
+   - MP zadržava podatke pri prekidu, potvrđuje i povlači spremnost te vraća stari prikaz
+   - riješena stavka nestaje bez učitavanja, sakriven savjet se vraća, a neučitan izvor se vidi
+   - kadar Središta prati širinu panela uz isti centar teritorije
+
+.. test:: headquartersLayoutUi
+   :id: TEST-headquartersLayoutUi
+   :nivo: qa
+   :provjerava: REQ-SW-954
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/headquartersLayoutUi.test.js>`__
+
+   - kraći spisak prvo pokazuje po jednu stavku svake države, a skrivene države navodi po imenu
+   - ostale države igrača su linkovi sa brojem stavki koje ih čekaju
+   - red otvara tačnu odluku ili ponudu
+   - učitavanje, greška, prazan red i igrač bez države su različita stanja
+   - redovi prikazuju državu samo igraču sa više država i čuvaju cilj tutorijala
+   - GM vijesti: datum i potez izdanja, put na hroniku i kad učitavanje ne uspije
+   - karta: moja država sa maglom rata, cijela mapa bez države i prazno bez mape
+   - zapis karte važi za istu partiju, sjedište i potez, i to najviše zadato vrijeme
+   - naslov je država, sa budžetom poslije obračuna samo kad je dostupan
+   - karta i finansije čekaju red zadataka, a SP i MP dijele isti raspored
+   - traka partije ne ponavlja HUD, a promjena igrača je u pauzi
+   - tutorijal: koraci Središta imaju cilj na ekranu svog profila
+   - karta Središta pokazuje samo vidljiva naselja i čuva izabranu državu u širokom kadru
+
+.. test:: headquartersMapTurn1108
+   :id: TEST-headquartersMapTurn1108
+   :nivo: qa
+   :provjerava: REQ-SW-1475
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/headquartersMapTurn1108.test.js>`__
+
+   - kraj poteza i istek zapisa ne prikazuju poruku da partija nema mapu
+   - karta drugog sjedišta se ne prenosi
+   - partija koja stvarno nema mapu to i dalje kaže
+
+.. test:: hudTreasuryRefreshUi
+   :id: TEST-hudTreasuryRefreshUi
+   :nivo: qa
+   :provjerava: REQ-SW-1323
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/hudTreasuryRefreshUi.test.js>`__
+
+   - izmjena partije javlja signal; čitanje, sjedišta, spremnost i kraj poteza ne
+   - omotač fetch-a poslije uspješne izmjene javlja koja je partija promijenjena
+   - okvir igre ponovo čita partiju poslije izmjene, a HUD prikazuje novi iznos i promjenu
+
+.. test:: hudZoomUi
+   :id: TEST-hudZoomUi
+   :nivo: qa
+   :provjerava: REQ-SW-1189, REQ-SW-1348
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/hudZoomUi.test.js>`__
+
+   - država, potez, datum i budžet ostaju u HUD-u na 125, 150 i 200 %
+   - visina HUD-a je na korijenu, a fokus i bočni paneli je poštuju
+
+.. test:: investSlider920
+   :id: TEST-investSlider920
+   :nivo: qa
+   :provjerava: REQ-SW-1453
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/investSlider920.test.js>`__
+
+   - klizač ide do onoga što kasa plaća, a najviše do granice po radnji
+   - svaki dostižni nivo ima oznaku, a predugačak niz se prorijedi
+   - procjena dobiti je ista kao obračun grada, i kad fabrike dijele radnike
+   - rok povrata se ne prikazuje kad ga nije moguće pouzdano izračunati
+   - fabrika: cijena sa popustima, upis broja, klizač i učinak na jednom mjestu
+   - bez novca piše koliko nedostaje i vodi do prenosa u kasu
+   - isti klizač radi za univerzitet i infrastrukturu
+
+.. test:: issue876MinorUiFixes
+   :id: TEST-issue876MinorUiFixes
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/issue876MinorUiFixes.test.js>`__
+
+   - Pauza: mrežna napomena se prikazuje samo u mrežnoj igri, ne u samostalnoj
+   - Završi potez: onemogućeno glavno dugme ima čitljiv kontrast (>= 4,5:1) u obje palete i bez tranzicije boje
+   - Narod: skala Indeks znanja ne odsijeca pokazivač i tabela gradova ne stavlja flex na td
+   - Bitka: tfoot tabele .ui-table ima isto vodoravno popunjavanje (7px) kao thead i tbody
+   - površina: u frontend/src i backend/src korisnički tekstovi koriste km² umjesto km^2 i km2
+   - font: kontrole formi i dugmad nasljeđuju Source Sans 3 umjesto podrazumijevanog Ariala
+
+.. test:: jediniStil1106
+   :id: TEST-jediniStil1106
+   :nivo: qa
+   :provjerava: REQ-SW-1471, REQ-SW-1472
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/jediniStil1106.test.js>`__
+
+   - stranica nosi stil Komandnog stola prije prvog prikaza, a boje su na korijenu
+   - kod nema prekidač prikaza, varijante Atlas i Štab ni granu starog izgleda
+   - nijedan token boje interfejsa nije ostao izvan ks-tokens.css
+   - ranije zapamćen stari prikaz ne mijenja okvir, a pregled komponenti ne nudi izbor
+
+.. test:: jointRightsDemandsUi887
+   :id: TEST-jointRightsDemandsUi887
+   :nivo: qa
+   :provjerava: REQ-SW-1410
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/jointRightsDemandsUi887.test.js>`__
+
+   - red poredi važeće i traženo, označava izuzetak i računa ukupnu posljedicu
+   - „Odbij sve“ pa izuzetak šalje jedan zahtjev, a dvostruki klik ne šalje drugi
+   - greška stoji uz svoju republiku, a riješene se predaju pri zatvaranju
+   - Vlada pokazuje jednu karticu koja otvara zajednički prozor, a posmatrač nema dugme
+
+.. test:: kinWarRequests
+   :id: TEST-kinWarRequests
+   :nivo: qa
+   :provjerava: REQ-SW-932, REQ-SW-933
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/kinWarRequests.test.js>`__
+
+   - ocjena: rat koji maticna drzava ne vodi je tezi za 15, a prijateljstvo i slaba vojska ga odbijaju
+   - nemoguce mete: ona sama, blok maticne, ista KF, rat, savez (i sa KF mete), mirovni pakt, bez teritorije
+   - prihvacen zahtjev objavljuje rat drzavi sa kojom maticna nije u ratu i ne uvlaci maticnu
+   - odbijen zahtjev vraca razlog i ne pocinje rat
+   - saveznik i neprijatelj iz naseg rata se ne nude za objavu; pakt ostaje moguc uz kaznu
+   - neprijatelj iz ustanka u koji treca drzava ne smije se ne nudi ni za zaseban rat (#398)
+   - UI: izbor mete razdvaja "U ratu sa nama" i "Ostale države" i prikazuje razlog
+
+.. test:: komandaStyleUi
+   :id: TEST-komandaStyleUi
+   :nivo: qa
+   :provjerava: REQ-SW-1284
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/komandaStyleUi.test.js>`__
+
+   - kontrast Komandnog stola: ${theme}
+   - okvir, dijalog i potvrda uvijek nose stil Komandnog stola
+   - registar: strelice ostaju u granicama, a Tab ulazi samo na izabrani red
+   - obrazac: samo čitanje kaže razlog i ne nudi slanje, a greška ostaje uz radnju
+
+.. test:: lazyRoutes925
+   :id: TEST-lazyRoutes925
+   :nivo: qa
+   :provjerava: REQ-SW-1404
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/lazyRoutes925.test.js>`__
+
+   - isChunkLoadError prepoznaje tipične greške dinamičkog uvoza i ignoriše obične greške
+   - GameContentBoundary i AppCrashBoundary nude poruku i dugme Učitaj ponovo kod greške dijela koda
+   - RouteLoadingFallback koristi postojeće stanje učitavanja
+   - App.jsx uvozi ekrane iz lazyRoutes, a SimulationMultiplayerGate pokreće prefetch poslije ulaska
+
+.. test:: libraryCatalogUi
+   :id: TEST-libraryCatalogUi
+   :nivo: qa
+   :provjerava: REQ-SW-960
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/libraryCatalogUi.test.js>`__
+
+   - SP, MP i GM partije na jednom spisku: "Nastavi" ili "Uđi u partiju" i uloga na ovom računaru
+   - karta partije je karta scenarija iz kataloga po imenu ili id-u; bez pogotka pregled je neutralan
+   - scenarij: spreman, u pripremi ili ne može u partiju, sa razlogom i neaktivnim "Pokreni"
+   - pregled partije: glavni panel sa kartom ili neutralnim pregledom, oznakom moda i odvojenim brisanjem
+   - pregled scenarija: "Pokreni" vodi u čarobnjak, nedostupan scenarij ima razlog, editor ostaje dostupan
+   - spisak: Enter i dvoklik otvaraju, izbor je označen; ekrani koriste ViewState i zajednički raspored
+   - stil biblioteke: boje samo kroz tokene, cifre tabularne i stil uvezen u global.css
+
+.. test:: libraryDialogKeyboard
+   :id: TEST-libraryDialogKeyboard
+   :nivo: qa
+   :provjerava: REQ-SW-1186
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/libraryDialogKeyboard.test.js>`__
+
+   - ${config.title}: dok je potvrda otvorena, prečice ne mijenjaju izbor ni fokus
+   - ${config.title}: odustajanje vraća fokus dugmetu brisanja
+   - ${config.title}: poslije brisanja fokus ide na susjedni red, a iz praznog spiska na njegovu radnju
+   - ${config.title}: neuspjelo brisanje zadržava izbor i vraća fokus pokretaču
+   - skraćen spisak bira prethodnu aktivnu stavku, a ostali meniji zadržavaju dosadašnji izbor
+
+.. test:: lobbyConnectionLoss
+   :id: TEST-lobbyConnectionLoss
+   :nivo: qa
+   :provjerava: REQ-SW-1188
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/lobbyConnectionLoss.test.js>`__
+
+   - svi prisutni: ulazak poslije pauze i potvrde novim očitavanjem
+   - prekid tokom odbrojavanja zaustavlja ulazak, a oporavak ga pokreće ispočetka
+   - igrač koji ode tokom odbrojavanja vraća čekanje
+   - neuspjelo prvo očitavanje ne tvrdi da provjera traje
+   - izlazak iz čekaonice otkazuje ulazak i najavu početka, i dok potvrda traje
+   - napuštanje mjesta ne čeka zauvijek vezu koja ne odgovara
+
+.. test:: localFontsUi
+   :id: TEST-localFontsUi
+   :nivo: qa
+   :provjerava: REQ-SW-951
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/localFontsUi.test.js>`__
+
+   - lokalni fontovi postoje i imaju č, ć, š, ž, đ, velika slova i cifre
+   - ukupna veličina fontova ostaje razumna
+   - OFL licence su isporučene uz sve fontove
+   - index.html i CSS ne učitavaju ništa sa interneta
+   - svaki blok sa fontom za brojeve ima tabularne cifre
+   - canvas mapa se ponovo crta kada font stigne, a bez podrške ostaje na zamjenskom
+
+.. test:: mainMenuAtlasUi
+   :id: TEST-mainMenuAtlasUi
+   :nivo: qa
+   :provjerava: REQ-SW-959
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/mainMenuAtlasUi.test.js>`__
+
+   - glavne radnje su gore, a scenariji, editor i podešavanja u mirnijem redu
+   - stanje menija iz iste liste: nastavak, pauzirane GM partije i ukupno
+   - desni panel ima jasan slijed: učitavanje, greška, prva partija, samo GM, posljednja partija
+   - MP pregled kaže kao koji igrač se nastavlja ili da se igrač bira pri ulasku
+   - podešavanja nude paletu boja, veličinu teksta, Hroniku i prečice sa vrijednošću u natpisu, bez teme i kretanja
+   - meni iscrtava sekundarni red u istom navu, a pregled pravo ime, mod i potez
+   - pločice menija bez zasječenog ugla, a boje glavnog menija samo kroz tokene
+
+.. test:: mapBranchFilter1010
+   :id: TEST-mapBranchFilter1010
+   :nivo: qa
+   :provjerava: REQ-SW-1418
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/mapBranchFilter1010.test.js>`__
+
+   - vid se bira po tipu jedinice, a formacija ostaje dok ima bar jednu prikazanu jedinicu
+   - naređenje formaciji sa skrivenim jedinicama ide samo prikazanim dijelovima
+   - izbor vida stoji u povratnoj adresi mape
+   - filter skida izbor sakrivene jedinice i ne vraća ga kad se prikaz vrati na Sve
+   - formacija sa skrivenim jedinicama to kaže, a „Stani“ dobija samo prikazana jedinica
+   - kad su jedinice isključene, izbor vida čeka
+
+.. test:: mapDeskWorkflow
+   :id: TEST-mapDeskWorkflow
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/mapDeskWorkflow.test.js>`__
+
+   - pretraga, desni inspektor i komande čuvaju platno i vraćaju fokus po Escape
+   - povratak u raspored nosi kameru i vidljivu jedinicu, a magla ne otvara nestalu jedinicu
+   - MP inspektor prikazuje samo vidljivu jedinicu i poštuje prava komande
+   - nepostojeći predmet nema inspektor, a povratak iz bitke može nositi samo kameru
+
+.. test:: mapEditorAtlasUi
+   :id: TEST-mapEditorAtlasUi
+   :nivo: qa
+   :provjerava: REQ-SW-1060, REQ-SW-1061
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/mapEditorAtlasUi.test.js>`__
+
+   - alatna traka: koraci u grupama slojevi mape, scenario i provjera, uz zaključavanje dok države nisu ispravne
+   - tastatura u alatnoj traci: strelice kruže, Home i End idu na krajeve, zaključani koraci se preskaču
+   - status čuvanja uvijek ima tekst, a ne samo boju
+   - Esc: dijalog ima prednost, polje prvo gubi fokus, držana tipka ne izlazi
+   - prepreke za čuvanje znaju gdje se ispravljaju, a greška servera čuva nacrt
+   - gornja traka: put do kataloga, naslov h1, status tekstom, Sačuvaj i Izađi sa prečicama
+   - alatna traka se renderuje kao navigacija sa grupama, jednim fokusiranim korakom i vidljivim razlogom zaključavanja
+   - poruka čuvanja: prepreka nudi put do koraka, uspjeh nema alarm
+   - panel svojstava: labele, pomoć i greška uz polje, prva prepreka sa putem do koraka
+   - rute kataloga i editora ostaju iste, a stilovi editora koriste samo --ui-\* tokene
+
+.. test:: mapEditorCitiesUi
+   :id: TEST-mapEditorCitiesUi
+   :nivo: qa
+   :provjerava: REQ-SW-710
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/mapEditorCitiesUi.test.js>`__
+
+   - editor: dodavanje i uklanjanje dodatnog grada
+   - editor: istorijska velicina grada mijenja raspodjelu u pregledu
+   - korak Gradovi prikazuje "Dodaj grad" samo uz akciju dodavanja
+
+.. test:: mapEditorDesk882
+   :id: TEST-mapEditorDesk882
+   :nivo: qa
+   :provjerava: REQ-SW-1461
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/mapEditorDesk882.test.js>`__
+
+   - svaka kontrola i vrijednost starog prikaza postoji u svih sedam koraka, a gledanje ne mijenja nacrt
+   - izabrana država ostaje ista kroz korake, a brisanje popunjene traži potvrdu
+   - spisak: redovi država, ključ izbora i opis onoga što je zadato
+   - okvir editora i njegova učitavanja su u Komandnom stolu
+
+.. test:: mapEditorExitGuard
+   :id: TEST-mapEditorExitGuard
+   :nivo: qa
+   :provjerava: REQ-SW-1201
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/mapEditorExitGuard.test.js>`__
+
+   - Nazad sa izmjenama otvara potvrdu; odustajanje zadržava isti editor, sadržaj i historiju
+   - potvrda nastavlja traženi korak: Nazad, Naprijed i skok preko više unosa
+   - ponovljeno Nazad dok je potvrda otvorena ne izlazi iz editora
+   - bez izmjena Nazad i „Izađi“ izlaze odmah; sa izmjenama „Izađi“ pita, a čuvanje uklanja pitanje
+   - potpis nacrta: netaknuta mapa je čista i kad raspored dopuni položaje, a svaki unos je izmjena
+   - otvorena sačuvana mapa je čista prije računanja rasporeda, a rana izmjena ostaje nesačuvana
+   - zaštita historije se prijavljuje prije rutera
+   - tekst potvrde kaže šta se gubi
+
+.. test:: mapEditorSaveLayout
+   :id: TEST-mapEditorSaveLayout
+   :nivo: qa
+   :provjerava: REQ-SW-1217
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/mapEditorSaveLayout.test.js>`__
+
+   - postojeća mapa: izmjena na koraku Države se sačuva, a uređivanje samo po sebi ne računa raspored
+   - nova mapa od ugrađene osnove: unos tokom čekanja ulazi u sačuvanu mapu, dupli pritisak šalje jedan zahtjev
+   - stvarna prepreka ima poruku odmah, i kad nastane tokom čekanja
+   - ${label} završava čekanje porukom, a ispravljena mapa se može sačuvati
+
+.. test:: mapEditorSaveSession
+   :id: TEST-mapEditorSaveSession
+   :nivo: qa
+   :provjerava: REQ-SW-1202
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/mapEditorSaveSession.test.js>`__
+
+   - nova mapa: unos tokom čuvanja ostaje, poruka to kaže, a sljedeće čuvanje ide na istu mapu
+   - kopija: bez naknadnog unosa dobija novo ime i čista je; naknadno ime igrača ima prednost
+   - ${label}: naknadni unos ostaje nesačuvana izmjena
+   - neuspješan zahtjev: ostaju i poslati i naknadni unos, bez poruke o uspjehu i bez prelaska
+   - izlaz dok čuvanje traje: kasni odgovor ne vraća igrača u editor
+   - stranica koristi isti rad kao ključ editora, a u historiji ne ostaje stara kopija mape
+
+.. test:: mapEditorUi
+   :id: TEST-mapEditorUi
+   :nivo: qa
+   :provjerava: REQ-SW-585
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/mapEditorUi.test.js>`__
+
+   - editor ima sedam koraka: drzave, raspored, gradovi, dekor, nacionalnosti, scenario, pregled
+   - otvorena mapa vraca drzave, boje, polozaje, gradove i dekor u nacrt
+   - konfederacija: clanice dobijaju kljuceve s<i>m<j> i prazan red za novu clanicu
+   - tijelo za cuvanje nosi ime, opis, godinu, drzave sa bojama i raspored
+   - prepreke za raspored i cuvanje
+   - biblioteka: svaka mapa se uredjuje, ugradjena kao osnova nove; brise se samo moja; moje mape prve
+
+.. test:: mapHomeView911
+   :id: TEST-mapHomeView911
+   :nivo: qa
+   :provjerava: REQ-SW-1447
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/mapHomeView911.test.js>`__
+
+   - prvi kadar obuhvata cijelu državu i pojas oko nje, i kad je na dva kraja mape
+   - konfederacija ima teritoriju članica, a ulaze okupirana zemlja i front
+   - okvir staje cijel u prozor, a nikad nije dalje od cijele mape
+   - kamera se pamti po partiji i igraču, adresa ima prednost, a GM kreće od cijele mape
+   - „Cijela mapa“ stoji u alatima i uz zum
+
+.. test:: mapPanelsUi
+   :id: TEST-mapPanelsUi
+   :nivo: qa
+   :provjerava: REQ-SW-955
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/mapPanelsUi.test.js>`__
+
+   - Esc sa više slojeva zatvara jedan po jedan, a pauza dolazi tek na kraju
+   - Esc: spisak u HUD-u i dijalog imaju prednost, držana tipka ne preskače slojeve, polje prvo gubi fokus
+   - desni klik bez ijedne moguće radnje nema stavki, pa ne ostavlja nevidljiv meni
+   - legenda odvaja boje država od vojnih oznaka i nosi razmjeru
+   - pretraga privremeno pokriva trenutni detalj, a ne skida ga
+   - otvaranje legende, pretrage ili panela ne ulazi u scenu mape i ne mijenja veličinu platna
+   - učitavanje, greška i partija bez mape imaju svoje stanje i cilj tutorijala
+
+.. test:: mapResponsibilityZoneUi
+   :id: TEST-mapResponsibilityZoneUi
+   :nivo: qa
+   :provjerava: REQ-SW-1246
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/mapResponsibilityZoneUi.test.js>`__
+
+   - zonu ima samo formacija iznad bataljona
+   - izabrana brigada dobija zonu sa putanjom i natpisom; bataljon i grupni izbor ne
+   - crtač zone ispunjava i ocrtava putanju, a bez zone ne crta
+   - panel izabrane jedinice prikazuje natpis zone
+
+.. test:: mapReturnCamera
+   :id: TEST-mapReturnCamera
+   :nivo: qa
+   :provjerava: REQ-SW-1204
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/mapReturnCamera.test.js>`__
+
+   - pomjeranje bez zuma: klik na Otvori grad vodi sa posljednjim centrom, izborom i slojevima
+   - poslije zuma link se osvježava kad fokus dođe na dugme (otvaranje u novoj kartici nosi novu kameru)
+
+.. test:: mapScenarioGoalSchedule
+   :id: TEST-mapScenarioGoalSchedule
+   :nivo: qa
+   :provjerava: REQ-SW-704, REQ-SW-709
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/mapScenarioGoalSchedule.test.js>`__
+
+   - ciljevi sa rasporedom se vide i izmjena ne brise raspored
+   - periodi: dodavanje nastavlja posle zadnjeg, izmjena i brisanje vracaju listu kada nema perioda
+   - preimenovanje drzave mijenja cilj i domacina u oba formata
+   - kartica ciljeva prikazuje periode rasporeda
+   - kartica Promjena imena: dodavanje, prazno polje brise kljuc, prikaz dogadjaja (REQ-SW-709)
+
+.. test:: mapTransitionRenderer881
+   :id: TEST-mapTransitionRenderer881
+   :nivo: qa
+   :provjerava: REQ-SW-1378
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/mapTransitionRenderer881.test.js>`__
+
+   - prelaz traje do kraja, podloga se gradi jednom, a poslije njega se više ne crta
+   - pomjeranje mape odmah prekida prelaz, a promjena veličine prozora ne
+   - gašenje prelaza crta konačno stanje i ne javlja kraj
+
+.. test:: mapUnitVisibility
+   :id: TEST-mapUnitVisibility
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/mapUnitVisibility.test.js>`__
+
+   - skrivanje jedinica uklanja njihov pogodak mišem, a grad ispod njih ostaje dostupan
+
+.. test:: marketDeskWorkflow
+   :id: TEST-marketDeskWorkflow
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/marketDeskWorkflow.test.js>`__
+
+   - dostupna, nedostupna i ponuda iznad kase pokazuju cijenu, rok i pravo na zahtjev
+   - kupac, kasa i ponude prelaze zajedno, a strani state parametar ne traži njegovu kasu
+   - promjena za GM
+   - tuđi kupac u MP-u
+   - otvaranje ugovora iz tendera i povratak čuvaju kupca, zatvorene tendere i izabrani tender
+   - pregovor prikazuje isti iznos varijante i upozorenje za iznos pri potpisu
+   - Market bez state parametra bira konfederaciju i kupuje za vojsku iz URL-a
+   - dosije vojske otvara Market za tu vojsku, a artikal priprema tender u istoj kategoriji
+
+.. test:: marketOffersRegisterUi
+   :id: TEST-marketOffersRegisterUi
+   :nivo: qa
+   :provjerava: REQ-SW-1326
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/marketOffersRegisterUi.test.js>`__
+
+   - male karakteristike pušaka ostaju vidljive, a velike se zaokružuju
+   - kolona sortira isto polje kao izbor; drugi klik okreće smjer, a izbor dobija naziv za kolonu
+   - kategorije su prekidači bez skrola, a karakteristike i BP su kolone registra
+   - klik na zaglavlje Napad sortira registar i upisuje sortiranje u adresu
+   - izabrana ponuda pokazuje najveću količinu za narudžbu
+
+.. test:: marketProgress919
+   :id: TEST-marketProgress919
+   :nivo: qa
+   :provjerava: REQ-SW-1458
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/marketProgress919.test.js>`__
+
+   - spisak je poredan po roku, a čeka samo ono na šta igrač može odgovoriti
+   - adresa bira vrstu, odjeljak i predmet, a stari parametri i dalje važe
+   - kartica „U toku“ zamjenjuje Pregovore i Tendere, a red desno otvara detalj
+   - raspisivanje i otkaz tendera ostaju na spisku, sa izabranim tenderom
+   - statistika tržišta bira pokazatelj padajućim izborom
+
+.. test:: marketScreenUi
+   :id: TEST-marketScreenUi
+   :nivo: qa
+   :provjerava: REQ-SW-634
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/marketScreenUi.test.js>`__
+
+   - scope 40 obuhvata procurement, market i nabavke vojske
+   - market komponente nemaju stare klase ni rucne tabele
+   - kartice ugovora i tendera su GamePanel
+   - forme trzista koriste co-fields / co-actions
+   - CSS trzista je ravan, bez pilula i stare palete
+
+.. test:: marketStabUi
+   :id: TEST-marketStabUi
+   :nivo: qa
+   :provjerava: REQ-SW-1050, REQ-SW-1051, REQ-SW-1052
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/marketStabUi.test.js>`__
+
+   - pragovi formi su isti kao na serveru
+   - zahtjev za ponudu: vojska, količina, avans i popust
+   - tender: rok i kriterijumi su opcioni, ali ispravni
+   - kontraponuda traži vrijednost u granicama izabranog uslova
+   - status tendera je tekst uz ton, filter U toku / Završeni ima broj
+   - izbor tendera: traženi, pa prvi otvoren, pa prvi u listi
+   - pregovori: filter Otvoreni / Zatvoreni i link ugovora na nabavke vojske
+   - ponuda, tender i pregovor dijele zaglavlje detalja
+   - forme: FormField, busy dugme, greška servera i fokus na neispravno polje
+   - otkaz tendera i odustajanje od pregovora traže potvrdu igre
+
+.. test:: ministerRetirementDispatch927
+   :id: TEST-ministerRetirementDispatch927
+   :nivo: qa
+   :provjerava: REQ-SW-1368
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/ministerRetirementDispatch927.test.js>`__
+
+   - ministryAppointHref pokriva svih osam resora vlade (Odbrana i 7 ostalih)
+   - prazno mjesto: glavno „Imenuj novog“, sporedno „Pročitano“, ne označava pročitano; popunjeno: samo „Pročitano“
+   - PendingDecisionsBar daje prednost svježem record.posts u odnosu na zastarjelo postFilled
+   - CabinetDesk otvara izbor kandidata na ?cabinetPost=...&candidate=1 za prazno mjesto i premijera
+
+.. test:: ministerRetirementNotice
+   :id: TEST-ministerRetirementNotice
+   :nivo: qa
+   :provjerava: REQ-SW-1180, REQ-SW-1181, REQ-SW-1182, REQ-SW-1183
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/ministerRetirementNotice.test.js>`__
+
+   - izgled penzije: preostali potezi i upozorenje do 3 poteza
+   - GM partija: penzija ministra prazni funkciju i šalje depešu koja se samo pročita
+   - Samostalna igra: AI država ne dobija depešu, država igrača dobija
+   - imenovanje i kandidati nose poteze do penzije i upozorenje
+
+.. test:: multiplayerStatusPolling
+   :id: TEST-multiplayerStatusPolling
+   :nivo: qa
+   :provjerava: REQ-SW-1209
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/multiplayerStatusPolling.test.js>`__
+
+   - server sporiji od intervala: jedan zahtjev u letu, a odgovor se ipak prikaže
+   - obrnuti redoslijed: odgovor na radnju i noviji zahtjev se ne prepisuju starijim
+   - osvježavanje poslije radnje čeka svjež odgovor
+   - prekid veze je vidljiv, ne izbacuje igrača i nestaje poslije oporavka
+   - promjena partije: kasni odgovori stare partije ne mijenjaju stanje ni vlasništvo nove
+   - status obrade osvježava fazu u istom ekranu i uklanja ga kada se potez objavi
+
+.. test:: nationalityUi
+   :id: TEST-nationalityUi
+   :nivo: qa
+   :provjerava: REQ-SW-642, REQ-SW-643, REQ-SW-644
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/nationalityUi.test.js>`__
+
+   - grad: kartica nacionalnosti, traka rođenih i ulaganje platioca
+   - editor: udjeli pokazuju zbir
+   - editor: procenti prate grad kroz preimenovanje, a titularna državu
+   - forme novih država nude samo postojeće nacionalnosti
+
+.. test:: negotiationDesk896
+   :id: TEST-negotiationDesk896
+   :nivo: qa
+   :provjerava: REQ-SW-1386
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/negotiationDesk896.test.js>`__
+
+   - datumi su udaljenost pa mjesec riječima
+   - razlika u cijeni i roku prati upisanu kontraponudu
+   - prazno polje ne pravi NaN, a ranije traženi uslovi ostaju u poređenju
+   - rok ponude: tekući potez, sljedeći i istekla
+   - plaćanja: pri potpisu, rata po roku, a plaćena rata nosi plaćeno
+   - pregovor: ponuda i kontraponuda, krug, izbor varijante, potpis izabrane varijante i slanje
+   - zatvoren pregovor nema kontraponudu ni potpis, a ponuda ostaje
+
+.. test:: negotiationRedesign1082
+   :id: TEST-negotiationRedesign1082
+   :nivo: qa
+   :provjerava: REQ-SW-1463
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/negotiationRedesign1082.test.js>`__
+
+   - neizmijenjeni uslovi nemaju razliku ni kada serije imaju različite cijene
+   - razlika pokazuje samo promjene, a „Svi uslovi“ cijelu tabelu
+   - jedina varijanta nije dugme, a serije i plaćanja su sklopljeni
+   - zahtjev: prečice upisuju količinu, a iznos prati izbor
+   - zahtjev: ista granica ne pravi dvije prečice, a prazan lager nijednu
+
+.. test:: newGameStateChoice884
+   :id: TEST-newGameStateChoice884
+   :nivo: qa
+   :provjerava: REQ-SW-1438
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/newGameStateChoice884.test.js>`__
+
+   - težina se računa iz scenarija i svaki poen ima razlog
+   - promjena podataka scenarija mijenja ocjenu
+   - mapa bez podataka nema ocjenu, a dosije i cilj ipak rade
+   - dosije čuva sve podatke kartice, a cilj prati početnu godinu
+   - klik na kartu prvo bira konfederaciju, pa republiku, pa opet konfederaciju
+   - jedini mogući scenarij se preskače, a partija počinje u dva klika poslije načina igre
+   - „Započni odmah“ preskače pregled, a povratak pokazuje spisak scenarija
+
+.. test:: newGameWizardAtlasUi
+   :id: TEST-newGameWizardAtlasUi
+   :nivo: qa
+   :provjerava: REQ-SW-961
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/newGameWizardAtlasUi.test.js>`__
+
+   - samostalna i mrežna igra su glavne kartice, GM ostaje pauziran
+   - ?mode= bira samo dostupan način igre; GM i nepoznata vrijednost ostaju na izboru uz poruku
+   - povratak i ponovni izbor istog načina igre i scenarija čuvaju unos
+   - promjena scenarija prenosi državu po imenu, a nevažeći izbor objašnjava
+   - mrežna igra zadržava dodjelu postojećih država i imenuje izgubljene
+   - greška koraka vodi fokus na prvo neispravno polje
+   - pregled prikazuje isti naziv, godinu i dodjelu kao zahtjev
+   - koraci se iscrtavaju u Atlasu sa FormField greškom i porukom o promjeni
+   - čarobnjak boje piše samo kroz --ui-\* tokene i ne nudi tihi GM
+
+.. test:: newGameWizardCreate
+   :id: TEST-newGameWizardCreate
+   :nivo: qa
+   :provjerava: REQ-SW-1210
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/newGameWizardCreate.test.js>`__
+
+   - Esc i Nazad tokom kreiranja ne vraćaju korak, a odgovor vodi u partiju
+   - neuspjeh kreiranja vraća mogućnost povratka
+
+.. test:: newGameWizardRequests
+   :id: TEST-newGameWizardRequests
+   :nivo: qa
+   :provjerava: REQ-SW-1185
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/newGameWizardRequests.test.js>`__
+
+   - obrnut redoslijed odgovora: važi drugi izbor i korak se pomjera samo jednom
+   - stariji odgovor koji stigne prvi ne otvara korak dok se čeka noviji izbor
+   - ${name} tokom učitavanja poništava izbor
+   - greška starog zahtjeva se ne prikazuje, a greška važećeg vraća spisak u upotrebu
+   - ulaz iz kataloga (?map=) ostaje važeći i poslije povratka na način igre
+
+.. test:: newspaperPages880
+   :id: TEST-newspaperPages880
+   :nivo: qa
+   :provjerava: REQ-SW-1379
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/newspaperPages880.test.js>`__
+
+   - svaka vijest je u novinama tačno jednom, a glavna je na naslovnoj
+   - dug članak i dokument se nastavljaju na drugoj strani bez izgubljenog teksta
+   - nijedan red blokova ne prelazi dno strane
+   - skriveno mjerenje pokriva svaki blok koji prelom postavi
+   - naslovna je sama, zatim idu parovi strana; uzak ekran lista stranu po stranu
+   - tastatura lista, a prečice pregledača ostaju njegove
+   - rez teksta čuva svaki znak i bira kraj rečenice
+
+.. test:: newspaperUnions1026
+   :id: TEST-newspaperUnions1026
+   :nivo: qa
+   :provjerava: REQ-SW-1426
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/newspaperUnions1026.test.js>`__
+
+   - karta svijeta: konfederacija je jedna država, a članice imaju tanku isprekidanu granicu bez natpisa
+   - vijest o republici pokazuje i republike, a vijest o konfederaciji ističe cijelu njenu teritoriju
+   - raspad ističe teritoriju bivše konfederacije, a izdanje bez podatka se otvara kao ranije
+   - članstvo se čita iz snimka izdanja, ne iz sadašnjeg stanja
+
+.. test:: newspaperVisuals880
+   :id: TEST-newspaperVisuals880
+   :nivo: qa
+   :provjerava: REQ-SW-1380, REQ-SW-1381
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/newspaperVisuals880.test.js>`__
+
+   - svaka fotografija postoji, ima autora i zapisana je u izvorima; viška nema
+   - svaki period pokriva sve teme, a najbolji diplomac dobija sliku diplome za svoj period
+   - izdanje uvijek bira iste fotografije i nijednu dva puta
+   - sažeti zapis karte vraća iste ćelije
+   - novinska karta uokviruje države iz vijesti i zna šta je promijenilo vlasnika
+   - grafikon uz vijest pokazuje istu državu, a skrivene države ne ulaze u poredak
+   - linija ostaje u okviru i kada se vrijednost ne mijenja
+   - vijest o početku rata ima kartu sa obje zaraćene strane
+
+.. test:: offerDossierUi
+   :id: TEST-offerDossierUi
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/offerDossierUi.test.js>`__
+
+   - pošta otvara isti dosije i čuva povratak na izabranu poruku
+   - primljena ponuda u Pregovorima pokazuje uslove i posljedice prije odgovora
+   - poslata ponuda daje pošiljaocu Povuci, a tuđi igrač nema radnje
+   - ujedinjenje, završeni i nedostupan predmet imaju stanje i povratak
+   - red pošte više ne šalje odgovor iz zasebnog dijaloga
+   - iz registra se otvara isti dosije i zadržava izabrana država, pretraga i filter
+   - odabrana poruka po povratku ostaje u adresi i kada igrač odabere drugu poruku
+   - potvrđeno ujedinjenje zadržava isti predmet i povratak u poštu na državi nasljednici
+
+.. test:: openDecisionsSharedRequest
+   :id: TEST-openDecisionsSharedRequest
+   :nivo: qa
+   :provjerava: REQ-SW-1235
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/openDecisionsSharedRequest.test.js>`__
+
+   - tri istovremena poziva šalju jedan zahtjev, a poslije odgovora novi poziv šalje novi
+
+.. test:: partyEntryUi
+   :id: TEST-partyEntryUi
+   :nivo: qa
+   :provjerava: REQ-SW-962
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/partyEntryUi.test.js>`__
+
+   - faza ulaza: MP bira igrača pa čeka, SP ulazi sam, GM odmah
+   - fokus: ekran koji nešto traži dobija naslov, partija poslije njega sadržaj, a automatski ulazak ga ne pomjera
+   - mjesto: slobodno, zauzeto, moje i bez države imaju svoj tekst, prisustvo i radnju
+   - čekaonica govori o prisustvu i imenuje ko nedostaje
+   - poruke: izgubljeno mjesto, veza i adresa za ostale igrače
+   - red mjesta i okvir ulaza se iscrtavaju bez HUD-a
+   - okvir partije se montira tek unutar ulaza, a „Promijeni igrača“ i dalje oslobađa mjesto
+
+.. test:: pausePageLabelUi
+   :id: TEST-pausePageLabelUi
+   :nivo: qa
+   :provjerava: REQ-SW-1402
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/pausePageLabelUi.test.js>`__
+
+   - meni pauze na dnu prikazuje oznaku stranice i dugme Kopiraj
+   - bez zapamćene stranice nema oznake
+
+.. test:: pauseTutorialDeskWorkflow
+   :id: TEST-pauseTutorialDeskWorkflow
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/pauseTutorialDeskWorkflow.test.js>`__
+
+   - Esc zatvara detalj mape prije pauze i vraća fokus otvaraču
+   - MP pauza čuva nacrt podrške i zadržava ulaz u Biblioteku
+   - prvi SP obilazak na Komandnom stolu ostavlja jasan korak kad cilj nedostaje
+   - prvi MP ulaz nudi obilazak, a na nastavku se otvara iz pauze
+   - korak tutorijala pokazuje na kontrolu Komandnog stola i opisuje je
+
+.. test:: peaceCityDeployment1022
+   :id: TEST-peaceCityDeployment1022
+   :nivo: qa
+   :provjerava: REQ-SW-1433
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/peaceCityDeployment1022.test.js>`__
+
+   - u miru niko ne ide na teren, a u ratu bataljon bez slobodnog grada drži sredinu svog dijela
+   - brigada sa jednim gradom u prostoru drži sve bataljone u njemu
+   - slobodni gradovi idu prije dijeljenja, a veći grad prima više
+   - prostor bez grada koristi najbliži svoj grad i to se vidi u prijedlogu
+   - isti raspored daje isti rezultat, a ponovljen ne pokreće nikoga ni u miru ni u ratu
+   - avijacija u bazi u prostoru ostaje u njoj, a bataljon ne zauzima bazu
+   - ekran u miru izdaje samo naređenja za gradove i kaže ko dijeli grad
+   - bataljon na terenu u miru dobija prijedlog grada; bitka, rezerva, avijacija i jedinica na putu u grad se ne prijavljuju
+   - napomena nudi slanje u grad i ne blokira ručno naređenje
+   - vojska zna da li je u ratu
+
+.. test:: peopleCityPanel913
+   :id: TEST-peopleCityPanel913
+   :nivo: qa
+   :provjerava: REQ-SW-1457
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/peopleCityPanel913.test.js>`__
+
+   - klik i Enter na redu biraju grad, a panel dobija njegove podatke i cijenu
+   - izbor ostaje pri sortiranju i pretrazi
+   - okupiran i tuđi grad pokazuju razlog, a kasa se navodi samo kad je iz ove države
+
+.. test:: photoPeriods1024
+   :id: TEST-photoPeriods1024
+   :nivo: qa
+   :provjerava: REQ-SW-1380
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/photoPeriods1024.test.js>`__
+
+   - svaka slika u spisku ima upisan period ili oznaku za sve periode
+   - prva slika teme je iz perioda izdanja, pa za sve periode, pa iz najbližeg
+   - granične godine: izdanje sa mnogo vijesti ima sliku uz svaku vijest, uvijek istu i bez ponavljanja
+
+.. test:: plateHeight898
+   :id: TEST-plateHeight898
+   :nivo: qa
+   :provjerava: REQ-SW-1443
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/plateHeight898.test.js>`__
+
+   - zajednički stil skuplja ploču na sadržaj, a mapu i grafikon ostavlja pune
+   - nijedan ekran nema svoj izuzetak za visinu ploče
+
+.. test:: playDeskNavUi
+   :id: TEST-playDeskNavUi
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/playDeskNavUi.test.js>`__
+
+   - stare stavke i kontekst podstranica imaju stvarna odredišta
+   - SP u pravom okviru otvara Nabavku, Odnose i povratak bez promjene stila postojećeg sadržaja
+   - mrežni igrač mijenja izabranu državu i zadržava povratak u registar kad otvori drugu sekciju
+   - posmatrač dobija objašnjenje u Državi i otvoren registar vojski
+   - sačuvani GM otvara fabrike iz punog profila
+   - povratak iz vojske, rata i bitke zadržava opseg i tab registra
+   - sa jednom vlastitom vojskom ulaz Vojska vodi u dosije, a Vojske otvara registar bez vraćanja
+
+.. test:: playerTextDiacritics
+   :id: TEST-playerTextDiacritics
+   :nivo: qa
+   :provjerava: REQ-SW-1222, REQ-SW-1226, REQ-SW-1230, REQ-SW-1233
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/playerTextDiacritics.test.js>`__
+
+   - Tok novca: pokazatelji i manjak sa dijakriticima, ključevi isti
+   - UN filteri i tuđa država sa dijakriticima
+   - nijedan od popravljenih fajlova nema stari tekst bez dijakritika
+   - preostali fajlovi nemaju stari tekst bez dijakritika
+   - ispravljeni fajlovi nemaju stari tekst bez dijakritika ni ekavicu
+   - oznaka budžeta kupca dolazi sa dijakriticima bez zaobilaznog zamjenjivanja
+   - nijedan fajl u frontend/src nema česte oblike bez dijakritika
+   - frontend/src nema očišćene oblike bez dijakritika ni ekavicu u prikazanom tekstu
+
+.. test:: playerTextKvacice873
+   :id: TEST-playerTextKvacice873
+   :nivo: qa
+   :provjerava: REQ-SW-1437
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/playerTextKvacice873.test.js>`__
+
+   - nijedan tekst u igri nema riječ bez kvačica koja drugdje u igri postoji sa njima
+   - provjera hvata novu riječ, a ispravnu riječ istog oblika propušta
+   - nema ekavskih oblika
+   - nazivi država, gradova, vojski i nacija na ugrađenim mapama imaju kvačice
+   - pretraga nalazi naziv sa kvačicama i kada se kucaju obična slova
+   - poruke koje kod prepoznaje i ranije sačuvane prijave rade i poslije ispravke
+
+.. test:: polledRecord
+   :id: TEST-polledRecord
+   :nivo: qa
+   :provjerava: REQ-SW-1187
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/polledRecord.test.js>`__
+
+   - odgovor sporiji od intervala se prikaže, a zahtjevi se ne gomilaju
+   - spora greška se vidi, ponavlja se na zahtjev i nestaje poslije uspjeha
+   - zahtjev bez odgovora ističe, javlja grešku i sam se ponavlja
+   - ponavljanje dok je zahtjev u letu ga zamjenjuje
+   - promjena partije: stari podatak se ne vidi, a stari odgovor ne prepisuje novu partiju
+   - zatvoren ekran prekida zahtjev i ne šalje nove
+
+.. test:: procurementCalendarUi
+   :id: TEST-procurementCalendarUi
+   :nivo: qa
+   :provjerava: REQ-SW-180
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/procurementCalendarUi.test.js>`__
+
+   - procurementUi izvozi formatTurnDate i formatTurnDistance
+
+.. test:: quickSearchWorkflow891
+   :id: TEST-quickSearchWorkflow891
+   :nivo: qa
+   :provjerava: REQ-SW-1440
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/quickSearchWorkflow891.test.js>`__
+
+   - Ctrl+K i Cmd+K otvaraju pretragu i iz polja, a Esc vraća fokus
+   - strelice i Enter otvaraju izabrani rezultat, a čitač dobija broj rezultata
+   - Završi potez samo fokusira dugme, a Podešavanja otvaraju meni preko koga pretraga ne ide
+
+.. test:: recommendationFulfilment1120
+   :id: TEST-recommendationFulfilment1120
+   :nivo: qa
+   :provjerava: REQ-SW-1498
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/recommendationFulfilment1120.test.js>`__
+
+   - KF u listi i kod republike vidi procenat, kase i odluku vlade
+   - republika vidi isti procenat i razlog svoje vlade
+
+.. test:: reducedMotionScroll
+   :id: TEST-reducedMotionScroll
+   :nivo: qa
+   :provjerava: REQ-SW-1192
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/reducedMotionScroll.test.js>`__
+
+   - scrollToElement, ${name}: ${behavior}, isti položaj
+   - istaknuti grad, ${name}: ${behavior}
+   - obnova reda poštuje smanjeno kretanje i postojeći fokus
+   - nijedno mjesto u igri ne pomjera ekran mimo scrollToElement
+
+.. test:: registryRetry
+   :id: TEST-registryRetry
+   :nivo: qa
+   :provjerava: REQ-SW-1205
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/registryRetry.test.js>`__
+
+   - ${screen.name}: prekid veze nudi ponovni pokušaj, dvoklik šalje jedan zahtjev, uspjeh briše grešku
+   - ${screen.name}: zabranjen zapis nema ponovni pokušaj, samo povratak
+   - vrsta greške: zabranjeno, nepostojeće i prolazno
+   - useRetryableRecord: zakašnjeli odgovor ranijeg ključa se odbacuje, greška ne prelazi na novi ključ
+
+.. test:: relationScale915
+   :id: TEST-relationScale915
+   :nivo: qa
+   :provjerava: REQ-SW-1450
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/relationScale915.test.js>`__
+
+   - pojasevi pokrivaju cijelu skalu i prate zajedničke nivoe
+   - skala nosi sadašnju i sljedeću vrijednost i rastojanje do susjednih nivoa
+   - vrijednost je i u tekstu, a prag za sporazum se ne izmišlja
+   - sklopljen red pokazuje republiku koja čeka i izabranu, a otvoren sve
+   - naslov dijela je dugme koje kaže da li je otvoren
+
+.. test:: relationsDossierSectionsUi
+   :id: TEST-relationsDossierSectionsUi
+   :nivo: qa
+   :provjerava: REQ-SW-1364
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/relationsDossierSectionsUi.test.js>`__
+
+   - stare adrese kartica otvaraju registar sa filterom i odjeljkom
+   - filteri ambasada, sunarodnika i sporazuma pokazuju svoj podatak u registru
+   - poslovi sunarodnika zavise od države
+   - prazna partija nudi prve korake, a poslije prvog posla ih nema
+   - ambasada se gradi iz dosijea i osvježava Odnose
+   - vlada u egzilu se osniva iz dosijea, a promjena filtera zamjenjuje staru adresu
+   - prvi korak otvara obrazac ponude za izabranu državu
+
+.. test:: renderRecoveryUi
+   :id: TEST-renderRecoveryUi
+   :nivo: qa
+   :provjerava: REQ-SW-1206
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/renderRecoveryUi.test.js>`__
+
+   - greška ekrana partije: navigacija ostaje, prelazak na drugi ekran radi
+   - ponovni pokušaj prikazuje ekran kad greška prođe
+   - oporavak vodi u Središte iste partije
+   - greška izvan partije: posebna rezerva sa glavnim menijem i ponovnim pokušajem
+   - granice su postavljene oko cijele aplikacije i oko ekrana partije
+
+.. test:: riflePointsDisplayUi
+   :id: TEST-riflePointsDisplayUi
+   :nivo: qa
+   :provjerava: REQ-SW-1328, REQ-SW-1435
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/riflePointsDisplayUi.test.js>`__
+
+   - puška pokazuje poene sa decimalama, a ne nulu
+
+.. test:: routeNotFoundUi
+   :id: TEST-routeNotFoundUi
+   :nivo: qa
+   :provjerava: REQ-SW-1197
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/routeNotFoundUi.test.js>`__
+
+   - nepoznat ekran u partiji ostaje na adresi i vodi u Središte iste partije
+   - nepoznata adresa izvan partije nudi glavni meni
+   - App: rezervne rute su u okviru igre, bez tihog preusmjeravanja, a stari linkovi ostaju
+
+.. test:: samePerkNotice1113
+   :id: TEST-samePerkNotice1113
+   :nivo: qa
+   :provjerava: REQ-SW-1482
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/samePerkNotice1113.test.js>`__
+
+   - ministar sa perkom premijera vidi ko ga daje, koliki je i šta se mijenja
+   - isto važi za premijera sa perkom nekog ministra
+   - ukupan bonus vlade je stvarno samo jači od dva ista perka
+   - upozorenje stoji uz kandidata u spisku
+
+.. test:: savedGameCompatibilityUi
+   :id: TEST-savedGameCompatibilityUi
+   :nivo: qa
+   :provjerava: REQ-SW-1131
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/savedGameCompatibilityUi.test.js>`__
+
+   - Nastavi: pokazivač na obrisanu ili GM partiju pada na najnoviju partiju za igru
+   - Nastavi: pokvaren zapis posljednje partije se ignoriše
+   - tutorijal: oštećen zapis ili nepoznat status nudi tutorijal kao za novu partiju
+   - kretanje: stari zapis „Smanjeno“ više ne gasi animacije jer opcija ne postoji
+   - stari ?tab= i ?view= parametri vode na novu sekciju ili podrazumijevani prikaz
+   - stari linkovi /economy i /my-state ostaju u ruteru
+
+.. test:: savedGameLibrary922
+   :id: TEST-savedGameLibrary922
+   :nivo: qa
+   :provjerava: REQ-SW-1460
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/savedGameLibrary922.test.js>`__
+
+   - spisak sa servera nosi države igrača i kasu, a 50 partija stiže bez čekanja
+   - činjenice: moja država i kasa, bez „Igrač Igrač 1“, a stara partija je uredna
+   - karta pokazuje cijelo sadašnje vlasništvo i ističe moju državu sa članicama
+   - sadašnja karta se traži samo za izabranu partiju, a bez nje ostaje početni prikaz
+   - predlog imena je država i godina i prati izbor dok igrač ne upiše svoje
+
+.. test:: scenarioOrder936
+   :id: TEST-scenarioOrder936
+   :nivo: qa
+   :provjerava: REQ-SW-1403
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/scenarioOrder936.test.js>`__
+
+   - groupScenariosByStatus i buildScenarioItems slažu spremne, blokirane pa Uskoro
+   - MapsScreen i WizardMapStep prikazuju isti redoslijed i sklopljeno Uskoro
+   - MapsScreen: dupliranje i brisanje blokirane mape pogađaju pravu mapu
+   - kad nijedan scenarij nije spreman, prikazuje se poruka šta igrač može da uradi
+
+.. test:: screenHelp908
+   :id: TEST-screenHelp908
+   :nivo: qa
+   :provjerava: REQ-SW-1446
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/screenHelp908.test.js>`__
+
+   - svaki ekran objašnjava samo sebe, a ekran bez koraka nema objašnjenje
+   - prikazana ponuda je zapamćena, a preskočen obilazak pamti korak
+   - ponuda bez odgovora se ne otvara ponovo kad se partija opet otvori
+   - „?“ stoji uz otvoreno odredište, ne mijenja napredak i vraća fokus
+   - započet obilazak se iz pauze nastavlja od svog koraka ili počinje ispočetka
+
+.. test:: screenMemory1007
+   :id: TEST-screenMemory1007
+   :nivo: qa
+   :provjerava: REQ-SW-1420
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/screenMemory1007.test.js>`__
+
+   - zapis se pamti po sjedištu i briše poslije radnje, poteza i promjene sjedišta
+   - odgovor na zahtjev poslat prije radnje se prikaže, ali se ne pamti
+   - prvi prikaz koristi upravo stigao podatak, osvježavanje ide na server, a isti odgovor zadržava objekat
+   - povratak na ekran odmah crta posljednje podatke, a novi ih zamijene u pozadini
+   - prethodni ekran čeka podatke, najviše koliko i poruka učitavanja
+   - poruka se vidi 400 ms od otvaranja ekrana, a njeno mjesto postoji odmah
+   - svaka stavka menija zna svoj kod i podatke; tuđa država čita javni prikaz
+   - ScreenGate: stari ekran ostaje dok novi ne dobije podatke, bez poruke učitavanja
+
+.. test:: screenPreferences909
+   :id: TEST-screenPreferences909
+   :nivo: qa
+   :provjerava: REQ-SW-1456
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/screenPreferences909.test.js>`__
+
+   - oštećen ili nedostupan zapis vraća podrazumijevano
+   - Podešavanja mijenjaju oba izbora odmah i pamte ih, a kretanje se ne nudi
+   - uz „Samo obavijesti“ novo izdanje stiže kao jedno obavještenje sa vezom
+   - svako slovo u pikselima prati množilac veličine teksta
+
+.. test:: serverTextDiacritics
+   :id: TEST-serverTextDiacritics
+   :nivo: qa
+   :provjerava: REQ-SW-1239
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/serverTextDiacritics.test.js>`__
+
+   - shared tekst konfederacije sa dijakriticima
+   - režim KF: novi i stari tekst daju isti ton
+   - serverski izvori nemaju stari tekst bez dijakritika
+
+.. test:: shareBalance1012
+   :id: TEST-shareBalance1012
+   :nivo: qa
+   :provjerava: REQ-SW-1419
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/shareBalance1012.test.js>`__
+
+   - jedna kasa gore, ostale ravnomjerno dole, i obrnuto
+   - zbir je tačno 100 u cijelim procentima za svaku vrijednost, a kretanje je ravnomjerno
+   - minimum i zaključane kase ne daju, a klizač stane i kaže zašto
+   - kad su sve ostale zaključane, kasa se ne može mijenjati
+   - kasa koja je već ispod minimuma ne daje dalje, a pomjeranjem se diže na minimum
+   - vojske prvo troše neraspoređeni dio, a smanjenje se vraća u njega
+   - decimalni koraci u editoru mapa ostaju bez greške zaokruživanja
+   - Novac: klizač i broj daju isto, priliv se mijenja odmah, a brava i minimum važe
+
+.. test:: sharedRequests924
+   :id: TEST-sharedRequests924
+   :nivo: qa
+   :provjerava: REQ-SW-1405
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/sharedRequests924.test.js>`__
+
+   - istovremeni GET zahtjevi za istu adresu i sjedište dijele jedan poziv; poslije odgovora ide novi
+   - različita sjedišta nikad ne dijele zahtjev u toku ni sačuvan zapis
+   - prekid jednog pozivaca ne prekida dijeljeni zahtjev drugog pozivaoca
+
+.. test:: simulationMapLoadingUi
+   :id: TEST-simulationMapLoadingUi
+   :nivo: qa
+   :provjerava: REQ-SW-1354
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/simulationMapLoadingUi.test.js>`__
+
+   - učitavanje, greška i prazno stanje mape koriste Komandni sto (REQ-SW-1354)
+
+.. test:: softRefreshUi
+   :id: TEST-softRefreshUi
+   :nivo: qa
+   :provjerava: REQ-SW-619
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/softRefreshUi.test.js>`__
+
+   - ugovor mekog osvjezavanja: poll 4 s i poznati koraci
+   - frontend nema hard-reload obrazaca (reload, assign, navigate(0), ...)
+   - wiring: status poll, soft refresh, banner Osvezi odmah, remount sadrzaja
+   - requestTurnRefresh salje isti dogadjaj koji slusa useSeatTurnRefresh
+
+.. test:: stateDefenseDeskUi
+   :id: TEST-stateDefenseDeskUi
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/stateDefenseDeskUi.test.js>`__
+
+   - Odbrana ima isto odredište iz Vojske i Vlade, a povratak čuva kontekst
+   - v.d. ima smjernice i potrošnju
+   - prazan resor u GM-u zadržava raspoloživa prava i oznaku praznog izvještaja
+   - u režimu samo za čitanje postojeći mandat prikazuje podatke i zaključava radnje
+   - povratna adresa dozvoljava samo očekivana odredišta iz iste partije
+   - stara kartica Vojska svoje države vodi na Odbranu → Budžeti vojski i čuva povratak (Issue #787)
+   - Potrošnja u Odbrani otvara Budžeti vojski unutar iste kartice
+   - Pregled: manjak vodi na narudžbu, detalj se otvara desno, a bez prava nema radnji (Issue #888)
+
+.. test:: stateDeskUi
+   :id: TEST-stateDeskUi
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/stateDeskUi.test.js>`__
+
+   - ${mode}: Pregled vodi u grad i Narod, a povratak zadržava filter i fokus
+   - direktan spisak fabrika čuva tačnu fabriku i sortiranje, a izbor države osvježi registar
+   - povratna adresa fabrika radi za konfederaciju i ostaje u istoj partiji
+   - tuđa država ne otvara privatni registar
+   - stari direktni link za članicu konfederacije ostaje samo pregled
+   - greška prvog učitavanja ima ponovni pokušaj i ne prikazuje raniji zapis
+
+.. test:: stateDevelopment1011
+   :id: TEST-stateDevelopment1011
+   :nivo: qa
+   :provjerava: REQ-SW-1424
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/stateDevelopment1011.test.js>`__
+
+   - grafikon ima iste vrijednosti kao pločice, događaje na svom potezu i godine na osi
+   - natpisi ose se ne ponavljaju ni kad je promjena manja od jedinice, a ravna linija ima osu
+   - konfederacija se ne sabira dva puta, a susjedi se čitaju sa mape
+   - klik na pokazatelj mijenja grafikon, a strelice čitaju potez i događaj
+   - prvi potez kaže da trend tek stiže, a egzil zadržava ulaz u Ustanak
+   - događaji države: rat i teritorija članica jesu zajednički, tuđa vlada nije
+
+.. test:: stateDevelopmentEvents1098
+   :id: TEST-stateDevelopmentEvents1098
+   :nivo: qa
+   :provjerava: REQ-SW-1480
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/stateDevelopmentEvents1098.test.js>`__
+
+   - infrastruktura je pokazatelj sa trendom, a jedna decimala pokazuje i sporu promjenu
+   - sadašnja vrijednost je ista kao snimak poteza
+   - rat ne gubi natpis zbog čestih promjena vlade
+   - Hronika daje početak i kraj rata i prekretnice države sa kratkim natpisom
+
+.. test:: stateEconomyDesk
+   :id: TEST-stateEconomyDesk
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/stateEconomyDesk.test.js>`__
+
+   - obračun koristi postojeću računicu za manjak, pokriće i suficit
+   - manjak, detalj, knjiga i povratna adresa rade iz prvog prikaza
+   - nedostupna procjena i potvrda imaju odvojene oznake, a stari URL i prava članice važe
+   - finansije ostaju u istom opsegu pri kasnom odgovoru i osvježenju
+
+.. test:: stateFinanceWorkflow
+   :id: TEST-stateFinanceWorkflow
+   :nivo: qa
+   :provjerava: REQ-SW-1419
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/stateFinanceWorkflow.test.js>`__
+
+   - nacrt računa iste minimume, a transfer čuva zbir kasa
+   - nacrt preživi prelazak u Obaveze i odbijeno čuvanje, a izlazak se potvrđuje
+   - članica može čitati raspodjelu bez komandi za izmjenu
+   - prenos između kasa se otvara odmah, bez biranja kase (#1110)
+   - vlasnik konfederacije može ponoviti odbijen prenos i potvrditi ga
+   - iz dosijea kredita povratak vraća vrstu, period i izabranu stavku Knjige
+
+.. test:: stateIndicators905
+   :id: TEST-stateIndicators905
+   :nivo: qa
+   :provjerava: REQ-SW-1445
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/stateIndicators905.test.js>`__
+
+   - susjed je konfederacija umjesto članice, a sopstvena sila nije susjed
+   - istorija i sadašnja vrijednost su iste kao u statistici, a prosjek broji i odnos 0
+   - promjena ima smjer i riječ, a prvi potez nema nulu
+   - sa mnogo zadataka pokazatelji su jedan red, a puna vrijednost ostaje u nazivu
+
+.. test:: stateLabelContrastUi
+   :id: TEST-stateLabelContrastUi
+   :nivo: qa
+   :provjerava: REQ-SW-956
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/stateLabelContrastUi.test.js>`__
+
+   - sekundarne oznake države i fokus imaju kontrast u Standardnoj i Roza temi
+
+.. test:: stateNameMetaUi
+   :id: TEST-stateNameMetaUi
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/stateNameMetaUi.test.js>`__
+
+   - red ispod imena: konfederacija sa brojem članica, članica, tvoja država
+
+.. test:: stateSectionDetailsRender
+   :id: TEST-stateSectionDetailsRender
+   :nivo: qa
+   :provjerava: REQ-SW-1345
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/stateSectionDetailsRender.test.js>`__
+
+   - Narod ima pokazatelje i putanju za univerzitet; bez gradova prikazuje prazno stanje
+   - Komandni Narod prikazuje izvještaje i čuva izbor na staroj adresi education
+   - Gradovi: pločica ima zasebnu vezu i akciju glavnog grada; okupacija blokira akciju
+   - Gradovi: kolona Univerzitet, filteri i minimalni nivo univerziteta (REQ-SW-1345, #848)
+   - Vojske: popuna, aktivni i rezervni vojnici, bitke i link; prazne vojske imaju poruku
+   - Diplomatska forma bira primaoca iz reda i čuva postojeći podrazumijevani izbor
+   - nedostupni vojni detalji ne prikazuju lazno Van bitke ili nultu popunu
+
+.. test:: stateShellRender
+   :id: TEST-stateShellRender
+   :nivo: qa
+   :provjerava: REQ-SW-621, REQ-SW-622, REQ-SW-623, REQ-SW-624
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/stateShellRender.test.js>`__
+
+   - zaglavlje, navigacija i svaka sekcija se renderuju bez greške
+   - Pregled (REQ-SW-622): odluke, novac, trendovi, mini mapa i ratovi/odnosi sa stvarnim podacima
+   - Ekonomija (REQ-SW-623): svaka tema se renderuje sa stvarnim finansijama, stari ?view= radi
+   - Vlada (REQ-SW-624): odluke sa akcijama, sto kabineta, istorija resora i kandidati sa stvarnim podacima
+   - vlasnik članice pristupa pregovorima kroz Odnose bez GM alata
+
+.. test:: stateUniversityFocusUi1095
+   :id: TEST-stateUniversityFocusUi1095
+   :nivo: qa
+   :provjerava: REQ-SW-1479
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/stateUniversityFocusUi1095.test.js>`__
+
+   - svi otključani su izabrani, jedan se može izostaviti, a brzo usmjerenje ide na ostale
+   - broj univerziteta
+
+.. test:: statesRegistry897
+   :id: TEST-statesRegistry897
+   :nivo: qa
+   :provjerava: REQ-SW-1442
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/statesRegistry897.test.js>`__
+
+   - sortiranje ne razdvaja republike od konfederacije, a važi i unutar grupe
+   - odnos i status dolaze iz zapisa Odnosa
+   - igrač ima šest kolona, a budžet i vojska se dodaju i pamte
+   - pretraga bez kvačica nalazi sklopljenu republiku, otvara grupu i bira nju
+   - adresa sa republikom otvara njenu grupu, a GM vidi sve kolone
+
+.. test:: statisticsChronicleAtlas
+   :id: TEST-statisticsChronicleAtlas
+   :nivo: qa
+   :provjerava: REQ-SW-1080, REQ-SW-1081, REQ-SW-1318
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/statisticsChronicleAtlas.test.js>`__
+
+   - adresa statistike čuva period, a nepoznate i stare kartice vraća na Države i sve poteze (REQ-SW-1318)
+   - svaki pokazatelj države ima jedinicu za osu, legendu i tabelu
+   - legenda prati izabrani potez, a tastatura ga pomjera u granicama grafikona
+   - grafikon ima jedinicu u nazivu, legendu sa vrijednostima i fokus za tastaturu; tabela iste brojeve
+   - filteri i izdanje hronike su u adresi; Središte i hronika poslije poteza vode na tačno izdanje
+   - traka čitača imenuje izdanje i gasi prelaz na krajevima arhive
+
+.. test:: statisticsChronicleUi
+   :id: TEST-statisticsChronicleUi
+   :nivo: qa
+   :provjerava: REQ-SW-631
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/statisticsChronicleUi.test.js>`__
+
+   - scope 45 nema starih klasa ni inline width/height/left
+   - paneli na GamePanel; arhiva je vremenska linija
+
+.. test:: statisticsDeskWorkflow
+   :id: TEST-statisticsDeskWorkflow
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/statisticsDeskWorkflow.test.js>`__
+
+   - grafikon prikazuje prekid i tri različita podatka, a fokus naglašava odgovarajuću seriju
+   - period i tabela ostaju u adresi uz poređenje i čuvaju iste brojke kao ulazne serije
+
+.. test:: statisticsEvents921
+   :id: TEST-statisticsEvents921
+   :nivo: qa
+   :provjerava: REQ-SW-1459
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/statisticsEvents921.test.js>`__
+
+   - početni izbor je moja država i pet najjačih suparnika, bez nule i svoje konfederacije
+   - oznake prate države na grafikonu, a bliske se spajaju u jednu sa brojem
+   - izbor prati pokazatelj dok igrač ne izabere, a sačuvan izbor ima prednost
+   - fokus na oznaci kaže šta se desilo, a oznake se mogu isključiti
+
+.. test:: statisticsStatesAddress
+   :id: TEST-statisticsStatesAddress
+   :nivo: qa
+   :provjerava: REQ-SW-1080, REQ-SW-1459, REQ-SW-1294
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/statisticsStatesAddress.test.js>`__
+
+   - promjena pokazatelja ostaje u adresi, a ista adresa otvara isti prikaz bez izmjene liste država
+   - kartica Države nema vojsku po kategorijama; ona je na svojoj kartici sa državom u adresi (Issue #757)
+   - nepoznat pokazatelj i izbačena država daju poene vojske i najjaču državu, a lista ne dobija nepostojeći ID
+   - izdvajanja za vojsku su pokazatelj grupe Vojska sa istorijom, a stara adresa Izdvajanja vodi na njih (REQ-SW-1294)
+   - Statistika nema karticu Pregled: bez kartice i sa starom adresom ?tab=overview otvara Države (Issue #758)
+
+.. test:: stylesConsolidation
+   :id: TEST-stylesConsolidation
+   :nivo: qa
+   :provjerava: REQ-SW-593, REQ-SW-620, REQ-SW-1234
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/stylesConsolidation.test.js>`__
+
+   - nijedna boja nije tvrdo upisana van fajlova tokena
+   - nijedan CSS fajl nije veci od 200 linija
+   - global.css i komanda.css uvoze svaki CSS fajl tacno jednom i samo postojece
+   - roza tema mijenja samo postojece tokene
+   - stari CSS tokeni nisu dozvoljeni van fajlova tokena
+   - LoadingState i ErrorState postoje u UI kitu
+   - ekrani Države, Gradovi i Vojske ne prelijevaju vodoravno (REQ-SW-1234)
+
+.. test:: tabPanelsUi
+   :id: TEST-tabPanelsUi
+   :nivo: qa
+   :provjerava: REQ-SW-571
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/tabPanelsUi.test.js>`__
+
+   - kartice rata i bitke: veza kartice i panela u svakom prikazu
+   - filteri UN-a i način nabavke su filteri, ne kartice
+
+.. test:: tenderBuyerSwitchUi
+   :id: TEST-tenderBuyerSwitchUi
+   :nivo: qa
+   :provjerava: REQ-SW-1203
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/tenderBuyerSwitchUi.test.js>`__
+
+   - sporo osvježavanje: tenderi prethodnog kupca se ne vide pod novim
+   - obrnut redoslijed odgovora i povratak na prvog kupca
+   - otvorena forma, nacrt i vojska ne prelaze na novog kupca
+   - ishod raspisivanja za prethodnog kupca ne dira formu novog, a povratak ga vidi
+   - ponude i pregovori: zaglavlje i podaci prate kupca i kad odgovori stignu obrnuto
+
+.. test:: tenderLimitsUi1100
+   :id: TEST-tenderLimitsUi1100
+   :nivo: qa
+   :provjerava: REQ-SW-1487
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/tenderLimitsUi1100.test.js>`__
+
+   - apsolutni maksimum i granica se vide odmah, a stanje na tržištu stiže sa servera
+   - nemoguć uslov se označi dok se kuca i ne šalje se, a moguć prolazi
+   - poruka razlikuje model preko granice, iznad znanja firmi, poseban i gotov model
+   - provjera forme prati kategoriju i prikaz se zaokružuje naniže
+   - ponuda za poseban model kaže koliko je preko granice i koliko je izrada skuplja
+
+.. test:: transitions1003
+   :id: TEST-transitions1003
+   :nivo: qa
+   :provjerava: REQ-SW-1415
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/transitions1003.test.js>`__
+
+   - trajanja u JavaScriptu su ista kao tokeni
+   - linija kreće sa mjesta prethodne kartice; drugi red i smanjeno kretanje je ne pokreću
+   - sadržaj ulazi iz smjera kartice, bez pomaka kad bi otvorio klizač
+   - zatvoren dijalog je odmah zatvoren i kad pokret nije dostupan
+   - slika izlaska gubi sve oznake po kojima se traži otvoren prozor
+
+.. test:: treatyOfferAnswer
+   :id: TEST-treatyOfferAnswer
+   :nivo: qa
+   :provjerava: REQ-SW-681
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/treatyOfferAnswer.test.js>`__
+
+   - AI drzava odgovara u sljedecem potezu i igrac dobija tacno jednu depesu
+
+.. test:: turnFocusUi
+   :id: TEST-turnFocusUi
+   :nivo: qa
+   :provjerava: REQ-SW-1190
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/turnFocusUi.test.js>`__
+
+   - prelazni ekran daje fokus dugmetu Nastavi i vraća ga otvaraču
+   - kada zamjena sadržaja ukloni ili isključi otvarač, fokus ide na sadržaj partije
+   - dosije otvoren ispod prelaza dobija fokus poslije njega, a već otvoren drugi prozor ga ne gubi
+   - tasteri prelaza: nastavak, zadržavanje sažetka i zadržan taster
+   - zadržan Enter ne aktivira dugme poteza koje je dobilo fokus nazad
+   - ekrani imaju naziv i opis, vidljivo dugme Nastavi i samo jednu najavu obrade
+   - obrada prikazuje stvarni prelaz i označava samo potvrđenu fazu
+
+.. test:: turnMomentUi890
+   :id: TEST-turnMomentUi890
+   :nivo: qa
+   :provjerava: REQ-SW-1439
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/turnMomentUi890.test.js>`__
+
+   - trenutak ide prije Hronike, a Enter, Esc i klik ga zatvaraju i vraćaju fokus
+   - Hronika čeka da se trenutak zatvori
+   - osvježena stranica ne ponavlja trenutak, a nepročitan potez ga pokazuje
+   - bez trenutka, uz grešku i u tutorijalu potez teče kao i ranije
+   - tastatura, dug spisak država i trajanje ulaska
+
+.. test:: turnReloadControl
+   :id: TEST-turnReloadControl
+   :nivo: qa
+   :provjerava: REQ-SW-1213
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/turnReloadControl.test.js>`__
+
+   - SP: dok se novi potez učitava ni dugme ni tastatura ne šalju još jedan, a poslije učitavanja šalju
+   - MP: spremnost za naredni potez se ne šalje prije nego što se on učita
+   - ${mode}: neuspjelo učitavanje nudi ponovni pokušaj i ne zaključava kontrolu
+   - učitavanje bez odgovora ističe, pa se može ponoviti
+   - potez koji je već odigran u drugom prozoru učitava se umjesto da se pošalje ponovo
+   - potez koji stigne tokom učitavanja ne ostavlja kontrolu zaključanu
+
+.. test:: turnReplayFlow881
+   :id: TEST-turnReplayFlow881
+   :nivo: qa
+   :provjerava: REQ-SW-1378
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/turnReplayFlow881.test.js>`__
+
+   - novine stignu prve, ali se otvaraju tek kada igrač nastavi poslije prikaza
+   - „Ponovi potez“ pušta iste promjene i ostaje otvoreno do zatvaranja
+   - klik na mapu prekida kretanje i zadržava konačno stanje
+   - potez bez promjene na mapi i greška učitavanja mape puštaju novine odmah
+   - smanjeno kretanje: novine odmah, a ponavljanje pokazuje konačno stanje
+   - tokom tutorijala se prikaz ne otvara sam
+
+.. test:: turnReportUi880
+   :id: TEST-turnReportUi880
+   :nivo: qa
+   :provjerava: REQ-SW-1383
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/turnReportUi880.test.js>`__
+
+   - poslije Hronike slijedi izvještaj, ostaje otvoren i ne otvara dosije preko sebe
+   - nedovršen izvještaj se poslije osvježavanja otvara ponovo, zatvoren ne
+   - bez novog izdanja izvještaj ne čeka, a vijesti kažu da izdanje nije stiglo
+   - prvi potez: prije njega stoji objašnjenje, a poslije njega se izvještaj otvara
+   - bez izvještaja ostaju kratki sažetak i dosije, kao i do sada
+   - GM partija nema izvještaj, a tutorijal ga ne otvara sam
+   - više država: zbir na prvoj kartici, a svaka država posebno
+   - izvještaj se otvara samo za potez koji igrač još nije vidio
+
+.. test:: turnSteps904
+   :id: TEST-turnSteps904
+   :nivo: qa
+   :provjerava: REQ-SW-1454
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/turnSteps904.test.js>`__
+
+   - server javlja korake redom prikaza, a poruka nosi samo naziv grupe
+   - stanje partije nosi korak samo dok traju odluke
+   - korak je vidljiv, a čitač ekrana ga ne izgovara
+   - poslije deset sekundi stoji napomena da obrada traje duže
+
+.. test:: turnTransitionUi
+   :id: TEST-turnTransitionUi
+   :nivo: qa
+   :provjerava: REQ-SW-577, REQ-SW-619
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/turnTransitionUi.test.js>`__
+
+   - prelazni ekran: naslov, datum i promjene svih drzava u GM-u
+   - igrac vidi samo promjene svojih drzava, najvise MAX\_CHANGES
+   - preskakanje i trajanje prelaza
+   - frontend nema hard-reload poziva (detaljnije u softRefreshUi.test.js, REQ-SW-619)
+
+.. test:: uiKitButtons
+   :id: TEST-uiKitButtons
+   :nivo: qa
+   :provjerava: REQ-SW-618
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/uiKitButtons.test.js>`__
+
+   - jsx ne koristi className button kit (primary/secondary/ghost/danger)
+   - CSS nema selektora .button ni .panel-grid
+   - GameButton je izvor dugmadi UI kita
+
+.. test:: uiKitStatesUi
+   :id: TEST-uiKitStatesUi
+   :nivo: qa
+   :provjerava: REQ-SW-952
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/uiKitStatesUi.test.js>`__
+
+   - zauzeto dugme zadržava fokus, najavljuje rad i ne izvršava radnju
+   - obično, isključeno i link dugme rade kao ranije
+   - tabela: smjer sortiranja, izabran red, brojevi, dugo ime i vidljivo zaglavlje
+   - prazan rezultat filtera nudi izlaz i najavljuje se, obična praznina ne
+   - polje forme povezuje labelu, pomoć i grešku, a čuva svojstva kontrole
+   - stanje prikaza: već učitani podaci ostaju pri osvježavanju i grešci
+   - ViewState: uloge za čitač ekrana, ponovni pokušaj i odloženo računanje sadržaja
+   - glavni panel: ugao i mreža ne sijeku sam element
+   - pregled komponenti prikazuje sva stanja
+
+.. test:: uiMigrationAuditUi
+   :id: TEST-uiMigrationAuditUi
+   :nivo: qa
+   :provjerava: REQ-SW-1130, REQ-SW-1132, REQ-SW-1133
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/uiMigrationAuditUi.test.js>`__
+
+   - nijedan fajl sa kodom u frontendu nema više od 200 linija
+   - stilovi ne animiraju "all": prelaz navodi svojstva koja se mijenjaju
+   - sistemsko smanjeno kretanje gasi animacije u cijeloj igri
+   - učitavanje i ponovni pokušaj imaju dijakritiku u cijelom frontendu
+   - Samostalna i Mrežna igra: države bez igrača vodi njihova vlada, ne "AI"
+   - ljuske stranica Središta koriste ijekavicu sa dijakritikom
+
+.. test:: uiModulesUi
+   :id: TEST-uiModulesUi
+   :nivo: qa
+   :provjerava: REQ-SW-1364, REQ-SW-1472, REQ-SW-1477
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/uiModulesUi.test.js>`__
+
+   - red registra prvo kaže rat i šta čeka odgovor, a tuđa država ne čeka mene
+   - posljedice odgovora prate pravila igre, a zaglavlja kolona pokrivaju svako sortiranje
+   - GM gornja traka ima svako odredište punog lijevog menija
+   - stalna traka ima odredišta bez menija i čuva direktnu ponudu
+   - Konfederacija je stalna kartica za konfederaciju i članicu, a država bez članstva je nema (REQ-SW-1477)
+
+.. test:: uiTransitions902
+   :id: TEST-uiTransitions902
+   :nivo: qa
+   :provjerava: REQ-SW-1400
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/uiTransitions902.test.js>`__
+
+   - ks-tokens definiše tokene trajanja kratkih prelaza (#902)
+   - ks-controls animira samo boju, ivicu, opacity i transform uz prefers-reduced-motion (#902)
+   - vodič Komandni sto dokumentuje pravilo kratkih prelaza (#902)
+
+.. test:: uiVariantContrastUi
+   :id: TEST-uiVariantContrastUi
+   :nivo: qa
+   :provjerava: REQ-SW-951, REQ-SW-1472, REQ-SW-1284
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/uiVariantContrastUi.test.js>`__
+
+   - kontrast teksta, radnje, fokusa i statusa: ${mode}
+   - primarna radnja, izbor i fokus koriste svoje uloge u baznim komponentama
+
+.. test:: unDeskWorkflow
+   :id: TEST-unDeskWorkflow
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/unDeskWorkflow.test.js>`__
+
+   - Rezolucije prvo prikazuju neprijavljeni glas i čuvaju dosije sa predatim glasom
+   - zatvaranje glasanjem otvara rezultat iste rezolucije i uklanja komande
+   - posmatrač vidi rezultat bez glasa, arhiva i važeće odluke su odvojene
+   - depeša otvara tačan dosije, a povratak ponovo otvara ladicu na istom filtru
+   - potvrda glasa ostaje u HUD-u kad naknadno stigne stari odgovor
+   - prazan UN zadržava pristup Trezoru i Nadzoru
+   - Pregled je ulazni ekran: glasa se na kartici, a dosije vodi na tačno glasanje (Issue #895)
+   - kad se ništa ne glasa, ulaz nudi novi predlog i posljednje odluke; posmatrač nema radnje
+
+.. test:: unEntryImpact895
+   :id: TEST-unEntryImpact895
+   :nivo: qa
+   :provjerava: REQ-SW-1412
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/unEntryImpact895.test.js>`__
+
+   - taksa: izmjena mijenja staru stopu, a ne sabira se sa njom, i ukidanje je vraća na nulu
+   - ciljano pravilo pogađa samo navedenu članicu, a prag kaže da li bi odmah bio prekršen
+   - mjere: pomoć i zabrana važe samo za navedene, a na snazi su vidljive kao obaveza
+   - prijem članice pokazuje novi prag glasova
+
+.. test:: unMembershipExpulsion
+   :id: TEST-unMembershipExpulsion
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/unMembershipExpulsion.test.js>`__
+
+   - server odbija isključenje bez važeće ciljane policy rezolucije (poruka sa kvačicama)
+   - server dopušta isključenje kada postoji usvojena važeća rezolucija ciljana na članicu
+   - pomoćna funkcija resolveMemberExpulsionResolutions preferira server i fallbackuje na rezolucije
+   - na igračevoj državi u SP/MP ostaje samo Istupanje bez menija Još i bez Isključenja
+   - tuđa članica bez važeće rezolucije ima onemogućeno Isključenje u meniju Još sa razlogom i Esc vraća fokus
+   - tuđa članica sa važećom rezolucijom: Još -> Isključenje -> potvrda sa kvačicama -> Esc vraća fokus, Potvrdi izvršava
+   - GM mod zadržava i Istupanje i meni Još (bez gubitka radnji)
+
+.. test:: unNavigationUi
+   :id: TEST-unNavigationUi
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/unNavigationUi.test.js>`__
+
+   - UN adresa prihvata samo postojeće sekcije i zadržava filtere arhive
+   - direktan link na praznu arhivu renderuje aktivni tab i pripadajući panel
+
+.. test:: universityDirectoryAccess
+   :id: TEST-universityDirectoryAccess
+   :nivo: qa
+   :provjerava: REQ-SW-1194
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/universityDirectoryAccess.test.js>`__
+
+   - tabela: link samo za svoj grad i grad članice konfederacije koju igrač vodi
+   - kartice: tuđi univerzitet je informativan, bez linka
+   - zaglavlje grada na svakoj kartici vraća na isti filtrirani imenik
+   - greška učitavanja grada vraća na imenik iz kojeg je grad otvoren
+
+.. test:: warDeclaration886
+   :id: TEST-warDeclaration886
+   :nivo: qa
+   :provjerava: REQ-SW-1392
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/warDeclaration886.test.js>`__
+
+   - pregled ništa ne mijenja, niti ga drugi čitalac vidi dok traje, a daje iste posljedice kao objava
+   - promijenjeno stanje vraća nov pregled umjesto rata, a tek njegova potvrda objavljuje rat
+   - mirovni pakt zaključava objavu istim razlogom kojim je server odbija
+   - pregled traži vlasništvo nad našom stranom
+   - nepoznata snaga ostaje nepoznata, a članica se ne broji uz svoju konfederaciju
+   - igrač bira samo protivnika, vidi posljedice i potvrđuje na zasebnom koraku
+   - posmatrač vidi zaključanu objavu, a GM zadržava obrazac sa dvije strane
+   - saveznik na našoj strani nije rizik, a UN se pominje samo uz pravilo ili otvoreno glasanje
+
+.. test:: warDeskWorkflow
+   :id: TEST-warDeskWorkflow
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/warDeskWorkflow.test.js>`__
+
+   - registar aktivnih ima direktnu ponudu i pamti opseg, pretragu, redoslijed i rat
+   - link na završeni sporazum otvara samo traženi dokument i arhivu bitaka
+   - posmatrač nema komande bitke, a stara adresa čuva selekciju i kameru mape
+   - vojska ima tačan povratak iz svake bitke, a ponuda mira čuva kontekst
+   - stara direktna ponuda mira posmatraču ne otvara obrazac
+
+.. test:: warDossier917
+   :id: TEST-warDossier917
+   :nivo: qa
+   :provjerava: REQ-SW-1451
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/warDossier917.test.js>`__
+
+   - pobjednik bitke je strana u ratu, a teritorija ide strani koja ju je uzela
+   - duži rat prikazuje posljednjih osam bitaka i vezu do ranijih
+   - jedna tabela čuva komade i poene obje strane, UN i učesnike
+   - zemlja druge strane se broji sa mape, sa članicama konfederacije
+   - zaglavlje rata koristi istu teritoriju kao tok rata
+
+.. test:: warFactStrip875
+   :id: TEST-warFactStrip875
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/warFactStrip875.test.js>`__
+
+   - traka činjenica u Komandnom stolu izostavlja duple gubitke i ne siječe vrijednosti (#875)
+
+.. test:: warScreensRender
+   :id: TEST-warScreensRender
+   :nivo: qa
+   :provjerava: REQ-SW-958
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/warScreensRender.test.js>`__
+
+   - naslov, prazan filter, status rata i povratak na mapu kao tekst
+   - spisak ratova: naslov bez imena partije, filter statusa sa brojem, registar i prazan filter
+   - detalj rata: putanja, strane, status uz boju, činjenice u jednom redu i bitke koje nose ?from=
+   - pregovori: ponuda koja čeka moj odgovor ima status, rok i radnje kao tekst
+
+.. test:: warThreats893
+   :id: TEST-warThreats893
+   :nivo: qa
+   :provjerava: REQ-SW-1441
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/warThreats893.test.js>`__
+
+   - ocjena: prvo odnos, pa javna snaga; nepoznata snaga ne ulazi, a savez i pakt je spuštaju
+   - korak: pakt dok je odnos podnošljiv, odbrana uz neprijateljstvo ili rat, ništa uz dobar odnos
+   - server: susjed sa odnosom i sporazumima, savez bez roka i ugovori u naredna četiri poteza
+   - u miru se ekran otvara na prijetnjama sa razlogom, a arhiva ostaje dostupna
+   - uz rat ekran ostaje registar, prijetnje su kartica, a posmatrač ih nema
+   - bez susjeda i bez države postoji smisleno prazno stanje
+
+.. test:: weaponArtVariantsUi
+   :id: TEST-weaponArtVariantsUi
+   :nivo: qa
+   :provjerava: REQ-SW-1332, REQ-SW-1340, REQ-SW-1464
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/weaponArtVariantsUi.test.js>`__
+
+   - ista kategorija dobija različite siluete, a isti artikl uvijek istu
+   - svih sedam kategorija ima tri različite slojevite siluete (REQ-SW-1340)
+   - preliv svake siluete ima svoj id, a sve kategorije koriste poznate klase (REQ-SW-1464)
+
+.. test:: worldDiplomacyUi
+   :id: TEST-worldDiplomacyUi
+   :nivo: qa
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/worldDiplomacyUi.test.js>`__
+
+   - stara adresa matrice otvara kartu s istom državom, a sporazumi imaju svoju karticu
+   - karta otvara javne odnose izabrane države i čuva izbor kroz kartice
+   - poređenje država radi i kada partija nema mapu
+   - karta počinje državom iz HUD-a i zadržava javne ocjene prema drugim državama
+   - intenzitet nijanse raste od slabe do jake vrijednosti za oba znaka
+   - karta Svijeta i ekran Odnosi daju iste nazive nivoa i legenda pokriva svih pet nivoa
+
+.. test:: worldDirectoryDesk
+   :id: TEST-worldDirectoryDesk
+   :nivo: qa
+   :provjerava: REQ-SW-1391
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/worldDirectoryDesk.test.js>`__
+
+   - države skrivaju tuđi egzil, a javni pregled vraća isti označeni red
+   - veliki registar gradova čuva filter, sortiranje i tačan red pri povratku
+   - grad iz mape zadržava kameru i otvara tačan stari URL
+   - pregled grada otvara radni panel s fokusom i čuva kontekst povratka na mapu
+   - brza odluka iz pregleda bira ugroženu fabriku i otvara njene komande
+   - univerzitet u gradu članice otvara isti univerzitet uz plaćanje konfederacije
+   - posmatrač vidi javni zapis i podatke inženjera bez putanje do tuđe fabrike
+   - grad
+   - inženjer
+   - prazan rezultat se može očistiti bez gubitka sortiranja
+
+.. test:: worldFactories877
+   :id: TEST-worldFactories877
+   :nivo: qa
+   :provjerava: REQ-SW-1388
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/worldFactories877.test.js>`__
+
+   - igrač počinje od svojih fabrika, a zbir i pristup prate opseg
+   - izbor stoji u adresi, a fabrika i država vraćaju na isti red
+   - stara adresa sa državom ili pretragom prikazuje sve fabrike, a GM nema opseg
+   - prazan opseg i prazan filter nude izlaz
+   - Fabrike imaju svoju stavku u Svijetu

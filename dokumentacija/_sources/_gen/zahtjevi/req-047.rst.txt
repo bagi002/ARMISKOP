@@ -1,0 +1,128 @@
+REQ-047 · Ministar odbrane
+==========================
+
+.. req:: Ministar odbrane
+   :id: REQ-047
+   :status: In Review
+   :layout: zahtjev
+
+   Ministar odbrane moze da rasporedjuje vojnu kasu na budzete vojski prema zahtjevima, pravi vojsku kada drzava nema nijednu ili kada front nije pokriven, ukljucuje i usmjerava generale vojski i gradi vazduhoplovne baze. Svaka radnja je posebna opcija mandata.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Opcije mandata ministra odbrane
+   :id: REQ-SW-403
+   :status: In Review
+   :refines: REQ-047
+
+   Funkcija "defense" ima cetiri opcije mandata sa prekidacem i parametrima (opis parametara za formu): defense.createArmy, defense.generals, defense.airBases i defense.armyBudgets. Ukljucena opcija radi i bez ministra (vrsilac duznosti). Obracun ide posle upisanog poteza, posle sjednice kompanija, a prije generala, tim redom; svaka opcija radi sa svjezim stanjem i pise izvjestaj (radnje, preskoceno, potroseno). Greska opcije ili drzave ne obara potez.
+
+.. sreq:: Zahtjevi vojski za budzet
+   :id: REQ-SW-404
+   :status: In Review
+   :refines: REQ-047
+   :pominje: REQ-SW-399
+
+   Za svaku vojsku drzave ministar uzima zahtjev iz obracuna generala (REQ-SW-399): obavezno (plate, odrzavanje, rate po potezu), popuna (manjak formacijske tablice po trzisnoj cijeni) i rast (snaga za ciljeve napada). Vojska bez generala dobija isti obracun od ministra. Prioritet vojske je 1, puta tezina rata (podrazumijevano 3) za vojsku drzave u ratu i puta tezina napada (podrazumijevano 2) za vojsku sa ciljem napada, zauzimanja ili oslobadjanja.
+
+.. sreq:: Raspodjela vojne kase na vojske
+   :id: REQ-SW-405
+   :status: In Review
+   :refines: REQ-047
+   :pominje: REQ-SW-414
+
+   defense.armyBudgets dijeli kasu Vojska jednom u ciklusu (podrazumijevano 4 poteza) i pri rebalansu: promjena skupa neprijatelja drzave (pocetak ili kraj rata), nova ili obrisana vojska, vojska ciji budzet ne pokriva obaveze sledeceg obracuna, ili premijer je u ovom potezu primijenio novi budzet vlade (REQ-SW-414). Ocekivani vojni priliv po potezu dijeli redom: obavezno svih vojski, popuna vojski u ratu, popuna ostalih, rast srazmjerno prioritetu; popuna i rast se rasporedjuju na poteze ciklusa, a ostatak ide vojskama po prioritetu. Nerasporedjeni dio zadrzava najmanje zadati procenat (podrazumijevano 5%), a vise dok se gradi baza (cijena baze kroz ciklus). Rezultat su cijeli procenti priliva vojski (zbir do 100 minus nerasporedjeno). Kada je ukljucen prenos, visak nerasporedjenog dijela (iznad rezerve za bazu i minimalnog procenta) odmah se prenosi vojskama istim redom: manjak za obaveze, popuna, rast. Novac se nikad ne uzima vojskama.
+
+.. sreq:: Pravljenje vojske
+   :id: REQ-SW-406
+   :status: In Review
+   :refines: REQ-047
+   :pominje: REQ-SW-766
+
+   defense.createArmy pravi najvise jednu vojsku po potezu, do zadatog najveceg broja vojski drzave, kada drzava (osim UN-a) nema nijednu vojsku ili, ako je ukljuceno pokrivanje fronta, kada drzava granici sa neprijateljem koga ne pokriva cilj nijedne vojske, a scenario mape predvidja jos vojski (REQ-SW-766). Cilj pokriva neprijatelja kada je vojska bez ciljeva, ima odbranu cijele drzave, odbranu granice ili napad na tu drzavu, ili zauzimanje grada koji ona drzi. Nova vojska se zove "Vojska <drzava>", a ako to ime postoji "<N>. vojska <drzava>"; ima bazni grad (glavni grad) i samo Rezervu.
+
+.. sreq:: Ukljucivanje i usmjeravanje generala
+   :id: REQ-SW-407
+   :status: In Review
+   :refines: REQ-047
+   :pominje: REQ-SW-637, REQ-SW-475, REQ-SW-474
+
+   defense.generals (kad je enableGenerals ukljucen, podrazumijevano da) ukljucuje svih osam opcija generala sa podrazumijevanim parametrima na vojskama na kojima GM jos nije dirao nijednu opciju generala. Nova vojska iz defense.createArmy dobija generala odmah u istom potezu (REQ-SW-637). Ministar postavlja ciljeve samo vojskama bez ciljeva ili sa ciljevima koje je sam postavio; svaka izmjena ciljeva od strane GM-a preuzima tu vojsku. Ciljevi iz ratova: svaki neprijatelj ide najblizoj vojsci (bazni grad do najblizeg grada neprijatelja); kada je drzava napadac (strana A) ili kada kontranapada (REQ-SW-475), cilj je napad do zadatog procenta teritorije, inace odbrana granice; priprema napada na metu rata koji premijer sprema (REQ-SW-474); oslobadjanje kada drzava ima okupirane gradove, i to vojsci ciji je bazni grad najblizi nekom okupiranom gradu; na kraju uvijek odbrana cijele drzave sa zadatom rezervom. Redoslijed: odbrana granica, napadi, priprema, oslobadjanje, odbrana drzave. Lista se mijenja samo kada se razlikuje od postojece.
+
+.. sreq:: Gradnja vazduhoplovnih baza
+   :id: REQ-SW-408
+   :status: In Review
+   :refines: REQ-047
+
+   defense.airBases trazi granicne celije drzave koje nisu u radijusu baze nijednog svog grada ni svoje baze. Sa "samo granica prema prijetnji" (onlyAtWar) u ratu gleda granicu prema neprijateljima; u miru gleda granicu prema jednom najgorem susjedu: odnos <= -20 ili meta rata kojeg premijer sprema (warPlan). Bez tog prekidaca gleda sve strane granice. Kada je nepokrivenih celija bar zadati broj, bira svoju celiju van grada, bez baze i bar 30 km od celija prijetnje (u ratu: neprijatelja), koja pokriva najvise takvih celija, i gradi bazu postojecim putem gradnje (cijena iz nerasporedjenog dijela kase Vojska), najvise zadati broj po potezu. Bez novca radnja je preskocena.
+
+.. sreq:: Pregled ministra odbrane i ekran
+   :id: REQ-SW-409
+   :status: In Review
+   :refines: REQ-047
+   :pominje: REQ-SW-1299
+
+   Mandat funkcije "defense" za svaku opciju vraca pregled "sta bih uradio sledeceg poteza" (isti planeri bez upisa). Panel funkcije u vladi prikazuje za opcije sa opisom parametara formu parametara (broj ili prekidac), pregled i izvjestaj proslog poteza; raspodjela prikazuje zahtjev i predlozeni procenat svake vojske. Kartica General oznacava ciljeve koje je postavio ministar. Na Komandnom stolu uređivanje koristi radnu stranicu po REQ-SW-1299.
+
+.. sreq:: Raspored jedinica izmedju vojski i brisanje prazne vojske
+   :id: REQ-SW-451
+   :status: In Review
+   :refines: REQ-047
+
+   Nova opcija ministra odbrane defense.armyBalance (izmedju pravljenja vojske i generala) sa parametrima "Prebacuje jedinice u slabu vojsku", "Vojska treba bar" (2 jedinice), "Davalac zadrzava bar" (4 jedinice) i "U miru brise praznu vojsku". Vojsci sa manje jedinica od praga prebacuje slobodne jedinice najviseg nivoa (aktivna zona, bez bitke i formiranja) iz vojske sa najvise jedinica dok davalac ima vise od svog praga, istim tokom kao GM. U miru brise vojsku bez jedinica, naoruzanja, aktivnih ugovora, ponuda i tendera (nikad posljednju; u miru se prazna vojska ne puni); novac vojske prvo prelazi u vojsku sa najvise jedinica, a mandat generala brisane vojske se brise.
+
+.. sreq:: Kontranapad branioca
+   :id: REQ-SW-475
+   :status: In Review
+   :refines: REQ-047
+
+   Opcija defense.generals ima parametre "Kontranapad kada je drzava jaca" (podrazumijevano ukljuceno) i "Kontranapad pri snazi bar" (podrazumijevano 150% neprijatelja). Snaga je odnos zbira vojnih poena svojih drzava i zbira poena svih neprijatelja u poslednjem upisanom potezu. Kada drzava nije napadac, a odnos dostize prag, vojska dodijeljena neprijatelju dobija cilj napada (do zadatog procenta teritorije) umjesto odbrane granice; zapoceti kontranapad ministar zadrzava dok je odnos bar 100%. Napomena izvjestaja navodi odnos snaga.
+
+.. sreq:: Odnos snaga ministra odbrane po poenima i ljudstvu
+   :id: REQ-SW-505
+   :status: In Review
+   :refines: REQ-047
+   :pominje: REQ-SW-475, REQ-SW-503
+
+   Ministar odbrane racuna odnos snaga svojih drzava prema neprijateljima (REQ-SW-475) i po vojnim poenima i po ljudstvu jedinica vojski. Za odluku o kontranapadu vazi slabiji od ta dva odnosa (napada se samo kada je drzava jaca po oba); bez podataka o ljudstvu vazi odnos poena. Biljeska ciljeva navodi oba odnosa ("poeni X%, ljudstvo Y%"). Popuna i rast vojski u raspodjeli budzeta prate plan sastava generala iz REQ-SW-503, jer zahtjev vojske ukljucuje opremu planiranih jedinica.
+
+.. sreq:: Ministar odbrane prenosi ceo visak nerasporedjenog vojskama
+   :id: REQ-SW-509
+   :status: In Review
+   :refines: REQ-047
+   :pominje: REQ-SW-405, REQ-SW-508
+
+   Pri prenosu viska nerasporedjenog novca (transferSurplus, REQ-SW-405), posle obaveza, popune i rasta, ostatak viska iznad rezerve nerasporedjenog ide vojskama srazmjerno tezini (rat, napad), da novac ne lezi u kasi Vojska; vojske ga trose kroz vodstvo generala (REQ-SW-508).
+
+.. sreq:: Front i granica konfederacije kod ministra odbrane
+   :id: REQ-SW-516
+   :status: In Review
+   :refines: REQ-047
+   :pominje: REQ-SW-406, REQ-SW-408
+
+   Ministar odbrane konfederacije trazi front (neprijatelji uz granicu, REQ-SW-406) i granicu za vazduhoplovne baze (REQ-SW-408) preko celija koje drze njene clanice (ownStates), a ne samo celija sa vlasnikom konfederacijom; gradovi i baze clanica pokrivaju granicu. Za samostalnu drzavu ponasanje je isto.
+
+.. sreq:: Ministar odbrane pali generala na novoj i postojecoj vojsci
+   :id: REQ-SW-637
+   :status: In Review
+   :refines: REQ-047
+   :pominje: REQ-SW-406, REQ-SW-407, REQ-SW-566
+
+   Kada je defense.generals ukljucen, parametar enableGenerals je podrazumijevano true. (1) defense.createArmy nakon pravljenja vojske odmah ukljucuje svih osam opcija generala te vojske (jer plan defense.generals u istom potezu jos ne vidi novu vojsku). (2) defense.generals i dalje ukljucuje generale na postojecim vojskama bez GM diranja (generalTouched=false). Scenario mape smije ostaviti prazan spisak vojski na startu; kad AI kasnije napravi vojsku, general se pali regularno. Dopuna REQ-SW-406/407/566.
+
+.. sreq:: Broj vojski drzave po scenariju i spajanje viska
+   :id: REQ-SW-766
+   :status: In Review
+   :refines: REQ-047
+   :pominje: REQ-SW-406, REQ-SW-451, REQ-SW-608, REQ-SW-751
+
+   Issue #119. Dopuna REQ-SW-406, REQ-SW-451 i REQ-SW-608. AI ministar odbrane drzi najvise onoliko vojski koliko scenario mape predvidja za drzavu (armyNames sa starta; bez scenarija jednu), a maxArmies ostaje gornja granica. Novi front tada dobija cilj postojece vojske, ne novu vojsku. Visak vojski sa automatskim imenom ("Vojska <drzava>", "<N>. vojska <drzava>") defense.armyBalance spaja u glavnu vojsku i u ratu: prvo se iskljucuje general viska, udio budzeta ide na 0, a novac i otvorena nabavka (ugovori, pregovori, tenderi) prelaze glavnoj vojsci; zatim prelaze jedinice (najvise 2 po potezu) i rezerva, pa se prazna vojska gasi. Ako su sve preostale zalihe u Rezervi, nakon uspješnog prenosa prazna vojska se gasi istog poteza (Issue #128). Dok spajanje traje, ciljeve i budzet dobijaju samo vojske koje ostaju. Glavna je najstarija vojska koja nema automatsko ime, a ako takve nema najstarija. Vojske sa imenom igraca ili scenarija i formacije clanica KF (REQ-SW-751) se ne diraju.
+
+.. sreq:: Ministar odbrane napada samo dosezne neprijatelje i najvise dva fronta
+   :id: REQ-SW-901
+   :status: In Review
+   :refines: REQ-047
+   :pominje: REQ-SW-407, REQ-SW-475, REQ-SW-559, REQ-SW-900, REQ-SW-753
+
+   Issue #396. Dopuna REQ-SW-407, REQ-SW-475 i REQ-SW-559. (1) Ministar odbrane zadaje attack\_state samo neprijatelju koji je dosezan po REQ-SW-900 (zajednicka granica ili grad mete do 120 km od nase teritorije); nedosezan neprijatelj dobija defend\_border. (2) Vojska ima najvise 2 ofanzive istovremeno (MAX\_OFFENSIVES\_PER\_ARMY); prednost ima vec zapoceti napad (bez preskakanja fronta), zatim jaci odnos snaga, pa blizi front; ostali neprijatelji dobijaju defend\_border (JNA je napadala 7 drzava odjednom i rasipala jedinice). (3) Odnos snaga prema clanici konfederacije racuna i vojsku konfederacije (i ostalih clanica) kada je i ona neprijatelj: clanicu brani vojska KF, pa Hrvatska vise ne "kontranapada" Srbiju samo zato sto SUP Srbije nema vojne poene. World ministra dobija confederationOf iz odnosa kretanja. Formacija clanice KF (defensiveOnly, REQ-SW-753), oslobadjanje i trazeni gradovi rade kao ranije.

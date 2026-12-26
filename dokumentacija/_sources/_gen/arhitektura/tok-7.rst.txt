@@ -1,0 +1,402 @@
+Dijagram toka · 7. dio od 14
+============================
+
+.. arh:: REQ-SW-645: clanica KF + kin-drzava iste nacije → nezavisnost pa ujedinjenje
+   :id: ARH-TOK-0DB2815F
+   :prikazuje: REQ-SW-645, REQ-SW-695
+
+   ``runtime_diagram.puml``, od linije 4815.
+
+   .. image:: slike/tok-851289ab31c4.svg
+      :alt: Dijagram toka: dio od linije 4815
+      :loading: lazy
+
+.. arh:: Pomoc sunarodnicima (REQ-SW-649..650, REQ-SW-657)
+   :id: ARH-TOK-E3F63F50
+   :prikazuje: REQ-SW-649, REQ-SW-650, REQ-SW-657
+
+   ``runtime_diagram.puml``, od linije 4839.
+
+   .. image:: slike/tok-d210ae386e7b.svg
+      :alt: Dijagram toka: dio od linije 4839
+      :loading: lazy
+
+.. arh:: REQ-SW-658: preglednost Odnosi
+   :id: ARH-TOK-5CA75965
+   :prikazuje: REQ-SW-658, REQ-SW-680
+
+   ``runtime_diagram.puml``, od linije 4856.
+
+   .. image:: slike/tok-0736e53d695e.svg
+      :alt: Dijagram toka: dio od linije 4856
+      :loading: lazy
+
+.. arh:: REQ-SW-680: stanje, lista i detalj
+   :id: ARH-TOK-3CA94663
+   :prikazuje: REQ-SW-680
+
+   ``runtime_diagram.puml``, od linije 4860.
+
+   .. image:: slike/tok-77952b8cc236.svg
+      :alt: Dijagram toka: dio od linije 4860
+      :loading: lazy
+
+.. arh:: Ambasade i diplomate (REQ-SW-652..654, REQ-SW-659)
+   :id: ARH-TOK-811CBFC6
+   :prikazuje: REQ-SW-652, REQ-SW-653, REQ-SW-654, REQ-SW-659, REQ-SW-655
+
+   ``runtime_diagram.puml``, od linije 4873.
+
+   .. image:: slike/tok-64d67cd7a224.svg
+      :alt: Dijagram toka: dio od linije 4873
+      :loading: lazy
+
+.. arh:: REQ-SW-665: hronika odmah po zavrsenom obracunu
+   :id: ARH-TOK-0AA09C61
+   :prikazuje: REQ-SW-665
+
+   ``runtime_diagram.puml``, od linije 4889.
+
+   .. image:: slike/tok-2e7dac2f71f5.svg
+      :alt: Dijagram toka: dio od linije 4889
+      :loading: lazy
+
+.. arh:: REQ-SW-1378: prikaz poteza na mapi prije novina (#881)
+   :id: ARH-TOK-F9D5E914
+   :prikazuje: REQ-SW-1378
+
+   ``runtime_diagram.puml``, od linije 4900.
+
+   .. image:: slike/tok-55b11745762b.svg
+      :alt: Dijagram toka: dio od linije 4900
+      :loading: lazy
+
+.. arh:: REQ-SW-1382, REQ-SW-1383: izvještaj poteza poslije Hronike (#880)
+   :id: ARH-TOK-4B454F61
+   :prikazuje: REQ-SW-1382, REQ-SW-1383
+
+   ``runtime_diagram.puml``, od linije 4921.
+
+   .. image:: slike/tok-8473c3110b7b.svg
+      :alt: Dijagram toka: dio od linije 4921
+      :loading: lazy
+
+.. arh:: REQ-SW-1379..1381: prelom i listanje novina (#880)
+   :id: ARH-TOK-5D295F36
+   :prikazuje: REQ-SW-1379, REQ-SW-1380, REQ-SW-1381, REQ-SW-1426
+
+   ``runtime_diagram.puml``, od linije 4940.
+
+   .. image:: slike/tok-6d5eba73f07c.svg
+      :alt: Dijagram toka: dio od linije 4940
+      :loading: lazy
+
+.. arh:: REQ-SW-666: ekran obrade poteza
+   :id: ARH-TOK-61560BFE
+   :prikazuje: REQ-SW-666, REQ-SW-1190
+
+   ``runtime_diagram.puml``, od linije 4955.
+
+   .. image:: slike/tok-f799ee57e554.svg
+      :alt: Dijagram toka: dio od linije 4955
+      :loading: lazy
+
+.. arh:: REQ-SW-697..703: vlada u egzilu - gerila, okrsaj i ustanak
+   :id: ARH-TOK-26458D24
+   :prikazuje: REQ-SW-697, REQ-SW-698, REQ-SW-699, REQ-SW-700, REQ-SW-701, REQ-SW-702, REQ-SW-703
+
+   ``runtime_diagram.puml``, od linije 4962.
+
+   .. image:: slike/tok-f422abbff5fb.svg
+      :alt: Dijagram toka: dio od linije 4962
+      :loading: lazy
+
+.. arh:: REQ-SW-556: tip misije mandata
+   :id: ARH-TOK-FFF0CC35
+   :prikazuje: REQ-SW-556
+
+   ``runtime_diagram.puml``, od linije 4985.
+
+   .. image:: slike/tok-0664ace2c3be.svg
+      :alt: Dijagram toka: dio od linije 4985
+      :loading: lazy
+
+.. arh:: REQ-SW-554 / REQ-SW-555: mirovna misija
+   :id: ARH-TOK-7B638396
+   :prikazuje: REQ-SW-554, REQ-SW-555, REQ-SW-558, REQ-SW-127, REQ-SW-552
+
+   ``runtime_diagram.puml``, od linije 4997.
+
+   .. image:: slike/tok-397df87bd2f7.svg
+      :alt: Dijagram toka: dio od linije 4997
+      :loading: lazy
+
+.. arh:: REQ-SW-558: auto UN vojska
+   :id: ARH-TOK-1ED0A652
+   :prikazuje: REQ-SW-558
+
+   ``runtime_diagram.puml``, od linije 5011.
+
+   .. image:: slike/tok-d679a6f5fbf9.svg
+      :alt: Dijagram toka: dio od linije 5011
+      :loading: lazy
+
+.. arh:: REQ-SW-559: bolje AI odbrane i generala
+   :id: ARH-TOK-A4AEA6CC
+   :prikazuje: REQ-SW-559
+
+   ``runtime_diagram.puml``, od linije 5018.
+
+   .. image:: slike/tok-5b0cf1ee62b8.svg
+      :alt: Dijagram toka: dio od linije 5018
+      :loading: lazy
+
+.. arh:: REQ-SW-566: bez auto-paljenja AI premijer/ministri
+   :id: ARH-TOK-388B9539
+   :prikazuje: REQ-SW-566
+
+   ``runtime_diagram.puml``, od linije 5027.
+
+   .. image:: slike/tok-dd1b2788d48c.svg
+      :alt: Dijagram toka: dio od linije 5027
+      :loading: lazy
+
+.. arh:: REQ-SW-689: oporavak AI vlade / generala prije potrosnje
+   :id: ARH-TOK-CFEA715B
+   :prikazuje: REQ-SW-689
+
+   ``runtime_diagram.puml``, od linije 5033.
+
+   .. image:: slike/tok-e6595e56463e.svg
+      :alt: Dijagram toka: dio od linije 5033
+      :loading: lazy
+
+.. arh:: REQ-SW-690 / REQ-SW-691: pretvaranje u KF + etnicki mod mape
+   :id: ARH-TOK-BCEF1379
+   :prikazuje: REQ-SW-690, REQ-SW-691, REQ-SW-1020, REQ-SW-696
+
+   ``runtime_diagram.puml``, od linije 5045.
+
+   .. image:: slike/tok-ba6fbeef6dd3.svg
+      :alt: Dijagram toka: dio od linije 5045
+      :loading: lazy
+
+.. arh:: REQ-SW-693: KF vojna utrka vs separatist
+   :id: ARH-TOK-092CF780
+   :prikazuje: REQ-SW-693
+
+   ``runtime_diagram.puml``, od linije 5072.
+
+   .. image:: slike/tok-1a9e38261eed.svg
+      :alt: Dijagram toka: dio od linije 5072
+      :loading: lazy
+
+.. arh:: REQ-SW-694: clanice u rat KF
+   :id: ARH-TOK-94E1A963
+   :prikazuje: REQ-SW-694, REQ-SW-769
+
+   ``runtime_diagram.puml``, od linije 5081.
+
+   .. image:: slike/tok-1d825208c175.svg
+      :alt: Dijagram toka: dio od linije 5081
+      :loading: lazy
+
+.. arh:: REQ-SW-735: napad na clanicu uvodi KF
+   :id: ARH-TOK-9E83EA85
+   :prikazuje: REQ-SW-735, REQ-SW-694
+
+   ``runtime_diagram.puml``, od linije 5103.
+
+   .. image:: slike/tok-83407dd76243.svg
+      :alt: Dijagram toka: dio od linije 5103
+      :loading: lazy
+
+.. arh:: REQ-SW-801: ustanak ne uvodi KF u rat
+   :id: ARH-TOK-FF63CA9E
+   :prikazuje: REQ-SW-801, REQ-SW-769, REQ-SW-795, REQ-SW-796
+
+   ``runtime_diagram.puml``, od linije 5117.
+
+   .. image:: slike/tok-3f3102a2d859.svg
+      :alt: Dijagram toka: dio od linije 5117
+      :loading: lazy
+
+.. arh:: REQ-SW-802: clanice glasaju o odgovoru na nezavisnost
+   :id: ARH-TOK-218D50D1
+   :prikazuje: REQ-SW-802
+
+   ``runtime_diagram.puml``, od linije 5125.
+
+   .. image:: slike/tok-ed23f832c85a.svg
+      :alt: Dijagram toka: dio od linije 5125
+      :loading: lazy
+
+.. arh:: REQ-SW-637: general na novoj vojsci
+   :id: ARH-TOK-0E37619A
+   :prikazuje: REQ-SW-637
+
+   ``runtime_diagram.puml``, od linije 5144.
+
+   .. image:: slike/tok-9178537f02b8.svg
+      :alt: Dijagram toka: dio od linije 5144
+      :loading: lazy
+
+.. arh:: REQ-SW-560: front + UN trezor
+   :id: ARH-TOK-D1CAF085
+   :prikazuje: REQ-SW-560
+
+   ``runtime_diagram.puml``, od linije 5151.
+
+   .. image:: slike/tok-a9dd47e4e80c.svg
+      :alt: Dijagram toka: dio od linije 5151
+      :loading: lazy
+
+.. arh:: REQ-SW-561: mobilizacija u oslabljene jedinice
+   :id: ARH-TOK-7A2576ED
+   :prikazuje: REQ-SW-561
+
+   ``runtime_diagram.puml``, od linije 5159.
+
+   .. image:: slike/tok-bbcb9f6864a8.svg
+      :alt: Dijagram toka: dio od linije 5159
+      :loading: lazy
+
+.. arh:: REQ-SW-562: ubrzanje poteza
+   :id: ARH-TOK-95A9144F
+   :prikazuje: REQ-SW-562
+
+   ``runtime_diagram.puml``, od linije 5165.
+
+   .. image:: slike/tok-8c5606c7137b.svg
+      :alt: Dijagram toka: dio od linije 5165
+      :loading: lazy
+
+.. arh:: REQ-SW-742: kes citanja u potezu
+   :id: ARH-TOK-75ACB911
+   :prikazuje: REQ-SW-742, REQ-SW-791
+
+   ``runtime_diagram.puml``, od linije 5172.
+
+   .. image:: slike/tok-d54370e629d2.svg
+      :alt: Dijagram toka: dio od linije 5172
+      :loading: lazy
+
+.. arh:: REQ-SW-791..793: ubrzanje obrade poteza
+   :id: ARH-TOK-5C20231C
+   :prikazuje: REQ-SW-791, REQ-SW-792, REQ-SW-793
+
+   ``runtime_diagram.puml``, od linije 5180.
+
+   .. image:: slike/tok-3a63f63b5971.svg
+      :alt: Dijagram toka: dio od linije 5180
+      :loading: lazy
+
+.. arh:: REQ-SW-563: mir vs prednost
+   :id: ARH-TOK-36A66B12
+   :prikazuje: REQ-SW-563
+
+   ``runtime_diagram.puml``, od linije 5192.
+
+   .. image:: slike/tok-2d6c92c4df80.svg
+      :alt: Dijagram toka: dio od linije 5192
+      :loading: lazy
+
+.. arh:: REQ-SW-564: scenarij Balkan 1950 (ranije Balkan 1960)
+   :id: ARH-TOK-DA7FF0AF
+   :prikazuje: REQ-SW-564
+
+   ``runtime_diagram.puml``, od linije 5199.
+
+   .. image:: slike/tok-8e8c7efa805a.svg
+      :alt: Dijagram toka: dio od linije 5199
+      :loading: lazy
+
+.. arh:: REQ-SW-565: AI UN predlozi / glas / sporazumi
+   :id: ARH-TOK-7AF1B2FD
+   :prikazuje: REQ-SW-565
+
+   ``runtime_diagram.puml``, od linije 5208.
+
+   .. image:: slike/tok-3606914880e8.svg
+      :alt: Dijagram toka: dio od linije 5208
+      :loading: lazy
+
+.. arh:: REQ-SW-530: Mirnodopski raspored po gradovima
+   :id: ARH-TOK-5922C5C9
+   :prikazuje: REQ-SW-530
+
+   ``runtime_diagram.puml``, od linije 5217.
+
+   .. image:: slike/tok-5b8670f74388.svg
+      :alt: Dijagram toka: dio od linije 5217
+      :loading: lazy
+
+.. arh:: REQ-SW-535: Avijacija mir/rat
+   :id: ARH-TOK-850E901C
+   :prikazuje: REQ-SW-535
+
+   ``runtime_diagram.puml``, od linije 5224.
+
+   .. image:: slike/tok-e275d9350915.svg
+      :alt: Dijagram toka: dio od linije 5224
+      :loading: lazy
+
+.. arh:: REQ-SW-531: Vidovi poslije regrutacije + teritorijalne formacije
+   :id: ARH-TOK-0DA4D176
+   :prikazuje: REQ-SW-531, REQ-SW-811
+
+   ``runtime_diagram.puml``, od linije 5229.
+
+   .. image:: slike/tok-0a410e98ce63.svg
+      :alt: Dijagram toka: dio od linije 5229
+      :loading: lazy
+
+.. arh:: REQ-SW-506: limity se skidaju u fazi viska
+   :id: ARH-TOK-3782BAB1
+   :prikazuje: REQ-SW-506
+
+   ``runtime_diagram.puml``, od linije 5237.
+
+   .. image:: slike/tok-2983ce3d5e72.svg
+      :alt: Dijagram toka: dio od linije 5237
+      :loading: lazy
+
+.. arh:: REQ-SW-1121
+   :id: ARH-TOK-DC162169
+   :prikazuje: REQ-SW-1121, REQ-SW-759, REQ-SW-749
+
+   ``runtime_diagram.puml``, od linije 5241.
+
+   .. image:: slike/tok-703e576420e8.svg
+      :alt: Dijagram toka: dio od linije 5241
+      :loading: lazy
+
+.. arh:: REQ-SW-681: odgovor na ponudu drzave igraca stize kao depesa
+   :id: ARH-TOK-93EC2ACE
+   :prikazuje: REQ-SW-681
+
+   ``runtime_diagram.puml``, od linije 5255.
+
+   .. image:: slike/tok-35e44189712b.svg
+      :alt: Dijagram toka: dio od linije 5255
+      :loading: lazy
+
+.. arh:: REQ-SW-682 / REQ-SW-683 / REQ-SW-684: First-play tutorijal
+   :id: ARH-TOK-098AE432
+   :prikazuje: REQ-SW-682, REQ-SW-683, REQ-SW-684
+
+   ``runtime_diagram.puml``, od linije 5269.
+
+   .. image:: slike/tok-dd0e88215165.svg
+      :alt: Dijagram toka: dio od linije 5269
+      :loading: lazy
+
+.. arh:: REQ-SW-686 / REQ-SW-704 / REQ-SW-705: nacionalni ciljevi + goalSchedule + kin
+   :id: ARH-TOK-28162097
+   :prikazuje: REQ-SW-686, REQ-SW-704, REQ-SW-705, REQ-SW-950, REQ-SW-809, REQ-SW-1279
+
+   ``runtime_diagram.puml``, od linije 5299.
+
+   .. image:: slike/tok-d7729ca56d99.svg
+      :alt: Dijagram toka: dio od linije 5299
+      :loading: lazy

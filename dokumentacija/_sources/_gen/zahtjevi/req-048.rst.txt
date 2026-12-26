@@ -1,0 +1,208 @@
+REQ-048 · Premijer i godisnji budzet
+====================================
+
+.. req:: Premijer i godisnji budzet
+   :id: REQ-048
+   :status: In Review
+   :layout: zahtjev
+
+   Drzava ima strateski profil (Uravnotezen, Militaristicki, Ekonomski, Razvojni). Premijer jednom u N poteza, i vanredno kada pocne ili se zavrsi rat, kasa ne pokriva obaveze, padne glavni grad, stignu UN sankcije ili dodje novi premijer, prikuplja predloge budzeta ministara i odredjuje procente kasa prema profilu. Odluka se primjenjuje odmah i ima izvjestaj. GM je moze pregaziti do sledeceg ciklusa. Premijer imenuje ministre iz inzenjera drzave i mijenja ih znatno boljim. Sve ovo su opcije mandata premijera.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Opcije mandata premijera i redoslijed
+   :id: REQ-SW-410
+   :status: In Review
+   :refines: REQ-048
+
+   Funkcija "premier" ima opcije premier.appoint, premier.strategy, premier.budget, premier.tuneMinisters (paket B), premier.war i premier.peace (paket F), svaka sa prekidacem i parametrima (broj ili prekidac). Opcije rade posle upisanog obracuna poteza, preko v.d. kada funkcija nema nosioca: imenovanje, profil, budzet i podesavanje ministara prije ministra odbrane i generala; rat i mir posle generala. Svaka opcija pise izvjestaj (radnje i preskoceno); greska opcije ili drzave ne obara potez. Mandat premijera vraca i pregled "sta bih uradio sledeceg poteza" istim planerima.
+
+.. sreq:: Strateski profil drzave
+   :id: REQ-SW-411
+   :status: In Review
+   :refines: REQ-048
+
+   Drzava ima profil (Uravnotezen, Militaristicki, Ekonomski, Razvojni) sa tezinama zelja kasa Vojska, Obrazovanje, Industrija i Infrastruktura (1/1/1/1, 2/0.6/0.9/0.6, 0.7/0.8/1.8/1.0, 0.6/1.6/1.0/1.5); Spoljne obaveze imaju tezinu 1. GM (u multiplayeru vlasnik) bira profil, sto postavlja i trenutni i "GM profil". premier.strategy postavlja Militaristicki kada je drzava u ratu ili joj je grad okupiran, a vraca GM profil posle zadatog broja mirnih poteza (podrazumijevano 8) ako nijedan susjed nema odnos ispod zadatog praga (-50).
+
+.. sreq:: Budzetski ciklus i okidaci
+   :id: REQ-SW-412
+   :status: In Review
+   :refines: REQ-048
+
+   premier.budget pravi ciklus pri prvom radu, kada protekne zadati broj poteza od poslednjeg redovnog ciklusa (podrazumijevano 4) i, uz ukljucen rebalans, vanredno kada se promijene neprijatelji drzave (rat ili mir), glavni grad predje u tudje ruke, promijeni se broj UN mjera (embargo, finansijske sankcije, neutralnost) protiv drzave ili skup njenih obaveza (krediti, reparacije, danak), dodje novi premijer ili neka kasa sa ocekivanim prilivom ne pokriva obaveze sledeceg obracuna (najvise jednom u dva poteza). Kada GM ili vlasnik promijeni procente kasa dok je opcija ukljucena, ili pritisne "Pregazi do sledeceg ciklusa", budzet je zakljucan do sledeceg redovnog ciklusa: vanredni ciklusi tada samo prave predlog bez primjene. Ciklus se cuva sa okidacem, predlozima, odlukom i potpisom stanja.
+
+.. sreq:: Predlozi budzeta ministara
+   :id: REQ-SW-413
+   :status: In Review
+   :refines: REQ-048
+
+   Za svaku kasu predlog ima obavezno (obaveze sledeceg obracuna puta duzina ciklusa, umanjeno za stanje kase), zeljeno i tri najvaznije stavke obrazlozenja. Zeljeno: Vojska = popuna + rast iz zahtjeva vojski; Industrija, Infrastruktura, Obrazovanje = sta bi planer mandata potrosio sa kasom jednakom gornjoj granici i bez rezerve, kada je opcija ministra ukljucena, inace sadasnji priliv kase za ciklus; Spoljne obaveze = 0 (do ministra spoljnih poslova). Zeljeno je bar obaveze sledeceg obracuna puta duzina ciklusa (priliv ne trosi rezervu kase) i najvise 3x vece od veceg od obaveznog i sadasnjeg priliva kase za ciklus. Prognoza priliva je postojeca prognoza sledeceg obracuna puta duzina ciklusa.
+
+.. sreq:: Odluka premijera o budzetu
+   :id: REQ-SW-414
+   :status: In Review
+   :refines: REQ-048
+
+   Premijer prvo pokriva obavezno svake kase (procenat prognoze ciklusa, zaokruzen navise; preko 100 se skalira). Ostatak dijeli srazmjerno zeljeno x tezina profila, a bez ijedne zelje srazmjerno sadasnjim procentima. Rezultat su cijeli procenti sa zbirom 100 (najveci ostatak) uz postojeci minimum kasa. Primjena upisuje procente odmah, kao rucna izmjena; ministar odbrane tada radi rebalans raspodjele vojske u istom potezu. Izvjestaj sadrzi okidac, predloge, stare i nove procente i obrazlozenje.
+
+.. sreq:: Imenovanje ministara
+   :id: REQ-SW-415
+   :status: In Review
+   :refines: REQ-048
+   :pominje: REQ-SW-777, REQ-SW-717
+
+   premier.appoint bira medju inzenjerima koji rade u drzavi i nisu u vladi. Ocjena kandidata je snaga doprinosa koju bi dao na funkciji (ista projekcija kao lista kandidata). Prazna ministarstva se popunjavaju odmah, najbolji par prvi. Ministar se mijenja samo ako je kandidat bar zadati procenat bolji (25%) i ministar je na funkciji bar zadati broj poteza (4), u okviru zajedničke rekonstrukcije po REQ-SW-777. Premijera bira GM; opcija ga ne dira. Imenovanje koristi isti tok kao rucno imenovanje (karijera, napustanje fabrike). Kada lokalni bazen nestane, prazna mjesta puni rezerva konfederacije (REQ-SW-717).
+
+.. sreq:: Premijer podesava mandate ministara
+   :id: REQ-SW-416
+   :status: In Review
+   :refines: REQ-048
+   :pominje: REQ-SW-566
+
+   premier.tuneMinisters radi samo kod ministara kojima je GM dozvolio ("Premijer smije mijenjati") i samo nad vec ukljucenim opcijama: ne pali nove AI opcije ministara (REQ-SW-566). Uz "podesava po profilu" postavlja stil ulaganja ministara industrije, infrastrukture i prosvete i parametre ministra odbrane (baze i u miru, najvise vojski) prema tabeli profila. Svaka izmjena ide kroz upis premijera i vidi se u istoriji mandata.
+
+.. sreq:: Ekran budzeta vlade i profila
+   :id: REQ-SW-417
+   :status: In Review
+   :refines: REQ-048
+
+   Blok "Budzet vlade" (profil, ciklus, predlozi, pregazenje) uklonjen je sa stranice Ekonomija → Budzeti; ta stranica ostaje za kase, procente i prenos. Profil i godisnji budzet i dalje se vode kroz mandat premijera (Vlada / API), ne kao posebna kartica na Budzetima.
+
+.. sreq:: Predsjednica vlade se zove Niki
+   :id: REQ-SW-457
+   :status: In Review
+   :refines: REQ-048
+   :pominje: REQ-SW-557
+
+   UKLONJENO (REQ-SW-557): forsiranje imena "Niki" za premijera / lidera vlade se vise ne primjenjuje. Inzenjeri i ministri zadrzavaju ime iz baze imena (pickEngineerName). Pri pokretanju sheme postojeci inzenjeri sa first\_name "Niki" dobijaju novo ime iz baze.
+
+.. sreq:: AI vlada gradi fabrike i univerzitete
+   :id: REQ-SW-462
+   :status: In Review
+   :refines: REQ-048
+
+   Drzava kojom upravlja AI vlada (premijer sa podesavanjem ministara) razvija privredu i obrazovanje od nule. Stilovi ministra industrije Uravnotezen i Zaposljavac ukljucuju cilj "Nova fabrika"; on gradi najvise jednu fabriku po gradu u potezu, u gradovima iznad praga nezaposlenosti (prvo gradovi bez fabrike), dok kasa i ogranicenje cene nove fabrike to dozvoljavaju. Cilj "Zaposljavanje" grad bez fabrike prijavljuje kao grad za novu fabriku, a ne kao manjak novca. Stilovi ministra obrazovanja Uravnotezen i Razvoj ukljucuju cilj "Novi univerzitet"; bez ijednog univerziteta ciljevi nivoa i diplomaca javljaju da drzava jos nema univerzitet. Premijer ponovo primjenjuje stil profila i kada je stil isti, a ukljuceni ciljevi se razlikuju od ciljeva stila, pa postojece drzave dobijaju nove ciljeve. Premijer podesava mandate ministara prije budzeta, da predlozi ministara vec racunaju sa ukljucenim mandatima. Nova ili rasformirana vojska je vanredni okidac budzeta. AI vlada ne gomila novac: "Nova fabrika" se poredi samo sa dizanjem nivoa koje je u potezu izvodljivo (novac i ogranicenje po fabrici), podrazumijevano ogranicenje po fabrici je 150.000, a premijer ogranicenja ulaganja (max\*) ispod podrazumijevanih podize na podrazumijevana. Udio kase koji ministar smije potrositi u potezu je za stil Uravnotezen 80% (industrija) i 75% (infrastruktura, obrazovanje), za aktivne stilove 90-95%, a premijer ponovo primjenjuje stil kada se udio razlikuje. Ministar obrazovanja gradi univerzitet u svakom dovoljno velikom gradu bez univerziteta, od najveceg, dok ima novca.
+
+.. sreq:: Premijer umanjuje zelju kase koju vec pokriva visak
+   :id: REQ-SW-507
+   :status: In Review
+   :refines: REQ-048
+   :pominje: REQ-SW-414
+
+   U odluci o procentima budzeta (REQ-SW-414) dio zelje kase koji vec pokriva stanje kase iznad obaveza ciklusa (stanje - obaveze sledeceg obracuna x duzina ciklusa) ne trazi nov priliv: tezina kase za raspodjelu ostatka je (zeljeno - pokriveno viskom) x tezina profila. Kada su sve neto zelje manje od priliva, svaka kasa dobija tacno svoju neto zelju, a priliv preko svih zelja ide samo kasama ciji ministar ulaze visak (predlog nosi invests: industrija, obrazovanje, infrastruktura sa aktivnim mandatom i ukljucenim ulaganjem viska), po tezini profila; vojska i spoljni poslovi ne dobijaju priliv koji im ne treba. Kada neto zelje premasuju priliv, dijeli se srazmjerno zelji x tezini. Linija kase nosi fromBalance i invests, a biljeske odluke navode kase pokrivene viskom i kome ide priliv preko zelja.
+
+.. sreq:: AI mir, avijacija i ratni budzet
+   :id: REQ-SW-547
+   :status: In Review
+   :refines: REQ-048
+
+   Drugo jacanje AI igre: (1) premijer bez prednosti na terenu i dalje prihvata stagnaciju, ali ako weHold > theyHold odbija slab prekid vatre (cekaju bolji uslovi); (2) foreign.peaceTerms odbija sablon ceasefire dok drzimo prednost; (3) general u ratu rebalansira avijaciju sa sektora sa visak-pokrica ka deficitarnim; (4) predlog vojne kase u ratu trazi +35% zelje (cap i dalje vazi).
+
+.. sreq:: Dubinska AI igra (mir, budzet, front, drugi rat)
+   :id: REQ-SW-548
+   :status: In Review
+   :refines: REQ-048
+
+   Treci paket jacanja AI: (1) pobjednik/stalemate-prednost trazi reparacije (reparationsPayer=receiver), gubitnik ih placa; (2) iscrpljenost iza nudi keep\_occupied bez reparacija da se AI-AI pat zavrsi; prednost mora biti stvarna (hasMeaningfulLead) da se odbije CF; (3) u ratu militaryDesire invests=true i odbrambeni sektori traze rast budzeta; zaglavljeni visak industrije moze ici Vojsci; (4) napetost -30 po aktivnom ratu i snaga trenutnih neprijatelja u coalitionRatio; (5) general: odbrana prije napada, odlaze neostvariv napad, committed snaga na frontu, napad samo blizu sektora, beznadezne bitke se ne hrane.
+
+.. sreq:: Premijer ne hrani kase koje ne trose
+   :id: REQ-SW-549
+   :status: In Review
+   :refines: REQ-048
+   :pominje: REQ-SW-507
+
+   Neutroseni budzet: (1) priliv preko svih zelja ide samo ulagacima viska; ako niko nema invests, fallback na civilna ministarstva (industrija, infrastruktura, obrazovanje) — nikad Vojska ni Spoljni (dopuna REQ-SW-507); (2) u ratu Vojska ima invests samo dok surplus kase nije vec >2x zelje; (3) obrazovanje u fazi viska ulaze djelimicni XP kad pun nivo ne stane u 25% kase; (4) zaglavljeni visak industrije u miru ide obrazovanju i infrastrukturi, u ratu i Vojsci.
+
+.. sreq:: Uklonjeno forsiranje imena Niki za lidera vlade
+   :id: REQ-SW-557
+   :status: In Review
+   :refines: REQ-048
+   :pominje: REQ-SW-457
+
+   Uklanja REQ-SW-457: premijer i ministri vise ne dobijaju forsiranu first\_name "Niki". Imena ostaju iz ENGINEER\_FIRST\_NAMES. Pri migraciji sheme svi inzenjeri sa imenom Niki se preimenuju u slucajno ime iz baze.
+
+.. sreq:: Bolje AI odluke ministra odbrane i generala
+   :id: REQ-SW-559
+   :status: In Review
+   :refines: REQ-048
+   :pominje: REQ-SW-403, REQ-SW-407, REQ-SW-451, REQ-SW-545, REQ-SW-548
+
+   Jacanje vojne AI: (1) automatski Full AI bootstrap pri obracunu poteza je uklonjen — vojna kasa/vojska same ne ukljucuju AI; bootstrapStateMilitaryAi ostaje samo za eksplicitne seed/skripte; (2) ministar preuzima prazne ciljeve i GM-only defend\_state; (3) kontranapad gleda snagu vs tog neprijatelja; (4) neprijatelji se dijele medju vojskama po opterecenju, ne svi na najblizu; (5) defend\_state sam ne pokriva front za createArmy; (6) armyBalance prvo uzima iz mirnodopskih vojski, ne sa napada; (7) general bez nadmoci odlaze napad ali drzi liniju umjesto praznog fronta. Dopuna REQ-SW-403/407/451/545/548.
+
+.. sreq:: Generali drze front; UN trosi trezor na formiranje
+   :id: REQ-SW-560
+   :status: In Review
+   :refines: REQ-048
+   :pominje: REQ-SW-391, REQ-SW-392, REQ-SW-530, REQ-SW-558
+
+   (1) AI general smije prepisati legacy naredjenja bez issuedBy i svoja; igraceva HTTP naredjenja imaju issuedBy=player i ostaju zakljucana. (2) Ratni sektori biraju centar po lokalnoj prijetnji i rasporedjuju jedinice po najslabije pokrivenim celijama fronta (ne sve u jedan seed). (3) U miru granicni gradovi imaju 3x tezinu; ljepljivost ne drzi snagu u unutrasnjosti dok ima granicnih postaja. (4) UN vojska za AI kupovinu i regrutaciju koristi trezor (starting\_budget) kao spendable, jer nema army budget pot. Dopuna REQ-SW-391/392/530/558.
+
+.. sreq:: Bez automatskog paljenja AI premijera i ministara
+   :id: REQ-SW-566
+   :status: In Review
+   :refines: REQ-048
+   :pominje: REQ-SW-637, REQ-SW-416, REQ-SW-559
+
+   Sistem ne pali AI opcije premijera ni ministara sam od sebe: (1) obracun poteza ne radi Full AI bootstrap; (2) premier.tuneMinisters ne ukljucuje iskljucene opcije ministara — samo podesava parametre vec ukljucenih. Full AI ostaje samo eksplicitno (seed ili rucni prekidaci mandata). Ukljucivanje generala na vojskama kada je defense.generals ukljucen regulise REQ-SW-637 (enableGenerals). Dopuna REQ-SW-416/559.
+
+.. sreq:: Jacanje AI igre (premijer, mir, napetost, generali)
+   :id: REQ-SW-545
+   :status: In Review
+   :refines: REQ-048
+
+   AI bolje vodi drzavu: (1) u patu rata ako drzimo vise neprijateljske teritorije nego oni nase, premijer nudi keep\_occupied umjesto praznog prekida vatre; (2) napetost rata racuna snagu nasih saveznika, ne samo sopstvene vojske; (3) militaristicki profil ne gasi industriju/infrastrukturu u keeper (industrija profiteer, infrastruktura balanced); (4) general moveFight prvo puni sektore sa najvecim deficitom snage, ne samo redom najblize.
+
+.. sreq:: Vlada clanice bez inzenjera uzima kandidate iz konfederacije
+   :id: REQ-SW-725
+   :status: In Review
+   :refines: REQ-048
+   :pominje: REQ-SW-415, REQ-SW-430, REQ-SW-512
+
+   Dopuna REQ-SW-415, REQ-SW-430 i REQ-SW-512: kada clanica konfederacije nema slobodnog lokalnog inzenjera za praznu funkciju (premijer preko interior.successor ili ministarstva preko premier.appoint), bira kandidata iz rezerve — inzenjeri koji rade u drugim clanicama ili u saveznoj drzavi, nisu diplomate i ne sjede vec u nekoj vladi. Prednost ima titularna nacionalnost clanice, zatim visi nivo. Pri imenovanju inzenjer seli work\_state\_id u tu clanicu (napusta fabriku), da deleteMismatchedGovernmentPosts ne obrise funkciju i da drzava dobije bar jednog inzenjera. Lokalni kandidati i dalje imaju apsolutni prioritet; rezerva se koristi tek kada lokalni bazen nestane. Rucno imenovanje (GM) i lista kandidata na Vladi koriste isti bazen. Seljenje brain-drain i dalje ne ide unutar konfederacije (isto trziste rada, REQ-SW-512); premjestaj u vladu je namjenski kanal za prazne kabinete.
+
+.. sreq:: Rekonstrukcija vlade u jednom potezu
+   :id: REQ-SW-777
+   :status: In Review
+   :refines: REQ-048
+
+   Issue #154. Postojeći ministri mogu se zamijeniti samo potvrdom novog sastava, odjednom sa najmanje dva nova ministra na postojećim resorima i uz postojećeg premijera. Kandidat već angažovan u vladi ne računa se kao novi ministar. Između potvrđenih rekonstrukcija iste države prolazi najmanje osam poteza. AI planira zajedničku zamjenu prema mandatu i prikladnosti kandidata, a igrač bira sastav na kartici Vlada. Sve zamjene i potez rekonstrukcije upisuju se u jednoj transakciji. Prazan resor može se popuniti pojedinačno. Premijer se imenuje i razrješava neposredno, ali prelazak ministra iste vlade na mjesto premijera računa se kao nova vlada i dijeli isti razmak, da se ministri ne bi mijenjali uzastopnim postavljanjem za premijera; ako slobodnog kandidata nema, prelazak je dozvoljen. Isto važi kad ministar unutrašnjih poslova (AI) bira premijera: dok traje razmak, prednost imaju kandidati van vlade. Član tuđe vlade ne može se uzeti ni ručno ni po mandatu (npr. konfederacija iz vlade republike). Da se vlada ne bi praznila svakog poteza zbog penzija, AI premijer i ministar unutrašnjih poslova biraju kandidate kojima je do penzije ostalo najmanje 12 poteza, a pri istoj ocjeni onog kome je penzija dalja; ostali dolaze u obzir samo kad takvih nema.
+
+.. sreq:: Rekonstrukcija vlade kao nacrt po resorima
+   :id: REQ-SW-917
+   :status: In Review
+   :refines: REQ-048
+
+   Issue #394. Na kartici Vlada rekonstrukcija koristi isti izbor kandidata kao imenovanje ministra: igrač klikom na resor otvara listu kandidata sa poređenjem i izbor se upisuje kao nacrt (resor se na šemi vlade označava "Nacrt" i prikazuje novog ministra). Kandidat izabran za jedan resor ne nudi se za drugi. Pregled izmjena navodi "ministar → kandidat" po resoru i svaku izmjenu je moguće ukloniti.
+
+.. sreq:: Jedna potvrda i poništavanje nacrta rekonstrukcije
+   :id: REQ-SW-918
+   :status: In Review
+   :refines: REQ-048
+   :pominje: REQ-SW-777
+
+   Issue #394. Dugme "Rekonstruiši vladu" šalje sve izmjene nacrta jednim zahtjevom (POST government/reshuffle, jedna rekonstrukcija po REQ-SW-777) i aktivno je kad ima najmanje dvije izmjene; "Poništi izmjene" briše nacrt, a "Odustani" izlazi iz načina rekonstrukcije bez izmjena. Pravila servera (najmanje dva nova ministra, razmak od osam poteza) ostaju ista.
+
+.. sreq:: Priliv za ulaganje u svoju naciju
+   :id: REQ-SW-935
+   :status: In Review
+   :refines: REQ-048
+   :pominje: REQ-SW-934, REQ-SW-413, REQ-SW-736, REQ-SW-926, REQ-SW-927, REQ-SW-715
+
+   Issue #423. Dok u miru traje cilj iz REQ-SW-934, odluka premijera o budzetu (REQ-SW-413) poslije redovne raspodjele prebacuje najvise 12 x jacina p.p. priliva u kasu Infrastruktura, iz Obrazovanja, Industrije i Spoljnih obaveza. Kasa daje najvise polovinu priliva iznad svojih tekucih obaveza (bez oslanjanja na ustedjevinu), kasa sa namjenskom rezervom (REQ-SW-736) ne daje nista, a pomak ne dize Infrastrukturu preko 30%. Procenat kase Vojska se ne mijenja (REQ-SW-926, REQ-SW-927). Pomak se cita iz posljednjeg primijenjenog ciklusa i oduzima prije narednog obracuna ako udjeli jos odgovaraju toj odluci. Predlozi bez primjene ne potiskuju tu odluku iz evidencije, pa se pomak ne gomila kroz inerciju (REQ-SW-715). Posredno, manja ustedjevina civilnih kasa moze u narednom ciklusu usporiti rast Vojske za oko 2 p.p. U ratu nema pomaka. Porezi i doprinos KF se ne mijenjaju. Brojke su u shared/government/ nationGrowthPolicy.js i nationBudgetPolicy.js i cekaju potvrdu vlasnika.
+
+.. sreq:: Stvarni razlog kada nema kandidata za vladu
+   :id: REQ-SW-1385
+   :status: In Review
+   :refines: REQ-048
+   :pominje: REQ-SW-624, REQ-SW-777, REQ-SW-917, REQ-SW-1390
+
+   Issue #869. Dopuna REQ-SW-624, REQ-SW-777 i REQ-SW-917. Kada na funkciju niko ne može biti imenovan, izbor kandidata, dosije resora i mandat Odbrane pišu stvarni razlog: koliko inženjera već radi u ovoj vladi ili u vladama republika, odnosno da slobodnih inženjera nema. Uz razlog stoji šta igrač može da uradi i dugme „Otvori Narod“, gdje su univerziteti. „Imenuj“ i „Promijeni“ su tada zaključani, sa istim razlogom. Ministar iste vlade i dalje može postati premijer. Ako su svi slobodni kandidati već u nacrtu rekonstrukcije, piše to. Rekonstrukcija koja ne može da počne navodi sve što nedostaje: premijera, popunjene resore, razmak od prethodne i slobodne kandidate, sa zatečenim brojem. Konfederacija inženjera može preuzeti iz vlade svoje republike (REQ-SW-1390); inače se inženjer iz tuđe vlade ne preuzima.
+
+.. sreq:: Konfederacija preuzima inženjera iz vlade republike
+   :id: REQ-SW-1390
+   :status: In Review
+   :refines: REQ-048
+   :pominje: REQ-SW-512, REQ-SW-725, REQ-SW-777, REQ-SW-1385
+
+   Issue #975, odluka vlasnika iz #869. Dopuna REQ-SW-512, REQ-SW-725, REQ-SW-777 i REQ-SW-1385. Vlada konfederacije može imenovati inženjera koji ima funkciju u vladi neke njene članice: na prazan resor, za premijera i kroz rekonstrukciju. Inženjer napušta funkciju u republici, prelazi da radi u konfederaciji, a njegovo mjesto u republici ostaje prazno. Izbor kandidata prije imenovanja navodi koju funkciju i u kojoj državi inženjer napušta. Republika ne može uzeti ministra konfederacije ni druge republike. Razmak između rekonstrukcija i pravilo o ministru koji postaje premijer važe kao ranije. AI premijer i ministar unutrašnjih poslova i dalje biraju samo slobodne inženjere.

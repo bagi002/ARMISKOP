@@ -1,0 +1,125 @@
+REQ-037 · Ljudstvo, tipovi jedinica, formacijska tablica i puske
+================================================================
+
+.. req:: Ljudstvo, tipovi jedinica, formacijska tablica i puske
+   :id: REQ-037
+   :status: In Review
+   :layout: zahtjev
+
+   Svaka jedinica ima tip (pjesadijska, motorizovana, mehanizovana, oklopna, artiljerijska, PVO, vazduhoplovna, helikopterska, specijalna) i broj ljudi. Na osnovu tipa i broja ljudi formacijska tablica odredjuje najvecu kolicinu naoruzanja po kategoriji. Preko toga se naoruzanje ne moze staviti, a visak ide u Rezervu. Vojnici se odmah uzimaju iz gradova drzave srazmjerno velicini, primaju platu, a demobilisani se vracaju u gradove. Uvodi se nova kategorija naoruzanja, puske, i vojnik bez puske ne doprinosi borbi. Vojnik je covjek sa puskom: samo naoruzani vojnici odredjuju koliko ostalog naoruzanja (tenkova, oklopnih vozila, artiljerije...) jedinica moze imati, visak odmah ide u Rezervu, a na stranici drzave i vojski vidi se samo broj vojnika. Jedinica se moze automatski popuniti naoruzanjem iz Rezerve svoje vojske.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Tip jedinice i broj ljudi
+   :id: REQ-SW-317
+   :status: In Review
+   :refines: REQ-037
+   :pominje: REQ-SW-541
+
+   Grupa tipa jedinica ima tip (infantry pjesadijska, motorized motorizovana, mechanized mehanizovana, armored oklopna, artillery artiljerijska, air\_defense PVO, aviation vazduhoplovna, helicopter helikopterska, special specijalna), broj ljudi i prekidac automatske popune (kolone unit\_type, personnel, auto\_refill na simulation\_army\_groups). Tipovi, podrazumijevane velicine (600, 600, 550, 450, 400, 300, 300, 300, 200) i granice 50-1.500 ljudi su u shared/weapons/unitFormationPolicy.js. Jedinica van zone Rezerve mora imati tip i 50-1.500 ljudi; pri pravljenju se bez broja uzima podrazumijevana velicina tipa. Jedinica u zoni Rezerve (Rezerva i njeno podstablo) nema ljude ni ogranicenje; premjestanje jedinice sa ljudima u zonu Rezerve se odbija. Holding nema svoje ljude: prikazuje zbir ljudi podjedinica i izvedeni tip (tip koji ima vise od 50% ljudi, inace "mjesovita"). Jedinica ne smije imati podgrupe (REQ-SW-541). Pretvaranje jedinice u holding trazi tip i broj ljudi za svaku novu jedinicu, a zbir mora biti jednak broju ljudi izvorne jedinice (ljudi se ne regrutuju ni demobilisu). Pretvaranje holdinga u jedinicu sabira ljude podjedinica (tip bira korisnik, podrazumijevano izvedeni tip), a visak naoruzanja ide u Rezervu. Prebacivanje grupe drugoj vojsci nosi i ljude. Brisanje jedinice ili vojske prvo demobilise njene ljude.
+
+.. sreq:: Formacijska tablica i ogranicenje naoruzanja
+   :id: REQ-SW-318
+   :status: In Review
+   :refines: REQ-037
+   :pominje: REQ-SW-345
+
+   Formacijska tablica (maksimum na 100 ljudi po kategoriji puske, oklopna vozila, tenkovi, artiljerija, PVO, helikopteri, avioni) je: pjesadijska 100/2/0/1/0,5/0/0; motorizovana 100/5/0/1/0,5/0/0; mehanizovana 100/8/2/1/1/0/0; oklopna 100/3/10/0,5/0,5/0/0; artiljerijska 100/2/0/6/1/0/0; PVO 100/1/0/0/5/0/0; vazduhoplovna 100/0/0/0/1/0/5; helikopterska 100/0/0/0/1/5/0; specijalna 100/3/0/0,5/1/1/0. Maksimum kategorije je floor(ljudi / 100 x tablica). Ogranicenje vazi za jedinice van zone Rezerve i broji i naoruzanje u prelazu. Svaki unos naoruzanja u grupu ide kroz jedno mjesto (upsertWeaponStackInGroup) sa nacinom: strict odbija korisnicku radnju preko maksimuma (409 unit\_capacity\_exceeded: premjestanje, prebacivanje izmedju vojski, kupovina od drzave, raspodjela pri pretvaranju jedinice u holding), overflow stavlja visak u Rezervu vojske (isporuka nabavke i u jedinicu izabranu rasporedom, pretvaranje holdinga u jedinicu), a skip ne provjerava (modernizacija ne mijenja kolicinu). Bez rucne raspodjele kolicina za holding se dijeli ravnomjerno do slobodnog mjesta svake jedinice. Visak posle smanjenja ljudi, promjene tipa ili pogibije se odmah salje u Rezervu vojske uz postojeci prelaz u rezervu, najslabije naoruzanje prvo. Detalji vojske za svaku jedinicu vracaju kapacitet po kategoriji (ima, maksimum, fali). Puske se ogranicavaju brojem ljudi, a sve ostale kategorije brojem naoruzanih vojnika, min(ljudi, puske u jedinici) (REQ-SW-345).
+
+.. sreq:: Vojnici iz stanovnistva i demobilizacija
+   :id: REQ-SW-319
+   :status: In Review
+   :refines: REQ-037
+   :pominje: REQ-SW-345
+
+   Povecanje broja ljudi jedinice odmah uzima vojnike iz gradova, bez troska i gornje granice, srazmjerno broju stanovnika (najveci ostatak, nikad vise od stanovnika grada); nacionalni sastav grada se umanjuje srazmjerno. Izvor: obicna drzava - svoji zvanicni neokupirani gradovi; konfederacija - takvi gradovi drzava clanica; UN - gradovi drzava clanica UN-a (clanica konfederacija se siri na njene clanice); drzava bez gradova - dijaspora: gradovi sa stanovnicima njene titularne nacionalnosti, srazmjerno broju te nacionalnosti, uzimajuci samo tu nacionalnost. Ako izvor nema dovoljno ljudi, radnja se odbija. Smanjenje broja ljudi (demobilizacija) vraca vojnike u iste izvore srazmjerno velicini sa titularnom nacionalnoscu drzave grada (u dijaspori ta nacionalnost); bez ijednog izvora vojnici nestaju. Pokazatelji drzave imaju broj ljudi "U vojsci". Pokazatelji drzave i vojske prikazuju "Vojnika" (ljudi sa puskom, REQ-SW-345), a ne ukupan broj ljudi.
+
+.. sreq:: Plate vojnika
+   :id: REQ-SW-320
+   :status: In Review
+   :refines: REQ-037
+
+   Na kraju poteza drzava placa platu 2 EUR po vojniku aktivne jedinice i 20% toga (0,4 EUR) po vojniku jedinice u rezervnom sastavu; zona Rezerve nema ljude. Plata je novi rashod soldier\_salary ("Plate vojnika", vojna grupa) iz vojne kase drzave i ulazi u prognozu obaveza drzave. UN placa iz budzeta svog entiteta. Plata se naplacuje i kada budzet ode u minus, isto kao odrzavanje naoruzanja.
+
+.. sreq:: Puske kao sedma kategorija naoruzanja
+   :id: REQ-SW-321
+   :status: In Review
+   :refines: REQ-037
+   :pominje: REQ-SW-1483, REQ-SW-156
+
+   Uvodi se kategorija small\_arms ("Puske") sa granicama po komadu ATK 0,3-1,8, DEF 0,2-1,2, HELTH 0,5-2,4 (statistike na dvije decimale, REQ-SW-1483) i faktorom cijene 0,6 (srednja puska oko 150 EUR). Kategorija je u svim listama kategorija: market i katalog porodica (M48, M59/66, M70, AK-47, AKM, M16, G3, FAL, AK-74, HK416...), kompanije (standardni modul 1.200 komada, faktor rada 1, srodnost sa oklopnim vozilima i artiljerijom), tenderi, UN ogranicenja, mirovne klauzule, statistike drzava i vojski i sve tabele i filteri u frontendu. Na startu simulacije C02 Vektor i C04 Orion imaju small\_arms kao sekundarnu kategoriju (REQ-SW-156), pa market odmah nudi puske. Nema osme specijalizovane firmi samo za puske; formacijski manjak svih vojski (maksimum tablice minus postojece naoruzanje u jedinicama van Rezerve, umanjen za Rezervu) i dalje racuna se kao nezadovoljena traznja rasporedjena na horizont planiranja, pa ostale firme mogu uci u kategoriju postojecim pravilom ulaska kada je nestasica ozbiljna.
+
+.. sreq:: Puske u borbi i gubici u ljudima
+   :id: REQ-SW-322
+   :status: In Review
+   :refines: REQ-037
+
+   Puske su kopneno naoruzanje: ulaze u kopneni fond napada i u kopneni cilj i mogu zauzimati teritoriju kao oklopna vozila i tenkovi. Vojnik bez puske ne doprinosi borbi, a tablica drzi puske najvise do broja ljudi. Svaki izgubljen komad u rundi bitke ubija posadu jedinice (puska 1, tenk 3, oklopno vozilo 2, artiljerija 2, PVO 2, helikopter 2, avion 1; ne vise od ljudi jedinice). Poginuli trajno nestaju, a visak naoruzanja posle pogibije ide u Rezervu.
+
+.. sreq:: Popuna jedinice iz Rezerve
+   :id: REQ-SW-323
+   :status: In Review
+   :refines: REQ-037
+
+   Dugme "Popuni" na jedinici (na holdingu za sve jedinice ispod) prebacuje naoruzanje iz grupe Rezerva iste vojske (bez naoruzanja u prelazu), najbolje prvo, do maksimuma tablice, uz postojeci prelaz iz rezerve. Prekidac "Automatska popuna" na jedinici radi isto na kraju svakog poteza.
+
+.. sreq:: Prelaz postojecih simulacija na ljudstvo
+   :id: REQ-SW-324
+   :status: In Review
+   :refines: REQ-037
+
+   Jednokratna migracija army-personnel-v1 (oznaka u armiskop\_data\_migrations, backup baze prije izmjene) pri pokretanju servera: sve naoruzanje svih grupa prelazi u Rezervu svoje vojske bez prelaza, Rezerva postaje jedinica bez tipa i ljudi, ostale grupe se brisu, ugovori, tenderi i pregovori koji ciljaju obrisane grupe se preusmjeravaju na Rezervu, a aktivne bitke se zatvaraju uz zadrzavanje zauzete teritorije. Duplikati stekova se spajaju.
+
+.. sreq:: Prikaz ljudstva, kapaciteta i pusaka u frontendu
+   :id: REQ-SW-325
+   :status: In Review
+   :refines: REQ-037
+   :pominje: REQ-SW-345
+
+   Editor grupe ima tip jedinice, broj ljudi i prekidac automatske popune; modal pretvaranja trazi tip i ljude po novoj jedinici uz zbir; pregled jedinice ima traku po kategoriji (ima / maksimum / fali) i dugme Popuni; stablo prikazuje ljude i tip; sve tabele naoruzanja imaju kolonu Puske. Na stranici drzave, u tabeli drzava i u tabeli vojski nema kolone Puske; prikazuje se samo broj vojnika (REQ-SW-345). Unutar vojske ostaju ljudi, puske i koliko pusaka fali.
+
+.. sreq:: Raspodjela naoruzanja pri pretvaranju jedinice u holding
+   :id: REQ-SW-342
+   :status: In Review
+   :refines: REQ-037
+
+   Deljena politika planConversionDistribution (shared/weapons/ unitConversionPolicy) dijeli naoruzanje izvorne jedinice novim jedinicama do formacijske tablice svake od njih: puske prve, zatim svaka kategorija jedinici sa najvise slobodnog mjesta, najjace naoruzanje prvo. Ono sto ne stane (zaokruzivanje tablice po jedinici, npr. 600 pjesadije ima 3 PVO, a 2 x 300 samo 1 + 1) ide u Rezervu vojske uz prelaz u rezervu i nije greska. Modal ima "Ravnomerno rasporedi" (ljudi na jednake dijelove pa naoruzanje po tablici) i "Rasporedi po tablici" (zadrzava ljude i tipove), kolonu "U Rezervu" i prije slanja javlja koja jedinica i kategorija prelazi tablicu. Backend prihvata raspodjelu manju od kolicine steka (ostatak u Rezervu), odbija vecu, nove jedinice dobijaju nazive po sablonu prije upisa naoruzanja (poruka o tablici imenuje jedinicu), a puske se upisuju prve.
+
+.. sreq:: Vojnik je covjek sa puskom
+   :id: REQ-SW-345
+   :status: In Review
+   :refines: REQ-037
+
+   Broj vojnika jedinice je min(ljudi, puske u jedinici). Formacijska tablica za puske ide po broju ljudi, a za oklopna vozila, tenkove, artiljeriju, PVO, helikoptere i avione po broju vojnika, pa jedinica bez pusaka nema mjesta ni za jedno drugo naoruzanje i ne doprinosi borbi. Cim broj vojnika padne (puske premjestene, prodate, povucene ili izgubljene u bici, manje ljudi, razoruzanje mirom), visak ostalog naoruzanja odmah ide u Rezervu vojske, a na kraju svakog poteza se provjeravaju sve jedinice. Popuna iz Rezerve prvo dopunjava puske pa tek onda ostalo. Na stranici drzave, u tabeli drzava i u tabeli vojski prikazuje se samo broj vojnika (bez pusaka i bez ljudi bez puske); unutar vojske ostaju ljudi, puske i koliko pusaka fali, uz napomenu da mjesto za ostalo naoruzanje racunaju samo vojnici sa puskom.
+
+.. sreq:: Manjak naoruzanja ispod holdinga
+   :id: REQ-SW-477
+   :status: In Review
+   :refines: REQ-037
+
+   Kada je na stranici vojske izabran holding bilo kog nivoa (i vid vojske), panel formacijske tablice prikazuje po tipu naoruzanja zbir onoga sto nedostaje svim jedinicama u podstablu tog holdinga (po njihovim formacijskim tablicama), broj jedinica sa manjkom, koliko od toga trenutno ima u Rezervi vojske i koliko jos treba nabaviti. Prikazuju se samo tipovi kojima nesto fali; bez manjka panel javlja da jedinicama ispod cvora nista ne nedostaje.
+
+.. sreq:: Modernizacija jedinice ili holdinga iz Rezerve
+   :id: REQ-SW-478
+   :status: In Review
+   :refines: REQ-037
+   :pominje: REQ-SW-1435
+
+   Panel formacijske tablice jedinice ili holdinga ima dugme "Modernizuj iz Rezerve". Za jedinicu (ili svaku jedinicu u podstablu holdinga, osim onih u Rezervi i onih koje se formiraju ili rasformiraju) po svakoj kategoriji naoruzanja najslabiji komadi jedinice (poen po komadu: napad, odbrana i izdrzljivost) mijenjaju se komad za komad za najjace komade iste kategorije iz Rezerve, dok god je komad iz Rezerve strogo jaci. Zamijenjeni komadi idu u Rezervu, broj komada u jedinici se ne mijenja, pa formacijska tablica i broj vojnika sa puskom ostaju isti. Komadi u prelazu (rezerva) se ne diraju, a prebaceni komadi ulaze u uobicajeni prelaz izmedju Rezerve i aktivnog sastava. Ovo nije proces modernizacije (nadogradnje) naoruzanja, vec samo preraspodjela postojeceg naoruzanja. Endpoint je POST /simulations/:id/armies/:armyId/groups/:groupId/upgrade-from-reserve. Neobavezno polje \ ``category``\  mijenja samo tu kategoriju, a jedinica koja u njoj ima vise od tablice se preskace. Na Komandnom stolu dugme prvo pokazuje dobitak (REQ-SW-1435).
+
+.. sreq:: Slobodan broj ljudi pri pretvaranju jedinice u holding
+   :id: REQ-SW-514
+   :status: In Review
+   :refines: REQ-037
+   :pominje: REQ-SW-317, REQ-SW-319, REQ-SW-342
+
+   Pri pretvaranju jedinice sa ljudima u holding (REQ-SW-317) svaka nova jedinica dobija proizvoljan broj ljudi u granicama tipa (50-1.500); zbir ljudi novih jedinica ne smije biti manji od broja ljudi izvorne jedinice, a moze biti veci. Visak (zbir - izvorni broj) se regrutuje iz stanovnistva drzave (REQ-SW-319) u istoj transakciji; ako nema dovoljno stanovnika, cijelo pretvaranje se odbija i jedinica ostaje nepromijenjena. Postojece naoruzanje se i dalje dijeli novim jedinicama po formacijskoj tablici, a ostatak ide u Rezervu (REQ-SW-342). Prozor pretvaranja prikazuje "Rasporedjeno ljudi: X / najmanje Y" i broj novih regruta kada je zbir veci.
+
+.. sreq:: Modernizacija uz penal preko granice kategorije
+   :id: REQ-SW-1495
+   :status: In Review
+   :refines: REQ-037
+   :pominje: REQ-SW-1484
+
+   Issue #1115. Modernizacija i dalje podiže svaku osobinu za 20 %, ali najviše do apsolutnog maksimuma kategorije. Dio preko granice kategorije košta kao u novom modelu (REQ-SW-1484), tri do šest puta više, pa modernizacija ne poništava penal na nove modele. Naoružanje koje je već na maksimumu ne može se modernizovati, a ono iz starih partija preko maksimuma ne gubi snagu. Prozor prikazuje osobine prije i poslije modernizacije i upozorava kad je dio preko granice.

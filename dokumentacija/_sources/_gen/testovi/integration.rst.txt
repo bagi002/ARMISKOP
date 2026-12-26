@@ -1,0 +1,2601 @@
+Integracioni testovi
+====================
+
+Servisi, API i kraj poteza nad pravom SQLite bazom.
+
+.. test:: aiGovernanceRepair
+   :id: TEST-aiGovernanceRepair
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/aiGovernanceRepair.test.js>`__
+
+   - repairMismatchedGeneralMandates vraca generale na vlasnika vojske
+   - listOrphanAiGovernmentStates nalazi KF bez premier mandata
+
+.. test:: aiStates
+   :id: TEST-aiStates
+   :nivo: integration
+   :provjerava: REQ-SW-574, REQ-SW-609
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/aiStates.test.js>`__
+
+   - ciste funkcije: ustupci AI drzave i odluka o miru
+   - AI drzave postoje samo u modovima sa aiStatesWithoutPlayer
+   - kredit AI drzavi ne prolazi bez AI odluke
+   - mir nepovoljan po AI drzavu koja ne gubi rat se ne potpisuje (odbijanje ili kontra)
+   - AI drzava kao saveznik ulazi u rat tek uz AI odluku
+   - odluke AI drzava se zatvaraju u istom potezu i ne cekaju igraca
+   - AI drzava objavljuje rat bez ljudske potvrde, GM i dalje potvrdjuje
+
+.. test:: aiTurnPhasesCatchUp
+   :id: TEST-aiTurnPhasesCatchUp
+   :nivo: integration
+   :provjerava: REQ-SW-723
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/aiTurnPhasesCatchUp.test.js>`__
+
+   - AI faze prekinutog poteza se dovrse, a odradjeni potez se ne ponavlja
+
+.. test:: albanianGoals463
+   :id: TEST-albanianGoals463
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/albanianGoals463.test.js>`__
+
+   - prvo Kosovo, pa Ilirida; uplate idu 3:1 u korist Kosova
+   - ustanak Iliride ne trosi novac potreban za ustanak Kosova
+   - cilj podize zelju kase Spoljne obaveze
+   - uplate se sabiraju po vladi u egzilu
+   - scenariji: Kosovo prvi cilj, Ilirida nizi, i poslije 2008.
+
+.. test:: allianceCallClosing
+   :id: TEST-allianceCallClosing
+   :nivo: integration
+   :provjerava: REQ-SW-735
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/allianceCallClosing.test.js>`__
+
+   - rucni ulazak zatvara samo pozive na istu stranu
+   - ulazak na suprotnu stranu nije prihvatanje: pozivi isticu kao odbijeni
+   - prihvatanje jednog poziva zatvara i ostale pozive na tu stranu, bez kazne pri isteku
+   - ulazak po rezoluciji UN-a zatvara pozive na tu stranu
+
+.. test:: allianceCallOnWarJoin
+   :id: TEST-allianceCallOnWarJoin
+   :nivo: integration
+   :provjerava: REQ-SW-738
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/allianceCallOnWarJoin.test.js>`__
+
+   - joiner zove svoje saveznike na svoju stranu, bez kontradikcije i duplikata
+   - stari poziv od drugog pozivaoca ne blokira novog; otvoren poziv se ne udvostrucuje
+   - otvoren poziv drzave koja je izasla iz rata ne blokira novog pozivaoca
+   - istek: zastarjeli poziv se zatvara bez kazne, novi poziv kaznjava samo jednom
+
+.. test:: allianceCallStale
+   :id: TEST-allianceCallStale
+   :nivo: integration
+   :provjerava: REQ-SW-738
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/allianceCallStale.test.js>`__
+
+   - rucno odbijanje zastarjelog poziva ne kaznjava primaoca
+   - rucno prihvatanje zastarjelog poziva ne uvodi primaoca u rat
+   - izlazak pozivaoca odmah zatvara njegove otvorene pozive
+
+.. test:: alliedDeployment
+   :id: TEST-alliedDeployment
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/alliedDeployment.test.js>`__
+
+   - slanje: jedinica se racuna kao jedinica primaoca, a posiljalac nije ucesnik rata
+   - slanje je zabranjeno bez saveza, za rezervu i za tudju jedinicu
+   - povratak van bitke: isti ljudi i oruzje u staroj formaciji na teritoriji posiljaoca
+   - izvorna vojska vise ne postoji: jedinica se vraca u podrazumijevanu vojsku posiljaoca
+   - bitka se vodi na strani primaoca, a povratak iz bitke cuva prezivjele i oslobadja angazovanje
+   - poslata jedinica zauzima teritoriju u korist primaoca
+   - neuspješan povratak ostavlja jedinicu angažovanu kod saveznika
+
+.. test:: alliedDeploymentRules
+   :id: TEST-alliedDeploymentRules
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/alliedDeploymentRules.test.js>`__
+
+   - naredjenja daje posiljalac, primalac i ostale izmjene su odbijeni
+   - drugi igrac nije primalac; jedinica ide samo AI savezniku ili svojoj drzavi
+   - AI ministar odbrane i general primaoca ne diraju poslatu jedinicu
+   - plate, odrzavanje i visak naoruzanja ostaju vojsci posiljaoca
+   - prestanak saveza ili medjusobni rat automatski vraca jedinicu
+   - pripajanje primaoca vraca jedinicu posiljaocu
+   - potpuno unistena jedinica se ne vraca, a evidencija i vojska se zatvaraju
+   - magla rata: posiljalac vidi svoju poslatu jedinicu, a protivnik samo oznaku primaoca
+
+.. test:: alliedTerritoryReturn
+   :id: TEST-alliedTerritoryReturn
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/alliedTerritoryReturn.test.js>`__
+
+   - teritorija saveznika koju napadac osvoji vraca se savezniku po zavrsetku bitke
+
+.. test:: armyBulkUnitCreate
+   :id: TEST-armyBulkUnitCreate
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/armyBulkUnitCreate.test.js>`__
+
+   - grupno kreiranje pravi vise jedinica po sablonu sa rednim brojevima
+   - grupno kreiranje odbija neispravan broj i ne pravi nista
+   - grupno kreiranje je atomsko: neispravan sablon ne ostavlja jedinice
+   - grupno kreiranje primjenjuje rang iz sablona na sve jedinice
+
+.. test:: armyEliteUnits
+   :id: TEST-armyEliteUnits
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/armyEliteUnits.test.js>`__
+
+   - raspored po elitnosti puni prvo najelitniji nivo, u nivou ravnomjerno
+   - isporuka bez rucne raspodjele ide prvo elitnijoj jedinici
+   - elitna jedinica uzima jace puske iz manje elitnih, a slabije im vraca
+   - jedinica uzima najbolje naoruzanje iz svih nizih nivoa, a ne dira jedinice vise ili iste elitnosti
+   - presortiranje cijele vojske daje najelitnijoj najbolje, pa redom, bez promjene broja komada
+   - presortiranje vojske je potpuno i kad se kolicine ne poklapaju, a jedinice istog nivoa ostaju kakve jesu
+   - holding presortira svoje jedinice naoruzanjem iz manje elitnih jedinica vojske
+   - kreiranje jedinice prima rang (eliteLevel), podrazumijevano 1, a neispravan rang odbija
+
+.. test:: armyGroupBatch863
+   :id: TEST-armyGroupBatch863
+   :nivo: integration
+   :provjerava: REQ-SW-1360, REQ-SW-1431
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/armyGroupBatch863.test.js>`__
+
+   - zamjena dvije jedinice izmedju brigada je jedna radnja i nazivi ostaju bez rupa
+   - greska u jednoj stavci ponistava cijelo premjestanje
+   - nova formacija prima izbor, a formacija koja ostane prazna se uklanja samo na zahtjev
+   - od dvije brigade nastaje divizija sa pravim nivoom u nazivu
+   - nova formacija bez zadatog mjesta ostaje pod istim vidom, uz dosadasnju brigadu
+   - popuna i modernizacija idu na sve izabrane jedinice
+   - popuna jedne kategorije uzima iz Rezerve samo nju
+   - rang i automatska popuna vaze za jedinice ispod izabrane formacije
+   - rezervni sastav: ulaze aktivne jedinice, a aktiviraju se samo nosioci iz izbora
+   - neispravan zahtjev i Rezerva se odbijaju
+   - u SP i MP grupnu radnju izdaje samo vlasnik vojske
+
+.. test:: armyReadiness
+   :id: TEST-armyReadiness
+   :nivo: integration
+   :provjerava: REQ-SW-318, REQ-SW-345
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/armyReadiness.test.js>`__
+
+   - pravila: odrzavanje po ceni, rezerva 5x manje, prebacivanje 1/2 poteza, brze starenje
+   - rezerva: izlazak traje 2 poteza, naoruzanje u prebacivanju se ne premesta, odrzavanje ide u rashode
+   - rezervni sastav: ulazak i aktivacija po 2 poteza, 3x jeftinije odrzavanje, 10% brze starenje, bez bitke
+   - zone: holding u rezervnom sastavu vazi za podstablo, Rezerva ima prednost
+
+.. test:: armyReserveUpgrade
+   :id: TEST-armyReserveUpgrade
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/armyReserveUpgrade.test.js>`__
+
+   - modernizacija iz Rezerve mijenja slabije puske jacim, komad za komad, i preko holdinga
+
+.. test:: armyUnitPoints
+   :id: TEST-armyUnitPoints
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/armyUnitPoints.test.js>`__
+
+   - poeni vojske racunaju samo naoruzanje jedinica, ne Rezervu
+   - rezervni sastav vrijedi 60% poena i vojnici mu se broje posebno
+
+.. test:: armyWeaponConsolidation
+   :id: TEST-armyWeaponConsolidation
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/armyWeaponConsolidation.test.js>`__
+
+   - plan za cijeli skup grupise tipove i cuva kolicinu po jedinici
+   - plan za jednu jedinicu uzima najzastupljeniji tip od ostalih, komad za komad
+   - jedinica koja vec ima jedan tip ostaje nepromijenjena
+   - grupisanje cijele vojske smanjuje broj tipova po jedinici bez promjene kolicina
+   - grupisanje jedinice uzima najzastupljeniji tip od drugih jedinica, a njima vraca rijetke
+   - grupisanje ne dira Rezervu i druge kategorije ostaju odvojene
+   - grupisanje skupa cuva raspored po elitnosti: najelitnija jedinica dobija najjaci tip
+
+.. test:: balkanikaExileAiRules652
+   :id: TEST-balkanikaExileAiRules652
+   :nivo: integration
+   :provjerava: REQ-SW-1279
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/balkanikaExileAiRules652.test.js>`__
+
+   - pravila: Srbija/Hrvatska po izlasku, proglašenju i odlasku JNA; Albanija po SRJ (REQ-SW-1279)
+   - AI planer ne finansira, ne osniva i ne diže ustanak kada scenario ne dozvoljava (REQ-SW-1279)
+   - Srbija (AI) finansira tek po izlasku iz KF; jedinice po proglašenju; ustanak po nezavisnosti bez JNA (REQ-SW-1279)
+   - Albanija (AI): finansiranje od raspada, jedinice 3 i ustanak 5 godina poslije SRJ; stara mapa Balkan 1950 (REQ-SW-1279)
+   - igrač-pokrovitelj i drugi scenario nemaju ograničenja (REQ-SW-1279)
+   - AI matična država odbija zahtjev vlade u egzilu dok uslov nije ispunjen (REQ-SW-1279)
+
+.. test:: battleFrontCity
+   :id: TEST-battleFrontCity
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/battleFrontCity.test.js>`__
+
+   - napredak fronta prebacuje prve celije podrucja napada koje branilac jos drzi
+   - grad koji front aktivne bitke obuhvati odmah prelazi napadacu kao okupiran
+   - glavni grad se vraca braniocu kada se front povuce
+
+.. test:: battleLifecycle
+   :id: TEST-battleLifecycle
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/battleLifecycle.test.js>`__
+
+   - bitka rezervise teritoriju i blokira drugu bitku istog poteza
+   - sledeci potez izvrsava borbeni krug, nanosi gubitke i pomera front
+   - ponovljeni krug se ne obradjuje dva puta za isti potez
+   - cooldown dozvoljava novu bitku tek tri poteza posle prethodne
+   - napadac zavrsava bitku tek na 50 procenata ciljane teritorije i teritorija se prenosi
+   - odbrana zavrsava bitku kada je front u minusu i teritorija ide odbrani
+   - pojacanja se dodaju aktivnoj bitci i ne mogu koristiti vec zakljucanu jedinicu
+   - bitka odbija cilj veci od raspolozive teritorije i strane bez kopnene komponente
+
+.. test:: battleRebalanceSettlement
+   :id: TEST-battleRebalanceSettlement
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/battleRebalanceSettlement.test.js>`__
+
+   - poraz u stvarnom potezu cuva uskladjen front, istoriju i poravnanje (GM=${override})
+
+.. test:: battleRoundApproval
+   :id: TEST-battleRoundApproval
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/battleRoundApproval.test.js>`__
+
+   - predlog kruga se racuna bez ikakvog upisa u bazu
+   - sledeci potez sa aktivnom bitkom bez odobrenja se odbija
+   - odobren nepromenjen predlog primenjuje tacno predlozene gubitke i front
+   - korisnik moze korigovati gubitke i liniju fronta pre odobrenja
+   - korekcija koja unistava sve snage odbrane odmah zavrsava bitku
+
+.. test:: battleRoundApprovalFlow
+   :id: TEST-battleRoundApprovalFlow
+   :nivo: integration
+   :provjerava: REQ-SW-840
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/battleRoundApprovalFlow.test.js>`__
+
+   - nevalidna korekcija ponistava ceo potez
+   - predlog zastareva kada se stanje bitke promeni pre odobrenja
+   - bez aktivnih bitaka sledeci potez ne trazi odobrenje
+   - detalj bitke poredi snage uzivo, a posle zavrsetka iz poslednjeg kruga
+   - procentualna korekcija iz prozora se primenjuje kroz stvarni obracun
+
+.. test:: battleUnitToHolding
+   :id: TEST-battleUnitToHolding
+   :nivo: integration
+   :provjerava: REQ-SW-514
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/battleUnitToHolding.test.js>`__
+
+   - angazovana jedinica pretvorena u holding: bitku nastavljaju sve njene nove jedinice
+   - angazovana jedinica ne moze postati holding bez nove jedinice koja nastavlja borbu
+   - pretvaranje u holding: manje ljudi se odbija, visak ide na regrutaciju
+
+.. test:: battleWithdrawal
+   :id: TEST-battleWithdrawal
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/battleWithdrawal.test.js>`__
+
+   - izabrana jedinica moze da se povuce, oslobodi lock i ne menja preostalo naoruzanje
+   - povlacenje poslednje jedinice ponistava neodrzivi teritorijalni dobitak
+
+.. test:: birthShare
+   :id: TEST-birthShare
+   :nivo: integration
+   :provjerava: REQ-SW-642
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/birthShare.test.js>`__
+
+   - rodjeni: zbir je tacan, 70/20/10 je tacno, a manjina u malom gradu dobija svoj udio
+   - podizanje udjela: ostali srazmjerno, najvise 100%, cijena samo za dobijeno
+   - potez dijeli rodjene po shemi, ne titularnoj vlasnika
+   - okupator ulaze iz kase infrastrukture u svoju titularnu do 100%
+   - bez novca i sa neispravnim poenima nema promjene
+
+.. test:: builtinMapScenarios
+   :id: TEST-builtinMapScenarios
+   :nivo: integration
+   :provjerava: REQ-SW-608
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/builtinMapScenarios.test.js>`__
+
+   - ugradjene evropske mape imaju scenario: sve drzave bez vojske, planirana imena, jednaka infrastruktura
+   - Balkan 1997 scenario: specijalne policije entiteta do 500, ostale drzave bez vojske
+   - nova igra iz ugradjene mape: 0 vojski (osim BiH entiteta 1997), 0 fabrika, 0 univerziteta, jednaka infrastruktura
+   - Balkanika upisuje savezni doprinos 100%, univerzitete pod KF, UN 1945 i početne odnose 1945 bez novih sporazuma
+   - Balkan 1950: popisne težine raspoređuju istu populaciju i dodaju Nevesinje, Konjic i Prijepolje
+
+.. test:: chronicle
+   :id: TEST-chronicle
+   :nivo: integration
+   :provjerava: REQ-SW-279, REQ-SW-239, REQ-SW-1455
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/chronicle.test.js>`__
+
+   - hronika: detektori promena izmedju dva snimka
+   - hronika: egzil samo za obicnu drzavu bez ijedne celije (Issue #126)
+   - hronika: izvestaj sa bojista i stanje u ratu
+   - hronika: teritorijalni bilans se izostavlja kad su obe vrijednosti 0
+   - hronika: izvestaj se pripaja vesti o zavrsetku, tekst je deterministicki
+   - hronika: arhivsko izdanje prikazuje ostale teme bez ponavljanja glavnog naslova
+   - hronika: vijest o sporazumu zadržava podatke iz događaja bez dvostruke interpunkcije
+   - hronika: filteri arhive po tekstu, kategoriji, drzavi i godini
+   - hronika: izdanje posle poteza, bez ponavljanja dogadjaja
+
+.. test:: chronicleFront
+   :id: TEST-chronicleFront
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/chronicleFront.test.js>`__
+
+   - hronika: izvestaj sa bojista i stanje u ratu posle odigranog kruga
+
+.. test:: cityCreationPlacement
+   :id: TEST-cityCreationPlacement
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/cityCreationPlacement.test.js>`__
+
+   - polozaji gradova su u drzavi, razliciti i deterministicki
+   - pregled gradova pri kreiranju daje ista imena, polozaje i stanovnike kao server
+   - rucno pomereni gradovi: pregled i server se slazu, nevazece celije se ignorisu
+
+.. test:: cityEconomy
+   :id: TEST-cityEconomy
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/cityEconomy.test.js>`__
+
+   - plan gradova: broj po teritoriji, zbir stanovnika i najveca prestonica
+   - zaposlenost, porez i cena infrastrukture
+   - rodjeni se dele po infrastrukturi i zbir je tacan
+   - kreiranje simulacije upisuje gradove sa imenima i broj stanovnika drzave
+   - sledeci potez: porez, profit fabrika, smrtnost i rodjenja
+   - fabrika: nedovoljan budzet, ulaganje XP poena i infrastruktura
+   - infrastruktura i nivo fabrike nemaju gornju granicu
+   - grad priznat drugoj drzavi (mir) prelazi joj punopravno i gubi status prestonice
+   - postojeca simulacija sa mapom automatski dobija gradove
+
+.. test:: cityFound
+   :id: TEST-cityFound
+   :nivo: integration
+   :provjerava: REQ-SW-542
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/cityFound.test.js>`__
+
+   - osnivanje grada: prazna drzana celija, 0 stanovnika (REQ-SW-542)
+
+.. test:: commandSummary
+   :id: TEST-commandSummary
+   :nivo: integration
+   :provjerava: REQ-SW-584
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/commandSummary.test.js>`__
+
+   - lista partija nosi ime mape, igrace i sortira se po posljednjem potezu
+   - Moja drzava broji samo stavke igraca: ponude, predloge, odluke i ratove
+   - command-summary u GM partiji vraca prazan sazetak umjesto 400
+
+.. test:: companyDemandSignals
+   :id: TEST-companyDemandSignals
+   :nivo: integration
+   :provjerava: REQ-SW-226
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/companyDemandSignals.test.js>`__
+
+   - large requests record private demand; counter retry does not duplicate it or create sales
+   - partial alternative can be signed and the unfilled remainder remains visible to its agent
+   - demand boosts replenishment and expansion consideration without turning inquiry into sales forecast
+
+.. test:: companyLife1115
+   :id: TEST-companyLife1115
+   :nivo: integration
+   :provjerava: REQ-SW-1488, REQ-SW-1489, REQ-SW-1490, REQ-SW-1491, REQ-SW-1492, REQ-SW-1493, REQ-SW-1494, REQ-SW-1495, REQ-SW-1496
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/companyLife1115.test.js>`__
+
+   - bez narudžbi svaka firma zadržava liniju i znanje glavne kategorije i pušta novi model
+   - nijedan model ne izlazi prije svoje godine, a rasprodata zaliha napušta skladište
+   - igrač na stranici kompanije vidi šta firma razvija, kad izlazi i koja je to generacija
+   - na rasprodaji cijena pada ispod obične granice, a ponuda ostaje
+
+.. test:: companyMarketFlow
+   :id: TEST-companyMarketFlow
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/companyMarketFlow.test.js>`__
+
+   - seed creates exactly seven companies with unique real designations and archives the legacy catalog
+   - existing companies without rifle lines get small\_arms backfilled from profiles
+   - stock purchase goes through a contract, delivers at signing and moves escrow to the company once
+   - production contract survives turns, keeps the money invariant and can be cancelled with refund
+   - board meeting decides by company rules once per turn and logs decisions
+   - mission is exposed as rule inputs and GM goal weights are validated and normalized
+   - manual holding distribution is split across production lots without changing unit totals
+   - konfederacija je kupac na Marketu i dobija ponudu za svoju vojsku
+
+.. test:: companyProductionFixes
+   :id: TEST-companyProductionFixes
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/companyProductionFixes.test.js>`__
+
+   - lifecycle: no lines means clearance, failed trial stays in decline, long dormant products retire
+   - lifecycle: a seeded tech gap of exactly 0.1 does not start a product in decline
+   - payback never assumes selling more than the new line produces
+   - lead time counts a mothballed line only when it is the only line in the category
+   - a line does not switch product for a sliver of capacity
+   - forecast speed uses the full parameter range and the annual plan uses only signed orders
+   - a line used to finance a category entry is not also sold on its own
+   - trial order survives stock planning and started stock is trimmed when production halts
+   - a line can be sold only once
+
+.. test:: confederationBudgetManualRequest
+   :id: TEST-confederationBudgetManualRequest
+   :nivo: integration
+   :provjerava: REQ-SW-874, REQ-SW-875, REQ-SW-876, REQ-SW-877, REQ-SW-878, REQ-SW-1498, REQ-SW-1344
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationBudgetManualRequest.test.js>`__
+
+   - igrac KF rucno salje preporuku; ocjena samo biljezi koliko je republika ispunjava, bez odnosa (#351, #1120)
+   - zadati udjeli budzeta, smjernica i stvarno ulaganje po kasama (REQ-SW-1344, #851)
+   - slanje istovjetne preporuke svim spremnim republikama preskace blokirane (#856)
+
+.. test:: confederationBudgetRequest
+   :id: TEST-confederationBudgetRequest
+   :nivo: integration
+   :provjerava: REQ-SW-856, REQ-SW-857, REQ-SW-879, REQ-SW-880, REQ-SW-1498
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationBudgetRequest.test.js>`__
+
+   - KF salje preporuke republikama koje zadrzavaju dio prihoda; bez odluke i bez posljedica na odnos (#351)
+   - vlada republike donosi budzet, pamti koliko prati preporuku, a KF dobija procenat (#1120)
+
+.. test:: confederationCivilWar
+   :id: TEST-confederationCivilWar
+   :nivo: integration
+   :provjerava: REQ-SW-527
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationCivilWar.test.js>`__
+
+   - konfederacija moze biti ucesnik rata protiv sopstvene clanice
+   - konfederacija vodi bitku preko izabranog teritorijalnog nosioca
+   - konfederacija ne sme koristiti teritoriju clanice koja ratuje protiv nje
+   - konfederacija bez izabranog nosioca i sa tudjom clanicom se odbija
+   - gradjanski rat privremeno prenosi teritoriju na konfederaciju (REQ-SW-527)
+   - samo vojske direktno pod konfederacijom ulaze u njenu bitku
+
+.. test:: confederationCollapse
+   :id: TEST-confederationCollapse
+   :nivo: integration
+   :provjerava: REQ-SW-648, REQ-SW-667
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationCollapse.test.js>`__
+
+   - nezavisnost pretposljednje clanice ne raspada KF odmah — ceka odgovor
+   - miran odgovor zakazuje raspad za +5 poteza; izvrsava se na roku
+   - rat za nezavisnost brise raspored; posle mira se moze zakazati
+   - nezavisnost uz tri clanice ne raspada KF
+
+.. test:: confederationConcessionPreview
+   :id: TEST-confederationConcessionPreview
+   :nivo: integration
+   :provjerava: REQ-SW-1312
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationConcessionPreview.test.js>`__
+
+   - pregled je ista odluka KF: najveći prihvaćen korak prolazi, korak više se odbija
+   - pregled bez ustupka navodi razlog, a doprinos 0% nema šta da smanji
+   - forma predloga: tekst pregleda i predlog doprinosa
+   - Balkanika: predlog igrača Srbije nosi pregled ponude KF koji KF zaista prihvata
+
+.. test:: confederationContributionGross
+   :id: TEST-confederationContributionGross
+   :nivo: integration
+   :provjerava: REQ-SW-739
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationContributionGross.test.js>`__
+
+   - cent podjela priliva: nijedan dio nije negativan i zbir je tacan
+   - doprinos 95% bruto prihoda placa se samo kroz Spoljne obaveze (smije u minus), ostale kase i vojska zadrzavaju cijeli priliv
+   - doprinos se skida samo sa kase Spoljne obaveze, koja smije otici u minus; ostale kase se ne diraju
+   - prognoza i pregled budzeta: doprinos je procenat bruto prihoda i obaveza kase Spoljne obaveze
+
+.. test:: confederationDissolution
+   :id: TEST-confederationDissolution
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationDissolution.test.js>`__
+
+   - kontra-ponuda poništava glasove stare verzije, a veto sa tri članice zaustavlja raspodjelu
+   - dvije članice nemaju veto, a tijesan ishod se prebrojava po poslanicima
+   - usvojena ponuda razdvaja pravno nasljeđe, vojsku, jedinicu, oružje, kredit i trezor
+   - promijenjena količina oružja sprečava izvršenje prije upisa zadnjeg glasa
+   - odred pod komandom saveznika nije imovina dostupna za raspodjelu
+
+.. test:: confederationDissolutionChoice
+   :id: TEST-confederationDissolutionChoice
+   :nivo: integration
+   :provjerava: REQ-SW-1319
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationDissolutionChoice.test.js>`__
+
+   - mirno raspuštanje: igrač KF ide na nasljednika i jednom prelazi na drugu bivšu republiku
+   - „Ostajem“ zatvara izbor, a izbor ističe poslije roka
+   - MP: nasljednika vodi drugi igrač, pa igrač KF dobija najveću slobodnu republiku i bira dalje
+   - raspad na posljednju članicu (bez pregovora) ne otvara izbor
+
+.. test:: confederationExtraordinaryRights
+   :id: TEST-confederationExtraordinaryRights
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationExtraordinaryRights.test.js>`__
+
+   - vanredni predlog igrača koristi isti zahtjev, blokira duplikate i čeka četiri poteza
+   - AI prvo traži ustupke i čeka odgovor prije otcjepljenja
+
+.. test:: confederationJoinKinship
+   :id: TEST-confederationJoinKinship
+   :nivo: integration
+   :provjerava: REQ-SW-720, REQ-SW-733, REQ-SW-897
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationJoinKinship.test.js>`__
+
+   - druga nacija u miru: pristup se odbija i clanstvo ne nastaje
+   - ista nacija kao članica KF: prijem traži dvije trećine poslanika
+
+.. test:: confederationJoinVote
+   :id: TEST-confederationJoinVote
+   :nivo: integration
+   :provjerava: REQ-SW-733
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationJoinVote.test.js>`__
+
+   - potrebno je 2/3 svih clanica; uzdrzan glas nije podrska
+   - druga nacija u miru ulazi samo kada su sve clanice prijatelji i odnos je 20 iznad praga
+   - drzava ne salje zahtjev bez izgleda za 2/3 glasova
+   - igrac-clanica dobija glasanje; odluka ceka sledeci potez i njegov glas odlucuje
+   - glas protiv obara prijem, a prisilna potvrda ne zaobilazi glasanje
+   - bez odgovora igraca u sledecem potezu odlucuje ostatak i glasanje se zatvara
+
+.. test:: confederationMemberDefense
+   :id: TEST-confederationMemberDefense
+   :nivo: integration
+   :provjerava: REQ-SW-735
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationMemberDefense.test.js>`__
+
+   - objava rata premijera clanici uvodi KF i ostale clanice na stranu mete
+   - rat kreiran na stranici ratova uvodi KF tacno jednom
+   - KF ne ulazi u rat izmedju clanica, u svoj rat protiv clanice ni u rat koji je clanica objavila
+   - sporazum sa KF krsi napadac, a KF ne gubi reputaciju
+   - poziv saveznika se zatvara kada pozvana drzava vec udje u rat
+   - mirovni pakt KF sa napadacem ne obara objavu rata, ali KF ostaje van
+
+.. test:: confederationMemberUniversity
+   :id: TEST-confederationMemberUniversity
+   :nivo: integration
+   :provjerava: REQ-SW-1322
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationMemberUniversity.test.js>`__
+
+   - igrač KF mijenja univerzitet u gradu članice; autonomnom ne mijenja usmjerenje
+
+.. test:: confederationPlay
+   :id: TEST-confederationPlay
+   :nivo: integration
+   :provjerava: REQ-SW-612
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationPlay.test.js>`__
+
+   - slotovi: KF + republike + ostale drzave
+   - SP: vodjenje KF daje samo KF; republike su AI
+   - SP: vodjenje republike daje samo tu clanicu; KF je AI
+   - jednokratni prelaz KF -> republika u SP
+   - validacija: KF i republika istom igracu nije dozvoljeno
+
+.. test:: confederationPolicy
+   :id: TEST-confederationPolicy
+   :nivo: integration
+   :provjerava: REQ-SW-849, REQ-SW-850, REQ-SW-851
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationPolicy.test.js>`__
+
+   - politika po godini; bez rasporeda vazi balans
+   - samoinicijativni ustupci: selective samo jakim clanicama, broad svima uz donju granicu
+   - AI republika trazi ostvariv paket; politika KF mijenja ishod istog zahtjeva
+   - poslije odbijanja republika ublazi paket; lojalna republika trazi blag korak do 90%
+   - spremna KF daje bar pola ostvarivog zahtjeva, pa djelimican ustupak nije odbijanje
+   - mali zahtjev: i centralizam daje minimalan korak; republika ne trazi univerzitete preko granice politike
+   - Balkanika: AI SFRJ na pulsu 1977 daje svim clanicama, jednom po pulsu; staro ime mape radi
+
+.. test:: confederationRightsApplied
+   :id: TEST-confederationRightsApplied
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationRightsApplied.test.js>`__
+
+   - protivponuda mijenja limit samo odobrene kategorije i nagradjuje stvarni ustupak
+
+.. test:: confederationRightsDemand
+   :id: TEST-confederationRightsDemand
+   :nivo: integration
+   :provjerava: REQ-SW-614, REQ-SW-851, REQ-SW-667, REQ-SW-745, REQ-SW-833
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationRightsDemand.test.js>`__
+
+   - puls: januar svake godine poslije starta (REQ-SW-851)
+   - plan: agresivnost zavisi od odnosa i postojecih prava
+   - SP: AI republika na pulsu salje zahtjev; premijer prihvati (i kontra doprinos)
+   - odbijanje zahtjeva ne mijenja doprinos, ali pogorsava odnos
+
+.. test:: confederationRules
+   :id: TEST-confederationRules
+   :nivo: integration
+   :provjerava: REQ-SW-611, REQ-SW-688
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationRules.test.js>`__
+
+   - pravila: podrazumijevano sve dozvoljeno, zabrana vojske, limit vojnika i zabrana UN
+   - UI nacrti pravila: limit kao tekst, provjera i tijelo zahtjeva
+   - konfederacija mijenja pravila; nova vojska i zahtjev za UN postuju pravila
+   - scenario mape nosi pravila konfederacije; nova igra ih upisuje
+
+.. test:: confederationSeatsVeto
+   :id: TEST-confederationSeatsVeto
+   :nivo: integration
+   :provjerava: REQ-SW-897
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationSeatsVeto.test.js>`__
+
+   - poslanici po snazi: snaga 0..100 daje 1..10 poslanika, prosjek 5
+   - prijem: jaka republika nadglasava dvije slabe, 2/3 se racuna u poslanicima
+   - nezavisnost: vecina se racuna u poslanicima
+   - veto: dvije godine su 8 poteza po kalendaru, prije toga veto nije raspoloziv
+   - AI veto prijema samo kada kandidat jako steti republici
+   - AI veto nezavisnosti: suprotan jak stav obara ishod i vazi suprotan odgovor
+   - poslanici u glasanju slijede snagu clanica (teritorija)
+   - AI republika vetom obara prijem; veto se trosi tek pri izvrsenju i vazi jednom u dvije godine
+   - igrac vetom obara prijem uprkos vecini, a drugi veto prije isteka dvije godine je odbijen
+   - nezavisnost: AI veto i igracev veto obaraju ishod glasanja, nezavisno od vecine
+   - igrac na odluci nezavisnosti mora navesti ishod koji obara
+
+.. test:: confederationTerritoryTransfer
+   :id: TEST-confederationTerritoryTransfer
+   :nivo: integration
+   :provjerava: REQ-SW-544
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationTerritoryTransfer.test.js>`__
+
+   - predaja federalne i oduzimanje republici van mira (REQ-SW-544)
+
+.. test:: confederationUniversityUpkeep
+   :id: TEST-confederationUniversityUpkeep
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationUniversityUpkeep.test.js>`__
+
+   - KF gradi univerzitet u gradu clanice: prognoza, obracun i rashod terete KF
+   - savezni ministar obrazovanja: univerzitet koji sagradi odrzava KF
+   - clanica sama gradi: odrzavanje placa clanica
+   - izlazak clanice i promjena vlasnika grada: placa trenutni vlasnik
+   - stara baza bez kolone platioca: univerziteti ostaju, placa vlasnik grada
+
+.. test:: confederationUprisingTerritory
+   :id: TEST-confederationUprisingTerritory
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationUprisingTerritory.test.js>`__
+
+   - konfederacija van ustanka prolazi kroz teritoriju ustanika, ali je ne osvaja
+   - kada konfederacija udje u rat, ustanici su joj neprijatelji i plijen je federalni
+
+.. test:: contactBattleFlow
+   :id: TEST-contactBattleFlow
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/contactBattleFlow.test.js>`__
+
+   - bitka susreta: nastaje kretanjem, runda u sledecem potezu, porazeni se prinudno povlace
+   - vazduhoplovna baza se gradi iz vojne kase van grada; pravila bitaka po simulaciji
+
+.. test:: contractAllocation
+   :id: TEST-contractAllocation
+   :nivo: integration
+   :provjerava: REQ-SW-205
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/contractAllocation.test.js>`__
+
+   - ugovor bez jedinice ide u Rezervu i predaje robu pri potpisu
+   - eksplicitna jedinica se ignorise: oprema uvijek ide u Rezervu (#366)
+   - legacy allocate odbija jedinicu druge vojske i svaku jedinicu mimo Rezerve
+   - rucna raspodela se normalizuje i odbija neispravne stavke
+
+.. test:: convertToConfederation
+   :id: TEST-convertToConfederation
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/convertToConfederation.test.js>`__
+
+   - convert-to-confederation dijeli celije i postavlja titularne
+   - convert odbija nepotpunu podjelu
+
+.. test:: creditDefault
+   :id: TEST-creditDefault
+   :nivo: integration
+   :provjerava: REQ-SW-362
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/creditDefault.test.js>`__
+
+   - slucaj iz igre: doprinos KF spusti kasu u minus prije poreza, ali porez pokriva ratu
+   - kada ni prihod poteza ne pokriva ratu, kazna ostaje
+
+.. test:: demandRules899
+   :id: TEST-demandRules899
+   :nivo: integration
+   :provjerava: REQ-SW-1444
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/demandRules899.test.js>`__
+
+   - odluka pravila: granica, protivponuda, hladan odnos i zahtjev za pravima
+   - posebno pravilo ima prednost nad opštim, a ugašeno se ne računa
+   - novi igrač nema pravila, pa svi zahtjevi stižu njemu
+   - pravilo odgovara istim putem kao igrač, a trag stoji u izvještaju poteza
+   - ostavljen zahtjev, zahtjev za pravima i nezavisnost čekaju igrača
+   - novo pravilo zamjenjuje staro istog opsega, gasi se i briše, a tuđi igrač nema pristup
+
+.. test:: diplomacyOwnership
+   :id: TEST-diplomacyOwnership
+   :nivo: integration
+   :provjerava: REQ-SW-576
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/diplomacyOwnership.test.js>`__
+
+   - vlasnik salje ponudu i odgovara na ponudu svojoj drzavi; tudji igrac dobija 403
+   - raskid saveza najavljuje samo strana sporazuma koja je moja
+   - ponuda AI drzavi dobija odgovor u sledecem obracunu
+   - GM partija radi sve diplomatske radnje kao ranije
+   - javni pregled izostavlja ponude i događaje i vraća sklopljene sporazume
+
+.. test:: diplomacyRestrictions
+   :id: TEST-diplomacyRestrictions
+   :nivo: integration
+   :provjerava: REQ-SW-908, REQ-SW-909, REQ-SW-910, REQ-SW-911
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/diplomacyRestrictions.test.js>`__
+
+   - autonomija clanice: limited dozvoljava trgovinu i nenapadanje, ne savez i ultimatum
+   - vlada van scene: samo maticna drzava (i njena KF)
+   - clanica KF: podrazumijevano limited, KF mijenja nivo, backend blokira savez
+   - vlada van scene: ponuda stranoj drzavi odbijena, maticnoj prolazi; AI odbija zabranjenu ponudu
+
+.. test:: diplomaticNationalities
+   :id: TEST-diplomaticNationalities
+   :nivo: integration
+   :provjerava: REQ-SW-647
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/diplomaticNationalities.test.js>`__
+
+   - GET diplomacy/states/:id vraca nationalities za tudji pregled
+
+.. test:: education
+   :id: TEST-education
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/education.test.js>`__
+
+   - univerzitet: gradnja poskupljuje, ulaganje, profil i ime
+   - univerziteti sveta: lista sa drzavom, nivoom, odrzavanjem i zbirom
+   - potez: odrzavanje, diplomci se zaposle u fabrici i daju efekte, penzija brise inzenjera
+   - inzenjer razvoja pojeftinjuje ulaganje u fabriku, odrzavanje usporava pad XP-a
+
+.. test:: educationChronicle
+   :id: TEST-educationChronicle
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/educationChronicle.test.js>`__
+
+   - hronika: novi univerzitet, diplomac generacije i odliv mozgova postaju vesti
+
+.. test:: educationFocusConfederation
+   :id: TEST-educationFocusConfederation
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/educationFocusConfederation.test.js>`__
+
+   - Savezni ministar usmjerava univerzitete clanica i prestaje nakon izlaska clanice
+
+.. test:: embassy
+   :id: TEST-embassy
+   :nivo: integration
+   :provjerava: REQ-SW-652, REQ-SW-653, REQ-SW-654
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/embassy.test.js>`__
+
+   - veca ambasada: vise mjesta, jaci ucinak, skuplji nivo, najvise 5
+   - gradnja i ulaganje idu iz kase Spoljne obaveze, a dvostruki klik ne placa dvaput
+   - broj diplomata prati nivo i tudji inzenjer se odbija
+   - prognoza je tacno ono sto potez uradi, i za negativan i za pozitivan odnos
+   - diplomata nije na trzistu rada ni u vladi, a uci perk
+   - opoziv vraca inzenjera na trziste, a ambasada ostaje
+   - rat odmah vraca diplomate i blokira ambasadu
+   - penzija i odlazak iz drzave prazne mjesto u ambasadi
+   - ujedinjenje zatvara ambasadu u samom sebi, a prema trecima cuva vecu
+   - domacin vidi svaku stranu ambasadu i njene diplomate, posiljalac je ne vidi kod sebe
+
+.. test:: embassyAccess
+   :id: TEST-embassyAccess
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/embassyAccess.test.js>`__
+
+   - ambasadom upravlja samo vlasnik drzave koja salje, ne domacin
+
+.. test:: engineerRepatriation
+   :id: TEST-engineerRepatriation
+   :nivo: integration
+   :provjerava: REQ-SW-819
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/engineerRepatriation.test.js>`__
+
+   - plan povratka: tudji odlaze iz drzave koja izlazi, njeni se vracaju; treca drzava i domaci ostaju
+   - proglasenje nezavisnosti vraca inzenjere u matice (#266)
+
+.. test:: exileUnTerritorialStanding
+   :id: TEST-exileUnTerritorialStanding
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/exileUnTerritorialStanding.test.js>`__
+
+   - UN traži i mir i priznatu teritoriju, uključujući ponovnu provjeru pri glasanju
+
+.. test:: exileUnitFormation
+   :id: TEST-exileUnitFormation
+   :nivo: integration
+   :provjerava: REQ-SW-831, REQ-SW-764
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/exileUnitFormation.test.js>`__
+
+   - osvojena drzava u egzilu formira jedinicu direktno i planira puske bez odobrenja (REQ-SW-831, REQ-SW-764)
+   - sponzorisana vlada u egzilu trazi odobrenje maticne drzave za formiranje jedinice (REQ-SW-831)
+
+.. test:: exileUprising
+   :id: TEST-exileUprising
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/exileUprising.test.js>`__
+
+   - vlada u egzilu dobija 20% poreza svojih drzavljana, a okupirana teritorija ne donosi prihod
+   - okupator bez kazne kada je vecina stanovnika grada njegove nacionalnosti
+   - osvojena drzava u egzilu sama pokrece ustanak bez odobrenja; posle gubitka teritorije rat se zavrsava
+   - sponzorisana vlada u egzilu trazi odobrenje maticne drzave za ustanak
+
+.. test:: exileVisibility547
+   :id: TEST-exileVisibility547
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/exileVisibility547.test.js>`__
+
+   - pravilo: vlada u egzilu je skrivena samo u Samostalnoj i Mrežnoj igri, osim svoje države
+   - tabela država: igrač ne vidi tuđu vladu u egzilu, GM vidi sve
+   - zapis simulacije označava vladu u egzilu (isExile)
+   - statistika: GM vidi vladu u egzilu, igrač je ne vidi osim kada je njegova
+
+.. test:: factoryXp
+   :id: TEST-factoryXp
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/factoryXp.test.js>`__
+
+   - XP pragovi nivoa: svaki sledeci nivo trazi 100 x L poena, bez gornje granice
+   - XP opada 1.5% trenutnog XP-a po potezu, a nivo 1 nikad ne pada ispod
+   - svaka postojeca fabrika u gradu poskupljuje sledecu za 50% osnovne cene
+   - podizanje nivoa uz odrzavanje vraca isti procenat ulozenog na svakom nivou i vise od druge fabrike
+   - radna mesta rastu srazmerno XP-u koji nivo trazi, ne linearno po nivou
+   - stranica fabrika: sve fabrike svih drzava sa gradom, drzavom i zbirom
+   - migracija: stara fabrika dobija XP praga svog nivoa
+
+.. test:: federalHandover
+   :id: TEST-federalHandover
+   :nivo: integration
+   :provjerava: REQ-SW-772, REQ-SW-807
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/federalHandover.test.js>`__
+
+   - teritorija clanice vraca se njoj, a tudja ide clanici cija nacija je najbrojnija
+   - tudja nacija ostaje federalna samo dok traje rat sa vlasnikom
+   - predaja u partiji mijenja drzaoca i km2, a zvanicna granica ostaje
+
+.. test:: federalTerritoryOffer
+   :id: TEST-federalTerritoryOffer
+   :nivo: integration
+   :provjerava: REQ-SW-807
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/federalTerritoryOffer.test.js>`__
+
+   - dok traje rat nema predaje ni po narodu; AI prihvata samo grad sa svojim narodom
+   - igrac-clanica dobija ponudu tek poslije rata; odbijena oblast joj se ne nudi ponovo
+
+.. test:: feedbackTicketApi
+   :id: TEST-feedbackTicketApi
+   :nivo: integration
+   :provjerava: REQ-SW-639
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/feedbackTicketApi.test.js>`__
+
+   - feedback board API: lista, move, note, resolve
+
+.. test:: firstUniversityPriority
+   :id: TEST-firstUniversityPriority
+   :nivo: integration
+   :provjerava: REQ-SW-736
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/firstUniversityPriority.test.js>`__
+
+   - clanica sa 95% doprinosa: obrazovanje dobija pola ostatka, ostali nisu na nuli
+   - zbir je 100 i obavezno je netaknuto za svaki ostatak priliva, i najmanji
+   - redovni ciklus: inercija i korekcija minimuma ne spustaju dodijeljeni udio ispod prednosti
+   - prednost traje dok ministar stvarno ne moze platiti i prestaje kad skupi novac
+   - bogata drzava: prednost trazi samo koliko fali, ne pola budzeta
+   - prednosti nema: postoji univerzitet, mandat ga ne gradi ili nema grada
+   - predlog ministra obrazovanja nosi prednost do odluke premijera
+
+.. test:: firstUniversityReserve
+   :id: TEST-firstUniversityReserve
+   :nivo: integration
+   :provjerava: REQ-SW-758
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/firstUniversityReserve.test.js>`__
+
+   - rezerva usred stednje nije visak koji pokriva zelju
+   - u ratu obrazovanje zadrzava prednost, a vojska dobija ostatak
+   - bez raspolozivog priliva rezerva se prenosi uz razlog
+   - cilj prati mandat; mandat koji ne moze graditi daje razlog, a univerzitet gasi rezervu
+   - zelja ministra je ono sto fali i kad kasa predje priliv ciklusa
+   - prikaz budzeta: rezervisano, fali i razlog; nestaje sa prvim univerzitetom
+
+.. test:: fogOfWar
+   :id: TEST-fogOfWar
+   :nivo: integration
+   :provjerava: REQ-SW-616, REQ-SW-803
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/fogOfWar.test.js>`__
+
+   - magla samo u SP i MP, ne u GM i GM multiplayer
+   - vidokrug: teritorija +2, jedinica +3, baza +5; tudje van vidokruga se skriva
+   - konfederacija dijeli vidokrug sa clanicama
+   - vlada u egzilu koju sam sponzorisao vidi se bez magle (REQ-SW-803)
+   - UI magle: celije pod maglom, putanja i oznaka; bez magle nista
+   - API /map: SP igrac dobija maglu i samo vidljive tudje jedinice; GM sve
+
+.. test:: foreignAutonomyDemand
+   :id: TEST-foreignAutonomyDemand
+   :nivo: integration
+   :provjerava: REQ-SW-931, REQ-SW-745
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/foreignAutonomyDemand.test.js>`__
+
+   - AI KF: snazna clanica dobija najvise jedan nivo, slaba odbijanje i bez tolerancije malog zahtjeva
+   - AI clanica: trazi sljedeci nivo od zelje 50%, ne poslije odbijanja, ne uz novu vojsku ni kao lojalna
+   - odgovor KF prikazuje nivo prije i poslije
+   - igrac-clanica -> igrac KF: prihvat upisuje nivo i otkljucava savez
+   - igrac-clanica -> odbijanje KF: ostaje limited i savez je zabranjen
+   - igrac-clanica -> AI KF: odluka iz baze daje visi nivo i primjenjuje se
+
+.. test:: foreignKinStates
+   :id: TEST-foreignKinStates
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/foreignKinStates.test.js>`__
+
+   - Samo samostalna drzava iste nacionalnosti koja drzi teritoriju moze biti razlog za izlazak
+
+.. test:: formationArea963
+   :id: TEST-formationArea963
+   :nivo: integration
+   :provjerava: REQ-SW-1377
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/formationArea963.test.js>`__
+
+   - divizija dijeli prostor na povezane cjeline brigada srazmjerno broju jedinica
+   - ponovljen raspored na mjestu ne pokreće nikoga
+   - jedinica bira grad u svom dijelu, a rezervni sastav bez grada ostaje
+   - od dva grada u istom dijelu veći ima prednost
+   - jedinica iz velikog grada ostaje u njemu, a dalja ide na drugo mjesto
+   - brigada sa svojim prostorom ga zadržava, ostale dijele ostatak
+   - manje ćelija nego jedinica i prazan prostor ne ruše raspored
+   - uparivanje je najjeftinije, a ne prvo po redu
+   - linija prostora se provjerava i prorjeđuje
+   - prostor se pamti uz formaciju, a prostor divizije poništava ranije prostore brigada
+   - ekran od linije na karti pravi naređenja: u svoj grad garnizon, a jedinica u bici i tuđa zemlja ne ulaze
+
+.. test:: formationBordersServer1021
+   :id: TEST-formationBordersServer1021
+   :nivo: integration
+   :provjerava: REQ-SW-1434
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/formationBordersServer1021.test.js>`__
+
+   - potvrda upisuje oba prostora i izdaje naređenja jedinicama
+   - ako jedno naređenje ne može, ne ostaje ni prostor ni prvo naređenje
+   - server odbija preklapanje, tuđu teritoriju, praznu i pogrešnu formaciju
+   - divizija smije pokriti svoje brigade, a pomjerena granica divizije briše ranije prostore ispod nje
+   - jedinica u bici ne mijenja mjesto, pa se ni granice ne upisuju
+
+.. test:: formationGather447
+   :id: TEST-formationGather447
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/formationGather447.test.js>`__
+
+   - igracevo naredjenje formaciji salje sve jedinice na istu celiju, general cuva raspored
+   - prinudno povlacenje i rezervni sastav ne zaustavljaju ostatak formacije
+   - jedinica bez puta ostaje, ostale krecu; bez ijedne se naredjenje odbija
+   - cilj na oznaci formacije je celija ispod misa, a greska jedne grupe ne prekida ostale
+
+.. test:: gameModes
+   :id: TEST-gameModes
+   :nivo: integration
+   :provjerava: REQ-SW-570
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/gameModes.test.js>`__
+
+   - tabela sposobnosti pokriva sva cetiri moda
+   - ulaz: prazno i stari single su GM, nepoznat mod je greska; citanje nikad ne pada
+   - API: nepoznat mod daje 400
+   - kreiranje: GM bez igraca, GM multiplayer trazi igraca za svaku drzavu
+   - kreiranje: Multiplayer i Single player dozvoljavaju AI drzave bez igraca
+   - lista partija vraca mod za svaku partiju
+   - migracija jednom prepisuje single/NULL u gm i stari multiplayer u gm\_multiplayer
+
+.. test:: generalFrontAndUnBudget
+   :id: TEST-generalFrontAndUnBudget
+   :nivo: integration
+   :provjerava: REQ-SW-560
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/generalFrontAndUnBudget.test.js>`__
+
+   - isOrderFree: legacy i general slobodni, igrac zakljucan
+   - front sektor bira centar po prijetnji i siri postove
+   - mir: granicni grad ima vecu tezinu kod ozbiljno narusenog odnosa
+   - UN trezor summary shape (spendable = treasury)
+
+.. test:: generalPeaceGarrisonOrder
+   :id: TEST-generalPeaceGarrisonOrder
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/generalPeaceGarrisonOrder.test.js>`__
+
+   - general ucitava odnos i upisuje garnizon svakoj jedinici brigade pojedinacno (Issue #232)
+
+.. test:: generalStyles916
+   :id: TEST-generalStyles916
+   :nivo: integration
+   :provjerava: REQ-SW-1373
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/generalStyles916.test.js>`__
+
+   - Uravnoteženo su današnje podrazumijevane vrijednosti, a svi stilovi poštuju granice opcija
+   - stil se prepoznaje poslije primjene, a ručna izmjena postaje Prilagođeno
+   - pregled navodi samo ono što se mijenja, a isključena opcija zadržava svoje parametre
+   - server čuva stil jednim upisom; greška u jednoj opciji ne ostavlja pola stila
+
+.. test:: gmMultiplayerRegression
+   :id: TEST-gmMultiplayerRegression
+   :nivo: integration
+   :provjerava: REQ-SW-581
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/gmMultiplayerRegression.test.js>`__
+
+   - GM multiplayer iz nove igre: igraci dijele sve drzave, nema AI drzava ni GM alata
+   - vlasnistvo, GM alati i rucni potez su zakljucani kao ranije
+   - potez krece tek kada su svi spremni; predlozi i diplomatija idu izmedju igraca
+   - UI: cip vlasnika pokazuje igraca, a AI drzava ne postoji
+
+.. test:: governmentReshuffle
+   :id: TEST-governmentReshuffle
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/governmentReshuffle.test.js>`__
+
+   - AI planira paket s različitim kandidatima i poštuje razmak
+   - AI ne imenuje inzenjera pred penzijom dok ima drugih
+   - rekonstrukcija je atomska, redovna imenovanja ne zatrpavaju Hroniku
+   - mandat premijera primjenjuje oba imenovanja i bilježi potez rekonstrukcije
+   - prelazak ministra na mjesto premijera dijeli razmak, a bez slobodnih kandidata ne blokira
+   - ministar unutrasnjih poslova ne uzima clana tudje vlade za premijera
+
+.. test:: guerrillaAttack545
+   :id: TEST-guerrillaAttack545
+   :nivo: integration
+   :provjerava: REQ-SW-1170, REQ-SW-1171, REQ-SW-1172, REQ-SW-1173
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/guerrillaAttack545.test.js>`__
+
+   - napada država u ratu sa vladom u egzilu (bitka) ili država jurisdikcije (okršaj), treća država ne
+   - gerilu uočava jedinica strane napadača na istom ili susjednom polju ili bitka te strane
+   - jedinica prati gerilu samo dok je uočena, inače ide na zadnju poznatu ćeliju
+   - naredba "Napadni": uočena gerila je meta, skrivena i treća država se odbijaju
+
+.. test:: guerrillaFog544
+   :id: TEST-guerrillaFog544
+   :nivo: integration
+   :provjerava: REQ-SW-1150, REQ-SW-1151, REQ-SW-1152
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/guerrillaFog544.test.js>`__
+
+   - tuđa gerila u vidokrugu, ali dalje od susjednog polja, ostaje skrivena sa formacijom
+   - gerila na istom ili susjednom polju moje jedinice se vidi
+   - obična tuđa jedinica i dalje prati običan vidokrug
+   - gerila u bitki moje strane se vidi i van susjednog polja
+   - matična država i osnivač/sponzor uvijek vide svoju gerilu
+   - jedinica kojom komanduje moja strana nije skrivena pravilom gerile
+   - pravilo bez tuđe gerile vraća isti spisak i ima opis za legendu
+   - servis magle: SP igrač ne dobija tuđu gerilu van susjednog polja, GM vidi sve
+
+.. test:: headquartersProcurementTasks868
+   :id: TEST-headquartersProcurementTasks868
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/headquartersProcurementTasks868.test.js>`__
+
+   - emptyCommandSummary uključuje prazne pregovore o nabavci (#868)
+   - otvorena ponuda u Nabavci ulazi u „Za ovaj potez“, sa rokom i vezom (#868)
+   - uz spisak ostaje i veza ka kartici Pregovori sa brojem ponuda (#868)
+
+.. test:: historicalCities
+   :id: TEST-historicalCities
+   :nivo: integration
+   :provjerava: REQ-SW-710, REQ-SW-711
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/historicalCities.test.js>`__
+
+   - plan gradova: imena iz scenarija prelaze granicu po povrsini, tezine dijele stanovnistvo
+   - teritorijalne pretenzije: capture\_cities ispred napada na drzavu koja drzi trazene gradove
+   - ministar odbrane dodaje zauzimanje trazenih gradova u rat protiv njihovog drzaoca
+   - Balkan 1950: svaki grad sa spiska nastaje, ima sastav i velicinu; ciljevi koriste postojece gradove
+   - Balkan 1950 partija: Knin i Vukovar postoje, Zagreb je veci od Knina, sastav prati scenario
+
+.. test:: independenceMemberVote
+   :id: TEST-independenceMemberVote
+   :nivo: integration
+   :provjerava: REQ-SW-802, REQ-SW-760
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/independenceMemberVote.test.js>`__
+
+   - AI pravilo: odnos, srodnost, separatizam i teznja jacoj KF
+   - prosta vecina: mir, rat; izjednacenje rjesava snaga; bez glasova nema ishoda
+   - vecina za mir pusta republiku mirno iako bi KF po snazi ratovala
+   - vecina za rat pokrece rat za nezavisnost
+   - izjednaceno 1:1: odlucuje strana jacih clanica
+   - igrac-clanica glasa sama; bez glasa do roka glas mu se ne racuna
+   - glas igraca za rat prevaga 2:1
+
+.. test:: independenceSecession
+   :id: TEST-independenceSecession
+   :nivo: integration
+   :provjerava: REQ-SW-648
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/independenceSecession.test.js>`__
+
+   - politika nezavisnosti: prolaz, split i AI odgovor
+   - proglasenje nezavisnosti brise clanstvo i mirni odgovor daje prolaz
+   - odgovor ratom otvara rat konfederacija vs republika
+   - rat izglasan kroz depesu odmah dijeli zatecene jedinice po stopi iz mandata umanjenoj za pet i uvecanoj za deset poena
+
+.. test:: independenceWarForeignAid
+   :id: TEST-independenceWarForeignAid
+   :nivo: integration
+   :provjerava: REQ-SW-905, REQ-SW-906, REQ-SW-907
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/independenceWarForeignAid.test.js>`__
+
+   - politika pomoci: prag odnosa, umjereni iznosi i dobrovoljci
+   - povlacenje vraca samo polja trece drzave koja vise nisu u sukobu
+   - saveznik republike ne ulazi u rat za nezavisnost: poziv zastarijeva bez kazne
+   - treca drzava ne moze rucno uci u rat za nezavisnost, clanica KF moze
+   - treca drzava koja je vec u ratu izlazi bez plijena, a dalje samo pomaze
+
+.. test:: industryStatistics
+   :id: TEST-industryStatistics
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/industryStatistics.test.js>`__
+
+   - serije trzista: tokovi po potezu, ukupno i HHI poslednja 4 poteza
+   - serije kompanija: prihod bez finansiranja, udeo na trzistu i po kategoriji
+   - statistika industrije: snimak kompanija i trzista na kraju poteza, porudzbine iz ugovora
+
+.. test:: infrastructureIdleTransfer
+   :id: TEST-infrastructureIdleTransfer
+   :nivo: integration
+   :provjerava: REQ-SW-749
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/infrastructureIdleTransfer.test.js>`__
+
+   - primaoci: industrija samo pri visokoj nezaposlenosti i kada joj fali novca
+   - rezerva: obaveze + cuvanje za 2 poteza + ovopotezna potrosnja; sitni ostatak ostaje
+   - potez: zaglavljen saldo Infrastrukture ide Industriji i Obrazovanju, rezerva ostaje
+
+.. test:: jointRightsDemands887
+   :id: TEST-jointRightsDemands887
+   :nivo: integration
+   :provjerava: REQ-SW-1410
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/jointRightsDemands887.test.js>`__
+
+   - grupa je ista vrsta, isti primalac i isti potez; ostale odluke ostaju zasebne
+   - zajednička odluka je jedan red i broji se jednom, i kad je dio odložen
+   - jedno slanje: prihvat, kontraponuda i odbijanje, a greška jedne republike ne zaustavlja ostale
+   - ponovljeno slanje ne mijenja ništa, a odlaganje ostavlja zahtjev otvorenim
+   - neispravan odgovor se odbija prije izmjena, a tuđa odluka nije dostupna
+
+.. test:: kfMemberGarrisonStance
+   :id: TEST-kfMemberGarrisonStance
+   :nivo: integration
+   :provjerava: REQ-SW-865, REQ-SW-893
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/kfMemberGarrisonStance.test.js>`__
+
+   - stav republika za raspored vojske KF: zelja, sklonost KF i odnos; prazno za drzavu koja nije KF
+   - stav republika za raspored vojske KF nosi poene vojske republike i KF
+
+.. test:: kinMultipleExiles
+   :id: TEST-kinMultipleExiles
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/kinMultipleExiles.test.js>`__
+
+   - druga vlada u egzilu je dozvoljena za drugu drzavu, a ne za istu
+
+.. test:: kinRequests
+   :id: TEST-kinRequests
+   :nivo: integration
+   :provjerava: REQ-SW-912, REQ-SW-913, REQ-SW-914
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/kinRequests.test.js>`__
+
+   - model odluke: lojalnost i zavisnost nose jeftine zahtjeve, slaba drzava odbija ustanak, zamor obara ocjenu
+   - vojska: prihvacen zahtjev prebacuje civilni novac u vojsku, ide u istoriju, a isti zahtjev u potezu se odbija
+   - ustanak: preslaba drzava odbija i odnos pada; jaka dize ustanak bez placanja sponzora
+   - spoljna politika: stav prema trecoj drzavi mijenja njen odnos, savez stize kao ponuda maticnoj drzavi
+   - drzavu koju vodi drugi igrac maticna drzava ne usmjerava, a tudja drzava ne salje zahtjeve
+   - rat: stvorena drzava ulazi u rat maticne drzave na njenoj strani
+
+.. test:: kinSupport
+   :id: TEST-kinSupport
+   :nivo: integration
+   :provjerava: REQ-SW-649, REQ-SW-650, REQ-SW-657, REQ-SW-706, REQ-SW-707
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/kinSupport.test.js>`__
+
+   - vlada u egzilu: ista nacija, vodi je AI, uplate iz spoljne kase i porez dijaspore iz jurisdikcije
+   - osnivanje se odbija bez sunarodnika, sa premalo novca i sa zauzetim nazivom
+   - finansiran ustanak trazi preko 35%: 30% nije dovoljno, 40% jeste, a rat vodi nova vlada
+   - postojeca vlada u egzilu vodi finansiran ustanak; sopstveni ustanak ima isti prag 35%
+   - ustanak bez novca ne ostavlja ni drzavu ni rat
+   - ustanak koji padne poslije uplate vraca i novac i novu drzavu
+   - tudji grad kosta tacno 3x i dize naciju platioca, svoj grad se odbija; placa kasa Spoljne obaveze (#269)
+   - okupiran grad je domaci za okupatora (1x), a za zvanicnog vlasnika tudji (3x)
+   - konfederaciji je grad clanice domaci
+   - ujedinjenjem sponzora veza prelazi na domacina
+   - igrac moze preci na novu vladu u egzilu; tada njegova drzava prelazi na AI (REQ-SW-706)
+
+.. test:: kinSupportAccess
+   :id: TEST-kinSupportAccess
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/kinSupportAccess.test.js>`__
+
+   - pomoc sunarodnicima: rute postoje i dostupne su samo vlasniku drzave koja pomaze
+
+.. test:: knowledgeIndex
+   :id: TEST-knowledgeIndex
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/knowledgeIndex.test.js>`__
+
+   - indeks znanja: univerziteti 10 + 5 po nivou, inzenjeri 1.25 x nivo, po drzavi rada
+   - indeks znanja: inzenjer vrijedi srazmjerno nivou (#350)
+   - indeks znanja: svetski prosek, prag odliva i mnozilac ponude
+   - indeks znanja: univerziteti u okupiranim gradovima se ne racunaju
+   - seljenje: nizak indeks znanja tera inzenjera u obrazovaniju drzavu istog BDP-a
+   - seljenje: od dve jednake ponude bira se drzava sa vecim indeksom znanja
+
+.. test:: lateTurnIndexes923
+   :id: TEST-lateTurnIndexes923
+   :nivo: integration
+   :provjerava: REQ-SW-1416
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/lateTurnIndexes923.test.js>`__
+
+   - svih 11 upita kasne partije koristi indeks umjesto punog skeniranja tabele
+
+.. test:: leftovers409Battles
+   :id: TEST-leftovers409Battles
+   :nivo: integration
+   :provjerava: REQ-SW-903, REQ-SW-906, REQ-SW-907
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/leftovers409Battles.test.js>`__
+
+   - jedinica pustena iz bitke gubi zastarjeli nalog generala, igracev i prinudni ostaju (REQ-SW-903)
+   - bitka zatvorena povlacenjem trece drzave ima poseban razlog (REQ-SW-906)
+   - hronika: bitka zatvorena povlacenjem ne pise o miru (REQ-SW-906)
+   - pregled bitaka prvo povlaci trecu drzavu iz rata za nezavisnost (REQ-SW-906)
+   - dobrovoljci: samo kopneni bataljoni, avijacija ne ulazi ni u prag (REQ-SW-907)
+
+.. test:: mapCatalog
+   :id: TEST-mapCatalog
+   :nivo: integration
+   :provjerava: REQ-SW-578, REQ-SW-640
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/mapCatalog.test.js>`__
+
+   - GET /api/maps vraca bar 3 ugradjene mape sa stabilnim ID-jem, imenom i opisom
+   - svaka mapa prolazi validaciju i kreira simulaciju; isti sablon daje identicne holders
+   - Balkanika pocinje 1945; stari id i imena Balkan 1960 / Balkan 1950 vode na isti scenario (Issue #327, #618)
+   - neispravan sablon se odbija postojecim pravilima; stara verzija generatora je outdated
+   - seedBalkan1950.js cita preset i nema duple podatke mape
+   - katalog ucitava izmijenjen preset bez restarta (REQ-SW-578, REQ-SW-640)
+
+.. test:: mapEditor
+   :id: TEST-mapEditor
+   :nivo: integration
+   :provjerava: REQ-SW-585
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/mapEditor.test.js>`__
+
+   - mapa se cuva bez partije i ponovo otvara sa istim rasporedom, gradovima i dekorom
+   - moja mapa se mijenja i brise; ugradjena ne moze (403), samo se duplira
+   - neispravna mapa se ne cuva, a sacuvana mapa odmah sluzi za novu igru
+   - izmjena na osnovu postojece mape pravi novu mapu, a original ostaje netaknut
+
+.. test:: mapScenario
+   :id: TEST-mapScenario
+   :nivo: integration
+   :provjerava: REQ-SW-606
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/mapScenario.test.js>`__
+
+   - validacija: nepoznata drzava, ponovljeno ime vojske, udjeli preko 100%, los odnos i sporazum
+   - izmjena drzava u editoru: stavke obrisane drzave otpadaju
+   - mapa cuva scenario; los scenario daje 400
+   - nova igra primjenjuje scenario: tacne vojske i udjeli, AI bez vojske, odnosi i sporazumi
+   - GM rucna drzava iz scenarija dobija svoje vojske, bez scenarija ostaje bez vojske
+
+.. test:: mapUnitsAncestorIndex
+   :id: TEST-mapUnitsAncestorIndex
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/mapUnitsAncestorIndex.test.js>`__
+
+   - formacija dobija svoje jedinice sa svih nivoa ispod, redom jedinica
+   - velika vojska se indeksira brzo, a pokvaren lanac roditelja ne zaglavi
+
+.. test:: marketOrderedWeapons
+   :id: TEST-marketOrderedWeapons
+   :nivo: integration
+   :provjerava: REQ-SW-800
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/marketOrderedWeapons.test.js>`__
+
+   - naruceno broji samo neisporucene serije aktivnih ugovora, po drzavi i za cijelo trziste
+   - pregled trzista uz izabranu drzavu vraca naruceno po tipu za drzavu i cijelo trziste
+
+.. test:: memberFormationsFlow
+   :id: TEST-memberFormationsFlow
+   :nivo: integration
+   :provjerava: REQ-SW-751, REQ-SW-752
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/memberFormationsFlow.test.js>`__
+
+   - clanica formira formacije po limitu KF, a poslije izlaska ih spaja u glavnu vojsku
+   - clanica bez osnovne formacije prvo dobija TO, ne MUP
+
+.. test:: memberStanceSchedule
+   :id: TEST-memberStanceSchedule
+   :nivo: integration
+   :provjerava: REQ-SW-670, REQ-SW-672
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/memberStanceSchedule.test.js>`__
+
+   - raspored: sortira, odbija preklapanje i prazan cilj
+   - raspored: aktivni raspon i postepen prelaz ka cilju
+   - Balkan 1997: FBiH trajno +50 / 0%, RS trajno -40 / 75% (preset prolazi validaciju)
+   - Balkan 1950: SFRJ republike imaju raspored; Slovenija i Hrvatska separatisticke 1991
+   - potez: AI clanica prati raspored, igraceva clanica ne
+   - repair aktivne partije: BiH clanice dobijaju trajan stav koji drift ne mijenja
+
+.. test:: memberWeaponLimits
+   :id: TEST-memberWeaponLimits
+   :nivo: integration
+   :provjerava: REQ-SW-754, REQ-SW-755, REQ-SW-756
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/memberWeaponLimits.test.js>`__
+
+   - KF najlakse daje oklopna vozila, pa PVO, helikoptere i na kraju avione
+   - limit raste u koraku do malog dijela naoruzanja KF i ne prelazi trazeno
+   - odluka KF: umjereno jaka clanica dobija oklop, ali ne i avione; bez zahtjeva limiti ostaju
+   - AI clanica trazi limite od najlakseg tipa; lojalna KF ne trazi
+   - validacija i pravila: prazno je bez limita, izostavljeno ne mijenja
+   - general ne planira ni tender ni jedinicu zabranjenog tipa
+   - baza: nabavka i prenos iz KF postuju limit, izlazak ga ukida, popravka cuva zateceno
+
+.. test:: memberWeaponLimitsUi
+   :id: TEST-memberWeaponLimitsUi
+   :nivo: integration
+   :provjerava: REQ-SW-757
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/memberWeaponLimitsUi.test.js>`__
+
+   - prva je otvorena država; limit, zabrana, bez limita i prekoračenje su jasni
+   - podaci o članicama nose limite i trenutno naoružanje
+
+.. test:: migration
+   :id: TEST-migration
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/migration.test.js>`__
+
+   - migracije: 2% nezaposlenih iz grada iznad proseka drzave u gradove ispod proseka
+   - migracije: nema selidbe izmedju drzava ni kad je razlika mala
+   - profit fabrike je srazmeran popunjenosti radnih mesta
+   - sledeci potez: stanovnici se sele unutar drzave ka gradu sa poslovima
+   - migracije: grad samo malo iznad proseka (manje od 5 p.p.) ne gubi stanovnike
+
+.. test:: militarySpendingStatistics
+   :id: TEST-militarySpendingStatistics
+   :nivo: integration
+   :provjerava: REQ-SW-1294
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/militarySpendingStatistics.test.js>`__
+
+   - izdvajanja za vojsku: klizna godina po potezu, iznos i procenat BDP-a
+   - izdvajanja za vojsku: prozor prije knjige rashoda ili bez prihoda nema vrijednost
+   - statistika simulacije vraća izdvajanja za vojsku u istoriji države, bez poteza u toku
+   - izdvajanja za vojsku su dva pokazatelja grupe Vojska sa formatom miliona i procenta
+
+.. test:: mobilizationCity
+   :id: TEST-mobilizationCity
+   :nivo: integration
+   :provjerava: REQ-SW-941, REQ-SW-942
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/mobilizationCity.test.js>`__
+
+   - igrac bira grad, a bez izbora jedinica nastaje u glavnom gradu
+   - tudji, okupirani i nas grad pod okupacijom se odbijaju bez stvaranja jedinice
+   - okupiran glavni grad: nova jedinica bez izbora nastaje u drugom dozvoljenom gradu
+   - jedinica u zoni Rezerve ne moze dobiti grad
+   - forma salje grad samo za novu jedinicu
+
+.. test:: multiplayer
+   :id: TEST-multiplayer
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/multiplayer.test.js>`__
+
+   - kreiranje multiplayer simulacije trazi igraca za svaku drzavu
+   - obicna simulacija ostaje bez igraca i bez ogranicenja
+   - igrac menja samo svoje drzave, a GM alati su iskljuceni
+   - kredit tudjoj drzavi ceka pristanak, grant ide direktno
+   - potez se izvrsava tek kada su svi igraci spremni
+   - saveznik drugog igraca ulazi u rat tek uz njegov pristanak
+
+.. test:: multiplayerAiStates
+   :id: TEST-multiplayerAiStates
+   :nivo: integration
+   :provjerava: REQ-SW-582, REQ-SW-612, REQ-SW-604
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/multiplayerAiStates.test.js>`__
+
+   - MP sa 2 igraca na Balkanu: FNR i Bugarska su igraci; republike KF i ostali susjedi su AI
+   - svi spremni -> potez bez modala bitaka; spremnost se moze povuci
+   - predlog igracu ceka igraca, predlog AI drzavi rjesava AI u obracunu
+   - vlasnistvo i UN: AI drzava nije igraceva
+   - stari nacin kreiranja (drzave + playerIndex) i dalje pravi MP sa AI drzavama
+   - legenda vlasnika na mapi
+
+.. test:: multiplayerLobby
+   :id: TEST-multiplayerLobby
+   :nivo: integration
+   :provjerava: REQ-SW-617
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/multiplayerLobby.test.js>`__
+
+   - pravila cekaonice: sva sjedista sa posebnih racunara; SP bez cekaonice
+   - ulaz iz cekaonice se pamti po partiji i igracu dok je stranica otvorena
+   - partija krece tek kada oba igraca zauzmu svoja sjedista; nastavak ponovo ceka
+   - jedan racunar drzi samo jedno sjediste, pa ne moze sam pokrenuti partiju
+
+.. test:: multiplayerRules
+   :id: TEST-multiplayerRules
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/multiplayerRules.test.js>`__
+
+   - pravila pristupa prepoznaju rute i parametre
+   - AI kompanije i politika marketa se ne mogu menjati u multiplayeru
+   - podrazumevano odobrenje bitke uzima predlog bez izmena
+
+.. test:: nationBudgetCycle
+   :id: TEST-nationBudgetCycle
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/nationBudgetCycle.test.js>`__
+
+   - predlozi budzeta ne potiskuju posljednji primijenjeni pomak iz evidencije
+
+.. test:: nationGrowth
+   :id: TEST-nationGrowth
+   :nivo: integration
+   :provjerava: REQ-SW-934, REQ-SW-935
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/nationGrowth.test.js>`__
+
+   - prag 50%, histereza do 55%, jacina srazmjerna manjku, rat upola
+   - poeni za iznos su inverz nepromijenjene cijene ulaganja
+   - ministar: ulaganje u naciju prvo, najvise 75% dozvoljenog; bez cilja plan je isti
+   - izbor grada: blize vecini, veci i oduzeti imaju prednost
+   - iskljuceni gradovi: AI drzava ulaze u zvanicno svoje, igrac slijedi mandat
+   - budzet: pomak samo iz civilnih kasa, Vojska ista, obavezno zasticeno
+   - budzet: pomak se ne gomila kroz inerciju i ne smanjuje Vojsku u narednim ciklusima
+   - potez: manjinska nacija ulaze iz kase Infrastruktura, izvjestaj i cilj to pokazuju
+   - drzava sa vecinom, konfederacija, UN i drzava bez nacije nemaju cilj; rat prepolovi udio
+   - udio u rodjenima poslije ulaganja ostaje zbir 100
+
+.. test:: nationality
+   :id: TEST-nationality
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/nationality.test.js>`__
+
+   - pocetni sastav: svi stanovnici grada su nacionalnosti zvanicnog vlasnika
+   - okupacija ne menja nacionalnost; podrazumijevana shema rodjenih ne prati okupatora
+   - svetska selidba: nezaposleni iz drzave bez poslova sele se u drugu drzavu i zadrzavaju nacionalnost
+
+.. test:: nationalityMigration
+   :id: TEST-nationalityMigration
+   :nivo: integration
+   :provjerava: REQ-SW-641
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/nationalityMigration.test.js>`__
+
+   - stari sastav, statistika i inzenjeri dobijaju katalog bez gubitka i bez diranja starih redova
+
+.. test:: nationalityScenario
+   :id: TEST-nationalityScenario
+   :nivo: integration
+   :provjerava: REQ-SW-641, REQ-SW-644
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/nationalityScenario.test.js>`__
+
+   - validacija: nepoznat kljuc, los zbir, duplikat i nepoznat grad
+   - start traze katalog i titularnu svake drzave; nema zamjene sa drzavom
+   - mapa bez nacionalnosti se vidi u katalogu, ali POST partije vraca 400
+   - svaka ugradjena mapa moze startovati i jednaka je svom izvoru podataka
+   - Balkan 1950: FNRJ su Jugosloveni bez vecine, a zivi i rodjeni se razlikuju
+   - nova drzava i republika biraju samo postojecu nacionalnost, katalog se ne siri
+
+.. test:: nationalityStatistics
+   :id: TEST-nationalityStatistics
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/nationalityStatistics.test.js>`__
+
+   - snimak nacionalnosti: konfederacija sabira sastav clanica
+   - statistika: stanovnistvo drzave po nacionalnosti kroz poteze
+
+.. test:: negotiationHolds
+   :id: TEST-negotiationHolds
+   :nivo: integration
+   :provjerava: REQ-SW-235
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/negotiationHolds.test.js>`__
+
+   - rezervacija pokriva najvise robe sa stanja i najzahtevniju proizvodnju
+   - pregovor ne rezervise za sebe, a proaktivna ponuda tek posle kontraponude
+   - druga drzava ne dobija zalihu rezervisanu u tudjem otvorenom pregovoru, a prva potpisuje bez greske
+   - prekid pregovora oslobadja rezervisanu zalihu
+
+.. test:: occupationExodus
+   :id: TEST-occupationExodus
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/occupationExodus.test.js>`__
+
+   - iz okupiranog grada 2% stanovnika odlazi u gradove maticne drzave srazmerno velicini
+   - bez preostalih gradova maticne drzave niko ne odlazi; okupiran grad nije u migraciji po nezaposlenosti
+   - potez: okupiran grad gubi 2% stanovnika, a oni stizu u gradove branioca
+
+.. test:: occupiedCity
+   :id: TEST-occupiedCity
+   :nivo: integration
+   :provjerava: REQ-SW-216
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/occupiedCity.test.js>`__
+
+   - okupiran grad prelazi napadacu kao okupiran, a branilac dobija novi glavni grad
+   - napadac dobija prihod okupiranog grada umanjen 70%, a branilac nista
+   - okupiran grad ne moze biti glavni grad napadaca
+   - posle mira grad postaje punopravno vlasnistvo napadaca sa punim prihodom
+   - branilac koji povrati grad ponovo ga ima punopravno i vraca status prestonice
+
+.. test:: offerExistingLineSetup
+   :id: TEST-offerExistingLineSetup
+   :nivo: integration
+   :provjerava: REQ-SW-162
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/offerExistingLineSetup.test.js>`__
+
+   - EV: puni setupCost bi ubio marzu; bez njega (postojeca linija) paket prolazi
+   - ponuda bez zalihe na seed modelu nije PRICE zbog pripreme linije
+
+.. test:: openRequirementsPolicies
+   :id: TEST-openRequirementsPolicies
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/openRequirementsPolicies.test.js>`__
+
+   - procentualni doprinos se racuna od bruto prihoda, bez obzira na saldo
+   - sankcijska UN taksa se sabira sa redovnom kada je limit prekrsen
+   - batch plan odbija dupli stack i raspodelu deli kroz sve chunk-ove
+   - transfer roditelja je zabranjen kada podstablo sadrzi default grupu
+
+.. test:: passageRights
+   :id: TEST-passageRights
+   :nivo: integration
+   :provjerava: REQ-SW-773
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/passageRights.test.js>`__
+
+   - prolaz je potreban samo u ratu, uz plan rata ili u egzilu
+   - prolaz se daje samo uz dobar odnos i sopstveni interes
+   - ministar predlaze prolaz samo kada je potreban
+   - odluka o ponudi koristi stvarne ratove, saveze i smjer prolaza
+
+.. test:: peaceAgreementTerms
+   :id: TEST-peaceAgreementTerms
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/peaceAgreementTerms.test.js>`__
+
+   - sporazum zahteva aktivnog potpisnika sa obe strane rata
+   - prekid vatre blokira nove i zamrzava postojece bitke do isteka
+   - izvrsive odredbe prenose teritoriju i otvaraju reparacije
+   - konfederacija razmenjuje teritoriju preko izabrane clanice
+   - posebna odredba ponistava neto teritorijalne promene iz rata
+   - nevalidna odredba ponistava ceo sporazum
+   - odredba konfederacije uklanja clanicu uz istorijski snapshot
+
+.. test:: peaceNegotiation
+   :id: TEST-peaceNegotiation
+   :nivo: integration
+   :provjerava: REQ-SW-609
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/peaceNegotiation.test.js>`__
+
+   - pravila: strane runde, radnje igraca i AI kontra bez tereta
+   - MP: ponuda, dvije kontra-ponude i prihvatanje potpisuje mir
+   - MP: odbijanje i povlacenje zatvaraju pregovor; posljednja runda ne prima kontra
+   - zavrsen rat: otvoren pregovor zastarijeva u obracunu poteza
+   - SP: igrac nudi mir AI drzavi; AI odgovara na kraju poteza istim protokolom
+   - AI premijer nudi mir drzavi igraca kao pregovor; nova ponuda ceka pauzu
+   - ratni hub: lista ratova zna otvorene pregovore i ko ceka odgovor; bitke nose posljednju rundu
+
+.. test:: peaceObligationClauses
+   :id: TEST-peaceObligationClauses
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/peaceObligationClauses.test.js>`__
+
+   - opste odredbe bez parametara se vise ne prihvataju
+   - jednokratna isplata odmah prenosi budzet i odbija se bez pokrica
+   - razoruzanje odmah uklanja procenat komada kategorije
+   - pakt o nenapadanju blokira novi rat dok traje
+   - ogranicenje naoruzanja vazi za kupovinu, a danak se placa svaki potez
+   - demilitarizovana zona zahteva mapu simulacije
+   - zajednicka pravila obaveza: trajanje i raspodela razoruzanja
+
+.. test:: peaceTerritorialSettlement
+   :id: TEST-peaceTerritorialSettlement
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/peaceTerritorialSettlement.test.js>`__
+
+   - uti possidetis priznaje okupirane celije drzaocu i belezi zonu
+   - status quo ante vraca okupirane celije i km2 zvanicnoj drzavi
+   - odluka za zonu preklapa princip sporazuma
+   - korekcija izborom celija prenosi bas te celije i racuna km2
+   - izbor celija koji nije povezan sa primaocem odbija ceo sporazum
+   - razgranicenje razmenom: obe strane vracaju isto, Zapad zadrzava razliku
+   - teritorija saveznika koju drzi saveznik automatski se vraca pri miru
+   - rucno razgranicenje vraca izabrane celije, a nerasporedjene priznaje drzaocu
+
+.. test:: pendingDecisionOwnership
+   :id: TEST-pendingDecisionOwnership
+   :nivo: integration
+   :provjerava: REQ-SW-575
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/pendingDecisionOwnership.test.js>`__
+
+   - igrac u redu vidi samo odluke svojih drzava
+   - odgovor na odluku tudje drzave vraca 403
+   - GM partija i GM sjediste vide sve odluke
+
+.. test:: pendingDecisionSinglePlayer
+   :id: TEST-pendingDecisionSinglePlayer
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/pendingDecisionSinglePlayer.test.js>`__
+
+   - SP: red odluka vraca 200 za igraca
+
+.. test:: playAsState
+   :id: TEST-playAsState
+   :nivo: integration
+   :provjerava: REQ-SW-573, REQ-SW-574
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/playAsState.test.js>`__
+
+   - sposobnosti partije po modu: GM ima alate, modovi sa sjedistima nemaju
+   - single\_player: ownsState je false za AI drzave, true za svoju
+   - single\_player: GM endpointi i tudje drzave vracaju 403, svoja drzava prolazi
+   - poruke zabrane su neutralne, a GM sjediste je prikljucak za zaobilazenje
+   - isAiState i inbox: AI drzava je oznacena i ceka sledeci potez (REQ-SW-574)
+
+.. test:: reclaimArmamentAndDisputes
+   :id: TEST-reclaimArmamentAndDisputes
+   :nivo: integration
+   :provjerava: REQ-SW-926, REQ-SW-927, REQ-SW-928, REQ-SW-929
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/reclaimArmamentAndDisputes.test.js>`__
+
+   - jacina cilja prati udio izgubljenih gradova i ima gornju granicu
+   - udio vojske raste, ali u miru ne prelazi 80% i obavezno drugih kasa ostaje pokriveno
+   - zelja u miru, profil i cilj snage prate gradove koje drzi protivnik
+   - maticna drzava ima cilj jacanja vojske dok ne vrati gradove
+   - preklapanje gradova suprotstavlja ustanicke drzave tek poslije zajednickog rata
+   - pad odnosa ima granicu, a zajednicki neprijatelj ne ukljucuje medjusobni rat
+
+.. test:: relationsPage
+   :id: TEST-relationsPage
+   :nivo: integration
+   :provjerava: REQ-SW-680
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/relationsPage.test.js>`__
+
+   - ratovi, rat preko konfederacije i veze konfederacije stizu uz red drzave
+   - aktivni sporazumi nisu odsjeceni, a cest dogadjaj ne brise istoriju drugog para
+   - odluke na cekanju vide samo vlasnik i GM, sa drugom stranom odluke
+   - rat je prvi, svi sporazumi su u redu, pretraga i filter rade zajedno
+   - brojac broji i ujedinjenja, tudja drzava ne ceka mene
+   - iste odluke i uzastopni isti dogadjaji se spajaju
+
+.. test:: repairCroatiaConcessions253
+   :id: TEST-repairCroatiaConcessions253
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/repairCroatiaConcessions253.test.js>`__
+
+   - ispravno stanje: popravka vraca 95% / bez vojske i biljezi zahtjeve
+   - prekida bez upisa: ${name}
+
+.. test:: reserveFollow455
+   :id: TEST-reserveFollow455
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/reserveFollow455.test.js>`__
+
+   - mjesovita formacija: aktivna ide na cilj, rezervni sastav u svoj grad najblizi cilju
+   - formacija cije su sve brigade u rezervnom sastavu prima Kreni i stize u grad
+   - Garnizon salje oba sastava u isti svoj grad
+   - grad bez puta se preskace, a avijacija rezervnog sastava ostaje u bazi
+   - mapa: neoznacena divizija sa svim brigadama u sastavu je rezervni sastav
+   - rezervni sastav se vraca preko teritorije sa pravom prolaza, ali ne preko neprijateljske
+
+.. test:: revancheAfterPeace
+   :id: TEST-revancheAfterPeace
+   :nivo: integration
+   :provjerava: REQ-SW-804, REQ-SW-805, REQ-SW-770
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/revancheAfterPeace.test.js>`__
+
+   - obje strane zavrsenog ustanka imaju trajan cilj jedna prema drugoj
+   - pogodna prilika: meta u ratu ili nije bitno jaca, nikad uz pakt
+   - clanica iste KF kao meta revansizma: KF i ostale clanice ne brane metu
+   - formacija clanice KF vraca gradove sa prednoscu samo kada bi inace napala
+   - ustanicka drzava ulaze manji dio kase u rast svoje nacije u gradovima mete
+
+.. test:: seatClaim
+   :id: TEST-seatClaim
+   :nivo: integration
+   :provjerava: REQ-SW-583
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/seatClaim.test.js>`__
+
+   - pravila zauzetosti: slobodno, moje, zauzeto, isteklo poslije 30 s
+   - drugi klijent vidi aktivno sjediste i mora potvrditi preuzimanje; prvi saznaje da ga je izgubio
+   - napusteno sjediste je slobodno poslije 30 s; "Promeni" oslobadja sjediste; bez naloga
+   - heartbeat: status obnavlja zauzimanje i zauzima slobodno sjediste
+   - klijent ima stabilnu nasumicnu oznaku i bez localStorage-a
+
+.. test:: secessionCoalition
+   :id: TEST-secessionCoalition
+   :nivo: integration
+   :provjerava: REQ-SW-860, REQ-SW-861, REQ-SW-863, REQ-SW-862, REQ-SW-892, REQ-SW-896
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/secessionCoalition.test.js>`__
+
+   - sansa otcjepljenja: sama slaba republika ceka, sa saveznicima ima sansu
+   - plan lobiranja i talas saveznika iz dogovora
+   - slaba republika ceka saveznike, lobira i pokrece talas
+
+.. test:: secessionOpportunity
+   :id: TEST-secessionOpportunity
+   :nivo: integration
+   :provjerava: REQ-SW-787, REQ-SW-839, REQ-SW-788, REQ-SW-786
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/secessionOpportunity.test.js>`__
+
+   - prilika: druga clanica, rat KF ili slaba KF, a dogadjaj prije povratka se ne racuna
+   - mali ustupci ubrzavaju teznju ka nezavisnosti
+   - odlazak jedne clanice pokrece drugu koja zeli van, i prije praga odnosa
+   - vracena republika ceka priliku, a kad odlazi druga clanica ne ceka slabost KF
+   - bitka u ratu bez konfederacije ne sprecava proglasenje, a u njenom ratu sprecava
+
+.. test:: secessionPactPlayerConsent
+   :id: TEST-secessionPactPlayerConsent
+   :nivo: integration
+   :provjerava: REQ-SW-896
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/secessionPactPlayerConsent.test.js>`__
+
+   - politika: igrac bez dogovora ne racuna se kao saveznik i ne dobija promjenu stava
+   - AI republika ne sklapa dogovor umjesto igraca: samo salje ponudu, a prihvatanje stvara dogovor
+   - odbijena ponuda ne stvara dogovor i ne ponavlja se odmah; AI vlada ne prihvata ponudu umjesto igraca
+
+.. test:: secessionPeaceMembers
+   :id: TEST-secessionPeaceMembers
+   :nivo: integration
+   :provjerava: REQ-SW-763, REQ-SW-787, REQ-SW-786
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/secessionPeaceMembers.test.js>`__
+
+   - mir konfederacije izvodi iz rata i clanice koje su usle uz nju
+   - republika zadrzava status i dobija svoju okupiranu teritoriju po priznanju nezavisnosti
+   - politički ustupak zavisi od okupacije i direktnih poena aktivnih učesnika
+   - jasan teritorijalni poraz vraca republiku u konfederaciju i zatvara krizu
+   - povratak mirom odmah vraca automatsku boju republike, a rucnu ne dira (Issue #131)
+
+.. test:: secessionPreparation
+   :id: TEST-secessionPreparation
+   :nivo: integration
+   :provjerava: REQ-SW-896
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/secessionPreparation.test.js>`__
+
+   - jacina pripreme: postepen rast, prag zelje i odnosa, igrac se ne dira
+   - budzet pripreme: umjeren faktor do 1.3 i rezerva do 20% granice
+   - spremnost: snaga i rezerva, a rok pripreme sprjecava vjecno odlaganje
+   - raspored: priprema pojacava granicu sa KF i kljucne gradove, bez pripreme nista
+   - nespremna republika se priprema i proglasava tek poslije roka pripreme
+   - spremna republika (jaka vojska) proglasava odmah
+   - republika koju vodi igrac se ne priprema
+
+.. test:: secessionWarEnd
+   :id: TEST-secessionWarEnd
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/secessionWarEnd.test.js>`__
+
+   - udio jedinica koje prelaze republici je veci za 10 procentnih poena
+   - republika ne prihvata povratak prije 8 poteza rata osim kod sloma
+   - republika odbija povratak u ranom ratu, a prihvata ga posle dugog otpora
+   - KF prihvata nezavisnost kada rat predugo traje, brze uz lobiranje
+   - podrska: mandat UN, mirovna misija i republike sa odnosom bar 25
+   - republika u ratu lobira kod drugih republika i UN skracuje cekanje KF
+
+.. test:: simulationMap
+   :id: TEST-simulationMap
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/simulationMap.test.js>`__
+
+   - kreiranje simulacije sa mapom cuva tacan broj celija i boje
+   - bitka na mapi zahteva deo granice i prenosi celije uz srafuru do mira
+   - mir sa prenosom teritorije odmah priznaje celije
+   - druga mapa za istu simulaciju nije dozvoljena
+   - pretvaranje u konfederaciju deli celije drzave na clanice
+
+.. test:: simulationMapUiParity
+   :id: TEST-simulationMapUiParity
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/simulationMapUiParity.test.js>`__
+
+   - pregled podrucja bitke u wizard-u odgovara celijama koje server upise
+   - napravi mapu za postojecu simulaciju cuva izabrane boje
+
+.. test:: singlePlayer
+   :id: TEST-singlePlayer
+   :nivo: integration
+   :provjerava: REQ-SW-580, REQ-SW-612
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/singlePlayer.test.js>`__
+
+   - UI: jedino sjediste se bira samo, traka zna moju drzavu, Enter/razmak zavrsavaju potez
+   - jedan "Zavrsi potez" izvrsava potez; GM radnje i tudje drzave, vojske i gradovi su zakljucani
+   - Balkan 1950, 10 poteza: AI drzave rade same, odluke AI drzava ne cekaju igraca, ponuda AI drzavi dobija odgovor
+
+.. test:: srebrnoMoreMapPreset
+   :id: TEST-srebrnoMoreMapPreset
+   :nivo: integration
+   :provjerava: REQ-SW-628
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/srebrnoMoreMapPreset.test.js>`__
+
+   - Srebrno more je u katalogu: 7 drzava, 10 teritorija, gotova geografija, scenario i preporuka do 8 igraca
+   - geografija: svaka teritorija je jedan komad razumne velicine, gradovi na svojoj teritoriji, rijeke i jezera postoje
+   - nova igra na Srebrnom moru: vojske scenarija, odnosi, sporazumi i pravila kraljevina
+
+.. test:: stateArmyEraNames
+   :id: TEST-stateArmyEraNames
+   :nivo: integration
+   :provjerava: REQ-SW-750
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/stateArmyEraNames.test.js>`__
+
+   - Hrvatska: milicija, TO od 1969, TO Republike 1990, Hrvatska vojska pri izlasku
+   - genericko ime vojske po trenutnom imenu drzave je ime iz scenarija
+   - AI ime nove formacije prati period i poslije promjene imena; postojeca se preimenuje
+   - popravka postojece partije upisuje novi raspored i zadrzava stara imena vojske
+
+.. test:: stateCapital
+   :id: TEST-stateCapital
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/stateCapital.test.js>`__
+
+   - drzava menja glavni grad; stari grad gubi oznaku, a budzet se ne menja
+   - glavni grad se moze proglasiti i sa stranice grada
+   - grad druge drzave ne moze postati glavni grad
+
+.. test:: stateColorSchedule
+   :id: TEST-stateColorSchedule
+   :nivo: integration
+   :provjerava: REQ-SW-743
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/stateColorSchedule.test.js>`__
+
+   - boja je zadnja vazeca stavka; bez nje boja sa starta
+   - validacija rasporeda boja i scenarija
+   - Balkan 1950: republika ostaje u boji federacije do izlaska, pa dobija svoju boju koja se cuva i vidi na mapi
+   - rucni izbor boje: kroz izmjenu drzave, i povratak na zadnju automatsku boju, raspored ne pregazi
+   - izmjena drzave bez promjene boje ne gasi automatsku promjenu
+   - skripta za partiju u toku: boja scenarija je pocetna, rucno obojena republika se ne dira, sve u jednoj transakciji
+   - migracija: stara partija bez rasporeda se ne dira, a seme je idempotentna
+
+.. test:: stateEconomy
+   :id: TEST-stateEconomy
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/stateEconomy.test.js>`__
+
+   - stranica drzave: samo njeni gradovi, zbirni pokazatelji i nepostojeca drzava
+   - stranica drzave: spisak vojski i zbir naoruzanja po kategorijama
+   - grupno ulaganje u infrastrukturu svih gradova: jedna naplata ili nista
+   - stranica drzave prikazuje sve fabrike, a grupno ulaganje daje XP svakoj fabrici
+
+.. test:: stateExpenses
+   :id: TEST-stateExpenses
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/stateExpenses.test.js>`__
+
+   - rashodi: raspodela po kategorijama sa udelom i promenom prema prethodnom potezu
+   - rashodi: nepoznata kategorija se odbija, a nula se ne knjizi
+   - rashodi: akcije igraca idu u potez u toku, a obracun u potez koji se zatvara
+   - rashodi: zapis kartice Ekonomija sa potezima, kreditima i procenom obaveza
+
+.. test:: stateExpensesUn
+   :id: TEST-stateExpensesUn
+   :nivo: integration
+   :provjerava: REQ-SW-719
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/stateExpensesUn.test.js>`__
+
+   - rashodi: rata MMF kredita se knjizi i kartica Ekonomija prikazuje kredit i placanja UN
+
+.. test:: stateGdpPerCapita
+   :id: TEST-stateGdpPerCapita
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/stateGdpPerCapita.test.js>`__
+
+   - BDP po stanovniku je prihod po potezu podeljen brojem stanovnika
+   - stranica drzave i spisak drzava prikazuju isti BDP po stanovniku
+
+.. test:: stateIncomes
+   :id: TEST-stateIncomes
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/stateIncomes.test.js>`__
+
+   - grupe: rashodi i prihodi se sabiraju po grupama sa udelom, promenom i stavkama
+   - prihodi: nepoznata kategorija se odbija, a nula se ne knjizi
+   - prihodi: kredit, redovni prihod obracuna i naplata rate idu u knjigu prihoda
+
+.. test:: stateNameSchedule
+   :id: TEST-stateNameSchedule
+   :nivo: integration
+   :provjerava: REQ-SW-709
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/stateNameSchedule.test.js>`__
+
+   - aktivno ime je zadnja vazeca stavka; bez nje ime sa starta
+   - validacija rasporeda imena
+   - Balkan 1950: SFRJ i SR republike 1963, izlazak, rucno ime i krnja federacija
+   - prijem odmah primjenjuje scenario i na državu bez početnog članstva
+
+.. test:: stateRestoration
+   :id: TEST-stateRestoration
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/stateRestoration.test.js>`__
+
+   - odredba "Obnova drzave" vraca drzavu bez teritorije na izabrane celije, sa glavnim gradom
+   - obnova se odbija za drzavu koja ima teritoriju
+
+.. test:: stateUniversityFocus1095
+   :id: TEST-stateUniversityFocus1095
+   :nivo: integration
+   :provjerava: REQ-SW-1479
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/stateUniversityFocus1095.test.js>`__
+
+   - mijenjaju se samo izabrani univerziteti
+   - konfederacija usmjerava članice, osim autonomnih, i ništa ne upisuje ako je jedan zaključan
+   - republika pod upravom KF ne mijenja, a pod smjernicama ostaje u njihovom opsegu
+   - pogrešan izbor se odbija, a tuđu državu igrač ne usmjerava
+
+.. test:: stateYearLedgers
+   :id: TEST-stateYearLedgers
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/stateYearLedgers.test.js>`__
+
+   - ekonomija po godinama: tekuca godina prema istom periodu prosle, prethodna prema celoj godini pre
+   - evidencija finansija prikazuje samo transfere izabrane države
+
+.. test:: statistics
+   :id: TEST-statistics
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/statistics.test.js>`__
+
+   - snimak: poeni vojski po kategorijama i zbir clanica u konfederaciji
+   - statistika: samo zavrseni potezi, bez trenutnog poteza
+
+.. test:: statisticsEventsServer921
+   :id: TEST-statisticsEventsServer921
+   :nivo: integration
+   :provjerava: REQ-SW-1459
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/statisticsEventsServer921.test.js>`__
+
+   - server šalje objavljene ratove i nezavisnost, bez skrivenih država i nedovršenog poteza
+
+.. test:: surplusArmies
+   :id: TEST-surplusArmies
+   :nivo: integration
+   :provjerava: REQ-SW-766
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/surplusArmies.test.js>`__
+
+   - samo automatska imena preko predvidjenog broja su visak
+   - SFRJ ima samo JNA: visak predaje generala, novac, nabavku, jedinice i oruzje
+
+.. test:: templateCreation
+   :id: TEST-templateCreation
+   :nivo: integration
+   :provjerava: REQ-SW-579, REQ-SW-608, REQ-SW-612
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/templateCreation.test.js>`__
+
+   - nova igra trazi mapu iz kataloga; rucni payload mora nositi nacionalnosti
+   - GM: rucne drzave bez AI, Full AI drzava dobija vojsku i mandate; podrazumijevano ime i godina iz mape
+   - Single player: tacno jedna igracka drzava; AI drzave imaju vojsku i mandate, igracka nijedan mandat
+   - Multiplayer: 2-8 igraca, svaki sa drzavom; AI drzave dobijaju vojske i mandate
+   - GM multiplayer: sve drzave imaju igraca, AI drzava nije dozvoljena
+   - zajednicki validator i pocetna dodjela po modu
+
+.. test:: tenderSpecialModel1100
+   :id: TEST-tenderSpecialModel1100
+   :nivo: integration
+   :provjerava: REQ-SW-1483, REQ-SW-1484, REQ-SW-1485, REQ-SW-1486
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/tenderSpecialModel1100.test.js>`__
+
+   - uslov iznad apsolutnog maksimuma se odbija prije raspisivanja
+   - pregled granica daje najjaci model na marketu i ono sto kompanije sada mogu razviti
+   - firma sa puskama razvija jaci model po uslovima, ugovor se proizvodi i isporucuje
+   - model preko granice kosta vise od svoje snage, a kapacitet ugovora u razvoju je zauzet
+
+.. test:: territorialDefenseGrant
+   :id: TEST-territorialDefenseGrant
+   :nivo: integration
+   :provjerava: REQ-SW-915
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/territorialDefenseGrant.test.js>`__
+
+   - plan: samo republike bez prava na vojsku dobijaju malu TO bez teskog naoruzanja
+   - plan: pod Centralizmom KF ne daje TO, pod ostalim politikama daje
+   - puls je januar poslije startne godine
+   - Balkanika: pod Centralizmom 1946. nema TO; od 1963. sve AI republike dobijaju TO jednom, igracu se ne dira
+
+.. test:: thirdPartyOccupation
+   :id: TEST-thirdPartyOccupation
+   :nivo: integration
+   :provjerava: REQ-SW-944, REQ-SW-130
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/thirdPartyOccupation.test.js>`__
+
+   - grad drzave sa kojom drzalac nikad nije ratovao: okupacija dok traje rat, pa povratak vlasniku
+   - poslije rata izmedju drzaoca i vlasnika stanje na terenu i dalje postaje zvanicno (REQ-SW-130)
+   - pravilo: federalni plijen i polje u bici ostaju, vlasnik bez redovne drzave se priznaje drzaocu
+
+.. test:: turnGuard
+   :id: TEST-turnGuard
+   :nivo: integration
+   :provjerava: REQ-SW-665, REQ-SW-1213
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/turnGuard.test.js>`__
+
+   - parseExpectedTurnNumber prihvata izostavljen ili nenegativan ceo broj
+   - drugi istovremeni obracun iste simulacije se odbija
+   - zastareli ocekivani potez se odbija, tacan prolazi
+   - greska obracuna oslobadja zakljucavanje
+   - novi potez se objavljuje tek kada je cio obracun gotov (REQ-SW-665)
+   - potvrda spremnosti za već obračunat potez se odbija i ne važi za naredni (REQ-SW-1213)
+   - CAS upis timeline odbija drugi pomak istog poteza
+
+.. test:: turnMoments890
+   :id: TEST-turnMoments890
+   :nivo: integration
+   :provjerava: REQ-SW-1439
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/turnMoments890.test.js>`__
+
+   - rat moje države je prvi, a savez i nabavka ga ne istiskuju
+   - događaj susjeda se prikazuje, a dalekih država ne
+   - pad glavnog grada, nezavisnost i mir imaju svoj naslov; običan grad i djelimični mir ne
+
+.. test:: turnReadCache
+   :id: TEST-turnReadCache
+   :nivo: integration
+   :provjerava: REQ-SW-742
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/turnReadCache.test.js>`__
+
+   - ponovljeno citanje bez upisa je pogodak kesa, a upis ga uvijek ponistava
+   - citanja koja zavise od sata ili nasumice se ne kesiraju, a van poteza kesa nema
+   - poziv van konteksta obracuna ne koristi kes, a upis iz njega ga ipak ponistava
+   - razdjelnici u tekstualnim parametrima ne prave isti kljuc za razlicite upite
+
+.. test:: turnReadCacheTables
+   :id: TEST-turnReadCacheTables
+   :nivo: integration
+   :provjerava: REQ-SW-791, REQ-SW-792
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/turnReadCacheTables.test.js>`__
+
+   - upis u drugu tabelu ne brise citanje, a upis u istu ga brise
+   - kaskadno brisanje i triger ponistavaju i posredno pogodjene tabele
+   - ROLLBACK i promjena seme brisu cijeli kes
+   - naredbe upisa se prepoznaju, a nepoznate znace brisanje svega
+   - izvedeni rezultat se racuna ponovo tek poslije upisa u procitanu tabelu, i kroz ugnijezdene ucitavace
+   - ucitavac koji upisuje, cita sat ili ga prekine upis se ne pamti
+   - zajednicki rezultat se ne moze mijenjati
+
+.. test:: turnReport880
+   :id: TEST-turnReport880
+   :nivo: integration
+   :provjerava: REQ-SW-1382
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/turnReport880.test.js>`__
+
+   - zbir stavki je jednak stvarnoj promjeni kase kroz više poteza
+   - trošak bez knjige ide u „Ostalo“, a potrošeno i propalo se navode po imenu
+   - država koje više nema dobija izvještaj bez kase
+   - zaokruživanje ne kvari zbir, a potez bez promjene ima prazan spisak
+   - svaka vrsta prihoda i rashoda iz knjige ima čitljiv naziv
+
+.. test:: turnTasks879
+   :id: TEST-turnTasks879
+   :nivo: integration
+   :provjerava: REQ-SW-1401
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/turnTasks879.test.js>`__
+
+   - odluke i diplomatske ponude: "Ističe sada" je tačno ono što propada na kraju poteza
+   - ponuda nabavke vodi na svoj pregovor, a ponuda sa tendera se ne ponavlja
+   - prazna vlada se traži samo kad postoji slobodan kandidat, a slobodni inženjeri su savjet
+   - kase: novac koji stoji je savjet, a kasa koja ide u minus čeka odluku
+   - visoka nezaposlenost je savjet koji vodi na fabrike te države
+   - manjak opreme broji ono što jedinicama zaista fali i vodi na narudžbu te vojske
+   - glasanje u UN-u čeka dok moja članica ne glasa
+   - igrač vidi samo svoje stavke, a tuđe sjedište server odbija
+   - izvor koji ne uspije ne obara ostale i navodi se po imenu
+   - redoslijed je hitnost, pa rok, pa izvor; iste stavke su jedan red sa brojem
+   - sakriven savjet se vraća poslije pet poteza ili kad se pogorša
+
+.. test:: unArmyAutoCreate
+   :id: TEST-unArmyAutoCreate
+   :nivo: integration
+   :provjerava: REQ-SW-558
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/unArmyAutoCreate.test.js>`__
+
+   - ensureUnArmyExists kreira prvu UN Force vojsku
+   - prepareUnArmyGenerals kreira vojsku kad postoji mirovna misija
+   - prepareUnArmyGenerals drzi stalni UN sastav i bez mandata, uz regulisan budzet (#261)
+
+.. test:: unArmyProcurement
+   :id: TEST-unArmyProcurement
+   :nivo: integration
+   :provjerava: REQ-SW-206
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/unArmyProcurement.test.js>`__
+
+   - UN vojska dobija ponudu, potpisuje ugovor i placa iz UN trezora
+   - UN je kupac klase A: i sa malim trezorom dobija ponudu na rate, ne samo unaprijed
+   - politika rizika: UN uvek klasa A i visoka pouzdanost placanja
+
+.. test:: unChronicle
+   :id: TEST-unChronicle
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/unChronicle.test.js>`__
+
+   - hronika UN: clanstvo je glavna vest, predlozi, glasanje i MMF krediti su vesti
+   - hronika UN: vest o iskljucenju iz UN
+
+.. test:: unContingentBattle
+   :id: TEST-unContingentBattle
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/unContingentBattle.test.js>`__
+
+   - bez mandata UN vojske nisu ponudjene i ne mogu uci u bitku
+   - usvojen mandat nudi UN vojske samo izabranoj strani, a UN ne postaje ucesnik rata
+   - UN jedinice sa mandatom za odbranu podrzavaju odbranu i trpe gubitke kao UN kontingent
+   - mandat za napadaca dozvoljava samo napadacku stranu
+   - novi mandat za drugu stranu gasi raniji, a UN i dalje ne moze pojacati suprotnu stranu iste bitke
+   - ukidanje mandata rezolucijom o ukidanju povlaci dozvolu UN vojskama
+   - izmena mandata: nova rezolucija sa pravilima i taksom gasi raniji mandat
+
+.. test:: unImfLoanProposals
+   :id: TEST-unImfLoanProposals
+   :nivo: integration
+   :provjerava: REQ-SW-719
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/unImfLoanProposals.test.js>`__
+
+   - predlog MMF kredita clanici bez krize ceka rezoluciju i ne isplacuje novac; drzava van UN ne moze
+   - usvojena rezolucija isplacuje navedene predloge, a odbijena ih vraca na cekanje
+   - kredit bez pokrica u trezoru ostaje neisplacen, a predlagac moze povuci predlog
+   - migracija stare tabele cuva kredite i istoriju otplata
+
+.. test:: unMandateDefensive
+   :id: TEST-unMandateDefensive
+   :nivo: integration
+   :provjerava: REQ-SW-782, REQ-SW-783
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/unMandateDefensive.test.js>`__
+
+   - napadacki mandat trazi evidentiranu tesku povredu, a odbrambeni mandat ne dozvoljava napad (REQ-SW-782/783)
+   - rat za nezavisnost: UN ne staje na stranu maticne drzave ni uz tesku povredu, a otcijepljenu smije braniti (REQ-SW-782)
+
+.. test:: unMeasuresAndWeaponSale
+   :id: TEST-unMeasuresAndWeaponSale
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/unMeasuresAndWeaponSale.test.js>`__
+
+   - obaveza ulaska u rat: usvajanjem clanica ulazi u rat na zadatu stranu
+   - zabrana ulaska u rat blokira pristupanje ratu
+   - ekonomska pomoc se isplacuje iz UN trezora u ratama, a bez sredstava se odlaze
+   - prodaja trecoj strani donosi 80% trzisne cene, a drugoj drzavi dogovoreni procenat
+   - embargo na trgovinu oruzjem i finansijske sankcije blokiraju prodaju i transfere
+   - zajednicka pravila: rate pomoci i cena prodaje
+
+.. test:: unPeacePlanner
+   :id: TEST-unPeacePlanner
+   :nivo: integration
+   :provjerava: REQ-SW-818
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/unPeacePlanner.test.js>`__
+
+   - UN bez zarista drzi stalni sastav u baznom gradu (#261)
+   - napeti susjedi: UN postepeno salje tampon u gradove uz njihovu granicu (#261)
+   - rat stranih drzava: tampon krece odmah, rizik ustanka dobija svoj dio postepeno (#261)
+   - rizik ustanka: manjina od bar 35% sa neprijateljskom maticom (#261)
+
+.. test:: unResolutionLifecyclePolicies
+   :id: TEST-unResolutionLifecyclePolicies
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/unResolutionLifecyclePolicies.test.js>`__
+
+   - ukidanje navodi jednu ili vise rezolucija i nema odredbi
+   - izmena navodi rezolucije koje menja i nosi kompletan novi skup odredbi
+   - nova rezolucija spaja pravila, vise mera i mandat UN vojske
+   - raniji cilj rezolucije se prenosi na pravila bez sopstvenog cilja
+   - rezolucija je na snazi dok vazi bar jedna odredba
+   - vrsta i vrste odredbi izvode se iz veza i sadrzaja
+
+.. test:: unResolutionProvisions
+   :id: TEST-unResolutionProvisions
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/unResolutionProvisions.test.js>`__
+
+   - jedna rezolucija nosi UN taksu, ekonomsku pomoc i zabranu ulaska u rat
+   - izmena jednom rezolucijom gasi vise ranijih, a odbijena ih ne menja
+
+.. test:: unRuleTargets
+   :id: TEST-unRuleTargets
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/unRuleTargets.test.js>`__
+
+   - svako pravilo ima sopstveni cilj; sankcija pogadja samo clanicu koja krsi svoju obavezu
+   - isto pravilo moze vaziti za vise clanica, ali samo jednom po clanici
+   - pravilo bez cilja vazi za sve, ciljano samo za svoju clanicu
+   - migracija prenosi cilj rezolucije na njena pravila osim sankcija
+
+.. test:: unTreasuryDeficit
+   :id: TEST-unTreasuryDeficit
+   :nivo: integration
+   :provjerava: REQ-SW-794
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/unTreasuryDeficit.test.js>`__
+
+   - uplata u UN trezor u minusu prolazi i smanjuje minus
+   - isplata bez pokrica se i dalje odbija i ne mijenja stanje
+
+.. test:: unUprisingProtection
+   :id: TEST-unUprisingProtection
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/unUprisingProtection.test.js>`__
+
+   - neutralna članica predlaže misiju za svaki nepokriven rat i preskače nedavno odbijanje
+   - mirovna misija se upisuje uz rat, sprečava duplikat i prestaje s njegovim završetkom
+   - članica bira stariju važeću misiju; završena misija ne preusmjerava bataljon
+   - ustanak ograničava i ranije vojne mandate, a odbrana uz UN ne osvaja teritoriju
+   - UN štiti prvobitni grad ustanka, a drugi okupirani grad je izvan zaštite
+
+.. test:: unification
+   :id: TEST-unification
+   :nivo: integration
+   :provjerava: REQ-SW-643, REQ-SW-695
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/unification.test.js>`__
+
+   - svaki uslov ima svoj razlog zabrane
+   - igrac pripajane preuzima AI domacina (REQ-SW-695)
+   - AI pristaje samo domacinu koji nije slabiji
+   - servis odbija drugu naciju, clanicu, slab odnos, rat i promjenu uslova prije prihvatanja
+   - prihvatanje spaja sve u domacina, a nacije i sheme ostaju
+   - potez poslije spajanja: istorija ostaje, hronika javlja ujedinjenje, a ne egzil
+
+.. test:: unificationPlay
+   :id: TEST-unificationPlay
+   :nivo: integration
+   :provjerava: REQ-SW-643, REQ-SW-695
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/unificationPlay.test.js>`__
+
+   - multiplayer: odgovara pripajana strana, domacin-igrac ostaje, a igrac bez drzave se ne ceka
+   - igrac pripajane preuzima AI domacina i gasi Full AI (REQ-SW-695)
+   - GM: pripojena drzava ne prima radnje ni ponude
+   - AI odgovara na kraju poteza: jaci ili veci domacin prolazi, manji ne
+   - bez odgovora igraca ponuda istice
+
+.. test:: uniqueNames
+   :id: TEST-uniqueNames
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/uniqueNames.test.js>`__
+
+   - poredjenje imena ne razlikuje velika/mala slova i visestruke razmake
+   - skup imena fabrika: deterministicki predlog koji preskace zauzeta imena
+   - kreiranje simulacije odbija dva grada sa istim imenom
+   - grad se ne moze preimenovati u ime drugog grada, a u svoje moze
+   - fabrike: jedinstvena imena u simulaciji i automatski predlog imena
+   - preimenovanje fabrike: jedinstveno ime u simulaciji, obavezno, bez troska
+   - dve vojske u simulaciji ne mogu imati isti naziv
+
+.. test:: unitMovement
+   :id: TEST-unitMovement
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/unitMovement.test.js>`__
+
+   - jedinica nastaje u baznom gradu, krece se brzinom tipa i u miru ne smije na tudju teritoriju
+   - u ratu jedinica ulazi na neprijateljsku teritoriju i zauzima celije oko sebe (zona kontrole)
+
+.. test:: unitOrderPreview910
+   :id: TEST-unitOrderPreview910
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/unitOrderPreview910.test.js>`__
+
+   - trajanje puta je isto kao u obračunu, a pregled ništa ne upisuje
+   - nedozvoljen cilj vraća isti razlog kao naređenje, a rezervni sastav ide duplo duže
+   - glavne naredbe su prve, a nemoguća ostaje zaključana sa razlogom
+   - odnos snaga uzima samo jedinice koje karta pokazuje
+   - karta ne odaje poene formacije, a pogodak prati ćeliju samo dok se bira cilj
+
+.. test:: universityControl
+   :id: TEST-universityControl
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/universityControl.test.js>`__
+
+   - Smjernice KF drze tezine u granici odstupanja (#248)
+   - KF ustupa autonomiju univerziteta najvise jedan stepen po pregovoru (#248)
+   - Ministri obrazovanja KF i republike postuju pravilo univerziteta (#248)
+   - Stranica grada republike dobija smjernice KF samo pod "guided" (#252)
+
+.. test:: universitySkillWeights
+   :id: TEST-universitySkillWeights
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/universitySkillWeights.test.js>`__
+
+   - usmerenje: stari profil u tezine, udeli, izveden profil i izbor vestine
+   - usmerenje: gradnja sa tezinama, izmena posle osnivanja i validacija
+   - usmerenje: potez daje diplomce samo izabranih vestina
+
+.. test:: uprisingAdmission
+   :id: TEST-uprisingAdmission
+   :nivo: integration
+   :provjerava: REQ-SW-806, REQ-SW-797, REQ-SW-837
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/uprisingAdmission.test.js>`__
+
+   - REQ-SW-806: stepen ponude raste sa uzastopnim odbijanjima, a AI ustanici odgovaraju po pravilima
+   - REQ-SW-806: na ponudu konfederacije AI clanica glasa za i uz slabu negativnu podrsku
+   - REQ-SW-806: poslije mira konfederacija nudi prijem, AI ustanici prihvataju i clanice ih primaju
+   - REQ-SW-806: odbijena ponuda vodi do pritiska, pa do ultimatuma i povoda za rat
+
+.. test:: uprisingConfederationMediation
+   :id: TEST-uprisingConfederationMediation
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/uprisingConfederationMediation.test.js>`__
+
+   - povratak republike: posredovanje čeka opstanak, a prijem ustanika čeka mir
+
+.. test:: uprisingConfederationNeutral
+   :id: TEST-uprisingConfederationNeutral
+   :nivo: integration
+   :provjerava: REQ-SW-801, REQ-SW-735
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/uprisingConfederationNeutral.test.js>`__
+
+   - ustanak protiv clanice ne uvodi konfederaciju u rat (REQ-SW-801)
+   - obican napad na clanicu i dalje uvodi konfederaciju u rat (REQ-SW-735)
+
+.. test:: uprisingGoals
+   :id: TEST-uprisingGoals
+   :nivo: integration
+   :provjerava: REQ-SW-770, REQ-SW-804
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/uprisingGoals.test.js>`__
+
+   - povratak izgubljene teritorije je trajan prvi cilj, a ustanici traze gradove svog stanovnistva
+   - ministar stavlja gradove sa prednoscu ispred oslobadjanja i drugih napada
+   - general prvo salje snage ka gradu sa prednoscu
+
+.. test:: uprisingJoinVote
+   :id: TEST-uprisingJoinVote
+   :nivo: integration
+   :provjerava: REQ-SW-775, REQ-SW-797
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/uprisingJoinVote.test.js>`__
+
+   - dobar odnos sa napadnutom clanicom umanjuje podrsku, a stav je pomjera do 10 poena
+   - glas igraca ostaje slobodan
+   - zbir glasova koristi oba odnosa samo za kandidata iz ustanka protiv clanice
+
+.. test:: uprisingSettlement
+   :id: TEST-uprisingSettlement
+   :nivo: integration
+   :provjerava: REQ-SW-795, REQ-SW-796
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/uprisingSettlement.test.js>`__
+
+   - REQ-SW-795: konfederacija ponavlja posredovanje 4 poteza poslije odbijene ponude
+   - REQ-SW-796: predug rat se rjesava mirom i prijemom ustanika u konfederaciju
+   - REQ-SW-796: ustanici koji gube rat ne dobijaju rjesenje, samo obican mirovni predlog
+
+.. test:: warLifecycle
+   :id: TEST-warLifecycle
+   :nivo: integration
+   :provjerava: REQ-SW-317, REQ-SW-345, REQ-SW-164
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/warLifecycle.test.js>`__
+
+   - rat sa dve strane se kreira i vraca detalj sa obe strane
+   - angazovana jedinica zadrzava zivo naoruzanje i strukturu tokom bitke
+   - sveobuhvatni mirovni sporazum zavrsava rat i sve njegove bitke
+   - delimicni sporazum koji isprazni jednu stranu zavrsava rat mirom
+   - potpuno unistenje strane zavrsava rat razlogom side\_destroyed
+
+.. test:: warTensionUnificationGoal
+   :id: TEST-warTensionUnificationGoal
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/warTensionUnificationGoal.test.js>`__
+
+   - Cilj ujedinjenja blago smanjuje napetost prema konfederaciji i njenoj clanici
+
+.. test:: weaponPricingIntegration
+   :id: TEST-weaponPricingIntegration
+   :nivo: integration
+   :provjerava: REQ-SW-164, REQ-SW-1473
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/weaponPricingIntegration.test.js>`__
+
+   - derived price ignores supplied price; preview contains only price; delivered stack and partial modernization use derived value
+   - market obsolescence is computed from age, never compounded; withdrawn listings retain their stats
+   - UN modernization deducts treasury; insufficient budget changes neither equipment nor cash
+   - migration backs up, reprices legacy records, preserves data and is idempotent
+
+.. test:: weaponStackAggregation
+   :id: TEST-weaponStackAggregation
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/weaponStackAggregation.test.js>`__
+
+   - objedinjuje stackove koji se razlikuju samo po floating-point ostatku
+   - ne objedinjuje stackove sa stvarno razlicitim karakteristikama
+   - u prikazu objedinjuje stackove kada su karakteristike unutar plus-minus 5 i godina unutar plus-minus 1
+   - objedinjen red prikazuje stanje kao prosek izvornih stackova ponderisan kolicinom
+   - u prikazu ne objedinjuje stackove kada se godina razlikuje za vise od 1
+   - backend merge potpis koristi istu kanonsku numericku preciznost
+   - plan popravke sabira kolicinu u najstariji fizicki stack
+
+.. test:: writeMutexReentrancy
+   :id: TEST-writeMutexReentrancy
+   :nivo: integration
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/writeMutexReentrancy.test.js>`__
+
+   - runExclusive je reentrantan unutar runWithRequestWriteLock scope-a
+   - paralelni runExclusive ceka dok traje request lock (nema false-reentry)
+   - PUT confederation-contributions u single\_player zavrsava (gate + runExclusive)

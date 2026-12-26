@@ -1,0 +1,70 @@
+REQ-010 · Stranica "Drzave u simulaciji"
+========================================
+
+.. req:: Stranica "Drzave u simulaciji"
+   :id: REQ-010
+   :status: In Review
+   :layout: zahtjev
+
+   Na kartici "Drzave u simulaciji", korisnik treba da moze da vidi listu svih drzava u simulaciji sa sledecim informacijama:
+
+   - Naziv drzave
+
+   - Budzet drzave
+
+   - Broj teritorija koje drzava posjeduje
+
+   - Broj poena koje drzava ima
+
+   Za svaku drzavu se takojde prikazuje i broj :
+
+   - Oklopnih vozila
+
+   - Artiljerija
+
+   - Tenkova
+
+   - PVO
+
+   - Helikoptera
+
+   - Aviona
+
+   Moguce je tu sortirati drzave po svakoj od tih kategorija Defaultno drzave su sortirane  po broju poena koje imaju
+
+   Na toj stranici treba da se nalalzi i opcija Dodaj drzavu Prilikom dodavanje nove drzave u toku simulacije ona default ima 0 teritorija i 0 poena i budzet 0
+
+   Treba na odgovarajuci nacin prikazati konfedracije i saveze drzava Kod saveza drzava to istaci oznakom saveza kao zasebno polje aza svaku drzavu Moguce je takodje na ovoj straniic kreirati novu konfederaciju i dodati drzave u nju Kod konfederacija jasno nznaciti konfederaciju a zatim an neki naciin za sve drzave koje su clanice konfederacije da su one clanice toga skupa
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Stranica "Drzave u simulaciji" sa tabelom i modalnim uredjivanjem
+   :id: REQ-SW-011
+   :status: In Review
+   :refines: REQ-010
+   :pominje: REQ-SW-690, REQ-SW-1305
+
+   Implementirati stranicu /simulations/:simulationId/states sa dugmetom "Kreiraj drzavu", modalnim unosom tipa drzave (obicna ili konfederacija), tabelarnim prikazom svih drzava i konfederacija, sortiranjem po svim prikazanim kolonama, prikazom kolona vojnih kategorija (oklopna vozila, artiljerija, tenkovi, PVO, helikopteri i avioni), vizuelnim oznakama za konfederacije i clanice, kao i klik-za-uredjivanje kroz modal gde je za svaku drzavu moguce menjati naziv. Kod clanica konfederacije umesto generickog taga "Clanica" prikazivati naziv konfederacije kojoj pripadaju, dok kod same konfederacije tag treba da prikazuje tekst "Konfederacija". Svaka konfederacija mora imati sopstvenu boju taga, a isti taj ton treba koristiti i za tagove svih njenih clanica. U edit modalu drzave mora postojati opcija za brisanje drzave, uz backend pravilo da je brisanje dozvoljeno samo ako drzava nema nijednu vojsku i nema teritorije. Vizuelni raspored stranice drzava treba da bude uskladjen sa stranicom vojski (toolbar metrika + tabela istog stila). Dodavanje nove obicne drzave tokom simulacije kreira zapis sa podrazumevanim vrednostima budzeta 0, teritorije 0 km^2 i poena 0. Kolona poena u tabeli drzava treba da prikazuje vrednost zaokruzenu na ceo broj.     Postojeca obicna drzava u edit modalu mora imati posebnu opciju "Pretvori u konfederaciju", koja otvara meni za podelu njene postojece teritorije na novokreirane clanice (rucna podjela celija i titularna nacionalnost po clanici, REQ-SW-690). Atlas registar drzava ima pretragu po nazivu drzave ili konfederacije i sortiranje u URL-u. Link imena i red vode na dozvoljeni pregled drzave. Vidljive su oznake vlasnistva i vrste pristupa; povratak iz detalja cuva upit. Prikaz registara i povratak na Komandnom stolu prate REQ-SW-1305.
+
+.. sreq:: Medjudrzavni transfer budzeta (bespovratno i kredit)
+   :id: REQ-SW-025
+   :status: Finished
+   :refines: REQ-010
+
+   Na stranici /simulations/:simulationId/states omoguciti transfer budzeta izmedju drzava kroz dva rezima: bespovratni transfer i kreditni transfer. Za bespovratni rezim odmah prebaciti iznos sa budzeta posiljaoca na budzet primaoca. Za kreditni rezim odmah prebaciti glavnicu, sacuvati kredit sa kamatom i definisanim brojem rata, a zatim u svakom narednom potezu automatski naplatiti po jednu ratu sa budzeta duznika ka poveriocu dok se kredit ne zatvori. UI mora omoguciti unos transfera i pregled statusa aktivnih/zatvorenih kredita. Na dnu stranice drzava mora postojati refaktorisana tabela zaduzenja po drzavama koja prikazuje ukupni dug svake drzave, broj aktivnih kredita i pregled poverilaca. Klik na drzavu (u tabeli drzava ili u tabeli zaduzenja) mora otvoriti detalj gde se vidi koliko je ta drzava trenutno zaduzena i prema kojim drzavama (poveriocima).
+
+.. sreq:: Osnivanje novog grada na drzanoj teritoriji
+   :id: REQ-SW-542
+   :status: In Review
+   :refines: REQ-010
+
+   Igrac moze na Upravljanju / Gradovima drzave (obicna ili konfederacija, ne UN entitet) osnovati novi grad: modal sa unosom imena i jednim klikom na mapu bira celiju. Celija mora biti kopno koje drzi ta drzava (holder; sme i okupirana), a za konfederaciju i teritorija clanice; bez postojeceg grada i bez vazduhoplovne baze. Vlasnik novog grada je holder celije (clanica ili federalna KF). Nema cene, cooldowna ni minimuma. Grad nastaje sa 0 stanovnika, 0 infrastrukture, bez fabrika; ako je prvi grad vlasnika, postaje glavni. "Moji gradovi" (?mine=1) ukljucuje gradove clanica kada igrac vodi konfederaciju (ownsCityState). AI nikada ne osniva gradove. POST /api/simulations/:simulationId/states/:stateId/cities { name, cell }.
+
+.. sreq:: Oznaka AI vlade na listi drzava
+   :id: REQ-SW-543
+   :status: In Review
+   :refines: REQ-010
+   :pominje: REQ-SW-1317
+
+   Na stranici "Drzave u simulaciji" pored naziva drzave prikazuje se mala oznaka "AI" kada premijer i sva ministarstva imaju ukljucene sve svoje opcije upravljanja (pun AI mandat). Generali nisu uslov. Oznaka je informativna; klik na red i ostali podaci liste ostaju nepromijenjeni. Payload simulacije nosi polje aiGoverned po drzavi. Issue #749 (REQ-SW-1317): umjesto oznake pored naziva, GM vidi "Vodi AI" u prigusenom redu ispod naziva.

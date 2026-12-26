@@ -1,0 +1,70 @@
+REQ-038 · Sabloni imenovanja jedinica
+=====================================
+
+.. req:: Sabloni imenovanja jedinica
+   :id: REQ-038
+   :status: In Review
+   :layout: zahtjev
+
+   Jedinice u vojsci dobijaju podrazumijevane nazive po sablonu. Naziv zavisi od toga koliko nivoa ima ispod jedinice (bataljon, brigada, divizija, armija; najvise 4 nivoa ispod vojske), a broj podjedinice nastaje dopisivanjem rednog broja na broj nadredjene (1. brigada -> 11. bataljon). Kada se doda ili ukloni nivo, automatski nazivi se mijenjaju navise i nanize. Predlozeni naziv se moze izmijeniti, a izmijenjeni naziv sablon vise ne dira.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Nivo i naziv formacije po sablonu
+   :id: REQ-SW-326
+   :status: In Review
+   :refines: REQ-038
+
+   Deljena politika (shared/weapons/unitNamingPolicy) racuna za svaki cvor vojske broj nivoa ispod njega (najduza grana; jedinica 0, holding najmanje 1) i naziv nivoa: 0 bataljon, 1 brigada, 2 divizija, 3 armija. Naziv je "<broj>. <pridjev tipa> <nivo>", npr. "11. oklopni bataljon", "1. oklopna brigada", "12. bataljon PVO", "1. mjesovita divizija". Tip jedinice je njen tip iz formacijske tablice, a tip holdinga je tip sa vise od 50% ljudi podstabla, inace mjesovita. Bez tipa (npr. bez ljudi) pridjev se izostavlja. Grupa "Rezerva" je izuzeta iz sablona i brojanja. Backend i frontend koriste istu politiku.
+
+.. sreq:: Brojevi formacija i sudari
+   :id: REQ-SW-327
+   :status: In Review
+   :refines: REQ-038
+
+   Formacije direktno ispod vojske imaju poseban brojac po nivou (mogu postojati 1. armija, 1. brigada i 1. bataljon). Broj podjedinice je broj nadredjene sa dopisanim rednim brojem (1 -> 11 -> 111; deseta podjedinica 1. brigade je 110.). Redni broj se cuva u koloni name\_ordinal. Nova formacija dobija prvi slobodan redni broj; ako bi puni broj bio zauzet u istoj vojsci na istom nivou ili redni broj vec ima druga podjedinica iste nadredjene i istog nivoa, uzima se sledeci slobodan. Plici cvorovi imaju prednost pri razrjesavanju sudara.
+
+.. sreq:: Redni brojevi formacija po nivou bez preskakanja
+   :id: REQ-SW-815
+   :status: In Review
+   :refines: REQ-038
+   :pominje: REQ-SW-327
+
+   Issue #254. Redni brojevi brace iste nadredjene broje se odvojeno po nivou (REQ-SW-327): nova divizija ispod KoV dobija najmanji slobodan broj medju divizijama, a ne broj iza brigada iste nadredjene, pa formiranje i rasformiranje formacija ne podize brojeve bez potrebe. Postojece formacije zadrzavaju svoj broj dok je slobodan. Jednokratna popravka baze (armiskop\_data\_migrations id formation-ordinals-per-level-254) zbija redne brojeve formacija sa automatskim nazivom u postojecim partijama, cuvajuci njihov redoslijed (npr. "7. mjesovita divizija" postaje "1. mjesovita divizija", a vec uredni brojevi 1, 2, 3 ostaju); podjedinice dobijaju nove brojeve po novom broju nadredjene, a rucni nazivi se ne mijenjaju.
+
+.. sreq:: Najvise 4 nivoa ispod vojske
+   :id: REQ-SW-328
+   :status: In Review
+   :refines: REQ-038
+
+   Pravljenje, premjestanje, prebacivanje u drugu vojsku i pretvaranje jedinice u holding koji bi napravili peti nivo (dubina cvora + broj nivoa ispod > 4) odbijaju se greskom 409 sa kodom army\_depth\_exceeded. Provjera odbija samo nova prekoracenja, pa postojece dublje strukture ostaju izmjenjive.
+
+.. sreq:: Automatsko preimenovanje i rucni nazivi
+   :id: REQ-SW-329
+   :status: In Review
+   :refines: REQ-038
+
+   Svaka grupa ima name\_is\_auto. Posle svake promjene strukture vojske (pravljenje, izmjena, premjestanje, brisanje, pretvaranje, prebacivanje u drugu vojsku za obje vojske) backend ponovo racuna nazive i redne brojeve; mijenja samo automatske nazive, pa dodavanje ili uklanjanje nivoa mijenja nazive navise i nanize, a promjena tipa mijenja pridjev. API prima nameIsAuto: true znaci naziv po sablonu (naziv moze biti prazan), false rucni naziv; bez polja naziv koji se razlikuje od trenutnog postaje rucni. Odgovor strukture za svaku grupu vraca nameIsAuto i templateName. Postojece grupe pri uvodjenju kolone postaju rucne. AI uvijek koristi sablon.
+
+.. sreq:: Prikaz sablona naziva u frontendu
+   :id: REQ-SW-330
+   :status: In Review
+   :refines: REQ-038
+
+   Polje naziva pri pravljenju grupe je unaprijed popunjeno predlogom sablona; izmjena ga pretvara u rucni. Kod rucnog naziva editor prikazuje "Sablon: <naziv>" i dugme "Vrati na sablon". Nove jedinice pri pretvaranju u holding podrazumijevano dobijaju nazive po sablonu. "Dodaj podgrupu" je onemogucena kada bi nastao peti nivo.
+
+.. sreq:: Vidovi vojske (KoV, RV i PVO, RM)
+   :id: REQ-SW-470
+   :status: In Review
+   :refines: REQ-038
+
+   Holding grupa na vrhu vojske moze biti vid vojske (kolona branch\_kind: ground = KoV, air = RV i PVO, navy = RM). Vid se bira u modalu grupe (polje "Vid vojske", samo za holding bez nadredjene grupe); uvijek je na vrhu vojske, ima rucni naziv (podrazumijevano skracenica vida), ne moze postati jedinica i ne moze biti Rezerva. Vid ne ulazi u sablon naziva ni u broj nivoa: njegova djeca se imenuju i broje kao da su na vrhu vojske (brigada u KoV je "1. pjesadijska brigada", ne "21."), pa vid ne trosi jedan od 4 nivoa. Vid se ne prikazuje na mapi (njegove formacije su na vrhu), ne prima naredjenja kretanja i nikada nije blok generala. Pri uvodjenju kolone postojeci holdinzi na vrhu vojske nazvani KOV/Kopnena vojska, RV i PVO/RV/PVO ili RM/Ratna mornarica postaju odgovarajuci vid. Na stranici vojske tip cvora je "Vid vojske (nije na mapi)".
+
+.. sreq:: Vazduhoplovni nazivi nivoa za avijaciju i helikoptere
+   :id: REQ-SW-513
+   :status: In Review
+   :refines: REQ-038
+   :pominje: REQ-SW-326
+
+   Sablon naziva formacija (REQ-SW-326) za cvor tipa avijacija ili helikopteri koristi vazduhoplovne nivoe: 0 eskadrila, 1 puk, 2 divizija, 3 korpus, sa pridjevom u rodu naziva nivoa (npr. "11. vazduhoplovna eskadrila", "1. vazduhoplovni puk", "12. helikopterska eskadrila", "1. helikopterski korpus"). Kopnene jedinice, PVO i mjesoviti holdinzi zadrzavaju bataljon, brigadu, diviziju i armiju. Opis simbola jedinice koristi isti naziv nivoa. Pri pokretanju backenda postojeci automatski nazivi avijacije i helikoptera po starom sablonu se preimenuju; rucni nazivi ostaju.

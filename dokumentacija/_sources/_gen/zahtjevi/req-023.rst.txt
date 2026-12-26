@@ -1,0 +1,19 @@
+REQ-023 · Savez
+===============
+
+.. req:: Savez
+   :id: REQ-023
+   :status: In Review
+   :layout: zahtjev
+
+   Savez je skup drzava koje su se udruzile i koje imaju zajednicke ciljeve i interese Savez ima svoj naziv i svoj budzet i svoje teritorije koje su zbir teritorija svih drzava clanica saveza Budzet saveza se odredjuje takos to savez definise za svaku calnicu pojedinacno koliko prhihoda procentualno svaki potez daje savezu Takodje savez moze slati i primati novac kako kroz jednokrate transe tako i kroz kredite Savez mzoe iamti direkto podredjene vosjke sebi Ako je saveznik u ratu savezna vosjka koja je direktno pod savezom moze ucestvovati u ratu i bitkama saveza Dok vosjke clanica saveza nemogu direktno bez da i one udju u rat
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Ucesce saveza i direktnih vojski saveza u ratu
+   :id: REQ-SW-073
+   :status: Draft
+   :refines: REQ-023
+
+   Kada model saveza bude implementiran, isti ugovor ucesnika rata mora podrzati politickog aktera tipa alliance. Ulazak saveza ne uvodi automatski njegove clanice u rat. Samo vojske koje su direktno u vlasnistvu saveza mogu biti angazovane na strani tog saveza; vojska drzave clanice postaje dostupna tek kada je i ta drzava poseban aktivni ucesnik istog rata na istoj strani. Savez se ne moze dodati na stranu suprotnu od svoje aktivne clanice niti clanica na stranu suprotnu od aktivnog saveza. Posto je teritorija saveza izvedeni zbir teritorija clanica, savez ne moze biti vlasnik rezervisanog cilja ili zaledja niti direktni primalac konacnog prenosa; prilikom kreiranja teritorijalne bitke mora se izabrati konkretna drzava clanica sa te strane kao vodeci teritorijalni akter. Izlazak saveza kroz mir oslobadja samo njegove direktne vojske, dok njegove clanice koje su zasebni ucesnici ostaju u ratu dok i same ne izadju.

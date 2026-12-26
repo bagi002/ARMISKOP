@@ -1,0 +1,123 @@
+REQ-050 · Ministar finansija i ministar unutrasnjih poslova
+===========================================================
+
+.. req:: Ministar finansija i ministar unutrasnjih poslova
+   :id: REQ-050
+   :status: In Review
+   :layout: zahtjev
+
+   Ministar finansija može da pravi prognozu priliva za budžet, uzima i daje kredite, hitno prebacuje novac između kasa i prijevremeno otplaćuje dugove. Ministar unutrašnjih poslova može da pokreće ustanak vlade u egzilu, određuje odnos prema okupiranim gradovima i bira premijera kada funkcija ostane prazna. Svaka od ovih radnji je posebna opcija mandata.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Opcije ministra finansija i unutrasnjih poslova i redoslijed u potezu
+   :id: REQ-SW-424
+   :status: In Review
+   :refines: REQ-050
+
+   Ministar finansija ima opcije finance.forecast, finance.transfers, finance.repay, finance.borrow i finance.lend; ministar unutrasnjih poslova interior.successor, interior.occupied i interior.uprising. Svaka opcija ima prekidac i parametre (pragovi) koje mijenja GM, a premijer kada smije (premier.tuneMinisters). Posle upisanog poteza: interior.successor ide prije premijera; opcije finansija posle budzeta premijera a prije ministra odbrane; interior.occupied i interior.uprising posle rata i mira premijera. Svaka opcija pise izvjestaj mandata; greska jedne opcije ili drzave ne obara potez.
+
+.. sreq:: Prognoza priliva po trendu
+   :id: REQ-SW-425
+   :status: In Review
+   :refines: REQ-050
+
+   Opcija finance.forecast racuna redovne prihode (teritorija, porez, fabrike, dijaspora, konfederacija) kao prosjek zadnjih N poteza iz knjige prihoda plus trend (nagib po potezu, sa tezinom u %), uz poznate rate, reparacije i danak iz postojece prognoze. Dok je opcija ukljucena, ovu prognozu koriste predlog budzeta premijera i ministar odbrane (ocekivani priliv vojne kase); bez nje ostaje sadasnja prognoza. Izvjestaj prikazuje obje prognoze.
+
+.. sreq:: Hitni prenos izmedju kasa
+   :id: REQ-SW-426
+   :status: In Review
+   :refines: REQ-050
+
+   Opcija finance.transfers: kada kasa sa ocekivanim prilivom ne pokriva obaveze sledeceg poteza, ministar prebacuje manjak iz kase sa najvecim viskom. Davalac zadrzava svoje obaveze za zadati broj poteza i daje najvise X% svog stanja po prenosu.
+
+.. sreq:: Uzimanje kredita od drzave ili MMF-a
+   :id: REQ-SW-427
+   :status: In Review
+   :refines: REQ-050
+
+   Opcija finance.borrow: kada kase za zadati broj poteza ne pokrivaju obaveze, ministar trazi kredit u iznosu manjka (najvise K poteza priliva, uz granicu otplate rata u % priliva). Zajmodavac je drzava sa najboljim odnosom (najmanja kamata po odnosu), odnosom bar zadatog praga, bez rata sa nama i sa viskom spoljne kase. Zahtjev je odluka koja ceka potvrdu zajmodavca (njegov foreign.consent ako je ukljucen, inace GM, u multiplayeru vlasnik); potvrda pravi kredit postojecim tokom. Bez zajmodavca predlaze MMF kredit, a ako je drzava clanica UN odmah predlaze i rezoluciju koja ga sadrzi. Istovremeno postoji najvise jedan otvoren zahtjev i jedan MMF predlog.
+
+.. sreq:: Davanje kredita drugoj drzavi
+   :id: REQ-SW-428
+   :status: In Review
+   :refines: REQ-050
+
+   Opcija finance.lend: kada spoljna kasa ima visak iznad obaveza za zadati broj poteza (podrazumijevano 4), ministar nudi kredit drzavi sa odnosom bar 0 kojoj kase ne pokrivaju obaveze, najvise X% viska, sa kamatom i brojem rata iz parametara. Ponuda je odluka koju potvrdjuje primalac (njegov foreign.consent ako je ukljucen, inace GM ili vlasnik).
+
+.. sreq:: Prijevremena otplata duga
+   :id: REQ-SW-429
+   :status: In Review
+   :refines: REQ-050
+
+   Duznik moze odjednom otplatiti ostatak kredita drzavi ili MMF kredita: placa cijeli preostali iznos sa ugovorenom kamatom (bez popusta) iz spoljne kase, dug postaje zavrsen (kredit drzavi daje i dogadjaj "kredit otplacen"). GM to radi dugmetom na kartici Krediti. Opcija finance.repay to radi sama kada je spoljna kasa iznad obaveza za zadati broj poteza (podrazumijevano 8): placa dug sa najvecom kamatom koji ostavlja obaveze za zadati broj poteza, jedan po potezu.
+
+.. sreq:: Izbor premijera kada je funkcija prazna
+   :id: REQ-SW-430
+   :status: In Review
+   :refines: REQ-050
+   :pominje: REQ-SW-725
+
+   Opcija interior.successor: kada drzava nema premijera, ministar unutrasnjih poslova imenuje inzenjera drzave sa najvecom koordinacijom premijera (ista projekcija kao lista kandidata); ministar sa druge funkcije moze biti izabran samo kada je dozvoljeno parametrom. Bez lokalnog slobodnog kandidata uzima rezervu konfederacije (REQ-SW-725).
+
+.. sreq:: Odnos prema okupiranim gradovima
+   :id: REQ-SW-431
+   :status: In Review
+   :refines: REQ-050
+
+   Opcija interior.occupied gleda gradove koje drzava drzi, a zvanicno nisu njeni (jedini koje ministri vide kao okupirane). "Prvo ovdje" kada je udio nase titularne nacionalnosti bar gornji prag ili dobijamo rat sa zvanicnim vlasnikom; "Nikad" kada gubimo taj rat ili je udio ispod donjeg praga; inace "Normalno". Ministar upisuje te gradove u prioritetne ili iskljucene gradove mandata ministara industrije, infrastrukture i prosvete (ostali gradovi u listama ostaju) i iskljucuje "Preskace okupirane gradove", da bi pravilo vazilo.
+
+.. sreq:: Ustanak vlade u egzilu
+   :id: REQ-SW-432
+   :status: In Review
+   :refines: REQ-050
+   :pominje: REQ-SW-703
+
+   Opcija interior.uprising: drzava u egzilu pokrece ustanak postojecim tokom kada ciljna drzava ima bar zadati broj gradova iznad praga nacionalnosti i procjena snage je povoljna (nasi vojni poeni bar X% poena mete ili je meta vec u ratu). Bira metu sa najvise stanovnika u takvim gradovima. Meta je samo drzava jurisdikcije, a priprema vojske i prilika su opisani u REQ-SW-703.
+
+.. sreq:: Pregled i izvjestaji finansija i unutrasnjih poslova
+   :id: REQ-SW-433
+   :status: In Review
+   :refines: REQ-050
+
+   Panel mandata ministra finansija i unutrasnjih poslova za svaku opciju prikazuje "sta bih uradio sledeceg poteza" (isti plan kao obracun) i zadnji izvjestaj. Zahtjevi i ponude kredita se vide na traci "Odluke koje cekaju potvrdu" drzave koja odlucuje.
+
+.. sreq:: Jedna ponuda kredita po primaocu
+   :id: REQ-SW-674
+   :status: In Review
+   :refines: REQ-050
+
+   AI ministar finansija (finance.lend) ne nudi kredit drzavi koja: vec ima ponudu kredita na cekanju (od bilo koga), je dobila ponudu u posljednja 4 poteza, vec trazi kredit (otvoren credit\_request), ili je odbila / pustila da istekne ponudu bas tog zajmodavca u posljednjih 12 poteza. Zajmodavci se obradjuju redom, pa drugi zajmodavac u istom potezu vidi ponudu prvog i bira sljedecu drzavu u manjku (najbolji odnos, pa najveci manjak) ili ne nudi nista. Izvjestaj opcije navodi zasto je drzava preskocena.
+
+.. sreq:: AI vlade u egzilu: priprema vojske i ustanak kada vidi priliku
+   :id: REQ-SW-703
+   :status: In Review
+   :refines: REQ-050
+   :pominje: REQ-SW-697, REQ-SW-707
+
+   Glavni cilj vlade u egzilu je ustanak i povratak u regularnu drzavu. interior.uprising ima novi parametar minOwnPoints (vojni poeni vlade bar, podrazumijevano 1): dok ga vlada ne dostigne ne pokrece ustanak (biljeska "Priprema: gradimo gerilu"). Meta je samo drzava jurisdikcije (REQ-SW-697), a prilika je povoljan odnos snaga ili meta u drugom ratu (postojeci parametri). Premijer vlade u egzilu ne predlaze ulaganja van vojne kase: zelja svih ostalih kasa je samo obaveza ciklusa, tako da priliv ide skoro samo u vojsku, uz 30% zelje kase Infrastruktura za rast nase nacije u jurisdikciji (REQ-SW-707).
+
+.. sreq:: Vlada u egzilu trosi budzet na gerilu
+   :id: REQ-SW-761
+   :status: In Review
+   :refines: REQ-050
+   :pominje: REQ-SW-703, REQ-SW-707
+
+   Issue #113. Dopuna REQ-SW-703. Vlada u egzilu nema skole ni fabrike, pa se prije podjele vojnog budzeta (applyExileBudgetTurn) novac iz kasa Obrazovanje, Industrija i Spoljne obaveze iznad 4 poteza obaveza prenosi: 75% u Vojsku i 25% u Infrastrukturu (rast nacije u jurisdikciji, REQ-SW-707). Vazi samo za vlade kojima upravlja AI. Prijedlog udjela premijera za takvu drzavu trazi bar cijeli ocekivani priliv za Vojsku, i kada vojska jos ne postoji, bez umanjenja za ustedjevinu u kasi. Infrastruktura trazi najvise cetvrtinu priliva, pa Vojska dobija bar oko tri cetvrtine.
+
+.. sreq:: Tek nezavisna drzava je prilika za ustanak
+   :id: REQ-SW-762
+   :status: In Review
+   :refines: REQ-050
+   :pominje: REQ-SW-703
+
+   Issue #113. Dopuna REQ-SW-703. Drzava koja je proglasila nezavisnost u poslednjih 8 poteza je laksa meta: za ustanak je dovoljno 10% njenih vojnih poena (ili parametar mandata ako je nizi). Ostali uslovi (bar minOwnPoints, broj gradova) ostaju. Izvjestaj navodi "meta je tek proglasila nezavisnost".
+
+.. sreq:: Ustanicka vlada ulaze iskljucivo u vojsku
+   :id: REQ-SW-883
+   :status: In Review
+   :refines: REQ-050
+   :pominje: REQ-SW-703, REQ-SW-705
+
+   Issue #356. Dopuna REQ-SW-703 i REQ-SW-705. Ustanicka drzava dok traje rat iz ustanka je u neposrednoj ratnoj opasnosti: prijedlog premijera trazi za Vojsku cijeli ocekivani priliv ciklusa plus stanje kase, a sve ostale kase (i Infrastruktura) samo obaveze ciklusa ("ustanicka vlada: priliv ide u vojsku"); procjena budzetske situacije se preskace kao za vladu u egzilu. Ako vladu vodi AI, prije podjele vojnog budzeta (applyExileBudgetTurn) novac iz kasa Obrazovanje, Industrija, Spoljne obaveze i Infrastruktura preko 4 poteza obaveza prelazi cijeli u Vojsku (bez 25% za Infrastrukturu koje dobija vlada u egzilu). Poslije mira vazi uobicajeni budzet.

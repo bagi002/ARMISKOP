@@ -1,0 +1,42 @@
+REQ-018 · Racunanje poena jedinica i drzava
+===========================================
+
+.. req:: Racunanje poena jedinica i drzava
+   :id: REQ-018
+   :status: In Review
+   :layout: zahtjev
+
+   Poeni vosjek se racunaju kao zbir poena svog naoruzanja u njoj Poeni naoruzanja su indeks borbene moci: (ATK \* 1.0 + DEF \* 0.8 + HELTH \* 0.3) / 3 Poeni drzave se racunaju kao zbir poena svih vojki koje drzava posjeduje
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Racunanje poena za naoruzanje, vojske i drzave
+   :id: REQ-SW-021
+   :status: In Review
+   :refines: REQ-018
+   :pominje: REQ-SW-097
+
+   Implementirati jedinstvenu semantiku poena gde se poeni jedinice naoruzanja racunaju kao indeks borbene moci (ATK \* 1.0 + DEF \* 0.8 + HELTH \* 0.3) / 3 (tezine i delilac su u jednom deljenom modulu shared/weapons/weaponPoints.js koji koriste backend, SQL upiti i frontend; manevarska snaga u borbi po REQ-SW-097 koristi nepodeljen indeks, pa delilac ne menja tempo), poeni vojske kao zbir poena svih stackova naoruzanja koje vojska poseduje, a poeni drzave kao zbir poena svih vojski te drzave. Izracunate vrednosti moraju biti dostupne kroz endpoint detalja simulacije i prikaze strukture vojske.
+
+.. sreq:: Auditovana rekalkulacija postojecih cena i zbirnih statistika
+   :id: REQ-SW-093
+   :status: In Review
+   :refines: REQ-018
+   :pominje: REQ-SW-092, REQ-SW-021
+
+   Samostalna idempotentna migracija mora pre izmene napraviti SQLite backup, u jednoj transakciji rekalkulisati cene svih market stavki, army stackova i naucenih sablona po REQ-SW-092 i osveziti kesirane poene i brojeve naoruzanja grupa i vojski. ATK/DEF/HELTH, kolicine, budzeti, istorijske bitke, stari gubici i datumi ostaju sacuvani; poeni ostaju po REQ-SW-021. Provera integriteta i audita mora uspeti pre commit-a. Trajni marker sprecava ponovnu primenu; inicijalizacija baze instalira istu cenovnu politiku i za buduce baze. Zahtev korisnika za novu cenu ima prednost nad starim opisima rucnog unosa cene i 30% originalne cene u HLR-ovima; covek treba da uskladi sadrzaj REQ-016/017, koji AI ne menja.
+
+.. sreq:: Poeni vojske samo iz jedinica
+   :id: REQ-SW-464
+   :status: In Review
+   :refines: REQ-018
+
+   Poeni vojske i drzave (stranica drzave, lista vojski, statistika, hronika, UN metrike i procjena snage premijera) racunaju samo naoruzanje u jedinicama. Naoruzanje u Rezervi (podrazumijevana grupa vojske, bez ljudstva) ulazi sa tezinom RESERVE\_POINTS\_WEIGHT, koja je 0; kolicine po kategorijama i dalje ukljucuju Rezervu. Svi upiti koriste zajednicki SQL izraz armyPointsSql, a panel vojske na stranici drzave navodi da su poeni bez Rezerve.
+
+.. sreq:: Aktivni i rezervni sastav u tabelama vojnika i modifikator poena rezervnog sastava
+   :id: REQ-SW-487
+   :status: In Review
+   :refines: REQ-018
+
+   (1) Poeni vojske i drzave (zajednicki SQL izraz armyPointsSql: lista vojski, tabela drzava, stranica drzave, statistika, UN metrike, procjena snage) racunaju naoruzanje jedinica u rezervnom sastavu sa tezinom FORMATION\_POINTS\_WEIGHT = 0.6, jer rezervni sastav ne ide u bitke dok se ne aktivira (2 poteza). Zona se odredjuje kao u resolveGroupZones: oznacena grupa sa cijelim podstablom (i u fazi ulaska i aktivacije); Rezerva sa podstablom i dalje ima tezinu 0 i ima prednost. Poeni na stranici same vojske ostaju nominalni. (2) Vojnici (ljudi sa puskom) se dijele na aktivni sastav i rezervni sastav: vojska dobija activeSoldiers i formationSoldiers (soldiers ostaje ukupno), drzava activeSoldierCount i formationSoldierCount, stranica drzave armyFormationSoldiers. Tabela vojski, tabela drzava i panel vojski na stranici drzave prikazuju kolone "Aktivni vojnici" i "Rez. sastav" (sortiraju se), a panel ima i dvije plocice umjesto jedne "Vojnika".

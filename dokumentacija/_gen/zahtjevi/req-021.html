@@ -1,0 +1,925 @@
+<!doctype html>
+<html class="no-js" lang="sr@latin" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Индекс" href="../../genindex.html"><link rel="search" title="Претрага" href="../../search.html"><link rel="next" title="REQ-022 · AI bot za upravljanje marketom naoruzanja" href="req-022.html"><link rel="prev" title="REQ-020 · Stranica &#34;UN&#34;" href="req-020.html">
+
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>REQ-021 · Rezolucije UN - ARMISKOP 2.26.0</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-data-viewer/jsonview.bundle.css?v=f6ef2277" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_core.css?v=f5b60a78" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_links.css?v=2150a916" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_style.css?v=92936fa5" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_toggle.css?v=5c6620df" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/needstable.css?v=7b67799e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/modern.css?v=c1bc121d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">ARMISKOP 2.26.0</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
+  
+  <span class="sidebar-brand-text">ARMISKOP 2.26.0</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Pretraga" name="q" aria-label="Pretraga">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">Zahtjevi</a><input aria-label="Toggle navigation of Zahtjevi" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="req-001.html">REQ-001 · Tehnologije u aplikaciji</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-002.html">REQ-002 · Stil i dizajn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-003.html">REQ-003 · Funkcionalnosti</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-004.html">REQ-004 · Pocetna stranica</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-005.html">REQ-005 · Kreiranje nove simulacije</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-006.html">REQ-006 · Pocetna stranica simulacije</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-007.html">REQ-007 · Sledeci potez</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-008.html">REQ-008 · Kategorije nazoruzanja</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-009.html">REQ-009 · Naoruzanje</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-010.html">REQ-010 · Stranica "Drzave u simulaciji"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-011.html">REQ-011 · Drzava konfederacija</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-012.html">REQ-012 · Stranica "Vojske"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-013.html">REQ-013 · Stranica konkretne vojske</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-014.html">REQ-014 · Prebacivanje oruzija i grupa izmedju vojski</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-015.html">REQ-015 · Stranica "Vojni market"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-016.html">REQ-016 · Kreiranje novog naoruzanja</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-017.html">REQ-017 · Modernizacija naoruzanja</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-018.html">REQ-018 · Racunanje poena jedinica i drzava</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-019.html">REQ-019 · Stranica "Ratovi i bitke"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-020.html">REQ-020 · Stranica "UN"</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">REQ-021 · Rezolucije UN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-022.html">REQ-022 · AI bot za upravljanje marketom naoruzanja</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-023.html">REQ-023 · Savez</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-024.html">REQ-024 · Stranica saveza</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-025.html">REQ-025 · Vojska saveza</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-026.html">REQ-026 · AI bot za upravljanje vojskom</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-027.html">REQ-027 · RAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-028.html">REQ-028 · Bitka</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-029.html">REQ-029 · Gubitci i racunice u bitkama</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-030.html">REQ-030 · Mirovni sporazum</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-031.html">REQ-031 · Teritorijalna mapa svijeta</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-032.html">REQ-032 · Mapa u ratovima i bitkama</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-033.html">REQ-033 · Nacionalnost stanovnistva</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-034.html">REQ-034 · Selidba stanovnistva izmedju drzava</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-035.html">REQ-035 · Drzava bez teritorije, ustanak i obnova drzave</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-036.html">REQ-036 · Multiplayer simulacija</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-037.html">REQ-037 · Ljudstvo, tipovi jedinica, formacijska tablica i puske</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-038.html">REQ-038 · Sabloni imenovanja jedinica</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-039.html">REQ-039 · NATO oznake jedinica</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-040.html">REQ-040 · Nova mapa sa detaljima i nivoima zuma</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-041.html">REQ-041 · Jedinice na mapi i kretanje</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-042.html">REQ-042 · Nove bitke (susret jedinica) i vazduhoplovne baze</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-043.html">REQ-043 · Diplomatija (odnosi, reputacija, sporazumi i ultimatumi)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-044.html">REQ-044 · Zajednicki okvir upravljanja drzavom (mandati v2)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-045.html">REQ-045 · Budzeti vojski i plate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-046.html">REQ-046 · General (AI upravljanje vojskom)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-047.html">REQ-047 · Ministar odbrane</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-048.html">REQ-048 · Premijer i godisnji budzet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-049.html">REQ-049 · Rat i mir iz vlade</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-050.html">REQ-050 · Ministar finansija i ministar unutrasnjih poslova</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-051.html">REQ-051 · Ministar spoljnih poslova</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../arhitektura/index.html">Arhitektura</a><input aria-label="Toggle navigation of Arhitektura" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../arhitektura/blok.html">Blok dijagram</a><input aria-label="Toggle navigation of Blok dijagram" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-1.html">Blok dijagram · 1. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-2.html">Blok dijagram · 2. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-3.html">Blok dijagram · 3. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-4.html">Blok dijagram · 4. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-5.html">Blok dijagram · 5. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-6.html">Blok dijagram · 6. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-7.html">Blok dijagram · 7. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-8.html">Blok dijagram · 8. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-9.html">Blok dijagram · 9. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-10.html">Blok dijagram · 10. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-11.html">Blok dijagram · 11. dio od 11</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../arhitektura/klase.html">Dijagram klasa</a><input aria-label="Toggle navigation of Dijagram klasa" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-1.html">Dijagram klasa · 1. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-2.html">Dijagram klasa · 2. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-3.html">Dijagram klasa · 3. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-4.html">Dijagram klasa · 4. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-5.html">Dijagram klasa · 5. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-6.html">Dijagram klasa · 6. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-7.html">Dijagram klasa · 7. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-8.html">Dijagram klasa · 8. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-9.html">Dijagram klasa · 9. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-10.html">Dijagram klasa · 10. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-11.html">Dijagram klasa · 11. dio od 11</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../arhitektura/tok.html">Dijagram toka</a><input aria-label="Toggle navigation of Dijagram toka" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-1.html">Dijagram toka · 1. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-2.html">Dijagram toka · 2. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-3.html">Dijagram toka · 3. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-4.html">Dijagram toka · 4. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-5.html">Dijagram toka · 5. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-6.html">Dijagram toka · 6. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-7.html">Dijagram toka · 7. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-8.html">Dijagram toka · 8. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-9.html">Dijagram toka · 9. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-10.html">Dijagram toka · 10. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-11.html">Dijagram toka · 11. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-12.html">Dijagram toka · 12. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-13.html">Dijagram toka · 13. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-14.html">Dijagram toka · 14. dio od 14</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../testovi/index.html">Testovi</a><input aria-label="Toggle navigation of Testovi" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../testovi/unit.html">Unit testovi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../testovi/integration.html">Integracioni testovi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../testovi/qa.html">QA testovi</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../sljedivost.html">Sljedivost</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/bagi002/ARMISKOP">Izvorni kod</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/bagi002/ARMISKOP/issues">Tiketi</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/bagi002/ARMISKOP/releases">Izdanja</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="https://github.com/bagi002/ARMISKOP/blob/main/Docs/sphinx/_gen/zahtjevi/req-021.rst?plain=true" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div><div class="edit-this-page">
+  <a class="muted-link" href="https://github.com/bagi002/ARMISKOP/edit/main/Docs/sphinx/_gen/zahtjevi/req-021.rst" rel="edit" title="Edit this page">
+    <svg><use href="#svg-pencil"></use></svg>
+    <span class="visually-hidden">Edit this page</span>
+  </a>
+</div><div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="req-021-rezolucije-un">
+<h1>REQ-021 · Rezolucije UN<a class="headerlink" href="#req-021-rezolucije-un" title="Link to this heading">¶</a></h1>
+<div class="need_container docutils container" id="SNCB-9b2572d5">
+<table class="need needs_grid_simple needs_layout_zahtjev needs_style_none needs_type_req docutils align-default" id="REQ-021">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">High-level zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Rezolucije UN</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-021" title="REQ-021">REQ-021</a></span></span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Svaka rezolucija Sadrzi naziv rezolucije i opis rezoolucije Sadrzi i broj rezolucije koji se automatski generise i povecava za 1 sa svakom novom rezolucijom krece od 1000 Rezolucija moze biti usvojena ili odbijena Rezolucija moze biti usvojena ako dobije 50% + 1 glasova od svih clanica UN Rezolucija sadrzi fiksna pravila koja je definisu biraju se jedno vise ili sva i bira se za svako koje je vezano za specificnu drzavu i njenne vosjke ili  vazi globlano Tipovi pravila su:</p>
+<ul class="simple">
+<li><p>Ogranicenja:</p></li>
+<li><p>zabrana kupovine naoruzanja sa vojnog marketa</p></li>
+<li><p>zabrana kupovine naoruzanja od odredjenih kategorija sa vojnog marketa</p></li>
+<li><p>Nivo budzeta koji drzava clanica daje UNu</p></li>
+<li><p>Uslovi:</p></li>
+<li><p>Ogranicavanje snage vojske u poenima</p></li>
+<li><p>Broj naoruzanja koje drzava smije imatu u nekoj kategoriji</p></li>
+<li><p>Povrsina teritorija koju drzava smije imati Svakka rezolucija ima ogranicanja koja uvjek vaze ali i ako je neki uslov ispunjen mogu vaziti i dodatna ogranicenja</p></li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="softverski-zahtjevi">
+<h2>Softverski zahtjevi<a class="headerlink" href="#softverski-zahtjevi" title="Link to this heading">¶</a></h2>
+<div class="need_container docutils container" id="SNCB-d5a46463">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-027">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">UN rezolucije sastavljene od pojedinacnih mera</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-027" title="REQ-SW-027">REQ-SW-027</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-021" title="REQ-SW-027">REQ-021</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="req-020.html#REQ-SW-048" title="REQ-SW-027">REQ-SW-048</a>, <a class="reference internal" href="#REQ-SW-051" title="REQ-SW-027">REQ-SW-051</a>, <a class="reference internal" href="#REQ-SW-052" title="REQ-SW-027">REQ-SW-052</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-125" title="REQ-SW-027">REQ-SW-125</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Rezolucija se vise ne definise kroz fiksni skup polja (osnovna ogranicenja + jedan uslov + dodatna ogranicenja), nego kao lista pojedinacnih mera koje se cuvaju u zasebnoj tabeli, tako da jedna rezolucija moze imati proizvoljan broj mera. Svaka mera ima vrstu i tip:</p>
+<ul class="simple">
+<li><p>Mere koje vaze odmah (restriction): embargo na market, zabrana kupovine po kategoriji (posebna mera za svaku kategoriju) i UN taksa u procentu bruto prihoda poteza, prema REQ-SW-048.</p></li>
+<li><p>Obaveze clanice (limit): najvise poena vojske, najvise teritorija i najvise komada po kategoriji, pri cemu se maksimum unosi zasebno za svaku kategoriju naoruzanja, umesto ranijeg jednog uslova sa jednom kategorijom i jednim pragom.</p></li>
+<li><p>Sankcije (sanction): embargo na market, zabrana po kategoriji, dodatna UN taksa i novcana kazna; primenjuju se automatski dok clanica krsi bilo koju obavezu iz iste rezolucije i mogu se definisati samo uz bar jednu obavezu. Rezolucija se numerise automatski od 1000 i usvaja se sa 50% + 1 glas. Rezolucija sa trajnim merama moze prestati da vazi iskljucivo usvajanjem nove rezolucije o ukidanju prema REQ-SW-051 ili nove rezolucije koja je u celosti zamenjuje prema REQ-SW-052; direktno povlacenje bez glasanja nije dozvoljeno. Rezolucije napravljene po starom modelu moraju se pri pokretanju backend-a automatski prevesti u novi model mera bez gubitka podataka. Unos rezolucije u UI mora biti sastavljanje mera: korisnik bira samo mere koje su mu potrebne (dodavanje i uklanjanje mere jednim klikom), svaka izabrana mera otvara sopstveni editor, a pre slanja se prikazuje citljiv spisak svih mera koje rezolucija sadrzi.</p></li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-e8e20bfe">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-041">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">UN tabla nadzora sprovedbe rezolucija</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-041" title="REQ-SW-041">REQ-SW-041</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-021" title="REQ-SW-041">REQ-021</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="req-011.html#REQ-SW-124" title="REQ-SW-041">REQ-SW-124</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="req-011.html#REQ-SW-124" title="REQ-SW-041">REQ-SW-124</a>, <a class="reference internal" href="#REQ-SW-782" title="REQ-SW-041">REQ-SW-782</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>UN modul mora prikazati tablu nadzora koja za svaku aktivnu clanicu izracunava i prikazuje stvarno dejstvo svih usvojenih i vazecih rezolucija: da li vazi potpuna zabrana kupovine sa marketa, koje kategorije naoruzanja su zabranjene, koji je efektivni procenat takse ka UN i koliko iznosi procenjena taksa u sledecem potezu. Procena mora koristiti bruto prihod poteza (REQ-SW-124) izracunat iz trenutnog stanja teritorija, gradova i fabrika kao osnovicu, nezavisno od trenutnog budzeta i svih drugih prihoda ili rashoda; tabla prikazuje i tu osnovicu (grossIncome). Za svaku obavezu iz rezolucija (najvise poena vojske, najvise komada po pojedinacnoj kategoriji naoruzanja, najvise teritorija) tabla mora prikazati trenutnu vrednost clanice, dozvoljeni maksimum i status uskladjenosti, a prekoracen maksimum mora biti oznacen kao prekrsaj sa nazivom i brojem rezolucije koja je prekrsena. Za clanice u prekrsaju mora se prikazati i aktivna novcana kazna. Ukupan broj prekrsaja mora biti prikazan u metrikama UN zaglavlja. Backend snapshot UN modula mora vracati ove izracunate podatke kako UI ne bi ponavljao logiku sprovedbe. Broj rezolucija na snazi sme obuhvatiti samo usvojene, nezamenjene i neukinute rezolucije koje imaju trajne mere; usvojene jednokratne rezolucije ne smeju se prikazivati kao aktivne.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-ca313120">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-051">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Ukidanje UN rezolucije drugom rezolucijom i status prema trajnom dejstvu</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-051" title="REQ-SW-051">REQ-SW-051</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-021" title="REQ-SW-051">REQ-021</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-203" title="REQ-SW-051">REQ-SW-203</a>, <a class="reference internal" href="req-020.html#REQ-SW-257" title="REQ-SW-051">REQ-SW-257</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-027" title="REQ-SW-051">REQ-SW-027</a>, <a class="reference internal" href="req-020.html#REQ-SW-044" title="REQ-SW-051">REQ-SW-044</a>, <a class="reference internal" href="#REQ-SW-203" title="REQ-SW-051">REQ-SW-203</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Usvojena UN rezolucija sa trajnim merama ne sme imati direktnu akciju niti poseban API endpoint za stavljanje van snage. Korisnik mora predloziti novu rezoluciju vrste &quot;ukidanje&quot;, izabrati jednu konkretnu usvojenu i vazecu rezoluciju sa trajnim merama i sprovesti redovno skupstinsko glasanje sa pragom 50% + 1 glas. Tek kada rezolucija o ukidanju bude usvojena, ciljna rezolucija se u istoj transakciji oznacava kao stavljena van snage, sa in-game datumom i trajnom vezom ka broju rezolucije koja ju je ukinula. Odbijena rezolucija o ukidanju ne menja ciljnu rezoluciju. Ne sme biti moguce otvoriti vise paralelnih predloga za ukidanje iste rezolucije niti ukidati vec zamenjenu ili ukinutu, odbijenu, jednokratnu ili rezoluciju bez trajnih mera. Postojece ogranicenje da se rezolucija ne moze ukinuti dok je po njoj aktivan MMF kredit ostaje na snazi, a novi MMF kredit se ne sme otvoriti ako je ukidanje njegove rezolucije vec na glasanju. Status &quot;Na snazi&quot; i metrika aktivnih rezolucija pripadaju samo usvojenim, nezamenjenim i neukinutim rezolucijama koje sadrze trajne mere. Usvojena rezolucija o ukidanju ima status &quot;Usvojena&quot;, izvrsava jednokratno ukidanje cilja i ne smatra se aktivnom jer sama nema trajne posledice. Arhiva mora prikazati vezu u oba smera: koju rezoluciju jednokratna odluka ukida i kojom je rezolucijom ranija trajna odluka stavljena van snage. Izmenjeno sa REQ-SW-203: ukidanje moze navesti vise vazecih rezolucija, ukljucujuci mandat i rezolucije sa merama. Izmenjeno sa REQ-SW-257: isplaceni MMF kredit ne zavisi od rezolucije i vise ne sprecava njeno ukidanje.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-c47c81ff">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-052">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Zamena postojece UN rezolucije novom rezolucijom</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-052" title="REQ-SW-052">REQ-SW-052</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-021" title="REQ-SW-052">REQ-021</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-203" title="REQ-SW-052">REQ-SW-203</a>, <a class="reference internal" href="req-020.html#REQ-SW-257" title="REQ-SW-052">REQ-SW-257</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-027" title="REQ-SW-052">REQ-SW-027</a>, <a class="reference internal" href="req-020.html#REQ-SW-044" title="REQ-SW-052">REQ-SW-044</a>, <a class="reference internal" href="#REQ-SW-203" title="REQ-SW-052">REQ-SW-203</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Korisnik mora moci predloziti rezoluciju vrste &quot;zamena&quot; koja referencira jednu konkretnu usvojenu, vazecu rezoluciju sa trajnim merama i istovremeno definise kompletan novi ciljni opseg i kompletan novi skup trajnih mera. Zamena ne menja staru rezoluciju dok je glasanje otvoreno i odbijena zamena nema nikakvo dejstvo. Kada zamenska rezolucija dobije 50% + 1 glas, ona se u istoj transakciji usvaja i postaje &quot;Na snazi&quot;, dok prethodna rezolucija prestaje da vazi sa istim in-game datumom i trajnom vezom ka rezoluciji koja ju je zamenila. Mere stare i nove rezolucije ne smeju se spajati: od trenutka usvajanja sprovodi se iskljucivo kompletan skup mera nove rezolucije. Zameniti se moze samo rezolucija koja je trenutno na snazi; nije dozvoljeno menjati odbijenu, vec zamenjenu ili ukinutu, jednokratnu ili rezoluciju bez trajnih mera. Za istu ciljnu rezoluciju ne smeju paralelno postojati ni dva predloga zamene niti kombinacija otvorenog predloga zamene i ukidanja. Postojece ogranicenje aktivnog MMF kredita vazi i za zamenu: cilj se ne moze zameniti dok je kredit po njemu aktivan, a novi kredit se ne sme otvoriti dok je zamena ciljne rezolucije na glasanju. Arhiva mora prikazati koju rezoluciju nova rezolucija zamenjuje i kojom je rezolucijom prethodna prestala da vazi. Zamenska rezolucija ima trajne mere, racuna se u metriku aktivnih rezolucija i ostaje &quot;Na snazi&quot; sve dok i sama kasnije ne bude ukinuta ili zamenjena drugom rezolucijom. Izmenjeno sa REQ-SW-203: zamena je vrsta &quot;izmena&quot;, moze navesti vise rezolucija, a novi sadrzaj su sve odredbe (pravila, mere, mandat). Izmenjeno sa REQ-SW-257: isplaceni MMF kredit ne zavisi od rezolucije i vise ne sprecava njenu zamenu.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-1cd5526c">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-125">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Prikaz UN limita i embarga kategorije pri kupovini naoruzanja</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-125" title="REQ-SW-125">REQ-SW-125</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-021" title="REQ-SW-125">REQ-021</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-027" title="REQ-SW-125">REQ-SW-027</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Detalji konkretne vojske (GET vojske i odgovor svake mutacije strukture vojske) sadrze unPurchasePolicy drzave vlasnika vojske: isUnMember, marketPurchaseBan, blockedCategories i categoryLimits. categoryLimits nastaje iz vazecih rezolucija (iste koje se sprovode, REQ-SW-027) koje ciljaju drzavu ili vaze globalno, iz limita tipa category_quantity_limit; za svaku kategoriju sadrzi obavezujuci prag (najmanji prag svih rezolucija za tu kategoriju), trenutni broj komada te kategorije zbirno u svim vojskama drzave, preostalo do limita, da li je limit vec prekrsen i listu rezolucija (broj, naziv, prag). Drzava koja nije clanica UN (i vojske UN) dobija isUnMember = false i bez limita. U modalu &quot;Kupi naoruzanje&quot; padajuca lista kategorija uz naziv kategorije prikazuje &quot;UN limit N&quot; ili &quot;UN embargo&quot;. Za izabranu kategoriju ispod izbora prikazuje se kartica sa limitom: najvise N komada, koliko drzava sada ima, preostalo do limita, koliko ce imati posle kupovine izabrane kolicine i rezolucije iz kojih limit potice. Ako bi kupovina presla limit (ili je limit vec prekrsen) kartica je upozoravajuca i objasnjava da je kupovina dozvoljena ali da prekrsen limit aktivira sankcije rezolucije. Ako je kategorija pod embargom (ili je zabranjena sva kupovina sa marketa) kartica to navodi, a dugme za kupovinu je onemoguceno, u skladu sa backend zabranom kupovine (REQ-SW-027). Spajanje limita je cista funkcija (unPurchasePolicyModel buildUnPurchasePolicy), a prikaz koristi armyUnPurchaseLimitUi i komponentu ArmyUnPurchaseLimitNotice.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-a43ea8ea">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-126">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Rezolucija o mandatu UN vojske u ratu</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-126" title="REQ-SW-126">REQ-SW-126</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-021" title="REQ-SW-126">REQ-021</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="req-028.html#REQ-SW-127" title="REQ-SW-126">REQ-SW-127</a>, <a class="reference internal" href="#REQ-SW-203" title="REQ-SW-126">REQ-SW-203</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="req-028.html#REQ-SW-089" title="REQ-SW-126">REQ-SW-089</a>, <a class="reference internal" href="req-028.html#REQ-SW-127" title="REQ-SW-126">REQ-SW-127</a>, <a class="reference internal" href="#REQ-SW-203" title="REQ-SW-126">REQ-SW-203</a>, <a class="reference internal" href="req-020.html#REQ-SW-552" title="REQ-SW-126">REQ-SW-552</a>, <a class="reference internal" href="req-020.html#REQ-SW-555" title="REQ-SW-126">REQ-SW-555</a>, <a class="reference internal" href="#REQ-SW-556" title="REQ-SW-126">REQ-SW-556</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Uvodi se nova vrsta UN rezolucije &quot;Mandat UN vojske u ratu&quot; (resolutionType = war_mandate) kojom UN daje dozvolu svojim vojskama da ucestvuju u izabranom aktivnom ratu na izabranoj strani (A ili B).</p>
+<ul class="simple">
+<li><p>Predlog: pored naziva, predlagaca i obrazlozenja bira se aktivan rat i strana; mandat nema trajne mere niti ciljanu clanicu i vazi za sve UN vojske. Backend odbija predlog za nepostojeci ili zavrsen rat, predlog dok za isti rat postoji otvoreno glasanje o mandatu i predlog za stranu za koju mandat vec vazi. Mandat se cuva kao rezolucija bez mera sa kolonama war_mandate_war_id i war_mandate_side.</p></li>
+<li><p>Glasanje i usvajanje idu istim pravilima kao ostale rezolucije (50% + 1). Usvojen mandat za drugu stranu istog rata automatski stavlja van snage raniji mandat tog rata (promena strane), uz trajno belezenje datuma i rezolucije koja ga je ukinula.</p></li>
+<li><p>Mandat je &quot;Na snazi&quot; dok je usvojen, nije ukinut i rat je aktivan. Moze se ukinuti rezolucijom o ukidanju, ali se ne moze zameniti rezolucijom sa trajnim merama.</p></li>
+<li><p>UN snapshot vraca listu aktivnih ratova sa vazecim mandatom (mandateWarOptions), a svaka rezolucija polje warMandate (rat, strana, naziv strane, status rata). Kartica rezolucije i Hronologija UN prikazuju rat i stranu mandata. Pravila angazovanja UN vojski u bitkama na osnovu mandata definise REQ-SW-127. Izmenjeno sa REQ-SW-203: mandat vise nije zasebna vrsta, nego odredba rezolucije (warMandate) uz moguca pravila i mere; moze se i izmeniti.</p></li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-f989616d">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-148">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Mere UN rezolucija sa parametrima</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-148" title="REQ-SW-148">REQ-SW-148</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-021" title="REQ-SW-148">REQ-021</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-203" title="REQ-SW-148">REQ-SW-203</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-203" title="REQ-SW-148">REQ-SW-203</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-1.html#ARH-BLOK-2D249B48" title="REQ-SW-148">ARH-BLOK-2D249B48</a>, <a class="reference internal" href="../arhitektura/klase-1.html#ARH-KLASE-40A00206" title="REQ-SW-148">ARH-KLASE-40A00206</a>, <a class="reference internal" href="../arhitektura/tok-1.html#ARH-TOK-2D249B48" title="REQ-SW-148">ARH-TOK-2D249B48</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Pored trajnih pravila, zamene, ukidanja i mandata UN vojske, rezolucija moze biti mera sa parametrima iz zajednickog kataloga (shared/un/unMeasureCatalog.js): war_entry (obaveza ulaska u rat), economic_aid (ekonomska pomoc), war_neutrality (zabrana ulaska u rat), arms_trade_embargo (embargo na trgovinu oruzjem) i financial_sanctions (finansijske sankcije). Svaka mera navodi 1-20 razlicitih aktivnih clanica UN; ratne mere navode aktivan rat, a obaveza ulaska i stranu (A/B). Rezolucija sa merom nema trajna pravila, cuva se kao policy, a parametri u tabeli simulation_un_resolution_measures (jedna mera po rezoluciji). Mera vazi dok je rezolucija usvojena i neukinuta, a ratne mere samo dok je rat aktivan, ekonomska pomoc dok nisu isplacene sve rate. Rezolucija sa merom moze se samo ukinuti (ne i zameniti). Forma za predlog grupise vrste (Pravila i izmene / Rat i bezbednost), uz izabranu meru prikazuje njenu posledicu, bira clanice potvrdnim poljima, a pregled, arhiva i hronologija UN prikazuju tekst mere i njen tok (isplacene rate, odlaganja, ishod ulaska u rat po drzavi). Izmenjeno sa REQ-SW-203: mere su odredbe rezolucije (lista measures, do 8 po rezoluciji) uz moguca trajna pravila i mandat, a ne zasebne vrste.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-60c7124c">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-149">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Obaveza ulaska u rat i zabrana ulaska u rat</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-149" title="REQ-SW-149">REQ-SW-149</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-021" title="REQ-SW-149">REQ-021</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-1.html#ARH-BLOK-2D249B48" title="REQ-SW-149">ARH-BLOK-2D249B48</a>, <a class="reference internal" href="../arhitektura/klase-1.html#ARH-KLASE-40A00206" title="REQ-SW-149">ARH-KLASE-40A00206</a>, <a class="reference internal" href="../arhitektura/tok-1.html#ARH-TOK-2D249B48" title="REQ-SW-149">ARH-TOK-2D249B48</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Predlog ratne mere se odbija ako rat nije aktivan ili ako neka navedena clanica vec aktivno ucestvuje u tom ratu. Usvajanjem obaveze ulaska (u istoj transakciji kao odluka o rezoluciji) svaka navedena clanica ulazi u rat na zadatu stranu sa datumom i potezom usvajanja; clanica koja to ne moze (vec je na toj ili suprotnoj strani, pakt o nenapadanju iz mirovnog sporazuma ili zabrana ulaska UN) se preskace, a ishod po drzavi (joined, already_active, opposing_side, blocked, war_inactive) se cuva uz meru. Dok zabrana ulaska vazi, dodavanje navedene drzave u taj rat na bilo koju stranu se odbija porukom sa brojem rezolucije.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-1c7ec5e5">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-151">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Embargo na trgovinu oruzjem i finansijske sankcije</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-151" title="REQ-SW-151">REQ-SW-151</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-021" title="REQ-SW-151">REQ-021</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-1.html#ARH-BLOK-2D249B48" title="REQ-SW-151">ARH-BLOK-2D249B48</a>, <a class="reference internal" href="../arhitektura/klase-1.html#ARH-KLASE-40A00206" title="REQ-SW-151">ARH-KLASE-40A00206</a>, <a class="reference internal" href="../arhitektura/tok-1.html#ARH-TOK-2D249B48" title="REQ-SW-151">ARH-TOK-2D249B48</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Dok embargo na trgovinu oruzjem vazi, navedena drzava ne moze prodati naoruzanje trecoj strani, niti ucestvovati kao prodavac ili kupac u prodaji naoruzanja izmedju drzava. Dok finansijske sankcije vaze, navedena drzava ne moze slati ni primati transfere budzeta (bespovratne ni kredite) izmedju drzava. Odbijanje navodi drzavu i broj rezolucije.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-56cebfd9">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-203">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">UN rezolucija kao skup odredbi</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-203" title="REQ-SW-203">REQ-SW-203</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-021" title="REQ-SW-203">REQ-021</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-051" title="REQ-SW-203">REQ-SW-051</a>, <a class="reference internal" href="#REQ-SW-052" title="REQ-SW-203">REQ-SW-052</a>, <a class="reference internal" href="#REQ-SW-126" title="REQ-SW-203">REQ-SW-126</a>, <a class="reference internal" href="#REQ-SW-148" title="REQ-SW-203">REQ-SW-148</a>, <a class="reference internal" href="#REQ-SW-204" title="REQ-SW-203">REQ-SW-204</a>, <a class="reference internal" href="req-020.html#REQ-SW-257" title="REQ-SW-203">REQ-SW-257</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-051" title="REQ-SW-203">REQ-SW-051</a>, <a class="reference internal" href="#REQ-SW-052" title="REQ-SW-203">REQ-SW-052</a>, <a class="reference internal" href="#REQ-SW-126" title="REQ-SW-203">REQ-SW-126</a>, <a class="reference internal" href="#REQ-SW-148" title="REQ-SW-203">REQ-SW-148</a>, <a class="reference internal" href="#REQ-SW-204" title="REQ-SW-203">REQ-SW-204</a>, <a class="reference internal" href="#REQ-SW-554" title="REQ-SW-203">REQ-SW-554</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-1.html#ARH-BLOK-ECAA7680" title="REQ-SW-203">ARH-BLOK-ECAA7680</a>, <a class="reference internal" href="../arhitektura/tok-1.html#ARH-TOK-2D249B48" title="REQ-SW-203">ARH-TOK-2D249B48</a>, <a class="reference internal" href="../arhitektura/tok-1.html#ARH-TOK-4C5C05A6" title="REQ-SW-203">ARH-TOK-4C5C05A6</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Vrsta UN rezolucije govori samo o odnosu prema ranijim rezolucijama: &quot;nova&quot; (ne dira postojece), &quot;izmena&quot; (navodi 1-5 vazecih rezolucija koje prestaju da vaze i nosi kompletan novi skup odredbi) i &quot;ukidanje&quot; (navodi 1-5 vazecih rezolucija, bez odredbi). Sve ostalo su odredbe iste rezolucije i slobodno se kombinuju: trajna pravila (ogranicenja, obaveze, sankcije, UN taksa; cilj sve clanice ili jedna clanica vazi za pravila), 0-8 mera sa parametrima (obaveza i zabrana ulaska u rat, ekonomska pomoc, embargo na trgovinu oruzjem, finansijske sankcije, vise mera iste vrste je dozvoljeno) i najvise jedan mandat UN vojske u ratu. Nova i izmena moraju imati bar jednu odredbu. Veze ka rezolucijama koje se menjaju ili ukidaju cuvaju se u tabeli simulation_un_resolution_supersessions; ranije veze (repeals/replaces kolone) prenose se pri pokretanju backend-a, a tabela mera gubi ogranicenje jedne mere po rezoluciji bez gubitka podataka. Izmeniti ili ukinuti se moze usvojena, vazeca rezolucija koja nije ukidanje, bez aktivnog MMF kredita i bez drugog otvorenog predloga koji je menja ili ukida; to vazi i za mandat i mere (mandat se moze izmeniti, npr. zameniti pravilima). Usvajanjem u istoj transakciji: navedene rezolucije prestaju da vaze uz vezu ka novoj, izvrsavaju se sve obaveze ulaska u rat iz rezolucije, a mandat zamenjuje raniji mandat istog rata. Rezolucija je &quot;Na snazi&quot; dok vazi bar jedna odredba (pravilo, mera u toku ili mandat za aktivan rat). API vraca resolutionKind, provisionTypes, supersedes, measures (lista), warMandate i rules. Forma ima korake: osnovni podaci i vrsta (sa izborom vise rezolucija za izmenu/ukidanje), odredbe (pravila, lista mera sa dodavanjem i uklanjanjem, mandat) i pregled svih odredbi; arhiva prikazuje oznake vrste i svih vrsta odredbi i filtrira po njima. Menja nacin predlaganja iz REQ-SW-051, REQ-SW-052, REQ-SW-126 i REQ-SW-148. Izmenjeno sa REQ-SW-204: cilj se zadaje po pravilu, a ne za celu rezoluciju. Izmenjeno sa REQ-SW-257: odredba moze biti i odobravanje predloga MMF kredita; aktivan MMF kredit ne sprecava izmenu ili ukidanje.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-d0f35ecc">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-204">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Cilj po odredbi UN rezolucije i preuredjena forma predloga</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-204" title="REQ-SW-204">REQ-SW-204</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-021" title="REQ-SW-204">REQ-021</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-203" title="REQ-SW-204">REQ-SW-203</a>, <a class="reference internal" href="req-020.html#REQ-SW-257" title="REQ-SW-204">REQ-SW-257</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="req-020.html#REQ-SW-026" title="REQ-SW-204">REQ-SW-026</a>, <a class="reference internal" href="req-020.html#REQ-SW-031" title="REQ-SW-204">REQ-SW-031</a>, <a class="reference internal" href="#REQ-SW-203" title="REQ-SW-204">REQ-SW-203</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-1.html#ARH-BLOK-ECAA7680" title="REQ-SW-204">ARH-BLOK-ECAA7680</a>, <a class="reference internal" href="../arhitektura/tok-1.html#ARH-TOK-4C5C05A6" title="REQ-SW-204">ARH-TOK-4C5C05A6</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Cilj se zadaje po odredbi tamo gde ima smisla, umesto jednog cilja cele rezolucije. Svako trajno pravilo koje vazi odmah (UN taksa, embargo na market, zabrana kategorija) i svaka obaveza clanice (limiti) odnosi se na sve clanice ili na izabrane clanice; za vise izabranih clanica cuva se po jedno pravilo za svaku (kolone target_scope i target_state_id u tabeli simulation_un_resolution_rules, jedinstvenost po vrsti, tipu, kategoriji i cilju). Sankcije nemaju cilj: aktiviraju se samo za clanicu koja krsi obavezu iz iste rezolucije koja se na nju odnosi. Mere sa parametrima vec imaju sopstvenu listu clanica, a mandat UN vojske se odnosi na rat i stranu. Pri pokretanju backend-a raniji cilj rezolucije prenosi se na njena pravila (osim sankcija), a nove rezolucije ne cuvaju cilj na nivou rezolucije; zahtev sa ranijim ciljem rezolucije vazi za pravila bez sopstvenog cilja. Nadzor, UN taksa i blokade kupovine racunaju se po pravilima koja se odnose na clanicu. MMF kredit i iskljucenje clanice traze vazecu rezoluciju koja ima bar jedno pravilo ciljano na tu clanicu. API za rezoluciju vraca cilj i naziv ciljane clanice uz svako pravilo i listu targetStateIds/targetStateNames. Forma predloga ima dve kolone: levo osnovni podaci (vrsta kao tri kartice, rezolucije koje se menjaju ili ukidaju kao lista za izbor) i odredbe, a desno stalno vidljiv pregled sa brojem odredbi, porukom sta jos nedostaje i dugmetom za slanje. Odredbe se dodaju iz jedne palete grupisane po temi (Ekonomija, Naoruzanje i trgovina, Rat i bezbednost, Obaveze clanica, Sankcije) i prikazuju kao kartice sa oznakom vrste, opisom, parametrima, izborom cilja i uklanjanjem; sankcije su dostupne tek uz bar jednu obavezu, a uklanjanjem poslednje obaveze uklanjaju se i sankcije. Glasanja prikazuju iste oznake vrste i odredbi kao arhiva. Menja cilj rezolucije iz REQ-SW-203. Izmenjeno sa REQ-SW-257: MMF kredit ne trazi ciljanu rezoluciju, vec ga rezolucija odobrava kao odredbu.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-9d5ee0c9">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-551">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">UN hover prikazuje ko je glasao</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-551" title="REQ-SW-551">REQ-SW-551</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-021" title="REQ-SW-551">REQ-021</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/klase-6.html#ARH-KLASE-FCDE506F" title="REQ-SW-551">ARH-KLASE-FCDE506F</a>, <a class="reference internal" href="../arhitektura/tok-4.html#ARH-TOK-1B85DD0D" title="REQ-SW-551">ARH-TOK-1B85DD0D</a></span></span></div>
+<div class="line">Provjeren u: <span class="provjerava"><span><a class="reference internal" href="../testovi/unit.html#TEST-unVoteTooltipUi" title="REQ-SW-551">TEST-unVoteTooltipUi</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Na traci ZA/PROTIV (otvorena glasanja i arhiva odbijenih/usvojenih) hover (title) nabraja imena drzava koje su glasale ZA i PROTIV iz resolution.votes; podaci vec postoje u payloadu.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-e7cc91bf">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-554">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Mirovna misija - slanje bataljona u UN vojsku</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-554" title="REQ-SW-554">REQ-SW-554</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-021" title="REQ-SW-554">REQ-021</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-203" title="REQ-SW-554">REQ-SW-203</a>, <a class="reference internal" href="req-037.html#REQ-SW-317" title="REQ-SW-554">REQ-SW-317</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="req-020.html#REQ-SW-558" title="REQ-SW-554">REQ-SW-558</a>, <a class="reference internal" href="req-051.html#REQ-SW-565" title="REQ-SW-554">REQ-SW-565</a>, <a class="reference internal" href="#REQ-SW-808" title="REQ-SW-554">REQ-SW-808</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-6.html#ARH-BLOK-25C35931" title="REQ-SW-554">ARH-BLOK-25C35931</a>, <a class="reference internal" href="../arhitektura/klase-6.html#ARH-KLASE-027ABEC4" title="REQ-SW-554">ARH-KLASE-027ABEC4</a>, <a class="reference internal" href="../arhitektura/tok-7.html#ARH-TOK-7B638396" title="REQ-SW-554">ARH-TOK-7B638396</a></span></span></div>
+<div class="line">Provjeren u: <span class="provjerava"><span><a class="reference internal" href="../testovi/unit.html#TEST-unPeacekeepingPolicy" title="REQ-SW-554">TEST-unPeacekeepingPolicy</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Odredba UN rezolucije &quot;Mirovna misija&quot; (peacekeepingMission) omogucava aktivnim clanicama da posalju jedan bataljon (list unit grupa, bez default Rezerve) pod komandu UN vojske na period durationTurns (1-60, podrazumijevano 12). Usvojena, neukinuta rezolucija sa tom odredbom drzi ovlascenje na snazi; clanica bira svoju vojsku/bataljon i ciljnu UN vojsku (API contribute). Issue #203: kada važi više misija, članica bira rezoluciju (resolutionId) po nazivu rata, broju i trajanju. API prihvata samo važeću rezoluciju iz iste partije; izbor ukinute misije ili završenog rata odbija bez slanja bataljona. Stariji zahtjev bez resolutionId koristi najnovije važeće ovlašćenje. Prebacaj koristi postojeći transfer grupe (REQ-SW-317) i cuva zapis kontingenta (contributor, source army, group, un army, start/return turn, resolution). Po isteku perioda ili ukidanju rezolucije bataljon se vraca donoru; ako je unisten u bitci, kontingent se oznacava lost. UI: odredba u paleti &quot;Rat i bezbednost&quot;, kartica na stranici drzave za slanje, pregled aktivnih kontingenata na UN. Dopuna REQ-SW-203.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-d65b6ca6">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-556">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Tipovi misije mandata UN vojske</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-556" title="REQ-SW-556">REQ-SW-556</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-021" title="REQ-SW-556">REQ-021</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-126" title="REQ-SW-556">REQ-SW-126</a>, <a class="reference internal" href="req-028.html#REQ-SW-127" title="REQ-SW-556">REQ-SW-127</a>, <a class="reference internal" href="req-020.html#REQ-SW-552" title="REQ-SW-556">REQ-SW-552</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="req-051.html#REQ-SW-565" title="REQ-SW-556">REQ-SW-565</a>, <a class="reference internal" href="#REQ-SW-782" title="REQ-SW-556">REQ-SW-782</a>, <a class="reference internal" href="req-020.html#REQ-SW-783" title="REQ-SW-556">REQ-SW-783</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-6.html#ARH-BLOK-B80CA970" title="REQ-SW-556">ARH-BLOK-B80CA970</a>, <a class="reference internal" href="../arhitektura/klase-6.html#ARH-KLASE-B80CA970" title="REQ-SW-556">ARH-KLASE-B80CA970</a>, <a class="reference internal" href="../arhitektura/tok-7.html#ARH-TOK-FFF0CC35" title="REQ-SW-556">ARH-TOK-FFF0CC35</a></span></span></div>
+<div class="line">Provjeren u: <span class="provjerava"><span><a class="reference internal" href="../testovi/unit.html#TEST-unMandateGoals" title="REQ-SW-556">TEST-unMandateGoals</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Mandat UN vojske (warMandate) pored rata i strane nosi tip misije (missionMode): full_support (podrazumijevano) — napad na protivnike odobrene strane; restore_territory — samo oslobadjanje zvanicnih gradova te strane (bez napada na maticnu teritoriju neprijatelja); defend_only — odbrana granice / kontingenta bez napada i oslobadjanja. AI general gradi ciljeve prema tipu (planUnMandateGoals); dozvola angazovanja u bitci i dalje prati stranu mandata (REQ-SW-127). Forma predloga i prikaz rezolucije pokazuju tip misije. Dopuna REQ-SW-126/552.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-78417097">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-719">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Paket MMF kredita i MMF samo za clanice UN</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-719" title="REQ-SW-719">REQ-SW-719</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-021" title="REQ-SW-719">REQ-021</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="req-020.html#REQ-SW-257" title="REQ-SW-719">REQ-SW-257</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-6.html#ARH-BLOK-BC17FD43" title="REQ-SW-719">ARH-BLOK-BC17FD43</a>, <a class="reference internal" href="../arhitektura/tok-8.html#ARH-TOK-6D80EE66" title="REQ-SW-719">ARH-TOK-6D80EE66</a></span></span></div>
+<div class="line">Provjeren u: <span class="provjerava"><span><a class="reference internal" href="../testovi/unit.html#TEST-aiAgentsUpgrade" title="REQ-SW-719">TEST-aiAgentsUpgrade</a>, <a class="reference internal" href="../testovi/integration.html#TEST-stateExpensesUn" title="REQ-SW-719">TEST-stateExpensesUn</a>, <a class="reference internal" href="../testovi/integration.html#TEST-unImfLoanProposals" title="REQ-SW-719">TEST-unImfLoanProposals</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Ministar finansija samo prijavi zahtjev za MMF kredit (bez rezolucije); ministar spoljnih poslova clanice UN skuplja zahtjeve na cekanju u jednu rezoluciju &quot;Paket MMF kredita (N)&quot; kada ih ima bar 2 ili kada najstariji ceka bar 6 mjeseci (najvise 10 u paketu). MMF kredit traze i dobijaju samo clanice UN: predlagac i korisnik moraju biti aktivne clanice (backend provjera), AI drzava van UN ne trazi MMF, paket preskace zahtjeve drzava van UN, a AI glasa protiv kredita drzavi van UN. Tekst usvojene rezolucije u Hronici navodi kredite kao odredbe (odjeljak &quot;MMF krediti&quot;). Mijenja REQ-SW-257 (ranije je i drzava van UN mogla biti korisnik).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-e43443b8">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-782">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">UN mandat u ratu je tampon, napad samo uz tesku povredu</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-782" title="REQ-SW-782">REQ-SW-782</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-021" title="REQ-SW-782">REQ-021</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-041" title="REQ-SW-782">REQ-SW-041</a>, <a class="reference internal" href="#REQ-SW-556" title="REQ-SW-782">REQ-SW-556</a>, <a class="reference internal" href="req-051.html#REQ-SW-565" title="REQ-SW-782">REQ-SW-565</a>, <a class="reference internal" href="#REQ-SW-808" title="REQ-SW-782">REQ-SW-808</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="req-020.html#REQ-SW-818" title="REQ-SW-782">REQ-SW-818</a>, <a class="reference internal" href="#REQ-SW-835" title="REQ-SW-782">REQ-SW-835</a>, <a class="reference internal" href="#REQ-SW-838" title="REQ-SW-782">REQ-SW-838</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-7.html#ARH-BLOK-A389EEAF" title="REQ-SW-782">ARH-BLOK-A389EEAF</a>, <a class="reference internal" href="../arhitektura/klase-7.html#ARH-KLASE-A389EEAF" title="REQ-SW-782">ARH-KLASE-A389EEAF</a>, <a class="reference internal" href="../arhitektura/tok-9.html#ARH-TOK-8AD49978" title="REQ-SW-782">ARH-TOK-8AD49978</a></span></span></div>
+<div class="line">Provjeren u: <span class="provjerava"><span><a class="reference internal" href="../testovi/unit.html#TEST-aiUnProposalAndDiplomacy" title="REQ-SW-782">TEST-aiUnProposalAndDiplomacy</a>, <a class="reference internal" href="../testovi/integration.html#TEST-unMandateDefensive" title="REQ-SW-782">TEST-unMandateDefensive</a>, <a class="reference internal" href="../testovi/unit.html#TEST-unMandateGoals" title="REQ-SW-782">TEST-unMandateGoals</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Issue #157. Mijenja REQ-SW-556 i REQ-SW-565. Podrazumijevani tip misije mandata UN vojske je defend_only (tampon zona). Misije full_support i restore_territory dozvoljene su samo ako je drzava na protivnickoj strani pocinila tesku povredu. Teska povreda je (1) pakt o nenapadanju ili savez sa drzavom podrzane strane prekrsen ovim ratom (dogadjaj treaty_broken od pocetka rata) ili (2) krsenje limita vazece UN rezolucije na tabli nadzora (REQ-SW-041). U ratu za nezavisnost (zapis krize nezavisnosti sa ratom) UN ni uz tesku povredu ne daje mandat strani drzave od koje se druga strana otcijepila; otcijepljenu stranu smije braniti. Pravilo provjerava server pri predlaganju, i za igraca i za AI, a forma ga prikazuje. Igrac i dalje slobodno glasa. AI predlaze samo dozvoljen mandat, glasa protiv mandata i obaveze ulaska u rat koji krse pravilo i, osim ako mandat podrzava njega ili saveznika, glasa za ukidanje ranijeg mandata koji ga krsi. Ranije usvojeni mandati se ne mijenjaju. Za ustanke važi ograničenje primjene iz REQ-SW-808.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-39d6dbb5">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-808">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Neutralne mirovne misije i ograničena zaštita u ustanku</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-808" title="REQ-SW-808">REQ-SW-808</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-021" title="REQ-SW-808">REQ-021</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-554" title="REQ-SW-808">REQ-SW-554</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-782" title="REQ-SW-808">REQ-SW-782</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Issue #191. AI članica UN s uključenim predlaganjem mirovnih misija razmatra sve aktivne ratove, uključujući rat bez nje ili saveznika. Predlog se veže za konkretan rat. Opšta ranija misija i mandat jedne strane ne pokrivaju drugi rat. Otvoren ili važeći predlog sprečava duplikat, a od odbijanja do novog AI predloga prolazi godina igre. Čista mirovna misija ni jednu stranu ne uvodi u rat. Po završetku rata ne prima nove kontingente. Uz više aktivnih ratova država bira misiju pri slanju bataljona prema REQ-SW-554 (Issue #203). U ustanku UN može samo braniti bilo koju stranu, uključujući ustanike u gradovima iz prvobitnog ustanka. Zaštita obuhvata zvaničnu teritoriju branjene države i prvobitne gradove ustanika, bez drugih okupiranih gradova. Pobjeda odbrane uz UN kontingent u ustanku ne prenosi teritoriju napadača. Raniji ofanzivni mandat u ustanku primjenjuje se kao odbrambeni. Rezolucija ne može narediti drugim državama da uđu u ustanak.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-86d51cf2">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-835">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">UN reaguje na svaki aktivni rat</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-835" title="REQ-SW-835">REQ-SW-835</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-021" title="REQ-SW-835">REQ-021</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-782" title="REQ-SW-835">REQ-SW-782</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-7.html#ARH-BLOK-A1161218" title="REQ-SW-835">ARH-BLOK-A1161218</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Kada traje vise ratova (npr. rat za nezavisnost Hrvatske i ustanak RSK), UN ne ostaje pasivan ni za jedan. AI clanica u ratu predlaze sankcije i embargo redom svakom neprijatelju (od najjaceg) koji jos nema tu mjeru, ne samo najjacem. Neutralna AI clanica UN predlaze odbrambeni mandat UN vojske (defend_only) za rat bez mandata u kojem postoji maticna strana: UN brani stranu koja se otcijepila ili digla ustanak, nikad maticnu drzavu (REQ-SW-782). Odbijen predlog mandata ponavlja se tek posle 12 mjeseci.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-050445e5">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-838">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Neutralne clanice podrzavaju odbrambeni mandat UN</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-838" title="REQ-SW-838">REQ-SW-838</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-021" title="REQ-SW-838">REQ-021</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-782" title="REQ-SW-838">REQ-SW-782</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-7.html#ARH-BLOK-A1161218" title="REQ-SW-838">ARH-BLOK-A1161218</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Odbrambeni mandat UN vojske (defend_only, bez drugih mjera) ne napada drugu stranu, pa dobar odnos neutralne drzave sa tom stranom ne obara glas (npr. susjedi SFRJ vise ne odbijaju zastitu Slovenije). Neutralna AI clanica glasa za odbrambeni mandat; protiv glasa samo kada mandat ide protiv nje ili njenog saveznika, kada krsi pravila UN (REQ-SW-782) ili kada je los odnos sa predlagacem presudan po sadrzaju.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="req-022.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">REQ-022 · AI bot za upravljanje marketom naoruzanja</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="req-020.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">REQ-020 · Stranica &quot;UN&quot;</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            Made with 
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">REQ-021 · Rezolucije UN</a><ul>
+<li><a class="reference internal" href="#softverski-zahtjevi">Softverski zahtjevi</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/jquery.js?v=5d32c60e"></script>
+    <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+    <script src="../../_static/documentation_options.js?v=cf4114ad"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/translations.js?v=3390f6e8"></script>
+    <script src="../../_static/sphinx-data-viewer/jsonview.bundle.js?v=18cd53c5"></script>
+    <script src="../../_static/sphinx-data-viewer/jsonview_loader.js?v=f7ff7e7d"></script>
+    <script src="../../_static/sphinx-needs/libs/html/sphinx_needs_collapse.js?v=dca66431"></script>
+    </body>
+</html>

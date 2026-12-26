@@ -1,0 +1,9 @@
+REQ-024 · Stranica saveza
+=========================
+
+.. req:: Stranica saveza
+   :id: REQ-024
+   :status: In Review
+   :layout: zahtjev
+
+   Postoji stranica saveza

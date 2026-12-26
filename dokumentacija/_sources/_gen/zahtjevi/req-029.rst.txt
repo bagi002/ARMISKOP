@@ -1,0 +1,98 @@
+REQ-029 · Gubitci i racunice u bitkama
+======================================
+
+.. req:: Gubitci i racunice u bitkama
+   :id: REQ-029
+   :status: In Review
+   :layout: zahtjev
+
+   Svaka strana u bitci trpi gubitke u naoruzanju Isti ce se za obje strane racunati priblizno po sablonu Strana A gubi heltha = ATK B - DEF A Sa tim da se onda helth rasporedjuje na konkretne tipove naourzanja koji s egube recimo izgubljeno je 200 helt to znaci naprimer 1 avion od 100 i dva tenka od po 50 Treba forisarti d agubitci budu veci u manje kvalitetnom naoruzanju id a se gubici po jedinicama rasporedjuju proporcionalno naoruzanju koje jedinica ima Gubici se ne uzimaju strogo od najslabijeg ka najjacem: svako naoruzanje gubi srazmjerno svom udjelu u HELTH-u strane, a manje kvalitetno naoruzanje je izlozenije (veca tezina), pa jeftino naoruzanje ne moze biti stit za elitno. Borba ima ogranicenu slucajnost (srecu) do +-15% borbenih poena po strani i domenu, ponovljivu za isti krug bitke, koju korisnik vidi i moze korigovati. Svaka bitka se vodi i na kopnu i u vazduhu i tu je bitno utvrditi neka ogranicenja ATK tenka ne utice na avion PVO ipak utice na avion , avion napda avion ali i tenk , helikoppter napda tenk ali ne avion .. kroz SW requ algoritam treba detaljno razraditi Takodje drzava koja napravi vise ATK u zavisnosti koliko nadjaca drugu stranu zauzima neki proccenat teritorije protivnika
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Odvojeni vazdusni i kopneni poeni borbenog kruga
+   :id: REQ-SW-061
+   :status: In Review
+   :refines: REQ-029
+   :pominje: REQ-SW-097, REQ-SW-088
+
+   Obracun odvojenih fondova i DEF kriva za nove krugove primenjuju REQ-SW-097. Svi kategorijski zbirovi su quantity \* karakteristika. PVO doprinos je dozvoljen samo protiv aviona ili helikoptera. Fondovi obe strane racunaju se simultano iz istog pocetnog snapshot-a, nisu negativni i beleze se uz ulazne kategorijske zbirove. Prenos ostaje po REQ-SW-088, bez novog ostecenja po stacku.
+
+.. sreq:: Simultani obracun i diskretno trosenje poena na naoruzanje
+   :id: REQ-SW-062
+   :status: In Review
+   :refines: REQ-029
+   :pominje: REQ-SW-097, REQ-SW-106, REQ-SW-088
+
+   AIR pogadja samo avione i helikoptere, GROUND ostale kategorije ukljucujuci PVO i helikoptere. GROUND helikopter placa dvostrukim HELTH, ostali pogoci punim HELTH. Fondovi simultano dele isti limit po REQ-SW-097. Prioritet unutar dozvoljenih dostupnih meta ima najnizi kvalitet (ATK+DEF+HELTH)/3, zatim HELTH. Medju istovetnim parametrima gubici se rasporedjuju po odnosu izgubljena/pocetna kolicina stacka, uz stabilni ID. Grupisanje u organizacione jedinice ne menja zbir gubitaka po modelu. Od battle-v4 izbor mete unutar domena zamenjuje REQ-SW-106 (srazmerna izlozenost; od battle-v6 W = qty\*HELTH bez Qmax/Q), a prethodno pravilo najnizeg kvaliteta vazi samo za istorijske krugove. Jedan fizicki primerak moze se izgubiti samo jednom. Obe strane zadrzavaju puni vatreni ucinak iz pocetnog snapshot-a u tom krugu. Neiskorisceni poeni se prenose iskljucivo postojecim pravilom REQ-SW-088.
+
+.. sreq:: Evidencija i atomska primena borbenih gubitaka
+   :id: REQ-SW-063
+   :status: In Review
+   :refines: REQ-029
+   :pominje: REQ-SW-021
+
+   Nakon simultanog proracuna, gubici moraju u jednoj transakciji umanjiti kolicine stvarnih army weapon stackova; stack sa nulom se uklanja iz aktivne strukture, ali njegov istorijski snapshot ostaje u evidenciji bitke. Za svaki krug i gubitak cuvaju se bitka, potez, strana, politicki akter, vojska, jedinica, izvorni stack, naziv i kategorija naoruzanja, izgubljena kolicina, HELTH po primerku, borbeni domen air ili ground, redosled unistenja, potroseni/preostali fond i izgubljeni poeni po formuli REQ-SW-021. Kolicina nikada ne sme postati negativna, jedan fizicki primerak ne sme biti izgubljen dva puta, a zbir detalja mora tacno odgovarati zbirnim statistikama bitke i rata. Oba pravca gubitaka se primenjuju ili nijedan; greska u jednom zapisu mora ponistiti ceo borbeni krug.
+
+.. sreq:: Algoritam pomeranja linije fronta i privremene kontrole teritorije
+   :id: REQ-SW-064
+   :status: In Review
+   :refines: REQ-029
+   :pominje: REQ-SW-097, REQ-SW-090
+
+   Prodor novih krugova primenjuje REQ-SW-097: preostala manevarska snaga ogranicava efektivni GROUND fond i kapacitet pomeranja. AIR fond protivvazdusne borbe ne daje teritorijalni prodor. Nema napredovanja bez prezivelog tenka ili oklopnog vozila. Cilj i zaledje su granice, ne mnozioci brzine. Pozicija ostaje u [-zaledje, cilj], privremena do zavrsetka. GM odobrava i moze korigovati predlog prema REQ-SW-090. Fondovi, relativna prednost i pomeraj beleze se uz verziju obracuna.
+
+.. sreq:: Automatizovani kriterijumi prihvatanja algoritama rata i bitke
+   :id: REQ-SW-072
+   :status: In Review
+   :refines: REQ-029
+   :pominje: REQ-SW-088
+
+   Buduca implementacija mora imati unit testove za AIR i GROUND formule obe strane, ogranicavanje negativnog rezultata na nulu, uslovno ukljucivanje PVO ATK-a i ostanak tog doprinosa u zajednickom AIR fondu do kraja kruga, strogi vazdusni red avion/helikopter/PVO/ostalo kopno, zaustavljanje bez preskakanja kada visi prioritet nije moguce platiti, zabranu kopnenog napada na avion/PVO, proporcionalni Lu/Nu izbor jedinice, prioritet losijeg naoruzanja, HELTH oduzimanje primerak po primerak, AIR-pre-GROUND obradu bez dvostrukog unistenja istog primerka, istek nedovoljnih poena, simultano unistenje i granice fronta, minimalno probijanje, utvrdjenje odbrane, granicu gubitaka po krugu, ogranicen prenos neiskoriscenih poena i vazdusnu podrsku prodoru iz REQ-SW-088. Integracioni testovi moraju pokriti kreiranje rata sa vise aktera, pridruzivanje, delimicni i sveobuhvatni mir, cooldown poteza T/T+1/T+2/T+3, teritorijalne rezervacije u paralelnim bitkama, pojacanja i zakljucavanje jedinica, rucni i automatski zavrsetak bitke, pozitivno/negativno/nulto poravnanje teritorije, potpuno i obostrano unistenje strane kroz vise krugova, retry next-turn zahteva, UN kontingent na obe moguce strane i zbir statistika. Za najmanje tri unapred definisana borbena fixture-a test mora proveriti kompletan golden rezultat svakog kruga: kategorijske ATK/DEF zbirove, AIR/GROUND fondove, tacan red unistenja, HELTH oduzimanja, istekle poene, izgubljene stackove, pomeraj fronta i ishod. UI testovi moraju proveriti prazna i greska stanja, blokirane akcije sa razlogom, odvojene aktivne i zavrsene prikaze i read-only istoriju.
+
+.. sreq:: Izolovana test baza za automatizovane provere rata i bitke
+   :id: REQ-SW-077
+   :status: In Review
+   :refines: REQ-029
+
+   Sloj pristupa bazi mora dozvoliti da se putanja SQLite fajla zada kroz promenljivu okruzenja ARMISKOP\_DB\_PATH, uz nepromenjeno podrazumevano ponasanje kada promenljiva nije postavljena. Time integracioni testovi zivotnog ciklusa rata, bitke, mirovnih sporazuma i sledeceg poteza rade nad privremenom bazom i ne smeju dodirivati radnu bazu simulacija. Testovi moraju sami kreirati simulaciju sa UN entitetom, drzave, vojske i jedinice, pa nad njima proveriti kompletne tokove bez rucne pripreme podataka.
+
+.. sreq:: Granica gubitaka i postojeci prenos neiskoriscenih borbenih poena
+   :id: REQ-SW-088
+   :status: In Review
+   :refines: REQ-029
+   :pominje: REQ-SW-097
+
+   Prenos ostaje broj na strani bitke, odvojeno za AIR i GROUND. Ne uvodi se ostecenje pojedinacnog sredstva. Istekli poeni se prenose najvise do cene najtezeg preostalog legalnog cilja domena, a bez ciljeva prenos je nula. GROUND cena helikoptera ostaje 2 \* HELTH, a ostalih ciljeva HELTH. Prenos ne doprinosi frontu i menja se samo pri obradi kruga, ukljucujuci korisnicke korekcije. Vec sacuvani prenos se ne resetuje ili migrira. Granica je max(0.35 \* ukupan HELTH, najmanji HELTH primerka); raspodela domena i izuzetak jednog cilja po REQ-SW-097 otklanjaju trajnu blokadu. Nekadasnje minimalno probijanje 20%, fiksno utvrdjenje i 25% AIR podrske za nove krugove zamenjuje REQ-SW-097. Stari snapshot-i ostaju neizmenjeni.
+
+.. sreq:: Pregled, korekcija i odobrenje obracuna bitaka pri sledecem potezu
+   :id: REQ-SW-090
+   :status: In Review
+   :refines: REQ-029
+   :pominje: REQ-SW-091, REQ-SW-088
+
+   Obracun borbenog kruga vise nije potpuno automatski. Klik na "Sledeci potez" prvo poziva GET /api/simulations/:simulationId/next-turn/battle-preview, koji bez ikakvog upisa za svaku aktivnu bitku koja nije zamrznuta prekidom vatre izracunava predlog kruga istim algoritmom i snapshot-om kao izvrsenje: AIR/GROUND fondove, predlozeni gubitak svakog angazovanog stacka obe strane (uz raspoloziv broj, HELTH, kategoriju, jedinicu, drzavu i oznaku UN kontingenta), liniju fronta pre i posle kruga, relativnu nadmoc, predlozeni razlog zavrsetka i token stanja bitke. Ako takvih bitaka nema, potez se izvrsava odmah. Inace se otvara pregledan aplikacioni modal u kome je svaka bitka sklopivi blok sa sazetkom u jednom redu (gubici napada i odbrane, odnos efektivnih fondova na kopnu i u vazduhu u procentima, pomeraj fronta, oznaka korekcije i zavrsetka); do dve bitke su podrazumevano otvorene. Na vrhu svake bitke je panel "Snaga pred krug" koji za kopno i vazduh prikazuje ATK, DEF, HELTH i efektivni fond obe strane pre obracuna, iz istog snapshot-a kao predlog i po pravilima REQ-SW-091, uz traku i odnos napad : odbrana u celim procentima (zbir 100%) za svaki pokazatelj i presudu ko nadjacava u domenu; kada nijedna strana nema vrednost, odnos se prikazuje kao "-". Preview API zato za svaku bitku vraca i polje strengthComparison. Gubici se prikazuju iskljucivo zbirno po kategorijama naoruzanja, u tabeli sa kolonama napada i odbrane, uz raspolozivu i predlozenu kolicinu. Korisnik koriguje gubitak svake kategorije svake strane i pomeraj fronta dugmadima -10% i +10% u odnosu na predlog: procenat pocinje od 100%, ne ide ispod 0% i ne preko vrednosti kojom se dostize sva raspoloziva kolicina kategorije, odnosno cela ciljana teritorija ili celo zaledje. Kategorija ili front bez predlozene promene nemaju korekciju. Frontend zbirni gubitak kategorije (zaokruzen na ceo broj) raspodeljuje na stackove proporcionalno predlogu algoritma metodom najveceg ostatka, a gubitak iznad predloga ravnomerno dodeljuje prvo stackovima sa vecim predlozenim gubitkom, zatim slabijim stackovima, do njihove raspolozive kolicine. Uz zivi pregled korisnik vidi zbirne gubitke, pomeraj i da li se bitka zavrsava i moze vratiti predlog. Potez se izvrsava tek odobrenjem svih bitaka: POST next-turn prima battleRounds sa battleId, snapshotToken, frontPositionAfter, attackerLosses i defenderLosses. Bez odobrenja, kada postoje bitke za obradu, API vraca 409 battle\_round\_approval\_required; nedostajuce, nepoznato ili duplo odobrenje se odbija. Pre primene backend ponovo racuna krug i poredi token; ako se stanje bitke promenilo (pojacanje, povlacenje, kupovina ili gubitak naoruzanja, prenos, front), vraca 409 battle\_round\_stale, a UI osvezava predlog. Nevalidna korekcija vraca 400 i ponistava ceo potez. Odobreni gubici umanjuju stvarne stackove i evidentiraju se po stacku uz zadrzavanje predlozenog AIR/GROUND domena koliko je moguce; potroseni i istekli poeni i prenos iz REQ-SW-088 racunaju se iz odobrenih gubitaka. Uslovi automatskog zavrsetka bitke, poravnanje teritorije i provera unistenja strane rata primenjuju se na odobreno stanje. Zapis kruga cuva oznaku da li je obracun rucno korigovan, a tab "Krugovi" je prikazuje. Interni i test tok moze izvrsiti potez bez odobrenja, cime se predlozi prihvataju nepromenjeni.
+
+.. sreq:: Rebalans domena, odbrane, gubitaka, prodora i vojnog poraza
+   :id: REQ-SW-097
+   :status: In Review
+   :refines: REQ-029
+   :pominje: REQ-SW-021, REQ-SW-107, REQ-SW-088
+
+   Novi obracun koristi glatku krivu A\*A/(A+4\*D), nula za A=0. Od battle-v5 avionski ATK se deli srazmerno ciljevima protivnika: u AIR ide udeo jednak HELTH-u protivnickih aviona i helikoptera podeljenom sa HELTH-om svih njegovih ciljeva (avioni, helikopteri, tenkovi, oklopna vozila, artiljerija, PVO), a ostatak u GROUND; bez vazdusnih sredstava protivnika sav avionski ATK ide u GROUND, protiv same avijacije sav u AIR. Tako jedan protivnicki helikopter ne odvlaci pola avionskog ATK sa kopna. Krugovi battle-v2..v4 cuvaju i prikazuju staru podelu pola AIR / pola GROUND. PVO ATK ide samo u AIR uz vazdusne ciljeve. AIR DEF cine avioni, helikopteri i PVO; GROUND DEF cine tenkovi, oklopna vozila, artiljerija, helikopteri i PVO. Utvrdjenje 1.15 vazi samo za kopneni DEF strane na sopstvenoj teritoriji: odbrana pri frontu >=0, napadac pri frontu <0. AIR nema utvrdjenje. Oba domena zajednicki trose jednu granicu gubitaka, uz prioritet domena sa manjim odnosom (vec izgubljeni HELTH + pola HELTH-a kandidata) prema ostvarivom pritisku (najvise fond ili HELTH legalnih ciljeva; helikopteri placaju dvostruko u GROUND). Ako nijedan cilj ne staje u pocetni limit i jos nema gubitaka, dozvoljeno je unistiti jedan dostupni cilj uz dovoljno poena i odmah stati; izuzetak i efektivni limit se beleze u snapshot-u. Nema trajne neunistivosti zbog limita i nema zavisnosti zbirnih gubitaka od organizacionog grupisanja. Manevarska snaga M je zbir quantity\*nepodeljen indeks ATK + 0.8 DEF + 0.3 HELTH (tri puta poeni jedinice po REQ-SW-021) prezivelih tenkova i oklopnih vozila; od battle-v4 tempo je 0.31 km2 po jedinici M (umesto 0.5) da bi brzina prodora ostala ista uz novi indeks, a efektivni GROUND fond ukljucuje faktor srece REQ-SW-107. PUSH=min(GROUND, M); bez M nema prodora. Relativna prednost je (PUSH\_A-PUSH\_D)/max(PUSH\_A,PUSH\_D,1); ispod 5% nema pomeraja. Tempo (battle-v3): pomeraj po tromesecnom krugu je zaokruzen min(0.5 km2 \* M\_pobednika \* min(1, abs(prednost)/0.5), 0.25 \* dubina operacije), bez vestackog minimuma 1. Pun tempo se postize pri prednosti u prodoru 2:1; slabija prednost linearno umanjuje tempo. Velicina bitke utice kroz velicinu prezivelih manevarskih snaga (vece snage, veci pomeraj) i kroz dubinu operacije: za napadaca je to ciljna teritorija, za odbranu zaledje. Dubina samo ogranicava pomeraj na cetvrtinu po krugu, pa veci cilj ne ubrzava iste snage, a mala operacija ne moze biti zavrsena u jednom krugu. Cilj i zaledje i dalje ogranicavaju krajnju poziciju. Potpuno unistena ili potpuno povucena strana ne zadrzava svoj teritorijalni dobitak: njen pozitivan dobitak se vraca na nulu, bez poklanjanja celog cilja protivniku. Obostrano unistenje vraca front na nulu. GM izricita korekcija fronta pri odobrenju moze promeniti ovo poravnanje i ostaje evidentirana. Zahtev ne uvodi tacku 8 analize: prenos ostaje po REQ-SW-088. Verzija novih pravila je deo tokena odobrenja i balance snapshot-a; vec odigrani krugovi, bitke i korisnicka baza ne rekalkulisu se retroaktivno. Krugovi battle-v2..battle-v6 prikazuju se kao rebalansirani obracun (v2 uz oznaku starog tempa); predlog izracunat po drugoj verziji ne moze biti odobren.
+
+.. sreq:: Srazmerna izlozenost pri raspodeli borbenih gubitaka
+   :id: REQ-SW-106
+   :status: In Review
+   :refines: REQ-029
+   :pominje: REQ-SW-097, REQ-SW-088
+
+   Od battle-v4 unutar domena (AIR/GROUND) meta se ne bira strogo od najnizeg kvaliteta. Od battle-v6 tezinu izlozenosti cini W = pocetna kolicina \* HELTH (bez faktora Qmax/Q iz v4/v5), tako da gubitak HELTH-a prati udeo HELTH-a stacka u domenu: teško naoruzanje strada srazmerno svom udelu, a puske vise nisu stit koji mora nestati prije tenkova i artiljerije. Sledeci unisteni primerak je iz dozvoljenog stacka (dovoljno poena fonda i dovoljno preostale granice gubitaka) sa najmanjim odnosom (vec izgubljeni HELTH stacka + pola HELTH-a primerka) / W; nerešeno odlucuje nizi kvalitet pa stabilni ID. Izbor domena, granica gubitaka, izuzetak jednog cilja i prenos ostaju po REQ-SW-097 i REQ-SW-088. Raspodela je deterministicka za isti ulaz. Stari krugovi battle-v4/v5 cuvaju istorijski snapshot sa starom formulom Qmax/Q.
+
+.. sreq:: Ograniceni faktor srece borbenog kruga
+   :id: REQ-SW-107
+   :status: In Review
+   :refines: REQ-029
+
+   Od battle-v4 svaki krug za svaku stranu i domen (AIR, GROUND) izvlaci faktor srece iz trouglaste raspodele u [0.85, 1.15] (1 + 0.15\*(u1+u2-1)). Generator je deterministicki mulberry32 sa seed-om "battle-<id>-round-<broj kruga>", pa predlog kruga i njegovo izvrsenje pri sledecem potezu daju isti rezultat; broj kruga ulazi u token odobrenja. Faktor mnozi fondove koje strana nanosi (gubici protivnika i prodor); nominalni fondovi, faktori i seed cuvaju se u balance snapshot-u kruga i prikazuju u pregledu obracuna. Ulaz bez ID bitke (analiticki proracun, testovi) koristi neutralni faktor 1. Poredjenje snaga ostaje na nominalnim fondovima, a procena pomeraja koristi isti seed kao predlog.

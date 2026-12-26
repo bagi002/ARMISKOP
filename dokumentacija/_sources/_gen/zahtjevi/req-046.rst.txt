@@ -1,0 +1,513 @@
+REQ-046 · General (AI upravljanje vojskom)
+==========================================
+
+.. req:: General (AI upravljanje vojskom)
+   :id: REQ-046
+   :status: In Review
+   :layout: zahtjev
+
+   Svaka vojska moze imati generala, AI upravljanje sa posebnim opcijama: kretanje i borba, popuna iz rezerve, kupovina iz budzeta vojske, reorganizacija, regrutacija, modernizacija, rezervni sastav i povlacenje zastarjelog naoruzanja. Generalu se zadaju ciljevi (odbrana drzave ili granice, napad, zauzimanje gradova, pomoc savezniku, strateska rezerva, oslobadjanje), koje on pokusava ispuniti. General trazi budzet od ministra odbrane.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Opcije mandata generala
+   :id: REQ-SW-389
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-373, REQ-SW-374, REQ-SW-375, REQ-SW-376, REQ-SW-377, REQ-SW-378, REQ-SW-379, REQ-SW-380
+
+   Mandat generala (funkcija general:<armyId>) ima osam opcija, svaka sa prekidacem i parametrima: general.moveFight (kretanje i borba: udio rezerve, faktor odbrane 1.2, nadmoc za napad 1.5, prag pojacanja 1.0, prag avijacije 1.2, domet pojacanja u km), general.refill (prag popunjenosti %), general.buy (najvise % raspolozivog budzeta vojske), general.reorganize (spajanje, grupisanje u holding, razbijanje prevelikih jedinica), general.recruit (najvise % raspolozivog budzeta za nove plate, najmanje pusaka za novu jedinicu), general.modernize (faktor cijene po poenu prema novom naoruzanju, najvise % budzeta), general.reserveMoves (udaljenost od prijetnje, udio koji ostaje aktivan, rastojanje aktivacije) i general.retire (prag stanja %). Parametri imaju granice i podrazumijevane vrijednosti u dijeljenom modulu; mandat generala se cuva i mijenja kao i ostali mandati (REQ-SW-373..380).
+
+.. sreq:: Ciljevi generala
+   :id: REQ-SW-390
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-474
+
+   Svaka vojska ima listu ciljeva po prioritetu (tabela simulation\_general\_goals). Vrste: odbrana cijele drzave (udio rezerve, podrazumijevano 20%), odbrana granice prema drzavi X ili zone (grad i radijus u km), napad na drzavu X (do N% njene teritorije; broj celija mete se pamti pri zadavanju), zauzimanje gradova (lista), pomoc savezniku (saveznik, udio snage), strateska rezerva, oslobadjanje okupiranih gradova i priprema napada na drzavu X (REQ-SW-474). Cilj se dodaje, mijenja, brise i pomjera gore/dole. Vojska bez ciljeva ponasa se kao da ima "odbrana cijele drzave".
+
+.. sreq:: Obracun generala i rucna naredjenja
+   :id: REQ-SW-391
+   :status: In Review
+   :refines: REQ-046
+
+   Posle upisanog obracuna poteza (posle tendera i sjednice uprave, prije hronike) za svaku vojsku sa ukljucenim opcijama general redom izvrsava: povlacenje zastarjelog naoruzanja, popunu, regrutaciju, reorganizaciju, modernizaciju, kupovinu, rezervni sastav i kretanje i borbu. Greska jedne vojske ili opcije se biljezi u izvjestaj i ne obara potez. Naredjenja na mapi general daje sa oznakom issuedBy "general" i izvrsavaju se u sledecem obracunu, pa ih GM vidi i moze izmijeniti. General mijenja samo jedinice bez naredjenja, sa svojim naredjenjem ili sa "drzi poziciju" nastalim po zavrsetku drugog naredjenja; rucno naredjenje i prinudno povlacenje se ne diraju, a isto naredjenje se ne izdaje ponovo. Svaka opcija upisuje izvjestaj mandata (raspolozivo, potroseno, radnje, preskoceno).
+
+.. sreq:: Sektori fronta i dodjela snaga
+   :id: REQ-SW-392
+   :status: In Review
+   :refines: REQ-046
+
+   Front su celije svojih drzava sa susjednom celijom drzave prijetnje (neprijatelji u ratu i drzave iz ciljeva odbrane granice); dijeli se pohlepno na sektore precnika oko 100 km, a zona iz cilja je poseban sektor. Prijetnja sektora je zbir borbenih poena neprijateljskih jedinica u 100 km, potreba je prijetnja puta faktor odbrane umanjena za vec prisutnu svoju snagu. Slobodni blokovi (holding cije su sve jedinice slobodne, inace pojedinacna jedinica) dodjeljuju se sektorima po prioritetu cilja i velicini prijetnje, od najblizeg. Udio rezerve ostaje u baznom gradu; strateska rezerva interveniše kod ugrozenog grada (neprijatelj u 30 km).
+
+.. sreq:: Napad, zauzimanje, oslobadjanje i pomoc savezniku
+   :id: REQ-SW-393
+   :status: In Review
+   :refines: REQ-046
+
+   Napad na drzavu X bira gradove i celije mete uz front i pokrece se samo kada dodijeljena snaga dostize nadmoc (parametar, 1.5x lokalne snage neprijatelja u 100 km); kada mete izgubi zadati procenat teritorije u odnosu na pamceni broj celija, napad staje. Zauzimanje i oslobadjanje gradova napadaju zadate gradove (ili svoje gradove koje drzi neprijatelj) uz isti uslov nadmoci. Pomoc savezniku salje zadati udio snage na front saveznika. Bez nadmoci jedinice drze poziciju.
+
+.. sreq:: Bitke u toku, povlacenje i avijacija
+   :id: REQ-SW-394
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-535
+
+   Za svaku aktivnu bitku sa jedinicama vojske general salje najblizi slobodan kopneni blok u dometu pojacanja ("Pridruzi se bici") kada je odnos snaga strane ispod praga pojacanja, i slobodnu avijaciju u dometu vazduhoplovne baze kada je ispod praga avijacije. Kada je snaga strane blizu praga poraza (prag + 0.1 referentne snage) i pojacanje ne stize, slobodne jedinice vojske u bici dobijaju dobrovoljno povlacenje na svoju celiju udaljenu bar dubinu povlacenja od bitke.     Slobodna avijacija van dometa sektora premjesta se (rebase) u svoj grad ili vazduhoplovnu bazu najblizu sektoru koji ima najmanje vazduhoplovnog pokrica (prijetnja kao sekundarni kljuc); ne gomila se sva na jedan glavni sektor ako ima vise frontova (REQ-SW-535).
+
+.. sreq:: Popuna, regrutacija i povlacenje naoruzanja
+   :id: REQ-SW-395
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-561, REQ-SW-943
+
+   general.retire povlaci stekove cije je stanje ispod praga (jedinice van bitke). general.refill popunjava iz Rezerve aktivne jedinice cija je popunjenost formacijske tablice ispod praga. general.recruit dopunjava ljude jedinice do formacijske velicine kada stizu puske (Rezerva/ugovor/ kupovina), inace do min(formacija, puske u jedinici); posle staff-a odmah refill (REQ-SW-561); otpusta nenaoruzane preko 10% samo kada puske ne mogu stici (kupovina iskljucena, Rezerva i neisporuceni ugovori bez pusaka), ogranicava nove plate udjelom raspolozivog budzeta vojske i od pusaka u Rezervi (najmanje zadati broj) pravi novu pjesadijsku jedinicu koju odmah popunjava. Grad nove jedinice bira REQ-SW-943.
+
+.. sreq:: Reorganizacija
+   :id: REQ-SW-396
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-517
+
+   general.reorganize spaja dvije slobodne aktivne jedinice istog tipa i istog nadredjenog, obje ispod polovine podrazumijevane velicine i u 30 km (ljudi i naoruzanje u vecu, manja se brise, u jednoj transakciji), gradi hijerarhiju vojske po REQ-SW-517 i razbija jedinicu sa bar dvostrukom podrazumijevanom velicinom na dvije jedinice pod istim nadredjenim (nova jedinica pored izvorne, ljudi i naoruzanje pola-pola), pa razbijanje ne dodaje nivo. Nazivi slijede sablone imenovanja.
+
+.. sreq:: Modernizacija i kupovina
+   :id: REQ-SW-397
+   :status: In Review
+   :refines: REQ-046
+
+   general.modernize modernizuje stek (nivo ispod 3) kada je cijena po dobijenom poenu najvise faktor puta cijena po poenu najbolje ponude iste kategorije na marketu, do udjela raspolozivog budzeta vojske. general.buy racuna manjak formacijske tablice aktivnih jedinica po kategoriji umanjen za puske i opremu u Rezervi i za kolicine u neisporucenim ugovorima vojske, bira ponudu sa najvise poena po cijeni, trazi ponudu i potpisuje najjeftiniju varijantu (isporuka u Rezervu), trosi samo udio raspolozivog budzeta vojske (posle obaveza).
+
+.. sreq:: Rezervni sastav
+   :id: REQ-SW-398
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-521
+
+   general.reserveMoves salje u rezervni sastav slobodne aktivne blokove cije su sve jedinice u radijusu svog grada i dalje od zadate udaljenosti od neprijateljskih jedinica i fronta, dok spremna snaga ne padne na cilj iz REQ-SW-521. Rezervni sastav vojske se aktivira kada je neprijatelj blize od rastojanja aktivacije, kada sektor fronta ima manjak snage ili kada je spremna snaga ispod cilja (REQ-SW-521).
+
+.. sreq:: Zahtjev generala za budzet
+   :id: REQ-SW-399
+   :status: In Review
+   :refines: REQ-046
+
+   General racuna zahtjev za budzet po potezu: obavezno (plate, odrzavanje i rate vojske), popuna (manjak formacijske tablice umanjen za Rezervu i neisporucene ugovore, puta najbolja cijena kategorije) i rast (za ciljeve napada, zauzimanja i oslobadjanja: 1.5x snage neprijatelja na frontu mete umanjeno za svoju snagu, puta prosjecna cijena po poenu na marketu). Zahtjev se samo prikazuje; ministar odbrane (paket H) ce ga koristiti.
+
+.. sreq:: API generala
+   :id: REQ-SW-400
+   :status: In Review
+   :refines: REQ-046
+
+   GET /api/simulations/:id/armies/:armyId/general vraca opcije mandata generala sa parametrima i opisima parametara, ciljeve, pregled "sta bih uradio sledeceg poteza" (planeri bez upisa), izvjestaje proslog poteza i zahtjev za budzet. POST .../general/goals dodaje cilj, POST .../general/goals/:goalId mijenja parametre, POST .../general/goals/:goalId/move ({ direction: up \| down }) mijenja prioritet, DELETE .../general/goals/:goalId brise cilj. Opcije se cuvaju postojecom rutom mandata (post general:<armyId>). U multiplayeru izmjene smije samo vlasnik drzave.
+
+.. sreq:: Kartica General na stranici vojske
+   :id: REQ-SW-401
+   :status: In Review
+   :refines: REQ-046
+
+   Stranica vojske ima karticu "General": prekidaci i parametri osam opcija (forma iz opisa parametara), ciljevi sa strelicama prioriteta, izmjenom i brisanjem i formom za novi cilj (vrsta, drzava, gradovi, procenat), pregled "sta bih uradio sledeceg poteza" po opciji, "prosli potez" (izvjestaji) i zahtjev za budzet (obavezno, popuna, rast).
+
+.. sreq:: Naredjenja generala na mapi
+   :id: REQ-SW-402
+   :status: In Review
+   :refines: REQ-046
+
+   Putanja naredjenja koje je dao general crta se isprekidano drugom bojom sa oznakom "AI" na cilju; panel jedinice na mapi prikazuje oznaku "Naredjenje generala (AI)". GM moze izmijeniti ili otkazati takvo naredjenje kao i svako drugo.
+
+.. sreq:: Tender generala kada market nema dovoljno
+   :id: REQ-SW-448
+   :status: In Review
+   :refines: REQ-046
+
+   Opcija general.buy ima parametre "Tender kada market nema dovoljno" (podrazumijevano ukljuceno), "Tender za manjak od bar" (20 komada) i "Rok isporuke tendera" (8 poteza). Kada market nema ponudu za kategoriju ili najbolja ponuda ne moze pokriti cijeli manjak, a ostatak manjka je bar prag, general raspisuje tender za ostatak (najvise komada po ugovoru) ako drzava nema otvoren tender za tu kategoriju i vojsci ostaje budzeta. Tender se dodjeljuje postojecim automatskim izborom najbolje ponude na kraju poteza; kolicine iz tendera se broje kao neisporucene.
+
+.. sreq:: Otkaz ugovora koji kasni
+   :id: REQ-SW-449
+   :status: In Review
+   :refines: REQ-046
+
+   Opcija general.buy ima parametre "Otkazuje ugovore koji kasne" (podrazumijevano ukljuceno) i "Otkazuje kada serija kasni bar" (3 poteza). Aktivni ugovor vojske cija neisporucena serija kasni bar prag poteza (kasnjenje prodavca) general otkazuje kao kupac (postojeci otkaz ostatka ugovora); otkazana kolicina se kupuje ili tenderise sledeceg poteza.
+
+.. sreq:: Povlacenje zastarjelog naoruzanja iz Rezerve
+   :id: REQ-SW-450
+   :status: In Review
+   :refines: REQ-046
+
+   Opcija general.retire uz povlacenje po stanju ima parametre "Povlaci zastarjelo iz Rezerve" (podrazumijevano ukljuceno) i "Zastarjelo ispod X% poena najbolje ponude" (40%). Stek u grupi Rezerva vojske ciji komad ima manje od X% poena najbolje ponude iste kategorije na marketu je zastarjeo; povlaci se samo visak Rezerve iznad potrebe jedinica (formacijska tablica aktivnih jedinica i vojnici za tesko naoruzanje), najslabiji prvo. Naoruzanje se ne prodaje.
+
+.. sreq:: Nove jedinice po teskom naoruzanju i potraznja pusaka
+   :id: REQ-SW-453
+   :status: In Review
+   :refines: REQ-046
+
+   general.recruit posle popune postojecih jedinica pravi do 3 nove jedinice dok u Rezervi ima bar zadati broj pusaka: tip jedinice se bira po teskom naoruzanju u Rezervi (tenkovi oklopna, oklopna vozila mehanizovana, artiljerija, PVO, helikopteri, avijacija) prema broju vojnika koje ono trazi po formacijskoj tablici i broju vec aktivnih jedinica tog tipa, inace pjesadija; ljudstvo je najvise podrazumijevano za tip, broj pusaka i plate u budzetu. Vojnici koje trazi tesko naoruzanje iz Rezerve se dodaju potrebi za puskama u general.buy i u manjku formacije koji vide kompanije, pa kompanije ulaze u proizvodnju pusaka.
+
+.. sreq:: Podjela jedinice zadrzava poziciju i tablicu
+   :id: REQ-SW-458
+   :status: In Review
+   :refines: REQ-046
+
+   Kada se jedinica pretvori u holding (rucno ili general.reorganize), nove jedinice dobijaju celiju mape izvorne jedinice i nastavljaju njenu borbu; holding pretvoren u jedinicu dobija celiju prve podjedinice na mapi. Podjela generala dijeli naoruzanje po kategoriji (prva jedinica pola kategorije, druga ostatak), pa nijedna nova jedinica ne prelazi maksimum formacijske tablice.
+
+.. sreq:: Mirnodopska snaga AI vojske
+   :id: REQ-SW-463
+   :status: In Review
+   :refines: REQ-046
+
+   General AI vojske i u miru gradi vojsku koliko drzava moze, da bude konkurentna drugim drzavama. Cilj snage je veci od osnovne odbrane (jedna jedinica na 400 celija teritorije) i prosjecne snage drugih drzava po celiji teritorije, preracunate na teritoriju drzave. Manjak jedinica se dijeli na vojske drzave, najvise 3 nove jedinice po vojsci u potezu, i pretvara u potrebu za puskama (pjesadija). Kupovina te puske kupuje na marketu ili raspisuje tender, a regrutacija od njih pravi nove jedinice; kada pusaka nema, regrutacija javlja koliko vojska ceka. Zahtjev budzeta vojske kategoriju bez ponude na marketu procjenjuje referentnom cijenom kategorije, a premijer kasi sa 0% udjela dozvoljava zelju do 25% ukupnog priliva ciklusa, pa vojska drzave bez vojnog priliva dobija udio budzeta.
+
+.. sreq:: Pregled manjka naoruzanja u jedinicama
+   :id: REQ-SW-465
+   :status: In Review
+   :refines: REQ-046
+
+   Pregled stranice vojske ima karticu "Manjak naoruzanja u jedinicama": po tipu naoruzanja zbir onoga sto nedostaje jedinicama po formacijskim tablicama (bez Rezerve), broj jedinica kojima fali, koliko moze da pokrije Rezerva, koliko stize iz ugovora i koliko jos treba nabaviti. Prikazuju se samo tipovi kojima nesto fali; bez manjka kartica javlja da su jedinice popunjene. Klik na tip otvara naoruzanje te kategorije. Kada fale puske, kartica napominje da mjesto za ostalo naoruzanje otvaraju tek vojnici sa puskom.
+
+.. sreq:: Brza izmjena ljudstva jedinice na stranici Raspored
+   :id: REQ-SW-467
+   :status: In Review
+   :refines: REQ-046
+
+   Formacijska tablica izabrane jedinice (van Rezerve) na stranicama Raspored i Naoruzanje ima red "Ljudstvo": polje za broj ljudi (50-1.500), dugmad -50/+50, precice "Formacija" (podrazumijevana velicina tipa) i "Po puskama" (broj pusaka u jedinici, kada ih ima bar 50) i dugme Sacuvaj (i Enter). Cuvanje salje samo novo ljudstvo postojecom izmjenom grupe, bez modala; tip jedinice ostaje isti, a backend validira granice i zonu Rezerve.
+
+.. sreq:: Mirnodopski raspored jedinica generala
+   :id: REQ-SW-469
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-530, REQ-SW-1290
+
+   Kada vojska nema neprijatelja u aktivnom ratu i ciljevi ne daju nijedan sektor, opcija general.moveFight rasporedjuje slobodne kopnene jedinice po svojim gradovima (REQ-SW-530). Parametar "U miru rasporedi jedinice po gradovima" (podrazumijevano ukljuceno) iskljucuje ovo ponasanje. U ratu vazi sektorski raspored fronta, ne mirnodopski. Issue #206: u miru cilj pripreme napada utice na garnizone po REQ-SW-530, uz ocuvanje osnovnog pokrica teritorije. Issue #690: u miru formacije dobijaju povezane teritorijalne sektore (REQ-SW-1290); u ratu jedinice van fronta takodje, koliko borba dozvoljava.
+
+.. sreq:: General drzi vidove vojske
+   :id: REQ-SW-471
+   :status: In Review
+   :refines: REQ-046
+
+   Svaki potez AI general, prije svojih opcija i nezavisno od njih, obezbjedjuje vidove vojske: ako vojska nema KoV ili RV i PVO, pravi ih (holding na vrhu, rucni naziv), a svaku grupu na vrhu vojske (osim Rezerve i vidova) premjesta u njen vid: RV i PVO kada su sve njene jedinice vazduhoplovne, helikopterske ili PVO, inace KoV. Radnje se upisuju u izvjestaj opcije Reorganizacija (i u pregled plana). Grupisanje jedinica u holding (Reorganizacija) radi i sa jedinicama direktno u vidu i novi holding ostaje u istom vidu.
+
+.. sreq:: Trka u naoruzanju po snazi, ljudstvu i kategorijama
+   :id: REQ-SW-503
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-463, REQ-SW-499, REQ-SW-498
+
+   Mirnodopski cilj vojske generala (REQ-SW-463, REQ-SW-499) ne mjeri se samo snagom (poeni), nego i ljudstvom i svakom kategorijom teskog naoruzanja posebno (tenkovi, oklopna vozila, artiljerija, PVO, helikopteri, avioni) u jedinicama na mapi. Za svaku mjeru cilj je veci od prosjeka drugih drzava po celiji teritorije i polovine prosjeka stranih susjeda (susjedna clanica konfederacije vrijedi koliko konfederacija). Manjak novih jedinica je najveci od manjka snage, ljudstva (jedinica pjesadije), kategorija (jedinica roda kome je kategorija kljucna) i osnovne odbrane, najvise 3 po potezu. Plan sastava (REQ-SW-498) daje prednost rodu cija kategorija najvise zaostaje (ljudstvo -> pjesadija), srazmjerno zaostatku, a posle svakog izbora zaostatak se smanjuje za doprinos jedne jedinice. Rod je dostupan samo kada za njegovo kljucno naoruzanje postoji ponuda na marketu ili kada Rezerva i ugovori pokrivaju bar najmanju jedinicu (50 ljudi), pa plan bez ponude ne blokira novac vojske. Kupovina i regrutacija u biljeskama pokazuju mjere u kojima drzava zaostaje (imamo/cilj) i plan novih jedinica.
+
+.. sreq:: Tender generala samo bez ponude na marketu, uz izbor ponude
+   :id: REQ-SW-504
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-448, REQ-SW-289
+
+   General (general.buy) raspisuje tender (REQ-SW-448) samo kada na marketu nema nijedne ponude za kategoriju koja mu nedostaje, i to za ceo manjak (do granice narudzbe); kada ponuda postoji, kupuje sa marketa i bez tendera, cak i ako ponuda ne pokriva ceo manjak. Drzava i dalje ima najvise jedan otvoren tender po kategoriji; tada kupovina navodi da je tender vec otvoren. Odmah posle raspisivanja general bira ponudu: prvo gotov proizvod, pa razvoj novog modela, a unutar toga po ocjeni tendera; ako ponuda vise ne vazi bira sledecu. Bez prihvatljive ponude tender ostaje otvoren i bira se automatski na roku (REQ-SW-289). Izvjestaj generala navodi izabranu ponudu, kolicinu i vrijednost ugovora.
+
+.. sreq:: Vodstvo vojske sa viskom novca
+   :id: REQ-SW-508
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-503, REQ-SW-404, REQ-SW-413
+
+   Kada vojska ima visak novca, general posle sustizanja drugih drzava (REQ-SW-503) nastavlja naoruzavanje da bi bio najjaci: cilj snage postaje 1.1 x snaga najjace susjedne sile (bez susjeda: najjace strane drzave). Vodstvo vazi samo ako cijela popuna plana sa vodstvom (cijene ponuda na marketu) staje u 50% raspolozivog novca vojske, a nove jedinice su i dalje ogranicene na 3 po potezu, pa se ne trosi ceo budzet na vojsku. Zahtjev budzeta vojske (REQ-SW-404, REQ-SW-413) ne racuna vodstvo, pa vodstvo ne povecava trazeni budzet. Biljeske kupovine i regrutacije navode vodstvo.
+
+.. sreq:: Ispravke nabavke, regrutacije i popune AI generala
+   :id: REQ-SW-515
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-503, REQ-SW-498
+
+   (1) Rod ciji kljucni komad nema ponudu na marketu (najcesce avioni i helikopteri), a vojsci treba (obavezni RV ili PVO koji ne postoji, ili rod koji zaostaje u trci u naoruzanju, REQ-SW-503), dobija tender za naoruzanje jedne jedinice umanjeno za Rezervu i ugovore, bez praga najmanje kolicine; tender se ne raspisuje dok je tender te kategorije drzave otvoren. (2) Manjak kategorije se kupuje redom od najbolje ponude pa alternativa (do 3), dok se manjak ili budzet ne potrose, jer jedna ponuda cesto daje samo nekoliko komada po ugovoru; svaka radnja kupuje svoj proizvod, a pri odbijanju prelazi na neiskoristene alternative. (3) Popuna iz Rezerve trosi Rezervu redom jedinica u planu, a radnja bez premjestenog komada se ne prijavljuje. (4) Pri regrutaciji puske cekaju tesko naoruzanje planiranih rodova uz poruku zasto; puske preko vojnika planiranih rodova (podrazumijevana velicina) postaju nova pjesadija (dopuna REQ-SW-498).
+
+.. sreq:: Rast hijerarhije vojske kod generala
+   :id: REQ-SW-517
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-816
+
+   general.reorganize u svakom vidu vojske (KoV, RV i PVO) gradi hijerarhiju koja raste sa brojem jedinica: bataljon (eskadrila) -> brigada (puk) -> divizija -> armija (korpus), najvise 4 nivoa. Svaki potez, nivo po nivo i najvise 6 izmjena strukture: (1) formacija sa najvise jednom podjedinicom (koja nije u rezervnom sastavu kao cjelina) se rasformira, podjedinica ide nadredjenom; (2) slobodan cvor na vrhu vida se pripaja najblizoj formaciji jednog nivoa vise sa manje od 4 podjedinice u radijusu; (3) od ostatka nastaju nove formacije po 3, po blizini. Kopnena brigada je mjesovita: 2-3 manevarske jedinice (pjesadija, motorizovana, mehanizovana, oklopna, specijalna) i najbliza jedinica podrske (artiljerija); preostala podrska cini brigade istog tipa. U RV i PVO puk cine jedinice istog tipa, a avijacija vezana za baze nema ogranicenje udaljenosti. Radijus brigade je parametar (podrazumijevano 150 km), divizije dvostruki, armije cetvorostruki. Divizije nastaju tek kada vid ima bar divisionMinUnits jedinica (podrazumijevano 12), armije kada vid ima bar armyMinDivisions divizija (4); velicinu i redoslijed visih formacija dopunjuje REQ-SW-816. Premjesta se jedinica koja nije u bici ni u fazi ulaska/izlaska iz rezervnog sastava; naredjenja se ne diraju. Aktivne jedinice i jedinice u rezervnom sastavu mogu u novu formaciju, a u formaciju koja je u rezervnom sastavu kao cjelina ulazi samo cvor iste zone. Blok za kretanje ostaje formacija ciji su svi clanovi slobodne jedinice (brigada).
+
+.. sreq:: Rast vojske iz viska novca kod generala
+   :id: REQ-SW-518
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-498, REQ-SW-503, REQ-SW-507
+
+   Kada je kupovina generala ukljucena i opcija surplusGrowth aktivna (podrazumijevano da), visak novca vojske je raspolozivo umanjeno za sigurnosnu rezervu od surplusReserveTurns poteza obaveza (plate, odrzavanje, rate; podrazumijevano 10). Polovina viska placa dodatne nove jedinice po sastavu vojske (REQ-SW-498), i iznad cilja susjeda i vodstva (REQ-SW-503, REQ-SW-507): plan se siri jedinicu po jedinicu do surplusMaxUnits (podrazumijevano
+
+   - dok cijena kupovine plana po najboljim ponudama (umanjena za Rezervu i ugovore) staje u polovinu viska; skuplja sljedeca jedinica ceka da se visak skupi. Kupovina i regrutacija koriste isti siri plan, a izvjestaj navodi "Rast iz viska novca". Zahtjev budzeta ministru odbrane ne racuna ovaj rast.
+
+.. sreq:: Spremnost vojske prema susjedima - rezervni sastav
+   :id: REQ-SW-521
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-469
+
+   general.reserveMoves drzi spremnu snagu vojske (aktivne jedinice i rezervni sastav u aktivaciji) bar na cilju: vece od keepActivePercent ukupne snage (aktivno + rezervni sastav) i matchNeighborPercent (podrazumijevano 60%) spremne snage najjaceg stranog susjeda ili neprijatelja, podijeljeno na broj vojski drzave, a najvise ukupna snaga. Udio se racuna od ukupne, ne od trenutno aktivne snage, pa vojska ne prepolovljava aktivnu snagu svakog poteza. Konfederacija i njene clanice su jedan blok: snaga vojske konfederacije se racuna i kada granicu drze clanice (isto vazi za tezinu granice u mirnodopskom rasporedu, REQ-SW-469). Kada je spremna snaga ispod cilja, aktivira se rezervni sastav najblizi stranoj granici dok cilj ne bude dostignut; u istom potezu nista ne ide u rezervni sastav. U rezervni sastav ide samo blok ciji odlazak ne spusta spremnu snagu ispod cilja, najudaljeniji od strane granice prvi. Izvjestaj navodi spremnu i ukupnu snagu, cilj i najjaceg susjeda.
+
+.. sreq:: Mirnodopski raspored AI po gradovima (kao rucni raspored)
+   :id: REQ-SW-530
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-811
+
+   Issue #206. U miru slobodne aktivne i stabilne rezervne kopnene jedinice dobijaju naredjenje Garnizon u dostupnom gradu na teritoriji koju drzi svoja drzava ili konfederacija. Svaka jedinica (bataljon) dobija svoj garnizon, a formacije su teritorijalne (REQ-SW-811). Plan prvo siri garnizone po praznim gradovima dostupnog kopnenog podrucja, a dodatni blokovi se rasporedjuju po opterecenju grada. Prednost imaju samo gradovi do 80 km od granice sa susjedom s odnosom najvise -60 ili granice prema meti pripreme napada. Snaga susjeda sama ne mijenja raspored. Pri promjeni odnosa ili cilja plan se preracunava, uz zadrzavanje postojecih garnizona gdje odgovaraju planu. Rucna naredjenja, angazovane jedinice, avijacija i aktivni rat prate postojece tokove. Pregled i izvjestaj poteza navode pokrivene i ukupne gradove, broj blokova i jedinica, zadrzane i nove naloge, blokove bez dostupnog grada i susjede zbog kojih je granica pojacana. Issue #232: prvi garnizon dostupnog podrucja je bazni grad vojske (bazni grad, inace prijestonica), gdje jedinice nastaju; ostale jedinice idu u gradove najudaljenije od vec pokrivenih. Geometrijski centar podrucja se koristi samo kada bazni grad nije na tom podrucju.
+
+.. sreq:: Vidovi vojske poslije regrutacije i teritorijalne formacije u miru
+   :id: REQ-SW-531
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-530, REQ-SW-811
+
+   Nove jedinice AI regrutacije nastaju odmah pod odgovarajucim vidom (KoV ili RV i PVO po tipu jedinice), a ne na vrhu vojske. Izvrsavanje reorganizacije primjenjuje i branch\_create / branch\_assign iz planBranches, pa orfan jedinice sa vrha (npr. helikopter, oklop) ulaze u vid u istom potezu. Issue #232: mirnodopski raspored (REQ-SW-530) vise ne drzi formaciju kao jedan blok u jednom gradu; jedinice se rasporedjuju pojedinacno, a formacija je teritorijalna (REQ-SW-811).
+
+.. sreq:: AI raspored avijacije u miru i ratu
+   :id: REQ-SW-535
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-530, REQ-SW-394
+
+   U miru general.moveFight (uz mirnodopski prekidac) rasporedjuje slobodnu avijaciju i helikoptere (baseBound) rebase-om po svojim gradovima i vazduhoplovnim bazama: prvo prazni postovi, zatim po tezini (granicni imaju prednost), sticky ako vec ima naredjenje generala rebase ka tom mjestu; stigli (do 15 km) se ne pomjeraju. U ratu avijacija koja nije u dometu nijednog frontovskog sektora (airBaseRadiusKm) ide u grad/bazu najblizu sektoru sa najmanje vazduhoplovnog pokrica. Kopneni mirnodopski raspored (REQ-SW-530) i bitke (REQ-SW-394) ostaju nepromijenjeni u smislu kopnenih blokova.
+
+.. sreq:: AI general prvo oslobadja zvanicnu teritoriju
+   :id: REQ-SW-550
+   :status: In Review
+   :refines: REQ-046
+
+   Ministar odbrane stavlja cilj liberate ispred attack\_state. Planer sektora oznacava oslobadjanje (gradovi sa official u ownStates pod neprijateljem); assignSectors puni liberate sektore prije ostalih napada. Fokus je vracanje izgubljene zvanicne teritorije prije osvajanja nove.
+
+.. sreq:: Mobilizacija ljudstva u oslabljene jedinice
+   :id: REQ-SW-561
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-345, REQ-SW-395
+
+   general.recruit dopunjava ljudstvo oslabljene aktivne jedinice do formacijske velicine tipa kada su puske dostupne (Rezerva, ugovor ili kupovina ukljucena), a ne samo kada jedinica vec ima vise pusaka nego ljudi. Posle uspesnog staff-a executor odmah radi refill iz Rezerve do novog kapaciteta (puske prate ljude, REQ-SW-345). Bez izvora pusaka ostaje staro pravilo min(formacija, puske u jedinici). Dopuna REQ-SW-395.
+
+.. sreq:: AI general gerile izbjegava bitke
+   :id: REQ-SW-701
+   :status: In Review
+   :refines: REQ-046
+
+   Za vojsku vlade u egzilu opcija general.moveFight prvo oznacava sve kopnene jedinice vojske kao gerilske, pa umjesto obicnog rasporeda pravi gerilski plan (planGuerrillaMoves, shared/military/generalGuerrillaPlanner): slobodna gerilska jedinica kojoj je jedinica drzave jurisdikcije blize od 2 x rastojanje susreta (ugrozena) ide u grad na dozvoljenoj celiji koji je najdalji od jedinica domacina, uz prednost utocistu (drzava sa pravom prolaza); neugrozena jedinica van grada ide u najblizi grad jurisdikcije sa najvecim udjelom nase nacionalnosti, gdje ceka ustanak. Cilj se ne bira ako je jedinica domacina na putu blize od rastojanja susreta.
+
+.. sreq:: Unapredjenje AI generala, ministra spoljnih poslova, industrije i infrastrukture
+   :id: REQ-SW-718
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-811, REQ-SW-530, REQ-SW-312, REQ-SW-313, REQ-SW-517, REQ-SW-531, REQ-SW-565
+
+   Analiza na partiji BALKANIKA (253). (1) General: brigada nastaje vec od 2 manevarske jedinice (podrska ako je blizu). Issue #232: radijus brigade u miru vise nije x3, nego isti kao u ratu, jer je formacija teritorijalna (REQ-SW-811). Raspored praznih gradova i zadrzavanje garnizona slijede REQ-SW-530 (Issue #206). (2) Ministar spoljnih poslova: glas o rezoluciji vidi MMF kredite vezane preko resolution\_id (ranije uzdrzan "nizak interes"); kredit nama je za, drzavi u ratu sa nama protiv, kredit veci od UN trezora protiv. Kasa Spoljni poslovi dobija zelju kod premijera (resolveForeignDesire): do 6% gornje granice za grantove susjedima sa odnosom u rasponu grantova (2% po susjedu, najvise 3) i 3% za dobrovoljnu uplatu UN, pa grantovi vise nisu trajno blokirani "nema viska". (3) Ministar industrije: cilj Zaposljavanje je globalno pohlepan - svaki korak bira najjeftinije radno mjesto u drzavi (dizanje nivoa ili, uz ukljucen cilj Nova fabrika, gradnja fabrike - najvise jedna nova po gradu u potezu), podijeljeno stopom nezaposlenosti grada (prioritetni gradovi x0.5); cilj Nova fabrika preskace grad koji je vec dobio novu fabriku. (4) Ministar infrastrukture: vrijednost po evru za rodjene ukljucuje zaposlenost grada (resolveEmploymentAttraction), a "Podizanje zaostalih" ide po vrijednosti x zaostatku do cilja umjesto samo od najslabijeg grada. Dopuna REQ-SW-312/313/517/531/565.
+
+.. sreq:: General.buy - jeftinija zamjena i stednja kad skupo ne staje
+   :id: REQ-SW-721
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-397, REQ-SW-515
+
+   Dopuna REQ-SW-397/515. Kada general.buy ne moze kupiti ni jedan komad najbolje ponude (poeni/cijena) zbog budzeta, drugi prolaz bira najjeftinije alternative iste kategorije koje stanu u raspolozivi udio budzeta vojske. loadBestOffers ukljucuje do 5 alternativa i uvijek gura najjeftinije u listu (ne samo sljedece po PPP). Ako ni tada nista ne staje, plan ne trosi taj novac na kasnije kategorije nego "stedi" do cijene najjeftinijeg komada (napomena u skipped), da se skupi cijena preko poteza umjesto vjecitog "nema budzeta" uz kupovinu jeftinijih stavki.
+
+.. sreq:: General.buy - puske za regrutaciju prije stednje za skupi rod
+   :id: REQ-SW-740
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-721
+
+   Dopuna REQ-SW-721. Kada regrutacija ceka puske (vojnici tezeg naoruzanja u Rezervi ili puske po sastavu vojske, forceWeapons/forceRifles) i postoji manjak puska, planBuy kupuje small\_arms prije rodova iz forceUnits, pa stednja za skupi komad (npr. avion) ne proguta cijeli budzet. Prioritetna kupovina je ogranicena na nepokrivenu potrebu regrutacije (potreba minus puske u Rezervi minus neisporuceni ugovori); ostatak manjka puskama ide redovnim redom, pa pokrivena regrutacija ne daje prioritet puskama za postojecu formaciju. Ako market nema nijednu ponudu puska, a tenderi su ukljuceni, nepokrivena potreba regrutacije dobija tender (planTender) prije stednje za skupi rod, pa budzet ne pada na nulu prije tendera. Ostatak budzeta se i dalje stedi za skupi rod, pa vojska s dovoljno puska moze na kraju kupiti taj rod. Manjak puska iz formacijske tablice bez cekajuce regrutacije ne mijenja redoslijed.
+
+.. sreq:: Izvjestaj general.retire kada nema povlacenja
+   :id: REQ-SW-726
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-395, REQ-SW-450
+
+   Kada opcija general.retire (REQ-SW-395, REQ-SW-450) ne nadje ni stek ispod praga stanja ni zastarjeli visak u zoni Rezerve, plan i izvjestaj nisu prazni: u skipped ide jedna napomena oblika "Nema naoruzanja ispod X% stanja; …" (iskljuceno povlacenje zastarjelog, nema Rezerve, nema market ponude, prazna Rezerva, ili nema zastarjelog viska — uz ime i poene najbolje ponude). planObsolete gleda stack.inReserve (podrazumevana grupa Rezerva i podstablo), ne samo reserveGroupId. Dopuna REQ-SW-450.
+
+.. sreq:: Nadoknada prekinutih AI faza poteza
+   :id: REQ-SW-723
+   :status: In Review
+   :refines: REQ-046
+
+   AI faze poteza (premijer, ministri, generali, saglasnost, odluke AI drzava, hronika...) rade posle commit-a osnovnog obracuna. Kada se proces prekine usred njih (restart servera), simulations.ai\_phases\_turn ostaje manji od turn\_number; na pocetku sledeceg obracuna catchUpAiTurnPhases prvo dovrsi AI faze tog poteza (runAiTurnPhases), pa tek onda racuna novi potez. Nova partija (NULL) se ne nadoknadjuje; postojece partije pri migraciji dobijaju trenutni potez. BALKANIKA potez 41: izostale su sve faze posle nasljednika premijera, pa je zahtjev SR Srbije SFRJ-u istekao bez odgovora (zahtjev #481 vracen na cekanje).
+
+.. sreq:: Puk u RV i PVO vec od dvije jedinice istog tipa
+   :id: REQ-SW-730
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-517, REQ-SW-718
+
+   Dopuna REQ-SW-517 i REQ-SW-718 (Issue #43). U vidu RV i PVO general pravi puk vec od 2 jedinice istog tipa (najvise 3 pri osnivanju), kao sto na kopnu brigada nastaje od 2 manevarske. Nove jedinice istog tipa se kasnije pripajaju do 4. Tipovi (avijacija, helikopteri, PVO) se ne mijesaju, pa jedina jedinica svog tipa ostaje neposredno u vidu. Puk podrske u KoV i visi nivoi i dalje traze 3 clana.
+
+.. sreq:: Jedinica bez partnera ulazi kao peta u punu brigadu
+   :id: REQ-SW-731
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-517, REQ-SW-718
+
+   Dopuna REQ-SW-517 i REQ-SW-718 (Issue #44). Redoslijed u KoV: slobodna jedinica prvo ide u nepopunjenu brigadu (do 4 clana), zatim se od bar 2 slobodne manevarske (uz podrsku) otvara nova brigada, a jedinica koja ni tada nema gdje pripaja se najblizoj punoj brigadi kao peti clan. Puna brigada tako smije imati najvise 5 clanova i najvise 2 jedinice podrske. Vaze isti radijus i pravilo zone kao za redovno pripajanje. RV i PVO i visi nivoi ostaju na 4 clana.
+
+.. sreq:: Napomene kada popuna, reorganizacija i generali nemaju sta da rade
+   :id: REQ-SW-732
+   :status: In Review
+   :refines: REQ-046
+
+   Izvjestaj AI opcija ne smije biti prazan bez objasnjenja (Issue #45). Kada general.refill nema radnji, u preskocenim stoji zasto (nema jedinica za popunu, sve su iznad praga popune ili Rezerva nema kategorije koje fale). general.reorganize uvijek navodi zasto jedinice ostaju neposredno pod vidom (RV i PVO 1/2 istog tipa, brigade pune, 1/2 manevarskih, predaleko za radijus brigade, grupisanje iskljuceno, struktura vec sredjena). Popuna koja izvrsenjem ne premjesti nijedan komad prijavljuje da Rezerva nema odgovarajuce oruzje, a defense.generals bez vojske navodi razlog (konfederacija ili da drzava nema vojsku).
+
+.. sreq:: Gerila kupuje puske i brzo pravi prvu jedinicu
+   :id: REQ-SW-764
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-498
+
+   Issue #113, #286. General i ministar odbrane vlade u egzilu planiraju samo pjesadiju i puske: avioni, helikopteri, PVO, tenkovi, oklopna vozila i artiljerija imaju weaponRoom 0. Vlada u egzilu sama kupuje naoruzanje (puske i pjesadiju) bez odobrenja maticne drzave. Prva jedinica nastaje od 100 pusaka u Rezervi (umjesto 300), a modernizacija ceka prvu jedinicu. Isto vazi poslije ustanka dok taj rat traje i dok drzava nema 3 jedinice; tada pocinje izgradnja redovne vojske po REQ-SW-498.
+
+.. sreq:: KoV prema RV i PVO 3:1, RV i PVO se formiraju zadnji
+   :id: REQ-SW-765
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-498, REQ-SW-397, REQ-SW-404, REQ-SW-503, REQ-SW-515
+
+   Issue #116. Mijenja REQ-SW-498 (RV i PVO vise nisu obavezni prvi rodovi) i dopunjuje REQ-SW-397, REQ-SW-404, REQ-SW-503 i REQ-SW-515. Poeni aviona, helikoptera i PVO drzave (sa Rezervom i neisporucenim ugovorima) najvise su trecina poena KoV (jedinice, bez Rezerve). Drzava, pa i republika, sa manje od 1000 poena KoV ne formira nijednu jedinicu RV i PVO, ni od oruzja iz Rezerve. Ogranicenje vazi za plan novih jedinica, kupovinu, popunu, tender, modernizaciju i zahtjev za budzet AI generala. U jednom potezu se prvo kupuje za KoV, a avioni zadnji. Zateceno naoruzanje iznad odnosa ostaje, a novo ide u KoV dok se odnos ne popravi. Izvjestaj navodi zasto RV i PVO cekaju. Rucna kupovina igraca nije ogranicena.
+
+.. sreq:: Teritorijalna organizacija jedinica generala u miru
+   :id: REQ-SW-811
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-530, REQ-SW-517, REQ-SW-812, REQ-SW-1290
+
+   Issue #232. U miru (vojska bez neprijatelja) general ne seli formaciju u jedan grad. (1) Raspored: mirnodopski raspored (REQ-SW-530) daje garnizon svakoj jedinici pojedinacno; prvo bazni grad, pa gradovi najudaljeniji od pokrivenih, pa visak po opterecenju i granicnom prioritetu. Postojeci garnizon se zadrzava kada odgovara planu. (2) Polozaj za organizaciju: hijerarhija (REQ-SW-517) u miru mjeri udaljenost po cilju generalovog garnizona jedinice, a ne po trenutnom polozaju na putu. Kada je ukljucen mirnodopski raspored, nova jedinica bez naredjenja se ne grupise dok ne dobije garnizon; pregled reorganizacije navodi koliko jedinica ceka garnizon. (3) Radijusi: brigada 150 km (parametar), divizija 2x, armija 4x, isto u miru i u ratu. Formacija nastaje kada u radijusu ima dovoljno jedinica, pa se sa rastom vojske jedinice grupisu po krajevima drzave. (4) Formacija u miru (brigada, divizija ili armija) ciji su garnizoni razmaknuti vise od dvostrukog radijusa svog nivoa rasformira se, a clanovi se ponovo grupisu sa susjedima. U ratu ovo pravilo ne vazi i formacije se ne rastavljaju zbog razmaka. Rezervni sastav, avijacija vezana za baze, rucna naredjenja i angazovane jedinice prate postojeca pravila. (5) Issue #237: izvrsilac rasformiranja (REQ-SW-517) prihvata teritorijalno rasformiranje formacije sa vise podjedinica (oznaka spread), a podjedinice prelaze nivo vise. (6) Issue #237: kopnena jedinica koju general ne pomjera (ulazak ili izlazak iz rezervnog sastava, rucno naredjenje, bitka), a drzi grad ili ima garnizon u njemu, zauzima mjesto u kvoti tog grada; general tamo ne salje jos jednu jedinicu. (7) Issue #236/#242: kada vojska ima gradove na mapi, raspored i grupisanje brigada u miru idu po vojnim okruzima (REQ-SW-812) umjesto "najudaljeniji grad" i radijusa brigade; brigada se u miru ne rasformira zbog razmaka (drzi je okrug), divizije i armije i dalje da. (8) Issue #690: unutar okruga brigada dobija povezan sektor; bataljoni garnizoniraju gradove tog sektora (REQ-SW-1290).
+
+.. sreq:: Vojni okruzi AI generala u miru
+   :id: REQ-SW-812
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-530, REQ-SW-811, REQ-SW-1290
+
+   Issue #236 i #242. Raspored "svaki bataljon u najudaljeniji grad" je razmicao jedinice tako da nijedna dva nisu bila u radijusu brigade, pa general nije pravio brigade, a nove jedinice su stajale u prijestonici. U miru general zato dijeli svako dostupno podrucje drzave na vojne okruge: broj okruga je broj kopnenih jedinica na mapi (aktivne i rezervni sastav) podijeljen sa 3, najmanje 1 i najvise broj gradova. Sjediste prvog okruga je bazni grad (prijestonica); ostala sjedista se biraju najdalje od vec izabranih i zatim pomjeraju u sredinu svog okruga (do 4 Lloydova koraka); grad pripada okrugu najblizeg sjedista. (1) Udio: svaki okrug dobija jednak dio jedinica (visak prvim okruzima). Posada koju general ne pomjera broji se u okrugu svog grada. (2) Brigada ostaje u okrugu gdje je vecina njenih jedinica (po cilju garnizona), pa se ne raspada. (3) Slobodne jedinice: prvo manevarske; prednost ima okrug sa manjkom, zatim okrug u kojem manevarska jedinica zatvara par (jezgro nove brigade), zatim dosadasnji okrug, pa najveci manjak i blizina. (4) U okrugu se garnizoni rasporedjuju kao u REQ-SW-530, sa prvim garnizonom u sjedistu okruga. (5) Grupisanje: brigada nastaje samo od jedinica istog okruga (bez radijusa); divizija i armija koriste radijus. Nova jedinica se grupise tek kad dobije garnizon (REQ-SW-811). (6) Pregled poteza navodi broj okruga, sjedista i broj jedinica po okrugu, a reorganizacija koliko jedinica je bez brigade u okrugu. (7) Issue #246: drzava nastoji da su joj kopnene jedinice uvijek grupisane. Ostatak slobodnih jedinica okruga (bar 2) cini manju brigadu (prvo manevarske, pa podrska dok sastav odgovara brigadi, npr. pjesadija i artiljerija ili dvije artiljerije). Jedinica koja ni tada nema partnera pripaja se najblizoj nepopunjenoj brigadi bilo kog okruga (pa punoj kao peta), a raspored je seli u okrug te brigade. (8) Issue #246: divizija i armija ne nastaju i ne primaju clana ako bi im garnizoni bili razmaknuti vise od dvostrukog radijusa nivoa (inace bi se iz poteza u potez formirale i rasformirale); avijacija vezana za baze je izuzeta. (9) Issue #690: poslije dodele okrugu, brigade u istom okrugu dijele celije okruga na povezane sektore; zona brigade, divizije i armije na povezanoj teritoriji nije rascjepkana (REQ-SW-1290).
+
+.. sreq:: Organizovanija vojska - kompaktne divizije, armije i mjesoviti vazduhoplovni pukovi
+   :id: REQ-SW-816
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-517
+
+   Issue #258. Dopuna REQ-SW-517. (1) Brigada ima 2-4 bataljona, a divizija i armija 2-4 podjedinice. Divizija i armija nastaju od para najblizih slobodnih formacija u radijusu nivoa, a tek zatim se ostatak pripaja postojecim (do 4), pa sest brigada daje tri divizije po dvije. (2) Kompaktnost ispred velicine: u miru divizija ili armija sa 4 podjedinice mora stati u radijus svog nivoa (300 / 600 km), a manja u dvostruki radijus; formacija koja to ne ispunjava ne nastaje, ne prima clana i rasformira se, pa se njeni clanovi ponovo grupisu u parove. (3) Armije nastaju kada vid ima bar 4 divizije (parametar armyMinDivisions umjesto armyMinUnits), od parova divizija. (4) RV i PVO: avioni i helikopteri su ista porodica i mogu u mjesoviti puk ("mjesoviti vazduhoplovni puk", vazduhoplovni nivoi naziva), PVO cini svoje brigade; vazduhoplovna divizija nastaje kada vid ima bar 6 jedinica i moze ukljuciti PVO. (5) Nazivi: brojevi su jedinstveni po vidu i nivou (KoV i RV i PVO broje divizije i brigade odvojeno), a formacija premjestena pod novu nadredjenu dobija najmanji slobodan redni broj (bez "210. brigada"). Jednokratna popravka baze (armiskop\_data\_migrations id group-ordinals-per-branch-258) zbija redne brojeve svih grupa sa automatskim nazivom, i bataljona, po vidu, cuvajuci redoslijed.
+
+.. sreq:: RV i PVO rasporedjen po cijeloj zemlji nezavisno od KoV
+   :id: REQ-SW-817
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-812, REQ-SW-535
+
+   Issue #260. U miru KoV se rasporedjuje po vojnim okruzima (REQ-SW-812), a RV i PVO nezavisno pokriva cijelu teritoriju. (1) Bataljoni PVO (jedinice vida RV i PVO koje nisu vezane za baze) ne broje se u okruge i ne zauzimaju garnizone KoV; svaki dobija svoj grad po redu pokrivanja: prvi prijestonica, svaki sledeci grad najdalji od vec izabranih, visak ponovo od pocetka; postojeci garnizon PVO na redu pokrivanja se zadrzava. (2) Avijacija i helikopteri i dalje idu rebase-om po gradovima i bazama (REQ-SW-535). (3) Formacije RV i PVO nisu vezane za okrug ni za radijus razmaka (organizuju se na nivou cijele zemlje), pa razbacani bataljoni PVO i dalje cine brigadu PVO. (4) Pregled poteza navodi broj bataljona PVO i gradova koje pokrivaju.
+
+.. sreq:: Periodicna teritorijalna reorganizacija vojske radi vece dubine
+   :id: REQ-SW-834
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-731
+
+   Limiti formacija ostaju isti (brigada, divizija i armija 2-4 clana; usamljen bataljon izuzetno kao peti, REQ-SW-731). Svake dvije godine, u prvih 6 mjeseci svake parne godine i samo u miru, AI general reorganizuje vojsku na teritorijalnoj osnovi: iz formacija sa vise od 3 clana odvaja visak u parovima (iz iste formacije ili iz dvije brigade istog vojnog okruga), najvise 4 clana po potezu. Odvojeni se u tom potezu ne pripajaju postojecim formacijama, nego od njih nastaju nove brigade, divizije i armije. Tako vojska dobija vise manjih formacija i vecu dubinu (npr. JNA sa 26 bataljona umjesto 6 brigada u 2 divizije ide ka 8-9 brigada u 3-4 divizije).
+
+.. sreq:: Raspored vojske KF u miru prema stanju u republikama
+   :id: REQ-SW-865
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-812, REQ-SW-530, REQ-SW-898
+
+   Issue #339. Vojska konfederacije u miru rasporedjuje kopnene jedinice i prema stanju u republikama, kao preventivu. (1) Svijet generala KF dobija za svaku republiku zelju za nezavisnoscu, sklonost jakoj KF (powerBias) i odnos KF-republika; vojska koja nije KF nema te podatke i raspored joj se ne mijenja. (2) Napetost republike (0..1) = 0.65 x dio zelje + 0.35 x dio odnosa. Dio zelje raste od 30% (0) do 80% (1); dio odnosa raste od odnosa +10 (0) do -60 (1). (3) Faktor garnizona republike je 1 + 0.9 x napetost (najvise 1.9). Lojalna republika (napetost 0 i powerBias bar 15) ima faktor 0.7. (4) Tezina svakog grada republike mnozi se faktorom; grad uz neprijateljsku granicu ne pada ispod tezine 1, pa spoljna granica ne ostaje bez prednosti. (5) Vojni okrug (REQ-SW-812) dobija udio jedinica srazmjeran prosjecnom faktoru svojih gradova, uz najmanje 2 jedinice po okrugu (jezgro brigade) kada vojska ima bar 2 jedinice po okrugu. Bez razlike u faktorima udio ostaje jednak kao ranije. Unutar okruga visak ide u gradove sa vecom tezinom (REQ-SW-530). Brigade se ne razbijaju: pomjeraju se slobodne i nove jedinice, a u reorganizaciji ili pri teskom disbalansu i cijele brigade iz punog okruga (REQ-SW-898). (6) Izvjestaj generala ima belesku "Unutrasnja sigurnost KF" sa faktorom, zeljom i odnosom pojacanih i lojalnih republika.
+
+.. sreq:: Unutrasnja sigurnost KF u ratu iz rezerve
+   :id: REQ-SW-866
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-865
+
+   Issue #339. Kada je vojska KF u ratu i drzi rezervu (udio rezerve veci od 0), za svaku republiku sa napetoscu bar 0.5 (REQ-SW-865) koja nije strana u ratu izdvaja po jednu kopnenu jedinicu u sredisnji grad te republike. Najvise 3 republike (najveca napetost prva) i ukupno najvise pola planirane rezerve; front ne gubi snage preko udjela rezerve. Jedinica koja je vec tamo (15 km) ili tamo ide ostaje na zadatku. Izdvojena snaga se racuna u rezervu, pa ostatak rezerve ide u bazni grad kao ranije. Izvjestaj generala navodi republike i gradove unutrasnje sigurnosti.
+
+.. sreq:: Ustanicka vojska ima upola manje bataljone do pune nezavisnosti
+   :id: REQ-SW-881
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-396, REQ-SW-517, REQ-SW-561, REQ-SW-764
+
+   Issue #356. Dopuna REQ-SW-396, REQ-SW-517, REQ-SW-561 i REQ-SW-764. Vlada u egzilu i ustanicka drzava dok traje rat iz ustanka (aktivan rat iz simulation\_uprisings u kome je ustanicka drzava aktivni ucesnik) imaju formaciju jedinice upola manju (REBEL\_FORMATION\_SCALE 0.5; army.formationScale iz loadPlanningWeaponRoom): pjesadijski bataljon 300 umjesto 600 ljudi, nikad ispod 50. Ista mjera vazi za novu jedinicu, dopunu ljudi do formacije i reorganizaciju (spajanje ispod pola formacije, razbijanje od dvostruke formacije, pa se postojeci puni bataljoni ustanika dijele na dva). Organizacija je inace ista kao ranije. Poslije mira (rat zavrsen) vazi puna formacija, pa dopuna vraca bataljone na punu velicinu. Pravila gerile poslije ustanka (REQ-SW-764) vaze dok drzava nema 6 jedinica (umjesto 3), sto je isto ljudstvo.
+
+.. sreq:: Ustanici pokrivaju gradove i izbjegavaju velike bitke
+   :id: REQ-SW-882
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-701, REQ-SW-394
+
+   Issue #356. Dopuna REQ-SW-701 i REQ-SW-394. Gerila vlade u egzilu (generalGuerrillaPlanner) ide po pojedinacnim bataljonima (holding se ne drzi zajedno): neugrozene jedinice se rasporedjuju po neugrozenim gradovima jurisdikcije iznad praga ustanka, po jedna u grad, prvo u najmanje pokriven, pa veci, pa blizi grad; jedinica koja vec stoji u takvom gradu ostaje. Bez grada iznad praga vazi ranije ponasanje (grad sa najvecim udjelom nase nacionalnosti). Ugrozena jedinica se i dalje sklanja. Za ustanicku drzavu u ratu iz ustanka general.moveFight koristi generalInsurgentPlanner umjesto sektora: (1) bitke u toku se napustaju kada dostupna snaga ne dostize odnos 1:1 (hopelessRatio 1 umjesto 0.5); (2) svaki svoj grad, veci prvi, dobija garnizon od najblizeg slobodnog bataljona, osim kada je neprijatelj u 100 km vise od 3 puta jaci od tog bataljona (grad se ne pojacava); (3) preostali bataljoni napadaju neprijateljske gradove, prvo one sa bar 10% naseg naroda, pa vece, samo kada najvise dva bataljona u 250 km imaju bar 1.5 puta vise snage od neprijatelja u 30 km od grada; jako branjen grad se preskace; (4) visak pojacava svoj grad pod najvecom prijetnjom koju jos moze izdrzati, inace najblizi svoj grad. Isto naredjenje se ne izdaje ponovo. Izvjestaj navodi broj drzanih gradova, napadnute gradove i gradove preskocene zbog jake odbrane.
+
+.. sreq:: Trka u naoruzanju prema jakom susjedu slicne velicine
+   :id: REQ-SW-886
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-503
+
+   Issue #367 (povezano #360). Dopuna REQ-SW-503. U cilju snage (resolveArmsRace) pored prosjeka po celiji i udjela prosjeka susjeda vazi i cilj rivala (resolveRivalTarget, shared/military/armsRivalPolicy): rival je susjedna sila (konfederacija sa clanicama ili drzava) koja nije prijateljska (odnos < 40), a teritorija drzave je bar 60% njene. Cilj je 85% snage rivala (100% kada je odnos <= -20) puta min(1, odnos teritorija); bira se rival sa najvecim ciljem. Cilj vazi samo kada je veci od sadasnje snage, a jedan korak trazi najvise 20% iznad sadasnje snage (postepeno sustizanje). Mala drzava ne juri mnogo vecu (npr. Makedonija Grcku), a postojeca ogranicenja (najvise 3 nove jedinice po potezu, granica zelje budzeta) ostaju.
+
+.. sreq:: Vojna snaga republike u rasporedu vojske KF
+   :id: REQ-SW-893
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-865, REQ-SW-866
+
+   Issue #375. Dopuna REQ-SW-865. Na raspored vojske KF u miru (i na izbor republika za unutrasnju sigurnost u ratu, REQ-SW-866) pored zelje za nezavisnoscu i odnosa utice i vojna snaga republike, jer je vojno jaca republika koja tezi otcjepljenju opasnija. (1) Stav republike za svijet generala KF nosi poene vojske republike i poene vojske KF (zadnji potez statistike). (2) Dio napetosti od zelje (0.65 x dio zelje) mnozi se mnoziocem snage: 0.4 za republiku bez vojske, a sa odnosom r = poeni republike / poeni KF raste logaritamski 0.4 + 1.2 x ln(1 + r/0.01) / ln(51), najvise 1.6 (pola snage KF i vise). Vec mala vojska (3% KF, mnozilac ~0.82) cini republiku vise nego duplo opasnijom od republike bez vojske. KF bez poena a republika sa poenima racuna se kao puna snaga; bez podataka o poenima mnozilac je 1. Dio napetosti od odnosa se ne mnozi, pa republika bez zelje (zelja do 30%) ne postaje prijetnja samo zbog snage. (3) Faktor garnizona ostaje 1 + 0.9 x napetost, najvise 2.25; lojalna republika (napetost bez snage 0) ostaje 0.7. (4) Napetost bar 0.5 za unutrasnju sigurnost u ratu racuna i snagu. (5) Beleska "Unutrasnja sigurnost KF" kod republike sa poznatom snagom navodi snagu njene vojske u procentima vojske KF.
+
+.. sreq:: Teritorijalni rebalans vojnih okruga u miru kroz reorganizaciju
+   :id: REQ-SW-898
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-812, REQ-SW-834, REQ-SW-865
+
+   Issue #388. Dopuna REQ-SW-812, REQ-SW-834 i REQ-SW-865. Brigada je ostajala u okrugu vecine svojih jedinica bez obzira na udio okruga, pa je JNA u Balkanu 1950 drzala 13 jedinica u okrugu Kicevo (udio 3), a okruzi u BiH i Crnoj Gori su bili prazni. (1) Rebalans rasporeda: brigada se i dalje ne razbija, ali u periodu reorganizacije (REQ-SW-834) ili pri teskom disbalansu cijela prelazi iz punog okruga u okrug sa najvecim manjkom (pa najblizi). Tezak disbalans: nekom okrugu fale bar 2 jedinice, a drugi ima bar dvostruki udio i bar 2 jedinice viska (po cilju garnizona). Brigada ostaje kod kuce ako sa njom okrug ne prelazi udio za vise od 1, ili ako njen odlazak ne bi smanjio odstupanje okruga od udjela. Starija brigada (manji id) ima prednost da ostane; vece brigade se premjestaju prve; najvise 2 brigade po potezu. Van tih uslova vazi dosadasnje pravilo (bez seljakanja). (2) Reorganizacija po okruzima: kada postoji okrug kojem pripadaju bar 2 jedinice a nema nijednu, ili u periodu reorganizacije, general iz brigada sa 3+ clana u okruzima iznad udjela (bar 2 manevarske) odvaja po jedan manevarski bataljon, u parovima (najvise 2 para, ne vise od broja okruga sa manjkom 2+); brigada zadrzava bar 2 clana. Odvojeni se u tom potezu ne grupisu, pa ih raspored kao slobodne (prvo okrug sa manjkom, par u isti okrug) salje u okrug sa manjkom, gdje sljedeca reorganizacija od njih gradi novu brigadu. (3) Izvjestaj generala: raspored ima belesku "Teritorijalni rebalans (tezak disbalans okruga \| periodicna reorganizacija)" sa brigadama i okruzima (odakle -> kuda); reorganizacija navodi odvojene bataljone ("Teritorijalna reorganizacija"). Udio okruga se racuna kao u REQ-SW-865 (faktori republika KF).
+
+.. sreq:: Domet napada bez zajednicke granice
+   :id: REQ-SW-900
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-392, REQ-SW-474
+
+   Issue #396. Dopuna REQ-SW-392 i REQ-SW-474. Cilj attack\_state prema drzavi sa kojom nema zajednicke granice vise ne salje jedinice na grad mete najblizi glavnom gradu preko cijele mape (Slovenija je u Balkanu 1950 slala brigadu 340 km na Pljevlja, Bugarska i Madjarska takodje ka Crnoj Gori). General bira grad mete najblizi nasoj teritoriji (najbliza nasa celija, ne glavni grad) i napada ga samo ako je najvise 120 km od nase teritorije (ATTACK\_REACH\_KM, npr. uzak pojas izmedju drzava). Inace nema sektora napada, a izvjestaj generala ima belesku "Napad na X: nema zajednicke granice, najblizi grad Y je Z km od nase teritorije (domet 120 km) - bez dubokog prodora". Bez mape (testovi bez geometrije) vazi ranije ponasanje. Pravilo je u shared/military/generalAttackReach.js (resolveAttackReach).
+
+.. sreq:: Odlozen napad na grad van nase teritorije ne vuce jedinice
+   :id: REQ-SW-902
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-545, REQ-SW-548
+
+   Issue #396. Dopuna REQ-SW-545 i REQ-SW-548. Kada napad nema dovoljno snaga, sektor napada na frontu (centar na nasoj teritoriji) i dalje prelazi u "drzi liniju". Sektor ciji je centar grad van nase teritorije (zauzimanje gradova, oslobadjanje, napad bez granice) se tada preskace: jedinice ostaju slobodne za druge sektore i ne idu da "drze liniju" kod mete u neprijateljskoj teritoriji (ranije "Napad: Pljevlja (drzi)"). Izvjestaj: "napad odlozen (nedovoljno snaga), jedinice ostaju na svom frontu".
+
+.. sreq:: Rat bez fronta i jedinice bez zadatka
+   :id: REQ-SW-903
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-469, REQ-SW-560, REQ-SW-811, REQ-SW-812, REQ-SW-882
+
+   Issue #396. Dopuna REQ-SW-469, REQ-SW-560 i REQ-SW-811/812. (1) Drzava u ratu bez ijednog sektora (nema zajednicke granice ni dosezne mete, npr. Slovenija ili Grcka prema Crnoj Gori) rasporedjuje vojsku kao u miru: garnizoni po teritoriji i vojnim okruzima (pojedinacni bataljoni, nikad cijela vojska u jednom gradu), bez strateske rezerve u baznom gradu; beleska "Rat bez fronta". (2) U ratu slobodna kopnena jedinica bez naredjenja u ovom potezu (nije dodijeljena sektoru, rezervi ni unutrasnjoj sigurnosti) koja jos ima nedovrseno naredjenje generala move/attack iz ranijeg plana vise ne ide po starom putu. Issue #690: prvo dobija teritorijalni garnizon pozadine (povezani sektor svoje formacije); ako garnizon nije moguc, na svojoj teritoriji dobija "drzi" (hold), van nje ide u najblizi svoj grad. Naredjenja igraca/GM-a, garnizoni i izvrsena naredjenja se ne diraju. UN je izuzet. Issue #409: (2) vazi i za ustanicku vojsku (REQ-SW-882): blok bez garnizona, napada ni pojacanja dobija isto pravilo; kada drzava nema nijedan svoj grad, jedinica bez zadatka van svoje teritorije staje (hold). (3) Kada se jedinica pusti iz bitke (kraj bitke, bitka susreta, mir ili povlacenje trece drzave), njen nedovrseni nalog generala ili nalog bez autora (nije prinudni, nije igraca/GM-a) se brise, pa kretanje u istom potezu ne nastavlja stari put; general joj u svom potezu daje nov zadatak. Dobrovoljno povlacenje i pretvaranje u holding se ne diraju.
+
+.. sreq:: Ustanici napadaju samo obliznje gradove
+   :id: REQ-SW-904
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-882
+
+   Issue #396. Dopuna REQ-SW-882. Ustanicka vojska napada slabo branjene neprijateljske gradove najvise 150 km od bataljona (ranije 250 km; RSK je iz Dalmacije napadala Rijeku i Pakrac na 210-230 km). Ostala pravila ustanika (garnizoni svojih gradova, najvise 2 bataljona po gradu, nadmoc 1.5x) se ne mijenjaju.
+
+.. sreq:: Grad mobilizacije AI generala
+   :id: REQ-SW-943
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-941, REQ-SW-812
+
+   Issue #427. Nova jedinica generala (general.recruit) nastaje u dozvoljenom gradu (REQ-SW-941) prema namjeni. Rat: kopnena jedinica i PVO idu u bezbjedan grad najblizi sektoru kome najvise fali snage (odbrana prije napada, bez pomoci savezniku), koji je sa njim kopneno povezan; vise jedinica se dijeli po sektorima. Mir (uz mirnodopski raspored): jedinica KoV ide u sjediste okruga (REQ-SW-812) sa najmanje jedinica prema tezini, na podrucju baznog grada. Bezbjedan je grad bez neprijateljskih jedinica i bitaka vojske u 30 km. Bez razloga, i za avijaciju i helikoptere, ostaje podrazumijevani grad, a ako je on ugrozen, najblizi bezbjedan; kada su svi ugrozeni ostaje podrazumijevani. UN, gerila i ustanici u ratu zadrzavaju svoja pravila. Plan i izvjestaj navode grad i razlog.
+
+.. sreq:: Teritorijalni raspored formacija AI generala
+   :id: REQ-SW-1290
+   :status: In Review
+   :refines: REQ-046
+   :pominje: REQ-SW-812, REQ-SW-898, REQ-SW-817, REQ-SW-1246
+
+   Issue #690. Vojne jedinice su teritorijalne: zona odgovornosti brigade, divizije i armije na povezanoj teritoriji nije rascjepkana. U miru AI general, poslije vojnih okruga (REQ-SW-812), dijeli celije okruga medju brigadama tog okruga ponderisanim rastom iz jednog sjedista (teziste garnizona), pa svaka brigada dobija povezan sektor. Bataljoni brigade garnizoniraju gradove samo u njenom sektoru; divizija i armija pokrivaju uniju sektora svojih podredjenih i time cijelu dodijeljenu teritoriju. Kriterijum podjele: jaca formacija dobija veci dio, sjediste prvog sektora prati postojeci okrug i rebalans (REQ-SW-898). Samostalne jedinice bez brigade i dalje idu po okruzima. RV i PVO zadrzava nezavisno pokrivanje cijele zemlje (REQ-SW-817). U ratu jedinice na frontu, u rezervi i unutrasnjoj sigurnosti ostaju na borbenim zadacima; slobodne jedinice van fronta dobijaju isti teritorijalni garnizon pozadine. Pregled poteza navodi broj povezanih sektora brigada. Prikaz zone (REQ-SW-1246) ostaje; poslije rasporeda zona formacije je povezana.

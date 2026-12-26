@@ -1,0 +1,296 @@
+REQ-031 · Teritorijalna mapa svijeta
+====================================
+
+.. req:: Teritorijalna mapa svijeta
+   :id: REQ-031
+   :status: In Review
+   :layout: zahtjev
+
+   Svaka simulacija ima teritorijalnu mapu svijeta koja vizualizuje teritorije drzava. Mapa je jedan kontinent sastavljen od sitnih heksagonalnih celija fiksne velicine, uvek potpuno popunjen drzavama, bez neutralne teritorije; velicina kontinenta je zbir teritorija svih drzava. Pri kreiranju simulacije, nakon unosa drzava, korisnik u posebnom koraku uredjuje raspored drzava na mapi uz dobar i pregledan UI/UX. Svaka drzava ima svoju boju. Postoji kartica Mapa u meniju simulacije. Mapa ne menja postojece mehanike (prihod, UN, bitke, mir) vec ih samo prikazuje.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Model teritorijalne mape od heksagonalnih celija
+   :id: REQ-SW-099
+   :status: In Review
+   :refines: REQ-031
+
+   Simulacija moze imati jednu mapu: jedan kontinent od heksagonalnih celija fiksne velicine 100 km2. Broj kopnenih celija je zaokruzen zbir teritorija svih drzava pri kreiranju mape; mapa je uvek potpuno popunjena i nema neutralne teritorije. Svaka celija ima drzavu koja je stvarno drzi i zvanicno priznatu drzavu. Konfederacija i UN ne drze celije; celije drze clanice. Mapa je samo vizualizacija: broj km2 drzave ostaje izvor istine za prihod, UN, rangiranja i bitke, a mapa ga prati zaokruzeno na celije. Kontinent, raspored i granice generisu se deterministicki iz seed-a i polozaja drzava istim kodom na klijentu i serveru. Granice drzava crtaju se kao zaobljene linije bez praznina izmedju susednih drzava. Simulacije bez mape rade kao i ranije.
+
+.. sreq:: Korak rasporeda drzava na mapi pri kreiranju simulacije
+   :id: REQ-SW-100
+   :status: In Review
+   :refines: REQ-031
+
+   Nakon unosa drzava kreiranje ima korak "Raspored drzava na mapi". Generise se kontinent tacne velicine sa automatskim predlogom: kompaktne povezane drzave tacne velicine, clanice konfederacije jedna uz drugu. Korisnik prevlaci oznaku drzave i granice se preracunavaju odmah; prevlacenje na drugu drzavu menja im mesta; drzava se moze zakljucati; za svaku drzavu biraju se drzave sa kojima mora graniciti i jasno se prikazuje sta nije ispunjeno; postoje ponisti, ponovi, automatski raspored, novi oblik kontinenta, zum, pomeranje i prikazi sve. Bocni panel i mapa su povezani isticanjem. Boja drzave se bira u ovom koraku. Server ponovo racuna isti raspored iz seed-a i polozaja i cuva ga u istoj transakciji sa drzavama.
+
+.. sreq:: Boje drzava
+   :id: REQ-SW-101
+   :status: In Review
+   :refines: REQ-031
+
+   Svaka drzava ima boju (hex). Pri kreiranju se automatski dodeljuju jasno razlicite boje prilagodjene tamnoj temi; clanice konfederacije dobijaju nijanse boje konfederacije. Boja se menja u koraku rasporeda i u izmeni drzave. Nova drzava dobija sledecu slobodnu boju.
+
+.. sreq:: Kartica Mapa
+   :id: REQ-SW-102
+   :status: In Review
+   :refines: REQ-031
+
+   Meni simulacije ima karticu "Mapa" sa politickom mapom (boje i imena drzava), prekidacem drzave/konfederacije, legendom sa bojom i km2 uz isticanje drzave na prelazak misem, zumom, pomeranjem i prikazi sve. Ratne promene su srafirane: celija je u boji drzave koja je drzi, sa srafurom boje zvanicne drzave. Aktivna bitka prikazuje trenutni napredak fronta srafirano. Bitke se ne prikazuju na drugi nacin. Simulacija bez mape nudi "Napravi mapu" sa istim korakom rasporeda; ukupna velicina je zbir trenutnih teritorija, a pre upisa se pravi rezervna kopija baze. Aktivne bitke tada dobijaju podrazumevani deo granice, a vec prenete km2 zavrsenih bitaka aktivnih ratova prikazuju se srafirano.
+
+.. sreq:: Korak "Gradovi" pri kreiranju simulacije i polozaj gradova na mapi
+   :id: REQ-SW-110
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-109
+
+   Kreiranje simulacije ima korak "Gradovi" izmedju rasporeda na mapi i pregleda. Za svaku teritorijalnu drzavu prikazuje se onoliko polja koliko ce gradova imati (REQ-SW-109), sa pocetnim brojem stanovnika i oznakom glavnog grada; korisnik unosi samo imena. Prazno polje dobija podrazumevano ime iz skupa imena (REQ-SW-109), prikazano kao placeholder; frontend salje konacna imena, pa server upisuje isto sto je prikazano. Polozaj gradova se racuna automatski i deterministicki iz rasporeda drzava (shared/map cityPlacement): glavni grad je duboko u unutrasnjosti drzave ali pomeren od tacke imena drzave, a ostali gradovi se rasporedjuju sto dalje od vec postavljenih gradova, po mogucnosti van granicnog pojasa; svaki grad zauzima tacno jednu celiju. Isti polozaji se prikazuju na mapi u koraku "Gradovi" i upisuju na serveru u istoj transakciji sa drzavama i mapom. Imena se salju kao map.cityNames po kljucu rasporeda drzave.
+
+.. sreq:: Vlasnistvo gradova, postojece simulacije i prikaz na mapi
+   :id: REQ-SW-111
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-130, REQ-SW-109
+
+   Grad pripada efektivnom drzaocu celije grada: stvarni drzalac (holders) uz napredak fronta aktivnih bitaka, isto kao na prikazu mape (zajednicka funkcija shared/map applyBattleProgress); dok celija zvanicno (officials) pripada drugoj drzavi grad je okupiran (REQ-SW-130). Pri citanju mape/ekonomije, posle svake runde bitaka, posle zavrsetka bitke, posle finalizacije promena mape (mir/kraj rata) i na pocetku ekonomskog obracuna poteza gradovi se sinhronizuju: grad cija je celija presla drugoj drzavi prelazi toj drzavi zajedno sa fabrikama i gubi status glavnog grada; drzava koja ima gradove a nema glavni grad proglasava svoj najveci neokupirani grad glavnim. Drzava sa zvanicnom teritorijom na mapi koja nikada nije dobila gradove (postojece simulacije, drzava koja je naknadno dobila teritoriju) automatski dobija gradove po REQ-SW-109 sa podrazumevanim imenima koja se mogu promeniti. Simulacija bez mape nema gradove dok se mapa ne napravi. Kartica Mapa prikazuje gradove kao markere (velicina po broju stanovnika, glavni grad istaknut), ime i broj stanovnika na prelazak misem, a klik na grad otvara stranicu grada. Ime drzave na mapi (Mapa, pregled i korak "Gradovi") ne preklapa zone gradova: dok su gradovi prikazani, ime se pomera na najblizu slobodnu tacku u unutrasnjosti drzave koja ne dodiruje marker grada (sa prstenom glavnog grada i marginom) ni ime grada kad je vidljivo pri zumu; ako slobodne tacke nema, bira se polozaj sa najmanje preklapanja. Polozaj se racuna pri svakom zumu, jer se velicine markera i imena menjaju sa zumom.
+
+.. sreq:: Rucno pomeranje lokacije grada pri kreiranju simulacije
+   :id: REQ-SW-117
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-110
+
+   U koraku "Gradovi" (REQ-SW-110) korisnik moze da prevuce bilo koji grad na mapi na novu lokaciju. Tokom prevlacenja grad se lepi za najblizu celiju iste drzave koju ne zauzima drugi grad (grad ne moze preci u drugu drzavu niti deliti celiju), a pozicija se potvrdjuje pustanjem. Pomereni gradovi su oznaceni na mapi i u listi ("Pomeren"), sa dugmetom za vracanje automatskog polozaja pojedinacnog grada i dugmetom za vracanje svih automatskih polozaja. Izabrane celije se salju kao map.cityCells ({ kljucRasporeda: [celija po indeksu grada] }). Server ih primenjuje istom deljenom funkcijom (shared/map resolveCityCells) kao pregled: rucna celija vazi samo ako pripada toj drzavi po zvanicnim granicama i nije vec zauzeta; u suprotnom grad zadrzava automatski polozaj (ili prvu slobodnu celiju drzave), pa se pregled i upisani polozaji uvek poklapaju.
+
+.. sreq:: Scenarij Balkan 1950 (ranije Balkan 1960)
+   :id: REQ-SW-564
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-848, REQ-SW-001, REQ-SW-559, REQ-SW-578
+
+   Skripta backend/scripts/seedBalkan1950.js kreira simulaciju "Balkan 1950" (startYear 1950, Issue #327 / REQ-SW-848; ranije seedBalkan1960.js i startYear 1960) sa ugradjenom mapom FNRJ i susjeda. Drzave: FNR Jugoslavija (igrac — mandati iskljuceni), Madjarska, Rumunija, Bugarska, Grcka i Albanija (Full AI). Startni budzeti svih drzava/clanica su 0. Za AI drzave se kreira vojska i poziva bootstrapStateMilitaryAi (premijer, ministri, generali). Dopuna REQ-SW-001/559. Dopuna REQ-SW-578: drzave, gradovi, budzeti, boje, polozaji i seed citaju se iz ugradjene mape "balkan-1950"; skripta odredjuje samo ko je igrac (FNRJ).
+
+.. sreq:: Format mape (MapTemplate v1) i ugradjeni katalog mapa
+   :id: REQ-SW-578
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-640, REQ-SW-595, REQ-SW-641
+
+   Mapa je scenarij: geografija (seed generatora i polozaji drzava), drzave, gradovi, budzeti i boje. Format MapTemplate v1 (JSON): id (mala slova, brojevi, crtice), name, description, suggestedStartYear, recommendedPlayers {min, max}, generatorVersion, seed, states [{ key, name, type, startingBudgetEur, territoryKm2, color, anchor {x, y}, cities [ime], cityCells?, memberStates? (clanice konfederacije sa istim poljima i contributionPercent) }], decor. Kljucevi rasporeda su kao pri kreiranju partije (s0, s1, s4m0). Ugradjene mape su fajlovi backend/src/presets/maps/\*.json: Balkan 1950 (FNRJ + susjedi; ranije Balkan 1960), Balkan 1997 (bez Jugoslavije, BiH konfederacija RS+FBiH, Madjarska; REQ-SW-640), Westeros (6 kraljevstava glavnog kopna, bez ostrva i Essosa); mapa Sjeverna kraljevstva je uklonjena iz kataloga (REQ-SW-595). Sablon se provjerava postojecim pravilima kreiranja (normalizeCreateSimulationStateDraft, normalizeMapLayoutPayload) uz provjeru omotaca (id, ime, bar dvije drzave, raspon igraca); neispravan fajl se preskace uz poruku, a katalog se ponovo ucitava kada se fajl presets/maps promijeni, doda ili obrise (bez restarta). toCreationPayload(template, overrides) pravi tijelo za kreiranje partije. API: GET /api/maps vraca sazetke (id, ime, opis, predlozena godina, broj drzava i teritorija, ukupno km2, preporuceni broj igraca, izvor builtin\|custom, outdated = generatorVersion razlicit od trenutnog generatora, startProblem = zasto mapa ne moze pokrenuti partiju, REQ-SW-641); GET /api/maps/:mapId vraca sazetak i pun sablon (404 za nepostojecu mapu). Issue #212: ugradjeni kataloski sazetak i detalj imaju comingSoon za sve osim Balkan 1950. Mape i dalje ostaju citljive radi pregleda i postojeceg rada sa sablonima. Ista mapa uvijek daje isti raspored celija. Glavni meni dobija stavku "Mape": plocice kao na ekranu "Nova igra" sa mini-pregledom mape (crta se na frontendu iz seed-a i polozaja preko istog workera rasporeda; slike se ne cuvaju), imenom, brojem drzava, velicinom, preporucenim brojem igraca, oznakom "Ugradjena" i upozorenjem "Zastarjela"; strelice biraju, Esc vraca nazad. Igranje na izabranoj mapi dolazi sa novim kreiranjem partije (US-10).
+
+.. sreq:: Editor mapa kao zasebna sekcija (moje mape)
+   :id: REQ-SW-585
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-579, REQ-SW-644, REQ-SW-607
+
+   Mape se prave i cuvaju bez partije. Tabela map\_templates (id, name, description, payload\_json, generator\_version, created\_at, updated\_at) cuva sablon MapTemplate v1; ID moje mape u katalogu je "moja-<id>". API: GET /api/maps vraca ugradjene i moje mape (source builtin/custom), GET /api/maps/:id vraca i sablon, POST /api/maps (nova), PUT /api/maps/:id (izmjena), DELETE /api/maps/:id i POST /api/maps/:id/duplicate ("Dupliraj kao moju", ime "<ime> (kopija)"). Ugradjena mapa se ne mijenja i ne brise (403 builtin\_map\_readonly). Editor salje isto tijelo kao kreiranje partije (drzave sa bojama + map { seed, anchors, cityNames, cityCells, decor }) uz ime, opis i predlozenu godinu; backend ga pretvara u sablon (polozaj, gradovi i celije gradova na svakoj teritoriji, kljucevi s<i> i s<i>m<j>), preporuceni broj igraca 1..min(8, broj drzava), i provjerava istim pravilima kao ugradjene mape. Nova igra (REQ-SW-579) prihvata i moju mapu. Frontend: /maps je ekran "Mape" glavnog menija (moje mape prve; Nova mapa, Uredi, Dupliraj, Obrisi uz ConfirmDialog; Enter uredjuje, Delete brise), "Editor mapa" u glavnom meniju vodi na /maps/new, a /maps/:id/edit otvara mapu. Editor je alat preko cijelog ekrana bez ljuske partije: gore ime, oznaka nesacuvanih izmjena, Sacuvaj (Ctrl+S) i Izadji (Esc); lijevo koraci Drzave / Raspored / Gradovi / Dekor / Nacionalnosti (REQ-SW-644) / Scenario (REQ-SW-607) / Pregled (postojece komponente carobnjaka); desno svojstva (ime, opis, godina, brojke, prva prepreka za cuvanje). Stanje nacrta je hook useMapDraft (izdvojen iz starog carobnjaka, koji je uklonjen). Izlaz sa nesacuvanim izmjenama pita za potvrdu. Postojeca mapa moze biti osnova nove mape: ugradjena mapa se otvara u editoru ("Uredi kao novu"), dobija ime "<ime> (izmjena)" i oznaku "Zasnovano na", a cuvanje uvijek pravi novu moju mapu (POST), dok original ostaje netaknut. Moja mapa se cuva na mjestu (PUT) ili preko "Sacuvaj kao novu" (POST, ime "<ime> (izmjena)", otvorena mapa ostaje kako je bila sacuvana); poslije cuvanja nove mape editor nastavlja rad na njoj.
+
+.. sreq:: Rucna (stvarna) geografija mape i cetka u editoru mapa
+   :id: REQ-SW-594
+   :status: In Review
+   :refines: REQ-031
+
+   MapTemplate moze nositi gotovu geografiju: geography { cols, rows, landCells, holders } gdje je holders kljuc rasporeda (s0, s0m1...) za svaku celiju kopna. Takva mapa se ne generise iz seed-a: kreiranje partije upisuje tacno te celije i vlasnike (polozaji drzava su tezista njihovih celija), a gradovi idu na zadate celije. Validacija: celije u mrezi i bez ponavljanja, svaki kljuc je teritorija mape, a povrsina teritorije je tacno broj celija x 100 km². Ugradjena mapa "Balkan 1960" ima stvarnu geografiju (Natural Earth, prenesena iz ranije partije "Balkan 1975"): FNR Jugoslavija kao konfederacija sest republika, NR Bugarska, Kraljevina Grcka, NR Albanija i NR Rumunija; 44 grada na stvarnim mjestima, Dunav i druge rijeke; Grcka bez ostrva. Katalog oznacava takve mape (fixedGeography, cip "Stvarna geografija"), a mini-pregled ih crta kakve jesu. U editoru mapa, korak Raspored za mapu sa rucnom geografijom ima cetku nad celijama: Dodijeli drzavi (pomjera granicu), Dodaj kopno, Napravi more; velicina 1/7/19/37 celija; potez se prikazuje dok traje i primjenjuje se kao jedan korak istorije (Ponisti/Ponovi, Ctrl+Z/Y); Shift + prevlacenje pomjera mapu. Generisani kontinent se dugmetom "Rucno uredjivanje" zamrzava u rucnu geografiju, a "Vrati generator" (uz potvrdu) je odbacuje. Povrsine drzava u nacrtu racunaju se iz celija; brisanje drzave ili clanice pomjera kljuceve celija, a celije obrisane teritorije postaju more. Server pri cuvanju sam racuna povrsine iz celija i odbija nepoznate kljuceve; granica JSON tijela je 5 MB.
+
+.. sreq:: Nove mape sa stvarnom geografijom i pocetna godina od 1. godine
+   :id: REQ-SW-595
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-640
+
+   Katalog ima ugradjene mape sa stvarnom geografijom: Balkan 1960, Balkan 1997 (REQ-SW-640), Srednja Evropa 2000 (Njemacka, Poljska, Ceska, Slovacka, Austrija, Madjarska, Svicarska), Zapadna Evropa 2000 (Francuska, Spanija, Portugal, Belgija, Holandija, Luksemburg, Svicarska), Skandinavija 2000 (Svedska, Norveska, Finska), plus Westeros i Srebrno more; mapa Sjeverna kraljevstva je uklonjena. Stvarne mape pravi alat backend/scripts/maps/buildRealMapPreset.js iz Natural Earth podataka: sinusoidna jednakopovrsinska projekcija, celija od 100 km² pripada drzavi u cijoj granici joj je centar, zadrzava se najveca kopnena cjelina (bez ostrva), mali odvojeni komadi drzave prelaze susjedu, gradovi (stvarne koordinate) idu na najblizu celiju svoje drzave, rijeke i jezera iz Natural Earth su rucni dekor, a sume generator. Konfiguracija (bbox, drzave, ISO, boja, budzet, gradovi; opciono type confederation sa memberStates i lokalnim geojson+match) je JSON u backend/scripts/maps/configs. Pocetna godina partije i mape je od 1 do 2500 (shared/game/startYear.js); tako radi i Westeros (298).
+
+.. sreq:: Nova igra s izabranom mapom iz kataloga
+   :id: REQ-SW-605
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-579, REQ-SW-960
+
+   Na ekranu Mape (katalog) primarni CTA plocice je "Nova igra" (/simulations/new?map=<id>); "Uredi" / "Uredi kao novu" je sekundarno dugme, a Enter na plocici takodje pokrece Novu igru. Wizard nove igre (REQ-SW-579) cita ?map=<id>, unaprijed ucitava sablon i preskace korak izbora mape (naprijed i nazad); traka koraka oznacava Mapu kao zavrsenu i prikazuje ime mape. ?mode= i ?map= mogu zajedno (pocetak na koraku Drzave). resolveMapActions izlaze newGamePath/newGameLabel; resolveWizardStepIndex i resolveInitialWizardStep u newGameWizardUi upravljaju preskokom. Issue #212: ostali ugradjeni scenariji su vidljivi sa zasivljenim karticama i kosom kontrastnom trakom „Uskoro“ preko mini-pregleda u katalogu i pri izboru nove igre (#223). Pločice nemaju akciju pokretanja i preskaču se strelicama. Direktan ?map= na takav scenario vraća na izbor s porukom. Korisnicke mape, postojeci snimci i programski pristup sablonima mogu se koristiti kao i prije. Katalog "Scenariji" u rasporedu lista–pregled (REQ-SW-960): CTA se zove "Pokreni", nedostupni scenariji se mogu izabrati (radnja je neaktivna, uz razlog), a u čarobnjaku se pločice i dalje preskaču.
+
+.. sreq:: Scenario mape (pocetne vojske, odnosi i sporazumi)
+   :id: REQ-SW-606
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-607, REQ-SW-608
+
+   MapTemplate ima opciono polje scenario sa pocetnim uslovima partije, po imenu drzave (drzave, clanice i sama konfederacija). armies: za svaku navedenu drzavu TACAN spisak vojski { name, budgetSharePercent?, personnel?, unitType? }; prazna lista znaci drzavu bez vojske (npr. republike SFRJ), a drzava koje nema u scenariju dobija podrazumijevanu vojsku "Vojska <ime>" kao do sada (mod sa sjedistima ili Full AI). Opciono personnel (50-1500) uz unitType pravi jedinicu van Rezerve pri startu; bez personnel vojske su prazne. Imena vojski su jedinstvena u scenariju (do 60 znakova, najvise 12 vojski po drzavi), a udjeli budzeta su cijeli brojevi 0-100 sa zbirom do 100% po drzavi (upisuju se u udjele budzeta vojski). relations: [{ a, b, value }] pocetni odnos para -100..100 koji zamjenjuje pocetnih -10 susjeda. treaties: [{ kind, a, b, terms? }] sporazumi aktivni od pocetnog poteza, sa istim pravilima trajanja i smjera prolaza kao diplomatske ponude. Pravilo je zajednicko u shared/game/mapScenario.js (normalizeMapScenario, pruneMapScenario, scenarioDefinesArmies); validateMapTemplate ga provjerava za ugradjene i moje mape, pa los scenario daje 400 pri cuvanju. Kreiranje partije iz mape (scenarioApplyService) pravi vojske scenarija u svakom modu (i za rucnu GM drzavu), AI drzavi iz scenarija bez vojske ne dogeneriše vojsku (bootstrapAiState createArmy: false, ali vlada i mandati se pale), zatim upisuje odnose (posle pocetnih odnosa susjeda) i sporazume. Greska scenarija brise partiju kao i ostale pripreme. Editor mapa prenosi scenario osnovne mape pri cuvanju; stavke za preimenovane ili obrisane drzave otpadaju. Uredjivanje scenarija u editoru je REQ-SW-607; scenariji ugradjenih mapa su REQ-SW-608; pravila konfederacije po republici ce prosiriti scenario. Polja armyNames i startingInfrastructure (jednaka infrastruktura) su dio REQ-SW-608.
+
+.. sreq:: Editor mapa - korak Scenario
+   :id: REQ-SW-607
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-585, REQ-SW-644
+
+   Editor mapa (REQ-SW-585) ima korak "Scenario" izmedju Nacionalnosti (REQ-SW-644) i Pregleda. Autor po drzavi, konfederaciji i clanici bira rezim vojski: podrazumijevano (nema unosa u scenario.armies), bez vojske (prazna lista) ili zadate vojske (ime do 60 znakova i opciono udio budzeta 0-100%). Za konfederacije korak prikazuje udio budzeta clanica (contributionPercent iz nacrta drzava). Detaljna KF pravila (UN, limit vojske) nisu dio ovog koraka (zaseban zahtjev). Nacrt scenarija zivi u useMapDraft; preimenovanje drzave/clanice premjesta kljuceve scenarija, a brisanje i syncScenarioToStates uklanjaju nepostojeca imena. Cuvanje salje scenario samo ako nije prazan (isScenarioEmpty). UI: MapEditorScenarioStep, MapEditorScenarioArmyCard, mapScenarioDraftUi.
+
+.. sreq:: Scenariji ugradjenih mapa (prazan start)
+   :id: REQ-SW-608
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-848, REQ-SW-739
+
+   Ugradjene mape Balkan 1960, Srednja Evropa, Zapadna Evropa i Skandinavija nose scenario sa istorijski smislenim pocetnim uslovima. Na pocetku partije nijedna drzava (ni clanica konfederacije) nema vojsku: scenario.armies navodi sve drzave sa praznom listom.     Scenario.armyNames zadaje imena koja AI createArmy bira redom (preko loadPlannedArmyNames / resolveNewArmyName) umjesto generickog "Vojska <drzava>"; ne kreira zapise vojski pri startu. Niko nema fabrike ni univerzitete na startu (ne sjemeju se). startingInfrastructure je isti cijeli broj za sve gradove partije (podrazumijevano 50), pa svi imaju jednaku infrastrukturu. Validacija je u shared/game/mapScenario.js (+ mapScenarioNames.js); primjena jednake infrastrukture u scenarioApplyService. Testovi: builtinMapScenarios.test.js i katalog. Balkan 1960: jedna drzava ima jednu vojsku za cijelu zemlju (armije i korpusi su unutrasnja organizacija te vojske, ne posebne vojske): FNRJ Jugoslovenska narodna armija; republike Teritorijalna odbrana <republike> (kada KF dozvoli vojsku); Bugarska narodna armija; Helenska vojska; Narodna armija Albanije; Rumunska narodna armija. U novoj partiji Balkan 1950 (ranije Balkan 1960, REQ-SW-848) svaka republika počinje s doprinosom od 100% na postojeću osnovicu bruto prihoda poteza (REQ-SW-739): centralizovana FNRJ 1950. (ranije 63% za start 1960). Početni odnosi FNRJ s Grčkom, Albanijom, Bugarskom, Rumunijom i Mađarskom postavljaju se iz scenario.relations preko osnovnih odnosa; scenario ne dodaje sporazume. Ranije kreirane partije ne mijenjaju se.
+
+.. sreq:: Izmisljeni rucno nacrtani kontinent oko Srebrnog mora
+   :id: REQ-SW-628
+   :status: In Review
+   :refines: REQ-031
+
+   Task 27: nova ugradjena mapa "Srebrno more: Carstvo i kraljevine" (id srebrno-more), originalan izmisljeni kontinent umjesto rekreacije tudjeg djela. Geografija je rucno nacrtana u normalizovanim koordinatama (scripts/maps/fantasy/srebrnoMoreGeography.js): obala sa fjordovima na sjeveru, poluostrvom na zapadu, pustinjom na jugu, stepom na istoku i zalivom na jugoistoku, unutrasnje Srebrno more u srcu kontinenta, devet imenovanih rijeka i cetiri jezera. Granice drzava nastaju od rucno postavljenih jezgara (tacka i tezina) uz deterministicko talasanje obale i granica; svaka teritorija je jedan komad. Skripta scripts/maps/buildFantasyMapPreset.js prevodi crtez u heksagone (mreza 120x96, ~565.000 km2) i upisuje presets/maps/srebrno-more.json; igra je ne pokrece. Drzave (fantasy/srebrnoMoreRealms.js): Zlatno Carstvo je konfederacija (carstvo) cije su clanice kraljevine Zlatograd, Primorje, Podgorje i Dubrava; nezavisne su Snježna Krajina, Teokratija Elarion, Kneževina Gvozdena Gora, Kaganat Širokopolje, Republika Zlatni Zaliv i Sultanat Pješčara - 10 teritorija od ~39.000 do ~82.000 km2, svaka sa 4-5 gradova. Scenario: pocetne vojske sa imenima i udjelima budzeta (Carstvo dvije legije, kraljevine po jednu gardu), planirana imena vojski, pocetni odnosi (bliske kraljevine, stara neprijateljstva Carstva sa Pješčarom i Snježnom Krajinom), savez Snježna Krajina-Gvozdena Gora, trgovinski sporazum Carstvo-Zlatni Zaliv, pakt o nenapadanju Širokopolje-Pješčara, pravila kraljevina (najvise jedna vojska, bez sopstvenog clanstva u UN) i jednaka infrastruktura 45. Westeros ostaje u katalogu.
+
+.. sreq:: Scenarij Balkan 1997 (bez Jugoslavije, BiH konfederacija, Madjarska)
+   :id: REQ-SW-640
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-578, REQ-SW-594, REQ-SW-595, REQ-SW-614
+
+   Ugradjena mapa "balkan-1997" (suggestedStartYear 1997) sa stvarnom geografijom: nezavisne drzave bivse Jugoslavije (Slovenija, Hrvatska, Srbija ukljucujuci Kosovo, Crna Gora, Makedonija), BiH kao konfederacija clanica Republika Srpska i Federacija BiH (Dayton / geoBoundaries ADM1 poligoni, Brcko i Posavski koridor 1997 pod RS), plus Madjarska, Bugarska, Grcka, Albanija i Rumunija. Nema FNR/SFR Jugoslavije. Alat buildRealMapPreset.js podrzava type confederation i clanice sa lokalnim geojson+match pored Natural Earth iso[]. Konfiguracija: backend/scripts/maps/configs/balkan-1997.json; entiteti BiH u backend/scripts/maps/data/bih-entities-1997.geojson. Scenario: prazne vojske, planirana imena, infrastruktura 50. Seed backend/scripts/seedBalkan1997.js pravi partiju sa BiH kao igracem (ostale Full AI). Dopuna REQ-SW-578/594/595. Granice: drzave su iz Natural Earth 1:10m (countriesResolution), BiH se crta po drzavnoj granici pa dijeli na entitete (bez rupa i preklapanja), a mjesta uza od celije su imenovane borderFixes u konfiguraciji. Svaka teritorija je tacno jedan povezan komad, bez eksklava (zahtjev korisnika): RS je povezana preko Brckog, Orasje i Odzak su pripojeni RS, Gorazde je spojeno sa Sarajevom, Dubrovnik sa Hrvatskom preko Peljesca, Krf je spojen sa Grckom. RS je vidljivo spojena: nema suzenja od jedne celije izmedju svojih djelova (pomak je po jedna celija). Mapa nema zatvorenih celija mora, jer se crtaju kao krugovi u kopnu: zalivi i moreuzi imaju prolaz na otvoreno more, a Neumski zaliv je kopno (uz spojen Dubrovnik ne moze imati prolaz). Katalog (REQ-SW-578) ucitava izmijenjen preset bez restarta backenda. Broj navedenih gradova jednak je broju koji partija pravi po povrsini (resolveCityCount). Susjedne teritorije imaju razlicite boje. Dekor: granicne rijeke, domaca imena rijeka, Balaton kao izduzeno jezero. Scenario: pocetni odnosi 1997 (procjena za igru); entiteti RS/FBiH smiju samo specijalne jedinice policije do 500 vojnika (armyAllowed true, armyLimit 500, scenario.armies sa personnel 500 / unitType special) i bez prava na UN; BiH (konfederacija) je pocetna UN clanica (scenario.unMembers; Srbija i Crna Gora nisu). Planirana imena vojski: OS BiH, Policija Republike Srpske, Policija Federacije BiH, Vojska Srbije, Vojska Crne Gore, Slovenska/Hrvatska vojska, Armija Republike Makedonije, Bugarska/Rumunska armija, Grcka vojska, Oruzane snage Albanije, Madjarska vojska. AI KF maksimalno opire UN za republike (REQ-SW-614).
+
+.. sreq:: Nacionalnosti u editoru i ugradjenim mapama
+   :id: REQ-SW-644
+   :status: In Review
+   :refines: REQ-031
+
+   Editor mapa ima korak "Nacionalnosti" izmedju Dekora i Scenarija: katalog (naziv, boja), titularna svake drzave, konfederacije i clanice, te po gradu sastav zivih i shema rodjenih sa zbirom; prazna mapa podrazumijeva 100% titularnu vlasnika, a dugme "Napravi po drzavi gdje nedostaje" popunjava katalog samo na izricit klik. Los zbir sprecava cuvanje; nedostajuca titularna samo pocetak partije. Unos grada prati mjesto grada u spisku kroz preimenovanje, a titularna prati preimenovanje drzave. Carobnjak oznacava mapu koja ne moze poceti i pored drzave prikazuje njenu nacionalnost. Izvor podataka ugradjenih mapa je scripts/maps/nationalities/<id>.json (zivi sastav + faktori nataliteta); shema rodjenih = sastav x faktor, normalizovano. applyPresetNationalities.js upisuje blok scenarija, a oba generatora mapa ga ukljucuju. Balkan 1960: FNRJ su Jugosloveni bez vecine, NR BiH Muslimani, manjine po gradu; gradski procenti su procjene uz popise 1961/1956, ne popisne tabele. Balkan 1997: BiH Bosanci i Hercegovci, RS i Srbija Srbi, Federacija Bosnjaci. Ostale ugradjene mape prolaze istu validaciju; Westeros samo minimalno (jedna nacija po drzavi).
+
+.. sreq:: Scenario stateGoals - normalizacija, editor i sjetva
+   :id: REQ-SW-687
+   :status: Finished
+   :refines: REQ-031
+
+   MapTemplate.scenario.stateGoals je zapis po imenu drzave/clanice. Normalize (mapScenario + mapScenarioStateGoals) provjerava kind, prioritet, params (stateName / cityNames / confederationName). Scenario editor (korak Scenario) omogucava CRUD ciljeva. Pri startu partije applyScenarioStateGoals upisuje simulation\_state\_goals (kind, priority, params\_json sa id-jevima, status active\|completed) i za unify\_with dodaje avoid ka KF domacinu cilja. Editor razumije oba formata zapisa (lista ili { goals, goalSchedule }): kartica drzave ima "Ciljevi" / "Ciljevi van rasporeda" i "Raspored po godinama" (periodi sa od/do/napomenom i svojim ciljevima; dodavanje perioda nastavlja posle zadnjeg i kopira njegove ciljeve), a nijedna izmjena ne brise raspored. Preimenovanje drzave mijenja stateName i hostStateName u svim periodima. UI: MapEditorScenarioGoalsCard, MapEditorGoalList, MapEditorGoalRow (UI kit), mapScenarioGoalsUi.
+
+.. sreq:: Istorijski nacionalni ciljevi Balkan 1960 i 1997
+   :id: REQ-SW-688
+   :status: Finished
+   :refines: REQ-031
+   :pominje: REQ-SW-704
+
+   Ugradjene mape balkan-1960 i balkan-1997 imaju istorijski vjerodostojne stateGoals. 1997: npr. RS independence+economic+unify Srbija; Srbija unify RS + protect\_kin + economic + status\_quo; Hrvatska form\_state Herceg Bosna u BiH (fokus Mostar) + protect\_kin + economic + status\_quo; FBiH status\_quo; bez revanshistickih control\_cities na Hrvatsku. 1960 (goalSchedule, REQ-SW-704): do ~1980 republike cuvaju KF (status\_quo + economic); od 1980 HR/MK (i SI) teze nezavisnosti, BiH od 1985 — teznja nije izlazak, vec AI bias dok se uslovi ne steknu (~1990/91); Srbija od 1990 protect\_kin + form\_state RSK (Knin, prioritet 2) pa RS (Banja Luka, prioritet 3), cim se domacin odvaja (teznja >= 70: Hrvatska od 1990, BiH od 1992); susjedi (Madjarska, BG/GR/AL/RO) historical protect\_kin/economic/status\_quo (Rumunija alliance KF). Clanice KF: doprinos 95%, bez UN/vojske. Suverene drzave 1960 (FNRJ, Madjarska, Bugarska, Grcka, Albanija, Rumunija) su pocetne clanice UN. Svi startni budzeti su 0. Knin (srb ~68%) omogucava RSK ustanak.
+
+.. sreq:: Mod mape Nacionalnosti
+   :id: REQ-SW-691
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-690, REQ-SW-696
+
+   Na kartici Mapa, pored prikaza Drzave / Konfederacije, postoji mod Nacionalnosti. Unutar svake drzave (holder) celije se dijele gradovima te drzave tezinskim Voronoi-jem po stanovnistvu (score = dist^2 / population), pa veci grad ima vecu povrsinu; granice opstine ne prelaze granice drzave. Boja celije je vecinska nacionalnost dodijeljenog grada (majorityNationalityId); ako drzava nema gradova, fallback je titularna nacionalnost holdera. Map record na gradove salje majorityNationalityId i population; legenda prikazuje nacionalnosti i boje iz kataloga partije. Mod pomaze pri rucnoj podjeli teritorije (REQ-SW-690). Granice opstina: REQ-SW-696.
+
+.. sreq:: Granice opstina (gradova) na mapi
+   :id: REQ-SW-696
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-691
+
+   Na traci alata mape postoji prekidac "Opstine" koji ukljucuje/iskljucuje crtanje granica teritorija gradova. Teritorija grada je ista podjela kao u etnickom sloju (REQ-SW-691): tezinski Voronoi po stanovnistvu unutar holdera drzave, bez prelaska drzavne granice. Granice se crtaju isprekidanom linijom preko politickog/etnickog sloja (van staticnog kesa), u svim modovima prikaza. Izbor se pamti u localStorage.
+
+.. sreq:: Istorijska promjena imena drzave po godini ili dogadjaju
+   :id: REQ-SW-709
+   :status: In Review
+   :refines: REQ-031
+
+   Scenario mape moze nositi nameSchedule: { "<drzava>": [{ fromYear?, event?, name, armyName?, note? }] } (najvise 8 stavki po drzavi, ime do 80 znakova, bar fromYear ili event). Dogadjaji: independence (drzava vise nije clanica nijedne konfederacije, a bila je na startu), confederation\_membership (država je trenutno članica konfederacije) i federation\_rump (konfederacija ima najvise 2 clanice). Stavka vazi kada su ispunjeni svi njeni uslovi; aktivno ime je zadnja vazeca stavka po redu u listi, a bez vazece stavke ime sa starta (resolveScheduledStateName, shared/game/mapScenarioNameSchedule). Pri startu partije raspored se cuva u simulation\_state\_name\_schedules (sa imenom sa starta). Svakog poteza (faza foreign) i odmah pri prijemu ili povratku mirom (Issue #135) država dobija aktivno ime, za AI države i igrače jednako, osim: kada je trenutno ime rucno promijenjeno (nije ni ime sa starta ni neko ime iz rasporeda) ili kada to ime vec nosi druga drzava. Promjena se upisuje u simulation\_state\_name\_changes i izlazi u hronici. armyName (zadnja vazeca stavka koja ga nosi) preimenuje vojsku drzave koja jos nosi ime iz scenarija (armyNames, "Vojska <ime>" ili ranije armyName rasporeda); vojsku koju je igrac preimenovao ne dira. Vijest u hronici je "state\_renamed" (staro i novo ime). Editor mapa u koraku Scenario ima karticu "Promjena imena" po drzavi/clanici (od godine, dogadjaj, novo ime, napomena). Balkan 1960: FNRJ -> SFR Jugoslavija (1963), SR Jugoslavija (kada ostanu najvise 2 clanice), Srbija i Crna Gora (od 2003 uz isti uslov); NR republike -> SR (1963), pa Republika Slovenija/Hrvatska/Bosna i Hercegovina/Srbija (1990), Republika Makedonija (1991), Republika Crna Gora (1992), a pri ranijem izlasku iz KF odmah "Republika ..."; NR Bugarska -> Republika Bugarska (1990); Kraljevina Grcka -> Grčka Republika (1973); NR Albanija -> NSR Albanija (1976), Republika Albanija (1991); NR Rumunija -> SR Rumunija (1965), Rumunija (1990).
+
+.. sreq:: Istorijski gradovi scenarija - svi imenovani gradovi i istorijska velicina
+   :id: REQ-SW-710
+   :status: In Review
+   :refines: REQ-031
+
+   Kada mapa daje spisak imena gradova teritorije, pri startu partije nastaje svaki imenovani grad (do 40 po teritoriji i najvise koliko teritorija ima celija); broj gradova po povrsini (1 + sqrt(km2/4000), najvise 12) vazi samo kada imena nema ili ih je manje (resolveCityCount, buildCityPlan). Scenario grada moze imati population (istorijski broj stanovnika, cijeli broj 1-50.000.000): to je samo tezina raspodjele stanovnistva drzave (km2 x 3) na gradove; grad bez tezine dobija medijanu zadatih, a bez ijedne tezine vazi stari pad po redu. Prestonica je i dalje prvi grad. Alat backend/scripts/maps/addPresetCities.js dodaje gradove iz scripts/maps/cities/<id>.json u gotovu mapu: projekciju uci iz gradova koji vec postoje (najmanji kvadrati + lokalna korekcija), grad stavlja na najblizu slobodnu celiju svoje teritorije, a sastav i population upisuje u scripts/maps/nationalities/<id>.json (applyPresetNationalities prenosi population u scenario). Balkan 1950 / Balkanika ima 240 gradova. Težine 128 gradova šest jugoslovenskih republika zasnivaju se na popisu 1961. Novi gradovi Nevesinje i Konjic nalaze se na zasebnim ćelijama NR BiH. Issue #689: NR Srbija dobija Prijepolje. Umjesto gomile sandžačkih opština dodaju se veći nedostajući centri: u Srbiji Loznica, Požarevac, Kruševac, Svetozarevo, Prokuplje, Bor i Paraćin (Srbija staje na 40 gradova); zatim Ptuj, Čakovec, Đakovo, Virovitica, Koprivnica, Cazin, Lukavac, Visoko, Kočani, Kavadarci, Pernik, Jambol, Pazardžik, Gabrovo, Katerini, Veria, Halkida, Braila, Buzau, Botošani i Piatra Neamț. Podaci važe pri kreiranju nove partije. Krajina i Slavonija (Knin, Benkovac, Korenica, Vojnic, Glina, Pakrac, Vukovar, Beli Manastir), Bosna (Bijeljina, Zvornik, Doboj, Prijedor, Foca, Brcko, Livno, Siroki Brijeg ...), Vojvodina, Sandzak, Kosovo, Presevska dolina, zapadna Makedonija, Pirin, Egejska Makedonija i Zapadna Trakija, Sjeverni Epir, Erdelj i Dobrudza; sastav po popisima 1956-1961 (procjene za igru). Editor mapa: korak Gradovi ima "Dodaj grad" (do 40 po teritoriji i broja celija) i "Ukloni zadnji grad" (samo preko broja po povrsini); korak Nacionalnosti ima "Istorijski broj stanovnika" po gradu, a pregled gradova u editoru koristi iste tezine kao server.
+
+.. sreq:: Gradovi i ciljevi za partiju u toku (alati)
+   :id: REQ-SW-712
+   :status: In Review
+   :refines: REQ-031
+
+   backend/scripts/addSimulationCities.js <simulationId> <izvor> dodaje gradove iz scripts/maps/cities/<izvor>.json u partiju u toku: drzava grada je ko drzi celiju (opciono zadata zvanicna drzava za granicne gradove), stanovnici dolaze od postojecih gradova iste drzave (90% nezaposlenih + najvise 5% stanovnika, vise iz bliskih gradova), pa ukupno stanovnistvo ostaje isto; sastav i shema rodjenih po izvoru, infrastruktura 75% medijane drzave, obrazovanje kao kod donora. backend/scripts/setSimulationGoals.js <simulationId> <izvor> postavlja nacionalne ciljeve AI drzava iz scripts/maps/goals/<izvor>.json (ista validacija kao scenario; drzava igraca se preskace; raspored se brise). Oba alata bez --apply samo ispisuju plan, a sa --apply prave kopiju baze u data/backups i upisuju u jednoj transakciji. Primijenjeno na partiju SIMULA (Balkan 1997, 2011): 148 gradova (izvor balkan-1997-live, popisi oko 2011) i ciljevi balkan-1997-2011.
+
+.. sreq:: Promjena boje drzave na mapi po godini ili dogadjaju
+   :id: REQ-SW-743
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-709
+
+   Issue #66. Issue #196: u Balkan 1960 Slovenija po izlasku dobija svijetloplavu boju, razlicitu od tirkizne RSK. Za snimke sa starim rasporedom alat ponovo ucitava pravila scenarija i mijenja samo automatsku boju; rucni izbor ostaje. Scenario mape moze nositi colorSchedule: { "<drzava>": [{ fromYear?, event?, color, note? }] } (najvise 8 stavki po drzavi, color je #rrggbb, bar fromYear ili event). Dogadjaji i uslovi su isti kao kod istorijskih imena (REQ-SW-709): independence (drzava vise nije clanica konfederacije, a bila je na startu), confederation\_membership i federation\_rump. Aktivna boja je zadnja vazeca stavka po redu (resolveScheduledStateColor, shared/game/mapScenarioColorSchedule), bez nje boja sa starta. Pri startu partije raspored se cuva u simulation\_state\_color\_schedules (boja i clanstvo sa starta), a svakog poteza (faza foreign, poslije promjene imena) drzava dobija aktivnu boju upisom u simulation\_states.color, pa se boja cuva u snimku partije i mapa je vraca. Raspored pamti i applied\_color, zadnju boju koju je sam upisao (na startu boja scenarija) i color\_manual: kada igrac kroz izmjenu drzave (updateSimulationState) stvarno promijeni boju, color\_manual = 1 i raspored tu drzavu vise ne dira, ni kada se igrac vrati na zadnju automatsku boju. Bez oznake (stare partije, default 0) boja se mijenja samo dok je trenutna boja jednaka applied\_color. Stare partije nemaju redove u novoj tabeli (CREATE TABLE IF NOT EXISTS) i ostaju nepromijenjene. Editor mapa u koraku Scenario ima karticu "Promjena boje" po drzavi/clanici (od godine, dogadjaj, boja, napomena); preimenovanje drzave pomjera i njene stavke. Balkan 1960: svaka republika SFRJ pri izlasku iz federacije dobija samostalnu boju (Slovenija #2aa198, Hrvatska #4b44a8, Bosna i Hercegovina #d9b73a, Srbija #b3365a, Crna Gora #7c4a1e, Makedonija #e07bb0). Za partiju u toku (simulacija 253) skripta backend/scripts/addSimulationColorSchedule.js (bez --apply samo plan; sa --apply kopija baze, pa upis pravila i odmah primjena na republike koje su vec izasle u JEDNOJ transakciji) dodaje ista pravila; pocetna boja je boja scenarija iz presets, a republika ciju je boju igrac rucno promijenio (razlicita od boje scenarija) se ne dira. Povratak mirom odmah preračunava automatsku boju republike po rasporedu, u istoj transakciji kao vraćanje članstva (Issue #131).
+
+.. sreq:: Istorijski nazivi snaga republika po periodu (Balkan 1960)
+   :id: REQ-SW-750
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-608, REQ-SW-709
+
+   Issue #100. Dopuna REQ-SW-608 i REQ-SW-709. Ime nove vojske koju AI formira (loadPlannedArmyNames) za drzavu sa rasporedom imena uzima se iz simulation\_state\_name\_schedules, a ne iz scenario.armyNames po trenutnom imenu drzave (koje se poslije promjene imena, npr. NR -> SR Hrvatska 1963, vise ne poklapa sa kljucem scenarija): prvo armyName aktuelnog perioda (zadnja vazeca stavka rasporeda koja ga nosi), pa imena sa starta bez generickog "Vojska <ime sa starta>"; tek bez rasporeda vazi stari put (scenario.armyNames po imenu) i genericko "Vojska <ime>". Vojska koja se automatski preimenuje po rasporedu (scheduleOwnedArmyNames) je ona sa imenom iz armyNames, armyName stavki ili "Vojska <ime>" za ime sa starta, trenutno ime i svako ime iz rasporeda; rucno ime igraca ostaje. Balkan 1960: osnovna formacija republike SFRJ do 1969 je "Narodna milicija <republike>", od 1969 "Teritorijalna odbrana SR <republike>", zatim TO Republike (Slovenija, Hrvatska, Srbija 1990; Makedonija 1991; BiH i Crna Gora 1992), a pri izlasku iz federacije prava vojska (Slovenska vojska, Hrvatska vojska, ARBiH, Vojska Srbije, Vojska Crne Gore, Armija Republike Makedonije). Jednokratna popravka podataka (repairBalkanArmyNameEras, marker u armiskop\_data\_migrations) upisuje novi raspored u postojece partije mape Balkan 1960 i zadrzava ranija imena vojske u base\_army\_names.
+
+.. sreq:: Cilj Hrvatske za Herceg Bosnu u scenariju Balkan 1960
+   :id: REQ-SW-809
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-705
+
+   Issue #192. Cilj form\_state Herceg Bosna u BiH sa fokusom na Mostar, Široki Brijeg i Livno ostaje u rasporedu AI Hrvatske od 1990. i poslije 1995. Koristi postojeće uslove i kriterij ispunjenja iz REQ-SW-705. U BALKANICI se cilj dodaje postojećem snimku i rasporedu Hrvatske uz očuvanje drugih ciljeva i njihovih statusa.
+
+.. sreq:: Scenario Balkan 1950 - start 1950, puni doprinos i univerziteti pod KF
+   :id: REQ-SW-848
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-739, REQ-SW-813, REQ-SW-672, REQ-SW-750, REQ-SW-754
+
+   Issue #327. Ugradjeni scenario Balkan 1960 je preimenovan u "Balkan 1950" (id balkan-1950, fajl presets/maps/balkan-1950.json, suggestedStartYear 1950). (1) Rasporedi koji su pocinjali 1960 (stanceSchedule clanica KF i goalSchedule drzava) produzeni su unazad i pocinju 1950; kasnije istorijske godine (1963, 1967, 1969, 1974, 1990 ...) se ne pomjeraju. NR Rumunija dobija raspon 1950-1959 (Informbiro: bez saveza sa FNRJ), a raspon od 1960 ostaje kakav je bio. (2) Pocetne clanice UN su FNR Jugoslavija i Kraljevina Grcka; Albanija, Bugarska, Madjarska i Rumunija nisu u UN na startu (istorijski ulaze 1955) i clanstvo traze kroz UN u igri. (3) Svih sest republika FNRJ pocinje s doprinosom 100% bruto prihoda (REQ-SW-739, minus u kasi Spoljne obaveze je namjeran) i (4) s universityControl "federal" (REQ-SW-813) iz scenario.confederationRules; raspored stava ne nosi universityControl pa ga ne vraca na "guided". (5) Stari id "balkan-1960" i ime "Balkan 1960" (simulations.map\_name postojecih partija) i dalje vode na isti scenario (getMapTemplate i findMapTemplateByName u mapCatalogService). Jednokratne popravke (REQ-SW-672, REQ-SW-750, REQ-SW-754) zadrzavaju svoje id markere i prepoznaju i staro i novo ime, pa se ne primjenjuju ponovo. Postojece partije se ne mijenjaju. Imena drzava (npr. Madjarska) ostaju ista da se ne promijeni planiranje vojski AI u postojecim partijama.
+
+.. sreq:: Scenario Balkanika - podrazumijevani start 1945
+   :id: REQ-SW-1245
+   :status: In Review
+   :refines: REQ-031
+
+   Issue #618. Ugradjeni scenario "Balkan 1950" se prikazuje kao "Balkanika" (id balkan-1950 i fajl presets/maps/balkan-1950.json ostaju zbog postojecih partija i jednokratnih popravki), suggestedStartYear je 1945 pa carobnjak nove igre podrazumijevano nudi 1945. (1) Rasporedi koji su pocinjali 1950 (stanceSchedule clanica KF, goalSchedule drzava i confederationPolicy FNRJ) pocinju 1945; kasnije istorijske godine se ne pomjeraju. (2) Pocetni odnosi FNRJ odgovaraju 1945: prije razlaza sa Informbiroom (Albanija +45, Bugarska +25, Rumunija +15) i uz gradjanski rat u Grckoj (Grcka -20); Madjarska ostaje -20. Clanice UN na startu su osnivacice FNRJ i Grcka. (3) Imena drzava i kljucevi scenarija (FNR Jugoslavija, NR republike, NR Bugarska, NR Albanija, NR Rumunija) ostaju isti. (4) simulations.map\_name "Balkan 1950" i "Balkan 1960" starih partija vodi na isti scenario (LEGACY\_TEMPLATE\_IDS u mapCatalogService); memberWeaponLimitSchema i stateNameScheduleRepair prepoznaju i ime "Balkanika", a postojece partije u bazi se ne mijenjaju. Pravila igre vezana za godinu starta (npr. TO godinu dana poslije starta, puls ustupaka KF svake druge godine od starta) se ne mijenjaju.
+
+.. sreq:: Legenda Nacionalnosti prikazuje površinu u km²
+   :id: REQ-SW-1020
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-691
+
+   Issue #515. U modu mape Nacionalnosti (REQ-SW-691) legenda uz svaku nacionalnost prikazuje površinu u km² izračunatu kao broj ćelija te nacionalnosti puta površina ćelije mape (map.cellKm2), a ne sam broj ćelija. buildLegendEntries prima cellKm2 (useMapScene prosljeđuje record.map.cellKm2), pa je mjera ista kao u prikazu Države, gdje km² dolazi iz territoryKm2. Ako cellKm2 nedostaje ili nije pozitivan broj (stare mape), koristi se podrazumijevana površina ćelije MAP\_CELL\_KM2, bez NaN i bez pražnjenja legende. Nacionalnosti bez ćelija se ne prikazuju. Prikazi Države i Konfederacije se ne mijenjaju.
+
+.. sreq:: Okvir, alatna traka i paneli editora mapa u Atlasu
+   :id: REQ-SW-1060
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-585, REQ-SW-594
+
+   Issue #487 (epik #466). Dopuna REQ-SW-585 i REQ-SW-594 za varijantu Atlas; kod razlike važi ovaj zahtjev. Novi i postojeći scenario se otvaraju iz kataloga "Scenariji" kroz postojeće rute /maps/new i /maps/:mapId/edit, a editor je uvijek u varijanti Atlas, preko cijelog ekrana i bez okvira partije. Gornja traka ima putanju "Scenariji / Editor mapa" (link nazad u katalog prolazi istu provjeru nesačuvanih izmjena kao "Izađi"), ime mape kao jedini naslov h1 (dugo ime se skraćuje, puno je u title), napomenu "Zasnovano na „…“" za ugrađenu osnovu, status čuvanja tekstom ("Još nije sačuvana", "Nesačuvane izmjene", "Čuvanje…", "Čuvanje nije uspjelo", "Sačuvano"), "Sačuvaj" (Ctrl+S) kao jedinu primarnu radnju ekrana, "Sačuvaj kao novu" za moju mapu i "Izađi" (Esc). Lijeva alatna traka grupiše postojećih sedam koraka: "Slojevi mape" (Države, Raspored, Gradovi, Dekor), "Scenario" (Nacionalnosti, Scenario) i "Provjera" (Pregled). Izabrani korak ima punu ivicu, podlogu i popunjen broj, uz aria-current. Dok države nisu ispravne ostali koraci su zaključani, a razlog piše ispod trake, ne samo u title. Platno ima naslov izabranog koraka (h2) i kratko objašnjenje; korak "Države" više ne ponavlja svoj naslov. Desni panel "Svojstva mape" ima ime, opis i predloženu godinu (FormField), brojke mape i stanje spremnosti za čuvanje. Panel ručne geografije ima grupe "Alat četke" i "Veličina četke" kao radio grupe, teritoriju četke i istoriju ("Poništi" Ctrl+Z, "Ponovi" Ctrl+Y, "Vrati generator"); traka rasporeda ima iste radnje istorije i status računanja granica. Tekst okvira, koraka i panela ima dijakritike. Boje samo kroz --ui-\* tokene (boje država ostaju iz podataka), pa Standardna i Roza tema rade bez posebnih pravila; izbor nema bočnu traku nego punu ivicu. Uzak desktop: do 1440 px uže kolone, do 1200 px panel svojstava ide ispod platna, do 1000 px panel četke i spisak država idu ispod mape, do 900 px alatna traka je red iznad platna; ništa se ne sakriva. Format sačuvane mape (MapTemplate v1), API /api/maps i mapne operacije koraka se ne mijenjaju.
+
+.. sreq:: Stanja forme, čuvanje, greške, tastatura i potvrde editora mapa
+   :id: REQ-SW-1061
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-585
+
+   Issue #487 (epik #466). Dopuna REQ-SW-585; kod razlike važi ovaj zahtjev. "Sačuvaj" ostaje dostupno i kad mapa ima prepreku: pritisak (ili Ctrl+S) ne šalje zahtjev nego ispod gornje trake prikazuje prvu prepreku sa radnjom koja vodi na mjesto ispravke ("Otvori korak „Države“", „Gradovi“ ili „Nacionalnosti“, ili fokus na polje imena ili godine). Poruka prati nacrt: kad se prepreka ispravi poruka nestaje, a ako ostane druga prepreka prikazuje nju. Prepreke idu redom: najmanje dvije države, popunjene države, teritorija, isto ime dva grada, raspored koji se još računa, ime mape, zatim nacionalnosti; upisana predložena početna godina mora biti cijeli broj od 1 do 2500 (ista granica kao na backendu; prazno polje je dozvoljeno i backend uzima podrazumijevanu godinu). Polje imena dobija grešku i aria-invalid tek poslije pokušaja čuvanja bez imena; godina pokazuje grešku uz polje čim je neispravna. Ime i opis pokazuju broj znakova prema granici (80 i 400). Panel svojstava stalno piše "Mapa je spremna za čuvanje." ili "Prije čuvanja: …" sa istom radnjom. Dok čuvanje traje dugme je zauzeto ("Čuvanje…"), a drugi zahtjev se ne šalje. Uspjeh se najavljuje kao status ("Mapa „…“ je sačuvana."), a greška servera kao upozorenje koje kaže da su izmjene i dalje u editoru i nudi ponovni pokušaj; poruka se može zatvoriti. Mapa koja se ne učita ima "Pokušaj ponovo" i "Nazad na scenarije". Tastatura: Tab ulazi na izabrani korak alatne trake, strelice, Home i End pomjeraju fokus po dostupnim koracima, Enter ili razmak otvara korak; radnja iz poruke koja otvara korak premješta fokus na naslov platna. Esc u polju samo skida fokus, sljedeći Esc traži izlaz, držana tipka ne izlazi, a otvoren dijalog ima prednost. Potvrde: izlaz sa nesačuvanim izmjenama ("Izaći bez čuvanja?", različit tekst za novu i sačuvanu mapu), brisanje popunjene države ("Obrisati državu „…“?", uz napomenu da ćelije ručne geografije postaju more) i "Vratiti generisani kontinent?". Zatvaranje kartice sa nesačuvanim izmjenama traži potvrdu pregledača. Backend i format sačuvane mape se ne mijenjaju.
+
+.. sreq:: Nazad i Naprijed pregledača u editoru mapa traže potvrdu
+   :id: REQ-SW-1201
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-585, REQ-SW-1061
+
+   Issue #574. Dopuna REQ-SW-585 i REQ-SW-1061. Svaki izlaz iz editora sa nesačuvanim izmjenama otvara istu potvrdu "Izaći bez čuvanja?": "Izađi", putanja, Esc, te Nazad i Naprijed pregledača (i Alt+strelica, dugme miša i skok preko više unosa). Dok igrač ne potvrdi, editor ostaje montiran: odustajanje zadržava sadržaj, korak, istoriju poništavanja i fokus, a adresa i historija pregledača ostaju iste, bez novih unosa i bez gubitka unosa za Naprijed. Potvrda nastavlja baš traženi korak. Ponovljeno Nazad dok je potvrda otvorena ne izlazi. Ako čuvanje uspije dok je potvrda otvorena, a nema novih izmjena, potvrda se zatvara; dok čuvanje traje potvrda kaže da ishod nije poznat. Izmjena je samo ono što je igrač unio: netaknuta otvorena mapa (moja, ugrađena ili prazna nova) je čista i prije nego što se raspored izračuna i izlazi bez potvrde, a izmjena unesena prije prvog računanja rasporeda ostaje nesačuvana. Položaji koje dopuni generator nisu izmjena. Rutiranje aplikacije (BrowserRouter) se ne mijenja.
+
+.. sreq:: Unos tokom čuvanja u editoru mapa se ne gubi
+   :id: REQ-SW-1202
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-585, REQ-SW-1061, REQ-SW-1201
+
+   Issue #575. Dopuna REQ-SW-585 i REQ-SW-1061. Uređivanje je dozvoljeno i dok čuvanje traje, za novu mapu, "Sačuvaj kao novu", ugrađenu osnovu i postojeću mapu. Sačuvano je samo ono što je poslato; kasniji unos ostaje u editoru kao nesačuvana izmjena, a poruka o uspjehu tada dodaje "Izmjene unesene dok je čuvanje trajalo još nisu sačuvane (Ctrl+S).". Kad nova mapa ili kopija dobije svoj ID, adresa prelazi na /maps/:mapId/edit zamjenom istog unosa historije, bez ponovnog montiranja editora i bez učitavanja mape: ostaju unos, korak, fokus, poruka i istorija poništavanja, potvrda izlaza (REQ-SW-1201) se ne otvara, a sljedeće "Sačuvaj" mijenja tu mapu (PUT). Kopija preuzima ime "<ime> (izmjena)", osim ako je igrač u međuvremenu promijenio ime. Neuspješan zahtjev ostavlja sav unos i otvorenu mapu. Dok zahtjev traje drugi se ne šalje. Ako igrač potvrdi izlaz dok čuvanje traje, kasni odgovor ga ne vraća u editor. Sadržaj mape se ne drži u historiji pregledača, pa osvježena stranica čita posljednju sačuvanu verziju sa servera. Backend i format sačuvane mape se ne mijenjaju.
+
+.. sreq:: Mapa se čuva i sa koraka Države, a čuvanje sačeka raspored
+   :id: REQ-SW-1217
+   :status: In Review
+   :refines: REQ-031
+   :pominje: REQ-SW-1061, REQ-SW-1202
+
+   Issue #590. Dopuna REQ-SW-1061 i REQ-SW-1202; kod razlike važi ovaj zahtjev. Raspored koji se još računa nije prepreka za čuvanje. Na koraku "Države" raspored se i dalje ne računa pri svakoj izmjeni; "Sačuvaj" (i "Sačuvaj kao novu", Ctrl+S) ga tada zatraži, dugme pokazuje "Čuvanje…", a zahtjev se šalje tek kad je raspored izračunat i dopunjeni položaji država upisani u nacrt, sa nacrtom kakav je u tom trenutku (i unosom tokom čekanja). Za novu, ugrađenu i postojeću mapu važi isto, i dok čekanje traje drugi zahtjev se ne šalje. Stvarna prepreka (ime, države, gradovi, nacionalnosti) javlja se odmah, i kad nastane tokom čekanja, bez slanja. Greška računanja ili pad pozadinskog radnika završava čekanje porukom "Mapa nije sačuvana. …" i nacrt ostaje; ispravljena mapa se može sačuvati. Panel svojstava, kad prepreke nema a raspored nije izračunat, kaže "Mapa je spremna za čuvanje. Raspored se izračuna pri čuvanju." Poslije čuvanja korak "Države" opet ne računa raspored pri svakoj izmjeni.

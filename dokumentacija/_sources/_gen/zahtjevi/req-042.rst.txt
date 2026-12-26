@@ -1,0 +1,116 @@
+REQ-042 · Nove bitke (susret jedinica) i vazduhoplovne baze
+===========================================================
+
+.. req:: Nove bitke (susret jedinica) i vazduhoplovne baze
+   :id: REQ-042
+   :status: In Review
+   :layout: zahtjev
+
+   Bitka nastaje automatski kada se jedinice drzava u ratu nadju na oko 30 km jedna od druge i dobija automatsko ime koje se moze mijenjati. Druge jedinice joj se pridruzuju kada dodju u njen radijus, a avijacija samo na izricito naredjenje, ako je bitka u dometu njene baze (grad ili izgradjena vazduhoplovna baza). Bitka se obracunava jednom rundom po potezu postojecim pravilima i ne mijenja teritoriju. Bitka se zavrsava kada napadac padne na 40% ili branilac na 25% snage, a porazena strana se prinudno povlaci bar 50 km preko svoje teritorije. Opkoljene jedinice se probijaju uz velike gubitke. Grad pada kada neprijatelj udje u njegov radijus, a u njemu nema branilaca.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Nastanak bitke susreta, pridruzivanje i ime bitke
+   :id: REQ-SW-353
+   :status: In Review
+   :refines: REQ-042
+   :pominje: REQ-SW-538
+
+   Posle svakog od 12 koraka kretanja (resolveBattleContacts) aktivne kopnene jedinice sa naoruzanjem dvije drzave u aktivnom ratu bez primirja, na rastojanju do contactKm (30 km, oko 3 celije), pokrecu bitku. Parovi se obradjuju od najblizeg; centar bitke je celija izmedju para (map\_center\_cell), a ucesnici su sve naoruzane jedinice strana tog rata u radijusu bitke koje nisu vec angazovane ni u povlacenju ni u rezervnom sastavu: kopnene u battleRadiusKm (30 km), avijacija i helikopteri kada je centar u airBaseRadiusKm njihove baze (REQ-SW-538); staju i cekaju obracun. Branilac je strana koja drzi celiju centra, napadac druga. Jedinica koja kasnije udje u taj radijus automatski se pridruzuje (naredjenje "Pridruzi se bici" / "Ukljuci u bitku" ostaje za rucni ulazak u istom potezu). Strane rata ukljucuju clanice konfederacija. Bitka se upisuje sa origin = 'contact', bez km2 fronta i zaledja, a ime je "Bitka kod <najblizi grad>" uz rimski broj kada se ime ponavlja ("Bitka kod Lipice II"). Ime se mijenja preko PATCH /simulations/:id/wars/:warId/battles/:battleId (igrac u ratu). Hladjenje od 3 poteza i rezervacija granice ne vaze za bitke susreta.
+
+.. sreq:: Obracun i kraj bitke susreta po pragovima snage
+   :id: REQ-SW-354
+   :status: In Review
+   :refines: REQ-042
+
+   Bitka susreta ima jednu rundu po potezu postojecim obracunom (kategorije, matrica dejstva, sreca, raspodjela gubitaka, puske i gubici u ljudima); predlog i odobravanje runde ostaju, a bitka nastala u potezu N ima prvu rundu u potezu N+1 (runde idu prije kretanja). Runda ne pomjera front i ne mijenja teritoriju. Jedinica sa naredjenjem "Garnizon" u radijusu grada (cityRadiusKm) ulazi u rundu sa DEF vecim za garrisonDefenseBonus (20%). Referentna snaga strane (ref\_attacker\_points, ref\_defender\_points) je zbir borbenih poena pri ulasku, uvecan za snagu svakog pojacanja u trenutku ulaska. Posle runde napadac gubi na snazi <= attackerBreakRatio (40%) referentne, branilac na <= defenderBreakRatio (25%); ako padnu oba praga gubi strana sa manjim odnosom (resolveContactBattleLoser). Bitka se zavrsava i kada jedna strana nema vise jedinica (povlacenje ili unistenje). Rucni zavrsetak ("conclude") za bitku susreta vraca 409 contact\_battle\_conclusion. Zavrsena bitka biljezi loser\_role, ishod i razlog (attacker\_broken, defender\_broken, attacker\_withdrawal, defender\_withdrawal).
+
+.. sreq:: Pad grada kretanjem
+   :id: REQ-SW-355
+   :status: In Review
+   :refines: REQ-042
+   :pominje: REQ-SW-130, REQ-SW-536
+
+   Posle svakog koraka kretanja grad prelazi neprijatelju (resolveCityFalls) kada je aktivna kopnena jedinica sa ljudima drzave u ratu sa drzaocem grada u radijusu grada (cityRadiusKm, 10 km = 1 celija), a u istom radijusu nema jedinica drzava u ratu sa osvajacem. Jedinice u povlacenju ne zauzimaju i ne brane. Konfederacija zauzima za svoju clanicu, UN ne zauzima. Okupacija i uskladjivanje gradova idu postojecim pravilima (REQ-SW-130). Jedinice u rezervnom sastavu na palom gradu se evakuisu po REQ-SW-536.
+
+.. sreq:: Prinudno povlacenje i proboj iz okruzenja
+   :id: REQ-SW-356
+   :status: In Review
+   :refines: REQ-042
+
+   Sve jedinice porazene strane dobijaju naredjenje "Povlacenje" sa forced = true, koje se ne moze otkazati ni promijeniti dok jedinica ne stigne (izmjena vraca 400). Cilj (resolveRetreatPlan) je najbliza celija koju drzi ta drzava ili njen saveznik, udaljena bar retreatKm (50 km) od centra bitke, do koje se ide samo preko te teritorije. Jedinica u povlacenju ne zauzima teritoriju i ne pokrece niti ulazi u bitke. Opkoljena jedinica (do ostatka svoje teritorije nema puta preko nje) probija se najkracim putem preko bilo kojeg kopna do najblize svoje celije van dzepa i gubi breakoutLossRatio (30%) ljudi i svakog naoruzanja; ako drzava nema teritoriju, jedinica gubi sve. Ako je sva teritorija drzave u dometu, jedinica ide na najdalju dostupnu svoju celiju. Dobrovoljno povlacenje iz bitke susreta daje isti cilj bez prinude, a opkoljenoj jedinici se odbija (409 unit\_encircled). Pobjednicka strana ostaje na mjestu i od sledeceg koraka nastavlja svoja naredjenja.
+
+.. sreq:: Vazduhoplovne baze i avijacija u bitci
+   :id: REQ-SW-357
+   :status: In Review
+   :refines: REQ-042
+   :pominje: REQ-SW-538
+
+   Svaki grad je baza avijacije. Drzava gradi vazduhoplovnu bazu na svojoj celiji van grada (POST /simulations/:id/air-bases, { stateId, cell }; tabela simulation\_air\_bases) za 120.000 EUR iz vojne kase (rashod air\_base\_construction), a odrzavanje je 3.000 EUR po potezu po bazi (air\_base\_upkeep). Baza na okupiranoj celiji prelazi drzavi koja drzi celiju. Grad i baza imaju isti domet airBaseRadiusKm (150 km, oko 14 celija). Avijacija i helikopteri ulaze u bitku automatski kada je centar bitke u dometu njihove baze (REQ-SW-538); naredjenje "Ukljuci u bitku" i dalje odmah ukljucuje u istom potezu (inace 400 van dometa). "Premjesti u bazu" prima grad ili vazduhoplovnu bazu svoje drzave (targetCityId ili targetBaseId). Mapa crta baze (romb u boji drzave), domet baza na nivou Detalj i uvijek domet baze izabrane avijacije, a dugme "Gradi vazduhoplovnu bazu" ukljucuje izbor celije sa potvrdom cijene. Odgovor mape ima airBases i battleRules.
+
+.. sreq:: Pravila bitaka po simulaciji
+   :id: REQ-SW-358
+   :status: In Review
+   :refines: REQ-042
+
+   Pravila bitaka su JSON u simulations.battle\_rules, normalizovana i ogranicena (normalizeBattleRules): contactKm 30, battleRadiusKm 30, cityRadiusKm 10, airBaseRadiusKm 150, attackerBreakRatio 0.4, defenderBreakRatio 0.25, retreatKm 50, breakoutLossRatio 0.3, garrisonDefenseBonus 0.2; bez zapisa vaze podrazumijevana. Citaju se preko GET /simulations/:id/battle-rules, a mijenjaju preko PUT (samo poslata polja; u multiplayeru zabranjeno). Stranica "Ratovi i bitke" ima panel "Pravila bitaka" sa izmjenom van multiplayera. Radijusi na mapi se crtaju iz ovih pravila.
+
+.. sreq:: Prelaz sa wizard bitaka na bitke susreta
+   :id: REQ-SW-359
+   :status: In Review
+   :refines: REQ-042
+
+   Wizard bitke, izbor dijela granice, rezervacija granice, rucno pojacanje i "km2 u bitci" uklanjaju se iz UI-a i API-ja (nema HTTP ruta za kreiranje bitke i pojacanje). Jednokratna migracija contact-battles-v1 pri pokretanju servera, uz backup baze ako ima sta da se zatvori, zatvara sve aktivne bitke starog modela razlogom battle\_reform uz zadrzanu teritoriju fronta i upisuje oznaku u armiskop\_data\_migrations.
+
+.. sreq:: Stranice rata i bitke za bitke susreta
+   :id: REQ-SW-360
+   :status: In Review
+   :refines: REQ-042
+
+   Stranice Ratovi i Bitka ostaju. Kartica bitke susreta nema km2 ni front. Detalj bitke susreta pokazuje snagu svake strane prema referentnoj i pragu poraza, mapu okoline (centar bitke, radijus i ucesnici istaknuti okvirom), runde, gubitke i porazenu stranu; pojacanja dolaze kretanjem na mapi, a ostaju povlacenje jedinica i promjena imena bitke. Rucni zavrsetak sa prenosom teritorije se ne nudi za bitku susreta.
+
+.. sreq:: Ispravke bitaka susreta (avijacija, pad grada, povlacenje, hronika)
+   :id: REQ-SW-454
+   :status: In Review
+   :refines: REQ-042
+
+   Avijacija uvijek ostaje u bazi: ne dobija prinudno ni dobrovoljno povlacenje i nikada se ne krece kopnom (mijenja samo bazu). Grad brane samo naoruzane kopnene jedinice koje mogu zapoceti bitku susreta, pa avijacija i nenaoruzane jedinice u radijusu grada ne sprecavaju njegov pad. Naredjenje "Povlacenje" sa mape angazovanoj jedinici daje dobrovoljno povlacenje iz bitke (cilj bar retreatKm od centra samo preko svoje i saveznicke teritorije; opkoljenoj jedinici se odbija), a neangazovane jedinice dobijaju zadati cilj. Hronika ishode bitke susreta attacker\_won i defender\_won prijavljuje kao prevagu napadaca odnosno branioca.
+
+.. sreq:: Evakuacija rezervnog sastava pri padu grada
+   :id: REQ-SW-536
+   :status: In Review
+   :refines: REQ-042
+   :pominje: REQ-SW-355
+
+   Kada grad padne (resolveCityFalls / REQ-SW-355), svaka jedinica u rezervnom sastavu (zona formation, ukljucujuci ulazak/izlazak) na celiji tog grada koja pripada gubitnickoj strani (drzava koja je drzala grad ili njene ownStates) pretrpi gubitak od 50% ljudstva i naoruzanja (uništeno, ne prenosi se napadacu), odmah se aktivira (formation\_status se brise bez 2-poteznog prelaza) i premjesta u najblizi neokupirani grad svojih drzava (holder == zvanicni vlasnik grada, holder u ownStates, iskljucujuci pali grad). Ako takvog grada nema, ide u najblizi grad koji jos drzi (holder u ownStates); ako ni toga nema, ostaje bez celije (kao bez polozaja). Naredjenje se brise. Rezervni sastav i dalje ne brani grad (canFight samo aktivne naoruzane kopnene).
+
+.. sreq:: Automatsko pridruzivanje svih jedinica u krugu bitke
+   :id: REQ-SW-538
+   :status: In Review
+   :refines: REQ-042
+
+   Sve naoruzane aktivne jedinice strane rata koje se nadju u krugu bitke automatski ulaze u tu bitku (pri nastanku i kasnije pri kretanju): kopnene u battleRadiusKm od centra, avijacija i helikopteri kada je centar u airBaseRadiusKm njihove baze. Ne ulaze jedinice u povlacenju, rezervnom sastavu, bez naoruzanja ili vec angazovane. Rucno "Pridruzi se bici" / "Ukljuci u bitku" ostaje za ulazak u istom potezu bez cekanja sledeceg koraka kretanja. Ovo zamjenjuje ranije pravilo da avijacija ulazi samo izricitim naredjenjem.
+
+.. sreq:: Evakuacija vazduhoplovstva pri padu grada i gubitku baze
+   :id: REQ-SW-567
+   :status: In Review
+   :refines: REQ-042
+   :pominje: REQ-SW-536, REQ-SW-357
+
+   Kada grad padne ili neprijatelj zauzme celiju vazduhoplovne baze, sve avijacijske i helikopterske jedinice (isBaseBound) gubitnicke strane (ownStates bivseg drzaoca) koje jos stoje na toj celiji — ukljucujuci aktivne, ne samo rezervni sastav — trpe isti gubitak od 50% ljudstva i naoruzanja kao pri evakuaciji rezervnog sastava (REQ-SW-536), gube naredjenje i premjestaju se u najblizi neokupirani grad svojih drzava; ako ga nema, u najblizi grad koji jos drze; ako ni toga, u najblizu vazduhoplovnu bazu koju jos drze (holder u ownStates). Ako nema ni odredista, ostaju bez celije. Vlasnistvo same baze i dalje prelazi okupatoru (REQ-SW-357); neprijateljsko vazduhoplovstvo ne smije ostati u okupiranom gradu ni na izgubljenoj bazi. Rezervni sastav avijacije na palom gradu i dalje prvo obradjuje REQ-SW-536; ovo pokriva jedinice koje ostanu na celiji posle toga.
+
+.. sreq:: Susret gerile i vojske domacina (okrsaj bez rata)
+   :id: REQ-SW-699
+   :status: In Review
+   :refines: REQ-042
+
+   Gerilska jedinica ulazi u bitku samo kada stoji na istoj celiji kao neprijateljska jedinica: u ratu je za par u kojem je bar jedna gerilska rastojanje susreta 0 km, a gerilska jedinica se pridruzuje bitci samo ako stoji na celiji centra bitke (battleContact). Bez rata izmedju vlade u egzilu i drzave jurisdikcije, posle koraka kretanja za svaku celiju na kojoj stoje gerilske jedinice vlade u egzilu i naoruzane kopnene jedinice drzave jurisdikcije (nisu u bitci ni u povlacenju) nastaje okrsaj bez rata (resolveGuerrillaClash): snaga je zbir snage stekova (resolveStacksStrength), gerila ima faktor zasjede 1.5 (efektivno G' = 1.5 x G). Gubici gerile su 0.4 x H / (H + G'), domacina 0.4 x G' / (H + G') naoruzanja i ljudi. Gubi strana sa manjom efektivnom snagom (jednako: gerila). Gerila koja izgubi dobija prinudno povlacenje (retreatKm) ka celijama na kojima smije biti; bez puta je unistena. Domacin koji izgubi samo trpi gubitke. Okrsaj ne otvara rat, smanjuje odnos domacina i vlade u egzilu za 10 i upisuje se u simulation\_guerrilla\_clashes (potez, celija, strane, snage, gubici, pobjednik).
+
+.. sreq:: Rebaziranje avijacije na gradove i baze članica konfederacije
+   :id: REQ-SW-1341
+   :status: In Review
+   :refines: REQ-042
+   :pominje: REQ-SW-1001
+
+   Issue #843. Dopuna REQ-SW-1001. U kontekstnom meniju mape (\ ``resolveMenuStateIds``\  u \ ``mapContextMenuUi.js``\ ) skup „svojih“ država proširuje se i na sve članice konfederacije koju igrač vodi (ili kojoj pripada komandovana saveznička jedinica), usklađeno sa \ ``resolveOwnStates``\  na serveru. Desni klik vazduhoplovne jedinice ili holding grupe na grad ili bazu članice prikazuje opciju „Rebaziraj ovdje“ (a mješovita formacija „Rebaziraj avijaciju ovdje“), dok gradovi drugih država ostaju strani.

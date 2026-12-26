@@ -1,0 +1,115 @@
+REQ-049 · Rat i mir iz vlade
+============================
+
+.. req:: Rat i mir iz vlade
+   :id: REQ-049
+   :status: In Review
+   :layout: zahtjev
+
+   Premijer moze predloziti objavu rata drzavi sa kojom drzava ili njen saveznik granici. Odluka zavisi od ratne napetosti (odnos, povod, vojna nadmoc na granici, profil, sporazumi, UN, novac) i slucajnog faktora. Objavu potvrdjuje GM (u multiplayeru vlasnik drzave). Premijer ima konacnu odluku o trazenju i prihvatanju mira, a ministar spoljnih poslova priprema uslove. Obje radnje su posebne opcije mandata.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Ratna napetost
+   :id: REQ-SW-418
+   :status: In Review
+   :refines: REQ-049
+   :pominje: REQ-SW-1122, REQ-SW-711
+
+   Za drzavu i svaku mogucu metu (drzava sa kojom ona ili njen saveznik granici, koja nije njena, nije UN i nije vec neprijatelj; clanice iste konfederacije i par KF↔clanica nisu mete dok traje clanstvo, REQ-SW-1122) napetost je 0.35 x max(0, -odnos) + 15 x povod (0..2) + 20 x min(1, max(0, nadmoc - 1)) - 30 x min(1, 2 x max(0, 1 - nadmoc)) + 10 (Militaristicki profil) - 25 (pakt o nenapadanju iz diplomatije ili mira)
+
+   - 20 (drzava je pod UN mjerom) - 15 (kasa Vojska < 4 poteza obaveza), ogranicena na 0..100. Slabija drzava tako gubi do 30 napetosti, punu kaznu vec na pola snage mete. Povod: nasa titularna nacionalnost bar 50% nekog njihovog grada (ne vazi za metu iste titularne nacionalnosti); nasa teritorija koju drze ili im je pripala mirom; napali su naseg saveznika; odbili su nas ultimatum ili prekrsili sporazum prema nama (zadnjih 12 poteza); teritorijalna pretenzija (REQ-SW-711). Nadmoc je manja od dva odnosa: snaga nasih jedinica u 100 km od zajednicke granice kroz njihovu (bez granice odnos ukupnih vojnih poena) i nasi vojni poeni kroz zbir poena mete, njenog konfederacijskog bloka i njenih saveznika (savez iz diplomatije, bez nas i nasih saveznika), jer napad na clanicu je rat sa cijelim blokom (REQ-SW-1122). Stavka nadmoci navodi broj branitelja mete (blok + saveznici).
+
+.. sreq:: Predlog objave rata
+   :id: REQ-SW-419
+   :status: In Review
+   :refines: REQ-049
+   :pominje: REQ-SW-474
+
+   premier.war za metu sa najvecom napetoscu iznad praga (40) odlucuje o ratu sa vjerovatnocom ((T - 40) / 60)^2 x 25%, ponovljivo po simulaciji, potezu i paru drzava. Uz "Priprema vojske prije objave" vecu od 0 odluka prvo pravi rat u pripremi (REQ-SW-474), a predlog objave dolazi kada priprema istekne; uz 0 predlog ide odmah. Predlog je odluka koja ceka potvrdu (vrsta declare\_war, istice posle jednog poteza); drzava ima najvise jedan otvoren predlog. Potvrda odmah pravi rat (drzava strana A, meta strana B) postojecim tokom, sa pozivima saveznicima mete; zabrana (npr. pakt iz mira) daje status "nije izvrsena".
+
+.. sreq:: Trazenje mira
+   :id: REQ-SW-420
+   :status: In Review
+   :refines: REQ-049
+   :pominje: REQ-SW-473, REQ-SW-472
+
+   premier.peace smatra rat izgubljenim kada drzava gubi teritoriju zadati broj poteza zaredom (4), izgubila je vise od zadatog procenta teritorije od pocetka rata (20%) ili je kasa Vojska u minusu. Tada nudi prekid vatre "status quo" od zadatog broja poteza (8) protivniku koji drzi najvise nase zvanicne teritorije (pa najjacem po vojnim poenima), kao odluku koja ceka odgovor te drzave (vrsta peace\_offer). Kada rat nije izgubljen, drzava nudi mir pobjednika (REQ-SW-473), a inace prekid vatre zbog pata ili iscrpljenosti (REQ-SW-472). Za jedan rat postoji najvise jedna otvorena ponuda drzave; drzava ne nudi dok vazi prekid vatre ni dok ceka da odgovori na ponudu protivnika u tom ratu. Bez opcije ministra spoljnih poslova ponuda gubitnika je prekid vatre. Ponuda nosi vrstu (gubitak, pobjeda, pat) i uslove.
+
+.. sreq:: Odgovor na ponudu mira
+   :id: REQ-SW-421
+   :status: In Review
+   :refines: REQ-049
+   :pominje: REQ-SW-438
+
+   Ponudu mira potvrdjuje ili odbija drzava kojoj je upucena: ako ima ukljucenu opciju premier.peace sa odgovaranjem, njen premijer u istom potezu prihvata kada ne dobija teritoriju zadnjih zadati broj poteza ili i sama gubi rat, a inace odbija; bez toga odgovara GM (u multiplayeru vlasnik) na traci odluka. Premijer odbija ponudu drzave kojoj je sam ponudio mir pobjednika u istom ratu, i svaku dalju ponudu za rat i par drzava za koje je u istom potezu vec prihvacena ponuda (nema dva sporazuma iz jednog poteza). Prihvatanje pravi sporazum postojecim tokom mira (prekid vatre: potpisnici obje drzave, trajanje u mjesecima = potezi x 3; mir po sablonu: REQ-SW-438).
+
+.. sreq:: Prekid vatre zaustavlja kretanje
+   :id: REQ-SW-422
+   :status: In Review
+   :refines: REQ-049
+
+   Rat sa vazecim prekidom vatre ne daje neprijatelje za kretanje, zauzimanje teritorije, generale i ministra odbrane, kao sto vec ne pravi bitke. Po isteku prekida rat se nastavlja.
+
+.. sreq:: Pregled rata i mira kod premijera
+   :id: REQ-SW-423
+   :status: In Review
+   :refines: REQ-049
+
+   Pregled opcije premier.war prikazuje napetost svake mete sa sastojcima i vjerovatnocu predloga; premier.peace prikazuje stanje svakog rata drzave (gubitak teritorije, kasa) i ponude koje cekaju. Odluke rata i mira se vide na traci "Odluke koje cekaju potvrdu".
+
+.. sreq:: Objava rata bez potvrde GM-a
+   :id: REQ-SW-443
+   :status: In Review
+   :refines: REQ-049
+
+   Opcija premier.war ima parametar "Objavljuje rat bez potvrde GM-a" (podrazumijevano iskljucen). Kada je ukljucen, premijer i dalje pravi odluku declare\_war (vidljiva u istoriji odluka), ali je odmah sam potvrdjuje sa obrazlozenjem "Premijer odlucio bez potvrde GM-a"; rat se upisuje istim tokom kao potvrda GM-a (pozivi saveznicima, raskid sporazuma). Odluka koja ne uspije (meta ne postoji, vec u ratu) ide u preskoceno izvjestaja.
+
+.. sreq:: Dobrovoljni ulazak u tudji rat
+   :id: REQ-SW-444
+   :status: In Review
+   :refines: REQ-049
+
+   Opcija premier.war ima parametre "Ulazi u tudji rat na strani prijatelja" (podrazumijevano iskljucen), "Prijatelj sa odnosom bar" (podrazumijevano
+
+   - i "Strana prijatelja sa nama ima bar" (podrazumijevano 100% snage protivnika). Drzava koja nije ni u jednom ratu i ne sprema rat ulazi u aktivan rat na strani drzave sa odnosom bar praga, ako na drugoj strani nema nase drzave, saveznika, drzave sa odnosom bar praga ni drzave sa kojom imamo pakt o nenapadanju, i ako zbir vojnih poena strane prijatelja i nase drzave dostize zadati procenat zbira druge strane (preslabe strane se navode u napomenama); bira se prijatelj sa najboljim odnosom, najvise jedan ulazak po potezu i samo kada ne postoji odluka o ratu u istom potezu. Ulazak je odluka join\_war koja ceka potvrdu GM-a, a uz "bez potvrde GM-a" premijer je sam potvrdjuje; izvrsilac dodaje drzavu kao ucesnika na stranu prijatelja istim pravilima kao GM (nenapadanje, zabrana UN).
+
+.. sreq:: Mir zbog pata ili iscrpljenosti
+   :id: REQ-SW-472
+   :status: In Review
+   :refines: REQ-049
+
+   Opcija premier.peace ima parametre "Pat: front miruje" (podrazumijevano 8 poteza, 0 iskljucuje) i "Iscrpljenost: rat traje" (podrazumijevano 24 poteza, 0 iskljucuje). Rat koji drzava nije izgubila i u kom ne nudi mir pobjednika je u patu kada traje bar zadati broj poteza, a teritorija drzave se za tih zadnjih poteza promijenila najvise 1%; iscrpljenost vazi kada rat traje bar zadati broj poteza, bez obzira na front. Tada premijer nudi prekid vatre (zadati broj poteza, bez reparacija) protivniku koji drzi najvise nase teritorije, pa najjacem. Posle ponude pata ili pobjede drzava u tom ratu ne nudi ponovo 3 poteza (pauza vazi i kada je ponuda odbijena ili istekla). Napomene izvjestaja navode zasto ponude nema.
+
+.. sreq:: Ponuda mira pobjednika
+   :id: REQ-SW-473
+   :status: In Review
+   :refines: REQ-049
+   :pominje: REQ-SW-420, REQ-SW-438
+
+   Opcija premier.peace ima parametre "Pobjednik nudi mir "zadrzi okupirano"" (podrazumijevano ukljuceno) i "Reparacije u ponudi pobjednika" (0-50%, podrazumijevano 0). Kada drzava ne gubi rat, a neki protivnik ga gubi po istim pravilima (REQ-SW-420, njegova teritorija i njegova kasa Vojska) i drzimo bar jednu njegovu zvanicnu celiju, premijer tom protivniku (kada ih je vise, onome cije celije drzimo najvise) nudi mir "zadrzi okupirano" sa zadatim reparacijama na 8 poteza. Ponuda je odluka peace\_offer sa vrstom "pobjeda"; prihvatanje pravi mir postojecim tokom (REQ-SW-438), a drzava koja nudi izlazi iz rata.
+
+.. sreq:: Priprema rata prije objave
+   :id: REQ-SW-474
+   :status: In Review
+   :refines: REQ-049
+   :pominje: REQ-SW-419, REQ-SW-530
+
+   Opcija premier.war ima parametar "Priprema vojske prije objave" (0-8, podrazumijevano 2 poteza). Kada premijer odluci o ratu (REQ-SW-419), drzava dobija rat u pripremi (meta i potez objave, kolone war\_plan\_target\_id i war\_plan\_ready\_turn na drzavi). Ministar odbrane uz opciju "Priprema napada kada premijer sprema rat" (podrazumijevano ukljuceno) vojsci najblizoj meti dodaje cilj "Priprema napada" na tu drzavu. Issue #206: uz ukljucen mirnodopski raspored i bez aktivnog rata cilj pojacava garnizone te granice po REQ-SW-530, bez napustanja osnovnog pokrica i bez napada. Kad mirnodopski raspored nije ukljucen, priprema i dalje pravi sektore okupljanja. Premijer u pripremi ne ulazi u tudji rat. Kada potez objave dodje, premijer pravi predlog ili objavu rata i brise pripremu; pripremu otkazuje kada meta vise nije moguca ili napetost nije iznad praga. Izvjestaj i pregled navode pripremu i potez objave.
+
+.. sreq:: Mir ne zamrzava pobjedu zbog kase ili starog gubitka
+   :id: REQ-SW-563
+   :status: In Review
+   :refines: REQ-049
+   :pominje: REQ-SW-420, REQ-SW-421, REQ-SW-547, REQ-SW-548
+
+   AI mir: (1) kasa Vojska u minusu sama ne oznacava poraz niti forsira prihvatanje prekida vatre. (2) Stvarna prednost na terenu (hasMeaningfulLead) ima prednost — pobjednik odbija prazan CF i kad je kasa u minusu. (3) Drzava ne nudi "rat je izgubljen" dok osvaja teritoriju natrag ili dok drzi prednost, cak i ako je od pocetka rata izgubila vise od praga (npr. rani gubitak pa kontranapad). Dopuna REQ-SW-420/421/547/548.
+
+.. sreq:: Ratna napetost racuna snagu konfederacije mete
+   :id: REQ-SW-1122
+   :status: In Review
+   :refines: REQ-049
+   :pominje: REQ-SW-418
+
+   Pri racunu nadmoci u premier.war (REQ-SW-418) snaga mete ukljucuje cijeli konfederacijski blok: konfederaciju mete i sve njene clanice (vojni poeni i jedinice na granici), pored saveza iz diplomatije. Napad na republiku bez sopstvene vojske tako ne daje laznu nadmoc nad saveznom vojskom. Clanice iste konfederacije (i par konfederacija↔clanica) ne ulaze u listu mogucih meta dok traje clanstvo; civilni / separatisticki sukob ide tokom proglasenja nezavisnosti, ne kao premier.war izmedju lojalnih republika.

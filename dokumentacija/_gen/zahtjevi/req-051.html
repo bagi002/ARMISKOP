@@ -1,0 +1,898 @@
+<!doctype html>
+<html class="no-js" lang="sr@latin" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Индекс" href="../../genindex.html"><link rel="search" title="Претрага" href="../../search.html"><link rel="next" title="Arhitektura" href="../arhitektura/index.html"><link rel="prev" title="REQ-050 · Ministar finansija i ministar unutrasnjih poslova" href="req-050.html">
+
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>REQ-051 · Ministar spoljnih poslova - ARMISKOP 2.26.0</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-data-viewer/jsonview.bundle.css?v=f6ef2277" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_core.css?v=f5b60a78" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_links.css?v=2150a916" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_style.css?v=92936fa5" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_toggle.css?v=5c6620df" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/needstable.css?v=7b67799e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/modern.css?v=c1bc121d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../index.html"><div class="brand">ARMISKOP 2.26.0</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
+  
+  <span class="sidebar-brand-text">ARMISKOP 2.26.0</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Pretraga" name="q" aria-label="Pretraga">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">Zahtjevi</a><input aria-label="Toggle navigation of Zahtjevi" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="req-001.html">REQ-001 · Tehnologije u aplikaciji</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-002.html">REQ-002 · Stil i dizajn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-003.html">REQ-003 · Funkcionalnosti</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-004.html">REQ-004 · Pocetna stranica</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-005.html">REQ-005 · Kreiranje nove simulacije</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-006.html">REQ-006 · Pocetna stranica simulacije</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-007.html">REQ-007 · Sledeci potez</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-008.html">REQ-008 · Kategorije nazoruzanja</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-009.html">REQ-009 · Naoruzanje</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-010.html">REQ-010 · Stranica "Drzave u simulaciji"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-011.html">REQ-011 · Drzava konfederacija</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-012.html">REQ-012 · Stranica "Vojske"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-013.html">REQ-013 · Stranica konkretne vojske</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-014.html">REQ-014 · Prebacivanje oruzija i grupa izmedju vojski</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-015.html">REQ-015 · Stranica "Vojni market"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-016.html">REQ-016 · Kreiranje novog naoruzanja</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-017.html">REQ-017 · Modernizacija naoruzanja</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-018.html">REQ-018 · Racunanje poena jedinica i drzava</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-019.html">REQ-019 · Stranica "Ratovi i bitke"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-020.html">REQ-020 · Stranica "UN"</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-021.html">REQ-021 · Rezolucije UN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-022.html">REQ-022 · AI bot za upravljanje marketom naoruzanja</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-023.html">REQ-023 · Savez</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-024.html">REQ-024 · Stranica saveza</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-025.html">REQ-025 · Vojska saveza</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-026.html">REQ-026 · AI bot za upravljanje vojskom</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-027.html">REQ-027 · RAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-028.html">REQ-028 · Bitka</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-029.html">REQ-029 · Gubitci i racunice u bitkama</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-030.html">REQ-030 · Mirovni sporazum</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-031.html">REQ-031 · Teritorijalna mapa svijeta</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-032.html">REQ-032 · Mapa u ratovima i bitkama</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-033.html">REQ-033 · Nacionalnost stanovnistva</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-034.html">REQ-034 · Selidba stanovnistva izmedju drzava</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-035.html">REQ-035 · Drzava bez teritorije, ustanak i obnova drzave</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-036.html">REQ-036 · Multiplayer simulacija</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-037.html">REQ-037 · Ljudstvo, tipovi jedinica, formacijska tablica i puske</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-038.html">REQ-038 · Sabloni imenovanja jedinica</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-039.html">REQ-039 · NATO oznake jedinica</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-040.html">REQ-040 · Nova mapa sa detaljima i nivoima zuma</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-041.html">REQ-041 · Jedinice na mapi i kretanje</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-042.html">REQ-042 · Nove bitke (susret jedinica) i vazduhoplovne baze</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-043.html">REQ-043 · Diplomatija (odnosi, reputacija, sporazumi i ultimatumi)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-044.html">REQ-044 · Zajednicki okvir upravljanja drzavom (mandati v2)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-045.html">REQ-045 · Budzeti vojski i plate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-046.html">REQ-046 · General (AI upravljanje vojskom)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-047.html">REQ-047 · Ministar odbrane</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-048.html">REQ-048 · Premijer i godisnji budzet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-049.html">REQ-049 · Rat i mir iz vlade</a></li>
+<li class="toctree-l2"><a class="reference internal" href="req-050.html">REQ-050 · Ministar finansija i ministar unutrasnjih poslova</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">REQ-051 · Ministar spoljnih poslova</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../arhitektura/index.html">Arhitektura</a><input aria-label="Toggle navigation of Arhitektura" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../arhitektura/blok.html">Blok dijagram</a><input aria-label="Toggle navigation of Blok dijagram" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-1.html">Blok dijagram · 1. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-2.html">Blok dijagram · 2. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-3.html">Blok dijagram · 3. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-4.html">Blok dijagram · 4. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-5.html">Blok dijagram · 5. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-6.html">Blok dijagram · 6. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-7.html">Blok dijagram · 7. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-8.html">Blok dijagram · 8. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-9.html">Blok dijagram · 9. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-10.html">Blok dijagram · 10. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/blok-11.html">Blok dijagram · 11. dio od 11</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../arhitektura/klase.html">Dijagram klasa</a><input aria-label="Toggle navigation of Dijagram klasa" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-1.html">Dijagram klasa · 1. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-2.html">Dijagram klasa · 2. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-3.html">Dijagram klasa · 3. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-4.html">Dijagram klasa · 4. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-5.html">Dijagram klasa · 5. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-6.html">Dijagram klasa · 6. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-7.html">Dijagram klasa · 7. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-8.html">Dijagram klasa · 8. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-9.html">Dijagram klasa · 9. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-10.html">Dijagram klasa · 10. dio od 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/klase-11.html">Dijagram klasa · 11. dio od 11</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../arhitektura/tok.html">Dijagram toka</a><input aria-label="Toggle navigation of Dijagram toka" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-1.html">Dijagram toka · 1. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-2.html">Dijagram toka · 2. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-3.html">Dijagram toka · 3. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-4.html">Dijagram toka · 4. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-5.html">Dijagram toka · 5. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-6.html">Dijagram toka · 6. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-7.html">Dijagram toka · 7. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-8.html">Dijagram toka · 8. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-9.html">Dijagram toka · 9. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-10.html">Dijagram toka · 10. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-11.html">Dijagram toka · 11. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-12.html">Dijagram toka · 12. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-13.html">Dijagram toka · 13. dio od 14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../arhitektura/tok-14.html">Dijagram toka · 14. dio od 14</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../testovi/index.html">Testovi</a><input aria-label="Toggle navigation of Testovi" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../testovi/unit.html">Unit testovi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../testovi/integration.html">Integracioni testovi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../testovi/qa.html">QA testovi</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../sljedivost.html">Sljedivost</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/bagi002/ARMISKOP">Izvorni kod</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/bagi002/ARMISKOP/issues">Tiketi</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/bagi002/ARMISKOP/releases">Izdanja</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="https://github.com/bagi002/ARMISKOP/blob/main/Docs/sphinx/_gen/zahtjevi/req-051.rst?plain=true" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div><div class="edit-this-page">
+  <a class="muted-link" href="https://github.com/bagi002/ARMISKOP/edit/main/Docs/sphinx/_gen/zahtjevi/req-051.rst" rel="edit" title="Edit this page">
+    <svg><use href="#svg-pencil"></use></svg>
+    <span class="visually-hidden">Edit this page</span>
+  </a>
+</div><div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="req-051-ministar-spoljnih-poslova">
+<h1>REQ-051 · Ministar spoljnih poslova<a class="headerlink" href="#req-051-ministar-spoljnih-poslova" title="Link to this heading">¶</a></h1>
+<div class="need_container docutils container" id="SNCB-b6e944af">
+<table class="need needs_grid_simple needs_layout_zahtjev needs_style_none needs_type_req docutils align-default" id="REQ-051">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">High-level zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Ministar spoljnih poslova</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-051" title="REQ-051">REQ-051</a></span></span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Ministar spoljnih poslova može da vodi sporazume i ultimatume, UN politiku (članstvo, glasanje, rezolucije, uplate), sastavlja i ocjenjuje jednostavne mirovne sporazume, odgovara na zahtjeve drugih država, daje grantove i vodi odnos prema konfederaciji. Svaka radnja je posebna opcija mandata.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="softverski-zahtjevi">
+<h2>Softverski zahtjevi<a class="headerlink" href="#softverski-zahtjevi" title="Link to this heading">¶</a></h2>
+<div class="need_container docutils container" id="SNCB-c43ac081">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-434">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Opcije ministra spoljnih poslova i redoslijed u potezu</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-434" title="REQ-SW-434">REQ-SW-434</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-051" title="REQ-SW-434">REQ-051</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-3.html#ARH-BLOK-05E10294" title="REQ-SW-434">ARH-BLOK-05E10294</a>, <a class="reference internal" href="../arhitektura/klase-3.html#ARH-KLASE-05E10294" title="REQ-SW-434">ARH-KLASE-05E10294</a>, <a class="reference internal" href="../arhitektura/tok-3.html#ARH-TOK-05E10294" title="REQ-SW-434">ARH-TOK-05E10294</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Ministar spoljnih poslova ima opcije foreign.treaties, foreign.un, foreign.peaceTerms, foreign.consent, foreign.grants i foreign.confederation, svaka sa prekidacem i parametrima (pragovi) koje mijenja GM, a premijer kada smije. Posle rata i mira premijera idu sporazumi, UN, grantovi i konfederacija, pa na kraju faza saglasnosti koja odgovara na zahtjeve upucene drzavi u istom potezu.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-0f1dd76c">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-435">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Sporazumi po pragovima odnosa</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-435" title="REQ-SW-435">REQ-SW-435</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-051" title="REQ-SW-435">REQ-051</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-565" title="REQ-SW-435">REQ-SW-565</a>, <a class="reference internal" href="#REQ-SW-729" title="REQ-SW-435">REQ-SW-729</a>, <a class="reference internal" href="#REQ-SW-773" title="REQ-SW-435">REQ-SW-773</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-3.html#ARH-BLOK-05E10294" title="REQ-SW-435">ARH-BLOK-05E10294</a>, <a class="reference internal" href="../arhitektura/klase-3.html#ARH-KLASE-05E10294" title="REQ-SW-435">ARH-KLASE-05E10294</a>, <a class="reference internal" href="../arhitektura/tok-3.html#ARH-TOK-05E10294" title="REQ-SW-435">ARH-TOK-05E10294</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Opcija foreign.treaties prihvata ponudu sporazuma kada je odnos sa posiljaocem bar prag te vrste umanjen za marginu, inace je odbija. Najvise jednom po potezu predlaze sporazum (nenapadanje, trgovina, prolaz, savez) drzavi sa kojom je odnos bar prag vrste, a sporazum ne postoji i ponuda ne ceka.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-138fe2c5">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-436">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Odgovor na ultimatume i slanje ultimatuma</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-436" title="REQ-SW-436">REQ-SW-436</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-051" title="REQ-SW-436">REQ-051</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-3.html#ARH-BLOK-05E10294" title="REQ-SW-436">ARH-BLOK-05E10294</a>, <a class="reference internal" href="../arhitektura/klase-3.html#ARH-KLASE-05E10294" title="REQ-SW-436">ARH-KLASE-05E10294</a>, <a class="reference internal" href="../arhitektura/tok-3.html#ARH-TOK-05E10294" title="REQ-SW-436">ARH-TOK-05E10294</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Opcija foreign.treaties odgovara na ultimatume: prihvata kada je posiljalac jaci za zadati odnos vojnih poena i zahtjev nije glavni grad ni vise od praga novca, inace odbija. Uz poseban parametar (iskljucen podrazumijevano) salje ultimatum (novac u % priliva ili granicne celije) samo slabijem susjedu sa odnosom ispod praga.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-17228d1d">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-437">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">UN politika</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-437" title="REQ-SW-437">REQ-SW-437</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-051" title="REQ-SW-437">REQ-051</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-447" title="REQ-SW-437">REQ-SW-447</a>, <a class="reference internal" href="#REQ-SW-565" title="REQ-SW-437">REQ-SW-565</a>, <a class="reference internal" href="#REQ-SW-717" title="REQ-SW-437">REQ-SW-717</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-3.html#ARH-BLOK-05E10294" title="REQ-SW-437">ARH-BLOK-05E10294</a>, <a class="reference internal" href="../arhitektura/klase-3.html#ARH-KLASE-05E10294" title="REQ-SW-437">ARH-KLASE-05E10294</a>, <a class="reference internal" href="../arhitektura/tok-3.html#ARH-TOK-05E10294" title="REQ-SW-437">ARH-TOK-05E10294</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Opcija foreign.un: podnosi zahtjev za clanstvo kada drzava nije clanica (parametar), glasa o zahtjevima za clanstvo (za kada je odnos bar prag) i o rezolucijama (protiv kada mjera pogadja nas ili saveznika, za kada je predlagac u dobrom odnosu, inace uzdrzan), predlaze finansijske sankcije drzavi koja ratuje protiv nas (parametar) i uplacuje dobrovoljni doprinos u % viska spoljne kase.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-27aeb68f">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-438">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Sabloni mirovnih uslova</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-438" title="REQ-SW-438">REQ-SW-438</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-051" title="REQ-SW-438">REQ-051</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="req-049.html#REQ-SW-421" title="REQ-SW-438">REQ-SW-421</a>, <a class="reference internal" href="req-049.html#REQ-SW-473" title="REQ-SW-438">REQ-SW-473</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-3.html#ARH-BLOK-05E10294" title="REQ-SW-438">ARH-BLOK-05E10294</a>, <a class="reference internal" href="../arhitektura/klase-3.html#ARH-KLASE-05E10294" title="REQ-SW-438">ARH-KLASE-05E10294</a>, <a class="reference internal" href="../arhitektura/tok-3.html#ARH-TOK-05E10294" title="REQ-SW-438">ARH-TOK-05E10294</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Opcija foreign.peaceTerms odredjuje sablon ponude mira premijera: prekid vatre na N poteza, mir status quo (granice prije rata), mir &quot;zadrzi okupirano&quot; i opcione reparacije (% bruto prihoda K poteza koje placa drzava koja nudi). Bez opcije ponuda je prekid vatre premijera. Kod odgovora premijer ima konacnu odluku, a ministar ocjenjuje uslove: odbija mir &quot;zadrzi okupirano&quot; dok drzimo manje nego sto protivnik drzi nase i nismo izgubili rat, a reparacije bar zadatog % cine ponudu prihvatljivom.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-a4ac21a6">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-439">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Saglasnost na zahtjeve drugih drzava</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-439" title="REQ-SW-439">REQ-SW-439</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-051" title="REQ-SW-439">REQ-051</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-3.html#ARH-BLOK-05E10294" title="REQ-SW-439">ARH-BLOK-05E10294</a>, <a class="reference internal" href="../arhitektura/klase-3.html#ARH-KLASE-05E10294" title="REQ-SW-439">ARH-KLASE-05E10294</a>, <a class="reference internal" href="../arhitektura/tok-3.html#ARH-TOK-05E10294" title="REQ-SW-439">ARH-TOK-05E10294</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Opcija foreign.consent odgovara na poziv saveznika u rat (prihvata kada je odnos bar prag i vojna kasa nije prazna), na zahtjev za kredit od nas (odnos bar prag, iznos najvise X% spoljne kase uz ostatak za obaveze), na ponudu kredita nama (kamata najvise prag) i na zahtjev za pristup nasoj konfederaciji (odnos bar prag). Bez opcije odgovara GM, u multiplayeru vlasnik.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-5b56aa30">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-440">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Grantovi za odnose</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-440" title="REQ-SW-440">REQ-SW-440</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-051" title="REQ-SW-440">REQ-051</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-3.html#ARH-BLOK-05E10294" title="REQ-SW-440">ARH-BLOK-05E10294</a>, <a class="reference internal" href="../arhitektura/klase-3.html#ARH-KLASE-05E10294" title="REQ-SW-440">ARH-KLASE-05E10294</a>, <a class="reference internal" href="../arhitektura/tok-3.html#ARH-TOK-05E10294" title="REQ-SW-440">ARH-TOK-05E10294</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Opcija foreign.grants daje grant iz spoljne kase susjedu sa odnosom izmedju donjeg i ciljnog praga (prednost jacem susjedu), najvise X% kase po potezu i samo iz viska iznad obaveza za zadati broj poteza.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-766d19dc">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-441">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Pristup, izlazak i doprinos konfederaciji</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-441" title="REQ-SW-441">REQ-SW-441</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-051" title="REQ-SW-441">REQ-051</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="req-011.html#REQ-SW-523" title="REQ-SW-441">REQ-SW-523</a>, <a class="reference internal" href="req-043.html#REQ-SW-645" title="REQ-SW-441">REQ-SW-645</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="req-011.html#REQ-SW-733" title="REQ-SW-441">REQ-SW-733</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-3.html#ARH-BLOK-05E10294" title="REQ-SW-441">ARH-BLOK-05E10294</a>, <a class="reference internal" href="../arhitektura/klase-3.html#ARH-KLASE-05E10294" title="REQ-SW-441">ARH-KLASE-05E10294</a>, <a class="reference internal" href="../arhitektura/tok-3.html#ARH-TOK-05E10294" title="REQ-SW-441">ARH-TOK-05E10294</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Drzava koja nije konfederacija ni clanica salje zahtjev za pristup konfederaciji sa najboljim odnosom bar praga; zahtjev je odluka koju potvrdjuje konfederacija (njen foreign.consent, inace GM ili vlasnik), a potvrda je upisuje kao clanicu sa zadatim procentom doprinosa. Clanica ne izlazi tihim brisanjem clanstva: kada odnos sa konfederacijom padne ispod praga (ne dok je teritorijalni nosilac aktivne bitke) pokrece proglasenje nezavisnosti (REQ-SW-523) umjesto prostog izlaska. Clanica takodje tezi nezavisnosti kada postoji samostalna drzava iste titularne nacionalnosti (REQ-SW-645). Podesava svoj procenat doprinosa prema parametru. Sve su to dijelovi opcije foreign.confederation.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-fb51a721">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-442">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Pregled i odluke ministra spoljnih poslova</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-442" title="REQ-SW-442">REQ-SW-442</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-051" title="REQ-SW-442">REQ-051</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-3.html#ARH-BLOK-05E10294" title="REQ-SW-442">ARH-BLOK-05E10294</a>, <a class="reference internal" href="../arhitektura/klase-3.html#ARH-KLASE-05E10294" title="REQ-SW-442">ARH-KLASE-05E10294</a>, <a class="reference internal" href="../arhitektura/tok-3.html#ARH-TOK-05E10294" title="REQ-SW-442">ARH-TOK-05E10294</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Panel mandata ministra spoljnih poslova za svaku opciju prikazuje plan sledeceg poteza i zadnji izvjestaj. Zahtjevi za pristup konfederaciji i ponude mira sa sablonom se vide na traci &quot;Odluke koje cekaju potvrdu&quot;.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-c3bc07e2">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-445">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Najava raskida saveza pri losem odnosu</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-445" title="REQ-SW-445">REQ-SW-445</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-051" title="REQ-SW-445">REQ-051</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-3.html#ARH-BLOK-FE6F12A7" title="REQ-SW-445">ARH-BLOK-FE6F12A7</a>, <a class="reference internal" href="../arhitektura/klase-3.html#ARH-KLASE-FE6F12A7" title="REQ-SW-445">ARH-KLASE-FE6F12A7</a>, <a class="reference internal" href="../arhitektura/tok-3.html#ARH-TOK-FE6F12A7" title="REQ-SW-445">ARH-TOK-FE6F12A7</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Opcija foreign.treaties ima parametre &quot;Najavljuje raskid saveza pri losem odnosu&quot; (podrazumijevano ukljuceno) i &quot;Raskida savez kada je odnos ispod&quot; (podrazumijevano 0). Za svaki nas savez bez najavljenog raskida, sa odnosom ispod praga, ministar najavljuje raskid istim tokom kao GM (savez vazi jos 2 poteza). Ostali sporazumi se ne raskidaju jer traju do isteka roka.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-44ffb8e2">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-446">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Izlazak iz UN pod mjerama UN</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-446" title="REQ-SW-446">REQ-SW-446</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-051" title="REQ-SW-446">REQ-051</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-565" title="REQ-SW-446">REQ-SW-565</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-3.html#ARH-BLOK-FE6F12A7" title="REQ-SW-446">ARH-BLOK-FE6F12A7</a>, <a class="reference internal" href="../arhitektura/klase-3.html#ARH-KLASE-FE6F12A7" title="REQ-SW-446">ARH-KLASE-FE6F12A7</a>, <a class="reference internal" href="../arhitektura/tok-3.html#ARH-TOK-FE6F12A7" title="REQ-SW-446">ARH-TOK-FE6F12A7</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Opcija foreign.un ima parametre &quot;Izlazi iz UN pod mjerama UN&quot; (podrazumijevano iskljuceno) i &quot;Izlazi kada na nas vazi bar N mjera UN&quot; (podrazumijevano 2; broje se embargo, finansijske sankcije i neutralnost u ratu). Clanica sa bar N mjera izlazi iz UN (nacin &quot;withdrawal&quot;) i u tom potezu ne radi nista drugo u UN; dok mjere vaze ne trazi ponovo clanstvo.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-aa93d2ac">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-447">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Mandat UN vojske protiv agresora i ukidanje rezolucija</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-447" title="REQ-SW-447">REQ-SW-447</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-051" title="REQ-SW-447">REQ-051</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-437" title="REQ-SW-447">REQ-SW-437</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-3.html#ARH-BLOK-FE6F12A7" title="REQ-SW-447">ARH-BLOK-FE6F12A7</a>, <a class="reference internal" href="../arhitektura/klase-3.html#ARH-KLASE-FE6F12A7" title="REQ-SW-447">ARH-KLASE-FE6F12A7</a>, <a class="reference internal" href="../arhitektura/tok-3.html#ARH-TOK-FE6F12A7" title="REQ-SW-447">ARH-TOK-FE6F12A7</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Opcija foreign.un ima parametre &quot;Trazi mandat UN vojske protiv agresora&quot; i &quot;Predlaze ukidanje rezolucija protiv nas&quot; (podrazumijevano iskljuceni). Clanica predlaze najvise jednu rezoluciju dok njena ranija ceka glasanje, po prednosti: (1) ukidanje usvojene neopozvane rezolucije koja nas pogadja (pravila prema nama, embargo, sankcije ili neutralnost koja vazi za nas, mandat UN vojske protiv nase strane) i koju niko vec ne predlaze za ukidanje; (2) mandat UN vojske za stranu B (napadnuti) u aktivnom ratu u kojem smo mi ili nas saveznik na strani B, ako za taj rat nema usvojenog ni otvorenog mandata; (3) finansijske sankcije protivniku (REQ-SW-437).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-e65e16f3">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-466">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">AI glasa o rezolucijama UN po sadrzaju</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-466" title="REQ-SW-466">REQ-SW-466</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-051" title="REQ-SW-466">REQ-051</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-519" title="REQ-SW-466">REQ-SW-519</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-519" title="REQ-SW-466">REQ-SW-519</a>, <a class="reference internal" href="#REQ-SW-565" title="REQ-SW-466">REQ-SW-565</a>, <a class="reference internal" href="#REQ-SW-717" title="REQ-SW-466">REQ-SW-717</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-3.html#ARH-BLOK-16631EBD" title="REQ-SW-466">ARH-BLOK-16631EBD</a>, <a class="reference internal" href="../arhitektura/klase-3.html#ARH-KLASE-16631EBD" title="REQ-SW-466">ARH-KLASE-16631EBD</a>, <a class="reference internal" href="../arhitektura/tok-3.html#ARH-TOK-16631EBD" title="REQ-SW-466">ARH-TOK-16631EBD</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Ministar spoljnih poslova (opcija &quot;UN politika&quot;) glasa o svakoj rezoluciji na glasanju i ne ostaje uzdrzan samo zato sto je odnos sa predlagacem neutralan. Redosled odluke: nasa rezolucija je za; mjera ili pravilo protiv nas ili saveznika je protiv; mjera protiv drzave sa kojom smo u ratu je za; odnos sa predlagacem od resolutionVoteRelation (20) je za, a do resolutionAgainstRelation (-20) protiv. U neutralnom odnosu: globalno ogranicenje (embargo, limit) je protiv, globalna UN taksa do acceptUnTaxPercent (1%) je za, a veca protiv; rezolucija koja ne pogadja nas ni saveznike je za. Pravila sa ciljem drzave i ciljevi rezolucije se racunaju kao pogodjene drzave, kao i mjere osim ekonomske pomoci. Sadrzaj rezolucije ima prednost nad odnosom sa predlagacem po REQ-SW-519.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-de8534ef">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-519">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">AI glasanje o rezolucijama UN - pomoc, rat i interes prije predlagaca</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-519" title="REQ-SW-519">REQ-SW-519</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-051" title="REQ-SW-519">REQ-051</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-466" title="REQ-SW-519">REQ-SW-466</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-466" title="REQ-SW-519">REQ-SW-466</a>, <a class="reference internal" href="#REQ-SW-565" title="REQ-SW-519">REQ-SW-565</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-4.html#ARH-BLOK-B8422BA5" title="REQ-SW-519">ARH-BLOK-B8422BA5</a>, <a class="reference internal" href="../arhitektura/klase-4.html#ARH-KLASE-B8422BA5" title="REQ-SW-519">ARH-KLASE-B8422BA5</a>, <a class="reference internal" href="../arhitektura/tok-5.html#ARH-TOK-B8422BA5" title="REQ-SW-519">ARH-TOK-B8422BA5</a></span></span></div>
+<div class="line">Provjeren u: <span class="provjerava"><span><a class="reference internal" href="../testovi/unit.html#TEST-aiUnResolutionVote" title="REQ-SW-519">TEST-aiUnResolutionVote</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>AI ministar spoljnih poslova prvo odlucuje po sadrzaju rezolucije, a tek onda po odnosu sa predlagacem. Protiv: mjera ili pravilo protiv nas ili saveznika; mandat UN vojske ili obaveza ulaska u rat (war_entry) na strani protiv nas ili saveznika; pomoc drzavi sa kojom smo u ratu; globalno ogranicenje i UN taksa veca od acceptUnTaxPercent, i kada je predlagac prijatelj; mjera protiv drzave sa kojom imamo odnos bar resolutionVoteRelation. Za: pomoc nama, savezniku ili drzavi sa odnosom bar resolutionVoteRelation; mjera, mandat ili obaveza rata protiv drzave sa kojom smo u ratu. Ekonomska pomoc neutralnoj drzavi je protiv kada ukupan iznos premasuje UN trezor ili kada je primalac bogatiji od prosjeka clanica UN (budzet drzave) bar aidMaxWealthRatio puta (podrazumijevano 1), jer pomoc placaju clanice. Inace odlucuje odnos sa predlagacem (REQ-SW-466), pa odnos sa pogodjenom drzavom (dobar je protiv, los za); pomoc siromasnijoj drzavi koju trezor moze da plati je za.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-8887442c">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-565">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Jacanje AI UN predloga, glasanja i sporazuma</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-565" title="REQ-SW-565">REQ-SW-565</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-051" title="REQ-SW-565">REQ-051</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-435" title="REQ-SW-565">REQ-SW-435</a>, <a class="reference internal" href="#REQ-SW-437" title="REQ-SW-565">REQ-SW-437</a>, <a class="reference internal" href="#REQ-SW-446" title="REQ-SW-565">REQ-SW-446</a>, <a class="reference internal" href="#REQ-SW-466" title="REQ-SW-565">REQ-SW-466</a>, <a class="reference internal" href="#REQ-SW-519" title="REQ-SW-565">REQ-SW-519</a>, <a class="reference internal" href="req-021.html#REQ-SW-554" title="REQ-SW-565">REQ-SW-554</a>, <a class="reference internal" href="req-021.html#REQ-SW-556" title="REQ-SW-565">REQ-SW-556</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-717" title="REQ-SW-565">REQ-SW-717</a>, <a class="reference internal" href="req-046.html#REQ-SW-718" title="REQ-SW-565">REQ-SW-718</a>, <a class="reference internal" href="req-021.html#REQ-SW-782" title="REQ-SW-565">REQ-SW-782</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-4.html#ARH-BLOK-B8422BA5" title="REQ-SW-565">ARH-BLOK-B8422BA5</a>, <a class="reference internal" href="../arhitektura/blok-3.html#ARH-BLOK-FE6F12A7" title="REQ-SW-565">ARH-BLOK-FE6F12A7</a>, <a class="reference internal" href="../arhitektura/tok-7.html#ARH-TOK-7AF1B2FD" title="REQ-SW-565">ARH-TOK-7AF1B2FD</a></span></span></div>
+<div class="line">Provjeren u: <span class="provjerava"><span><a class="reference internal" href="../testovi/unit.html#TEST-aiUnProposalAndDiplomacy" title="REQ-SW-565">TEST-aiUnProposalAndDiplomacy</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>AI ministar spoljnih poslova aktivno koristi UN i diplomatiju: (1) podrazumijevano ukljuceni predlozi mandata, sankcija/embarga, ukidanja i mirovne misije; u ratu autoProposeInConflict predlaze i kad su pojedine zastavice iskljucene. (2) Mandat UN vojske ide na nasu stranu (ne uvijek B) sa missionMode po odnosu snaga (defend_only / restore_territory / full_support). (3) Predlaze se i arms embargo i peacekeepingMission. (4) Glasanje: mirovna misija u ratu je za; prazna/niska interes rezolucija je uzdrzan (none), ne automatski za. (5) Clanstvo UN odbija neprijatelja / neprijatelja saveznika. (6) Sporazumi: preferira susjede i zajednicke neprijatelje; savez sa neprijateljem se odbija. (7) Mir: vojna nadmoc smanjuje prihvatanje praznog CF i u patu favorizuje keep_occupied. Dopuna REQ-SW-435/437/446/466/519/554/556.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-fe4d317c">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-717">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">AI ministar spoljnih poslova predlaze UN taksu (prihod UN)</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-717" title="REQ-SW-717">REQ-SW-717</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-051" title="REQ-SW-717">REQ-051</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-437" title="REQ-SW-717">REQ-SW-437</a>, <a class="reference internal" href="#REQ-SW-466" title="REQ-SW-717">REQ-SW-466</a>, <a class="reference internal" href="#REQ-SW-565" title="REQ-SW-717">REQ-SW-565</a></span></span></div>
+<div class="line">Pominje se u: <span class="pominje"><span><a class="reference internal" href="req-048.html#REQ-SW-415" title="REQ-SW-717">REQ-SW-415</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-6.html#ARH-BLOK-7C8E97C4" title="REQ-SW-717">ARH-BLOK-7C8E97C4</a>, <a class="reference internal" href="../arhitektura/blok-4.html#ARH-BLOK-00559BA1" title="REQ-SW-717">ARH-BLOK-00559BA1</a>, <a class="reference internal" href="../arhitektura/blok-4.html#ARH-BLOK-A37D0EF3" title="REQ-SW-717">ARH-BLOK-A37D0EF3</a>, <a class="reference internal" href="../arhitektura/tok-8.html#ARH-TOK-A01EF515" title="REQ-SW-717">ARH-TOK-A01EF515</a></span></span></div>
+<div class="line">Provjeren u: <span class="provjerava"><span><a class="reference internal" href="../testovi/unit.html#TEST-aiMinisterGrowth" title="REQ-SW-717">TEST-aiMinisterGrowth</a>, <a class="reference internal" href="../testovi/unit.html#TEST-aiUnTaxProposal" title="REQ-SW-717">TEST-aiUnTaxProposal</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Bez vazece UN takse UN nema prihod (trezor 0) pa ni pomoc, mirovne misije ni MMF. Opcija foreign.un dobija parametre proposeUnTax (podrazumijevano ukljuceno) i unTreasuryTurns (8). Kada je drzava clanica, nema svoje rezolucije na glasanju, nema ratnih predloga, a u UN nema ni vazece ni takse na glasanju, AI predlaze rezoluciju &quot;Budzet UN: taksa X%&quot; (globalno pravilo un_tax, X = acceptUnTaxPercent, 0.5..2%) dok je trezor ispod zbira budzeta clanica x X% x unTreasuryTurns. Pri glasanju cista globalna taksa u granici acceptUnTaxPercent je &quot;za&quot; bez obzira na odnos sa predlagacem; veca taksa ostaje &quot;protiv&quot;. Dopuna REQ-SW-437/466/565.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-5b369b90">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-729">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Nacionalni cilj Saveznistvo salje pravu ponudu saveza</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-729" title="REQ-SW-729">REQ-SW-729</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-051" title="REQ-SW-729">REQ-051</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-435" title="REQ-SW-729">REQ-SW-435</a>, <a class="reference internal" href="req-044.html#REQ-SW-686" title="REQ-SW-729">REQ-SW-686</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-6.html#ARH-BLOK-1FDAD382" title="REQ-SW-729">ARH-BLOK-1FDAD382</a>, <a class="reference internal" href="../arhitektura/tok-8.html#ARH-TOK-1FDAD382" title="REQ-SW-729">ARH-TOK-1FDAD382</a></span></span></div>
+<div class="line">Provjeren u: <span class="provjerava"><span><a class="reference internal" href="../testovi/unit.html#TEST-nationalGoals" title="REQ-SW-729">TEST-nationalGoals</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Dopuna REQ-SW-435 i REQ-SW-686 (Issue #36). Kada drzava ima aktivan cilj alliance_with i ukljucene predloge sporazuma, ministar spoljnih poslova prvo provjerava savez sa ciljnom drzavom (ciljevi po prioritetu), pa tek onda ostale sporazume. Uz jak favor (bar 3) prag &quot;Savez od odnosa&quot; je 5 nizi, kao kod ujedinjenja. Ne predlaze se kada savez vec postoji, ponuda ceka, ponuda je odbijena u zadnjih 8 poteza, sa ciljem smo u ratu ili on ratuje protiv naseg saveznika. Predlog u izvjestaju nosi &quot;nacionalni cilj&quot;. Druga strana i dalje odlucuje po svojim pragovima.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-0e072f4f">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-773">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">Pravo prolaza samo uz vojnu potrebu i interes</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-773" title="REQ-SW-773">REQ-SW-773</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-051" title="REQ-SW-773">REQ-051</a></span></span></div>
+<div class="line">Pominje: <span class="pominje"><span><a class="reference internal" href="#REQ-SW-435" title="REQ-SW-773">REQ-SW-435</a>, <a class="reference internal" href="req-043.html#REQ-SW-1120" title="REQ-SW-773">REQ-SW-1120</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-7.html#ARH-BLOK-ABCB4611" title="REQ-SW-773">ARH-BLOK-ABCB4611</a>, <a class="reference internal" href="../arhitektura/klase-7.html#ARH-KLASE-ABCB4611" title="REQ-SW-773">ARH-KLASE-ABCB4611</a>, <a class="reference internal" href="../arhitektura/tok-8.html#ARH-TOK-23B243EF" title="REQ-SW-773">ARH-TOK-23B243EF</a></span></span></div>
+<div class="line">Provjeren u: <span class="provjerava"><span><a class="reference internal" href="../testovi/integration.html#TEST-passageRights" title="REQ-SW-773">TEST-passageRights</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Issue #146. Mijenja REQ-SW-435 za vrstu prolaz (passage). AI ministar predlaze prolaz samo kada je potreban: drzava je u ratu i trazeni susjed granici sa njenim neprijateljem, premijer priprema rat i susjed granici sa metom, ili je drzava vlada u egzilu a trazena drzava je iste nacije ili susjed drzave jurisdikcije. Drzava koja prolaz vec ima kroz savez ga ne trazi. Van egzila je potrebna zajednicka granica sa drzavom od koje se prolaz trazi. Predlog je jednosmjeran (samo posiljaocu) i ima prednost nad drugim sporazumima. AI drzava prihvata ponudu samo ako je odnos bar passageRelation (acceptMargin ne vazi), ako je prolaz posiljaocu potreban i ako ima interes: zajednicki neprijatelj, odnos -40 ili losiji sa drzavom protiv koje prolaz sluzi, ili ista nacija. Odbija prolaz usmjeren protiv svog saveznika. Kada posiljalac nudi prolaz AI drzavi (to_receiver), prihvata se ako je prolaz njoj potreban. Isto vazi za ponude igraca. Postojeci sporazumi traju do isteka, a prolaz iz mirnog izlaska iz konfederacije (REQ-SW-1120) se ne mijenja.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="need_container docutils container" id="SNCB-3a1d582b">
+<table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_sreq docutils align-default" id="REQ-SW-911">
+<tbody>
+<tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Softverski zahtjev</span></span>: </span><strong><span><span class="needs_title"><span class="needs_data">AI ministar spoljnih poslova postuje ogranicenja sporazuma</span></span></span></strong><span> <span class="needs-id"><a class="reference internal" href="#REQ-SW-911" title="REQ-SW-911">REQ-SW-911</a></span>  <span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span> </span></div>
+</div>
+</td>
+</tr>
+<tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
+<div class="line"><span><span><div class="line"><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">In Review</span></span></div>
+</span></span></div>
+<div class="line"><span><div class="line">Razrađuje: <span class="refines"><span><a class="reference internal" href="#REQ-051" title="REQ-SW-911">REQ-051</a></span></span></div>
+<div class="line">Prikazan u: <span class="prikazuje"><span><a class="reference internal" href="../arhitektura/blok-8.html#ARH-BLOK-47609F4C" title="REQ-SW-911">ARH-BLOK-47609F4C</a>, <a class="reference internal" href="../arhitektura/klase-8.html#ARH-KLASE-58967C4D" title="REQ-SW-911">ARH-KLASE-58967C4D</a>, <a class="reference internal" href="../arhitektura/tok-9.html#ARH-TOK-58967C4D" title="REQ-SW-911">ARH-TOK-58967C4D</a></span></span></div>
+<div class="line">Provjeren u: <span class="provjerava"><span><a class="reference internal" href="../testovi/integration.html#TEST-diplomacyRestrictions" title="REQ-SW-911">TEST-diplomacyRestrictions</a></span></span></div>
+</span></div>
+</div>
+</td>
+</tr>
+<tr class="need content row-odd"><td class="need content" colspan="1"><p>Issue #393. Ministar spoljnih poslova (foreign.treaties) i odgovor AI drzava na ponude koriste isto pravilo kao backend: zabranjene vrste se dodaju u blockedKinds kandidata (ne predlazu se, ni savez iz nacionalnog cilja), ultimatum se ne salje drzavi kojoj ga clanica ne smije poslati, a ponudu koju drzava ne smije prihvatiti AI odbija sa razlogom u izvjestaju.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="../arhitektura/index.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Arhitektura</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="req-050.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">REQ-050 · Ministar finansija i ministar unutrasnjih poslova</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            Made with 
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">REQ-051 · Ministar spoljnih poslova</a><ul>
+<li><a class="reference internal" href="#softverski-zahtjevi">Softverski zahtjevi</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/jquery.js?v=5d32c60e"></script>
+    <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+    <script src="../../_static/documentation_options.js?v=cf4114ad"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../_static/translations.js?v=3390f6e8"></script>
+    <script src="../../_static/sphinx-data-viewer/jsonview.bundle.js?v=18cd53c5"></script>
+    <script src="../../_static/sphinx-data-viewer/jsonview_loader.js?v=f7ff7e7d"></script>
+    <script src="../../_static/sphinx-needs/libs/html/sphinx_needs_collapse.js?v=dca66431"></script>
+    </body>
+</html>

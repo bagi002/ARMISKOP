@@ -1,0 +1,120 @@
+REQ-001 · Tehnologije u aplikaciji
+==================================
+
+.. req:: Tehnologije u aplikaciji
+   :id: REQ-001
+   :status: In Review
+   :layout: zahtjev
+
+   Web aplikacija ce koristiti sledeće tehnologije:
+
+   - Frontend: React.js
+
+   - Backend: Node.js sa Express frameworkom
+
+   - Baza podataka: LiteSQL
+
+   - Autentifikacija: JWT (JSON Web Tokens)
+
+   - Hosting: Localno okruženje (localhost)
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Kostur React i Express aplikacije
+   :id: REQ-SW-001
+   :status: Finished
+   :refines: REQ-001
+
+   Implementirati pocetni kostur aplikacije sa odvojenim frontend i backend modulima, osnovnim paketima, folder strukturom i skriptama za lokalni razvoj.
+
+.. sreq:: CORS podrska za lokalnu mrezu
+   :id: REQ-SW-006
+   :status: Finished
+   :refines: REQ-001
+
+   Implementirati CORS konfiguraciju backend-a koja dozvoljava razvojni frontend sa localhost i LAN adresa (npr. 172.16.x.x) kako bi POST/OPTIONS zahtevi ka /api/simulations radili bez CORS blokade.
+
+.. sreq:: Test harness budzeta vojske i UI politike bitke
+   :id: REQ-SW-596
+   :status: In Review
+   :refines: REQ-001
+   :pominje: REQ-SW-383
+
+   Automatski testovi koji direktno INSERT-uju vojsku (warBattleTestHarness createArmyWithUnit) odmah upisuju simulation\_army\_budget\_pots i udio 100%, jer nabavka, modernizacija i prodaja drzavi placaju iz budzeta vojske (REQ-SW-383), ne iz golong starting\_budget. Frontend moduli battleForceSelectionUi, battleWizardUi, battleMapPlacementUi i battleWizardConflictUi ostaju u repou jer ih UI i backend UI-testovi koriste za izbor snaga i wizard bitke. Pregled bitke u testu ocekuju akciju "Povuci jedinice" (pojacanje ide sa mape), u skladu sa trenutnim BattleOverview UI.
+
+.. sreq:: Modularizacija fajlova preko 200 linija (UN politika, nezavisnost, rute, obrazovanje, bitke, baza)
+   :id: REQ-SW-597
+   :status: In Review
+   :refines: REQ-001
+
+   Fajlovi koji su prelazili 200 linija podijeljeni su u manje module bez promjene javnog API-ja ni ponasanja. foreignUnProposalPolicy ostaje ulaz (pickUnProposal + re-export), a logika je u foreignUnProposalHelpers i foreignUnProposalPlans. independenceService je barrel: declare u independenceDeclareService, odgovori u independenceRespondService, zajednicko u independenceServiceShared. simulationRoutes registruje armiju/oruzje preko simulationArmyRoutes i ratove/UN preko simulationWarUnRoutes. educationMinisterPlanner ostaje planEducationMinister; ciljevi i visak su u educationMinisterGoals i educationMinisterSurplus. createSimulationBattle je u simulationBattleCreateRepository, a simulationBattleRepository i dalje izvozi createSimulationBattle, addBattleReinforcements i applyBattleReinforcements. database.js zadrzava initializeDatabase i re-export run/all/getDatabasePath; konekcija je u databaseConnection, a osnovne CREATE/ALTER u databaseCoreSchema. Test modularityLimits potvrdjuje da navedeni moduli i njihovi dijelovi imaju najvise 200 linija.
+
+.. sreq:: Podjela koda po ekranima i oporavak od nedostajućeg dijela
+   :id: REQ-SW-1404
+   :status: In Review
+   :refines: REQ-001
+   :pominje: REQ-SW-001, REQ-SW-1206
+
+   Issue #925. Dopuna REQ-SW-001 i REQ-SW-1206. Početni meni (\ ``HomePage``\ ) ostaje u glavnom dijelu, dok se ostali ekrani u \ ``App.jsx``\  učitavaju po potrebi kroz \ ``React.lazy``\  (\ ``frontend/src/utils/lazyRoutes.js``\ ), a \ ``vite.config.js``\  izdvaja \ ``vendor-react``\  (\ ``react``\ , \ ``react-dom``\ , \ ``react-router-dom``\ ). Čekanje prikazuje \ ``RouteLoadingFallback``\  preko postojećeg \ ``LoadingState``\  (i unutar \ ``AppLayout``\  kako bi ljuska igre ostala vidljiva). Poslije ulaska u partiju (\ ``SimulationMultiplayerGate.jsx``\ ), \ ``prefetchGamePages()``\  unaprijed povlači Mapu, Državu i Vojsku. Ako dio koda ne stigne (npr. poslije nove verzije), \ ``chunkLoadError.js``\  i \ ``RenderRecovery.jsx``\  prikazuju jasnu poruku i dugme „Učitaj ponovo“.
+
+.. sreq:: Uklanjanje duplih GET zahtjeva pri otvaranju ekrana
+   :id: REQ-SW-1405
+   :status: In Review
+   :refines: REQ-001
+   :pominje: REQ-SW-954, REQ-SW-1235
+
+   Issue #924. Dopuna REQ-SW-954 i REQ-SW-1235. \ ``frontend/src/api/sharedGetRequest.js``\  dijeli istovremene GET zahtjeve u toku po adresi i mjestu igrača (\ ``seat|url``\ ) bez prekidanja tuđeg pozivaoca kod \ ``AbortSignal``\ , i briše unos odmah po završetku (nije keš). Koriste ga \ ``simulationsApi``\ , \ ``simulationChronicleApi``\ , \ ``simulationMapApi``\ , \ ``simulationWarsApi``\ , \ ``simulationMultiplayerApi``\  i \ ``simulationGovernmentApi``\ . \ ``simulationSharedCache.js``\  drži po jedan zapis partije (\ ``simulation``\ ), posljednjeg izdanja Hronike (\ ``latestChronicle``\ ) i mape (\ ``map``\ ) po \ ``(partija, sjedište)``\ , koji dijele \ ``useSimulationOwnership``\ , \ ``useShellSimulation``\ , \ ``useLatestChronicle``\ , \ ``useChronicleAutoOpen``\ , \ ``useMapPreview``\ , \ ``useSimulationMapRecord``\  i \ ``useStateOverviewData``\ . Promjena mjesta, poteza ili uspješna izmjena partije (\ ``multiplayerSeat.js``\ ) odmah brišu zahtjeve u toku i keširane zapise.
+
+.. sreq:: Ekran se otvara bez poruke učitavanja
+   :id: REQ-SW-1420
+   :status: In Review
+   :refines: REQ-001
+   :pominje: REQ-SW-1404, REQ-SW-1405, REQ-SW-1205, REQ-SW-620
+
+   Issue #1007. Dopuna REQ-SW-1404, REQ-SW-1405, REQ-SW-1205 i REQ-SW-620. \ ``screenMemory.js``\  pamti posljednje podatke svakog otvorenog ekrana po partiji i sjedištu, a \ ``screenRecords.js``\  je jedini spisak tih podataka. Povratak na ekran u istom potezu odmah prikazuje posljednje podatke; novi se traže u pozadini i zamijene ih, a nepromijenjen odgovor ne crta ekran ponovo. Završen potez, uspješna radnja i promjena sjedišta brišu zapise partije, a odgovor na zahtjev poslat prije toga se ne pamti, pa podaci jednog igrača nikad nisu vidljivi drugom. Pri prvom otvaranju \ ``ScreenGate``\  zadržava prethodni ekran dok ne stignu kod i podaci novog, najviše 400 ms. Poruka učitavanja se vidi tek poslije 400 ms od otvaranja, na mjestu koje je već rezervisano u okviru ekrana, i uz smanjene pokrete. Kod i podaci ekrana kreću čim pokazivač ili fokus stane na stavku menija ili sekciju države. Greška, ponovni pokušaj i provjera radnji na serveru ostaju isti.
+
+.. sreq:: Brza pretraga cijele igre
+   :id: REQ-SW-1440
+   :status: In Review
+   :refines: REQ-001
+
+   Issue #891. Ctrl+K, Cmd+K i lupa u gornjoj traci otvaraju pretragu cijele partije. Rezultati su po grupama: države, gradovi, vojske i jedinice, fabrike, ekrani i radnje, najviše pet po grupi, uz ukupan broj. Prvo ide početak naziva, pa početak riječi, pa sadržaj, pa opis; unutar toga moje, susjedi, pa ostalo. Tekst se poredi bez kvačica, a đ se nalazi i kao dj i kao d. Prije upisa se vide posljednja otvorena mjesta i ekrani; pamte se samo adrese, po partiji i mjestu za stolom. Strelice biraju, Enter otvara, Esc zatvara i vraća fokus, a čitač ekrana dobija broj rezultata. Prečica radi i iz polja za kucanje; ne otvara se preko drugog prozora, obrade poteza ni tutorijala. Koriste se zapisi koje igra već šalje ekranima igrača: tuđi grad i fabrika vode u registar, a tuđe vojske i jedinice se ne navode. Radnje ne troše ništa: „Završi potez“ samo vodi na dugme, „Naruči naoružanje“ na Nabavku, a tu su i „Prikaži na mapi“, Podešavanja i Podrška. Odziv je ispod 100 ms uz 253 fabrike. Prečice 1–9, M i K za naredbu jedinici ostaju iste.
+
+.. sreq:: CI provjere na PR-u po nivoima i samo za ono na šta izmjena utiče
+   :id: REQ-SW-1465
+   :status: In Review
+   :refines: REQ-001
+   :pominje: REQ-SW-724
+
+   Issue #1089. Dopuna REQ-SW-724. Testovi stoje u \ ``backend/test/unit``\  (pravila bez baze i ekrana), \ ``integration``\  (servisi, API i potez nad SQLite bazom) i \ ``qa``\  (iscrtani ekrani, tokovi igrača, stilovi i tekst). Statička analiza obara test koji stoji na pogrešnom nivou. PR u dev i main i svaka spojena izmjena pokreću workflow \ ``CI``\ : plan, statičku analizu, testove po nivoima, build i probu pokretanja izgrađene igre u pregledaču. Plan gradi graf od uvoza, pročitanih fajlova i pregledanih foldera i bira samo testove do kojih izmjena stiže. Obrisan fajl pogađa sve koji na njega još pokazuju. Izmjena u \ ``ci/``\ , \ ``.github/``\  ili u \ ``package.json``\ /\ ``package-lock.json``\  pokreće sve. Statička analiza gleda izmijenjene fajlove i one koji ih direktno uvoze (ESLint), te izmijenjene shell, Python i workflow fajlove. \ ``CI ishod``\  pada ako bilo koja provjera padne ili bude prekinuta. Iste provjere se lokalno pokreću preko \ ``ci/testovi.mjs``\  i \ ``ci/staticka.mjs``\ .
+
+.. sreq:: Sphinx-Needs dokumentacija iz postojećih izvora
+   :id: REQ-SW-1466
+   :status: In Review
+   :refines: REQ-001
+
+   Issue #1090. \ ``Docs/sphinx/izgradi.sh``\  gradi sajt u \ ``Docs/build/html``\ . Izvori ostaju YAML zahtjevi, PUML dijagrami i testovi; stranice nastaju pri gradnji i ne upisuju se u repozitorijum. Objekti su high-level zahtjev, softverski zahtjev, cjelina arhitekture i fajl sa testovima, a veze među njima vide se u oba smjera. Cjelina arhitekture je dio velikog PUML dijagrama od jednog zaglavlja \ ``==``\  ili komentara sa oznakom zahtjeva do sljedećeg. Test je vezan za svaki zahtjev čiju oznaku navodi. Strana Sljedivost pokazuje pokrivenost po high-level zahtjevu, zahtjeve bez testa i zahtjeve bez dijagrama. Gradnju obaraju neispravan YAML, ponovljen ID, nepoznat status, nepostojeći \ ``refines``\ , sintaksna greška u PUML-u i svako Sphinx upozorenje. PR gradi dokumentaciju kad se promijeni neki njen izvor. Pri izdanju ide na GitHub Pages, u folder \ ``dokumentacija/``\ , a ostale objavljene stranice ostaju na svojim adresama.
+
+.. sreq:: Noćna provjera grana dev i main
+   :id: REQ-SW-1467
+   :status: In Review
+   :refines: REQ-001
+
+   Issue #1091. Workflow \ ``Noćna provjera``\  svake noći i na zahtjev provjerava dev i main kroz iste korake kao PR, ali bez izbora: cijela statička analiza, svi testovi sva tri nivoa, build sa probom pokretanja i dokumentacija. Uz to mjeri pokrivenost koda testovima i u sažetku navodi pakete sa poznatim propustom visoke ili kritične ozbiljnosti; propust u paketu ne obara provjeru. Pad otvara tiket „Noćna provjera ne prolazi“ (Bug, High, oznaka \ ``nocna-provjera``\ ) sa spiskom palih poslova. Dok je tiket otvoren, sljedeći pad ga dopunjava, a prolaz ga zatvara.
+
+.. sreq:: Izdanje nove verzije kroz GitHub Actions
+   :id: REQ-SW-1468
+   :status: In Review
+   :refines: REQ-001
+   :pominje: REQ-SW-724
+
+   Issue #1092. Dopuna REQ-SW-724. Workflow \ ``Izdanje``\  se pokreće ručno, sa izborom minor, patch ili major i probom koja ništa ne objavljuje. Provjerava dev kroz sve korake, podiže verziju u \ ``VERSION``\ , README-u i paketima, spaja dev u main i zajedno šalje obje grane i tag. Zatim pravi GitHub Release sa bilješkama iz naslova commit-a po tiketu, izgrađenim frontendom i dokumentacijom, i mijenja folder \ ``dokumentacija/``\  na GitHub Pages. Kada PR iz dev u main donese nov \ ``VERSION``\ , isti koraci se pokreću sami, bez podizanja verzije i spajanja. Ništa se ne objavljuje ako provjera padne, ako tag već postoji ili ako se dev promijenio dok su provjere trajale. Izmjene u \ ``.github/workflows``\  stižu na main samo kroz PR, jer ih ugrađeni token ne smije upisati; ručno izdanje tada staje na početku i to objašnjava.
+
+.. sreq:: Dotjerivanje teksta novog Issue-a uz Copilot
+   :id: REQ-SW-1474
+   :status: In Review
+   :refines: REQ-001
+   :pominje: REQ-SW-636
+
+   Issue #1111. Dopuna REQ-SW-636. Kad vlasnik ili saradnik otvori Issue, i iz igre, workflow \ ``Dotjeraj Issue``\  uz GitHub Copilot CLI ispravlja greške u naslovu i opisu, piše kratke rečenice i dopunjava samo ono što se vidi iz podataka prijave. Ako nešto nije jasno, dodaje najviše dva pitanja. Podaci prijave, konzola, slike, oznake i tip ostaju, a izvorni tekst se čuva na dnu. Copilot dobija samo tekst prijave, bez alata, koda i tokena repozitorijuma. Odgovor koji dodaje link, korisnika, broj tiketa ili HTML, izostavlja dio prijave ili je predug se odbija i Issue ostaje isti. Isto važi kad je Issue u međuvremenu izmijenjen. Tekst agenta, predug i već dotjeran tekst se preskaču. Pristup daje secret COPILOT\_PAT; bez njega posao samo ispisuje obavještenje. Ručno pokretanje prima broj Issue-a.

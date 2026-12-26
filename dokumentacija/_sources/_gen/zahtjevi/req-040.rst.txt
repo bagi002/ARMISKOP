@@ -1,0 +1,162 @@
+REQ-040 · Nova mapa sa detaljima i nivoima zuma
+===============================================
+
+.. req:: Nova mapa sa detaljima i nivoima zuma
+   :id: REQ-040
+   :status: In Review
+   :layout: zahtjev
+
+   Mapa se prikazuje sa vise detalja: rijeke i jezera, sume, putevi i pruge izmedju gradova i naselja cija velicina prati broj stanovnika. Detalji su kozmeticki i ne uticu na igru. Mapa ima tri nivoa detalja (kontinent, region, detalj) koji se smjenjuju pri zumiranju. Mapa mora ostati glatka i sa velikim brojem jedinica. Pri kreiranju simulacije detalji se podesavaju parametrima i rucno: rijeke se mogu nacrtati i korigovati, a jezera, sume i putevi dodati ili obrisati.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Canvas renderer mape iza interfejsa MapRenderer
+   :id: REQ-SW-335
+   :status: In Review
+   :refines: REQ-040
+   :pominje: REQ-SW-1378
+
+   Glavna mapa simulacije se crta Canvas 2D rendererom (createCanvasMapRenderer) koji ispunjava interfejs MapRenderer: setScene, setCamera, resize, render, pick i destroy. Kamera je centar i razmjera (logičkih piksela po jedinici mape). Raster platna prati stvarnu veličinu prikaza i gustinu piksela ekrana pri promjeni veličine ili CSS uvećanja (#764); zum tockicem oko kursora (faktor 1,15), dugmad +, - i prikazi sve, pomjeranje prevlacenjem i zum od cijele mape do 14x. Klik, povlačenje, okvir izbora i točkić koriste koordinate platna i kad je ekran uvećan preko CSS-a (#745). Crta se samo kada se promijeni kamera, scena ili isticanje (requestAnimationFrame), osim dok traje prelaz poteza (REQ-SW-1378). Zamjena renderera (npr. WebGL) ne mijenja ostatak koda. Mali uredjivaci (raspored drzava, mirovne mape, postavljanje bitke, podjela konfederacije) ostaju na SVG-u i dijele isti engine i stil.
+
+.. sreq:: Visine, rijeke i jezera
+   :id: REQ-SW-336
+   :status: In Review
+   :refines: REQ-040
+
+   Kozmeticki detalji se racunaju deterministicki iz seed-a detalja (podrazumijevano seed mape), liste gradova i podesavanja (shared/map/mapDecor.js), isto na serveru i klijentu, i ne uticu na igru. Visina celije je 0,45 x udaljenost od mora (normalizovano) + 0,55 x fraktalni sum. Tok vode se racuna priority-flood metodom od obale (najniza dostupna celija prva), pa tokovi prate doline i granaju se. Glavnih rijeka ima jedna na 320 celija kopna (puta parametar broja rijeka); izvori su celije sa najduzim tokom do mora, bar 6 celija jedna od druge, a glavna rijeka je duga bar zadati broj celija (podrazumijevano 9). Pritoke su duge bar 75% toga (najmanje 6) i ima ih najvise 80% broja glavnih rijeka; usce pritoke se lijepi na glavnu rijeku. Rijeka vijuga glatko iz suma (parametar vijugavosti) i siri se sa protokom. Zadati udio pogodnih rijeka (podrazumijevano 20%) zavrsava u jezeru u unutrasnjosti. Jezero je samo crtez. Rijeke dobijaju imena bez ponavljanja.
+
+.. sreq:: More, obala i sume
+   :id: REQ-SW-337
+   :status: In Review
+   :refines: REQ-040
+
+   More oko kontinenta ima plicak uz obalu i talase u morskim celijama 1-3 celije od kopna (oko svake seste, deterministicki). Sume pokrivaju zadati udio kopna (podrazumijevano 22%) iz fraktalnog suma niske frekvencije (parametar velicine suma), bez celija gradova i manje u krugu od 3 celije oko gradova; komadi sume manji od 4 celije se brisu. Suma se crta kao skoro neprovidna zelena povrsina, a pri zumu Detalj kao guste svijetle krosnje sa sjenkom.
+
+.. sreq:: Putevi, pruge i mostovi
+   :id: REQ-SW-338
+   :status: In Review
+   :refines: REQ-040
+
+   Putevi spajaju gradove minimalnim razapinjucim stablom i (parametar dodatnih veza) vezom svakog grada do najblizeg nepovezanog susjeda ako je bliza od 12 razmaka celija. Veza preko mora (vise od 25% tacaka linije van kopna) se izostavlja. Put koji dodiruje glavni grad je magistrala. Pruge spajaju gradove sa vise stanovnika od zadatog praga (podrazumijevano 100.000) razapinjucim stablom. Put ima kljuc po paru celija gradova. Linije imaju blag deterministicki luk. Gdje put ili pruga sijece rijeku crta se most. Mreza se racuna iz trenutnih gradova, pa novi grad ulazi pri sledecem crtanju.
+
+.. sreq:: Naselja cija velicina prati stanovnistvo
+   :id: REQ-SW-339
+   :status: In Review
+   :refines: REQ-040
+
+   Naselje je grupa blokova (malih zarotiranih pravougaonika) oko centra grada. Pet velicina po broju stanovnika: do 20.000, do 50.000, do 100.000, do 250.000 i vise; broj blokova 3, 6, 10, 16, 24 i poluprecnik od 0,35 do 1,3 jedinice mape rastu sa velicinom. Raspored je deterministicki iz seed-a mape i id-a grada. Glavni grad zadrzava zlatni prsten.
+
+.. sreq:: Tri nivoa zuma i postepen prelaz slojeva
+   :id: REQ-SW-340
+   :status: In Review
+   :refines: REQ-040
+   :pominje: REQ-SW-537
+
+   Nivo zuma je odnos razmjere i razmjere cijele mape: Kontinent do 2,2, Region do 5, Detalj od 5. Kontinent: drzave, granice, imena drzava, glavni gradovi, oznake armija i divizija (XXX, XX) i bitke kao ikone. Region dodaje gradove i imena, puteve, rijeke, pruge i oznake brigada. Detalj dodaje sume, naselja u punoj velicini, imena rijeka, bataljone i radijuse (bitka 30 km, zauzimanje grada 10 km). Svaki sloj se pojavljuje kroz providnost u rasponu zuma, ne naglo. Grupisanje jedinica (groupUnitsForDisplay): na nivou gdje formacija nije prikazana pojedinacno njene podjedinice se crtaju kao jedan znak formacije u tezistu sa brojem podjedinica, a podjedinica dalje od 30 km od tezista se crta posebno. Kozmeticki detalji se mogu iskljuciti dugmetom (REQ-SW-537) nezavisno od zuma. Jedinica bez nadredjene formacije dovoljnog nivoa crta se kao najvisa formacija iznad nje (npr. brigada bez divizije na nivou Kontinent).
+
+.. sreq:: Interakcija i performanse nove mape
+   :id: REQ-SW-341
+   :status: In Review
+   :refines: REQ-040
+
+   Pogodak misa ide redom: ikona bitke, grad (krug u pikselima), pa celija iz koordinata (cellAtPoint u hexGrid) i njen drzalac. Prelaz misem prikazuje oblacic (drzava, grad sa stanovnistvom, bitka) i istice drzavu; legenda istice drzavu isto kao ranije. Klik na svoj grad otvara grad, klik na bitku otvara bitku. Staticni sloj (more, kopno, drzave, srafura, granice, obala) kesira se u offscreen canvas po stepenu zuma (razmjera x2, najvise 4096 piksela po strani); slojevi detalja su Path2D napravljeni jednom po sceni i crtaju se samo kada su vidljivi. Issue #434. Grupisanje i priprema simbola jedinica kesiraju se po sceni i nivou zuma. Crtaju se vidljive oznake, uz ogranicen kes rasterskih simbola po sadrzaju i gustini piksela. Pogodak misa koristi istu geometriju i bira najgornju oznaku bez promjene redoslijeda crtanja. Detalji se racunaju jednom po mapi i gradovima. Kriterijum: glatko pomjeranje i zum (najmanje 50 fps) na mapi od 20.000 celija sa 500 jedinica na prosjecnom laptopu; ako se ne ispuni, prelazi se na WebGL iza istog interfejsa.
+
+.. sreq:: Podesavanja detalja mape i cuvanje uz mapu
+   :id: REQ-SW-343
+   :status: In Review
+   :refines: REQ-040
+
+   Podesavanja detalja (shared/map/decorSettings.js) su seed detalja, parametri (broj rijeka 0-3x, najkraca rijeka 4-30 celija, vijugavost, udio rijeka sa jezerom, pokrivenost sumom 0-60%, velicina suma, dodatne veze puteva, prag stanovnika za prugu) i rucne izmjene: uklonjene generisane rijeke i jezera (po kljucu), rucne rijeke (tacke, ime), rucna jezera (tacka, velicina), dodate i obrisane celije sume i uklonjeni i dodati putevi po paru celija gradova. Isti normalizator ogranicava vrijednosti i odbacuje neispravne izmjene na klijentu i serveru. Podesavanja se salju uz mapu pri kreiranju simulacije, cuvaju u koloni simulation\_maps.decor i vracaju uz mapu; glavna mapa crta detalje sa njima. Simulacija bez podesavanja ima podrazumijevani izgled.
+
+.. sreq:: Rucno uredjivanje detalja mape pri kreiranju
+   :id: REQ-SW-344
+   :status: In Review
+   :refines: REQ-040
+
+   Carobnjak kreiranja ima korak "Detalji mape" izmedju "Gradovi" i "Pregled". Korak koristi Canvas renderer mape sa svim slojevima detalja vidljivim i pri pregledu cijele mape. Lijevi panel ima klizace parametara, "Novi izgled" (novi seed detalja, rucne izmjene ostaju), "Podrazumijevano", ponisti i ponovi (Ctrl+Z, Ctrl+Y) i alate: Uredi rijeku (klik bira rijeku, prevlacenje pomjera tacku, klik na liniju dodaje tacku; generisana rijeka tada postaje rucna i moze dobiti ime), Nacrtaj rijeku (slobodno crtanje od izvora ka usucu, linija se pojednostavljuje), Jezero (klik, velicina), Suma + i Suma - (cetka velicine 1-5 celija), Put (klik na dva grada) i Gumica (brise rijeku, jezero ili put ispod kursora). Shift + prevlacenje pomjera mapu. Uredjivanje postoji samo pri kreiranju.
+
+.. sreq:: Prekidac kozmetickih detalja na mapi
+   :id: REQ-SW-537
+   :status: In Review
+   :refines: REQ-040
+   :pominje: REQ-SW-340
+
+   Na glavnoj mapi simulacije igrac moze jednim dugmetom ukljuciti ili iskljuciti kozmeticke detalje (rijeke, sume, putevi, pruge, talasi, naselja, imena rijeka). Iskljuceno ne dira gradove, jedinice, bitke, granice ni boje drzava. Izbor se pamti u localStorage. Zum i nivoi (REQ-SW-340) ostaju; prekidac samo forsira sakrivanje detalja.
+
+.. sreq:: Mapa kao glavni ekran (UI-05)
+   :id: REQ-SW-586
+   :status: In Review
+   :refines: REQ-040
+   :pominje: REQ-SW-955
+
+   Ekran mape zauzima cijeli prostor ljuske partije (bez kartice i naslova; ime partije je u HUD-u). Raspored alata, legende i desnog detalja opisuje REQ-SW-955. Preko mape su: traka alata (Drzave/Konfederacije, Gradovi, Detalji, Gradi bazu, Jedinice, Legenda), legenda sa vlasnicima u bojama igraca, AI drzavama i brojem celija, i detalj: izabrana jedinica (naredjenja kao ranije), gradnja vazduhoplovne baze i novi panel izabrane drzave (teritorija, broj gradova, glavni grad, "Otvori drzavu") ili grada (stanovnici, drzava, "Otvori grad"); linkovi samo za vlasnika (US-03). Klik na grad vise ne vodi odmah na stranicu grada nego otvara panel sa dugmetom "Otvori grad". Esc zatvara jedno po jedno, od najuzeg: kontekstni meni, izbor cilja naredjenja, gradnju baze, izbor jedinica, panel drzave/grada; tek kada na mapi nema sta da se zatvori, Esc otvara meni pauze ljuske. Sve postojece akcije (naredjenja, bitke, baze, zum, dubina jedinica, fokus jedinice iz ?unit=) rade kao ranije. Prekidač „Jedinice“ u vojnoj grupi alata podrazumijevano je uključen. Kad je isključen, ne prikazuju se oznake jedinica, rute ni domet izabrane jedinice; skrivena jedinica nije dostupna za izbor klikom ili okvirom. Teritorije, gradovi i drugi slojevi imaju vlastiti prikaz. Otvaranje detalja grada ili drzave sa mape prenosi internu povratnu adresu iste partije. Povratak vraca prethodnu vidljivu selekciju, sloj prikaza i polozaj i zum pri izboru. Povratak sa nedostupnim entitetom prikazuje mapu bez tog panela. Povratna adresa ne mijenja postojece uslove prikaza i pristupa detaljima. Skrivanjem se poništava izbor i nedovršen unos cilja. Otvaranje određene jedinice preko ?unit= ponovo uključuje prikaz. Drzavu ili grad moguce je izabrati i tastaturom (#457): dugme "Pronađi" na traci alata otvara pretragu sa listom (strelice, Enter, Esc) koja nudi samo drzave i gradove koje mapa u tom trenutku prikazuje (isti sloj gradova i ista vidljivost, bez otkrivanja magle rata ili nedostupnih entiteta); izbor ide kroz istu funkciju kao klik misem, pa otvara isti sazetak i povratni kontekst. Esc zatvara najvisi sloj (pretragu, pa panel) i vraca fokus na dugme "Pronađi"; prazan rezultat ima poruku, a canvas i lista imaju nazive za citace ekrana.
+
+.. sreq:: Povratak na mapu nosi posljednju kameru
+   :id: REQ-SW-1204
+   :status: In Review
+   :refines: REQ-040
+   :pominje: REQ-SW-586
+
+   Issue #577 (dopuna REQ-SW-586). Povratna adresa dugmeta "Otvori grad" / "Otvori državu" / "Diplomatski pregled" u panelu izbora na mapi (MapSelectionPanel) pravi se iz posljednje kamere (resolveReturnTo čita ref kamere SimulationMapView), uz postojeći izbor, sloj i vidljivost gradova i jedinica. Pomjeranje i zum ne iscrtavaju panel ponovo, zato se link osvježava kad miš ili fokus dođu na dugme, a klik uvijek otvara dosije sa trenutnom kamerom. Povratak radi poslije pomjeranja bez zuma, poslije zuma i poslije promjene sloja. Test: backend/test/qa/mapReturnCamera.test.js.
+
+.. sreq:: Mapa za igraca - magla rata i citljiviji izgled
+   :id: REQ-SW-616
+   :status: In Review
+   :refines: REQ-040
+
+   Magla rata: u modovima single\_player i multiplayer (sposobnost fogOfWar u shared/game/gameModes.js; GM i GM multiplayer je nemaju) GET /map za igraca iz x-player-id vraca fog.visibleCells i samo ono sto igrac vidi. Vidokrug (koraci heksa po kopnu, shared/map/fogOfWar.js): teritorija koju drze moje drzave +2, moje jedinice +3, moje vazduhoplovne baze +5, zone mojih bitaka +1; konfederacija i njene clanice dijele vidokrug. Tudja jedinica ostaje samo kada joj je celija vidljiva (njena formacija s njom), tudja baza kada je u vidokrugu, tudja bitka kada joj je neka celija vidljiva; bitke mojih drzava uvijek. Granice drzava, zvanicna okupacija i gradovi ostaju poznati; napredak fronta u bitci van vidokruga se ne crta dok bitka traje. Odgovori naredjenja jedinicama i lista/gradnja vazduhoplovnih baza prolaze kroz istu maglu (mapFogActionService), pa igrac ni kroz API ne dobija tudje jedinice. Mapa crta celije pod maglom zatamnjeno sa blagom srafurom i isprekidanom ivicom (mapFogUi.buildFogPath, mapMarkerPainter.paintFog); traka alata pokazuje "Magla rata · vidiš N% kopna", legenda objasnjava vidokrug. Za igraca (SP/MP) traka ima i "Moja drzava" (kamera na glavni grad prve moje drzave ili clanice, zum 2x) i legenda stavlja moje drzave na vrh. Citljivost za sve modove: okupirana teritorija ima crvenu isprekidanu ivicu, ikona bitke prsten u bojama napadaca (lijevo) i branioca (desno) sa vecom zonom klika, oblacic bitke navodi ko koga napada, oznake jedinica imaju sjenku. Filter "Samo moje" se ne radi (zamijenjen maglom rata).
+
+.. sreq:: Sponzor vidi teritoriju svojih vlada u egzilu bez magle rata
+   :id: REQ-SW-803
+   :status: In Review
+   :refines: REQ-040
+   :pominje: REQ-SW-616, REQ-SW-649, REQ-SW-697
+
+   Issue #176. Dopuna REQ-SW-616. Drzava koja je osnovala ili sponzorisala vladu u egzilu (veza u simulation\_kin\_movements, REQ-SW-649/697) vidi tu drzavu kao saveznika u magli rata: teritorija koju drzi je bez magle (+2 polja), a njene jedinice, vazduhoplovne baze i bitke se vide i daju vidokrug kao saveznicke. mapFogService ucitava id-jeve preko kinMovementRepository.listSponsoredMovementIds i salje ih u applyFogOfWar (sponsoredIds). Pravilo vazi dok veza postoji: brisanjem veze ili apsorpcijom vlade (absorbed\_into\_state\_id) magla se vraca. Vlada u egzilu ne dobija vidokrug sponzora ovim pravilom.
+
+.. sreq:: Alati, legenda i desni detalj mape
+   :id: REQ-SW-955
+   :status: In Review
+   :refines: REQ-040
+   :pominje: REQ-SW-586, REQ-SW-1301
+
+   Issue #471. Preko mape su tri odvojene cjeline: traka alata gore, legenda lijevo i jedan desni detalj. Zum, nivo jedinica i oznaka zuma su uz desnu ivicu, uvijek na istom mjestu. Detalj ne prekriva alate, legendu ni zum na 1366x768 i 1920x1080. Alati su grupisani: snalaženje (Moja država, Pronađi), prikaz (Države, Konfederacije, Nacionalnosti), slojevi (Gradovi, Opštine, Detalji), vojni slojevi (Jedinice, Gradi bazu, magla rata) i Legenda. Legenda ima spisak boja koji se lista, ispod njega vojne oznake koje mogu da se sklope i razmjeru mape. Desni detalj pokazuje jednu stvar, redom prednosti: pretragu "Pronađi", gradnju baze, izabranu jedinicu, pa državu ili grad. Svi imaju isto zaglavlje i dugme Esc. Detalj države ili grada je sažetak sa glavnom radnjom. Pretraga ga privremeno pokriva i vraća kada se zatvori; klik na mapu ili gradnja baze zatvara pretragu. Osnovna mapa, alati, pretraga i detalj države ili grada su Atlas. Vojna grupa alata, nivo jedinica, vojne oznake, detalj jedinice i baze, uputstvo za izbor cilja i desni klik su Štab, u obje teme. Esc zatvara samo najgornji sloj: pretragu, desni klik, izbor cilja, gradnju baze, jedinicu, pa državu ili grad; pauza se otvara tek kada ništa nije otvoreno. Otvoren spisak u HUD-u, dijalog ili fioka imaju prednost. Držanje tipke ne zatvara više slojeva, polje u detalju prvo gubi fokus, a desni klik bez moguće radnje ne otvara sloj. Legenda nije Esc sloj: uključuje se i isključuje na traci i izbor se pamti. Učitavanje, greška i partija bez mape su zasebna stanja: greška ima ponovni pokušaj, a greška i partija bez mape put na Središte. Povratak iz grada ili države otvara isti izbor (REQ-SW-586). Otvaranje detalja, pretrage ili legende ne mijenja veličinu platna, ne gradi novu scenu i ne računa geometriju ponovo. Naredbe, vidljivost, magla i ovlašćenja u SP-u, MP-u i GM-u se ne mijenjaju. Komandni sto raspored i povratak uređuje po REQ-SW-1301.
+
+.. sreq:: Magla rata za gerilske jedinice
+   :id: REQ-SW-1150
+   :status: In Review
+   :refines: REQ-040
+   :pominje: REQ-SW-616, REQ-SW-803, REQ-SW-698
+
+   Issue #544 (podjela #506). Dopuna REQ-SW-616 i REQ-SW-803. U modovima sa sposobnošću fogOfWar (Samostalna i Mrežna igra) tuđa gerilska jedinica (isGuerrilla, REQ-SW-698) se ne vidi iz običnog vidokruga, nego samo kada je na istom ili susjednom polju (GUERRILLA\_DETECTION\_RANGE = 1 korak heksa) kao neka jedinica igračeve strane ili kada je angažovana u bitki u kojoj igračeva strana učestvuje. Igračeva strana su njegove države, njihova konfederacija i članice, vlade u egzilu koje je osnovao ili sponzorisao i jedinice kojima komanduje; matična (formirana) država zato svoju gerilu vidi uvijek. Skrivena gerila se ne šalje i ne crta, a njena formacija ostaje samo ako joj je vidljiva neka druga jedinica. GM i GM multiplayer vide sve. Pravilo ne mijenja napad, okršaje, ustanak ni druga pravila egzila.
+
+.. sreq:: Zajedničko pravilo magle za gerilu u shared modulu
+   :id: REQ-SW-1151
+   :status: In Review
+   :refines: REQ-040
+
+   Issue #544. Čisto pravilo je u shared/map/guerrillaFog.js (izvoz i kroz shared/map/index.js): hideUnspottedGuerrillas({ map, units, isAllied, alliedBattleIds }) uklanja neuočene tuđe gerilske jedinice, isGuerrillaSpotted(unit, { spottingCells, alliedBattleIds }) odlučuje za jednu jedinicu, a GUERRILLA\_FOG\_NOTE je opis pravila. applyFogOfWar (shared/map/fogOfWar.js) ga primjenjuje prije običnog filtera vidokruga, pa ga koriste mapFogService (GET /map) i mapFogActionService (odgovori naredbi jedinicama, vazduhoplovnih baza i jedinica poslatih savezniku). Legenda mape (MapLegend) u objašnjenju magle rata prikazuje GUERRILLA\_FOG\_NOTE iz istog modula.
+
+.. sreq:: Testovi magle rata za gerilu
+   :id: REQ-SW-1152
+   :status: In Review
+   :refines: REQ-040
+
+   Issue #544. backend/test/integration/guerrillaFog544.test.js provjerava: tuđa gerila u vidokrugu, ali dalje od susjednog polja, je skrivena zajedno sa formacijom; gerila na istom ili susjednom polju i gerila u bitki igračeve strane se vide; obična tuđa jedinica i dalje prati običan vidokrug; matična država, osnivač i sponzor uvijek vide svoju gerilu; servis magle u Samostalnoj igri skriva udaljenu gerilu igraču i posmatraču, a GM vidi sve.
+
+.. sreq:: Prikaz poteza na mapi prije novina
+   :id: REQ-SW-1378
+   :status: In Review
+   :refines: REQ-040
+   :pominje: REQ-SW-335, REQ-SW-577, REQ-SW-665, REQ-SW-1383
+
+   Issue #881. Dopuna REQ-SW-335, REQ-SW-577 i REQ-SW-665. Poslije obračuna poteza, a prije novina i izvještaja, preko cijele igre se otvara mapa sa promjenama iz tog poteza. Jedinice klize od stare do nove pozicije, sve zajedno za 900 ms; osvojena teritorija se za 500 ms prelije u boju novog vlasnika i jednom zasvijetli; nova bitka se jednom istakne krugom, a bitka u toku ima miran puls (period 2 s). Kamera prilazi dijelu mape na kojem se nešto desilo. Ispod mape piše koja je država dobila koliko km² i od koga, koje su bitke počele i koliko jedinica se pomjerilo; moja država je prva. Potez bez promjena na mapi, greška ili više od 4 s čekanja mape vode pravo na novine. Prikaz se sam zatvara za najviše 4,5 s, a tada se otvaraju novine, pa izvještaj poteza (REQ-SW-1383). Enter, Esc i „Nastavi“ ga odmah zatvaraju. Klik ili pomjeranje mape odmah prikazuje konačno stanje i ostavlja mapu otvorenu dok igrač ne nastavi; Tab je takođe zadržava. „Ponovi potez“ u prikazu i na traci alata mape pušta iste promjene još jednom; na traci je dostupan do osvježavanja stranice. Porede se zapisi mape koje server već šalje sa maglom rata. Jedinica koju igrač prije poteza nije vidio samo se pojavi, a ona koju više ne vidi nestane na mjestu gdje je bila, bez puta. Poslije 200 vidljivih pomjeranja odmah se crta kraj. Podloga sa teritorijom se gradi jednom za staro i jednom za novo stanje, a kadar ih samo pretapa; bez prelaza mapa i dalje crta samo na promjenu. Uz prefers-reduced-motion i tokom tutorijala prikaz se ne otvara sam, a „Ponovi potez“ uz smanjeno kretanje odmah pokazuje konačno stanje. Izgled, boje i simboli mape su isti kao na glavnoj mapi.
+
+.. sreq:: Mapa se otvara na mojoj državi
+   :id: REQ-SW-1447
+   :status: In Review
+   :refines: REQ-040
+   :pominje: REQ-SW-335, REQ-SW-586, REQ-SW-955
+
+   Issue #911. Dopuna REQ-SW-335, REQ-SW-586 i REQ-SW-955. Kad igrač prvi put u partiji otvori mapu, kadar obuhvata njegovu teritoriju i pojas susjeda oko nje, a u ratu i njegove bitke. U teritoriju ulaze članice konfederacije koju vodi, zemlja koju drži i zvanična zemlja koju drži protivnik. Država na dva kraja mape vidi se cijela. Mala država zadržava okolinu od najmanje trećine svijeta, a kadar nikad nije dalji od cijele mape. Posljednja kamera se pamti po partiji i igraču dok je igra otvorena, pa se mapa poslije drugog ekrana ili obračuna otvara tamo gdje je ostala. Povratak iz dosijea i dalje vraća kameru iz adrese, a „Prikaži na mapi“ i dalje vodi na izabranu jedinicu. „Cijela mapa“ u traci alata i uz zum prikazuje cijeli svijet. GM, posmatrač i igrač bez polja na mapi kreću od cijele mape. Izgled mape se ne mijenja.

@@ -1,0 +1,270 @@
+REQ-015 · Stranica "Vojni market"
+=================================
+
+.. req:: Stranica "Vojni market"
+   :id: REQ-015
+   :status: In Review
+   :layout: zahtjev
+
+   Na kartici "Vojni market", korisnik treba da moze da vidi listu svih dostpnih naoruzanja treba omoguciti pretragu i sortiranje i to sortiranje po kategorijamma i svim akrakteristikama Na tojs tranici treba omoguciti i kreiranje novog naoruzanja Svako naooruzanje
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Stranica "Vojni market" kao pregled ponuda kompanija
+   :id: REQ-SW-013
+   :status: In Review
+   :refines: REQ-015
+   :pominje: REQ-SW-160, REQ-SW-171, REQ-SW-166
+
+   Stranica /simulations/:simulationId/market prikazuje ponude proizvoda sedam AI kompanija (REQ-SW-160, REQ-SW-171) umesto staticnog kataloga, sa pretragom po nazivu, porodici i kompaniji, filterom po kategoriji i kompaniji, filterom "samo dostupno kupcu" i sortiranjem (vrednost za novac, cena, borbena moc, zaliha, rok). Datumi i rokovi su potezi u igri sa mesecom i godinom, a ne realni timestamp sistema. Rucno povlacenje stavke se ukida: proizvod iz prodaje povlaci kompanija kroz zivotni ciklus (REQ-SW-166). Kartica Arhiva prikazuje arhivirane proizvode kompanija i stari katalog marketa (povucene stavke sa brojem prodatih primeraka i datumima postavljanja i povlacenja u igri) kao istoriju.
+
+.. sreq:: Fizicke zalihe i ponude kompanija na marketu
+   :id: REQ-SW-160
+   :status: In Review
+   :refines: REQ-015
+
+   Ponuda je proizvod kompanije sa tekucom trzisnom korekcijom, razlogom, slobodnom i rezervisanom zalihom po serijama (datum proizvodnje, trosak, stanje po profilu starenja), prvim rokom proizvodnje i statusima proizvodnje i prodaje. Zaliha raste samo zavrsenom proizvodnjom, vracanjem rezervacije ili evidentiranom GM korekcijom, a smanjuje se rezervacijom i predajom; osvezavanje ponude ne stvara komade. GET /simulations/:simulationId/market/offers?stateId= vraca ponude svih firmi, budzet, obaveze i UN ogranicenja izabrane drzave i razlog nedostupnosti.
+
+.. sreq:: Pregovori, vrednost posla i klase kupaca
+   :id: REQ-SW-162
+   :status: In Review
+   :refines: REQ-015
+   :pominje: REQ-SW-191, REQ-SW-692, REQ-SW-178
+
+   EV paketa = suma sigurnost \* (cena - varijabilni trosak) - priprema - oportunitetni trosak istisnute prodaje sa zalihe - ocekivani gubitak rizika ((1-p) \* nepokriveni trosak \* 0,15) - trosak finansiranja + strateska vrednost (najvise 3%); sigurnost serije = avans + (1 - avans) \* p (REQ-SW-191). Kad proizvodna linija kategorije vec postoji, priprema modela je cekanje u roku isporuke (needsSetup u rasporedu kapaciteta), a ne puni setupCost u EV — inace skoro sve narudzbe bez zalihe padaju na "nema minimalnu marzu". Odbitak pripreme u EV vazi samo ako se eksplicitno trazi (npr. gradnja nove linije). Oportunitetni trosak skalira se iskoriscenoscu kategorije (REQ-SW-692): pun factor pri ciljnoj iskoriscenosti, manji kad ima slobodnog kapaciteta. Paket je prihvatljiv ako je EV >= min\_marza\_ugovora \* vrednost (meki plafon ucenja 15%, REQ-SW-692). Kupac ima privatnu ocenu kod svake firme p = a/(a+b) (pocetno a=4, b=1+4\*javni rizik; placena rata +a, zakasnela +b, neplacena posle tolerancije +2b) i klasu A/B/C/D koja podize minimalni avans za 0/10/20 pp, ogranicava broj rata i roka ili trazi placanje unapred. UN zabrana ili blokirana kategorija odbija posao. Ustupak na trazeni popust u prvom zahtevu je najvise popustljivost \* razlika i nikad ispod rezervacione vrednosti. Kontraponuda (POST .../negotiations/:id/counter) ima najvise tri kruga i trazi korekciju tacno jednog parametra (REQ-SW-178); isti zahtev u istom stanju vraca zapisani odgovor, bez nove racunice. Odbijanje ima kodiran razlog; PRICE poruka navodi trazeni i najbolji EV procenat.
+
+.. sreq:: Ugovorna cena i trzisna korekcija
+   :id: REQ-SW-163
+   :status: In Review
+   :refines: REQ-015
+   :pominje: REQ-SW-152, REQ-SW-191, REQ-SW-092
+
+   Cena serije = B \* (1 + clamp(k\_trziste + clamp(k\_rok + k\_dinamika + k\_placanje, +-10%), donji, gornji)); podrazumevano +-15% ukupno, a donja granica nikad ispod -19% zbog otkupa od 80% (REQ-SW-152). Ciljna trzisna korekcija (+-10%) sabira signal ponude i traznje, konkurenciju, trosak, komercijalnu zastarelost, lansiranje i agresivnost; tekuca korekcija se menja najvise 2 procentna poena po potezu i racuna iz osnovice. Ugovorni uslovi: ubrzanje +4%/potez (najvise +8%) samo uz stvarno slobodan kapacitet, kasniji termin -3%/potez (najvise -6%), fiksna dinamika +2%, korekcija za avans prema stvarnom trosku finansiranja (REQ-SW-191), postojeci korisnik do -2%; roba sa stanja nema popust za avans. Potpis zakljucava korekcije po seriji; vojni stack i modernizacija i dalje koriste osnovicu iz statistika (izuzetak od REQ-SW-092 vazi samo za ugovorni iznos).
+
+.. sreq:: Vojni market sa karticama, kontekstom kupca i pregovorima
+   :id: REQ-SW-171
+   :status: In Review
+   :refines: REQ-015
+   :pominje: REQ-SW-222, REQ-SW-180
+
+   Stranica /simulations/:simulationId/market (kupac i kartica u URL-u: ?state=&tab=) ima traku "Kupujes za" (drzava, budzet, obaveze narednih 8 poteza, dospelo neplaceno, slobodno posle obaveza, UN zabrana) i kartice: Ponude (pretraga, filteri kategorija/kompanija/samo dostupno, sortiranje, cena sa stanja i iz proizvodnje, korekcija sa razlogom, zaliha, rok, akcija Zatrazi ponudu), Pregovori (moji pregovori i ponude kompanija, poruka kompanije, varijante sa serijama, cenama po seriji i placanjima, kontraponuda do tri kruga, Potpisi i Odustani), Pregled trzista (porudzbine, rast, udeli, HHI, zatvoreno UN-om, signali, najave, pouzdanost isporuka, registar isporuka) i Povuceno naoruzanje (odvojena tabela sa datumima postavljanja i povlacenja, REQ-SW-222). Panel starog bota, dugme za kreiranje stavke i rucno povlacenje stavke su uklonjeni. Market nema karticu ugovora; pregled i korekcija potpisanih ugovora su na stranici vojske (REQ-SW-180), a stari link ?tab=contracts otvara karticu Ponude. GM uvid u internu vrednost varijante (EV, marza, procena prihvatanja) prikazuje se uz svaku varijantu. Zeljeni rok isporuke u zahtevu i kontraponudi bira se iz narednih 12 poteza prikazanih sa datumom (mesec/godina).
+
+.. sreq:: Izvodljive kontraponude i signal neispunjene traznje
+   :id: REQ-SW-176
+   :status: In Review
+   :refines: REQ-015
+
+   Prekratak rok ili prevelika kolicina ne smeju sami odbiti pregovor. Ponuda cuva varijantu sa najvecom izvodljivom kolicinom do trazenog roka i, kada je moguce, trazenu kolicinu sa kasnijim rokom. Kada ni puni obim ne staje u planski horizont, nudi se raspolozivi deo; zaliha se moze ponuditi bez proizvodnje. Rangiranje do tri varijante cuva te alternative. Rok, kolicina i odstupanje od zahteva jasno se prikazuju pre potpisa. Rok kreditiranja ogranicava rate, ali ne skracuje fizicki horizont potpuno unapred placene proizvodnje. Rucna raspodela djelimicne ponude proporcionalno se smanjuje na cijele komade i postuje kroz serije. Pravno zabranjeni i fizicki/finansijski neizvodljivi poslovi ne dobijaju laznu ponudu. Svaki zahtev/kontraponuda iznad slobodne zalihe ili kapaciteta do roka belezi privatni signal firme, odvojeno od prodaje i prihoda. Idempotentan upis po verziji pregovora i maksimum po kupcu/proizvodu/potezu sprecavaju pumpanje klikovima. Signal utice ograniceno na dopunu zalihe i razmatranje prosirenja linije, uz postojece limite novca i kapaciteta. Pamti se cetiri poteza; potpisani obim prelazi u stvarne narudzbine, dok neispunjeni ostatak zahtjeva ostaje signal agentu.
+
+.. sreq:: Kontraponuda kao korekcija jednog parametra
+   :id: REQ-SW-178
+   :status: In Review
+   :refines: REQ-015
+
+   Drzava u kontraponudi (POST .../negotiations/:id/counter sa { parameter, value }) trazi korekciju tacno jednog parametra: kolicina (tacno toliko komada), avans (tacno taj udeo), rok isporuke (poslednja isporuka najkasnije u tom potezu), popust (tacno taj popust, najvise 20%) ili dinamika isporuke (sve odjednom = jedan termin predaje). Kompanija taj parametar tretira kao obavezan, a ostale dotadasnje zelje kao prilagodljive: pravila ponovo sastavljaju pakete iz trenutne zalihe i kapaciteta, zadrzavaju samo pakete koji ispunjavaju trazeni parametar i minimalnu marzu, pa nude do tri najbolje rangirane varijante (kasniji rok, manja kolicina, veci avans ili povlacenje ranijeg popusta su dozvoljene korekcije). Ako takav paket ne postoji, kompanija odbija kontraponudu sa kodiranim razlogom (kapacitet, rok, minimalni avans klase kupca, marza uz najveci moguci popust), a prethodna ponuda i dalje vazi do isteka. Svaki krug (prihvacen ili odbijen) trosi jedan od tri kruga, dize verziju ponude i upisuje poslednju kontraponudu (parametar, vrednost, ishod, poruka) koja se prikazuje u panelu pregovora; ponovljena ista kontraponuda u istom potezu vraca zapisani odgovor. Forma kontraponude nudi izbor jednog parametra i jedno polje vrednosti sa trenutnom vrednoscu kao podsetnikom.
+
+.. sreq:: Statistika industrije - snimak po potezu i kartica "Statistika" na vojnom marketu
+   :id: REQ-SW-182
+   :status: In Review
+   :refines: REQ-015
+
+   Na kraju svakog poteza (u transakciji sledeceg poteza, uz snimak drzava i vojski) upisuje se snimak industrije: za svaku kompaniju novac, kredit, zaliha (komadi i vrednost po trosku), zaostale narudzbine, kapacitet (kom/potez), broj proizvoda, otvoreni ugovori, udeo isporuka na vreme i ocena ciljeva; za svaku kategoriju broj dostupnih ponuda i firmi, prosecna i najniza cena ponude, prosecna vrednost za novac, slobodna zaliha, kapacitet i zaostale narudzbine. Tokovi se ne snimaju nego citaju iz postojece istorije, pa vaze i za ranije poteze: porudzbine, isporuke i otkazi iz dogadjaja kompanija i prihod, rashodi i neto tok iz knjizenja (bez kredita, pocetnog kapitala i GM korekcija). GET /simulations/:id/statistics/industry vraca zavrsene poteze od uvodjenja kompanija, kategorije sa stavkom "Ukupno" i serije kompanija. Market dobija karticu "Statistika" (?tab=statistics) sa: presekom poslednja 4 poteza po kategoriji (porudzbine, vrednost, ugovorena cena po komadu, isporuceno, ponude, zaliha, zaostalo, HHI, lider sa udelom); grafikonom trzista po kategorijama sa izborom pokazatelja (porudzbine, vrednost, ugovorena cena/kom, isporuceno, otkazano, prosecna i najniza cena ponude, broj ponuda, zaliha, kapacitet, zaostalo, HHI poslednja 4 poteza) i tabelom promena; i grafikonom kompanija na trzistu po izabranoj kategoriji (udeo u porudzbinama poslednja 4 poteza i porudzbine po potezu). Potez bez vrednosti (npr. pre snimka ili bez porudzbina za cenu) se preskace.
+
+.. sreq:: Firma vrednuje avans kroz plan novca ugovora
+   :id: REQ-SW-191
+   :status: In Review
+   :refines: REQ-015
+   :pominje: REQ-SW-223
+
+   Za svaku varijantu firma pravi plan novca po potezima: trosak serije iz proizvodnje nastaje potez pre roka serije (najranije tekuci potez), a priliv je uplata pri potpisu i rate u rok serije. Najveci kumulativni manjak mora stati u slobodan novac + slobodan kredit firme, inace se varijanta ne nudi uz taj avans. Firma tada sama trazi najmanji avans (korak 5 pp, do 100%) uz koji je varijanta izvodljiva; to vazi i kad je firma pri dnu sa novcem ili joj je kredit pun. Trosak finansiranja (manjak po potezu: deo do slobodnog novca 0,5%/potez, ostatak kamata kredita 2%/potez) umanjuje EV. Korekcija cene za avans po seriji = -(avans - 30%) \* potezi do roka serije \* stopa finansiranja firme (0,5% ako sopstveni novac pokriva proizvodnju, inace 2%), najvise +-8% i u okviru limita ugovornih uslova. Kontraponuda sa nizim avansom prihvata se ako je varijanta izvodljiva i ima minimalnu marzu; inace odbijanje navodi najmanji avans uz koji firma moze finansirati posao. Otkaz zbog neplacanja kupca: firma zadrzava od placenog a nepredatog iznos do troska vec proizvedenih komada za otvorene serije, ostatak vraca kupcu. Pri otkazu firma zadrzava naknadu za otkaz umesto troska proizvedenih komada (REQ-SW-223).
+
+.. sreq:: Ravnomerne serije isporuke
+   :id: REQ-SW-193
+   :status: In Review
+   :refines: REQ-015
+
+   Raspored proizvodnje se deli u najvise 4 serije isporuke ravnomerne po kolicini, redom proizvodnje; svaka serija se predaje u potezu kada je njen poslednji komad gotov. Broj serija ne zavisi od klase kupca (ranije: broj rata klase), pa preostala proizvodnja vise ne ceka jednu zavrsnu seriju na kraju.
+
+.. sreq:: Javni rizik kupca prema obavezama
+   :id: REQ-SW-194
+   :status: In Review
+   :refines: REQ-015
+
+   Rizik likvidnosti u javnom riziku kupca vise ne zavisi od odnosa budzeta i prihoda jednog poteza. Racuna se kao 0,5 \* min(1, neplacene rate drzave po svim ugovorima / (budzet + 2 \* prihod poteza)). Drzava bez dugova i sa pokrivenim obavezama nema rizik likvidnosti.
+
+.. sreq:: Avans umesto zabrane za serije van kreditnog roka
+   :id: REQ-SW-195
+   :status: In Review
+   :refines: REQ-015
+
+   Serija iz proizvodnje sa rokom posle kreditnog roka klase kupca ne ukida varijantu sa avansom. Za takvu varijantu avans se podize najmanje na udeo troska proizvodnje u ceni najjeftinije serije van roka (zaokruzeno navise na 5 pp), tako da avans pokriva trosak tih serija; serija se i dalje predaje tek kada je placena. Varijanta sa 100% unaprijed ostaje dostupna. Kontraponuda sa prenizim avansom zbog roka odbija se uz razlog "rok prelazi kreditni rok klase" i najmanji avans; razlog "ne moze finansirati" navodi se samo kad je stvarni uzrok novac firme.
+
+.. sreq:: Ugled kupca iz svake uplate na vreme
+   :id: REQ-SW-196
+   :status: In Review
+   :refines: REQ-015
+
+   Pouzdanost kupca raste za svaku uplatu na vreme: uplatu pri potpisu, ratu u roku i raniju uplatu. Otkaz od strane kupca kvari ocenu samo ako je ugovor tada bio u kasnjenju placanja; otkaz placenog ugovora ne menja ocenu placanja.
+
+.. sreq:: Roba sa stanja vrednovana po trosku
+   :id: REQ-SW-197
+   :status: In Review
+   :refines: REQ-015
+
+   U vrednosti posla (EV) serija sa stanja doprinosi marzom (cena - trosak komada) puta sigurnost naplate, kao i serija iz proizvodnje, a ne punom cenom. Time roba sa stanja ne naduvava dozvoljeni ustupak i ne prodaje se ispod trzista bez razloga.
+
+.. sreq:: Datum postavljanja i povlacenja naoruzanja i odvojena tabela povucenog naoruzanja
+   :id: REQ-SW-222
+   :status: In Review
+   :refines: REQ-015
+
+   Za svaki proizvod kompanije prikazuje se datum (mesec/godina) kada je postavljen na market, odnosno kada je zapoceta njegova proizvodnja (listedTurn = max(launched\_turn, potez ulaska kompanije); pocetni katalog ima fiktivno lansiranje pre ulaska kompanije pa se prikazuje datum ulaska uz oznaku "od pocetka", listedBeforeStart), a za povuceni proizvod i datum povlacenja. Proizvod je povucen kada vise nije u ponudi: status prodaje withdrawn (rasprodat), unavailable (bez zalihe i bez mogucnosti proizvodnje) ili faza archived; takav proizvod se ne prikazuje u Ponudama. Tabela simulation\_company\_products dobija kolonu withdrawn\_turn; obracun poteza kompanije upisuje tekuci potez kada proizvod prvi put postane povucen i brise ga ako se proizvod vrati u ponudu. Proizvodi povuceni pre uvodjenja evidencije dobijaju oznaku -9999 i prikazuju "pre evidencije". API proizvoda i ponuda vraca launchedTurn i withdrawnTurn, a datumi se racunaju iz vremenske linije (jedan potez = tri meseca). Vojni market: tabela Ponude ima kolonu "Na trzistu od" (godina istaknuta, mesec/godina i oznaka od pocetka / novi proizvod); katalog u modalu "Naruci naoruzanje" na stranici vojske uz svaki model prikazuje "Na trzistu od <godina>" sa istom oznakom i ima sortiranje "Najnovije na trzistu"; kartica Arhiva postaje "Povuceno naoruzanje" sa odvojenom tabelom (proizvod, kompanija, kategorija, ATK/DEF/HP, postavljeno, povuceno, vreme na trzistu, bazna vrednost), sortiranom od poslednjeg povlacenja, a stari katalog marketa ostaje ispod nje. Kartica kompanije, sekcija Proizvodi: glavna mreza prikazuje samo proizvode u ponudi (sa datumom postavljanja), a povuceni proizvodi su u odvojenoj tabeli "Povuceno naoruzanje" ispod mreze; broj na kartici Proizvodi racuna samo proizvode u ponudi.
+
+.. sreq:: UI - vojni market sa karticama naoruzanja i narucivanjem iz marketa
+   :id: REQ-SW-256
+   :status: In Review
+   :refines: REQ-015
+
+   Kartica "Ponude" vojnog marketa prikazuje ponude kao mrezu kartica naoruzanja (podrazumevano) ili kao staru tabelu; izbor prikaza (Kartice / Tabela) pamti se u pregledacu. Iznad mreze je red filtera kategorija (Sve, Oklopna vozila, Artiljerija, Tenkovi, PVO, Helikopteri, Avioni) sa ikonicom i brojem ponuda, i kompaktna traka sa pretragom, kompanijom, sortiranjem, "Samo dostupno" i brojem prikazanih ponuda. Svaka kartica ima ilustraciju kategorije (SVG silueta u boji kategorije sa animacijom: helikopteru se vrti elisa, tenk i oklopno vozilo krecu i pucaju na prelaz misa, artiljerija ispaljuje plamen, PVO radar se okrece, avion uzlece sa plamenom motora; animacije se gase kod "smanjenog pokreta"), oznake Novo (na trzistu do 4 poteza) i trzisne korekcije, naziv, kompaniju i porodicu, pozicioniranje, fazu, borbene poene, jedinice u pregovorima, trake ATK/DEF/HP u odnosu na granice kategorije, uslove "Sa stanja" (cena i kolicina) i "Proizvodnja" (cena, rok i najveca kolicina) i dugme "Naruci" koje otvara zahtev za ponudu (ContractRequestModal); ako kupac ne moze da kupi, umesto dugmeta stoji razlog. Kupac se bira automatski kada ?state nije u URL-u: poslednja izabrana drzava u toj simulaciji, inace prva dostupna; u multiplayer simulaciji ponudjene su samo drzave igraca. "Samo pregled" (?state=none) gasi narucivanje. Traka kupca je kompaktna (budzet, obaveze 8 poteza, slobodno, dospelo, UN zabrana) sa precicama "Otvoreni pregovori" i "Vojske drzave".
+
+.. sreq:: Tender - raspisivanje i kriterijumi
+   :id: REQ-SW-287
+   :status: In Review
+   :refines: REQ-015
+   :pominje: REQ-SW-1483, REQ-SW-289
+
+   Drzava kupac raspisuje tender (POST /simulations/:simulationId/tenders): kategorija naoruzanja, kolicina (1-5 000) i vojska koja prima opremu su obavezni; opciono navodi rok isporuke kao broj poteza od sada (deadlineInTurns; API prihvata i apsolutni deadlineTurn) i minimalni napad, odbranu i zdravlje modela, najvise do apsolutnog maksimuma kategorije (REQ-SW-1483). Provere su iste kao kod zahteva za ponudu: vojska pripada drzavi, drzava nema zabranu marketa, a UN embargo i mirovni limit na kategoriju odbijaju tender. Drzava moze imati najvise jedan otvoren tender po kategoriji. Ponude stizu odmah i drzava bira u istom potezu; neizabran tender se resava automatski posle obracuna sledeceg poteza (REQ-SW-289). Statusi su otvoren, dodeljen, u razvoju (pobednik razvija model), istekao i otkazan. Drzava moze otkazati otvoren tender; tada se otkazuju i sve ponude. U multiplayer simulaciji tender raspisuje, bira i otkazuje samo igrac koji vlada drzavom kupcem.
+
+.. sreq:: Tender - izbor pobednika i automatski izbor
+   :id: REQ-SW-289
+   :status: In Review
+   :refines: REQ-015
+   :pominje: REQ-SW-164, REQ-SW-205
+
+   Svaka vazeca ponuda dobija ocenu 0,55 cena (najjeftinija/ova) + 0,2 brzina (najranija poslednja isporuka/ova) + 0,15 kvalitet (zbir napad+ odbrana+zdravlje u odnosu na najbolji) + 0,1 x (1 - udeo avansa), pa je manji avans bolji. Drzava bira ponudu odmah (POST /tenders/:tenderId/award). Ponuda iz proizvodnje potpisuje se kao obican ugovor (REQ-SW-164) sa vojskom tendera i rasporedom posle potpisa (REQ-SW-205). Ponuda sa razvojem: drzava odmah placa trazeni avans (rashod nabavke), firma ga dobija i odmah pokrece projekat ulaska u kategoriju (placa trosak ulaska), a tender prelazi u "u razvoju". Ostale ponude gube, njihovi pregovori se otkazuju. Ako drzava ne izabere do isteka, posle obracuna sledeceg poteza (pre sjednice uprave) automatski se bira najbolje ocenjena ponuda koja prodje provere (budzet, UN, mirovni limit); ako nijedna ne prodje, tender istice.
+
+.. sreq:: UI - kartica Tenderi na vojnom marketu
+   :id: REQ-SW-292
+   :status: In Review
+   :refines: REQ-015
+   :pominje: REQ-SW-1487
+
+   Vojni market ima karticu "Tenderi" za izabranu drzavu kupca: forma (kategorija, kolicina, vojska, opciono rok "isporuka za najvise N poteza" i minimalni napad, odbrana, zdravlje uz granice kategorije, REQ-SW-1487) i lista tendera drzave. Otvoren tender prikazuje ponude rangirane po oceni: kompanija, vrsta (iz proizvodnje / razvoj i proizvodnja), model ili ocekivane statistike, cena po komadu, ukupna vrednost i avans zajedno u jednoj koloni, isporuka kao "za N-M poteza" od raspisivanja (rok tendera takodje u potezima) i dugme "Izaberi"; odbijene ponude sa razlogom; napomenu da se do isteka automatski bira najbolja ponuda. Pregovori tendera se ne prikazuju na kartici Pregovori.
+
+.. sreq:: UI - tender iz nabavke na stranici vojske
+   :id: REQ-SW-293
+   :status: In Review
+   :refines: REQ-015
+   :pominje: REQ-SW-287, REQ-SW-288, REQ-SW-289, REQ-SW-290, REQ-SW-291, REQ-SW-292
+
+   Modal "Naruci naoruzanje" na stranici vojske ima izbor "Ponude marketa" / "Raspisi tender" (dok nema otvorenog pregovora ni rasporeda). Tender se raspisuje za drzavu i vojsku sa te stranice (vojska je unapred izabrana), kategorija je unapred postavljena na kategoriju izabranu u katalogu, a ostala polja i pravila su ista kao na kartici Tenderi (REQ-SW-287..292). Ispod forme su poslednji tenderi te vojske sa ponudama, izborom i otkazom. Posle izbora ponude zatvaranje modala osvezava vojsku; ugovor iz tendera prati se i rasporedjuje u panelu nabavki vojske.
+
+.. sreq:: UI - tenderi u toku u panelu nabavki vojske
+   :id: REQ-SW-294
+   :status: In Review
+   :refines: REQ-015
+
+   Panel "Nabavke vojske" pored ugovora prikazuje tendere te vojske koji jos nemaju ugovor: otvoren tender (broj ponuda, gde se bira, napomena o automatskom izboru) i tender u razvoju (kompanija, za koliko poteza je razvoj gotov i isporuke, placen avans, ukupna i cena po komadu, napomena da ugovor i raspored u jedinice nastaju kad model bude gotov). Ponuda tendera vraca i potez zavrsetka projekta razvoja (projectReadyTurn).
+
+.. sreq:: Tender - minimalni borbeni poeni po jedinici
+   :id: REQ-SW-296
+   :status: In Review
+   :refines: REQ-015
+
+   Tender opciono navodi minimalne borbene poene po komadu naoruzanja (minPoints; isti poeni po komadu kao u zbiru vojske, resolveWeaponUnitPoints). Model iz proizvodnje ili model koji bi firma razvila mora ih dostici, uz ostale minimalne statistike; inace firma odbija ponudu. Svaka ponuda prikazuje poene po komadu pored napada, odbrane i zdravlja, a uslovi tendera prikazuju "poena po jedinici >= N".
+
+.. sreq:: Raspored ugovora sa tendera kroz obican prozor rasporeda
+   :id: REQ-SW-301
+   :status: In Review
+   :refines: REQ-015
+
+   Posle izbora ponude na tenderu raspored ne stoji na kartici tendera: u prozoru "Naruci naoruzanje" (Raspisi tender) prozor prelazi u isti "Raspored naoruzanja" kao posle potpisa obicnog ugovora (ArmyContractAllocation, variant modal, Rasporedi kasnije), a na kartici Tenderi marketa iskace isti prozor rasporeda za vojsku tendera. Raspored se cuva na ugovoru (POST /contracts/:contractId/allocation), kolicina je kolicina izabrane ponude; bez izbora ugovor ceka raspored u "Nabavke vojske".
+
+.. sreq:: Ukupno naruceno naoruzanje po tipu na pregledu trzista
+   :id: REQ-SW-800
+   :status: In Review
+   :refines: REQ-015
+   :pominje: REQ-SW-171
+
+   Issue #162. Dopunjava REQ-SW-171. Kartica Pregled trzista (/simulations/:simulationId/market?tab=overview) u tabeli Trziste po kategorijama za svaki tip naoruzanja prikazuje koliko je naruceno, a jos nije isporuceno: zbir komada iz serija koje cekaju proizvodnju ili su spremne (nisu isporucene ni otkazane) u ugovorima koji nisu zavrseni ni otkazani (aktivni i pauzirani), uz vrijednost tih serija i broj ugovora. Kolona "Naruceno ukupno" vazi za cijelo trziste (sve drzave kupce i UN). Kada je u URL-u izabran kupac (?state=), dodaje se kolona "Naruceno (ime drzave)" samo za tu drzavu. Iznad tabele je zbir komada za trziste i za izabranu drzavu. Endpoint GET /api/simulations/:simulationId/market/overview prima opcioni stateId, vraca orderedFor (izabrana drzava ili null) i za svaku kategoriju orderedMarket i orderedState ({ quantity, value, contracts }; orderedState je null bez izabrane drzave). Samo citanje, bez uticaja na pregovore, ugovore i isporuke.
+
+.. sreq:: Vojni market, tenderi i pregovori u varijanti Štab (lista i detalj)
+   :id: REQ-SW-1050
+   :status: In Review
+   :refines: REQ-015
+   :pominje: REQ-SW-256, REQ-SW-292, REQ-SW-634, REQ-SW-957, REQ-SW-1304
+
+   Issue #486 (epik #466). Dopuna REQ-SW-256, REQ-SW-292 i REQ-SW-634; kod razlike važi ovaj zahtjev. Vojni market (/simulations/:id/market) koristi raspored Štab kao spisak vojski (REQ-SW-957): zaglavlje sa nadnaslovom "Nabavka", naslovom "Vojni market" i kratkim opisom (ime partije je u HUD-u i ne ponavlja se), desno izbor "Kupuješ za" (FormField, "Samo pregled" bez kupca), "Otvoreni pregovori: N" i "Vojske države", a ispod jedan red činjenica kupca (budžet, obaveze narednih 8 poteza, slobodno, dospjelo i zabrana UN-a); negativno slobodno, dospjelo i zabrana imaju crveni ton i tekst. Bez kupca red činjenica zamjenjuje uputa. Tabovi (GameTabs sa groupId) stoje iznad jednog glavnog panela (GamePanel main, role tabpanel vezan za aktivni tab). Kartice Pregled, Ponude, Tenderi, Pregovori, Arhiva i Statistika i parametri ?state= i ?tab= ostaju. Ponude: filter kategorija je grupa dugmadi sa aria-pressed, pretraga ima ime, broj je "Prikazano X od Y" (živa najava), a prazan rezultat filtera nudi "Poništi filtere"; dugmad "Naruči" i "Zatraži ponudu" nose ime naoružanja. Kartice ponuda nemaju pomjeranje na hover ni gradijente mimo tokena. Pregovori i tenderi su lista sa zaglavljem (naslov, opis, filter Otvoreni / Zatvoreni odnosno U toku / Završeni kao GameTabs asFilter sa brojem, glavna radnja desno) i prazno stanje sa porukom za filter. Tender se bira klikom ili Enterom u tabeli (DataTable selectedKey), a izabrani tender je detalj ispod liste; bez izbora je izabran prvi otvoren, pa prvi u listi. Ponuda (u prozoru zahtjeva), tender i pregovor dijele isto zaglavlje detalja (ProcurementDetailHead): naslov, red porijekla, status kao tekst uz ton (Chip), radnje desno i jedan red činjenica. Tender sa potpisanim ugovorom vodi linkom "Otvori nabavke vojske" na ugovore vojske. Market koji se ne učita ima "Pokušaj ponovo" i "Nazad na Središte"; neuspjelo osvježavanje ostavlja podatke i nudi ponovni pokušaj. Tekst marketa je ijekavica sa dijakriticima. Pravila kupovine, vidljivosti i API se ne mijenjaju. Komandni sto koristi registar ponuda i izabrani detalj po REQ-SW-1304.
+
+.. sreq:: Pragovi, učitavanje, greške i fokus u formama vojnog marketa
+   :id: REQ-SW-1051
+   :status: In Review
+   :refines: REQ-015
+   :pominje: REQ-SW-1331
+
+   Issue #486. Zahtjev za ponudu ugovora, kontraponuda i raspisivanje tendera koriste FormField (oznaka, pomoć sa pragom, greška uz polje, aria-invalid) i provjeravaju iste pragove kao server (procurementValidation.js, tenderValidation.js) prije slanja: količina je cijeli broj od 1 naviše (bez fiksnog gornjeg limita, REQ-SW-1331), avans 0 do 100 %, traženi popust 0 do 20 %, rok tendera cijeli broj poteza najmanje 1, minimalni napad, odbrana, zdravlje i poeni 0 ili više, a vojska kupca je obavezna (bez vojske poruka upućuje na stranicu vojski). Kontraponuda traži novu vrijednost izabranog uslova u istim granicama. Dugme slanja ostaje dostupno: neispravno slanje ne ide na server nego prikazuje greške i vraća fokus na prvo neispravno polje; ispravka polja briše njegovu grešku. Dok zahtjev traje, dugme koje ga je poslalo je zauzeto (GameButton busy sa natpisom, npr. "Kompanija razmatra…", "Potpisivanje…") i drugi zahtjev se ne šalje, a ostala dugmad iste radnje su onemogućena. Greška servera stoji u formi ili detalju iz kojeg je radnja krenula (ErrorState compact). Odustajanje od pregovora i otkaz tendera traže potvrdu igre (useConfirm) sa posljedicom. Kada radnja skloni dugme sa kojeg je krenula (potpis, odustajanje, raspisivanje, izbor ponude, otkaz, zatvaranje rasporeda isporuke), fokus ide na naslov detalja; prozor zahtjeva vraća fokus dugmetu koje ga je otvorilo, a dok radnja traje ne zatvara se.
+
+.. sreq:: Tok tendera na marketu i u nabavci vojske
+   :id: REQ-SW-1052
+   :status: In Review
+   :refines: REQ-015
+   :pominje: REQ-SW-292, REQ-SW-293, REQ-SW-301
+
+   Issue #486. Dopuna REQ-SW-292 i REQ-SW-293. Kartica Tenderi: "Raspiši tender" otvara formu iznad liste (aria-expanded, "Odustani" je zatvara); poslije raspisivanja forma se zatvara, filter prelazi na U toku i novi tender je izabran. Poslije izbora ponude ili otkaza tender ostaje izabran, a filter prati njegov novi status; kada izbor ponude traži raspored isporuke, otvara se isti prozor rasporeda kao poslije potpisa ugovora (REQ-SW-301). Učitavanje liste (Učitavanje tendera…, greška sa "Pokušaj ponovo") je odvojeno od greške radnje: greška raspisivanja stoji uz formu, a greška izbora ili otkaza uz detalj tendera. Status tendera je tekst uz ton (Otvoren · izaberi ponudu, Kompanija razvija model, Ugovor potpisan, Istekao bez ponude, Otkazan), a uslovi (vojska, raspisan, broj ponuda, rok isporuke i kriterijumi) su činjenice detalja. Panel tendera u nabavci vojske koristi istu formu i detalj sa istim stanjima. Automatski izbor na kraju poteza, ocjena i rangiranje ponuda se ne mijenjaju.
+
+.. sreq:: Podaci i radnje marketa pripadaju kupcu za kojeg su nastali
+   :id: REQ-SW-1203
+   :status: In Review
+   :refines: REQ-015
+   :pominje: REQ-SW-1050, REQ-SW-1052
+
+   Issue #576. Dopuna REQ-SW-1050 i REQ-SW-1052. Tenderi, ponude, pregovori, činjenice kupca i ugovori vojske vezani su za partiju i kupca (odnosno vojsku) koji ih je učitao (useOwnedRecord): poslije promjene kupca stari podaci se odmah sklanjaju i stoji stanje učitavanja, a važi samo odgovor na posljednji zahtjev. Osvježavanje istog kupca i dalje ostavlja prikaz. Spisak kupaca ostaje dostupan i dok se novi kupac učitava ili kada učitavanje ne uspije. Promjena kupca zatvara formu tendera, odbacuje njen nacrt, izbor vojske i izabrani tender i zatvara otvoren zahtjev ili pregovor. Stanje radnje (u toku, greška) pamti se po kupcu: ishod radnje za prethodnog kupca ne mijenja prikaz novog, a vidi se poslije povratka. Filteri i pretraga ponuda i pregovora preživljavaju promjenu kupca.
+
+.. sreq:: Ponuda i kontraponuda jedna pored druge
+   :id: REQ-SW-1386
+   :status: In Review
+   :refines: REQ-015
+   :pominje: REQ-SW-161, REQ-SW-178, REQ-SW-1050, REQ-SW-1304
+
+   Issue #896. Dopuna REQ-SW-161, REQ-SW-178, REQ-SW-1050 i REQ-SW-1304. Otvoren pregovor ima tri strane: lijevo ponudu kompanije, u sredini razliku po uslovima, desno kontraponudu. Iznad njih je u boji pažnje rok ponude („Ističe na kraju ovog poteza“, odnosno sljedećeg) i krug od ukupno tri. Varijante ponude su prekidači; izabrana varijanta prikazuje iste podatke kao ranije, a „Potpiši“ važi za nju. Razlika poredi ukupnu cijenu, posljednju isporuku, količinu, cijenu po komadu, uplatu odmah, avans, popust i dinamiku i mijenja se dok igrač upisuje. Iznosi sa znakom ≈ su procjena po cijeni iz izabrane varijante; tačnu cijenu i rok daje kompanija u odgovoru. Potpis i slanje kontraponude vide se bez pomjeranja na 1920x1080, a svaka strana klizi unutar sebe. Rok se u nabavci i kompanijama piše kao udaljenost pa mjesec riječima, npr. „za 2 poteza (april 1952)“; plaćena rata piše „plaćeno“. Poslije potpisa, odustajanja i posljednjeg kruga fokus ide na naslov. Pravila pregovora, API i raspored opreme u Rezervu se ne mijenjaju.
+
+.. sreq:: Interni GM uvid ponude nabavke se ne šalje igraču
+   :id: REQ-SW-1393
+   :status: In Review
+   :refines: REQ-015
+   :pominje: REQ-SW-161, REQ-SW-162
+
+   Issue #871. Dopuna REQ-SW-161 i REQ-SW-162. Polje \ ``internal``\  u varijanti ponude (očekivana vrijednost, marža prodavca i procjena prihvatanja) namijenjeno je isključivo GM-u. Server uklanja \ ``internal``\  iz svih odgovora koji vraćaju pregovore (lista, detalj, nova ponuda, kontraponuda, otkazivanje i pregled kompanije) kad gledalac nije GM partija bez sjedišta niti GM sjedište (\ ``player?.isGm === true``\ ). U Samostalnoj i Mrežnoj igri igrač taj podatak ne dobija ni u odgovoru servera, uključujući već sačuvane pregovore.
+
+.. sreq:: Otvorene ponude u Nabavci ulaze u „Za ovaj potez“
+   :id: REQ-SW-1394
+   :status: In Review
+   :refines: REQ-015
+   :pominje: REQ-SW-954, REQ-SW-161
+
+   Issue #868. Dopuna REQ-SW-954 i REQ-SW-161. Sažetak komandnog centra (\ ``command-summary``\ ) uključuje otvorene ne-tenderske pregovore o nabavci (\ ``status = 'offered'``\ ) sa rokom isteka. \ ``buildTaskGroups``\  ih prikazuje u grupi „Ponude u Nabavci“ sa rokom i direktnom vezom \ ``/simulations/:id/market?state=:stateId&tab=negotiations&negotiation=:id``\ . Stranica Nabavke otvara traženi pregovor iz parametra \ ``negotiation``\  i uklanja ga pri zatvaranju. Dok takva ponuda čeka odgovor, Središte ne prikazuje „Ništa ne čeka“.
+
+.. sreq:: Pregledan zahtjev za ponudu i pregovor o ugovoru
+   :id: REQ-SW-1463
+   :status: In Review
+   :refines: REQ-015
+   :pominje: REQ-SW-161, REQ-SW-178, REQ-SW-1386
+
+   Issue #1082. Dopuna REQ-SW-161, REQ-SW-178 i REQ-SW-1386; gdje se razlikuje raspored pregovora, važi ovaj zahtjev. „Zatraži ponudu“ otvara zahtjev koji prvo traži količinu, sa prečicama „Sve sa stanja“ i „Najviše“, i vojsku. Avans, popust, rok i dinamika su sklopljeni u „Dodatni uslovi“ i sami se otvaraju kada u njima ima greške. Desno stoje orijentacioni iznos, cijena po komadu, kasa i samo oni uslovi koje je igrač zadao. Pregovor ima dvije strane umjesto tri. Lijevo su varijante kao kartice sa ukupnom cijenom, količinom i posljednjom isporukom, a ispod njih uplata odmah, prosječna cijena i prva isporuka izabrane varijante. Tabela serija i raspored plaćanja su sklopljeni u „Serije i plaćanja“. Desno je kontraponuda: uslov se bira jednim klikom, a razlika odmah ispod polja pokazuje samo uslove koji se mijenjaju; „Svi uslovi“ otvara cijelo poređenje. Kada kasa ne pokriva uplatu odmah, piše tačno koliko fali. Procjena uplate odmah polazi od ponuđene uplate, pa neizmijenjeni uslovi nemaju razliku. Pravila pregovora i API se ne mijenjaju.
+
+.. sreq:: Granica kategorije i apsolutni maksimum snage naoružanja
+   :id: REQ-SW-1483
+   :status: In Review
+   :refines: REQ-015
+   :pominje: REQ-SW-287, REQ-SW-296, REQ-SW-321
+
+   Issue #1100. Dopuna REQ-SW-287, REQ-SW-296 i REQ-SW-321. Granice snage su na jednom mjestu (shared/weapons/weaponLimits.js) i koriste ih server i obrazac. Puške imaju više granice: napad 0,3-1,8, odbrana 0,2-1,2 i zdravlje 0,5-2,4, pa najjača obična puška vrijedi 1,16 borbenih poena. Svaka kategorija ima i apsolutni maksimum, 20 % iznad granice (puška 2,16 / 1,44 / 2,88 i 1,39 poena), koji ne može preći nijedan model. Tender sa uslovom iznad apsolutnog maksimuma se odbija prije raspisivanja, sa najvećom dozvoljenom vrijednošću u poruci (criteria\_above\_maximum). GET /simulations/:simulationId/tenders/limits za svaku kategoriju daje modele na tržištu, najjači među njima i najjači model koji kompanije sada mogu razviti.
+
+.. sreq:: UI - granice snage na obrascu tendera
+   :id: REQ-SW-1487
+   :status: In Review
+   :refines: REQ-015
+   :pominje: REQ-SW-292, REQ-SW-1051
+
+   Issue #1100. Dopuna REQ-SW-292 i REQ-SW-1051. Uslovi modela su uvijek vidljivi na obrascu tendera. Iznad polja je tabela za izabranu kategoriju: „Najviše moguće u igri“ (istaknuto), „Granica bez doplate“, „Kompanije sada mogu razviti“ i „Najjači model na tržištu“, sa napadom, odbranom, zdravljem i poenima po jedinici. Prva dva reda se vide odmah, bez servera. Svako polje kaže najveću dozvoljenu vrijednost, a unos iznad nje se ne šalje. Dok igrač kuca, poruka kaže da li je uslov nemoguć, iznad znanja kompanija, preko granice ili traži poseban model. Ponuda nosi vrstu „Poseban model“ i, za model preko granice, koliko je preko nje i koliko je izrada skuplja. Uslovi tendera prikazuju se sa dvije decimale.

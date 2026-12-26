@@ -1,0 +1,402 @@
+Dijagram toka · 3. dio od 14
+============================
+
+.. arh:: REQ-SW-301: raspored ugovora sa tendera kroz obican prozor
+   :id: ARH-TOK-9CEAEE37
+   :prikazuje: REQ-SW-301
+
+   ``runtime_diagram.puml``, od linije 2468.
+
+   .. image:: slike/tok-ce8c74f60720.svg
+      :alt: Dijagram toka: dio od linije 2468
+      :loading: lazy
+
+.. arh:: REQ-SW-302: hronika - jedinice presle u aktivni sastav
+   :id: ARH-TOK-097F927C
+   :prikazuje: REQ-SW-302
+
+   ``runtime_diagram.puml``, od linije 2473.
+
+   .. image:: slike/tok-3ae395486b33.svg
+      :alt: Dijagram toka: dio od linije 2473
+      :loading: lazy
+
+.. arh:: REQ-SW-303: Rat i bitka u multiplayeru
+   :id: ARH-TOK-D7FB50C7
+   :prikazuje: REQ-SW-303
+
+   ``runtime_diagram.puml``, od linije 2480.
+
+   .. image:: slike/tok-2647f6dec252.svg
+      :alt: Dijagram toka: dio od linije 2480
+      :loading: lazy
+
+.. arh:: REQ-SW-304: Ratna selidba stanovnistva
+   :id: ARH-TOK-9F60A729
+   :prikazuje: REQ-SW-304
+
+   ``runtime_diagram.puml``, od linije 2496.
+
+   .. image:: slike/tok-ee79657bb92e.svg
+      :alt: Dijagram toka: dio od linije 2496
+      :loading: lazy
+
+.. arh:: REQ-SW-305: Veca vaznost ratnih vesti dok traje rat
+   :id: ARH-TOK-B6E5B6B4
+   :prikazuje: REQ-SW-305
+
+   ``runtime_diagram.puml``, od linije 2505.
+
+   .. image:: slike/tok-74dbe97ecb6b.svg
+      :alt: Dijagram toka: dio od linije 2505
+      :loading: lazy
+
+.. arh:: REQ-SW-306: Bitka bez odbrane
+   :id: ARH-TOK-61B79A47
+   :prikazuje: REQ-SW-306
+
+   ``runtime_diagram.puml``, od linije 2512.
+
+   .. image:: slike/tok-bcc15004a692.svg
+      :alt: Dijagram toka: dio od linije 2512
+      :loading: lazy
+
+.. arh:: REQ-SW-307: Namenski budzeti drzave (kase)
+   :id: ARH-TOK-9D3E743C
+   :prikazuje: REQ-SW-307, REQ-SW-739
+
+   ``runtime_diagram.puml``, od linije 2523.
+
+   .. image:: slike/tok-73cc804ebb34.svg
+      :alt: Dijagram toka: dio od linije 2523
+      :loading: lazy
+
+.. arh:: REQ-SW-308..311: Vlada drzave (premijer, ministri, perkovi, bonusi)
+   :id: ARH-TOK-427443E1
+   :prikazuje: REQ-SW-308, REQ-SW-309, REQ-SW-310, REQ-SW-311
+
+   ``runtime_diagram.puml``, od linije 2555.
+
+   .. image:: slike/tok-0102851aa376.svg
+      :alt: Dijagram toka: dio od linije 2555
+      :loading: lazy
+
+.. arh:: REQ-SW-312..314: Mandati ministara (industrija, infrastruktura, obrazovanje)
+   :id: ARH-TOK-8E88D5FD
+   :prikazuje: REQ-SW-312, REQ-SW-313, REQ-SW-314, REQ-SW-1220
+
+   ``runtime_diagram.puml``, od linije 2582.
+
+   .. image:: slike/tok-adf421a268dc.svg
+      :alt: Dijagram toka: dio od linije 2582
+      :loading: lazy
+
+.. arh:: REQ-SW-317..325: Ljudstvo, tipovi jedinica, formacijska tablica i puske (paket J)
+   :id: ARH-TOK-FF3A000D
+   :prikazuje: REQ-SW-317, REQ-SW-318, REQ-SW-319, REQ-SW-320, REQ-SW-321, REQ-SW-322, REQ-SW-323, REQ-SW-324, REQ-SW-325
+
+   ``runtime_diagram.puml``, od linije 2611.
+
+   .. image:: slike/tok-7079dbfa8be7.svg
+      :alt: Dijagram toka: dio od linije 2611
+      :loading: lazy
+
+.. arh:: REQ-SW-326..330: Sabloni imenovanja jedinica (paket K)
+   :id: ARH-TOK-6A52FF28
+   :prikazuje: REQ-SW-326, REQ-SW-327, REQ-SW-328, REQ-SW-329, REQ-SW-330
+
+   ``runtime_diagram.puml``, od linije 2641.
+
+   .. image:: slike/tok-dd53c69d5a44.svg
+      :alt: Dijagram toka: dio od linije 2641
+      :loading: lazy
+
+.. arh:: REQ-SW-815 (#254): redni brojevi brace po nivou; jednokratno zbijanje pri pokretanju
+   :id: ARH-TOK-8C66B9B0
+   :prikazuje: REQ-SW-815
+
+   ``runtime_diagram.puml``, od linije 2657.
+
+   .. image:: slike/tok-9052cc27978c.svg
+      :alt: Dijagram toka: dio od linije 2657
+      :loading: lazy
+
+.. arh:: REQ-SW-331..334: NATO oznake jedinica (paket L)
+   :id: ARH-TOK-54D1D6A6
+   :prikazuje: REQ-SW-331, REQ-SW-332, REQ-SW-333, REQ-SW-334
+
+   ``runtime_diagram.puml``, od linije 2662.
+
+   .. image:: slike/tok-4f39646f3a8a.svg
+      :alt: Dijagram toka: dio od linije 2662
+      :loading: lazy
+
+.. arh:: REQ-SW-335..341: Nova mapa (paket M)
+   :id: ARH-TOK-FF2BBFB0
+   :prikazuje: REQ-SW-335, REQ-SW-336, REQ-SW-337, REQ-SW-338, REQ-SW-339, REQ-SW-340, REQ-SW-341
+
+   ``runtime_diagram.puml``, od linije 2674.
+
+   .. image:: slike/tok-1256d29549f3.svg
+      :alt: Dijagram toka: dio od linije 2674
+      :loading: lazy
+
+.. arh:: REQ-SW-342, REQ-SW-345: Pretvaranje u holding i vojnik = covjek sa puskom
+   :id: ARH-TOK-6107FA54
+   :prikazuje: REQ-SW-342, REQ-SW-345
+
+   ``runtime_diagram.puml``, od linije 2694.
+
+   .. image:: slike/tok-ee7a01802748.svg
+      :alt: Dijagram toka: dio od linije 2694
+      :loading: lazy
+
+.. arh:: REQ-SW-343..344: Rucno uredjivanje detalja mape pri kreiranju
+   :id: ARH-TOK-66AB7BAF
+   :prikazuje: REQ-SW-343, REQ-SW-344
+
+   ``runtime_diagram.puml``, od linije 2705.
+
+   .. image:: slike/tok-03d019fba5a5.svg
+      :alt: Dijagram toka: dio od linije 2705
+      :loading: lazy
+
+.. arh:: REQ-SW-346..352: Jedinice na mapi i kretanje (paket N)
+   :id: ARH-TOK-2473624E
+   :prikazuje: REQ-SW-346, REQ-SW-347, REQ-SW-348, REQ-SW-349, REQ-SW-350, REQ-SW-351, REQ-SW-352, REQ-SW-948, REQ-SW-568
+
+   ``runtime_diagram.puml``, od linije 2718.
+
+   .. image:: slike/tok-4fc8533c529c.svg
+      :alt: Dijagram toka: dio od linije 2718
+      :loading: lazy
+
+.. arh:: REQ-SW-353..360: Bitke susreta i vazduhoplovne baze (paket O)
+   :id: ARH-TOK-2924765F
+   :prikazuje: REQ-SW-353, REQ-SW-354, REQ-SW-355, REQ-SW-356, REQ-SW-357, REQ-SW-358, REQ-SW-359, REQ-SW-360
+
+   ``runtime_diagram.puml``, od linije 2740.
+
+   .. image:: slike/tok-3f9149ceaade.svg
+      :alt: Dijagram toka: dio od linije 2740
+      :loading: lazy
+
+.. arh:: REQ-SW-361..372: Diplomatija (paket D)
+   :id: ARH-TOK-0439D681
+   :prikazuje: REQ-SW-361, REQ-SW-362, REQ-SW-363, REQ-SW-364, REQ-SW-365, REQ-SW-366, REQ-SW-367, REQ-SW-368, REQ-SW-369, REQ-SW-370, REQ-SW-371, REQ-SW-372, REQ-SW-738
+
+   ``runtime_diagram.puml``, od linije 2766.
+
+   .. image:: slike/tok-6b5474e36cfb.svg
+      :alt: Dijagram toka: dio od linije 2766
+      :loading: lazy
+
+.. arh:: REQ-SW-373..380: Zajednicki okvir upravljanja (mandati v2, paket A)
+   :id: ARH-TOK-B53B21AB
+   :prikazuje: REQ-SW-373, REQ-SW-374, REQ-SW-375, REQ-SW-376, REQ-SW-377, REQ-SW-378, REQ-SW-379, REQ-SW-380, REQ-SW-534, REQ-SW-575, REQ-SW-1343, REQ-SW-1235
+
+   ``runtime_diagram.puml``, od linije 2790.
+
+   .. image:: slike/tok-443a327e7eb8.svg
+      :alt: Dijagram toka: dio od linije 2790
+      :loading: lazy
+
+.. arh:: REQ-SW-381..388: Budzeti vojski i plate (paket G)
+   :id: ARH-TOK-F816D88B
+   :prikazuje: REQ-SW-381, REQ-SW-382, REQ-SW-383, REQ-SW-384, REQ-SW-385, REQ-SW-386, REQ-SW-387, REQ-SW-388, REQ-SW-596, REQ-SW-597
+
+   ``runtime_diagram.puml``, od linije 2813.
+
+   .. image:: slike/tok-73ef1f1f4157.svg
+      :alt: Dijagram toka: dio od linije 2813
+      :loading: lazy
+
+.. arh:: REQ-SW-389..402: General - AI upravljanje vojskom (paket I)
+   :id: ARH-TOK-A285B45C
+   :prikazuje: REQ-SW-389, REQ-SW-390, REQ-SW-391, REQ-SW-392, REQ-SW-393, REQ-SW-394, REQ-SW-395, REQ-SW-396, REQ-SW-397, REQ-SW-398, REQ-SW-399, REQ-SW-400, REQ-SW-401, REQ-SW-402
+
+   ``runtime_diagram.puml``, od linije 2835.
+
+   .. image:: slike/tok-b2ab5674de84.svg
+      :alt: Dijagram toka: dio od linije 2835
+      :loading: lazy
+
+.. arh:: REQ-SW-403..409: Ministar odbrane (paket H)
+   :id: ARH-TOK-2200400C
+   :prikazuje: REQ-SW-403, REQ-SW-404, REQ-SW-405, REQ-SW-406, REQ-SW-407, REQ-SW-408, REQ-SW-409, REQ-SW-917, REQ-SW-918
+
+   ``runtime_diagram.puml``, od linije 2856.
+
+   .. image:: slike/tok-81b89ca430c6.svg
+      :alt: Dijagram toka: dio od linije 2856
+      :loading: lazy
+
+.. arh:: REQ-SW-410..423: Premijer, godisnji budzet, rat i mir iz vlade (paketi B i F)
+   :id: ARH-TOK-BDBEB250
+   :prikazuje: REQ-SW-410, REQ-SW-411, REQ-SW-412, REQ-SW-413, REQ-SW-414, REQ-SW-415, REQ-SW-416, REQ-SW-417, REQ-SW-418, REQ-SW-419, REQ-SW-420, REQ-SW-421, REQ-SW-422, REQ-SW-423
+
+   ``runtime_diagram.puml``, od linije 2888.
+
+   .. image:: slike/tok-8101bab2d782.svg
+      :alt: Dijagram toka: dio od linije 2888
+      :loading: lazy
+
+.. arh:: GovernmentBudgetCard uklonjen sa Ekonomija→Budzeti (REQ-SW-417); API budget-cycle ostaje
+   :id: ARH-TOK-E5846313
+   :prikazuje: REQ-SW-417
+
+   ``runtime_diagram.puml``, od linije 2892.
+
+   .. image:: slike/tok-448d87ae823f.svg
+      :alt: Dijagram toka: dio od linije 2892
+      :loading: lazy
+
+.. arh:: REQ-SW-424..442: Ministar finansija, ministar unutrasnjih i ministar spoljnih poslova (paketi C i E)
+   :id: ARH-TOK-05E10294
+   :prikazuje: REQ-SW-424, REQ-SW-425, REQ-SW-426, REQ-SW-427, REQ-SW-428, REQ-SW-429, REQ-SW-430, REQ-SW-431, REQ-SW-432, REQ-SW-433, REQ-SW-434, REQ-SW-435, REQ-SW-436, REQ-SW-437, REQ-SW-438, REQ-SW-439, REQ-SW-440, REQ-SW-441, REQ-SW-442, REQ-SW-725
+
+   ``runtime_diagram.puml``, od linije 2917.
+
+   .. image:: slike/tok-3cc4022b2e2a.svg
+      :alt: Dijagram toka: dio od linije 2917
+      :loading: lazy
+
+.. arh:: REQ-SW-443..453: Samostalnost drzave (radnje koje je ranije radio samo GM)
+   :id: ARH-TOK-FE6F12A7
+   :prikazuje: REQ-SW-443, REQ-SW-444, REQ-SW-445, REQ-SW-446, REQ-SW-447, REQ-SW-448, REQ-SW-449, REQ-SW-450, REQ-SW-451, REQ-SW-452, REQ-SW-453, REQ-SW-726
+
+   ``runtime_diagram.puml``, od linije 2962.
+
+   .. image:: slike/tok-275eaf77f712.svg
+      :alt: Dijagram toka: dio od linije 2962
+      :loading: lazy
+
+.. arh:: REQ-SW-454..456: Ispravke iz provjere paketa
+   :id: ARH-TOK-F70B8BF0
+   :prikazuje: REQ-SW-454, REQ-SW-455, REQ-SW-456
+
+   ``runtime_diagram.puml``, od linije 2999.
+
+   .. image:: slike/tok-d7deebe1c959.svg
+      :alt: Dijagram toka: dio od linije 2999
+      :loading: lazy
+
+.. arh:: REQ-SW-557: uklonjeno forsiranje imena Niki
+   :id: ARH-TOK-D07D723A
+   :prikazuje: REQ-SW-557
+
+   ``runtime_diagram.puml``, od linije 3014.
+
+   .. image:: slike/tok-e77721487213.svg
+      :alt: Dijagram toka: dio od linije 3014
+      :loading: lazy
+
+.. arh:: REQ-SW-458: Podjela jedinice zadrzava poziciju i tablicu
+   :id: ARH-TOK-CE2430D8
+   :prikazuje: REQ-SW-458
+
+   ``runtime_diagram.puml``, od linije 3019.
+
+   .. image:: slike/tok-9f5aba6f12c0.svg
+      :alt: Dijagram toka: dio od linije 3019
+      :loading: lazy
+
+.. arh:: REQ-SW-459: Jedan glavni grad konfederacije
+   :id: ARH-TOK-29BA5A3D
+   :prikazuje: REQ-SW-459
+
+   ``runtime_diagram.puml``, od linije 3026.
+
+   .. image:: slike/tok-9f95555d6c36.svg
+      :alt: Dijagram toka: dio od linije 3026
+      :loading: lazy
+
+.. arh:: REQ-SW-460: Promjena imena vojske
+   :id: ARH-TOK-97CECB44
+   :prikazuje: REQ-SW-460
+
+   ``runtime_diagram.puml``, od linije 3034.
+
+   .. image:: slike/tok-9caeb00d896d.svg
+      :alt: Dijagram toka: dio od linije 3034
+      :loading: lazy
+
+.. arh:: REQ-SW-461: Ulaganja konfederacije u gradove clanica
+   :id: ARH-TOK-51199D0A
+   :prikazuje: REQ-SW-461, REQ-SW-1322
+
+   ``runtime_diagram.puml``, od linije 3044.
+
+   .. image:: slike/tok-5f9ae9aeae8d.svg
+      :alt: Dijagram toka: dio od linije 3044
+      :loading: lazy
+
+.. arh:: REQ-SW-462: AI vlada gradi fabrike i univerzitete
+   :id: ARH-TOK-6D4DD68F
+   :prikazuje: REQ-SW-462, REQ-SW-713
+
+   ``runtime_diagram.puml``, od linije 3061.
+
+   .. image:: slike/tok-e8123f2389e4.svg
+      :alt: Dijagram toka: dio od linije 3061
+      :loading: lazy
+
+.. arh:: REQ-SW-463: Mirnodopska snaga AI vojske
+   :id: ARH-TOK-3DAD0D89
+   :prikazuje: REQ-SW-463, REQ-SW-713
+
+   ``runtime_diagram.puml``, od linije 3074.
+
+   .. image:: slike/tok-c586bd827959.svg
+      :alt: Dijagram toka: dio od linije 3074
+      :loading: lazy
+
+.. arh:: REQ-SW-464: Poeni vojske samo iz jedinica
+   :id: ARH-TOK-688A2F4D
+   :prikazuje: REQ-SW-464
+
+   ``runtime_diagram.puml``, od linije 3084.
+
+   .. image:: slike/tok-11bd2460c3fa.svg
+      :alt: Dijagram toka: dio od linije 3084
+      :loading: lazy
+
+.. arh:: REQ-SW-465: Pregled manjka naoruzanja u jedinicama
+   :id: ARH-TOK-958122E7
+   :prikazuje: REQ-SW-465
+
+   ``runtime_diagram.puml``, od linije 3089.
+
+   .. image:: slike/tok-7b7fa72aed80.svg
+      :alt: Dijagram toka: dio od linije 3089
+      :loading: lazy
+
+.. arh:: REQ-SW-466: AI glasa o rezolucijama UN po sadrzaju
+   :id: ARH-TOK-16631EBD
+   :prikazuje: REQ-SW-466
+
+   ``runtime_diagram.puml``, od linije 3096.
+
+   .. image:: slike/tok-3e503500a44f.svg
+      :alt: Dijagram toka: dio od linije 3096
+      :loading: lazy
+
+.. arh:: REQ-SW-467: Brza izmjena ljudstva jedinice na stranici Raspored
+   :id: ARH-TOK-882EE794
+   :prikazuje: REQ-SW-467
+
+   ``runtime_diagram.puml``, od linije 3102.
+
+   .. image:: slike/tok-141b5b53239e.svg
+      :alt: Dijagram toka: dio od linije 3102
+      :loading: lazy
+
+.. arh:: REQ-SW-468: Hronika - konfederacija kao jedna vojna sila
+   :id: ARH-TOK-C369675B
+   :prikazuje: REQ-SW-468
+
+   ``runtime_diagram.puml``, od linije 3110.
+
+   .. image:: slike/tok-a83a29fbc0b3.svg
+      :alt: Dijagram toka: dio od linije 3110
+      :loading: lazy

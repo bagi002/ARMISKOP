@@ -1,0 +1,112 @@
+REQ-028 · Bitka
+===============
+
+.. req:: Bitka
+   :id: REQ-028
+   :status: In Review
+   :layout: zahtjev
+
+   Bitka je sukob izmedju dve ili vise drzava u okviru rata Bitku zapocinje strana napadac i to tako sto bira koliko teritorije npada u  protivnickoj drzavi Bira i takodje koje je njeno zaledje koliko teritorije je zaledje bitke sa njene strane U zavisnosti od toga koliko svoje teritorije stavi u bitku zavisice koliko teritorija moze d anapda u toj bitci Svaka strana mzoe u bitku dodavati svoje vojne jedinice iz svojih vosjki  (i to i jedinice i holding grupe) Sve strane u bitci trpe gubitke u opremi i naoruzanju Takodje svaki potez pomjera se izd bitke tj obim teritorija u bitci za obje strane napdac moze uzimati teritorije ali ih i gubiti te promjene teritorije vide se samo u bitci a na same drzave odrazice se tek kadaa se bitka zavrsi Bitka se moze zavrsiti na zahtjev napdaca i to kada je zauzeo bar 50% ciljane teriotije Ili na zahtjev odbrane kada je odbrana u plusu sa teritorijama makar za 1 km kvadratni u odnosu na pocetak bitke
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Kreiranje bitke i rezervacija ciljane teritorije i zaledja
+   :id: REQ-SW-059
+   :status: In Review
+   :refines: REQ-028
+   :pominje: REQ-SW-078
+
+   Bitka se kreira iskljucivo u aktivnom ratu izborom naziva, vodeceg napadaca, ciljane odbrambene strane, pozitivne celobrojne ciljane teritorije u km2 i pozitivnog celobrojnog zaledja napadaca u km2. Vodeci akteri moraju biti aktivni ucesnici suprotnih strana rata i mogu biti obicna drzava ili konfederacija. Posto konfederacija nema sopstvenu teritoriju vec prikazuje zbir clanica, za konfederaciju se dodatno bira teritorijalni nosilac po pravilima zahteva REQ-SW-078; vlasnik rezervisanog cilja i zaledja uvek je konkretna obicna drzava. Za prvu verziju vazi odnos 1:1: ciljana teritorija ne sme biti veca od zaledja. Cilj ne sme biti veci od raspolozive teritorije odbrambene drzave, a zaledje od raspolozive teritorije napadacke drzave. Raspoloziva teritorija je trenutno stanje drzave umanjeno za njenu ciljanu teritoriju i zaledje rezervisane u drugim aktivnim bitkama. Obe rezervacije se upisuju u istoj transakciji, linija fronta pocinje na 0 km2 i ogranicena je zatvorenim intervalom [-zaledje, ciljanaTeritorija]. Rezervacije sprecavaju da se ista teritorija obecava u vise bitaka i oslobadjaju se tek po zavrsetku bitke.
+
+.. sreq:: Angazovanje jedinica, holding grupa, pojacanja i povlacenja u bitci
+   :id: REQ-SW-060
+   :status: In Review
+   :refines: REQ-028
+   :pominje: REQ-SW-086, REQ-SW-132, REQ-SW-085
+
+   Pri kreiranju bitke obe strane moraju angazovati najmanje jednu nepraznu jedinicu, a svaka strana mora imati makar jedno kopneno sredstvo iz kategorija oklopna vozila ili tenkovi. Korisnik moze izabrati jedinicu ili holding grupu vojske aktivnog ucesnika odgovarajuce strane; holding izbor se na backendu razvija u sve njegove potomke tipa jedinica, a preklopljeni izbor roditelja i potomka u istom zahtevu se odbija. Angazuje se cela trenutna kolicina svih stackova izabrane jedinice. Ista jedinica moze pripadati samo jednoj aktivnoj bitci u celoj simulaciji. Aktivno angazovanje predstavlja ekskluzivnu rezervaciju za drugu bitku, ali ne zamrzava zivo stanje vojske: logisticke i identitet-cuvajuce organizacione izmene dozvoljene su po REQ-SW-086, a angazovana jedinica sme postati holding po REQ-SW-132. Brisanje, ostale konverzije tipa ili transfer cele angazovane jedinice/podstabla u drugu vojsku nisu dozvoljeni dok se jedinica prethodno ne povuce iz bitke, jer bi uklonili ili promenili identitet na koji engagement pokazuje. Isto vazi za brisanje vojske ili drzave koje bi uklonilo aktivno angazovanje. Aktivnoj bitci se mogu dodati nova pojacanja, a izabrane angazovane jedinice mogu se povuci iz borbe po pravilima REQ-SW-085. Ekskluzivna rezervacija za druge bitke prestaje povlacenjem, zavrsetkom bitke ili mirovnim sporazumom. Svako angazovanje cuva izvorni state, army, group i stack identitet i pocetni snapshot karakteristika radi tacne istorije i primene gubitaka na stvarne stackove.
+
+.. sreq:: Uslovi zavrsetka bitke i konacno poravnanje teritorije
+   :id: REQ-SW-065
+   :status: In Review
+   :refines: REQ-028
+   :pominje: REQ-SW-097
+
+   Dok je bitka aktivna, zahtev napadaca za zavrsetak dozvoljen je kada je frontPosition >= ceil(ciljanaTeritorija\*0.50), a zahtev odbrane kada je frontPosition <= -1 km2. UI mora uvek prikazati prag i razlog zbog kog je akcija omogucena ili blokirana. Bitka se automatski zavrsava kada front dostigne celu ciljanu teritoriju ili celo zaledje, kada jedna strana ostane bez angazovanog naoruzanja posle kruga ili kada je zatvori mirovni sporazum ili zavrsetak rata. Ako obe strane istovremeno ostanu bez naoruzanja, razlog je mutual\_destruction. Pri zavrsetku se tacno trenutna linija fronta atomski prenosi: za pozitivan front ciljana drzava gubi, a vodeca napadacka drzava dobija taj broj km2; za negativan front napadacka drzava gubi, a ciljana odbrambena drzava dobija apsolutnu vrednost; nula ne menja teritoriju. Konacni ishod je attacker\_gain, defender\_gain ili draw, odvojen od razloga zavrsetka. Nakon poravnanja osloboditi rezervacije i jedinice i uciniti rezultat i hronologiju bitke neizmenjivim. Automatski gubitak svih snaga i potpuno povlacenje dodatno primenjuju REQ-SW-097: bez odrzive snage nema dobitka teritorije, osim eksplicitne GM korekcije fronta pri odobravanju kruga.
+
+.. sreq:: Integritet, konkurentnost i rubni slucajevi bitaka
+   :id: REQ-SW-071
+   :status: In Review
+   :refines: REQ-028
+
+   Sve teritorijalne vrednosti i kolicine moraju biti nenegativni celi brojevi, interne borbene decimalne vrednosti kanonizovane na 8 decimala, a svi proracuni deterministicki. Backend mora odbiti: iste aktere na obe strane, vodeceg aktera van rata ili na pogresnoj strani, cilj ili zaledje nula, preveliku ili vec rezervisanu teritoriju, praznu jedinicu, jedinicu sa pogresne strane, dvostruko ili preklopljeno angazovanje i svaku mutaciju zavrsenog rata ili bitke. PVO ATK se mora potpuno izostaviti iz AIR formule ako protivnik na pocetku kruga nema avion ni helikopter. Ako je fond nula ili je manji od HELTH-a svakog trenutno dozvoljenog cilja, uredno se belezi nula novih gubitaka i fond istice; nizi vazdusni prioritet ne sme zaobici preziveli visi prioritet. Ako je kopnena nadmoc ispod 5%, krug se uredno belezi sa nula pomeraja i bitka ostaje aktivna dok ne ispuni neki definisani uslov zavrsetka ili dok je ne zatvori mir. Brisanje drzave ili vojske blokira se dok ucestvuje u aktivnom ratu ili bitci; za zavrsenu istoriju cuvaju se snapshot naziva i karakteristika kako kasnije dozvoljeno brisanje ne bi ostetilo izvestaj. SQLite transakcija i optimistic version moraju spreciti dvostruku rezervaciju, duplo angazovanje, dvostruki gubitak i dvostruko poravnanje teritorije pri paralelnim zahtevima.
+
+.. sreq:: Ucesce konfederacije u ratu i gradjanski rat protiv clanice
+   :id: REQ-SW-078
+   :status: In Review
+   :refines: REQ-028
+
+   Konfederacija mora moci da bude vodeci napadac ili ciljana odbrambena strana u bitci, cime se podrzava gradjanski rat u kome konfederacija ratuje protiv sopstvene clanice ili protiv drzave koja je iz nje istupila. Posto teritorija konfederacije nije sopstveni zapis vec izvedeni zbir clanica, svaka strana bitke mora imati teritorijalnog nosioca koji je uvek konkretna obicna drzava. Ako je vodeci akter obicna drzava, ona je sama svoj teritorijalni nosilac i izbor se ne trazi. Ako je vodeci akter konfederacija, korisnik mora izabrati jednu njenu clanicu kao teritorijalnog nosioca. Izabrana clanica mora pripadati toj konfederaciji i ne sme biti aktivan ucesnik suprotne strane istog rata, jer teritorija neprijatelja ne moze biti zaledje ni cilj sopstvene strane. Rezervacije cilja i zaledja, provera raspolozive teritorije i konacno poravnanje posle bitke vrse se iskljucivo nad teritorijalnim nosiocima, dok se politicki akter, gubici i statistike i dalje vode na konfederaciji. Ista clanica moze biti teritorijalni nosilac u vise bitaka samo dok ukupne rezervacije ne predju njenu raspolozivu teritoriju. Clanica koja je i sama poseban aktivni ucesnik rata zadrzava svoje vojske i svoju teritoriju odvojeno od konfederacije, pa konfederacija i njena clanica mogu biti na suprotnim stranama istog rata. U bitku se na strani konfederacije angazuju samo vojske koje su direktno u njenom vlasnistvu; vojska clanice postaje dostupna tek kada je i ta clanica poseban aktivni ucesnik iste strane rata. Korisnicki interfejs mora prikazati i politickog aktera i njegovog teritorijalnog nosioca svuda gde se bitka predstavlja, a wizard mora blokirati nastavak dok teritorijalni nosilac konfederacije nije izabran.
+
+.. sreq:: Kontrolisani reset Bitke za Kasarne na stanje pre prvog kruga
+   :id: REQ-SW-084
+   :status: In Review
+   :refines: REQ-028
+   :pominje: REQ-SW-083
+
+   Operativna migracija za simulaciju 9, rat 17 i bitku 12 mora, samo ako stroge preflight provere potvrde ocekivani zavrseni rezultat, vratiti Bitku za Kasarne na stanje neposredno pre prvog kruga. Potrebno je ponistiti prenos 12877 km2 iz Hrvatske ka Srbiji, vratiti front na 0, ukloniti jedini krug i pripadajuce zapise gubitaka, ocistiti podatke zavrsetka, ponovo aktivirati svih devet angazovanja i njihove lockove te povecati optimistic version. Svih 24 potpuno obrisanih stackova Hrvatske, ukupno 669 primeraka, moraju se vratiti pod originalnim ID-evima, vojskama i jedinicama; svih 58 angazovanih stackova obe strane mora dobiti pre-battle ATK, DEF i kolicinu iz trajnog engagement snapshot-a, a HELTH iz istog snapshot-a pomnozen sa faktorom 2 iz REQ-SW-083. Snapshot identitet, istorijski casualty identitet i pomocni podaci iste kupovne serije moraju se unakrsno proveriti pre upisa. Backup, reset, globalni HELTH balans, osvezavanje zbirnih metrika i audit marker moraju biti deo kontrolisanog postupka bez parcijalno primenjenog stanja.
+
+.. sreq:: Povlacenje izabranih jedinica iz aktivne bitke
+   :id: REQ-SW-085
+   :status: In Review
+   :refines: REQ-028
+   :pominje: REQ-SW-086, REQ-SW-097
+
+   Na detalju aktivne bitke svaka strana mora imati akciju "Povuci jedinice" koja otvara aplikacioni modal sa svim njenim trenutno angazovanim jedinicama, njihovom vojskom, drzavom, preostalom kolicinom naoruzanja i poenima. Korisnik bira jednu ili vise jedinica i potvrdom salje side, groupIds i optimistic expectedVersion na POST /api/simulations/:simulationId/wars/:warId/battles/:battleId/withdrawals. Backend mora u jednoj transakciji proveriti aktivan rat i bitku, verziju, pripadnost svake jedinice trazenoj strani i aktivnost njenog angazovanja, zatim oznaciti samo izabrana angazovanja kao released sa razlogom voluntary\_withdrawal i trenutnim turnNumber-om. Povlacenje ne menja kolicinu niti karakteristike stvarnih stackova, ne brise engagement snapshot ni ranije gubitke, ali odmah oslobadja njenu ekskluzivnu rezervaciju za druge bitke i iskljucuje je iz narednog borbenog kruga. Ostale vojne akcije dostupne su i pre povlacenja po REQ-SW-086. Ako posle povlacenja strana i dalje ima aktivno angazovanje sa naoruzanjem, bitka ostaje aktivna i povecava version. Ako nema nijednu takvu jedinicu, bitka se atomski zavrsava razlogom attacker\_withdrawal ili defender\_withdrawal, poravnava se na trenutnom frontu i oslobadja preostala angazovanja i teritorijalne rezervacije. Zavrsena bitka ne sme nuditi ni prihvatiti povlacenje, a korisnicki prikaz mora trajno razlikovati dobrovoljno povucene jedinice od ostalih oslobodjenih angazovanja. Poravnanje potpunog povlacenja primenjuje REQ-SW-097 i ponistava neodrzivi dobitak strane koja se povlaci.
+
+.. sreq:: Zivo logisticko i organizaciono stanje jedinica u aktivnoj bitci
+   :id: REQ-SW-086
+   :status: In Review
+   :refines: REQ-028
+   :pominje: REQ-SW-132
+
+   Jedinica koja je aktivno angazovana u bitci mora ostati dostupna na stranici svoje vojske za kupovinu naoruzanja, prebacivanje naoruzanja iz nje i u nju unutar iste ili druge vojske, modernizaciju i povlacenje naoruzanja iz upotrebe. Dozvoljeno je i kreiranje podgrupa u njenom roditeljskom holdingu, kao i promena naziva i nadredjene holding grupe angazovane jedinice ili drugog cvora njenog podstabla. Izmene naziva i naoruzanja angazovane jedinice moraju odmah biti vidljive u detalju aktivne bitke, a jedan borbeni krug koristi iskljucivo zive stackove i njihove aktuelne ATK/DEF/HELTH/kolicina vrednosti sa pocetka tog kruga; pocetni engagement snapshot ostaje neizmenjiv istorijski zapis i ne ogranicava koja sredstva ulaze u naredni krug. Angazovanje i dalje ekskluzivno sprecava istu jedinicu da bude dodata drugoj aktivnoj bitci. Operacije koje bi unistile ili promenile trajni identitet aktivno angazovanog group ID-a ostaju blokirane: brisanje jedinice ili njenog roditeljskog podstabla, konverzija roditeljskog holdinga, konverzija holdinga u jedinicu i transfer cele takve grupe u drugu vojsku zahtevaju prethodno povlacenje iz bitke. Izuzetak je pretvaranje same angazovane jedinice u holding po REQ-SW-132. Transfer samog naoruzanja u drugu vojsku je dozvoljen jer zadrzava group identitet; prebaceno sredstvo prestaje da ulazi u bitku ako napusti angazovanu jedinicu, odnosno ulazi u sledeci krug ako stigne u nju.
+
+.. sreq:: UN kontingent u bitkama
+   :id: REQ-SW-089
+   :status: In Review
+   :refines: REQ-028
+   :pominje: REQ-SW-127, REQ-SW-126
+
+   UN entitet ne postaje politicki ucesnik rata, ne moze biti vodeci napadac, ciljana odbrana, potpisnik mira niti teritorijalni nosilac, ali jedinice i holding grupe njegovih vojski mogu se angazovati u bilo kojoj bitci aktivnog rata na strani napada ili odbrane, pri kreiranju bitke ili kao pojacanje. Detalj aktivnog rata uz snage ucesnika vraca i UN snage oznacene kao UN kontingent, a wizard bitke i modal pojacanja nude ih u stablu obe strane uz jasnu oznaku. U jednoj bitci UN podrzava samo jednu stranu: backend odbija kreiranje bitke sa UN jedinicama na obe strane (un\_contingent\_both\_sides) i pojacanje suprotne strane od one na kojoj je UN vec bio angazovan u toj bitci (un\_contingent\_opposite\_side), a UI ne nudi UN snage toj strani. Angazovanje UN jedinice vezuje se za vodeceg ucesnika izabrane strane bitke, cuva UN kao drzavu vlasnika i oznaku is\_un\_contingent, podleze istom ekskluzivnom zakljucavanju, povlacenju i gubicima kao ostale jedinice i oslobadja se zajedno sa bitkom ili vodecim ucesnikom. UN jedinice ulaze u borbene fondove i mogucnost zauzimanja teritorije strane koju podrzavaju. Gubici UN kontingenta ulaze u gubitke i vodjstvo strane, ali se ne pripisuju nijednom politickom ucesniku; detalj rata ih prikazuje zasebno po strani, a detalj bitke oznacava UN jedinice i stranu koju UN podrzava. UN vojske se ne racunaju u proveru potpunog unistenja strane rata. Dozvolu za angazovanje ("bilo koja bitka, bilo koja strana") suzava REQ-SW-127: UN jedinice smeju samo na stranu rata iz vazeceg mandata UN rezolucije (REQ-SW-126).
+
+.. sreq:: Pregledna stranica aktivne bitke
+   :id: REQ-SW-098
+   :status: In Review
+   :refines: REQ-028
+
+   Stranica bitke ima sazet zaglavni blok sa statusom, datumom i brojem krugova i kartice Pregled, Jedinice, Krugovi i Gubici. Pregled prikazuje front, odnos snaga i sazete kartice strana sa preostalom kolicinom, gubicima i akcijama pojacanja/povlacenja. Detaljne kategorijske tabele i spiskovi jedinica prikazuju se u kartici Jedinice. Zavrsetak bitke je izdvojena akcija sa potvrdom i vidljivim uslovima. Navigacija radi tastaturom, oznacava aktivnu karticu i ima povezan panel. Uski ekrani ne dobijaju horizontalni preliv cele stranice; tabele imaju svoj skrol. Prazno stanje i greske su jasni, zauzete akcije onemogucene, zavrsene bitke ostaju za citanje. Objasnjenje fondova i prodora odgovara novim pravilima, a istorijski krugovi zadrzavaju oznaku istorijskog obracuna.
+
+.. sreq:: UN kontingent u bitkama samo uz mandat UN rezolucije
+   :id: REQ-SW-127
+   :status: In Review
+   :refines: REQ-028
+   :pominje: REQ-SW-089, REQ-SW-126
+
+   Menja REQ-SW-089 tako da UN vojske vise ne mogu slobodno podrzati bilo koju stranu: jedinice i holding grupe UN vojski mogu se angazovati u bitci (pri kreiranju ili kao pojacanje) samo na strani rata za koju vazi usvojena, neukinuta rezolucija o mandatu UN vojske (REQ-SW-126). Bez mandata detalj rata ne nudi UN snage, a backend odbija izbor UN jedinica sa kodom un\_mandate\_missing; isti kod vazi i za stranu bez mandata. Detalj rata vraca unMandate i za svaku stranu podatak o mandatu, UN snage nose mandateSide, a wizard bitke i modal pojacanja nude UN snage samo toj strani i blokiraju UN jedinice izabrane na drugoj strani. Kartica strane na detalju rata prikazuje koja rezolucija daje mandat. Postojeca angazovanja UN jedinica ostaju do kraja bitke ili povlacenja i kada mandat prestane; pravilo da UN u jednoj bitci podrzava samo jednu stranu (un\_contingent\_opposite\_side) i dalje vazi.
+
+.. sreq:: Pretvaranje angazovane jedinice u holding tokom bitke
+   :id: REQ-SW-132
+   :status: In Review
+   :refines: REQ-028
+   :pominje: REQ-SW-039, REQ-SW-086
+
+   Jedinica koja je aktivno angazovana u bitci moze se pretvoriti u holding grupu (REQ-SW-039) bez prethodnog povlacenja iz bitke. Pretvaranje mora imati bar jednu novu jedinicu (inace se odbija, jer borbu ne bi imao ko da nastavi). U istoj transakciji u kojoj se kreiraju nove jedinice i u njih prenosi naoruzanje, prvobitno angazovanje jedinice se zatvara (status released, release\_reason converted\_to\_holding, tekuci potez), a svaka nova jedinica tog holdinga dobija aktivno angazovanje u istoj bitci, na istoj strani, za istog ucesnika, drzavu i vojsku, sa istim potezom ulaska i oznakom UN kontingenta, uz snapshot svojih stackova. U bitci tako ucestvuju samo jedinice koje su u tom trenutku deo holdinga; kasnije dodate jedinice holdinga ne ulaze automatski (mogu se poslati kao pojacanje). Verzija bitke se povecava, pa ranije pripremljen predlog kruga postaje zastareo i ucitava se ponovo. Detalj bitke prikazuje zatvoreno angazovanje sa oznakom "Pretvorena u holding: borbu nastavljaju njene jedinice", a modal konverzije napominje ovo pravilo. Pretvaranje holdinga u jedinicu, brisanje i transfer cele angazovane grupe ostaju blokirani po REQ-SW-086.
+
+.. sreq:: Pokretanje bitke kada branilac nema jedinica
+   :id: REQ-SW-306
+   :status: In Review
+   :refines: REQ-028
+
+   Bitka se moze pokrenuti i kada odbrambena strana nema nijednu slobodnu aktivnu jedinicu sa naoruzanjem (bez Rezerve, rezervnog sastava i vec angazovanih jedinica). Prazan izbor odbrane je dozvoljen samo ako nijedna aktivna drzava odbrambene strane cije jedinice napadac sme da bira nema takvu jedinicu; inace backend trazi bar jednu jedinicu. U multiplayeru automatska odbrana bez jedinica ne blokira napad. Bitka bez odbrane nema odbrambenih angazovanja i ne proverava kopnene snage branioca; branilac do obracuna moze poslati pojacanje, a bez njega se bitka u prvom obracunu zavrsava razlogom defender\_forces\_destroyed. Carobnjak bitke u tom slucaju umesto izbora prikazuje napomenu da bitka pocinje bez odbrane i ne trazi izbor jedinica odbrane.

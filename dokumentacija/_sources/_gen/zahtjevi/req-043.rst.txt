@@ -1,0 +1,298 @@
+REQ-043 · Diplomatija (odnosi, reputacija, sporazumi i ultimatumi)
+==================================================================
+
+.. req:: Diplomatija (odnosi, reputacija, sporazumi i ultimatumi)
+   :id: REQ-043
+   :status: In Review
+   :layout: zahtjev
+
+   Izmedju svake dvije drzave postoji odnos od -100 do +100 koji mijenjaju dogadjaji (krediti, grantovi, UN glasovi, sankcije, rat, mir, sporazumi) i koji vremenom blijedi. Svaka drzava ima javnu reputaciju koju smanjuje krsenje sporazuma. Drzave mogu sklapati pakt o nenapadanju, pravo prolaza vojske, savez (obaveza ulaska u rat kada je saveznik napadnut, bez zajednickog budzeta i vojske) i trgovinski sporazum, i slati ultimatume. Postoji stranica Diplomatija i kartica Odnosi na stranici drzave.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Odnosi izmedju drzava i blijedjenje
+   :id: REQ-SW-361
+   :status: In Review
+   :refines: REQ-043
+
+   Za svaki par drzava (bez UN entiteta) cuva se odnos od -100 do +100 u tabeli simulation\_relations (state\_a\_id < state\_b\_id, bez zapisa = 0). Pri prvom pristupu diplomatiji simulacije sa mapom drzave koje se granice (zvanicni vlasnici susjednih celija) dobijaju pocetni odnos -10 i simulacija se oznacava u simulation\_diplomacy\_seeds. Svaki potez odnos blijedi 5% prema nuli (vrijednosti ispod 0,5 postaju 0). Znacajne promjene se upisuju u simulation\_relation\_events (potez, par drzava, vrsta, promjena odnosa i reputacije, opis, kljuc ref\_key protiv dupliranja); stalni efekti po potezu (sporazumi, okupacija, blijedjenje) se ne upisuju u istoriju.
+
+.. sreq:: Dogadjaji koji mijenjaju odnose
+   :id: REQ-SW-362
+   :status: In Review
+   :refines: REQ-043
+
+   Grant (bespovratni transfer) daje +5 do +15 prema udjelu iznosa u budzetu primaoca (5 + 10 x min(1, udio / 0,2)). Otplacen kredit daje +5 (zajmodavac i duznik). Kredit nije vracen kada duznik pri dospijecu rate nema budzet bar u visini rate: jednom po kreditu -20, a rata se i dalje naplacuje. U raspoloziv budzet se racunaju porez, profit fabrika i porez dijaspore istog poteza, iako se knjize poslije rate. Pri zatvaranju UN rezolucije drzave sa istim glasom (za ili protiv) dobijaju +2, a usvojena rezolucija protiv drzave (target\_scope state) daje -15 izmedju nje i svake drzave koja je glasala za. Objava rata i ulazak u rat daju -60 izmedju svake drzave jedne i druge strane. Mir (ne primirje) daje +20 izmedju drzava koje izlaze iz rata i protivnicke strane. Svaki grad koji drzi druga drzava od zvanicnog vlasnika daje -2 po potezu izmedju njih.
+
+.. sreq:: Reputacija drzave
+   :id: REQ-SW-363
+   :status: In Review
+   :refines: REQ-043
+
+   Svaka drzava ima javnu reputaciju 0..100 (simulation\_reputation, bez zapisa = 70). Krsenje pakta o nenapadanju ili napad na saveznika objavom rata daje -25, odbijen ili propusten poziv saveznika u rat -15, a zavrsen (isporucen) ugovor sa kompanijom +2. Reputacija ulazi u javni rizik kupca kompanija: rizik += 0,2 x max(0, (70 - reputacija) / 70), ogranicen na 1. Krsenje primirja, mirovnih klauzula i UN rezolucija sistem vec sprjecava, pa nema posebne kazne.
+
+.. sreq:: Ponude sporazuma i odgovor GM-a
+   :id: REQ-SW-364
+   :status: In Review
+   :refines: REQ-043
+
+   Drzava salje ponudu (simulation\_treaty\_offers) druge drzave za pakt o nenapadanju (8-40 poteza), pravo prolaza (4-40 poteza; obostrano, samo posiljaocu ili samo primaocu), savez (bez roka) ili trgovinski sporazum (8-40 poteza). Ponuda vazi 2 poteza, a zatim istice. Nije dozvoljena ponuda drzavi sa kojom je posiljalac u aktivnom ratu, ni drugi aktivni sporazum iste vrste za isti par, ni druga ponuda iste vrste na cekanju. Dok ne postoji ministar spoljnih poslova (paket E) ponude salje, prihvata, odbija i povlaci GM; u multiplayeru su sve diplomatske izmjene zabranjene (samo citanje), a automatski dogadjaji i dalje rade. Prihvatanjem nastaje sporazum (simulation\_treaties: vrsta, strane, parties\_json, pocetak, kraj, status active/expired/cancelled/broken).
+
+.. sreq:: Pakt o nenapadanju i trgovinski sporazum
+   :id: REQ-SW-365
+   :status: In Review
+   :refines: REQ-043
+
+   Aktivan pakt o nenapadanju daje +1 odnosa po potezu. Objava rata (ili ulazak u rat) protiv drzave sa kojom postoji diplomatski pakt ili savez je dozvoljena, ali ga krsi: sporazum postaje broken, napadac gubi 25 reputacije i 5 odnosa sa svim ostalim drzavama. Pakt iz mirovnog sporazuma i dalje zabranjuje rat. Ostali sporazumi izmedju drzava koje zarate se raskidaju. Trgovinski sporazum daje +1 po potezu i 5% popusta kupcu pri prodaji naoruzanja izmedju strana sporazuma; popust na nabavku od kompanija nije moguc dok kompanije nemaju maticnu drzavu.
+
+.. sreq:: Pravo prolaza i savez na mapi
+   :id: REQ-SW-366
+   :status: In Review
+   :refines: REQ-043
+
+   Odnosi kretanja dobijaju mapu passage (drzava -> drzave po cijoj teritoriji smije u miru). Pravo prolaza daje prolaz strani kojoj je dato (ili obema), a savez obema stranama. Kretanje u miru je dozvoljeno po svojoj teritoriji i teritoriji iz passage; u ratu kao i ranije uz dodatak passage. Aktivno pravo prolaza daje +1 odnosa po potezu.
+
+.. sreq:: Savez i poziv u rat
+   :id: REQ-SW-367
+   :status: In Review
+   :refines: REQ-043
+
+   Savez nema rok i daje +2 odnosa po potezu. Raskid najavljuje jedna strana: savez vazi jos 2 poteza pa postaje cancelled. Kada se objavi rat u kome je saveznik na napadnutoj strani (strana B), svaki njegov saveznik koji nije u tom ratu dobija poziv u rat (ponuda alliance\_call sa rokom 1 potez). Prihvatanje ga uvodi u rat na strani saveznika (uz postojece provjere ulaska u rat), a odbijanje ili istek roka daje -40 odnosa sa saveznikom i -15 reputacije.
+
+.. sreq:: Ultimatum
+   :id: REQ-SW-368
+   :status: In Review
+   :refines: REQ-043
+
+   Ultimatum (ponuda vrste ultimatum, rok 1-2 poteza) trazi broj granicnih celija (1-40; drzave moraju imati zajednicku granicu), grad (ne glavni), novac ili izlazak iz saveza sa odredjenom drzavom. Prihvatanje izvrsava zahtjev (granicne celije uz posiljaoca i njihovi km2 prelaze posiljaocu kao zvanicna teritorija i gradovi se uskladjuju; celija grada prelazi posiljaocu; novac prelazi kao transfer; savez se odmah raskida) i daje -10 odnosa; odbijanje ili istek roka daje -25 odnosa i posiljaocu povod za rat (dogadjaj ultimatum\_rejected koji paket F cita kao casus belli).
+
+.. sreq:: Diplomatski korak poteza
+   :id: REQ-SW-369
+   :status: In Review
+   :refines: REQ-043
+   :pominje: REQ-SW-653
+
+   Poslije kretanja i poraza bez teritorije, a prije budzeta, potez: oznacava pocetne odnose ako treba, zavrsava sporazume kojima je istekao rok (i najavljene raskide saveza), obradjuje istekle ultimatume (kao odbijene), pozive u rat (kao odbijene) i ostale ponude (istekle), smanjuje odnose 5% prema nuli, dodaje bonuse aktivnih sporazuma i kaznu okupiranih gradova, pa ucinak diplomata u ambasadama (REQ-SW-653).
+
+.. sreq:: API diplomatije
+   :id: REQ-SW-370
+   :status: In Review
+   :refines: REQ-043
+
+   GET /simulations/:id/diplomacy vraca drzave sa reputacijom, sve odnose, aktivne sporazume, ponude na cekanju i posljednje dogadjaje; GET /simulations/:id/diplomacy/states/:stateId vraca 5 najboljih i 5 najgorih odnosa, sporazume, ponude, istoriju i povode drzave. POST /diplomacy/offers (sporazum ili ultimatum), POST /diplomacy/offers/:offerId/accept\|reject\|withdraw i POST /diplomacy/treaties/:treatyId/cancel (najava raskida saveza). U multiplayeru su POST rute zabranjene.
+
+.. sreq:: Stranica Diplomatija i kartica Odnosi
+   :id: REQ-SW-371
+   :status: In Review
+   :refines: REQ-043
+   :pominje: REQ-SW-1289, REQ-SW-680, REQ-SW-576
+
+   Meni Diplomatija dobija stavku "Odnosi i sporazumi" (stranica /simulations/:id/diplomacy) sa kartom javnih odnosa, reputacijom država i važećim javnim sporazumima između stranih država (REQ-SW-1289). Ponude i najave raskida su u Odnosima države. Stranica drzave dobija karticu "Odnosi" (raspored: REQ-SW-680) sa reputacijom, svim odnosima, sporazumima, ponudama, povodima, istorijom i dugmadima "Ponudi sporazum" i "Ultimatum" (forma sa vrstom, trajanjem ili rokom i zahtjevom). U multiplayeru se dugmad ne prikazuju. Dopuna REQ-SW-576: u partiji sa igracima dugmad vidi vlasnik drzave (primalac odgovara, posiljalac povlaci, strana saveza najavljuje raskid); GM sve kao ranije. Atlas tabovi diplomatije povezani su sa panelima. Dosije iz kartica i karte odnosa nosi povratak na prethodnu sekciju i izabranu drzavu. Savez sa najavljenim raskidom prikazuje taj status dok je jos aktivan.
+
+.. sreq:: Vijesti hronike o diplomatiji
+   :id: REQ-SW-372
+   :status: In Review
+   :refines: REQ-043
+
+   Hronika dobija vijesti iz dogadjaja diplomatije: sklopljen sporazum, prekrsen sporazum, istekao sporazum, najavljen raskid saveza, poslat, prihvacen i odbijen ultimatum, saveznik usao u rat i saveznik odbio poziv u rat, sa linkovima ka drzavama.
+
+.. sreq:: Pravo prolaza za povlacenje posle mirne nezavisnosti
+   :id: REQ-SW-525
+   :status: In Review
+   :refines: REQ-043
+   :pominje: REQ-SW-1120
+
+   Pri mirnom odgovoru na nezavisnost automatski se upisuje aktivni sporazum prava prolaza na N poteza (obavezan unos, 4-12), jednosmjerno u korist konfederacije (i njenih preostalih clanica) preko teritorije republike. Po isteku N poteza primjenjuje se REQ-SW-1120.
+
+.. sreq:: Prisilno povlacenje po isteku prolaza nezavisnosti
+   :id: REQ-SW-1120
+   :status: In Review
+   :refines: REQ-043
+   :pominje: REQ-SW-844
+
+   Kada istekne sporazum prava prolaza nastao mirnim odgovorom na nezavisnost, federalne jedinice koje su jos na teritoriji republike trpe: 60% snage (ljudstvo i naoruzanje; 50% + 10 p.p. po REQ-SW-844) svake takve jedinice odvaja se u novu jedinicu vojske republike, a preostalih 40% se prinudno povlaci na svoju ili federalnu teritoriju (bazna / glavna celija). Ako jedinica ne moze da se podijeli zbog minimalnog ljudstva, cijela se povlaci. Kriza nezavisnosti tada prelazi u status resolved.
+
+.. sreq:: Diplomatija, UN, hronika i statistika u stilu igre (UI-10)
+   :id: REQ-SW-591
+   :status: In Review
+   :refines: REQ-043
+   :pominje: REQ-SW-1289, REQ-SW-1288, REQ-SW-1379, REQ-SW-1306
+
+   Svijet → Odnosi i sporazumi koristi Komandni sto za kartu javnih odnosa i važeće sporazume, u skladu sa REQ-SW-1289. Dosije, ponude i odgovori su u Odnosima države (REQ-SW-1288). UN: boje UN teme se izvode iz tokena (plavi akcent --ui-blue), zaglavlje je DossierHeader sa UN amblemom, metrike (i u nadzoru i trezoru) su StatTile, glavni tabovi GameTabs sa brojem stavki i crvenim "!" za clanice koje krse rezolucije; GameTabs dobija opis taba (hint) kao tooltip. Hronika: arhiva i filteri su panel igre, izdanja se biraju i strelicama gore/dolje, Home i End, a izdanje je novinski list koji se lista (REQ-SW-1379). Statistika: SectionHeader, GameTabs, EmptyState, osi i kontrole na tokenima i kategorijska paleta grafikona od 8 boja u fiksnom redu, provjerena na tamnoj podlozi (svjetlina, hroma, razlikovanje za daltoniste, kontrast >= 3:1); drzave i dalje nose svoju boju. Mehanike se ne mijenjaju. Prikaz na Komandnom stolu prati REQ-SW-1306.
+
+.. sreq:: Ujedinjenje drzava
+   :id: REQ-SW-643
+   :status: In Review
+   :refines: REQ-043
+   :pominje: REQ-SW-645, REQ-SW-695
+
+   Diplomatska akcija "Ponudi ujedinjenje" (nije konfederacija, savez ni aneksija). Predlagac je domacin. Uslovi, provjereni pri slanju i prihvatanju: ista titularna nacionalnost; odnos najmanje +60 (iznad praga "Prijateljski" +50); nisu u ratu jedna protiv druge; nijedna nije konfederacija ni njena clanica (clanica mora prvo steci nezavisnost, REQ-SW-645, pa tek onda ujedinjenje); drzava koja se pripaja nije ni u jednom aktivnom ratu (domacin smije biti); domacin ima teritoriju. Ponuda vazi 2 poteza. Odgovor: vlasnik drzave koja se pripaja odmah; AI drzava ili ministar spoljnih sa ukljucenom opcijom foreign.treaties u fazi na kraju poteza (poslije svih petlji po drzavama). AI prihvata kada domacin nije slabiji (poeni vojske, a bez obje vojske teritorija). Ishod, u jednoj transakciji i trajan: na domacina prelaze celije (holders i officials; okupacija trecih ostaje), km2, gradovi, vojske, baze, novac po kasama, generali, inzenjeri, aktivni dugovi, reparacije, MMF krediti, obaveze mira, nezavrsena nabavka i aktivne UN mjere; medjusobni dugovi i sporazumi se gase, a ostali sporazumi prelaze osim duplikata i sporazuma sa protivnikom domacina u ratu. Udjeli vojnih budzeta se vagaju teritorijom. Vlada, UN clanstvo, ponude i odluke na cekanju pripojene prestaju. Sastav i sheme rodjenih se ne mijenjaju. Red pripojene drzave ostaje samo za istoriju (REQ-035: ne brise se) sa absorbed\_into\_state\_id: nema je u listama, AI, UN, diplomatiji ni egzilu, a radnja nad njom vraca 409 state\_unified. Vlasnistvo i AI: REQ-SW-695. Multiplayer potvrde spremnosti tekuceg poteza se ponistavaju; igrac bez ijedne drzave postaje posmatrac i ne ceka se za potez. Hronika (vaznost 90) i istorija odnosa biljeze ujedinjenje. API: POST /diplomacy/unifications { fromStateId, toStateId }, POST /diplomacy/unifications/:id/accept\|reject\|withdraw; pregled i Odnosi vracaju unifications, formerStates i (Odnosi) unificationOptions sa razlogom zabrane.
+
+.. sreq:: Clanica KF tezi nezavisnosti radi ujedinjenja sa kin-drzavom
+   :id: REQ-SW-645
+   :status: In Review
+   :refines: REQ-043
+   :pominje: REQ-SW-643, REQ-SW-523
+
+   Clanica konfederacije ne moze se ujediniti dok je clanica (REQ-SW-643): poruka zabrane je da mora prvo steci nezavisnost. AI clanica sa foreign.confederation (parametar leaveForKinState, podrazumijevano ukljucen) prirodno tezi nezavisnosti kada u partiji postoji bar jedna samostalna drzava (nije UN, nije KF, nije clanica KF) sa istom titularnom nacionalnoscu koja stvarno drzi najmanje jednu celiju mape. Vlada u egzilu bez teritorijalne kontrole ne daje taj razlog za izlazak. Za podobnu drzavu planConfederation bira declare\_independence (isti tok REQ-SW-523), uz razlog koji navodi kin-drzavu. Los odnos sa KF i dalje ima prednost (leaveRelation). Igrac/GM i dalje moze rucno proglasiti nezavisnost. Posle nezavisnosti ujedinjenje ide obicnim uslovima (ista nacija, odnos +60, ...). Shared: foreignConsentPolicy.planConfederation(kinStates); backend: foreignKinStates.listKinStandaloneStates.
+
+.. sreq:: Ambasada u drugoj drzavi
+   :id: REQ-SW-652
+   :status: In Review
+   :refines: REQ-043
+   :pominje: REQ-SW-659, REQ-SW-615
+
+   Drzava ili konfederacija (ne UN) u svakoj drugoj drzavi moze imati jednu ambasadu, osim unutar iste konfederacije (REQ-SW-659). Gradi je i u nju ulaze sa stranice te drzave: diplomatski pregled tudje drzave (REQ-SW-615), a na punoj stranici (GM ili druga drzava istog igraca) kartica Odnosi. Kada igrac ima vise drzava, bira cija je ambasada. Nivo je 1-5; prelazak na nivo L kosta 15.000 x L EUR iz kase Spoljne obaveze (rashod embassy\_investment). Nivo L ima L mjesta za diplomate i mnozi ucinak svakog sa 1 + 0,25 x (L - 1). Zahtjev nosi expectedLevel protiv duple naplate. U ratu izmedju te dvije drzave ambasada ostaje, ali se ne moze ulagati ni slati. Ujedinjenjem prelazi na domacina: od dvije za isti par ostaje veca, a ambasada u samom sebi se zatvara. API: GET /simulations/:id/states/:stateId/embassies/:hostId, POST .../invest { expectedLevel }; samo vlasnik drzave stateId. Tabela simulation\_embassies.
+
+.. sreq:: Inzenjer kao diplomata u ambasadi
+   :id: REQ-SW-653
+   :status: In Review
+   :refines: REQ-043
+   :pominje: REQ-SW-652
+
+   Inzenjer koji radi za drzavu (za KF: i za clanicu), nije u vladi ni u drugoj ambasadi, moze se poslati u njenu ambasadu ako ima mjesta. Napusta fabriku i trziste rada, ne seli se i nije kandidat za vladu dok se ne opozove; perk napreduje kao u ministarstvu spoljnih poslova. Sposobnost = min(3, 1,5 + 0,25 x (nivo - 1) + snaga perka Diplomata). Svaki potez, poslije blijedjenja, sporazuma i okupacije, odnos para raste za sposobnost x mnozilac ambasade (REQ-SW-652); prvi potez 50%. Ucinci vise diplomata i ambasada obje strane se sabiraju, odnos ostaje do +100. Diplomata se vraca na trziste rada kada se opozove, odmah pri ratu te dvije drzave, kada vise ne radi za drzavu, kada se ambasada zatvori ujedinjenjem, a penzijom prazni mjesto. Slanje i povratak idu u istoriju odnosa. AI ne salje diplomate. API: POST .../embassies/:hostId/diplomats { engineerId } i .../diplomats/recall { engineerId }. Tabela simulation\_embassy\_diplomats.
+
+.. sreq:: Razlog promjene odnosa u sljedecem potezu
+   :id: REQ-SW-654
+   :status: In Review
+   :refines: REQ-043
+   :pominje: REQ-SW-369
+
+   Kartica Odnosi za svaku drzavu i panel Ambasada prikazuju ocekivanu promjenu odnosa u sljedecem potezu i njene stalne razloge: blijedjenje 5% ka nuli, aktivni sporazumi (bez onih koji tada isticu), okupirani gradovi i diplomate. Racun prati redoslijed i ogranicenja diplomatskog koraka (REQ-SW-369); buduci dogadjaji (rat, kredit, glasanje) se ne predvidjaju. Kartica Odnosi pokazuje i sopstvenu ambasadu (nivo, broj diplomata) sa linkom na nju. GET /diplomacy/states/:stateId vraca relations[].forecast i relations[].embassy.
+
+.. sreq:: Pregled stranih ambasada i diplomata u drzavi
+   :id: REQ-SW-655
+   :status: In Review
+   :refines: REQ-043
+
+   Kartica Odnosi drzave prikazuje sve strane ambasade u njoj: drzavu cija je, nivo, potez gradnje, popunjenost, zbir ucinka po potezu i svakog diplomatu (ime sa linkom na dosije inzenjera, nivo, perk, potez slanja, ucinak). Spisak vidi vlasnik domacina na svojoj drzavi i GM; kada nema ambasada prikazuje se prazno stanje. GET /diplomacy/states/:stateId vraca hostedEmbassies.
+
+.. sreq:: Preglednost kartice Odnosi
+   :id: REQ-SW-658
+   :status: In Review
+   :refines: REQ-043
+   :pominje: REQ-SW-680
+
+   Kartica Odnosi odvaja ono sto trazi akciju od izvjestaja: dolazne ponude i ujedinjenja su iznad liste drzava, a kartica Obaveze ka KF ne duplira ista prava u listi ispod jedne recenice. Raspored stranice, red drzave, detalj i mjesto izvjestaja definise REQ-SW-680 (zamijenio je tanke redove sa "Vise" i sklopljene izvjestaje).
+
+.. sreq:: Nema ambasada unutar konfederacije
+   :id: REQ-SW-659
+   :status: In Review
+   :refines: REQ-043
+
+   Clanice iste konfederacije ne grade ambasade jedna u drugoj. Clanica ne gradi ambasadu u roditeljskoj KF, niti KF u svojoj clanici. loadEmbassyPair postavlja blocker embassy\_confederation; invest i slanje diplomata su odbijeni. GET diplomacy relations[].embassyBlocker i LockedAction na Odnosima; pregled roditeljske KF (clanica) ne nudi EmbassyCard.
+
+.. sreq:: Predlozi sporazuma iskaču na Sredistu
+   :id: REQ-SW-661
+   :status: In Review
+   :refines: REQ-043
+   :pominje: REQ-SW-1383, REQ-SW-1291, REQ-SW-575
+
+   Na Središtu (SimulationHomePage) dolazni predlozi sporazuma i ujedinjenja za države igrača iskaču kao red pošte, jednom po potezu; za potez koji pokriva izvještaj poteza otvaraju se iz njega (REQ-SW-1383). command-summary vraća incomingMail[]. Stavka "Diplomatske ponude" otvara taj red, a pojedinačan red otvara isti dosije ponude u Odnosima (REQ-SW-1291). Odgovor se ne šalje iz reda pošte. Povratak iz dosijea vraća poštu i prethodno izabranu poruku ako je još dostupna. Depeše/pisma (pending decisions) i dalje iskaču preko DispatchTray DecisionDossier (REQ-SW-575). Ako je ponuda u međuvremenu riješena, dosije prikazuje stanje i povratak. Issue #698. Pošta prati aktivni prikaz Odnosa. Red pokazuje predmet, strane i rok jednom. Izabrani red je vidljivo označen, a pregled pokazuje samo dodatni sažetak izabranog predmeta. Duga lista se pomjera nezavisno od glavne radnje za otvaranje dosijea.
+
+.. sreq:: Odnosi - stanje, lista drzava i detalj
+   :id: REQ-SW-680
+   :status: In Review
+   :refines: REQ-043
+
+   Kartica Odnosi bez klika pokazuje: sa kim je drzava u ratu (i preko svoje konfederacije), sa kim ima koje sporazume, stanje prema konfederaciji, reputaciju i sve sto ceka odgovor vlasnika (ponude, ujedinjenja, diplomatske odluke, pregovori o miru, predlozi za pristanak), sa radnjom na mjestu; iste odluke su grupisane. Ispod su tabovi Drzave, Konfederacija, Ambasade, Sunarodnici i Istorija. Tab Drzave je lista sa detaljem izabrane drzave. Red pokazuje rat, povod, vezu konfederacije, sve aktivne sporazume sa rokom, ambasadu, susjedstvo, odnos i promjenu u sljedecem potezu. Detalj na jednom mjestu daje prognozu (svim gledaocima), radnje sa napisanim razlogom zabrane, rat, sporazume, povode i istoriju para. Lista ima pretragu, filtere sa brojem, sortiranje i strelice gore/dolje; izbor je u adresi i prezivljava novi potez. GET /diplomacy/states/:stateId vraca wars, confederationWars, pairEvents (20 po paru), kontekst svakog odnosa i awaiting (samo vlasniku i GM). Aktivni sporazumi i ponude na cekanju se ne odsijecaju limitom istorije.
+
+.. sreq:: Odgovor na ponudu drzave igraca stize kao depesa
+   :id: REQ-SW-681
+   :status: In Review
+   :refines: REQ-043
+   :pominje: REQ-SW-576
+
+   Svaka ponuda (sporazum, ultimatum, poziv saveznika) koju posalje drzava igraca mora dobiti ishod i igrac mora biti obavijesten. AI drzava odgovara u sljedecem obracunu poteza (REQ-SW-576, sto ostane bez odgovora se odbija); igrac ili GM najkasnije do roka ponude (OFFER\_VALID\_TURNS = 2), posle cega ponuda istice. Na kraju obracuna poteza (posle AI drzava, pregovora i ujedinjenja, prije hronike) svaka ponuda drzave igraca zatvorena u tekucem ili proslom potezu kao prihvacena, odbijena ili istekla pravi posiljaocu tacno jednu depesu treaty\_offer\_answer (resor spoljnih poslova) sa vrstom ponude, primaocem, ishodom, potezom i napomenom (npr. sta je ultimatum donio). Povucena ponuda ne pravi depesu. Depesa iskače kao i ostale (DispatchTray) i zatvara se sa "Procitano"; ponovni poziv ne pravi duplikat. Poruka posle slanja ponude kaze ko i kada odgovara i da odgovor ili istek roka stize kao depesa.
+
+.. sreq:: Igrac pripajane drzave preuzima AI domacina ujedinjenja
+   :id: REQ-SW-695
+   :status: In Review
+   :refines: REQ-043
+
+   Pri prihvatanju ujedinjenja (mergeStates), resolveUnificationPlayerControl odredjuje vlasnika ujedinjene (domacin) drzave. Ako pripajana drzava ima igraca a domacin nema (AI, player\_id NULL) ili je isti igrac, taj igrac dobija player\_id na domacinu i svi mandati domacina se gase (enabled=0) — Full AI prestaje, igrac nastavlja da vodi ujedinjenu drzavu (npr. RS pristaje na Srbiju → igrac vodi Srbiju). Ako domacin vec ima drugog igraca, taj igrac ostaje vlasnik; pripajani bez drugih drzava postaje posmatrac (kao do sada). Pripojena drzava uvijek gubi player\_id.
+
+.. sreq:: Kartica Sunarodnici - pregled i tabovi
+   :id: REQ-SW-708
+   :status: In Review
+   :refines: REQ-043
+
+   Tab Sunarodnici na kartici Odnosi prikazuje sadrzaj odmah (bez dugmeta "Pomozi sunarodnicima"). Na vrhu su plocice: nacija i broj sunarodnika van drzave, vlada u egzilu (jurisdikcija, ko vodi), kasa Spoljne obaveze i kasa Infrastruktura. Ispod su tabovi: Vlada u egzilu (kartice postojecih vlada sa statusom, jurisdikcijom, ko vodi i uplatom; osnivanje u tri koraka: drzava dijaspore, tabela gradova sa sunarodnicima i oznakom "Moze ustati", naziv/uplata/ko vodi), Ustanak (mete, tabela gradova sa sunarodnicima i prstenovima, cijena; za novu vladu naziv i ko vodi) i Rast nacije (tabela tudjih gradova sa filterom po drzavi i ulaganjem). Stil prati UI kit (StatTile, GameTabs, DataTable, Chip).
+
+.. sreq:: Ulazak u rat zove saveznike joinera
+   :id: REQ-SW-738
+   :status: In Review
+   :refines: REQ-043
+   :pominje: REQ-SW-367
+
+   Dopunjava REQ-SW-367 (Issue #35). Kada drzava udje u vec postojeci rat (dodavanje ucesnika ili prihvacen alliance\_call), svaki njen aktivni saveznik dobija alliance\_call (rok 1 potez) na istu stranu na koju je joiner usao. Poziv se ne salje drzavi koja je vec u ratu, drzavi koja je saveznik i nekog ucesnika suprotne strane (kontradikcija), drzavi koja je od istog pozivaoca za taj rat vec dobila poziv (bilo kog statusa) niti drzavi koja za taj rat vec ima otvoren poziv od drugog pozivaoca koji je jos aktivan ucesnik na istoj strani (otvoren poziv drzave koja je izasla iz rata, npr. zasebnim mirom, ne blokira novog pozivaoca; takav zastarjeli poziv se zatvara kao istekao bez kazne za primaoca cim pozivalac napusti stranu (mir, kraj rata), a rucni odgovor na njega nema efekta: nema kazne ni ulaska u rat). Par (rat, pozivalac, primalac) je jedinstven, pa se lanac ulazaka zavrsava. Pri objavi rata isto pravilo vazi za pozive saveznicima napadnute strane.
+
+.. sreq:: Vlada koja jos nije stupila na scenu sklapa sporazume samo sa maticnom drzavom
+   :id: REQ-SW-908
+   :status: In Review
+   :refines: REQ-043
+
+   Issue #393. Drzava koja nema teritoriju i nikad je nije imala (vlada u egzilu formirana prije nego sto je dobila drzavu) "jos nije stupila na scenu": ne drzi nijednu celiju mape i nema snimak poteza (simulation\_state\_turn\_stats) sa teritorijom > 0. Konfederacija nikad nije van scene. Takva vlada smije sklapati sporazume (pakt o nenapadanju, pravo prolaza, savez, trgovinski sporazum) i slati ultimatume samo maticnoj drzavi: drzavi koja ju je osnovala (simulation\_kin\_movements.sponsor\_state\_id) i, kada je maticna clanica konfederacije, KF maticne drzave (KF vodi spoljne poslove clanice). Isto vazi u suprotnom smjeru: ponudu takvoj vladi smije poslati i ona je smije prihvatiti samo od maticne drzave. Vlada bez osnivaca ne sklapa sporazume. Pravilo vazi za igraca i AI, i pri slanju i pri prihvatanju ponude; postojeci sporazumi se ne gase. Kada vlada dobije teritoriju, ogranicenje trajno nestaje.
+
+.. sreq:: Provjera ogranicenja sporazuma u backendu i prikaz na formama
+   :id: REQ-SW-910
+   :status: In Review
+   :refines: REQ-043
+   :pominje: REQ-SW-908, REQ-SW-909
+
+   Issue #393. diplomacyRestrictionPolicy.resolveOfferDenial(kind, from, to) vraca razlog zabrane ili null prema REQ-SW-908 i REQ-SW-909: kod sporazuma se provjeravaju obje strane, kod ultimatuma samo posiljalac. diplomacyOfferService poziva provjeru pri slanju sporazuma i ultimatuma i ponovo pri prihvatanju sporazuma (greska 409 diplomacy\_restricted sa razlogom na srpskom). Zapis kartice Odnosi dobija diplomacyLimits { summary, denials: { drugaDrzava: { vrsta: razlog } } }; forma "Ponudi sporazum" onemogucava zabranjene vrste ("nije dozvoljeno"), prikazuje opis ogranicenja i razlog, a forme sporazuma i ultimatuma ne salju zabranjenu ponudu. Postojeci sporazumi koji krse pravilo ostaju do isteka (savez do najave raskida); nista se ne gasi automatski.
+
+.. sreq:: Akcije unutrasnje i spoljne politike stvorene drzave po zahtjevu
+   :id: REQ-SW-913
+   :status: In Review
+   :refines: REQ-043
+   :pominje: REQ-SW-912, REQ-SW-697, REQ-SW-932, REQ-SW-933
+
+   Issue #397. Prihvacen zahtjev (REQ-SW-912) se odmah izvrsava: (1) uprising - sopstveni ustanak stvorene drzave u izabranoj drzavi po pravilima REQ-SW-697 (prag sopstvenog ustanka, bez uplate sponzora; sponzor je saglasna maticna drzava); (2) military - pola stanja civilnih kasa (obrazovanje, industrija, infrastruktura) prelazi u kasu Vojska; (3) join\_war - ulazi u aktivni rat sponzora na njegovoj strani (joinWarParticipants, vaze pakt o nenapadanju i zabrane UN; objavu rata drzavi sa kojom sponzor nije u ratu definisu REQ-SW-932 i REQ-SW-933); (4) alliance - stvorena drzava salje ponudu saveza maticnoj drzavi, koju ona prihvata u Odnosima (sporazum maticne i stvorene drzave je dozvoljen i uz ogranicenja vlada u egzilu iz #393); (5) stance\_hostile / stance\_friendly - odnos stvorene drzave sa izabranom trecom drzavom -15 / +15 (dogadjaj kin\_stance). Ustanak i rat vode na stranicu rata.
+
+.. sreq:: Izvrsenje objave rata po zahtjevu i izbor mete u panelu
+   :id: REQ-SW-933
+   :status: In Review
+   :refines: REQ-043
+   :pominje: REQ-SW-932, REQ-SW-905
+
+   Issue #418. Prihvacen zahtjev (REQ-SW-932) objavljuje rat istim putem kao odluka premijera (declareStateWar): stvorena drzava je strana A, meta strana B, a pozivi saveznicima i ulazak KF mete idu postojecim pravilima. Maticna drzava ne ulazi u rat. GET national-support vraca requests.movements[].declareWar { blocker, targets [{ stateId, name, sponsorAtWar, outlook { score, label, reason } }] }. Kartica "Udji u rat" u tabu Zahtjevi ima jedan izbor podijeljen na "U ratu sa nama" (ratovi maticne drzave; neprijatelj iz rata za nezavisnost ili ustanka se ne nudi ni za zaseban rat, REQ-SW-905) i "Ostale drzave"; procjena i razlog se vide prije slanja, slanje trazi potvrdu, a razlog odbijanja se prikazuje u poruci i istoriji zahtjeva.
+
+.. sreq:: Pomoc trecih drzava u ratovima za nezavisnost (novac, naoruzanje, dobrovoljci)
+   :id: REQ-SW-907
+   :status: In Review
+   :refines: REQ-043
+
+   Issue #398. Umjesto ulaska u rat, AI drzave i drzave sa ukljucenom opcijom foreign.consent, koje trenutno nisu ni u jednom ratu, svaki potez (AI faza poslije ministara spoljnih poslova) salju najvise jedan paket pomoci jednoj strani nekog rata za nezavisnost ili ustanka (pobunjeniku ili matici). Uslov: odnos sa primaocem bar 40 i bar 20 veci nego sa njegovim protivnikom; bira se primalac sa najvecim odnosom. Intenzitet = (odnos - 40) / 60. Paket: (1) novac - grant iz kase Spoljne obaveze, 3-10% slobodnog iznosa kase (iznad 3 poteza obaveznih spoljnih izdataka), najmanje 1.000 EUR; (2) naoruzanje
+
+   - iz Rezerve posiljaoca (najslabije prvo, najvise 6 stack-ova, bez onog u prelazu) 2-5% komada po stack-u prelazi u Rezervu prve vojske primaoca, uz provjere embarga UN, zabrane kupovine i mirovnog limita naoruzanja; (3) dobrovoljci - jednom po ratu, pri odnosu bar 80 i ako posiljalac ima bar 4 spremna bataljona, najmanji bataljon (van bitke, formiranja i gerile) prelazi pod komandu primaoca i nastaje u baznom gradu njegove vojske. Posiljalac nije ucesnik rata i ne dobija teritoriju. Paket daje +2 odnosa sa primaocem i -2 sa protivnikom; upisuje se dogadjaj independence\_aid (i independence\_volunteers), vidljiv u istoriji odnosa i kao vijest hronike; novac se u hronici vidi i kao poklon drzavi. Issue #409: dobrovoljac je najmanji spreman KOPNENI bataljon; avijacija, helikopteri i PVO (RV i PVO) nisu kandidati i ne ulaze u prag od 4 spremna bataljona.
+
+.. sreq:: Slanje jedinice savezniku
+   :id: REQ-SW-936
+   :status: In Review
+   :refines: REQ-043
+
+   Issue #426. Igrač sa mape šalje aktivnu pojedinačnu jedinicu s ljudstvom državi sa kojom ima aktivan savez. Primalac mora imati teritoriju, biti dostupan i biti pod kontrolom AI ili istog igrača. Jedinica u bici, rezervi ili gerili ne može se poslati. Naoružanje mora poštovati ograničenja primaoca. Jedinica prelazi u poseban odred primaoca s ljudima i opremom, a pošiljalac zadržava komandu i ne ulazi u rat.
+
+.. sreq:: Automatski povratak i evidencija poslatih jedinica
+   :id: REQ-SW-940
+   :status: In Review
+   :refines: REQ-043
+
+   Issue #426. Prestanak saveza, međusobni rat ili nestanak jedne od država pokreće povratak aktivne jedinice. Evidencija čuva ishod i razlog okončanja. Potpuno uništena jedinica se bilježi kao izgubljena.
+
+.. sreq:: Javna karta odnosa i važeći sporazumi u Svijetu
+   :id: REQ-SW-1289
+   :status: In Review
+   :refines: REQ-043
+
+   Issue #688, #709 i #714. U Komandnom stolu Svijet → Odnosi i sporazumi počinje kartom odnosa. Karta i spisak obuhvataju sve države iz javnog zapisa, uključujući države koje igrač vodi. Ako u adresi nije izabrana država, prvo se prikazuje država iz HUD-a kad je dostupna. Karta koristi zvanične granice, zasebnu boju polazne države i skalu od -100 do +100. Negativne vrijednosti prelaze u izraženiju crvenu, pozitivne u izraženiju zelenu, a nula je neutralna. Spisak uz kartu navodi tačnu vrijednost i zadržava države bez zasebne teritorije. Izbor mišem ističe granicu države bojom izbora, a fokus tastature prati oblik države (#754). Spisak je dostupan kad nema mape ili ona nije učitana. Stara adresa matrice otvara kartu sa istim izborom. Povratak iz dosijea zadržava državu. Važeći javni sporazumi između drugih država imaju zasebnu karticu, uz postojeći opseg u GM prikazu. Pregled je samo za čitanje. Ponude i njihove radnje pripadaju Odnosima odgovarajuće države. Stare adrese diplomatske pošte preusmjeravaju na isti predmet kada gledalac ima pristup toj državi.
+
+.. sreq:: Jedinstveni nazivi nivoa odnosa na karti Svijeta i ekranu Odnosi
+   :id: REQ-SW-1365
+   :status: In Review
+   :refines: REQ-043
+   :pominje: REQ-SW-1289
+
+   Issue #931. Dopuna REQ-SW-1289. Karta javnih odnosa u Svijetu (\ ``worldRelationsMapUi.js``\ , \ ``WorldRelationsMap.jsx``\ ) više ne imenuje odnose po predznaku (\ ``Negativan``\ , \ ``Neutralan``\ , \ ``Pozitivan``\ ), već za naziv svakog odnosa koristi zajedničku funkciju \ ``resolveRelationLevel``\  iz \ ``shared/diplomacy/relationPolicy.js``\  (\ ``Neprijateljski``\ , \ ``Hladni``\ , \ ``Neutralni``\ , \ ``Dobri``\ , \ ``Prijateljski``\ ), tako da ista numerička vrijednost ima isti naziv na ekranu Odnosi, diplomatskom pregledu države i karti Svijeta (uključujući i razvojni prikaz spiska). Predznak i jačina nijanse boje na karti (\ ``tone``\  i \ ``strength``\ ) i dalje prate tačnu vrijednost odnosa. Legenda skale ispod karte prikazuje istih pet nivoa izvedenih iz \ ``RELATION_LEVELS``\  sa graničnim vrijednostima (\ ``−100``\ , \ ``−50``\ , \ ``−15``\ , \ ``+15``\ , \ ``+50``\ , \ ``+100``\ ), uz poštovanje pravila iz \ ``Docs/stil/komandni-sto.md``\  (1920 × 1080, obje palete, minimalna slova 13 px, tekst uz boju).

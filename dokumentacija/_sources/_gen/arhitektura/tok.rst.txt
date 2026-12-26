@@ -1,0 +1,22 @@
+Dijagram toka
+=============
+
+Redoslijed poziva u radnjama igrača i obradi poteza.
+
+.. toctree::
+   :maxdepth: 1
+
+   tok-1
+   tok-2
+   tok-3
+   tok-4
+   tok-5
+   tok-6
+   tok-7
+   tok-8
+   tok-9
+   tok-10
+   tok-11
+   tok-12
+   tok-13
+   tok-14

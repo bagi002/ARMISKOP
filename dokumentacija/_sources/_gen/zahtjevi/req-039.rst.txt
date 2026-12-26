@@ -1,0 +1,40 @@
+REQ-039 · NATO oznake jedinica
+==============================
+
+.. req:: NATO oznake jedinica
+   :id: REQ-039
+   :status: In Review
+   :layout: zahtjev
+
+   Jedinice se na mapi i u pregledima prikazuju NATO oznakama u boji drzave: simbol tipa jedinice, oznaka velicine (bataljon, brigada, divizija, armija) i stanje (rezerva, bitka, povlacenje, AI).
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Geometrija NATO oznake jedinice
+   :id: REQ-SW-331
+   :status: In Review
+   :refines: REQ-039
+
+   Deljena funkcija buildUnitSymbol (shared/map/unitSymbols.js) vraca listu primitiva (pravougaonik, linija, elipsa, krug, putanja, tekst) u fiksnom okviru 60x40, nezavisno od crtaca, pa Canvas na mapi i SVG u pregledima crtaju isto. Okvir je pravougaonik u boji drzave sa ivicom 45% tamnije nijanse; simbol tipa je crn ili bijel, sta je citljivije na boji drzave. Simboli tipa (APP-6): pjesadijska X preko okvira; motorizovana X i vertikalna linija; mehanizovana X i elipsa; oklopna elipsa; artiljerijska puna tacka; PVO luk (kupola) i tacka; vazduhoplovna propeler (osmica); helikopterska rotor (leptir); specijalna natpis "SF"; mjesovita kombinacija simbola dva dominantna tipa (po broju ljudi). Bez tipa se crtaju samo okvir i oznaka velicine. Oznaka velicine iznad okvira po nivou sablona naziva: II bataljon, X brigada, XX divizija, XXX armija; grupa Rezerva nema oznaku velicine.
+
+.. sreq:: Stanja oznake, broj i traka popunjenosti
+   :id: REQ-SW-332
+   :status: In Review
+   :refines: REQ-039
+
+   Rezervni sastav (i prelaz u/iz njega) crta isprekidan okvir sa 50% providnosti i katanac gore desno; jedinica u bici (ili holding sa jedinicom u bici) dobija ukrstene maceve gore lijevo; povlacenje strelicu unazad dole lijevo; AI upravljanje oznaku "AI" dole desno. Povlacenje i AI su polja oznake koja popunjavaju paketi kretanja i generala; dok ih nema, ne prikazuju se. Ispod okvira je broj formacije iz sablona (npr. "112"). Pri vecoj velicini prikaza ispod broja je traka popunjenosti: zbir min(ima, maksimum) kroz zbir maksimuma formacijske tablice po kategorijama svih jedinica cvora; zelena od 75%, narandzasta od 40%, inace crvena. Cvor bez tablice (Rezerva, bez tipa) nema traku.
+
+.. sreq:: Podaci za NATO oznake u API-ju
+   :id: REQ-SW-333
+   :status: In Review
+   :refines: REQ-039
+
+   Detalji vojske vracaju stateColor vojske, a svaka grupa nameNumber (broj iz sablona), dominantUnitTypes (najvise dva tipa po broju ljudi), fillRatio (popunjenost po tablici ili null), engagedBattleId, engagedBattleName i hasEngagedDescendant iz aktivnih angazovanja bitaka. Stablo snaga za izbor u bitku vraca za svaku grupu unitType (izvedeni), dominantUnitTypes, nameLevel i nameNumber, a za svaku stranu stateColor. Angazovanja u bici vracaju unitType jedinice i stateColor drzave.
+
+.. sreq:: Prikaz NATO oznaka u frontendu
+   :id: REQ-SW-334
+   :status: In Review
+   :refines: REQ-039
+
+   Komponenta UnitSymbol crta oznaku kao SVG u velicinama sm, md i lg (lg sa trakom popunjenosti), a paintUnitSymbol istu geometriju na Canvas-u mape. Oznaka se prikazuje u org semi vojske, stablu vojske, zaglavlju izabranog cvora (lg), izboru snaga za bitku i listi angazovanih jedinica bitke. Hronika trenutno nema stavke o jedinicama, pa oznaku dobija kada ih dobije. Sloj jedinica mape crta oznake iz scene (prazan dok jedinice nisu na mapi).

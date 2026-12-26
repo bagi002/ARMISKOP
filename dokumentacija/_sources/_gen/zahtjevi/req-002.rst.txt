@@ -1,0 +1,1147 @@
+REQ-002 · Stil i dizajn
+=======================
+
+.. req:: Stil i dizajn
+   :id: REQ-002
+   :status: In Review
+   :layout: zahtjev
+
+   Aplikacija treba da ima ozbiljan i moderan desktop dizajn "Komandni sto", samo za PC, bez prilagođavanja mobilnim uređajima.
+
+   - Samostalna i obična Mrežna igra imaju isti okvir: ulazi Središte, Mapa, Država, Vojska i Svijet, stanje partije i kraj poteza odnosno spremnost.
+
+   - Središte prikazuje postojeću mapu partije i red odluka po roku. Izgled nije vezan za jednu mapu ili scenario.
+
+   - Radni ekran počinje predmetom koji traži odluku. Rok, posljedica i glavna radnja su u prvom prikazu na 1366 × 768, bez listanja cijele stranice. Završeni poslovi su u arhivi.
+
+   - Izmjena se prikazuje uporedo: šta važi sada i šta je nacrt, prije potvrde.
+
+   - Podloge su tamne, kaki-grafitne, u slojevima: udubljene tabele, ploče i uzdignute komande. Tekst je u papirnom tonu. Narandžasta označava glavnu radnju i izbor, a crvena rat, gubitke i greške.
+
+   - Kase, smjernice, sporazumi i jedinice koriste isti jezik taktičkih simbola u okviru.
+
+   - Status uz boju uvijek ima tekst ili ikonu. Boje država ostaju iz scenarija.
+
+   - Naslovi koriste Barlow Condensed, sav ostali tekst Source Sans 3. Fontovi se isporučuju uz igru i rade bez interneta.
+
+   - Interfejs treba biti jednostavan i intuitivan. Roza tema ostaje dostupna. Hronika zadržava novinski format.
+
+   - Ekrani prelaze na novi stil jedan po jedan. Do prelaska zadržavaju dosadašnje varijante Atlas i Štab.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Vojni vizuelni identitet korisnickog interfejsa
+   :id: REQ-SW-002
+   :status: Finished
+   :refines: REQ-002
+
+   Implementirati bazni UI stil (tamna tema sa zelenim i sivim akcentima), layout sa zaglavljem i konzistentnim komponentama dugmica, panela i formi.
+
+.. sreq:: Prekidac vizuelne teme (Standardna / Roza)
+   :id: REQ-SW-234
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-572, REQ-SW-951
+
+   U zaglavlju aplikacije, desno od naziva ARMISKOP, nalazi se prekidac vizuelne teme sa dve opcije: "Standardna" (postojeci tamni izgled sa zelenim akcentima, podrazumevano) i "Roza". Izabrana tema vazi na svim stranicama i pamti se u pregledacu (localStorage armiskop.visualTheme). U temi "Roza" sve zelene nijanse iz stilova aplikacije (akcenti, ivice, pozadine, gradijenti, poruke uspeha) zamenjuju se paletom iste svetline u kojoj se roza kombinuje sa drugim tonovima prema svetlini: tamne pozadine i paneli dobijaju tamnu sljivu/ljubicastu, srednji akcenti (dugmad, ivice) malina-roza, a svetli detalji toplu breskva-roza nijansu, dok nezelene boje (crvena za greske, plava UN tema, zuta upozorenja, neutralne) ostaju iste. Boje drzava i ostale boje iz podataka (mapa, grafikoni) se ne menjaju. Povratak na "Standardna" vraca originalne boje bez osvezavanja stranice. Dopuna REQ-SW-572: zaglavlje aplikacije vise ne postoji, pa se tema bira u "Podesavanja" glavnog menija i menija pauze u partiji. Dopuna REQ-SW-951: Roza ima svoje vrijednosti za varijante Atlas i Štab.
+
+.. sreq:: UI - grupisani meni simulacije i putanja (breadcrumbs)
+   :id: REQ-SW-252
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-572
+
+   Meni simulacije je jedna konfiguracija (simulationNavigation) sa grupama "Pregled" (pocetna, mapa, hronika, statistika), "Drzave i ekonomija" (drzave, gradovi, fabrike, univerziteti, inzenjeri, kompanije), "Vojska" (vojske, vojni market, ratovi) i "Diplomatija" (UN). Podrazumevano je otvorena samo grupa aktivne stavke (uvek otvorena); ostale grupe su sklopljene i prikazuju red malih ikonica svojih stavki (sa nazivom kao opisom), tako da je svaka stranica jedan klik daleko a meni kratak. Klik na naslov sklopljene grupe je rasiri; najvise jedna dodatna grupa je rasirena (otvaranje druge zatvara prethodnu). Neimplementirane stavke se ne prikazuju; na dnu je "Napusti simulaciju". Stavke su redovi bez okvira sa linijskom ikonicom; aktivna stavka ima traku akcenta i blagu pozadinu, grupe su odvojene tankom linijom, a boje dolaze iz promenljivih teme (radi i za temu "Roza"). Meni ima sopstveni skrol i vidljiv fokus tastature. Svaka stranica simulacije prikazuje putanju izvedenu iz iste konfiguracije (simulacija > grupa > stranica > entitet), sa poslednjom stavkom oznacenom kao trenutna stranica. Aplikacija je iskljucivo za PC. Dopuna REQ-SW-572: meni simulacije prikazuje komandna traka ljuske partije (iste grupe i stavke iz simulationNavigation, aktivna stavka po putanji, precice 1-9 i M, sklapanje u ikone); "Napusti simulaciju" je zamijenjen menijem pauze (Esc). Putanja ostaje kao nadnaslov u zaglavlju ekrana.
+
+.. sreq:: Dizajn sistem igre (tokeni i bazne UI komponente)
+   :id: REQ-SW-571
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-569, REQ-SW-951, REQ-SW-620, REQ-SW-952
+
+   Vizuelni jezik glavnog menija (REQ-SW-569) postaje dizajn sistem cijele igre. styles/ui-tokens.css definise tokene --ui-\*: pozadine i povrsine, tekst (ink, soft, dim, muted), akcente (zlatna za izbor i primarnu akciju, zelena za svoje, crvena za neprijatelja, plava), linije, uloge (primarna radnja, izbor, fokus, status) i lokalne fontove (REQ-SW-951), zasjecen ugao glavnog panela, razmake i trajanja animacija; uz prefers-reduced-motion ui-\* animacije su iskljucene. Stari aliasi (--accent, --bg-\*, --text-\*) uklonjeni su u REQ-SW-620; svi ekrani koriste --ui-\* direktno. Bazne komponente u components/ui: GamePanel (miran okvir, akcent zlatna/zelena/crvena; glavni panel po REQ-SW-952), SectionHeader, GameButton (primary, secondary, ghost, danger, malo, prikaz precice, link sa \ ``to``\ ), Chip (tonovi neutral, gold, green, red, blue, ai i boja igraca), StatTile (oznaka, vrijednost, trend), GameTabs (WAI-ARIA tabovi: strelice, Home, End; povezani tab i panel imaju jedinstvene identifikatore i uzajamne ARIA veze. Grad, UN, odnosi, rat, bitka, vojska i Sunarodnici (#564) izlažu samo aktivni panel za citace ekrana i kretanje tastaturom. Kontrole koje samo suzavaju spisak ili biraju nacin rada (filteri ratova, filteri hronologije i nadzora UN-a, nacin nabavke za vojsku, kategorije naoruzanja cvora, pokazatelj statistike) koriste stanje pritisnutog dugmeta), DataTable (sortiranje klikom na zaglavlje uz aria-sort, prazne vrijednosti uvijek na kraju, izabran red mis/Enter, prazno stanje), GameModal (portal, Esc i klik van zatvaraju, fokus ostaje u modalu i vraca se pri zatvaranju), ConfirmDialog (zamjena za window.confirm; Enter potvrdjuje, Esc odustaje), Tooltip (hover i fokus), EmptyState, LoadingState, ErrorState i obavjestenja (ToastProvider + useToast: najvise 4 istovremeno, nestaju posle 4,5 s). Glavni meni koristi nove tokene bez promjene izgleda. Ruta /dev/ui ("Pregled komponenti") sa svim komponentama i prekidacima teme i varijante postoji samo u dev rezimu.
+
+.. sreq:: Jezik dokumenta za čitače ekrana
+   :id: REQ-SW-1199
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-571
+
+   Issue #572 (dopuna REQ-SW-571). frontend/index.html deklariše <html lang="sr-Latn">, pa čitač ekrana izgovara meni, HUD, upozorenja, datume i kontrole kao srpski tekst latinicom (č, ć, š, ž, đ). Portali dijaloga i ladica (GameModal, DispatchTray, TutorialSpotlight) iscrtavaju se u document.body i nasljeđuju istu oznaku; nijedan dio interfejsa ne postavlja engleski kao jezik. Test: backend/test/qa/documentLanguage.test.js.
+
+.. sreq:: Ljuska partije (HUD, komandna traka i meni pauze)
+   :id: REQ-SW-572
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-953, REQ-SW-571
+
+   Partija (/simulations/:id/...) se prikazuje u ljusci igre umjesto zaglavlja sajta i bocnog menija. Gore je HUD: ARMISKOP i mod partije, ime partije, potez, mjesec i godina, budzet (u GM-u zbir svih drzava bez UN-a, u modu sa sjedistima zbir drzava igraca), uloga (GM ili cip igraca u njegovoj boji), kontrola poteza i "Pauza" (raspored i stanja: REQ-SW-953). Kontrola poteza radi sa svakog ekrana partije: u GM-u sa predlogom obracuna bitaka i redom odluka na cekanju (ranije samo na pocetnoj simulacije), a u modu sa sjedistima kao dugme spremnosti igraca (multiplayer traka ga vise ne duplira). Posle poteza HUD dobija novu simulaciju, a sadrzaj ekrana se ponovo montira i ucitava svjeze podatke bez reload-a stranice; hronika ostaje otvorena. Lijevo je komandna traka sa grupama i svim stavkama menija simulacije, ikonom, nazivom i precicom; aktivna stavka prati putanju (detalji pripadaju svojoj listi). Traka se sklapa u ikone (pamti se u localStorage), a na sirini do 920 px postaje fioka koju otvara dugme u HUD-u. Precice: 1 Pocetna, 2 Mapa, 3 Drzave, 4 Vojske, 5 Ratovi, 6 Diplomatija, 7 UN, 8 Hronika, 9 Statistika, M Mapa; Esc otvara meni pauze. Precice i Esc ne rade dok se kuca u polje, dok je otvoren modal ili uz Ctrl/Alt/Meta. Meni pauze je u stilu glavnog menija (Nastavi, Podesavanja sa temom, Ucitaj partiju, Glavni meni), radi strelicama, Enter i Esc, i zatvara se pri promjeni ekrana. PageHero (naslov svih ekrana) koristi dizajn sistem REQ-SW-571 sa putanjom kao nadnaslovom; Breadcrumbs su u istom stilu. Ekrani van partije (/simulations, /simulations/new) nemaju zaglavlje sajta ni globalni meni, nego traku sa "‹ Glavni meni". Uklonjeni su SimulationSidebar, VisualThemeToggle i njihovi stilovi.
+
+.. sreq:: Nepoznata adresa prikazuje razumljivo stanje umjesto tihog povratka u meni
+   :id: REQ-SW-1197
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-572
+
+   Issue #570. Dopuna REQ-SW-572. Adresa koja ne vodi ni na jedan ekran više ne preusmjerava tiho na glavni meni. Nepoznat ekran unutar partije (/simulations/:id/<nepoznato>) ostaje u ljusci igre (HUD, komandna traka, meni pauze) i prikazuje "Ova stranica ne postoji" sa adresom, napomenom da je partija u redu i dugmetom "Nazad na Središte" te partije. Nepoznata adresa izvan partije ostaje u okviru menija sa "‹ Glavni meni" i prikazuje isto stanje sa dugmetom "Glavni meni". Adresa se ne mijenja. Stari linkovi (/economy, /my-state) i dalje se normalizuju kao ranije.
+
+.. sreq:: Oporavak kada greška prikaza sruši ekran
+   :id: REQ-SW-1206
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-572, REQ-SW-619, REQ-SW-636
+
+   Issue #579. Dopuna REQ-SW-572. Izuzetak tokom renderovanja ekrana partije (dosije, grafikon, mapa...) ne uklanja cijeli prikaz: granica greške oko sadržaja ljuske (GameContentBoundary) ostavlja HUD, komandnu traku, meni pauze i Podršku, a umjesto ekrana prikazuje "Ovaj ekran se nije prikazao" sa objašnjenjem da greška prikaza ne mijenja partiju, savjetom da se ponovljena greška prijavi kroz Esc → Podrška, dugmetom "Pokušaj ponovo" i "Nazad na Središte". Prelazak na drugi ekran (promjena adrese) sam sklanja grešku. Posebna granica oko cijele aplikacije (AppCrashBoundary, izvan rutera) pokriva grešku izvan partije ili u samoj ljusci: "Prikaz igre nije uspio" sa "Pokušaj ponovo" (bez ponovnog učitavanja stranice, REQ-SW-619) i linkom "Glavni meni". Greška se upisuje u konzolu, pa ide u bafer prijave (REQ-SW-636).
+
+.. sreq:: Otkaz ugovora i brisanje države kroz potvrdu igre
+   :id: REQ-SW-1198
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-588, REQ-SW-164
+
+   Issue #571. Dopuna REQ-SW-588 i REQ-SW-164. Otkaz ostatka ugovora u detalju vojske i brisanje države (lista država i stranica države) koriste zajedničku potvrdu igre (ConfirmProvider, crveni ton) umjesto potvrde pregledača. Otkaz ugovora: naslov "Otkazati ostatak ugovora #N?", broj nepredatih serija i komada, da predata oprema ostaje, povrat plaćenog a nepredatog umanjen za naknadu (10% nepredate vrijednosti, oko X EUR, najviše koliko je plaćeno) i da se otkaz ne može poništiti; dugme "Otkaži ostatak". Brisanje države: naslov "Obrisati državu „<ime>“?", trajno uklanjanje i uslov bez vojske i teritorije; dugme "Obriši državu". Odustajanje (dugme ili Esc) ne šalje zahtjev i vraća fokus na dugme koje je otvorilo potvrdu. Potvrda šalje jedan zahtjev: dok traje dugmad radnje su zauzeta ("Brisanje..."), a greška servera se prikazuje (obavještenje ugovora, poruka u modalu države). Dozvole i izračun naknade se ne mijenjaju.
+
+.. sreq:: Modali, potvrde, obavjestenja, forme i tabele u stilu igre (UI-11)
+   :id: REQ-SW-592
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1383, REQ-SW-665, REQ-SW-618
+
+   Modalni prikazi koriste GameModal (Esc, klik van i ESC dugme zatvaraju, fokus ostaje unutra, bez zatvaranja dok radnja traje; zadržan Esc zatvara samo jedan prozor, REQ-SW-1383): forma naoruzanja na trzistu, transfer budzeta, uredjivanje drzave (osnovna polja izdvojena u StateEditorBasicFields) i izdanje hronike posle poteza (novine ostaju unutra; useChronicleAutoOpen otvara izdanje odmah po zavrsenom obracunu, REQ-SW-665, a kada se zatvori slijedi izvještaj poteza, REQ-SW-1383). GameModal size=side je nemodalni panel: fokus ulazi pri otvaranju, stranica ostaje dostupna, Esc zatvara panel i kada je fokus na stranici, a zatvaranje zadrzava fokus koji je korisnik vec premjestio na stranicu. Kada je otvoren pravi modal, on ima prednost. Stari modals.css i selektor .modal-overlay su uklonjeni. Sve potvrde idu kroz useConfirm/ConfirmDialog (ustanak, prijevremena otplata duga); frontend ne sadrzi window.confirm ni alert(. Ishod akcije (uspjeh i greska) na stranicama drzave, grada, diplomatije, kartice Odnosi, nabavki vojske i u panelu ministarstva prikazuje se kao Toast (useActionToasts, toast samo kada se poruka pojavi ili promijeni); uspjesni toastovi traju ~2,2 s i stoje gore desno (ne zaklanjaju forme ulaganja); greske duze. Uspjeh u urednicima kompanija i politike trzista je Toast, a greske validacije forme ostaju uz formu. Poslat predlog u multiplayeru je zlatni Toast. forms.css je na tokenima: polja (input, select, textarea, checkbox, range, color), grupe polja i poruke u formi kao depese sa trakom u boji. Dugmad su GameButton (REQ-SW-618). Svaka stara tabela dobija osnovni izgled DataTable-a (tables.css sa :where(), pa posebna pravila tabela imaju prednost). Mehanike se ne mijenjaju.
+
+.. sreq:: Ciscenje i konsolidacija stilova na tokenima (UI-12)
+   :id: REQ-SW-593
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-951
+
+   Jedino mjesto sa bojama u CSS-u su ui-tokens.css, ui-variant-stab.css (REQ-SW-951) i ui-theme-pink.css. Paleta tokena je prosirena (neutralne, zlatne, zelene, crvene, plave, ljubicaste nijanse, --ui-defender za branioca u bitkama i --paper-\* za novine hronike), a svaka ranije tvrdo upisana boja u stilovima je zamijenjena najblizim tokenom (OKLab), uz providnost preko color-mix. Stari nazivi (--bg-\*, --text-\*, --accent, --border, --success, --danger) su aliasi tokena u base.css. Tema "Roza" je skup tokena pod :root[data-theme='pink'] (vrijednosti izracunate ranijim pravilom pomjeranja zelenih nijansi); visualTheme samo postavlja data-theme i pamti izbor, bez prepravljanja stilova u pregledacu. Mrtva pravila (klase koje nijedna komponenta ne koristi) su obrisana, fajlovi preko 200 linija podijeljeni, a susjedni mali fajlovi iste oblasti spojeni bez promjene redosleda pravila. Grid kolone sa auto-fit/auto-fill ne prelaze sirinu roditelja. Igra je iskljucivo za PC, pa se raspored za uski ekran i telefon ne provjerava. Boje u canvas crtanju mape i paletama grafikona u JS-u nisu dio ovog zahtjeva. Sitne informativne oznake na stranici drzave (grupe i precice navigacije, budzet, odnosi i podaci o vojsci) koriste citljivi sekundarni tekst. U Standardnoj i Roza temi odnos kontrasta je najmanje 4,5:1 na pripadajucim povrsinama sa slojevima pozadine. Tastaturni fokus u navigaciji drzave ima posebnu uocljivu ivicu. Mehanike se ne mijenjaju.
+
+.. sreq:: Meni partije po modu igre (pun za GM, suzen za igraca)
+   :id: REQ-SW-598
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-572, REQ-SW-570, REQ-SW-632, REQ-SW-599, REQ-SW-600, REQ-SW-615
+
+   Dopuna REQ-SW-572: komandna traka partije bira profil menija po sposobnosti moda navProfile u shared/game/gameModes.js (REQ-SW-570), a ne po imenu moda. GM i GM multiplayer imaju profil "full" (svih 15 stavki). Single player i Multiplayer imaju profil "play": grupa "Drzave i ekonomija" se zove "Drzave"; Fabrike i Kompanije ostaju skrivene u traci (direktni link i dalje radi). Gradovi, Univerziteti i Inzenjeri su u play meniju (REQ-SW-632). Suzen meni ima Srediste, Mapu, Hroniku, Statistiku, Moju drzavu, Moje gradove, liste Drzava/Gradova, Univerzitete, Inzenjere, Moje vojske, listu Vojski, Vojni market, Ratove i bitke, Odnose i sporazume i UN (REQ-SW-599, REQ-SW-600, REQ-SW-615, REQ-SW-632); precice 1-9 i M rade isto u oba profila. simulationNavigation izlaze resolveNavProfile(mode) i buildNavGroups(profile), gameShellUi.buildRailGroups(profile), a GameShell prosljedjuje profil iz moda partije u CommandRail (dok se vlasnistvo ucitava, vazi pun meni).
+
+.. sreq:: Linkovi Moja drzava i Moje vojske u play meniju
+   :id: REQ-SW-599
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-953, REQ-SW-615
+
+   U profilu menija "play" (Single player i Multiplayer) stavka "Moja drzava" (kljuc my-state) vodi na izabranu drzavu igraca (REQ-SW-953) (/simulations/:id/states/:stateId); ako jos nema vlasnistva, pada na listu /states. Stavka "Moje vojske" (kljuc my-armies) vodi na /armies?mine=1. Pored toga play meni zadrzava "Drzave" (/states) i "Vojske" (/armies) da igrac vidi i tudje (REQ-SW-615): tuđa drzava otvara diplomatski pregled, tuđa vojska ostaje samo u listi. GM/GM-MP imaju samo "Drzave" i "Vojske". resolveNavHref i CommandRail koriste ownedStates iz MultiplayerContext.
+
+.. sreq:: Srediste umjesto Stab kao pocetni ekran partije
+   :id: REQ-SW-600
+   :status: In Review
+   :refines: REQ-002
+
+   Pocetni ekran partije (ranije "Stab") zove se "Srediste": neutralan naziv za sredisnji pregled partije koji obuhvata i drzavu i vojsku, ne samo vojni pojam. Naziv je u komandnoj traci, tekstu ucitavanja, brifingu glavnog menija i dugmadima "Nazad na srediste". Ruta ostaje /simulations/:id.
+
+.. sreq:: Kompanije samo za pregled u SP/MP
+   :id: REQ-SW-603
+   :status: In Review
+   :refines: REQ-002
+
+   Kada igrac nema canUseGmTools (Single player i Multiplayer), stranica Kompanije je samo pregled: lista firmi (status, novac, kapacitet) i read-only kartica sa sekcijama Pregled i Proizvodi (cijene, zalihe, kapacitet kategorije). Nema GM workspace-a: bez sekcija Agent, Uredi, Proizvodnja, Ugovori, Finansije i Razvoj, bez taba Statistika i bez GM podesavanja trzista. CompaniesView koristi klasu companies-browse umjesto companies-workspace. GM i GM multiplayer zadrzavaju puni alat (sve sekcije, statistika, MarketPolicyEditor). Pravila su u companyAccessUi (resolveCompanySectionKeys); CompaniesView i CompanyDetailView citaju canUseGmTools iz MultiplayerContext.
+
+.. sreq:: Bez AI oznaka u Single player i Multiplayer
+   :id: REQ-SW-604
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-574
+
+   U Single player i Multiplayer (bez canUseGmTools) UI ne oznacava drzave bez igraca kao "AI", da svijet izgleda zivo. StateOwnerChip ne prikazuje cip "AI" (cip "Ti" i ime drugog igraca ostaju). buildOwnerLegend i MapLegend ne dodaju stavku "AI drzave" dok showAiStates nije true (MapLegend ga ukljucuje samo uz canUseGmTools). modeGuideUi za SP/MP govori o "ostalim drzavama" bez rijeci AI; gameModeUi summary i players copy za SP/MP takodje bez AI oznake. GM i GM multiplayer zadrzavaju cip "AI" i legendu "AI drzave". Mehanika AI vlada (REQ-SW-574) se ne mijenja.
+
+.. sreq:: Stara dugmad i panel-grid zamijenjeni UI kitom
+   :id: REQ-SW-618
+   :status: In Review
+   :refines: REQ-002
+
+   Sva interaktivna dugmad u partiji i meniju koriste GameButton (components/ui, klase .ui-button / variant-\* / size-small) umjesto starog className="button primary\|secondary\|ghost\|danger". CSS selektori koji su ciljali .button sada ciljaju .ui-button; stari blok stilova .button u forms.css je uklonjen. Neiskorisceni .panel-grid (layout/responsive) je obrisan. Posebne ikone/toggle klase (npr. city-factory-icon-button, gs-dispatch-button, map-lock-button) nisu GameButton jer nisu kit dugmad. Mehanike se ne mijenjaju. Test: uiKitButtons.test.js.
+
+.. sreq:: Jedan vizuelni jezik (tokeni, tabele, ucitavanje)
+   :id: REQ-SW-620
+   :status: In Review
+   :refines: REQ-002
+
+   US-UX-1: svi ekrani igre dijele isti vizuelni jezik. Stari CSS tokeni (--text-primary/secondary, --bg-primary/secondary/tertiary, --accent, --accent-hover, --danger, --success, --border, --shadow, --font-main) zamijenjeni su odgovarajucim --ui-\* tokenima po mapi u Docs/analysis/ui\_token\_replacement\_map.md; aliasi u base.css su uklonjeni. Jedino mjesto sa bojama ostaju ui-tokens.css i ui-theme-pink.css, pa roze tema mijenja i nekadasnje "stare" ekrane. Test stylesConsolidation.test.js zabranjuje stare tokene van fajlova tokena. UI kit dobija LoadingState i ErrorState (isti ritam kao EmptyState); stranice i paneli koriste LoadingState umjesto rasutih "Ucitavanje..." tekstova. Ručne <table> na igrackim ekranima (drzava, vojska, bitke, rat, mir, statistika) prelaze na DataTable; kompanije i nabavka zadrzavaju tabele ali koriste --ui-\* tokene. Raspored ekrana se ne mijenja osim boja, tabela i stanja ucitavanja/praznine. Mehanike se ne mijenjaju.
+
+.. sreq:: Obrazovanje, inzenjeri i nacionalnosti u UI kitu
+   :id: REQ-SW-630
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-244, REQ-SW-245, REQ-SW-246, REQ-SW-247, REQ-SW-248, REQ-SW-249, REQ-SW-250, REQ-SW-251, REQ-SW-252, REQ-SW-253, REQ-SW-254, REQ-SW-255, REQ-SW-256, REQ-SW-257, REQ-SW-258, REQ-SW-259, REQ-SW-260, REQ-SW-261, REQ-SW-211
+
+   Task 43 (UX-5): univerziteti (svjetska lista/kartice, detalj grada, usmerenje, gradnja) i inzenjeri (tabela/kartice, bocni dosije) koriste UI kit (GamePanel, DataTable, EmptyState, ErrorState, StatTile, FillBar, SegmentFillBar) bez starih klasa (panel-card, muted-text, form-message, dash-subhead). Indeks znanja je StatTile plus SVG skala i SegmentFillBar izvora; trake napretka (XP, karijera, nivo univerziteta, efekti fabrike, usmerenje, istorija) su SVG bez inline width/height/left. NationalityCard je GamePanel sa EmptyState; boje drzava/nacionalnosti ostaju jedini dozvoljeni inline stil. Inzenjer dosije koristi DossierHeader (nivo, posao, perk) i perk sa nivoom. CSS obrazovanja/inzenjera/nacionalnosti ima ravne ivice. API i mehanike (REQ-SW-244..261, REQ-SW-211) se ne mijenjaju.
+
+.. sreq:: Atlas imenik univerziteta i inženjera
+   :id: REQ-SW-1070
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-258, REQ-SW-589, REQ-SW-630, REQ-SW-1305
+
+   Issue #488 (epik #466). Dopuna REQ-SW-258, REQ-SW-589 i REQ-SW-630; kod razlike važi ovaj zahtjev. Stranice "Univerziteti" (/simulations/:id/universities) i "Inženjeri" (/simulations/:id/engineers) ostaju na istim rutama i stavkama menija, u varijanti Atlas. Raspored je: SectionHeader sa potezom i vezom na drugi imenik (univerziteti <-> inženjeri, uz zadržan filter države), StatTile sažetak, zatim jedan GamePanel imenika sa čipovima profila ili vještine, alatnom trakom (pretraga, država, perk i status kod inženjera, sortiranje, "Tabela/Kartice") i redom stanja filtera. Tekst ekrana je latinica sa dijakriticima. Bez izmjena API-ja i pravila obrazovanja. Prikaz registara i povratak na Komandnom stolu prate REQ-SW-1305.
+
+.. sreq:: Tabele i kartice obrazovanja sa zajedničkim sortiranjem i jedinicama
+   :id: REQ-SW-1072
+   :status: In Review
+   :refines: REQ-002
+
+   Issue #488. Tabele univerziteta i inženjera su DataTable sa kontrolisanim sortiranjem: zaglavlje i padajuća lista mijenjaju isti ?sort=&dir=, a kartice prikazuju isti redoslijed. Klik na isto zaglavlje obrće smjer, druga kolona kreće od svog smjera (tekst raste, brojevi opadaju, "do penzije" raste). Sortiranje bez kolone (perk, najnoviji diplomci) ne označava nijedno zaglavlje. Kolone navode jedinicu: "Diplomci po potezu", "Održavanje (€ po potezu)", "Do penzije" (godine, 4 poteza = 1 godina), brojčane kolone su desno sa tabularnim ciframa, a duga imena se prelamaju. Pločice sažetka imaju jedinicu u nazivu i kratko objašnjenje. Zatvoren univerzitet ima tekstualnu oznaku "Zatvoren", a pad nivoa piše "pada" uz traku.
+
+.. sreq:: Prazna, nedostupna i neuspjela stanja imenika obrazovanja
+   :id: REQ-SW-1073
+   :status: In Review
+   :refines: REQ-002
+
+   Issue #488. Učitavanje ima LoadingState sa nazivom imenika. Greška učitavanja je ErrorState sa porukom, "Pokušaj ponovo" (ponovno učitavanje bez napuštanja stranice) i "Nazad na Središte". Partija bez univerziteta objašnjava da se univerzitet gradi u dosijeu grada i nudi "Izaberi grad"; partija bez inženjera objašnjava da ih školuju univerziteti i nudi "Otvori univerzitete". Prazan rezultat filtera je najavljen EmptyState ("Nema pogodaka") sa "Poništi filtere". Neučitan dosije inženjera ima poruku i "Zatvori dosije".
+
+.. sreq:: Kartice direktive ministra i marketa povezane sa panelima
+   :id: REQ-SW-1220
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-312, REQ-SW-571, REQ-SW-1050
+
+   Issue #593. Dopuna REQ-SW-312, REQ-SW-571 i REQ-SW-1050. Kartice podešavanja ministra (Pregled, Ciljevi, Novac, Gradovi) su GameTabs sa groupId: svaka kartica ima svoj panel (role tabpanel, aria-controls i aria-labelledby), strelice, Home i End mijenjaju karticu, a broj uz karticu je oznaka. Svi paneli ostaju montirani (skriveni), pa promjena kartice ne gubi nesačuvan nacrt ni pretragu gradova. Na vojnom marketu svaka kartica ima svoj panel (GameTabPanels), pa aria-controls neaktivne kartice ne pokazuje na nepostojeći element; sadržaj aktivne kartice je i dalje u jednom glavnom panelu. Nekorišćena komponenta EconomyTabs i njeni stilovi su uklonjeni.
+
+.. sreq:: Tekst sa dijakriticima na Toku novca, UN-u, gradovima i ugovorima
+   :id: REQ-SW-1222
+   :status: In Review
+   :refines: REQ-002
+
+   Issue #595. Tekst za igrača na temi "Tok novca" (pokazatelji, paneli priliva i plaćanja, manjak), u oznaci tuđe države (OwnedLink, kartica grada), na kartici grada, u filterima, pokazateljima, sortiranju i pretrazi UN-a (hronologija, nadzor, arhiva rezolucija, članice) i u porukama radnji nad ugovorom je ijekavica latinicom sa dijakriticima. Mijenja se samo prikazani tekst: ključevi, vrijednosti koje idu serveru i tekst sa servera ostaju.
+
+.. sreq:: Preostali tekst sa dijakriticima u budžetu, kreditima, UN-u i direktivi ministra
+   :id: REQ-SW-1226
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1222
+
+   Issue #599 (dopuna REQ-SW-1222). Tekst za igrača na temi "Budžeti" i "Krediti" države, u oznaci tuđe države i vojske (OwnedEntityRoute), kartici članice UN-a, pregledu UN-a, pravima članstva u UN-u (i zajedničkom opisu odgovora konfederacije), nazivu budžeta u kupcima, modernizaciji i kupovini naoružanja, dosijeu države i u mandatu ministra (pravila, polja novca, prekidač, prošli potez) je ijekavica latinicom sa dijakriticima. Mijenja se samo prikazani tekst: ključevi, vrijednosti koje idu serveru i poređenja sa tekstom servera ostaju.
+
+.. sreq:: Dijakritici u Knjizi države, vojnom budžetu, direktivi ministra i UN-u
+   :id: REQ-SW-1230
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1226
+
+   Issue #603 (dopuna REQ-SW-1226). Tekst za igrača u Knjizi države (prihodi i rashodi), kartici i panelu budžeta vojski, prošlom potezu, detaljima opcije generala i mandata, pravilima i planu direktive ministra, nazivima namjenskih budžeta, plaćanjima UN-a i nadzoru UN-a je ijekavica latinicom sa dijakriticima; oznaka budžeta kupca na tržištu dolazi ispravna sa servera, bez zaobilaznog zamjenjivanja na klijentu. Test pregleda sve .js/.jsx fajlove u frontend/src (bez komentara) i traži česte oblike bez dijakritika. Mijenja se samo prikazani tekst: ključevi, vrijednosti koje idu serveru i poređenja sa tekstom servera ostaju.
+
+.. sreq:: Dijakritici i ijekavica u svom tekstu za igrača
+   :id: REQ-SW-1233
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1222, REQ-SW-1226, REQ-SW-1230
+
+   Issue #606 (dopuna REQ-SW-1222, REQ-SW-1226 i REQ-SW-1230). Sav prikazani tekst za igrača u frontend/src (labele, naslovi, poruke, title/aria-label/placeholder, prazna stanja, fallback poruke grešaka, toastovi) i serverske poruke koje igrač vidi (budžetske preporuke KF-a, nazivi faza poteza, odgovori konfederacije) su ijekavica latinicom sa dijakriticima (država, budžet, Sačuvaj, Čuvanje, obračun, održavanje, rođen, Neraspoređeno, sljedeći...). Mijenja se samo prikazani tekst: ključevi, id-evi, klase, rute, vrijednosti koje idu serveru i poređenja sa tekstom servera ostaju usklađeni. Test pregleda string literale i JSX tekst u svim .js/.jsx fajlovima u frontend/src (bez komentara) i traži česte oblike bez dijakritika, da se ne vraćaju.
+
+.. sreq:: Dijakritici u serverskim porukama i shared tekstu
+   :id: REQ-SW-1239
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1233
+
+   Issue #612 (dopuna REQ-SW-1233). Poruke servera i shared tekst koje igrač vidi su ijekavica latinicom sa dijakriticima: razlozi i greške budžetskih preporuka KF-a, nazivi faza poteza, „Napadačka/Odbrambena strana“, „Izjednačeno“ u ratnim pregledima, odgovori konfederacije („Tražio si“, ishodi i naslovi odgovora) i glasanje članica. Klijent koji poredi taj tekst (režim KF prema članici, naslov odgovora na predlog, stanje rata) prihvata i novi i stari oblik bez dijakritika, jer stare partije u bazi čuvaju stari tekst; vrijednosti iz baze se ne mijenjaju.
+
+.. sreq:: Statistika i hronika u UI kitu
+   :id: REQ-SW-631
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-121, REQ-SW-500, REQ-SW-213, REQ-SW-591
+
+   Task 45 (UX-5): paneli Statistike (Pregled, Drzave, Vojske, nacionalnosti, MetricsPanel) koriste GamePanel + DataTable; "Ko vodi" je StatTile; prazna stanja EmptyState, greske ErrorState. Linijski grafik i StatisticsSeriesPicker po pravilima grafika (jedna osa, legenda, boje entiteta); bez starih klasa (panel-card, muted-text, form-message) i bez inline stilova osim boja entiteta. Hronika: arhiva na zajednickoj vremenskoj liniji (chronicle-timeline, kao BattleRoundTimeline); izdanje zadrzava novinski izgled. CSS statistike i arhive ima ravne ivice. API i mehanike (REQ-SW-121, REQ-SW-500, REQ-SW-213, REQ-SW-591) se ne mijenjaju.
+
+.. sreq:: Play meni - Gradovi, Univerziteti i Inzenjeri
+   :id: REQ-SW-632
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-598, REQ-SW-599
+
+   Dopuna REQ-SW-598/599: u profilu "play" (SP/MP) komandna traka ponovo prikazuje Gradove, Univerzitete i Inzenjere. Uz listu "Gradovi" (/cities) stoji precica "Moji gradovi" (/cities?mine=1) koja filtrira gradove igracevih drzava (isti obrazac kao Moje vojske); na stranici Gradovi postoji prekidac Svi/Moji. Fabrike i Kompanije ostaju skrivene u play meniju. resolveActiveNavKey prepoznaje cities?mine=1 kao my-cities. API i mehanike se ne mijenjaju.
+
+.. sreq:: Kompanije u novom izgledu (UI kit)
+   :id: REQ-SW-633
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-172, REQ-SW-173, REQ-SW-603, REQ-SW-182, REQ-SW-184
+
+   Task 39 (UX-5): sav UI kompanija (components/companies, SimulationCompaniesPage) koristi UI kit. CompaniesView ima GameTabs traku (Sve kompanije, Statistika, po jedna za firmu) i ErrorState; CompanyDetailView je DossierHeader (inicijali, status Chip, StatTile pokazatelji) + GameTabs sekcije. Pregled industrije ima kartice firmi (GamePanel as=article: inicijali, specijalnost, kapacitet, pokazatelji, FillBar ciljeva) i rang listu kao DataTable; ranije rucne tabele (poslovanje, pregled, proizvodnja, razvoj, finansije, dnevnik odluka, ucenje, parametri agenta, tezine ciljeva) su DataTable, a trake su FillBar (SVG). GM forme (CompanyGmForms, MarketPolicyEditor, CompanyGoalsEditor) su GamePanel forme (so-note, co-actions); prazna stanja EmptyState, greske ErrorState ili so-note is-error. Bez klasa panel-card, muted-text, form-message, simulation-form, form-actions, form-grid, empty-state, dash-subhead. CSS kompanija ima ravne ivice i podijeljen je u dva fajla do 200 linija. API i mehanike (REQ-SW-172, REQ-SW-173, REQ-SW-603, REQ-SW-182, REQ-SW-184) se ne mijenjaju. Registar kompanija dijeli pretragu i filter statusa iz URL-a izmedju kartica i rang liste. Dosije zadrzava filtere za povratak, a grupe tabova su povezane s panelima. Proizvodne linije i razvojni projekti imaju tekstualni status uz boju; GM sekcije ostaju zasticene.
+
+.. sreq:: Trziste oruzja, tenderi i ugovori u novom izgledu (UI kit)
+   :id: REQ-SW-634
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-160, REQ-SW-161, REQ-SW-162, REQ-SW-171, REQ-SW-180, REQ-SW-205
+
+   Task 40 (UX-5): UI trzista, tendera i ugovora (SimulationMarketView, procurement/\*, MarketWeapon\*, ArmyProcurement\*, ArmyPendingTenders, ArmyContractAllocation, ArmyTenderPanel) koristi UI kit. Trziste ima GameTabs (Ponude, Pregovori, Tenderi, Pregled, Statistika, Arhiva); kartice ponude, tendera i ugovora su GamePanel; ugovori vojske su DataTable (ArmyProcurementColumns) sa detaljem izabranog ugovora u GamePanel (ArmyProcurementDetail); prazna stanja su EmptyState, greske ErrorState ili so-note is-error. Kalendar obaveza (ObligationsCalendar) je GamePanel sa vremenskom linijom. Forme koriste co-fields / co-actions. Modal zahteva za ponudu (ContractRequestModal) ima sirinu do 720px (pregovor do 920px); procurement-terms-grid je do 3 stupca sa minmax(0,1fr) i full-width input/select (bez auto-fit preklapanja); Vojska kupca (procurement-army-target) staplja select i napomenu vertikalno. Bez klasa panel-card, muted-text, form-message, simulation-form, form-actions, form-grid, empty-state, dash-subhead i bez rucnih tabela. CSS trzista, tendera, nabavke i raspodjele ugovora ima ravne ivice (bez pilula) i --ui-line umjesto --ui-forest/--ui-moss. API i mehanike (REQ-SW-160..162, REQ-SW-171, REQ-SW-180, REQ-SW-205) se ne mijenjaju.
+
+.. sreq:: Stranica grada u novom izgledu (UI kit)
+   :id: REQ-SW-635
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-214, REQ-SW-587
+
+   Task 44 (UX-5): stranica grada (SimulationCityPage, components/city, CityHeader, CityPopulationCard, CityInfrastructurePanel, CityFactoryBuildRow, FactoryXpMeter) koristi UI kit. Zaglavlje je DossierHeader (StatTile pokazatelji, Chip oznake glavnog grada i okupacije). GameTabs ima cetiri kartice: Pregled, Fabrike, Univerziteti i Infrastruktura (?tab=infrastructure); Pregled ima sazetke infrastrukture, fabrika i univerziteta kao GamePanel kartice sa dugmetom ka kartici, a ulaganje u infrastrukturu je na kartici Infrastruktura. Liste fabrika i univerziteta su DataTable sa selectedKey/onSelect i EmptyState (SelectableTable i simulation-selectable-table.css su obrisani). Stanovnistvo je GamePanel sa SegmentFillBar trakom zaposlenosti, XP trake su FillBar (SVG, bez inline width). Gradnja fabrike/univerziteta, podizanje nivoa i ulaganje nalaze se u GamePanel panelu "Odluke" sa cijenom prikazanom uz akciju. Bez klasa panel-card, muted-text, form-message, simulation-form, form-actions, form-grid, empty-state, dash-subhead i bez rucnih tabela. CSS simulation-city\* ima ravne ivice (bez pilula) i --ui-line umjesto --ui-forest, fajlovi do 200 linija. API i mehanike (REQ-SW-214, REQ-SW-587) se ne mijenjaju. Komandni sto (#774) ima stalno zaglavlje grada sa kasom kartice i izvornim povratnim vezama. Pregled raspoređuje pokazatelje iznad ploče o stanovništvu i radnim mjestima te registra dostupnih gradskih radnji. Na karticama Fabrike i Univerziteti registar i izabrani detalj imaju zasebno pomjeranje i pretragu po nazivu. Pregled vodi direktno u fabriku koja gubi nivo sljedećeg poteza. Infrastruktura i udio rođenih koriste dvije ploče sa vlastitim pomjeranjem. Kartice, kasa i alatna traka ostaju vidljive dok se pomjera sadržaj ploče na desktopu. Na užem prikazu ploče prelaze u jedan stupac unutar radnog prostora.
+
+.. sreq:: Korisnicka podrska iz menija pauze (prijava bugova)
+   :id: REQ-SW-636
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-572, REQ-SW-639, REQ-SW-724
+
+   Esc i dalje otvara meni pauze (REQ-SW-572). U meniju pauze postoji stavka "Podrska" koja otvara formu korisnicke podrske: tip (bug, unapredjenje, predlog), naslov, opis problema i predlog resenja. Pri otvaranju pauze ljuska pamti stranicu (pathname + search, opcioni simulationId) sa koje je korisnik digao prijavu; ta putanja se prikazuje u formi i salje uz prijavu. POST /api/feedback kreira GitHub Issue preko ARMISKOP\_GITHUB\_TOKEN/GITHUB\_TOKEN ili \ ``gh``\  CLI. Svaki Issue dobija GitHub issue type (Bug/Feature/Task — mapiranje: bug→Bug, improvement→Feature, suggestion→Task) i obavezan priority label (Urgent\|High\|Medium\|Small; forma salje priority, default Medium) uz labels ticket/feedback. Forma posle uspjeha prikazuje issueUrl/issueNumber. Za tip bug salje i isjecak konzole pregledaca u tijelo Issue-a. Markdown u Docs/feedback/open/ se ne upisuje podrazumijevano (samo uz FEEDBACK\_WRITE\_MD=1, legacy). Tiketi = GitHub Issues; REQ-\* nisu tiketi. Esc u formi vraca na meni pauze. HTML tabla: REQ-SW-639. Tok rada: REQ-SW-724.
+
+.. sreq:: HTML tabla pracenja korisnickih prijava
+   :id: REQ-SW-639
+   :status: In Review
+   :refines: REQ-002
+
+   Zaseban lokalni HTML board na GET /feedback-board/ (start.sh ispisuje link). Board prikazuje otvorene GitHub Issues (izvor istine) uz legacy MD arhivu iz Docs/feedback/{open,in-progress,closed}. GET /api/feedback vraca MD listu i github.issues. Legacy move/note/resolve API ostaje za staru arhivu; novi rad i zatvaranje idu preko GitHub Issues. Bez autentifikacije; lokalni razvoj.
+
+.. sreq:: First-play tutorijal - ponuda i perzistencija
+   :id: REQ-SW-682
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-584, REQ-SW-1310
+
+   Pri prvom ulasku u partiju koju ovaj pregledac jos nije otvarao (poslije izbora sjedista / cekaonice kada postoje), sistem nudi modal "Zelis li tutorijal?" sa Da i Ne. Odabir se pamti u localStorage po simulationId (armiskop:tutorial:v1:{id}): declined, completed, skipped ili in\_progress. Ponuda se ne ponavlja za istu partiju; iz menija pauze stavka "Tutorijal" pokrece tour ponovo. ModeGuide (REQ-SW-584) ostaje odvojen brifing pravila moda. Nema server sync-a. Prikaz na Komandnom stolu prati REQ-SW-1310.
+
+.. sreq:: GitHub Issues tok rada, grane main/dev i CI
+   :id: REQ-SW-724
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1465, REQ-SW-636
+
+   Tiketi su GitHub Issues (ne Docs/feedback MD). Svaki Issue mora imati GitHub type Task\|Bug\|Feature i priority label Urgent\|High\|Medium\|Small. Grane: main (stabilna) i dev (integracija); feature/fix grane od dev sa smislenim imenom po temi/Issue-u (ne cursor/... / ne ime agenta u grani — agent samo u opisu PR-a); PR u dev. Izdanje ide kroz PR iz dev u main, uz tag na spojenom commitu. Jedan commit po Issue-u; jedan PR moze pokriti vise Issue-a. Svaki PR mora u title/body linkovati bar jedan Issue preko Fixes #N / Closes #N. Poslije spajanja, agent zatvara riješeni Issue uz vezu do PR-a ako je još otvoren. Naslovi/tijela Issue-a i PR-a, commit poruke i PR review komentari moraju biti na srpskom; pri review-u agent azurira type/priority i statusne biljeske na povezanim Issue-ima po potrebi. Agent označava ishod pregleda na PR-u. Oznaka „Pregled: potrebna ispravka“ označava nalaz koji treba riješiti prije spajanja. Oznaka „Pregled: spremno za spajanje“ zahtijeva pregled trenutnog commita, prolaz obaveznih CI provjera i spremnost za spajanje. Oznaka „Pregled: ponovni pregled“ znači da su ispravke po pregledu dodate i da PR čeka ponovni pregled: poslije ispravki zamjenjuje prethodnu oznaku ishoda, a poslije pregleda novog commita pregledač je zamjenjuje oznakom „spremno za spajanje“ ili „potrebna ispravka“. PR ima najviše jednu od te tri oznake. Agent je ažurira poslije ponovnog pregleda. Pri provjeri uklanja oznaku spremnosti ako se commit promijenio ili obavezni CI još nije prošao. Agent otvara i spaja PR, ažurira tikete i objavljuje zadato izdanje bez zasebnog odobrenja vlasnika. Zabranjen reset --hard / force-push / discard tuđeg rada. Agent evidentira GitHub Actions provjere prema REQ-SW-1465. Ako infrastruktura ne pokrene poslove, agent bilježi uzrok i rezultate dostupnih lokalnih provjera i nastavlja rad. start.sh uvijek ispisuje verziju iz main grane (fajl VERSION preko origin/main), ne sa lokalnog checkout-a. Dokumentacija: CONTRIBUTING.md i AGENTS.md. Migracija: migrate + applyMigratedIssueMeta skripte → Docs/feedback/migrated/issue-map.json. In-game Issue: REQ-SW-636.
+
+.. sreq:: start.sh uvijek pokrece igru sa main grane
+   :id: REQ-SW-734
+   :status: In Review
+   :refines: REQ-002
+
+   Skripta start.sh prelazi u svoj folder i, ako je repozitorijum na grani koja nije main, bez nesacuvanih izmjena pracenih fajlova radi git switch main (bez pull-a, stash-a i prisile) i ponovo pokrece main verziju skripte; sa izmjenama ispisuje poruku sa imenom grane i izlazi sa kodom 1 bez ikakve promjene. Neuspjeh prebacivanja je greska (exit 1), a promjenljiva okruzenja sprjecava beskonacno ponovno pokretanje. Na main grani se nastavlja i sa izmjenama. Zatim se main osvjezava sa origin/main samo fast-forward-om (popravke spojene na GitHub-u tako stizu u igru). Ako GitHub ima noviji main, a fast-forward ne uspije (izmjene pracenih fajlova koje bi update pregazio, ili main koji se razisao), skripta staje sa kodom 1 i porukom o razlogu i sta uraditi; nista se ne brise, ne stash-uje, ne merge-uje i ne forsira, a stara verzija se ne pokrece. Ako GitHub nije dostupan (fetch ne uspije), ispisuje se upozorenje i pokrece se lokalni main, i kada je kesirani origin/main ispred. Ispisuju se grana i kratki commit koji se pokrece. Verzija igre je 1.0.0 (VERSION, backend/package.json, frontend/package.json).
+
+.. sreq:: Varijante Atlas i Štab, uloge tokena i lokalni fontovi
+   :id: REQ-SW-951
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-955
+
+   Issue #468. Atlas (podrazumijevana varijanta) i Štab su dva skupa vrijednosti istih --ui-\* tokena. Varijanta je atribut data-ui-variant na korijenu stranice, pa je dijele stranica, modali, fioke i pauza. Bira je putanja (utils/uiVariant.js): vojske, ratovi, bitke i vojni market partije su Štab, sve ostalo je Atlas. Isti atribut na pojedinom elementu daje Štab samo njemu; tako rade vojni slojevi mape (REQ-SW-955). Tokeni imaju odvojene uloge: --ui-primary za primarnu radnju, --ui-selection za izbor (uz oznaku oblikom), --ui-focus za tastaturni fokus i --ui-status-good/warn/bad/info za status, uz tekst ili ikonu. Standardna i Roza tema imaju vrijednosti za obje varijante, u svim modovima i sačuvanim GM partijama. Na ravnim površinama tekst, primarna radnja i statusi imaju kontrast najmanje 4,5:1, a fokus, izbor i ivice polja i dugmadi najmanje 3:1. Boje država i grafikona iz podataka se ne mijenjaju, a hronika zadržava novinski format i svoje --paper-\* boje. Fontovi Source Serif 4 (naslovi Atlasa) i Source Sans 3 (naslovi Štaba, kontrole, tekst, brojevi i natpisi mape) su neizmijenjeni WOFF2 fajlovi u frontend/src/assets/fonts sa OFL licencama. Igra ne traži nijedan font sa interneta, a fontovi imaju slova č, ć, š, ž i đ. Brojevi koriste tabularne cifre. Novinski list koristi lokalni Newsreader u latiničnim podskupovima sa OFL licencom (#771).
+
+.. sreq:: Zajedničke kontrole, tabele i stanja prikaza u Atlasu i Štabu
+   :id: REQ-SW-952
+   :status: In Review
+   :refines: REQ-002
+
+   Issue #469. Bazne komponente (components/ui) izgledaju i rade isto u Atlasu, Štabu, Standardnoj i Roza temi, a razlike dolaze samo iz --ui-\* tokena. Dugme ima primarno (puna oker površina), obično, nenametljivo i opasno stanje. Isključeno dugme gubi ispunu, ali tekst ostaje čitljiv. Zauzeto dugme (busy) zadržava fokus, najavljuje rad i ne izvršava klik ni slanje forme. Tabela označava smjer sortiranja oblikom i kroz aria-sort, izabrani red trakom i kroz aria-current, brojeve (numeric) ravna desno tabularnim ciframa bez preloma, a duga imena (longText) prelama bez skraćivanja. Zaglavlje ostaje vidljivo kad tabela ima svoj skrol (stickyHeader). Prazan rezultat filtera nudi izlaz i najavljuje se čitaču ekrana. FormField povezuje labelu, pomoć i grešku sa kontrolom (aria-describedby, aria-invalid). ViewState je jedan obrazac za učitavanje, grešku, prazno i sadržaj: greška ima radnju "Pokušaj ponovo", a podaci koji su već stigli ostaju vidljivi tokom osvježavanja i poslije njegove greške. Diskretnu mrežu karte i zasječen ugao ima samo glavni panel (GamePanel main, zaglavlje dosijea) u Štabu. Atlas ima mirne panele, a ostali paneli, kartice, modali i dugmad nemaju zasječene uglove ni u jednoj varijanti. Ugao siječe samo pozadinu, pa fokus i tooltip ostaju cijeli. Stranica /dev/ui prikazuje sva stanja u obje varijante i teme. Postojeći pozivi komponenti rade bez izmjene, pa ekrani prelaze na nove obrasce jedan po jedan.
+
+.. sreq:: Ponovni pokušaj učitavanja registara i dosijea na istom ekranu
+   :id: REQ-SW-1205
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-952
+
+   Issue #578. Dopuna REQ-SW-952. Gradovi, Fabrike, Države, dosije grada i diplomatski dosije države pri neuspjelom prvom učitavanju prikazuju zajednički ErrorState i razlikuju tri slučaja. Prekid veze ili prolazna greška ("Gradovi nisu učitani") nudi "Pokušaj ponovo" i povratak. Nepostojeći zapis ("Grad nije nađen", i država koja se ujedinila sa drugom) i zapis koji igrač ne smije otvoriti ("Grad nije dostupan") nude samo povratak. Dok pokušaj traje, greška ostaje, dugme je zauzeto i čuva fokus; u letu je najviše jedan zahtjev, pa dvoklik ne pravi trku. Uspjeh briše grešku. Filteri, kartica i izbor ostaju u adresi, a povratak iz dosijea vodi na mapu, diplomatiju ili registar sa istim filterima. Odgovor za raniju partiju, grad ili državu se odbacuje.
+
+.. sreq:: Jedan okvir partije sa stalnim mjestom kontrole poteza
+   :id: REQ-SW-953
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1292
+
+   Issue #474. SP, obični MP i sačuvane GM partije imaju isti HUD na svim ekranima: partija, država, potez i datum, budžet, depeše, pauza i krajnje desno kontrola poteza. Središte nema svoju kontrolu poteza. U SP-u je radnja "Završi potez" (Enter ili razmak, ne i zadržan taster). U MP-u je "Spreman za potez", a poslije potvrde "Povuci spremnost"; broj "Spremni 2 od 4" je zaseban status sa spiskom igrača. U oba moda obrada piše "Obrada poteza…" uz postojeći ekran obrade. GM zadržava "Sljedeći potez" sa predlogom bitaka. Kada obračun u SP-u ne uspije, greška je vidljiva i isto dugme ponavlja potez. Igrač bez države vidi poruku umjesto radnje. Polje države pokazuje državu koju igrač vodi i vodi na njenu stranicu. Ko vodi više država bira samo među svojima: izbor otvara stranicu te države, pamti se po partiji u pregledaču i određuje budžet u HUD-u i stavku "Moja država". Spisak prikazuje budžet svake od tih država. Dok vlasništvo nije poznato ili igrač nema državu, budžet je "—". U SP-u i običnom MP-u okvir koristi pet ulaza iz REQ-SW-1292 umjesto lijevog menija. GM meni i prečice 1-9 i M se ne mijenjaju. Aktivna stavka ima traku, podlogu i aria-current, a stranica svoje države ili vojske označava odgovarajući ulaz. Sklopljena GM traka zadržava nazive za čitače ekrana. Prvi Tab nudi "Preskoči na sadržaj". Esc zatvara otvoren spisak HUD-a prije pauze. Bočni paneli počinju ispod HUD-a. Duga imena se skraćuju u svom polju uz pun naziv na hover.
+
+.. sreq:: HUD zadržava podatke za potez pri uvećanju pregledača
+   :id: REQ-SW-1189
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1348
+
+   Issue #562. Kada efektivna širina padne na 1240 CSS px ili manje (uvećanje 125, 150 ili 200 % na ekranu od 1366 px, odnosno 175 i 200 % na 1920 px), HUD prelazi u dva reda umjesto da sakrije podatke: gore su država, potez sa datumom i budžet, a dolje partija, depeše, pauza i kontrola poteza. Isto važi u SP-u, MP-u i GM-u. Duga imena se skraćuju, a datum, broj poteza i budžet se ne skraćuju. Do 920 px komandna traka je i dalje fioka, a otvorena počinje ispod HUD-a. Visina HUD-a je jedan token (--gs-hud-height na korijenu), pa je koriste bočni paneli, ladica depeša, traka i ljepljive trake ekrana. Element koji dobije fokus ili cilj linka staje ispod HUD-a i trake sekcija (scroll-padding-top), pa ga HUD ne pokriva. Visinu mjeri useHudHeight (REQ-SW-1348).
+
+.. sreq:: Fokus menija pauze i čuvanje nacrta prijave podrške
+   :id: REQ-SW-1092
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-572, REQ-SW-636, REQ-SW-724, REQ-SW-1310
+
+   Issue #490 (epik #466). Dopuna REQ-SW-572, REQ-SW-636 i REQ-SW-724. Meni pauze drži Tab fokus unutar otvorenog panela i podekrana, a po zatvaranju vraća fokus elementu koji ga je otvorio (ili sadržaju partije). Povratak iz Podešavanja ili Podrške vraća izbor na istu stavku u meniju pauze. Forma podrške čuva nacrt prijave u meniju pauze dok je pauza otvorena, koristi postojeći POST /api/feedback tok i obavještava korisnika preko status/alert uloge. Prikaz na Komandnom stolu prati REQ-SW-1310.
+
+.. sreq:: Poruke čarobnjaka iz zajedničkog koda na ijekavici sa dijakriticima i bez AI
+   :id: REQ-SW-1030
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-604
+
+   Poruke i savjeti čarobnjaka nove igre iz zajedničkog koda (shared/game/confederationPlay.js, shared/game/startYear.js, shared/game/stateControl.js) koriste srpski jezik na ijekavici sa dijakriticima i ne pominju "AI" za računarske države (govore o vladama država). Obuhvata savjete za izbor konfederacije i republike, poruku validacije početne godine (START\_YEAR\_MESSAGE) i poruke validacije dodjele država (validateOwnershipControl i validateStateControl), kao i poruke backend provjere igrača i dodjele pri kreiranju partije (backend/src/services/multiplayer/multiplayerCreationPayload.js). Izuzetak su poruke GM moda: GM vidi AI (REQ-SW-604), pa poruka navodi iste opcije kao izbor u čarobnjaku ("Ručno (GM)" ili "Full AI"). Issue #520.
+
+.. sreq:: Statistika u Atlasu — jedinice, stalna legenda, tastatura, tabela po potezima i URL stanje
+   :id: REQ-SW-1080
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1307
+
+   Issue #489 (dio plana #466). Stranica Statistika (SimulationStatisticsPage) i njeni paneli (StatisticsOverviewPanel, StatisticsStatesPanel, StatisticsArmiesPanel, StatisticsCategoryChart, StatisticsNationalityView, StatisticsMetricPanel) usklađeni su sa okvirom Atlasa koristeći isključivo --ui-\* tokene (vidljivo u Standardnoj i Roza temi), bez zastarjelog chamfered={false}, sa srpskim tekstom na ijekavici i dijakriticima. Kartica (?tab=), period (?period=), izabrana država (?state=) i pokazatelj (?metric=) čuvaju se u adresi (statisticsNavigationUi.js), a GameTabs + GameTabPanels i ErrorState sa ponovnim pokušajem zamjenjuju stari prikaz. Svaki pokazatelj ima jedinicu za osu, stalnu legendu sa vrijednostima (StatisticsChartLegend) i izbor poteza tastaturom (strelice, Home, End, Escape; statisticsChartUi.js). StatisticsChartView nudi prekidač između grafikona i tabele po potezima (StatisticsSeriesTable) za preciznu usporedbu. Radni prikaz na Komandnom stolu prati REQ-SW-1307.
+
+.. sreq:: Statistika — pokazatelj i država kartice Države u adresi
+   :id: REQ-SW-1195
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1080, REQ-SW-714, REQ-SW-1307
+
+   Issue #568 (dopuna REQ-SW-1080). Na kartici Države stranice Statistika izbor pokazatelja (i grupe koja ga mijenja) i države za prikaz po kategorijama upisuje se u adresu (?metric=, ?state=) kroz statisticsMetricSearch / statisticsFocusSearch, bez novog unosa u istoriji i bez diranja kartice i perioda; StatisticsStatesPanel ih čita iz adrese (resolveStatisticsMetric, resolveFocusedStateId) umjesto iz lokalnog stanja, pa kopiran link i osvježavanje otvaraju isti prikaz. Nepoznat pokazatelj daje "Poeni vojske", a nepoznata ili izbačena država državu sa najviše poena vojske. Država iz adrese ulazi u sačuvanu listu država na grafikonu (REQ-SW-714) samo kad je otvorena klikom iz Pregleda ili kad sačuvane liste nema; nepostojeći ID nikad ne ulazi u listu, a imenovane konfiguracije se ne mijenjaju. Test: backend/test/qa/statisticsStatesAddress.test.js. Radni prikaz na Komandnom stolu prati REQ-SW-1307.
+
+.. sreq:: Hronika u Atlasu — traka čitača, URL izdanje/filteri i novinski kontrast
+   :id: REQ-SW-1081
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1379, REQ-SW-1308
+
+   Issue #489 (dio plana #466). Stranica Hronika (SimulationChroniclePage) uokvirena je u Atlas sa izdvojenim hook-om useChronicleArchive (odvojena greška i ponovni pokušaj za arhivu i za izdanje) i trakom čitača (ChronicleReaderBar) za prelaz na novije/starije izdanje iz arhive, uz novinski list koji se lista (REQ-SW-1379) i postojeće iskakanje nakon poteza (ChroniclePopup). Izabrano izdanje (?turn=) i filteri arhive (?q=, ?category=, ?state=, ?year=) čuvaju se u adresi (chronicleArchiveUi.js), pa Središte (StateChanges, u GM partiji DispatchFeed) i ChroniclePopup otvaraju tačno izdanje. Oznake rubrika u novinama koriste lokalni --ui-font-body umjesto Arial-a. Testovi: backend/test/qa/statisticsChronicleAtlas.test.js. Prikaz na Komandnom stolu prati REQ-SW-1308.
+
+.. sreq:: Hronika — automatski i izričit izbor izdanja pri filterima arhive
+   :id: REQ-SW-1196
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1081, REQ-SW-1308
+
+   Issue #569 (dopuna REQ-SW-1081). useChronicleArchive razlikuje izdanje iz adrese (?turn=, izričit izbor) od automatskog izbora. Automatski izbor ostaje dok je među rezultatima filtera; kad nestane, otvara se prvi rezultat, a kad rezultata nema, čitač prikazuje prazno stanje "Nijedno izdanje ne odgovara filterima" umjesto starog izdanja. Izričito izdanje van rezultata ostaje otvoreno uz napomenu (ChronicleOutsideFilterNote) da nije među rezultatima i dugme "Otvori prvi rezultat". Dok se čekaju rezultati novog filtera, panel arhive ima aria-busy i poruku "Osvježavanje rezultata za izabrane filtere…". Test: backend/test/qa/chronicleArchiveFilters.test.js. Prikaz na Komandnom stolu prati REQ-SW-1308.
+
+.. sreq:: Bez vodoravnog prelivanja ekrana Države, Gradovi i Vojske
+   :id: REQ-SW-1234
+   :status: In Review
+   :refines: REQ-002
+
+   Issue #607. Stranice sa dosijeom (.dossier-page) i spiskom vojski (.army-list-page) imaju jednu kolonu minmax(0, 1fr) i djecu sa min-width 0, pa široka tabela skroluje u svom omotaču (.ui-table-wrap), a ne cijela stranica. Akcije u zaglavlju Država (.states-hero-actions) i jednačina kartice „Sljedeći obračun“ (.so-equation) se prelamaju (flex-wrap). Važi za obje varijante i obje teme; test provjerava ova pravila.
+
+.. sreq:: Završna provjera migracije na Politički atlas
+   :id: REQ-SW-1130
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-951, REQ-SW-959, REQ-SW-1133
+
+   Issue #491, epic #466. Poslije migracije (REQ-SW-951, REQ-SW-959 i Issue-i #486-#490) cijeli frontend se provjerava kao jedna cjelina: varijanta Atlas važi za Središte, državu, ekonomiju, diplomatiju, UN i statistiku, a Štab samo za vojske, ratove i market (uiVariant.js) i za vojne slojeve mape; tokeni postoje u obje teme (Standardna, Roza) i u obje varijante sa dovoljnim kontrastom (uiVariantContrastUi.test.js). Nijedan fajl sa kodom u frontend/src nema više od 200 linija; armyStructureApi.js je podijeljen na zajednički zahtjev (armyApiRequest.js), radnje nad grupama (armyStructureApi.js) i radnje nad naoružanjem (armyWeaponStackApi.js), a stari uvozi iz armyStructureApi.js rade preko ponovnog izvoza. Test uiMigrationAuditUi.test.js čuva granicu od 200 linija, zabranu "transition: all" i tekstualna pravila iz REQ-SW-1133.
+
+.. sreq:: Smanjeno kretanje i prelazi u cijeloj igri
+   :id: REQ-SW-1132
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-959
+
+   Issue #491. Dopuna REQ-SW-959. Sistemski izbor prefers-reduced-motion gasi animacije, prelaze i glatko pomjeranje za sve elemente, a ne samo za ui- komponente. Izbor kretanja u igri ne postoji (#625). Prelazi u stilovima navode svojstva koja se mijenjaju (boja pozadine, ivica, boja teksta) umjesto "transition: all" (paneli UN-a: pregled, odredbe, sastavljanje rezolucije).
+
+.. sreq:: Pomjeranje ekrana iz koda uz smanjeno kretanje
+   :id: REQ-SW-1192
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-959, REQ-SW-1132
+
+   Issue #565. Dopuna REQ-SW-959 i REQ-SW-1132. Svako pomjeranje ekrana do elementa koje pokreće kod (cilj tutorijala, knjiga prihoda i rashoda, izabrani zapisi registara Svijeta, vojski, ratova i Hronike) ide kroz scrollToElement. Kada je smanjeno kretanje uključeno u sistemu (prefers-reduced-motion), ekran odmah prelazi na isti krajnji položaj; inače je pomjeranje glatko. Fokus se pri tome ne mijenja.
+
+.. sreq:: Pravila stila Komandni sto i postepeni prelazak ekrana
+   :id: REQ-SW-1283
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1284, REQ-SW-951
+
+   Issue #624. Usvojeni stil je opisan u Docs/stil/komandni-sto.md: uloge boja, slojevi, slova, dijelovi, rasporedi i provjera prije PR-a. Novi i preuređeni ekrani Samostalne i Mrežne igre rade se po tom dokumentu. Ekran na 1920 × 1080 preko cijelog ekrana nema skrol cijele stranice, a glavna radnja je u prvom prikazu (Issue #860). Komandni sto je jedini stil igre; igrač može birati samo paletu boja (Standardne, Roza). Prenos tokena, fonta Barlow Condensed i zajedničkih komponenti opisuje REQ-SW-1284, a ekrane prenose tiketi iz #623. Ekran koji još nije prešao ostaje na varijantama Atlas i Štab (REQ-SW-951), a stari i novi stil se ne miješaju na istom ekranu.
+
+.. sreq:: Osnove Komandnog stola u frontendu - opseg, komponente i puni ekran
+   :id: REQ-SW-1284
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1348
+
+   Issue #625. Stil važi samo unutar elementa sa data-ui-style="komanda" (StyleScope). Izbor nosi React kontekst UiStyleContext, pa ga dobijaju i dijalozi, potvrde, ladica Depeše i meni pauze iz portala. Boje su samo u ks-tokens.css, a postojeće komponente unutar modula čitaju iste vrijednosti kroz --ui- tokene; ekran izvan opsega ostaje nepromijenjen. Zajedničke komponente su Registry (registar sa sortiranjem zaglavljem i strelicama), Dossier (detalj), WorkForm (obrazac), KomandaSymbol i ReadOnlyNote. Registar i detalj imaju stanja popunjeno, učitavanje, prazno, bez rezultata i greška, a obrazac učitavanje, grešku uz radnju i samo čitanje sa razlogom. Fokus i izabrani red su vidljivi i bez boje. Paleta Roza ima iste uloge i isti kontrast (tekst 4,5:1, ivice 3:1). Mjera je 1920 × 1080: veličine su pisane za taj ekran, bez uvećanja prikaza (zoom), po REQ-SW-1348 (Issue #860). Barlow Condensed 600 i 700 je lokalni font i radi za goste preko LAN-a bez interneta.
+
+.. sreq:: Komandni sto po modulu, gornja traka sa pet ulaza i čuvanje svih funkcija
+   :id: REQ-SW-1285
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1471, REQ-SW-1472, REQ-SW-1292
+
+   Issue #625. Svaki ekran igre je na Komandnom stolu (REQ-SW-1471, REQ-SW-1472). U SP-u i običnom MP-u pet ulaza važi na svakoj stranici (REQ-SW-1292). U GM-u okvir ima gornju traku sa ulazima Središte, Mapa, Država, Vojska i Svijet, koja sadrži svako odredište ranijeg lijevog menija. Nijedan podatak ni radnja postojećeg prikaza ne smije nestati: rjeđe radnje i arhiva su u meniju "Još", a klik na ime države otvara njeno puno zaglavlje. Registar prvo pokazuje rat i šta čeka odgovor, a dosije ponudu sa rokom i posljedicama prihvatanja i odbijanja iz pravila igre. Poslije odgovora nudi sljedeću ponudu.
+
+.. sreq:: Zajedničke provjere, mjerenje i povratak parcijalnih izdanja Komandnog stola
+   :id: REQ-SW-1286
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-724
+
+   Issue #641. Za svaku cjelinu postupak u Docs/stil/provjere-izdanja.md određuje izvršioca provjere, zajedničku komandu UI testova i zapis na GitHub tiketu. Zajednički paket uključuje provjere konkretnih tokova migriranih cjelina i radi u istom Node.js okruženju kao CI (#738). Zapis sadrži izdanje, commit, tačan opseg i poređenje glavne radnje nad istom partijom i podacima, uključujući popunjeno, prazno i grešku gdje su primjenjivi. Provjera na 1920 × 1080 uz zoom 100% pokriva obje palete, tastaturu i dostupnost radnje u prvom prikazu. Zajednički ulaz provjerava SP, obični MP i postojeću GM partiju; navigacija zadržava stare adrese, prečice i povratak; ulaz i status uključuju LAN, prekid i obnovu veze. Probe ponude, manjka i mandata mjere vrijeme do prve ispravne radnje, pogrešna otvaranja i uspješan povratak ili završetak. Ciljevi se upisuju poslije uporedivog mjerenja na v2.0.0. Povratak prve cjeline demonstrira se na istom URL-u i partiji, a izdanje za povratak isključuje pogođeni modul uz postojeću rutu i podatke. Izvršilac ili drugi pregledač bilježi ishod za tačan commit na tiketu. Objava slijedi REQ-SW-724.
+
+.. sreq:: Vidljiva navigacija i radni prikazi Odnosa
+   :id: REQ-SW-1288
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1364
+
+   Issue #626. Odnosi u Komandnom stolu imaju stalnu traku kartica; od REQ-SW-1364 su to Države, Pregovori i Arhiva, a ulaz u konfederaciju i Raspuštanje stoje desno u istoj traci kada su dostupni. Registar čuva izbor, pretragu, sortiranje i filter pri prelasku i povratku. Pregovori razdvajaju primljene, poslate i završene predmete. Dosije prikazuje strane, rok, uslove, posljedice i dostupne radnje. Konfederacija i Arhiva koriste radne ploče, registre i dosijee Komandnog stola, a sporazumi, ambasada i sunarodnici odjeljke dosijea države (REQ-SW-1364), uz postojeće podatke, prava i radnje. Parametri panel, with i from i raniji direktni ulazi ostaju važeći. Otvaranje dosijea ponude iz registra čuva with, filter, pretragu i sortiranje za povratak.
+
+.. sreq:: Tri kartice Odnosa i odjeljci dosijea države
+   :id: REQ-SW-1364
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1285, REQ-SW-1288
+
+   Issue #883. Dopuna REQ-SW-1285 i REQ-SW-1288. Odnosi u Komandnom stolu imaju kartice Države, Pregovori i Arhiva. Dosije izabrane države ima odjeljke Odnos (otvoreni predmeti, razlozi promjene, rat, posljednji događaji), Sporazumi (važeći i još nesklopljeni), Ambasada (naša u toj državi i njena kod nas), Sunarodnici (samo onome ko vodi državu) i Istorija (događaji i završeni predmeti para). Gradnja ambasade, slanje i opoziv diplomata, osnivanje i finansiranje vlade u egzilu, ustanak, zahtjevi stvorenoj državi i rast nacije rade se u dosijeu, a poslije radnje se Odnosi osvježavaju. Odjeljak je u adresi (?section=) i ostaje pri prelasku na drugu državu. Registar uz postojeće filtere ima Ima sporazum, Ima ambasadu i Naši sunarodnici. Uz ta tri filtera kolona Stanje pokazuje sve sporazume sa rokom, nivo i diplomate ambasada, odnosno broj sunarodnika, vladu i moguć ustanak. Stare adrese ?panel=treaties, embassies i kin otvaraju registar sa odgovarajućim filterom i odjeljkom, a ?from= ambasadu te države kod nas. Prva izmjena zamjenjuje stari parametar novim. Registar članica, odnosno prava članice, otvara dugme u traci Odnosa i veza u dosijeu; adresa ?panel=confederation važi. Dok nema nijednog sporazuma, ambasade, ponude, povoda ni rata, dosije nudi prve korake: ponudu sporazuma, ambasadu i državu sa najviše sunarodnika. Prazan filter, prazni Pregovori i partija bez drugih država imaju poruku i sljedeću radnju. Zapis o sunarodnicima se učitava jednom po registru; svaki grad u njemu nosi i stateId.
+
+.. sreq:: Isti dosije ponude iz pošte, Pregovora i registra
+   :id: REQ-SW-1291
+   :status: In Review
+   :refines: REQ-002
+
+   Issue #628. Primljena ili poslata ponuda i ujedinjenje iz pošte, Pregovora i registra otvaraju isti dosije: strane, uslovi, rok, status, posljedice prihvatanja i odbijanja, ovlašćenja i potvrde. Odgovor se daje tek poslije tog pregleda. Ujedinjenje iz pošte koristi istu potvrdu kao Odnosi. Povratak iz pošte vraća poštu i izabranu poruku ako je još dostupna. Povratak sa registra ili matrice vraća izbor i primjenjivi filter. Direktna adresa i osvježavanje zadržavaju državu i ID predmeta. Poslije prihvaćenog ujedinjenja pripajana država prelazi na dosije istog predmeta kod nasljednice sa sačuvanim povratkom, ako izvorni ekran i dalje postoji. Nevažeći, završeni ili nedostupan predmet prikazuje stanje i smislen povratak. Primalac vidi Prihvati i Odbij, pošiljalac Povuci, a igrač druge države nijednu od tih radnji. Svijet ostaje pregled samo za čitanje.
+
+.. sreq:: Pet stalnih odredišta Samostalne i obične Mrežne igre
+   :id: REQ-SW-1292
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1348, REQ-SW-1295
+
+   Issue #629. Igrač u SP-u i običnom MP-u na svakoj stranici vidi Središte, Mapu, Državu, Vojsku i Svijet. Partija, izabrana država, potez i Završi potez ili Spreman za potez ostaju na istom mjestu u gornjoj traci. Druga traka nosi odredišta izabranog ulaza: Država ima Pregled, Narod, Ekonomiju, Vladu, Odnose i Teritoriju; Vojska ima Vojske, Ratove i bitke, Nabavku i Odbranu; Svijet ima Države, Gradove, Univerzitete, Inženjere, Odnose i sporazume, UN, Statistiku i Hroniku. Stari prikazi se otvaraju iz tih odredišta. Moji/Svi, odnosno Moje/Sve, je jasan opseg u registrima gradova, vojski i ratova i ostaje u adresi. Posmatrač dobija poruku na odredištu Država i puni registar na odredištu Vojska. Sačuvani GM zadržava alate punog profila. Stalni HUD zadržava položaj kontrola, a druga traka se prikazuje ispod njih. Desni dio druge trake nosi ime države, povratak ili putanju dosijea otvorenog ekrana (REQ-SW-1348). Pregled i Teritorija prelaze po REQ-SW-1295. Ostali prikazi prelaze po svojim zahtjevima. Povratak u registar čuva opseg i tab iz adrese. Stari URL-ovi, prečice 1–9 i M, ciljevi tutorijala i povratak iz podstranica i dalje rade. Mapa starih stavki: Središte i Mapa ostaju ulazi; Moja država je Država → Pregled; Narod je stalna kartica (Issue #710). Stari ?tab=people i ?tab=education otvaraju istu karticu. Moji gradovi i Gradovi svoje države su Država → Teritorija, a javni spisak je Svijet → Gradovi; Univerziteti i Inženjeri su u Svijetu; Moje vojske, Ratovi i Vojni market su u Vojsci; Odbrana je Ministarstvo odbrane izabrane države; Države, Diplomatija, UN, Statistika i Hronika su u Svijetu; prečica 1 Središte, 2 i M Mapa, 3 Države, 4 Vojske, 5 Ratovi, 6 Diplomatija, 7 UN, 8 Hronika, 9 Statistika.
+
+.. sreq:: Središte Komandnog stola s mapom, odlukama i sažetkom poteza
+   :id: REQ-SW-1293
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1423, REQ-SW-953
+
+   Issue #630. U SP-u i običnom MP-u Središte prikazuje mapu stvarne partije, desno red odluka i pri dnu promjene u državi igrača (REQ-SW-1423). Dorada #707 postavlja izabranu državu u kadar koji se prilagođava proporcijama panela bez deformacije. Prikazuje vidljive djelove okolnih država, granice, okupaciju, rijeke, jezera i čitljive oznake naselja, a magla zaklanja sadržaj izvan vidokruga. Bez teritorije se kadar prilagođava cijeloj mapi uz istu vidljivost. Dugme Mapa otvara puni prikaz. Učitavanje i greška Središta zadržavaju okvir i boje Komandnog stola (#739). Za 1920 × 1080 pri 100% i 1366 × 768 ploča prikazuje prvu odluku, rok, poznatu posljedicu i radnju u prvom prikazu. Ostali redovi se pomjeraju unutar ploče. Odgovori su ispred informacija, sa najbližim rokom na vrhu. Rok ovog ili sljedećeg poteza dodatno je označen tekstom. Nepoznat rok se navodi kao nenaveden. Diplomatija otvara isti dosije u Odnosima, a mir Pregovore pripadajućeg rata. Povratak vraća fokus na istu stavku ili naslov reda ako je stavka završena. Prazan red, osvježavanje i greška imaju različite prikaze. Pri gubitku veze ili neuspjelom osvježavanju prikazuje se posljednji poznati sadržaj uz oznaku zastarjelosti. Komanda poteza i MP spremnost ostaju u HUD-u po REQ-SW-953. Sačuvani GM i razvojni povratak na postojeći prikaz zadržavaju raniji raspored i postojeće ulaze.
+
+.. sreq:: Pregled i Teritorija izabrane države na Komandnom stolu
+   :id: REQ-SW-1295
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1424, REQ-SW-1292, REQ-SW-615, REQ-SW-651, REQ-SW-1348
+
+   Issue #653. U SP-u i običnom MP-u zaglavlje prikazuje izabranu državu, njenu boju, status i vezu do postojećih pokazatelja i radnji. Pregled uz grafikon razvoja (REQ-SW-1424) i trendove nudi ulaz u gradove, stanovništvo i obrazovanje. Prva kartica prikazuje odluke i upozorenja, a susjedne kartice obračun te ratove i odnose. Zbirne odluke igrača sa više država imaju označen opseg. Ovo ne mijenja odredišta Ekonomija, Vlada, Odnosi i Odbrana iz REQ-SW-1292. Teritorija prikazuje registar gradova ili fabrika i ploču pokazatelja i dostupnih odluka. Otvaranje vodi u tačan dosije, uključujući način plaćanja konfederacije kad je primjenjiv. Povratak čuva državu, vrstu registra, pretragu, filter i sortiranje kad su primjenjivi, ističe vraćenu stavku i vraća fokus ako je još u registru. Promjena države zadržava otvoreni prikaz kad je dostupan, a podatke i izbore pojedinačnih stavki uzima iz nove države. Stari URL-ovi Gradovi, Fabrike, Narod, Obrazovanje i Upravljanje zadržavaju odgovarajuće sadržaje. Tuđa država u SP-u i MP-u vidi diplomatski pregled (REQ-SW-615), a članica na stranici konfederacije ima pregled po REQ-SW-651. Država u egzilu ima vidljiv put u Ustanak. Prava, postojeći API i obračuni se ne mijenjaju. Ime države, njen puni pregled i povratak stoje u drugoj traci (REQ-SW-1348). Prikaz radi na 1920 × 1080 pri 100% sa pomjeranjem unutar registra ili ploče. Razvojni prekidač na /dev/ui vraća postojeći prikaz; sačuvani GM zadržava postojeće odredište i alate.
+
+.. sreq:: Sljedeći obračun izabrane države na Komandnom stolu
+   :id: REQ-SW-1296
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1348, REQ-SW-623, REQ-SW-651
+
+   Issue #631. U SP-u i običnom MP-u Država → Ekonomija počinje obračunom izabrane države ili konfederacije. Nalaz, računica i kartice su u jednoj traci iznad ploča (REQ-SW-1348). Na 1920 × 1080 pri 100% prvi prikaz sadrži ime države, period, valutu, riznicu, očekivane prilive, dospjela plaćanja, saldo priliva i plaćanja i procjenu stanja poslije obračuna. Nalaz u naslovu ističe manjak, pokriće ili nedostupnu procjenu. Igrač vidi računicu i može otvoriti pojedinu stavku i dostupne radnje; najveća dospjela stavka je početni izbor kad postoji manjak. Potvrđene knjižene vrijednosti zadnjeg zatvorenog poteza imaju posebnu oznaku i ulaz u Knjigu. Nedostajući podaci se označavaju, a prethodna procjena iste države može ostati vidljiva tokom osvježavanja ili greške uz odgovarajuću oznaku. Odgovori prethodno izabrane države ne ulaze u novi prikaz. Raspodjela priliva po kasama ima pregled i ulaz u postojeće Budžete. Knjiga, Dugovi i krediti, Obaveze i uslovna Konfederacija vode na postojeće podatke, radnje i pravila pristupa. Članica vidi obračun, raspodjelu i knjigu konfederacije samo za čitanje. Promjena izabrane države zadržava ulaz Ekonomija. Prekidač na /dev/ui vraća postojeći prikaz, sačuvani GM koristi postojeće odredište. Obračun, API, prava i uređivanje budžeta ostaju po REQ-SW-623 i REQ-SW-651. Uređivanje je obim #632.
+
+.. sreq:: Uređivanje raspodjele, prenos i pregled stavki knjige na Komandnom stolu
+   :id: REQ-SW-1297
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-307, REQ-SW-651
+
+   Issue #632. U Ekonomiji izabrane države ili konfederacije Raspodjela prikazuje važeći procenat, uneseni nacrt, razliku, stanje kase, ograničenje i procjenu stanja poslije obračuna za svaku kasu. Nacrt se provjerava po REQ-SW-307. Za važeći nacrt prikazuje se ishod automatskog usklađivanja sa minimumima po postojećoj računici. Prenos prikazuje stanje izvora i odredišta prije i poslije i razloge odbijanja prije potvrde. Nakon potvrde prikaz koristi stanje koje vrati server; odbijanje ostavlja unos za ispravku. Povratak u obračun iz detalja i povratak na Raspodjelu čuvaju nacrt u istoj državi. Promjena države ili izlazak s nespremljenom raspodjelom traži potvrdu. Članica konfederacije dobija pregled sa razlogom i bez komandi za izmjene (REQ-SW-651). Knjiga omogućava izbor vrste i perioda, pregled knjiženog i procijenjenog iznosa stavke i otvaranje dostupnih kredita, obaveza, transakcija i drugih povezanih podataka. Knjiženi zbir kategorije se ne pripisuje pojedinačnoj uplati bez njene evidencije. Povratak čuva godinu ili potez, vrstu i izabranu stavku. Postojeće adrese, obračun, pravila i prava se zadržavaju.
+
+.. sreq:: Puna radna stranica Ministarstva odbrane
+   :id: REQ-SW-1298
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-403, REQ-SW-409
+
+   Issue #633. Ministarstvo odbrane izabrane države se otvara iz Vlade i Vojske na istoj stranici. Pregled, Mandat, Potrošnja, Izvještaj i Istorija imaju stalne kartice. Prvi prikaz na 1920 × 1080 pri 100% pokazuje nosioca ili v.d., status smjernica, stanje namjenske kase Vojska, prvu otvorenu odluku i posljednju zabilježenu izvršenu radnju ili razlog odsustva podataka. Izvještaj po smjernici razdvaja zaključeni potez, plan za sljedeći potez i nedostupne podatke. Izvorne podatke o mandatu, pravila i izvještaje određuju REQ-SW-403 i REQ-SW-409. Postojeća prava vlasnika, uloge premijera i GM-a i prikaz samo za čitanje ostaju u primjeni. Postojeće uređivanje smjernica, imenovanje i odluke ostaju dostupni. Povratak čuva prethodno odredište, filtere i fokus ulaza iz Vlade kada je dostupan. Postojeće adrese vojski i budžeta vojski nastavljaju raditi. Poseban uređivač mandata pokriva #634. Razvojni prekidač na /dev/ui vraća postojeće prikaze.
+
+.. sreq:: Uređivanje smjernica u Ministarstvu odbrane na Komandnom stolu
+   :id: REQ-SW-1299
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-375, REQ-SW-409
+
+   Issue #634. Na kartici Mandat spisak smjernica i uređivač izabrane smjernice su istovremeno vidljivi. Uređivač razlikuje važeće stanje, nacrt, granice parametara, raspoloživu kasu i posljednju dostupnu procjenu po važećem pravilu. Procjena koja zavisi od sačuvanog pravila se tako označava dok je nacrt otvoren. Kad nedostaje procjena prikazuje se razlog. Pomjeraju se spisak i tijelo uređivača, a potvrda ostaje dostupna. Dijalog prije spremanja navodi konkretne promjene. Odbijanje, nevažeći parametar i greška čuvaju nacrt. Uspjeh koristi odgovor servera, vraća fokus i nudi izvještaj iste smjernice. Uključivanje ili isključivanje smjernice s parametrima čuva se jednim postojećim zahtjevom. Posebno se prikazuje stanje dozvole premijeru po REQ-SW-375 i REQ-SW-409. Pravila nosioca, GM-a i prikaza samo za čitanje ne mijenjaju se. Prethodni prikaz mandata ostaje dostupan kroz razvojni prekidač i druge resore.
+
+.. sreq:: Kabinet i resori kao radni prostor Vlade na Komandnom stolu
+   :id: REQ-SW-1300
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1298, REQ-SW-1299, REQ-SW-917, REQ-SW-624, REQ-SW-1421, REQ-SW-1422
+
+   Issue #635. Vlada prikazuje odgovornost, nosioca ili v.d., rok otvorene odluke i upozorenje o skoroj penziji po resoru. Resori s odlukama su na vrhu, poredani po roku, prije upozorenja i ostalih resora. Igrač bira resor, pregleda nosioca, smjernice, potvrđeni izvještaj, procjenu i istoriju. Odbrana ima puno odredište prema REQ-SW-1298 i REQ-SW-1299. Brzi izbor kandidata za prazno mjesto zadržava poređenje, upozorenje o penziji i direktno imenovanje. Rekonstrukcija zadržava postojeće uslove, izbor više kandidata, nacrt i jednu potvrdu prema REQ-SW-917. Odluke i dozvole premijera po REQ-SW-624 ostaju dostupne. Prikaz samo za čitanje ne nudi komande za izmjene. Adresa čuva resor i otvorenu karticu, a potvrda ili greška zadržava kontekst. Postojeće adrese i razvojni povratak na prethodni prikaz rade. Raspored ekrana i prozor resora od Issue-a #1016 i #1017 određuju REQ-SW-1421 i REQ-SW-1422. „Doprinosi kabineta“ ispisuju tekst svakog bonusa koji ministri daju državi (#976).
+
+.. sreq:: Radna mapa sa sažetim komandama i jednim kontekstualnim inspektorom
+   :id: REQ-SW-1301
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-955
+
+   Issue #636. Glavna mapa na Komandnom stolu ima zasebnu komandu izbora sloja, postavke prikaza, pretragu, jedinice, radnje i legendu. Platno zadržava veličinu kada se otvori inspektor. U istom desnom inspektoru prikazuje se pretraga, gradnja baze, izabrana jedinica ili izabrana država ili grad, po postojećem prioritetu. Prazan prostor inspektora i tekstualne upute propuštaju pokazivač do platna (#745). Legenda i zum dostupni su s otvorenim i zatvorenim inspektorom. Pri poređenju na 1920 × 1080 i 100% koristi se ista kamera, sloj i predmet, te se mjeri površina platna i dijelovi koje prekrivaju komande i paneli. Povratak iz grada, države, rasporeda vojske ili bitke koristi postojeći format povratne adrese i posljednju kameru. Nepostojeći ili skriveni predmet ne prikazuje se nakon povratka. Esc zatvara najviši otvoreni sloj po REQ-SW-955 i vraća fokus na njegov otvarač ili vidljivu komandu mape. Prikaz čuva model mape, osnovnu geometriju, maglu rata, prava i postojeće prečice. Prekidač na /dev/ui omogućava poređenje s prethodnim prikazom.
+
+.. sreq:: Registar i detalj vojske na Komandnom stolu
+   :id: REQ-SW-1302
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-493, REQ-SW-957
+
+   Issue #637. Registar razlikuje opseg Moje i Sve, izabranu vojsku, stanje sastava i pravo pristupa. Tuđa vojska je samo za pregled u SP-u i običnom MP-u; vojske tuđih vlada u egzilu ne pojavljuju se u tim režimima kao ni same tuđe vlade u egzilu (Issue #621). Vlasnik i GM zadržavaju postojeći opseg rada. Filter, sortiranje i izbor registra ostaju u adresi i vraćaju se po povratku, uz fokus na izabranoj vojsci kada nema aktivne kontrole. Detalj otvorive vojske pokazuje pripadnost, stanje, postojeće radnje i razlog kada radnja ili odabrani čvor nije dostupan. Raspored i inventar dijele putanju izabrane jedinice, a prikaz se može proširiti za širok dijagram. Važeći čvor, filter inventara i put povratka ostaju pri prelasku kartica. Stari URL-ovi, odabir s mape, dozvole i radnje zadržavaju ponašanje po REQ-SW-493 i REQ-SW-957. Issue #794. Pregled stavlja pokazatelje, potrebne odluke i manjak uz registar naoružanja po kategorijama, sa direktnim otvaranjem inventara izabranog čvora ili kategorije. Spremnost, sastav, troškovi i nabavke ostaju u pregledu. Inventar prikazuje registar čvorova, traku kategorija i pretragu, sa sažetim kolonama i preklopnikom za pune karakteristike. Formacija i popuna dostupne su iz zaglavlja istog čvora. Izbor, sortiranje, premještanje, akcije iz reda i bočni dosije zadržavaju postojeći tok.
+
+.. sreq:: Ratovi, bitke, mirovni pregovori i arhiva na Komandnom stolu
+   :id: REQ-SW-1303
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-609, REQ-SW-610, REQ-SW-627
+
+   Issue #642. Registar pokazuje strane, status i dostupnu radnju, s odvojenim aktivnim ratovima, mirovnim pregovorima i arhivom. Detalj rata razdvaja aktivne i završene bitke, pregovore i potpisane dokumente. Pregovor pokazuje tekuće uslove, ko odgovara, rok i postojeće radnje prije istorije rundi. U bitki su dostupne odluke strane uz odnos snaga. Završen rat i bitka otvaraju dokument za čitanje. Adresa nosi izabrani rat, bitku, pregovor ili potpisani sporazum i odgovarajući prikaz. Pri povratku u registar izabrani rat dobija fokus kada nema aktivne kontrole. Ulaz s mape čuva selekciju i kameru. Svaka aktivna bitka vojske ima direktan ulaz i povratak u odabrani čvor ili opseg registra. Vidljivost, dozvole i potvrde koriste postojeća pravila REQ-SW-609, REQ-SW-610 i REQ-SW-627.
+
+.. sreq:: Nabavka i poređenje ponuda na Komandnom stolu
+   :id: REQ-SW-1304
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1203
+
+   Issue #638. Nabavka na 1920 × 1080 u prvom prikazu povezuje izabranog kupca i njegov budžet sa zalihom, jediničnom cijenom, rokom i radnjom ponude. Registar koristi male ilustracije, a detalj veću ilustraciju i odvojene uslove za robu sa stanja i proizvodnju. Filter, redoslijed i izbor ostaju u adresi. Zabrana, nedostupnost i cijena iznad budžeta prikazuju se uz ponudu. Uplata pri potpisu ostaje iznos varijante iz postojećeg pregovora; provjere prava i raspoložive kase ostaju po postojećim pravilima. Tender, pregovor i ugovor ističu cijenu, rok i stanje. Direktan ulaz u ugovor i povratak čuvaju filter i izabrani predmet. Pri promjeni kupca prethodna kasa, ponude i radnje odmah se sklanjaju po REQ-SW-1203. Issue #800. Market je radno mjesto za izbor vojske, upit kompaniji, pregovor i tender. Država koja vodi konfederaciju bira se kao kupac za vlastitu vojsku. Filtriranje po kategoriji i kompaniji čuva se u adresi, a izabrani model otvara nacrt sa vojskom, količinom, uslovima i procjenom prije slanja zahtjeva. Tender može preuzeti kategoriju i vojsku iz registra. Dugme „Naruči naoružanje“ u dosijeu državne vojske otvara isti Market sa unaprijed izabranom državom i vojskom, uz povratak u dosije.
+
+.. sreq:: Registri Svijeta na Komandnom stolu
+   :id: REQ-SW-1305
+   :status: In Review
+   :refines: REQ-002
+
+   Issue #639. Svijet ima zasebne registre država, gradova, univerziteta i inženjera. Registar ima jasno vidljiv opseg i filtere, nezavisno pomjeranje velike liste i panel izabranog zapisa. Prazan rezultat nudi izlaz iz filtera. Duboka adresa nosi izbor, filter i sortiranje. Povratak iz povezanog detalja vraća spisak, izbor i položaj izabranog reda. Ako je fokus izgubljen pri povratku, vraća se na taj red. Stare adrese države, grada i univerziteta i ulazi s mape rade poslije osvježavanja, uz postojeću vidljivost egzila i dozvole vlasnika, konfederacije, GM-a i posmatrača. Javni zapis pruža dozvoljen pregled; privatni grad i fabrika otvaraju se po postojećim pravima. Kompanije i fabrike, UN, Statistika i Hronika ostaju u postojećoj navigaciji.
+
+.. sreq:: Glasanja i dosije rezolucije UN-a na Komandnom stolu
+   :id: REQ-SW-1306
+   :status: In Review
+   :refines: REQ-002
+
+   Issue #643. Osnovni prikaz UN-a počinje otvorenim rezolucijama, sa glasanjem koje čeka glas igračevih članica ispred već predatih glasova i pregleda za posmatrača. Registar razdvaja glasanja, rezolucije na snazi i arhivu. Dosije prikazuje status, datum, postojeći uslov zaključivanja, rezultat i ovlašćenu radnju ili razlog nedostupnosti. Predat glas i ishod se prikazuju na istoj rezoluciji. Depeša nosi ID rezolucije i povratak u izvorni ekran i ladicu. Potvrda radnje ili novog poteza zamjenjuje čitanje HUD-a u letu, tako da zakašnjeli odgovor ne može vratiti riješenu depešu (#743). Trezor, Nadzor, Skupština, stari URL-ovi, članstvo, prava, potvrde i pravila prebrojavanja zadržavaju postojeće ponašanje. Dorada #755 zadržava naslov i kartice UN-a unutar visine okvira partije. Pregled ima zaseban red odluka i pregled trezora, članica i događaja, sa nezavisnim pomjeranjem. Skupština i Trezor zadržavaju lokalne kartice vidljivim dok se pomjera sadržaj radne cjeline. Obje palete Komandnog stola koriste iste tokene kao ostatak igre.
+
+.. sreq:: Statistika i poređenje serija na Komandnom stolu
+   :id: REQ-SW-1307
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-121, REQ-SW-500, REQ-SW-714, REQ-SW-716, REQ-SW-1195
+
+   Issue #644. Izbor pokazatelja, perioda i država određuje isti skup podataka u grafikonu i tabeli. Prikaz uz vrijednost nosi jedinicu, raspon poteza i nazive serija. Legenda može naglasiti seriju tastaturom, a na grafikonu se tastaturom bira potez. Prazna serija, nedostupan podatak u potezu i stvarna nula imaju različite oznake. Grafikon ne spaja tačke preko nedostupnih poteza. Poređenje i prikaz po potezima mogu se otvoriti direktnom adresom, uz postojeće adrese i imenovane konfiguracije. Prikaz čuva podatke i formule po REQ-SW-121, REQ-SW-500, REQ-SW-714, REQ-SW-716 i REQ-SW-1195.
+
+.. sreq:: Arhiva izdanja i novinski čitač na Komandnom stolu
+   :id: REQ-SW-1308
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1379, REQ-SW-1081, REQ-SW-1196
+
+   Issue #645. Arhiva prikazuje aktivne filtere, broj rezultata i izdanje u redoslijedu od novijeg ka starijem. Čitač lista izdanje stranu po stranu (REQ-SW-1379) i ima traku za prelaz na susjedna izdanja i prikaz preko cijelog ekrana. Tastatura bira izdanje i prelazi između arhive i čitača. Filteri i izričito izdanje ostaju u adresi po REQ-SW-1081 i REQ-SW-1196. Pamti se primjenjiva automatska selekcija pri povratku pregledačem. Središte i prozor po završetku poteza otvaraju tačno izdanje. Arhiva i prozor poslije poteza dijele isti čitač, slog i papir, a prelom zavisi od veličine čitača (#759). Masthead, naslovi i tekst vijesti koriste Newsreader, dok oznake i komande zadržavaju Source Sans 3 (#771).
+
+.. sreq:: Početni meni, nova igra, biblioteka i čekaonica na Komandnom stolu
+   :id: REQ-SW-1309
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-959, REQ-SW-960, REQ-SW-961, REQ-SW-962, REQ-SW-1188
+
+   Issue #640. Početni meni prikazuje početnu kartu scenarija iz kataloga. Nastavak prikazuje partiju i igrača kad je poznat. Nova igra odvaja Samostalnu i Mrežnu igru, izbor scenarija i država te brifing. GM partije ostaju dostupne za učitavanje iz Biblioteke, a stvaranje GM partija prati postojeća ograničenja. Biblioteka drži pretragu i spisak na lijevoj ploči. Desno su stalno zaglavlje s nazivom izabrane partije i nastavkom, velika početna karta scenarija te podaci o ulozi i potezu. Kad se podaci partije još učitavaju, ulaz u istom stilu prikazuje trenutnu fazu, a pri grešci ostavlja ponovni pokušaj i povratak u Biblioteku (#739). Mrežna igra u čarobnjaku prikazuje adresu Biblioteke, a izbor igrača i čekaonica adresu konkretne partije (#782). Ako je domaćin otvorio localhost, prikazuje lokalne IPv4 adrese dostupne preko GET /api/lan-join samo sa domaćina, uz izbor adrese i radnju kopiranja ili označavanja. Prekid veze i ponovno spajanje koriste postojeću provjeru prisustva. Pravila iz REQ-SW-959, REQ-SW-960, REQ-SW-961, REQ-SW-962 i REQ-SW-1188 i dalje važe.
+
+.. sreq:: Pauza, Podrška i ciljevi tutorijala na Komandnom stolu
+   :id: REQ-SW-1310
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-682
+
+   Issue #646. Pauza otvara Nastavi, Tutorijal, Podršku, Podešavanja i izlaz prema postojećim pravima. Esc zatvara najviši otvoreni sloj, a zatvaranje pauze vraća fokus otvaraču ili sadržaju partije. Prijava podršci zadržava nacrt dok je meni otvoren. Tutorijal razlikuje komandni meni i lijevu navigaciju te ciljeve migriranih i postojećih ekrana. Korak bez dostupnog cilja daje zamjensko objašnjenje i radnje Nazad, Dalje i Preskoči. Ponuda pri prvom ulasku i status preskakanja važe za istu partiju po REQ-SW-682. Prečice i pravila napredovanja poteza ostaju prema izabranom načinu igre.
+
+.. sreq:: Narod sa pregledom stanovništva i obrazovanja na Komandnom stolu
+   :id: REQ-SW-1311
+   :status: In Review
+   :refines: REQ-002
+
+   Issue #746. U kartici Država → Narod četiri pokazatelja ostaju iznad dvije ploče. Stanovništvo prikazuje zaposlenost, slobodna radna mjesta, glavni grad i nacionalni sastav. Obrazovanje ističe rizik odliva, izbor dostupnog grada i ulaz u njegove univerzitete, uz izvještaj o inženjerima, znanju i istoriji. Zaglavlja, izbor grada i radnje ostaju vidljivi na 1920 × 1080 i 1366 × 768. Sadržaj ploča se pomjera nezavisno. Povratak iz univerziteta čuva izabrani grad, uključujući početni izbor. Stari URL-ovi people i education, ovlašćenja i plaćanje gradova konfederacije ostaju dostupni.
+
+.. sreq:: Vojska države po kategorijama na posebnoj kartici Statistike
+   :id: REQ-SW-1314
+   :status: In Review
+   :refines: REQ-002
+
+   Issue #757. Kartica Države na stranici Statistika prikazuje samo poređenje država (pokazatelj, izbor država, grafikon ili tabela i promjene), bez drugog panela ispod, pa se ne skroluje zbog njega. Panel "Vojska države po kategorijama" (izbor države i grafikon poena ili broja komada po kategoriji naoružanja) je na novoj kartici "Vojska po kategorijama" (?tab=categories), između kartica Države i Vojske. Država je u adresi (?state=, statisticsFocusSearch, replace); bez nje ili sa nepoznatim ID-jem prikazuje se država sa najviše poena vojske. Period i ostale kartice se ne mijenjaju; država otvorena iz Pregleda i dalje ulazi u poređenje na kartici Države.
+
+.. sreq:: Budžeti vojski u Odbrani umjesto stare kartice Vojska
+   :id: REQ-SW-1320
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1298
+
+   Issue #787. Dopuna REQ-SW-1298. Radna stranica Odbrane ima karticu "Budžeti vojski" (?tab=defense&defenseView=budgets) sa raspodjelom budžeta po vojskama (ArmyBudgetsPanel) i, za državu kojom igrač upravlja, doprinosom mirovnim snagama i slanjem jedinica savezniku sa stare kartice Vojska. Stara adresa ?tab=armies svoje države u SP i MP preusmjerava se (replace) na tu karticu uz zadržan povratni parametar, pa se stara stranica više ne prikazuje. "Budžeti vojski" u Potrošnji Odbrane i u Ekonomiji → Budžeti vode na istu karticu. GM i UN zadržavaju dosadašnju karticu Vojska.
+
+.. sreq:: Novac u gornjoj traci prati izmjene tokom poteza
+   :id: REQ-SW-1323
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-572, REQ-SW-1285
+
+   Issue #790. Dopuna REQ-SW-572 i REQ-SW-1285. "U kasama" u gornjoj traci više ne ostaje na stanju s početka poteza. Globalni omotač fetch-a (installMultiplayerFetch) poslije svakog uspješnog POST, PUT, PATCH ili DELETE zahtjeva ka partiji javlja SIMULATION\_CHANGED\_EVENT; zahtjevi /multiplayer/\* i /next-turn ne javljaju, jer ne mijenjaju novac ili ih okvir već osvježava. Okvir igre (useShellSimulation) tada ponovo čita zapis partije, a više izmjena u 400 ms daje jedno očitavanje. Novi budžet osvježava i zapis finansija države, pa DeskTreasury prikazuje iznos i promjenu do kraja poteza iz istog zapisa (settlement.budget i after - budget); bez zapisa finansija ostaje budžet iz zapisa partije.
+
+.. sreq:: Nezaposlenost grada na kartici Fabrike
+   :id: REQ-SW-1324
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-253
+
+   Issue #792. Dopuna REQ-SW-253. Na kartici Fabrike na stranici grada zbirna traka iznad liste i detalja prvo prikazuje "Nezaposlenost u gradu": procenat (isti ton kao u pokazateljima grada; visoka je istaknuta) i broj ljudi bez posla. Traka se vidi i dok igrač ulaže u izabranu fabriku i dok gradi novu, u Komandnom stolu i u običnom prikazu, pa igrač ne mora da se vraća na Pregled da vidi koliko slobodnih radnika može da popuni nova radna mjesta. Bez podatka prikazuje 0, ne NaN.
+
+.. sreq:: Budžeti vojski u Odbrani na Komandnom stolu
+   :id: REQ-SW-1325
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1320, REQ-SW-1298
+
+   Issue #798. Dopuna REQ-SW-1320 i REQ-SW-1298. Kartica Odbrana → Budžeti vojski više ne prikazuje stari ArmyBudgetsPanel (DashCard, StatTile, kartice vojski), nego raspored Raspodjele iz Ekonomije po Docs/stil/komandni-sto.md. Lijeva ploča: naslov "Raspodjela kase Vojska" sa stanjem kase, neraspoređenim dijelom i obavezama vojski po potezu, nalaz (vojske u minusu ili "Nijedna vojska nije u minusu"), tabela vojski i reda Neraspoređeno sa kolonama Važi sada, Nacrt, Razlika, Stanje, Obaveze / potez i Pokrivenost, status nacrta (zbir, najviše 100%) i u dnu Jednako svima, Poništi nacrt i Sačuvaj procente kao jedina glavna radnja. Desna ploča je dosije izabranog reda: stanje, pokrivenost, obaveze po vrsti, raspoloživo za kupovinu, potrošeno prošli potez, udio Važi sada / Nacrt, Otvori vojsku, Prenesi novac i pravila. Prenos je u dijalogu sa izabranom vojskom kao ciljem. Tuđa država je samo pregled, bez nacrta i radnji. Mirovna misija UN i jedinice kod saveznika prelaze na zasebnu karticu "Izvan države", koja postoji samo kada država njima upravlja. Svi podaci i radnje starog panela ostaju dostupni.
+
+.. sreq:: Registar ponuda Nabavke sa karakteristikama i sortiranjem po kolonama
+   :id: REQ-SW-1326
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1304
+
+   Issue #806. Dopuna REQ-SW-1304. U Nabavci na Komandnom stolu kategorije naoružanja više nisu traka šarenih kartica sa ikonicama i vodoravnim skrolom, nego mirni prekidači registra ("Sve", "Puške", "Tenkovi"...) sa brojem ponuda, koji se prelamaju u novi red; kategorija bez ponuda je vidljiva i nedostupna. Registar u svakom redu pokazuje napad, odbranu i zdravlje po jedinici, svaki sa tankom trakom prema najjačoj vrijednosti iste kategorije, i borbene poene (BP), uz dostupnost, cijenu i rok. Male vrijednosti pušaka (npr. 0,75) se ne zaokružuju na cijeli broj, ni u registru ni u dosijeu artikla. Svaka kolona se sortira klikom na zaglavlje (karakteristike i dostupnost prvo od najvećeg, naziv, cijena i rok od najmanjeg; drugi klik okreće smjer). Sortiranje je u adresi (?sort=polje\_smjer), a izbor "Sortiraj" ima i "Najjači napad", "Najjača odbrana" i "Najviše zdravlja" i prikazuje sortiranje zadato kolonom. Filteri imaju vidljive nazive (Kompanija, Sortiraj, Samo dostupno) i "Poništi filtere".
+
+.. sreq:: Uočljiva nezaposlenost grada
+   :id: REQ-SW-1327
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1324
+
+   Issue #807. Dopuna REQ-SW-1324. Na Komandnom stolu     nezaposlenost grada stoji u stalnom zaglavlju, uz kasu kartice, na svakoj kartici grada: veliki procenat i broj ljudi bez posla. Visoka nezaposlenost je crvena, niska zelena. Na kartici Fabrike isti podatak je prvi i krupniji od ostalih stavki zbira, i dok se ulaže i dok se gradi nova fabrika. Običan prikaz zadržava pokazatelje u zaglavlju dosijea.
+
+.. sreq:: Poeni pušaka se ne prikazuju kao nula
+   :id: REQ-SW-1328
+   :status: In Review
+   :refines: REQ-002
+
+   Issue #812. Puška ima borbene poene po komadu ispod 1 (formula dijeli indeks sa 3). Tabela naoružanja, dosije tipa, pločice kategorija, zaglavlje čvora i hover na rasporedu prikazuju te poene, kao i napad, odbranu i zdravlje ispod 10, sa do dvije decimale. Zaokruživanje na cijeli broj ostaje za vrijednosti od 10 naviše. Isto važi za borbene poene puške u Nabavci. Puška ne smije izgledati kao da vrijedi nula poena.
+
+.. sreq:: Poeni po jedinici u sažetoj tabeli naoružanja
+   :id: REQ-SW-1329
+   :status: In Review
+   :refines: REQ-002
+
+   Issue #810. Na Komandnom stolu, kartica Naoružanje, sažeta tabela tipova pokazuje kolonu "Poeni / kom" i bez uključivanja "Tehnički podaci". ATK, DEF i zdravlje ostaju u punom prikazu. Ukupni poeni tipa ostaju vidljivi.
+
+.. sreq:: Brojevi ima i planirano staju u hover rasporeda
+   :id: REQ-SW-1330
+   :status: In Review
+   :refines: REQ-002
+
+   Issue #813. Na kartici Raspored, hover čvora pokazuje po kategoriji ima / planirano (planirano = ima + naručeno) i poene. Okvir je širi, raspored je u dvije kolone, a brojevi se prelamaju unutar ćelije umjesto da prelaze ivicu. Značenje brojeva se ne mijenja.
+
+.. sreq:: Najveća količina narudžbe uz artikl
+   :id: REQ-SW-1331
+   :status: In Review
+   :refines: REQ-002
+
+   Issue #811. Poslije izbora ponude u Nabavci, dosije artikla pokazuje koliko se najviše jedinica može naručiti (zaliha plus raspoloživa proizvodnja). Forma narudžbe, tendera i kontraponude prima svaki cijeli broj od 1 naviše. Fiksni limit od 1 do 5000 više ne važi ni u formi ni na serveru. Količina iznad kapaciteta ponude ostaje upozorenje, jer upit može biti signal potražnje.
+
+.. sreq:: Više silueta unutar kategorije naoružanja
+   :id: REQ-SW-1332
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-256
+
+   Issue #761. Dopuna REQ-SW-256. U Nabavci svaki artikl ima siluetu svoje kategorije, ali unutar kategorije postoje tri varijante. Varijantu bira id artikla, pa isti artikl uvijek izgleda isto, a dvije artiljerije ili dva aviona ne moraju biti ista slika. Prekidač kategorije bez artikla zadržava osnovnu siluetu.
+
+.. sreq:: Refaktorisanje kartice Narod na Komandnom stolu
+   :id: REQ-SW-1333
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1311
+
+   Issue #823. Dopuna REQ-SW-1311. Na Komandnom stolu kartica Država → Narod uklanja duplirane kartice pokazatelja i pruža jasniji i korisniji radni pregled:
+
+   - Gornja traka od četiri pokazatelja dodaje mini grafikon trenda (sparkline), boju i znak smjera promjene te oznaku upozorenja kada su nezaposlenost, indeks znanja ili BDP u rizičnoj zoni.
+
+   - Ploča Stanovništvo prikazuje traku zaposlenosti sa jasnim procentom, simetričnu 2×2 mrežu ključnih činjenica (zaposleni, bez posla, slobodna mjesta, BDP po stanovniku), glavni grad u zaglavlju, uređen nacionalni sastav i novu sortabilnu tabelu gradova po stanovništvu, promjeni broja stanovnika, nezaposlenosti i univerzitetima (sa direktnim linkom na grad uz povratak na Narod i brzim izborom grada za univerzitet).
+
+   - Ploča Obrazovanje u stalnom zaglavlju uz rizik odliva prikazuje obogaćeni izbor grada (broj univerziteta i stanovnika) i glavnu radnju Otvori univerzitet. U izvještaju prikazuje dijagnostiku oba praga odliva (BDP 75% i znanje 50%), 2×2 sažetak univerziteta i inženjera, vještine inženjera sa udjelom, čistiji indeks znanja bez dupliranih pločica (pravilo bodova u sklopivom detalju) i istoriju priliva/odliva inženjera sa legendom, rasponom poteza i zbirovima.
+
+   - Stari prikaz izvan Komandnog stola, stari URL-ovi people/education i sva prava konfederacije ostaju nepromijenjeni.
+
+.. sreq:: Poeni pušaka na stranici vojske i u nabavci
+   :id: REQ-SW-1334
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1328
+
+   Issue #827. Kategorija naoružanja na stranici vojske prepoznaje se po ključu (small\_arms), a ne po natpisu, pa Puške na Pregledu imaju stvarne poene, udio i broj tipova, a filter Puške u Naoružanju prikazuje njihove tipove. Natpis kategorije je svuda "Puške". Red ponude i ponude na tenderu prikazuju napad, odbranu, zdravlje i poene ispod 1 sa decimalama, po pravilu iz REQ-SW-1328.
+
+.. sreq:: Naručeno i stvarni manjak uz zbirni broj naoružanja
+   :id: REQ-SW-1335
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-465, REQ-SW-477, REQ-SW-1431
+
+   Issue #826. Dopuna REQ-SW-465 i REQ-SW-477. Uz zbirni broj svake kategorije stoji koliko fali po formaciji, koliko je naručeno a još nije stiglo i koliko stvarno fali. Stvarni manjak je manjak umanjen za komade u Rezervi i za naručeno, najmanje 0; tada piše "pokriveno". Prikaz važi za ploču "Šta mi fali" na Pregledu (REQ-SW-1431), za tabelu kategorija cijele vojske u Naoružanju, za kategorije izabranog čvora u Naoružanju i Rasporedu i za manjak po tipu ispod čvora. Narudžbe stižu u Rezervu, pa se kod grupe i jedinice sa manjkom računaju narudžbe cijele vojske; popunjena jedinica ih ne prikazuje.
+
+.. sreq:: Pregled vojske na jednom ekranu
+   :id: REQ-SW-1336
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1302, REQ-SW-1431
+
+   Issue-i #825 i #1018. Dopuna REQ-SW-1302. Zaglavlje vojske staje u dva reda, a pokazatelji se otvaraju uz putanju. Pregled ne pomjera stranicu i odgovara na tri pitanja po REQ-SW-1431; duža ploča se pomjera u sebi. Tabela svih jedinica sa popunom, manjkom, komadima i poenima je u Rasporedu (Spisak), gdje klik na zaglavlje kolone reda jedinice. Naziv kategorije otvara njeno naoružanje. Izabrana jedinica u Rasporedu stoji na ploči i ne ponavlja putanju. Svi podaci i radnje ranijeg Pregleda ostaju dostupni.
+
+.. sreq:: Registar država bez horizontalnog skrola
+   :id: REQ-SW-1337
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1305
+
+   Issue #824. Dopuna REQ-SW-1305. Na Komandnom stolu registar Države (\ ``/simulations/:id/states``\ ) prikazuje svih 13 kolona bez horizontalnog skrola na 1920 × 1080. Desni panel sažetka je sužen na \ ``clamp(14rem, 17%, 18.5rem)``\ , uklonjen je fiksni \ ``min-width: 1180px``\  na tabeli država unutar registra, a zaglavlja kolona se prirodno prelamaju uz zbijeniji razmak ćelija i minimalnu veličinu slova 13 px. Nijedna kolona ni radnja nije uklonjena.
+
+.. sreq:: Fokusirana karta sa rijekama i oznakama gradova na Pregledu države
+   :id: REQ-SW-1338
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1424, REQ-SW-1295
+
+   Kartu na Pregledu je zamijenio „Razvoj države“ (REQ-SW-1424); opis važi za kartu Središta. Issue #822. Dopuna REQ-SW-1295. Karta „Moja teritorija“ na Pregledu države (Komandni sto) koristi fokusirani kadar (\ ``buildStateMiniMap``\  sa \ ``focused: true``\ ) i komponentu \ ``HeadquartersMap``\ : jasnije prilagođavanje proporcijama okvira, izražena granica države, čitljivije susjedne države, rijeke, jezera, romb za glavni grad, čitljiva imena gradova sa tamnim obrisom i kratka legenda ispod karte (glavni grad, grad, okupirano kad postoji). Stari prikaz izvan Komandnog stola ostaje nepromijenjen.
+
+.. sreq:: Udio kategorija sa naručenim i odnos snage KoV i RV i PVO
+   :id: REQ-SW-1339
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1335, REQ-SW-1336
+
+   Issue-i #834 i #1018. Dopuna REQ-SW-1335 i REQ-SW-1336.
+
+   - Tabela kategorija cijele vojske u Naoružanju („Poeni, udjeli i broj tipova po kategoriji“) ima kolonu \ ``Udio``\  (procenat trenutnih poena) i dodatno prikazuje kolonu \ ``Udio (sa nar.)``\  — procenat po kategoriji računat sa borbenim poenima otvorenih (nepredatih) ugovora vojske.
+
+   - Na Pregledu, na ploči „Koliko vrijedi i košta“, stoji pregled snage vidova: \*\*KoV\*\* (kopnene kategorije) i \*\*RV i PVO\*\* (\ ``pvo``\ , \ ``helicopters``\ , \ ``aircraft``\ ) sa tačnim borbenim poenima, udjelima, vizuelnom trakom i odnosom \ ``KoV : RV i PVO``\  (uz vrijednosti sa naručenim kada postoje otvorene narudžbe).
+
+   - Server uz svaki ugovor isporučuje \ ``unitPoints``\  izračunat iz karakteristika proizvoda po postojećoj formuli \ ``resolveWeaponUnitPoints``\ .
+
+.. sreq:: Detaljnije vektorske ilustracije naoružanja u Nabavci
+   :id: REQ-SW-1340
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-256, REQ-SW-1332
+
+   Issue #829. Dopuna REQ-SW-256 i REQ-SW-1332. Svih 7 kategorija × 3 varijante silueta naoružanja (ukupno 21 profil) dobijaju slojevitiji tehnički prikaz unutar istog okvira \ ``viewBox="0 0 120 60"``\ : sjenka na tlu, tamniji donji dijelovi, svijetle gornje ivice, zatamnjena stakla kabina i optika, linije panela, detalji gusjenica/točkova, cijevi sa kočnicom/evakuatorom, bojeve glave i rotori. Sve boje ostaju izvedene iz tokena igre (\ ``currentColor``\  i \ ``--ui-*``\ , bez tvrdo upisanih boja) i rade u obje palete (Standardna i Roza). Male ikonice u čipovima skrivaju najsitnije linije i sjenku radi čitljivosti. Determinizam po \ ``id``\  artikla i postojeće animacije ostaju očuvani.
+
+.. sreq:: Kompaktna gornja traka Nabavke na Komandnom stolu
+   :id: REQ-SW-1342
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1304, REQ-SW-1348
+
+   Issue #828. Dopuna REQ-SW-1304. Gornja traka ekrana Nabavka (\ ``/simulations/:id/market``\ ) na Komandnom stolu sabijena je po visini: naslov, inline izbori „Kupuješ za“ i „Vojska za nabavku“ (natpis pored polja umjesto iznad), udubljena traka kase i obaveza (natpis i iznos u istom redu, minimalno 13 px) i radnje stanu u jedan kompaktan pojas. Od REQ-SW-1348 su i kartice u istom redu, pa ekran ima samo jednu traku iznad ponuda. Nijedan podatak ni radnja nisu uklonjeni, a stari prikaz izvan Komandnog stola ostaje nepromijenjen.
+
+.. sreq:: Prednosti, mane i poređenje ishoda u depeši odluke
+   :id: REQ-SW-1343
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-575
+
+   Issue #849. Dopuna REQ-SW-575 i Komandnog stola (\ ``Docs/stil/komandni-sto.md``\ ). Dosije depeše (\ ``DecisionDossier``\ ) pored naslova, predlagača i roka prikazuje poređenje trenutnog i traženog stanja (npr. doprinos \ ``100% → 94% (−6 p.p.)``\  i tražena prava za \ ``confederation_rights_demand``\ , iznos/kamatu/rate za kredite) te dva uporedna bloka \*\*„Ako prihvatiš“\*\* i \*\*„Ako odbiješ“\*\* sa jasnim prednostima (\ ``+``\ ) i manama (\ ``−``\ ) zasnovanim na stvarnim pravilima igre (npr. \ ``RELATION_DELTAS.rightsDemandAccepted = +3``\ , \ ``rightsDemandRejected = -6``\ ), uz kratku bilješku za \*\*„Kontra“\*\* kada je dostupna. Obavještenja koja se samo čitaju zadržavaju dosadašnji prikaz.
+
+.. sreq:: Komandni sto reorganizacija ekrana budžetskih preporuka KF
+   :id: REQ-SW-1347
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-878, REQ-SW-1283, REQ-SW-1344
+
+   Issue #857. Dopuna REQ-SW-878, REQ-SW-1283 i REQ-SW-1344. Na kartici „Budžetske preporuke“ Ekonomije konfederacije uklonjen je dugi opisni pasus pravila iz glavnog prikaza i premješten u sažet \ ``Tooltip``\  uz oznaku „Informativno“ u zaglavlju (nijedan podatak nije izgubljen). U okviru \ ``ConfederationEconomyDesk``\  ekran je složen bez ugniježdenih ploča i bez skrola cijele stranice: kompaktno zaglavlje sa brojačima spremnih/poslatih republika i karticama \*\*„Jednoj republici“\*\*, \*\*„Svima isto“\*\* i \*\*„Istorija“\*\* (sa aktivnim akcentnim okvirom umjesto narandžastog dugmeta), lijevo udubljeni registar republika sa doprinosom, sažetkom raspodjele, potrošnjom i statusom, a desno radni panel sa simbolima 5 kasa (\ ``KomandaSymbol``\ ), narandžastim tonom izmijenjenih polja, dvokolonskim izborom civilnih kasa i smjernice, prečicom „Kopiraj u Svima isto“ i stalno vidljivom donjom trakom sa jednom glavnom narandžastom radnjom. Svi kontrasti (uključujući \ ``--ks-los``\  na \ ``--ks-udubljeno``\ ) i obje palete boja (Standardna i Roza) prate \ ``Docs/stil/komandni-sto.md``\ .
+
+.. sreq:: Kompaktan okvir i jedna traka modula na Komandnom stolu
+   :id: REQ-SW-1348
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1284, REQ-SW-1285, REQ-SW-1292
+
+   Issue #860. Dopuna REQ-SW-1284, REQ-SW-1285 i REQ-SW-1292. Mjera je 1920 × 1080 preko cijelog ekrana. Okvir u SP-u i običnom MP-u ima dvije trake: stalne komande (60 px) i odredišta izabranog ulaza (42 px). Desni dio druge trake (DeskContext) nosi kontekst otvorenog ekrana: ime države sa punim zaglavljem, povratak, putanju dosijea i ulaz u Ustanak. Ekran zato nema svoju praznu traku, a sekcije države se nigdje ne ispisuju dva puta. GM nema drugu traku, pa isti sadržaj i sve sekcije ostaju u prvom redu ekrana. Svaki modul ispod okvira ima najviše jednu traku (ModuleBar): naslov, kartice, sažetak i radnje u jednom redu. Radni sadržaj počinje najkasnije na 166 px u Ekonomiji, 150 px na Odnosima i 156 px u Nabavci. Rat i bitka imaju dva reda, jer nose strane, stanje i kartice. Raspuštanje konfederacije je u traci Odnosa umjesto reda i kartice. Ratna soba drži mapu fronta uz odnos snaga i odluke. Kartice starijih pregleda imaju zajednički izgled. Nema uvećanja prikaza (zoom): veličine su pisane za 1920 × 1080, a najmanje slovo je 13 px. Visinu gornje trake mjeri useHudHeight i upisuje u --gs-hud-height, pa sadržaj, Depeše, mapa i bočni paneli počinju tačno ispod nje; prije mjerenja važi početna vrijednost iz CSS-a. Pravila za uske i niske ekrane su uklonjena iz stilova Komandnog stola, osim ulaznih ekrana. Prelazak na drugu svoju državu čuva sekciju i na Odnosima. Sve rute, podaci, radnje, ciljevi tutorijala, prečice i aria oznake ostaju.
+
+.. sreq:: Okrugle vrijednosti na Y-osi grafikona statistike
+   :id: REQ-SW-1352
+   :status: In Review
+   :refines: REQ-002
+
+   Issue #935. Y-osa linijskog grafikona statistike (\ ``StatisticsLineChart``\ ) koristi okrugle vrijednosti (nice ticks) umjesto jednolike podjele stvarnog raspona (npr. 2.922, 5.845, 8.767). Korak ose je uvijek oblika 1, 2 ili 5 puta stepen broja 10, a i najmanja i najveća vrijednost serija moraju stati unutar opsega [min, max]. Algoritam obrađuje pozitivne, negativne, mješovite, procentualne, male i konstantne raspone bez grešaka plutajućeg zareza i bez prikaza -0. Oznake ose koriste srpski format (tačka za hiljade, zarez za decimale) i skraćuju velike brojeve na mil. i mlrd. (npr. „2,5 mil.“), dok legenda, tooltip i tabela čuvaju tačne formatirane vrijednosti serija. Čista pomoćna logika je izdvojena u \ ``frontend/src/utils/statisticsAxisUi.js``\  i pokrivena unit testovima. Poštuju se pravila iz \ ``Docs/stil/komandni-sto.md``\  (1920 × 1080, obje palete boja, bez gubitka podataka i radnji).
+
+.. sreq:: Isto pravilo vidljivosti susjeda na kartama Središta i Pregleda države
+   :id: REQ-SW-1353
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1424, REQ-SW-1293, REQ-SW-1338
+
+   Karta na Pregledu je uklonjena (REQ-SW-1424), pa pravilo važi za kartu Središta. Issue #937. Dopuna REQ-SW-1293 i REQ-SW-1338. Obje fokusirane karte na Komandnom stolu (Središte i Država → Pregled) koriste isto pravilo vidljivosti susjeda kroz zajedničku komponentu \ ``HeadquartersMap``\  / \ ``StateMiniMap``\  i funkciju \ ``buildStateMiniMap``\ . Opcija \ ``focused: true``\  sada uključuje isti sloj magle rata (\ ``fog``\ ) na oba ekrana (\ ``wholeMap || focused``\ ), uz isto filtriranje gradova prema \ ``fog.visibleCells``\ . Zajednička CSS pravila pod \ ``.hq-map-frame``\  zamjenjuju neprozirno zatamnjenje na Središtu (\ ``fill-opacity: 1``\ ) poluprovidnim zasjenjenjem (\ ``fill: var(--ks-okvir); fill-opacity: 0.42; fill-rule: evenodd``\ ) i ujednačavaju prikaz susjednih država (\ ``.so-minimap-other``\ ) i granice vlastite države (\ ``.so-minimap-mine``\ ) za obje palete (Standardna i Roza). Izabrana država ostaje u punom krupnom kadru bez odsijecanja okolne mape koja staje u okvir, dok neotkriveni podaci (gradovi van vidokruga, tuđe jedinice, baze i bitke) ostaju skriveni na oba ekrana. Legenda na Pregledu države prikazuje stavku „Izvan vidokruga“ kada je magla aktivna. Klasični nefokusirani prikazi ostaju nepromijenjeni.
+
+.. sreq:: Učitavanje, greška i prazno stanje stranice mape u stilu Komandnog stola
+   :id: REQ-SW-1354
+   :status: In Review
+   :refines: REQ-002
+
+   Issue #864. Na stranici mape (\ ``/simulations/:simulationId/map``\ , \ ``SimulationMapPage``\ ), kada je modul \ ``map``\  u prikazu Komandni sto (\ ``desk = true``\ ), sva prijelazna stanja prije prikaza same mape — prvo učitavanje (\ ``!record``\ ), greška učitavanja (\ ``error``\ ) i partija bez mape (\ ``!record.map``\ ) — koriste \ ``StyleScope``\  sa klasom \ ``ks-pending``\  (\ ``data-ui-style="komanda"``\ ), pa se stari stil više ne miješa sa gornjim okvirom Komandnog stola. Stanje učitavanja prikazuje \ ``EntryLoadingStatus``\  („Učitavanje mape…“) bez procjene trajanja, sa \ ``prefers-reduced-motion``\  podrškom i pravilom širine ograničenim na \ ``.ks-screen.ks-pending .ks-entry-loading``\ . Greška i prazno stanje (uključujući \ ``LegacyMapCreator``\ ) koriste tokene i površine Komandnog stola u obje palete (Standardna i Roza), dok svi \ ``data-tour="page-map"``\  ciljevi, radnje (\ ``Pokušaj ponovo``\ , \ ``Napravi mapu``\ , \ ``Nazad na Središte``\ ) i klasični prikaz kada je \ ``desk = false``\  ostaju očuvani.
+
+.. sreq:: Sitne ispravke prikaza (Pauza, Završi potez, Narod, Bitka, km², Source Sans 3)
+   :id: REQ-SW-1356
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1284, REQ-SW-1285, REQ-SW-1333
+
+   Issue #876. Dopuna REQ-SW-1284, REQ-SW-1285 i REQ-SW-1333 po pravilima iz \ ``Docs/stil/komandni-sto.md``\  (obje palete Standardna i Roza, kontrast >= 4,5:1, 1920 × 1080): (1) Meni pauze (\ ``PauseMenu.jsx``\ ) rečenicu „Mrežna partija ostaje aktivna dok je meni otvoren.“ prikazuje samo u mrežnoj igri (\ ``usesReadyTurn && !autoSeat``\ ), a ne u samostalnoj igri. (2) Glavno dugme (\ ``.ui-button.variant-primary``\ , uključujući „Završi potez“ u \ ``ks-controls.css``\ ) u onemogućenom stanju pri učitavanju dobija eksplicitnu udubljenu podlogu (\ ``--ks-udubljeno``\ ), čitljiv tekst (\ ``--ks-tih``\ , kontrast > 10:1 u obje palete), isključen \ ``::before``\  sloj i bez tranzicije boje kako sivi tekst nikada ne bi ostao preko narandžaste podloge. (3) Na ekranu Država → Narod, pokazivač na skali „Indeks znanja“ (\ ``StateKnowledgeDeskBlock.jsx``\ ) prikazuje se kao neistegnut kružni element ograničen unutar trake bez odsijecanja na desnom rubu, oznake skale se uredno prelamaju bez prelivanja, a u \ ``StateKnowledgeIndex.jsx``\  tačka ostaje u granicama skale. U tabeli gradova (\ ``StatePeopleCitiesTable.jsx``\ ) flex raspored je premješten na unutrašnji \ ``div.ks-people-city-cell``\  unutar \ ``td``\  tako da se donja linija reda crta u ravni cijelog reda umjesto ispod imena grada. (4) U \ ``ks-registry.css``\ , \ ``tfoot``\  tabele \ ``.ui-table``\  dobija isto vodoravno popunjavanje (\ ``7px``\ ) kao \ ``thead``\  i \ ``tbody``\ , čime je red „Ukupno“ u tabeli gubitaka bitke poravnat sa kolonama bez pomaka od 7 px. (5) Sve korisnički vidljive oznake površine \ ``km^2``\  i \ ``km2``\  u \ ``frontend/src/``\  i \ ``backend/src/``\  (hronika, poruke validacije, prikazi država, bitaka i mira) ujednačene su na \ ``km²``\ , bez izmjene API ključeva, imena polja i kolona u bazi. (6) U \ ``base.css``\  kontrole formi (\ ``button``\ , \ ``input``\ , \ ``optgroup``\ , \ ``select``\ , \ ``textarea``\ ) nasljeđuju font (\ ``font-family: inherit``\ ), pa dugmad i polja u cijeloj igri (Narod „Za univ.“, Univerziteti, Inženjeri, Odnosi → Pregovori, Nabavka → Statistika, kartice grada, Nova igra) koriste lokalni \ ``Source Sans 3``\  umjesto sistemskog Ariala, uz očuvane naslovne fontove tamo gdje su izričito zadati.
+
+.. sreq:: Ekonomija sa karticama Novac, Obaveze, Knjiga i Konfederacija
+   :id: REQ-SW-1387
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1296, REQ-SW-1425
+
+   Issue #889. Dopuna REQ-SW-1296 na Komandnom stolu; ostale teme zadržavaju raniji raspored. „Novac“ spaja obračun i raspodjelu: ista kartica kase pokazuje stanje, promjenu i stanje poslije obračuna i udio u prilivu (REQ-SW-1425), a važeći procenat, priliv i minimum su u detalju. Upisani procenat odmah mijenja priliv i stanje na svojoj kartici, i kad zbir nije 100%; čuvanje i dalje traži 100% i zadovoljen minimum. Iznad su očekivani prilivi i dospjela plaćanja, desno detalj izabrane kase ili stavke, potvrđeni obračun i preporuka KF. „Obaveze“ su jedan spisak po roku: svaki dug i potraživanje, neplaćene rate ugovora, održavanje, plate, UN i ostalo, uz filter vrste i zbir duga; zbirne stavke se ne broje dva puta, završeni dugovi su na dnu. Dosije desno nosi sve ranije podatke i prijevremenu otplatu. Filter i izabrana stavka stoje u adresi. Stare vrijednosti view= (overview, budgets, debts, loans, obligations, upkeep, un, income, expense, contributions) vode na karticu koja je preuzela sadržaj. Članica KF vidi samo Novac i Knjigu, bez izmjena. Nacrt raspodjele preživi promjenu kartice i ima isto upozorenje pri izlasku.
+
+.. sreq:: Registar fabrika na Komandnom stolu
+   :id: REQ-SW-1388
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1292
+
+   Issue #877. Dopuna REQ-SW-1292 i registara Svijeta. Fabrike u Svijetu imaju svoju stavku u meniju igrača, registar lijevo i dosije izabrane fabrike desno; stranica se ne pomjera, a spisak klizi unutar ploče. Igrač bez filtera u adresi počinje od fabrika svojih država i prelazi na sve; GM i adresa sa filterom prikazuju sve. Pretraga, država, sortiranje, opseg i izabrana fabrika stoje u adresi. Traka modula zbraja prikazane fabrike: nivoi, radnici, profit, gubitak XP i broj fabrika koje padaju nivo. Pravo pristupa piše samo u dosijeu, ne u svakom redu. Dosije nudi otvaranje svoje fabrike u gradu i otvaranje države; povratak vodi na isti red, a grad otvoren iz registra označava Fabrike u meniju. Prazan opseg i prazan filter nude izlaz. Stare adrese (?state=, ?q=) i postojeći prikaz rade kao ranije.
+
+.. sreq:: Registar i dosije kompanija na Komandnom stolu
+   :id: REQ-SW-1389
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-172, REQ-SW-603, REQ-SW-1283
+
+   Issue #865. Dopuna REQ-SW-172, REQ-SW-603 i REQ-SW-1283. Kompanije imaju svoju stavku u meniju Svijet, registar lijevo i dosije izabrane kompanije desno; stranica se ne pomjera, a spisak i dosije klize unutar svojih ploča. Traka modula daje zbir industrije, a ploča ispod registra signale tržišta. Registar ima pretragu, filter statusa i sortiranje po svakoj koloni osim statusa. Pregled u dosijeu prikazuje misiju, tehnologiju, udjele, posljednju sjednicu uprave, ciljeve i procjenu plaćanja kupaca bez skrivenih dijelova. Izabrana firma i odjeljak su u putanji, a pretraga, status i sortiranje u upitu; adresa bez firme otvara dosije prve firme u registru, a filter koji sakrije izabranu prelazi na prvu vidljivu. Greška učitavanja jedne firme stoji u dosijeu sa ponovnim pokušajem, a registar ostaje. Igrač vidi Pregled i Proizvode; GM zadržava svih osam odjeljaka, Statistiku (?view=statistics) i Pravila tržišta (?view=policy) kao kartice trake. Stare adrese, link iz Hronike i postojeći prikaz rade kao ranije.
+
+.. sreq:: Boja promjene prati značenje, a promjena zaokružena na nulu piše bez promjene
+   :id: REQ-SW-1398
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-622, REQ-SW-1283
+
+   Issue #874. Dopuna REQ-SW-622 i REQ-SW-1283. U traci statistike Hronike (\ ``PaperFront.jsx``\ ) pad nezaposlenosti i broja aktivnih ratova boji se kao povoljan ishod (\ ``up``\ ), dok rast tih pokazatelja ostaje nepovoljan (\ ``down``\ ). Na Pregledu, Narodu i zaglavlju države (\ ``stateTrendsUi.js``\ , \ ``stateCommandHeaderUi.js``\ ) promjena koja se pri prikazanoj preciznosti zaokruži na nulu prikazuje „bez promjene“ bez strelice i bez boje smjera.
+
+.. sreq:: Kratki prelazi na dugmadima, karticama i panelima Komandnog stola
+   :id: REQ-SW-1400
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1283, REQ-SW-1284
+
+   Issue #902. Dopuna REQ-SW-1283 i REQ-SW-1284. \ ``ks-tokens.css``\  uvodi tokene trajanja: \ ``--ks-prelaz-dugme``\  (120 ms), \ ``--ks-prelaz-kartica``\  (160 ms), \ ``--ks-prelaz-panel``\  (200 ms) i \ ``--ks-prelaz-izlaz``\  (120 ms). \ ``ks-controls.css``\  animira isključivo \ ``opacity``\ , \ ``transform``\ , boju i ivicu bez čekanja na kraj animacije. Panel i dijalog ulaze pomakom od 8 px, ekrani kratkim pojavljivanjem, a sistemski \ ``prefers-reduced-motion``\  u \ ``ui-tokens.css``\  gasi sve prelaze i animacije. Pravilo je dopisano u \ ``Docs/stil/komandni-sto.md``\ .
+
+.. sreq:: Privremena debug oznaka stranice u meniju pauze
+   :id: REQ-SW-1402
+   :status: In Review
+   :refines: REQ-002
+
+   Issue #991. Na dnu glavnog ekrana menija pauze stoji oznaka otvorene stranice (putanja sa parametrima, ista koju pamti Podrška) i dugme „Kopiraj“. Ako međuspremnik nije dostupan, oznaka se izabere za Ctrl+C. Pomoć je privremena; uklanjanje se prati u #992 i počinje samo na eksplicitan zahtjev DEV-a.
+
+.. sreq:: Odbrana na jednom ekranu
+   :id: REQ-SW-1411
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1298, REQ-SW-1325, REQ-SW-1348
+
+   Issue #888. Dopuna REQ-SW-1298, REQ-SW-1325 i REQ-SW-1348. Kartice Odbrane su Pregled, Mandat, Budžeti vojski i, kad postoji, Izvan države. Pregled na jednom ekranu pokazuje kasu Vojska (stanje, priliv, troškovi sljedećeg obračuna podijeljeni na održavanje, rate i plate, stanje poslije obračuna), manjak opreme, ministra, mandat i posljednjih pet odluka; otvorene odluke resora stoje iznad ministra. Manjak je zbir po kategoriji za sve vojske, umanjen za Rezervu i naručeno te iste vojske, a red se otvara po vojsci. Glavna radnja „Naruči“ vodi na tržište za vojsku sa najvećim manjkom i vraća u Odbranu. Uz prazno mjesto stoji „Imenuj“; bez kandidata je zaključano sa stvarnim razlogom, a za vršioca dužnosti piše šta donosi imenovanje. Potrošnja, Izvještaj i Istorija su detalji u desnoj koloni: \ ``defenseView=spending``\ , \ ``report``\  i \ ``history``\  otvaraju Pregled sa tim detaljem, a \ ``directive``\  i \ ``candidate``\  rade kao ranije. Nesačuvan nacrt mandata ostaje pri prelasku između kartica. Bez prava uređivanja nema dugmadi „Naruči“, „Imenuj“ i „Uredi“, a podaci ostaju. Manjak čita samo vlasnik države.
+
+.. sreq:: Zvuk igre
+   :id: REQ-SW-1413
+   :status: In Review
+   :refines: REQ-002
+
+   Issue #900. Pet zvukova: klik glavne radnje, potpis (ugovor, sporazum, mir, ulaganje), nova depeša, kraj poteza i objava rata. Potpis i objava rata se čuju kad server potvrdi radnju; predlog koji čeka drugog igrača ćuti. Nova stavka spiska „Za ovaj potez“ daje jedan zvuk ma koliko ih stiglo, a novi rat moje države bubanj. Zvuk počinje tek poslije prvog klika ili tastera. Isti zvuk se ne ponavlja češće od 80 ms, a objava rata od 8 s. Kartica pregledača u pozadini ćuti, osim što novi potez u Mrežnoj igri javlja sat. Podešavanja imaju klizač „Zvuk“ od 0 do 100 u koracima od 10, na početku 50; promjena pusti klik kao probu, Enter isključuje i vraća, izbor se pamti, a oštećen zapis vraća 50. Datoteke su napravljene računom (\ ``frontend/scripts/generateSounds.mjs``\ ), licenca je CC0, zajedno su manje od 300 kB i rade bez interneta. Greška u učitavanju utiša samo taj zvuk. Svaka informacija iz zvuka postoji i na ekranu.
+
+.. sreq:: Vidljiva promjena podataka
+   :id: REQ-SW-1414
+   :status: In Review
+   :refines: REQ-002
+
+   Issue #903. Kasa u gornjoj traci se odbroji do nove vrijednosti za najviše 600 ms; tačna vrijednost je odmah u DOM-u za čitač ekrana. Red zajedničke tabele zasvijetli jednom za 800 ms kad se poslije radnje ili poteza promijeni neki njegov prikazan broj. Traka popune i traka odnosa klize 300 ms do nove vrijednosti, a odnos prelazi preko sredine bez skoka. Prvo učitavanje, promjena filtera, perioda ili nacrta i promjena izabrane države se ne animiraju, a red se ne označava kad je zaokružena vrijednost ista. Brze uzastopne promjene završavaju na tačnoj vrijednosti. Poslije poteza ekran se ponovo montira, pa se prikazane vrijednosti pamte 15 s i pokret kreće od njih. Dok obrada, prikaz poteza, Hronika ili izvještaj pokrivaju igru, pokret čeka. \ ``prefers-reduced-motion``\  odmah prikazuje kraj. Radnja nikad ne čeka animaciju.
+
+.. sreq:: Bogatiji prelazi kartica, prozora i depeša
+   :id: REQ-SW-1415
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1400
+
+   Issue #1003. Dopuna REQ-SW-1400. Linija ispod izabrane kartice klizi do nove za 160 ms u glavnom meniju, traci modula i dosijeu. Sadržaj kartice ulazi iz smjera kretanja, sa pomakom do 12 px; pomaka nema kad bi otvorio vodoravni klizač. Dijalog, ladica depeša, meni pauze i spisak u gornjoj traci izlaze za 120 ms. Prozor je tada već zatvoren, a fokus vraćen: ostaje samo slika koju ne vide čitač ekrana, klik ni provjere otvorenog prozora. Zamjena jednog prozora drugim nema sliku starog. Hronika i izvještaj poteza se zatvaraju odmah, jer na njih čeka sljedeći ekran. Redovi depeša ulaze jedan za drugim, zajedno do 300 ms, a brojač depeša poskoči kad poraste. Prvi prikaz ekrana ne pokreće liniju ni smjer. Trajanja su ista kao tokeni \ ``--ks-prelaz-*``\ , a \ ``prefers-reduced-motion``\  gasi sve, i u CSS-u i u JavaScriptu.
+
+.. sreq:: Tok novca i kase kao kartice u Novcu
+   :id: REQ-SW-1425
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1387, REQ-SW-1396, REQ-SW-1419
+
+   Issue #1013. Dopuna REQ-SW-1387, REQ-SW-1396 i REQ-SW-1419. „Novac“ počinje slikom toka: očekivani prilivi lijevo, kase u sredini, dospjela plaćanja desno. Debljina trake je iznos, u istoj razmjeri u cijeloj slici, a najveća stavka je prva. Zbir traka jednak je prilivima i plaćanjima iz računice u traci modula. Priliv se dijeli po procentima, i u nacrtu, a plaćanje ide iz kase koja ga plaća; ulaganja ministara se dijele po resoru. Procjene su označene riječju i isprekidanom, bljeđom trakom, a potvrđeni obračun ostaje na svojoj ploči. Izbor stavke ili kase ističe njene trake i otvara detalj desno. Ispod je svaka kasa kartica u svojoj stalnoj boji: stanje, promjena, stanje poslije obračuna, koliko poteza može da plaća obaveze i udio u prilivu (klizač, broj i brava). Stanje poslije obračuna uključuje planirana ulaganja ministra, ali najviše onoliko koliko kasi ostane poslije obaveza, pa je zbir važećih kasa isti kao u računici. Kasa kojoj ne staje ima crveni okvir, znak „!“ i iznos koji nedostaje, i na kartici i u toku. Važeći udio i minimum su u detalju kase. Red za čuvanje raspodjele je uvijek vidljiv na dnu. Stranica se ne pomjera, a sa mnogo stavki klizi samo ploča.
+
+.. sreq:: Obaveze razdvojene na sljedeći obračun i kasnije
+   :id: REQ-SW-1427
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1387
+
+   Issue #1014. Dopuna REQ-SW-1387. Spisak „Obaveze“ ima dijelove: „Plaća se u sljedećem obračunu“, „Kasnije“, „Nama stiže u sljedećem obračunu“ i „Završeno“. Naslov dijela nosi zbir. Zbir prvog dijela jednak je dospjelim plaćanjima u Novcu i u računici modula, pa sadrži i planirana ulaganja ministara, zaostale rate i popust na reparacije. Procjena je označena sa ≈. Kasnije rate su poredane po potezu u kojem dospijevaju. Potraživanja ne ulaze u zbir plaćanja, a završeni dugovi su na dnu. Filter vrste radi u svim dijelovima; tada prvi dio pokazuje zbir vrste i ukupan iznos. Prazan dio se ne prikazuje, osim prvog.
+
+.. sreq:: Obaveza kao službeni dokument na papiru
+   :id: REQ-SW-1428
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1387, REQ-SW-1427
+
+   Issue #1015. Dopuna REQ-SW-1387 i REQ-SW-1427. Detalj izabrane obaveze je dokument na papiru Hronike: zaglavlje sa državom i nadležnim ministarstvom, broj i datum, predmet, tekst, podaci, zbir i potpis. Isti obrazac imaju održavanje, plate, dug, potraživanje, rata ugovora, plaćanja UN i planirana ulaganja ministara. Potpisuje nosilac nadležne funkcije u vladi, a kad je mjesto prazno, vršilac dužnosti. Održavanje vojske se čita kao izvještaj: ukupan iznos, tri najskuplje stavke rečenicom, pa zbirovi po kategoriji, spremnosti i vojsci. Puna tabela naoružanja sa filterom otvara se u prozoru. Radnje (prijevremena otplata, otvaranje ugovora, Knjiga) su dugmad ispod papira i uvijek su vidljive, a dug dokument klizi na ploči. Papir je isti u obje palete, sa slovima od najmanje 13 px. Odgovor GET finances dobija polje ministers (funkcija i ime nosioca).
+
+.. sreq:: Muzika u pozadini
+   :id: REQ-SW-1429
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1413
+
+   Issue #1009. Dopuna REQ-SW-1413. Numere iz spiska (\ ``frontend/src/utils/musicTracks.js``\ ) smjenjuju se blagim prelazom od 2,5 s. U ratu moje države svira ozbiljnija numera, a u miru i van partije mirnija; bez numere za to raspoloženje svira ostatak spiska. Muzika kreće tek poslije prvog klika ili tastera, ne prekida se pri promjeni ekrana i učitava samo numeru koja se svira. Tiša je od zvukova radnji. Kartica pregledača u pozadini pauzira muziku, a povratak nastavlja istu numeru. Podešavanja imaju klizač „Muzika“ od 0 do 100 u koracima od 10, na početku 30, odvojen od „Zvuk“, i „Sljedeća numera“ sa nazivom one koja svira. Izbor se pamti, a isključena muzika ostaje isključena. Numera koja se ne učita se preskače. Prva numera poslije pokretanja ili promjene raspoloženja je nasumična. Datoteke idu uz igru i rade bez interneta. Igra ima četiri mirne i tri ratne numere iz igre 0 A.D. (Wildfire Games, CC BY-SA 3.0); „Sljedeća numera“ prikazuje naslov i autora, a licenca, izvor i izmjene su u \ ``frontend/public/music/LICENSE.md``\ . Uz prazan spisak Podešavanja nemaju stavke muzike.
+
+.. sreq:: Kvačice i ijekavica u svim tekstovima, Hronici i nazivima mapa
+   :id: REQ-SW-1437
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1233, REQ-SW-1239
+
+   Issue #873. Dopuna REQ-SW-1233 i REQ-SW-1239. Svaki tekst koji igrač vidi ima č, ć, š, ž i đ i ijekavski oblik: stavke obračuna, pregovori, poruke servera, izvještaji ministara i generala, Hronika, opisi opcija i ekrani. Države, gradovi, vojske, nacije i opisi na ugrađenim mapama imaju ispravne nazive (Mađarska, Kraljevina Grčka, Paraćin, Uroševac), a iste nazive imaju i izvori iz kojih se mape prave. Već započete partije zadržavaju nazive država i gradova i ranije upisane zapise, jer ih je igrač mogao promijeniti i jer se na njih pozivaju sačuvani tekstovi; novi zapisi u njima su sa kvačicama. Ranije sačuvane prijave Podrške i dalje se čitaju. Pretraga u svim spiskovima ne razlikuje kvačice: „nis“ i „Niš“ daju isti rezultat. Automatska provjera čita sav tekst iz izvora i pada kada se riječ koja u igri postoji sa kvačicama negdje napiše bez njih, kao i kada se pojavi ekavski oblik.
+
+.. sreq:: Nova igra: izbor države na karti, težina početka i kratak uvod
+   :id: REQ-SW-1438
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-569, REQ-SW-579, REQ-SW-961
+
+   Issue #884. Dopuna REQ-SW-569, REQ-SW-579 i REQ-SW-961. Kartice načina igre koriste cijeli ekran, a „Beta“ je mala oznaka uz naslov. U Samostalnoj igri država se bira klikom na karti scenarija ili dugmetom ispod nje; sljedeći klik na izabranu konfederaciju bira njenu republiku. Desno su težina, polazno stanje (stanovništvo, teritorija, gradovi, kasa, vojska, nacionalnost), susjedi sa odnosom i prvi cilj. Težina (Lako, Srednje, Teško) je zbir poena iz podataka scenarija, a svaki poen ima napisan razlog: znatno jači susjedi (ljudstvo vojski, pa stanovništvo, pa početna kasa, prema prvom podatku koji imaju sve države), loši odnosi sa susjedima, prazna ili mala početna kasa u odnosu na prosjek scenarija, republike koje su nezadovoljne ili kasnije traže nezavisnost i republika bez svoje vojske. Susjedi se čitaju sa karte. Bez karte ili bez podatka o snazi ocjene nema, pa ekran radi i za korisničke mape. Prvi cilj je najvažniji cilj scenarija za početnu godinu; mapa bez ciljeva dobija opšti prvi korak. Korak Scenarij se preskače kada je moguć samo jedan scenarij; povratak ga pokazuje. „Vodi ovu državu“ otvara pregled sa kratkim uvodom, a „Započni odmah“ pravi partiju sa imenom i godinom scenarija, pa partija počinje u najviše četiri klika od glavnog menija. Mrežna igra zadržava raspodjelu država po igračima.
+
+.. sreq:: Ploča visoka koliko i njen sadržaj
+   :id: REQ-SW-1443
+   :status: In Review
+   :refines: REQ-002
+
+   Issue #898. Ploča „Komandnog stola“ visoka je koliko i njen sadržaj, a najviše koliko i red u kojem stoji. Dug registar i dalje zauzima cijeli red i pomjera se unutar ploče, a stranica nema svoj skrol. Mapa, grafikon razvoja i strana novina rastu sa pločom, pa imaju oznaku is-fill i zadržavaju cijeli red. Ploče u istom redu poravnate su po vrhu, a dvije ploče jedna ispod druge stoje jedna uz drugu. Pravilo stoji samo u ks-layout.css i nijedan ekran nema svoj izuzetak. Prazan registar ratova nudi jednu radnju: „Očisti pretragu“ dok je pretraga upisana, a inače „Vidi prijetnje“ ako igrač ima svoju državu.
+
+.. sreq:: Tutorijal jednom, a poslije znak „?“ uz ekran
+   :id: REQ-SW-1446
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-682, REQ-SW-1090, REQ-SW-1310
+
+   Issue #908. Dopuna REQ-SW-682, REQ-SW-1090 i REQ-SW-1310. Ponuda tutorijala se pamti čim se prikaže, pa se u istoj partiji više ne otvara sama, bez obzira na to kako je zatvorena. Uz naziv otvorenog ekrana stoji znak „?“: na Središtu uz ime države, na mapi u traci alata, a drugdje uz izabrano odredište druge trake. Znak ne dodaje novi red. GM ima isti znak u gornjoj traci, jer njegovi ekrani nemaju drugu traku. Klik ili Enter objašnjava samo otvoreni ekran: koraci obilaska koji pripadaju njemu, bez menija, trake i drugih ekrana. Sekcije države imaju svoja kratka objašnjenja. Objašnjenje ne mijenja ekran ni karticu, ne dira napredak obilaska, zatvara se bez potvrde i vraća fokus na znak. Ekran bez objašnjenja nema ni znak. Cijeli obilazak ostaje u meniju Pauza. Započet ili preskočen obilazak odatle se nastavlja od koraka na kojem je stao, a „Tutorijal ispočetka“ ga vraća na početak; sam se ne otvara. Korak obilaska za „Šta se promijenilo kod mene“ ponovo pokazuje na svoju traku.
+
+.. sreq:: Skala odnosa i republike u jednom redu
+   :id: REQ-SW-1450
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1285, REQ-SW-1364, REQ-SW-654
+
+   Issue #915. Dopuna REQ-SW-1285, REQ-SW-1364 i REQ-SW-654. Odjeljak Odnos u dosijeu ima skalu od −100 do +100 preko cijele širine, sa pet nivoa odnosa. Granice i nazivi nivoa se čitaju iz zajedničkih pravila. Puni znak je sadašnja vrijednost, a prazan vrijednost sljedećeg poteza iz postojeće procjene servera. Obje vrijednosti, nivo i rastojanje do susjednih nivoa pišu i tekstom, a čitač ekrana ih dobija uz skalu. Uz skalu piše da o sporazumu odlučuje vlada druge države i da tačnog praga nema. Ispod skale ostaje spisak razloga promjene. U registru, kad su prikazane sve države bez pretrage, dvije ili više republika konfederacije su jedan red sa brojem, brojem zahtjeva koji čekaju i najnižim odnosom. Red se otvara klikom ili tastaturom, a stanje je u adresi i ne mijenja otvoreni dosije. Republika koja čeka odgovor, koja je u ratu ili ima povod za rat i republika koja je izabrana vide se i kad je red sklopljen. Mala traka u registru ostaje.
+
+.. sreq:: Dosije rata: jedna tabela i tok rata
+   :id: REQ-SW-1451
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-958, REQ-SW-1348
+
+   Issue #917. Dopuna REQ-SW-958 i REQ-SW-1348. Kartica Pregled rata u Komandnom stolu počinje tokom rata: posljednjih osam bitaka redom, sa stranom koja je pobijedila, datumom i vezom do bitke. Ranije bitke su u Arhivi. Bitka na frontu pokazuje i prenesenu teritoriju, a bitka susreta ne, jer zemlju tada prenosi kretanje jedinica. Zato uz tok piše koliko zvanične zemlje druge strane svaka strana drži na mapi, računajući i članice konfederacija u ratu. Isti broj koristi činjenica Teritorija u zaglavlju aktivnog rata. Rat bez bitaka ima objašnjenje umjesto toka. Ispod je jedna tabela gubitaka: strana A lijevo, kategorija u sredini, strana B desno, sa komadima i poenima obje strane, zbirom i trakom odnosa poena u svakom redu. Manji gubitak je podebljan i čitač ekrana ga imenuje. Iznad kolona su učesnici svake strane sa vrstom, brojem vojski, datumima, izlaskom i gubicima, zatim UN mandat i gubici UN kontingenta. Boje strana su političke boje država sa mape. Prikaz van Komandnog stola se ne mijenja.
+
+.. sreq:: Karta bitke na radijusu i naziv „Ko je bliži porazu“
+   :id: REQ-SW-1452
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-360, REQ-SW-627, REQ-SW-490
+
+   Issue #918. Dopuna REQ-SW-360, REQ-SW-627 i REQ-SW-490. Karta u ratnoj sobi se otvara na bitci: krug radijusa iz pravila partije zauzima oko 60% visine karte, a najviše koliko dozvoljava najveće uvećanje mape. Bitka je u sredini kadra, pa je cijela vidljiva i uz ivicu svijeta. Jedinice van bitke su prigušene, a mogu se izabrati kao i sada. Ikonica te bitke se ne crta preko učesnika, a njen radijus je istaknutiji. Karta bitke pamti svoj nivo jedinica, odvojeno od glavne mape, i kreće od bataljona. Jedinice istog polja na njoj stoje razmaknute. Ploča snage se zove „Ko je bliži porazu“, a ispod piše na koliko početne snage koja strana gubi. Pragovi dolaze iz pravila te bitke i mogu biti različiti za napad i odbranu. Glavna mapa se ne mijenja.
+
+.. sreq:: Koraci odluka na ekranu obrade
+   :id: REQ-SW-1454
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-666
+
+   Issue #904. Dopuna REQ-SW-666. Dok traje faza „Odluke“, ekran obrade piše koja se grupa obrađuje: nabavka i kompanije, vlade i budžeti, odbrana i generali, pa diplomatija. Server javlja korak kad grupa počne, redom kojim se zaista izvršava, pa prikaz ne ide unazad. Stanje partije nosi samo ključ koraka (processingStep), bez imena država i odluka. Javljanje je upis u memoriju, bez upita u bazu i bez češćeg pitanja sa klijenta. Poslije 10 sekundi stoji „Veliki svijet, obrada traje duže.“ Mjesto za oba reda je zauzeto od početka, a čitač ekrana ih ne izgovara.
+
+.. sreq:: Naslovna priča Hronike prema igraču
+   :id: REQ-SW-1455
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1379
+
+   Issue #907. Dopuna REQ-SW-1379. Zapis izdanja je isti za sve igrače. U prikazu na naslovnu ide najvažnija priča o igraču: ona koja pominje njegovu državu ili rat u kojem je ta država učestvovala. Prvobitna glavna vijest ostaje na naslovnoj, prva ispod nje, a nijedna vijest ne nestaje. Ako priče o igraču nema, ili je glavna vijest već o njemu, ostaje sadašnji naslov; isto važi za upravljanje svim državama. Ispod glavne priče stoji najviše jedna radnja: „Otvori pregovor“ dok u tom ratu teče pregovor, „Pogledaj rat“ dok igrač ratuje, ili „Otvori odnose“ za diplomatsku vijest iz posljednjeg izdanja, ako druga država postoji. Server uz pročitano izdanje šalje sadašnje stanje tih predmeta (subjects), van zapisa u bazi. Bez tog podatka i za staro izdanje list se čita bez radnje.
+
+.. sreq:: Veličina teksta i otvaranje Hronike u Podešavanjima
+   :id: REQ-SW-1456
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-959
+
+   Issue #909. Dopuna REQ-SW-959. Podešavanja, iz glavnog menija i iz Pauze, dobijaju dva izbora. „Veličina teksta“ je normalna ili veća (1,1 puta): sva slova u pikselima množe se sa --ks-slovo, a novine se odmah prelome ponovo. Izuzetak je traka Nabavke, čija slova ostaju normalna, jer bi iznosi bili odsječeni. Uz veća slova stranica nema skrola, a natpisi nisu odsječeni na 1920 x 1080. „Hronika poslije poteza“ je „Otvori sama“ ili „Samo obavijesti“: tada se novine ne otvaraju, nego stiže jedno obavještenje sa naslovom i vezom na izdanje, a izvještaj poteza slijedi odmah. Oba izbora važe odmah i pamte se na računaru; oštećen zapis vraća normalna slova i samostalno otvaranje. Izbor za kretanje se ne vraća.
+
+.. sreq:: Biblioteka partija: moja država, kasa i sadašnja karta
+   :id: REQ-SW-1460
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-960, REQ-SW-961
+
+   Issue #922. Dopuna REQ-SW-960 i REQ-SW-961. Spisak partija i detalj prikazuju moju državu, datum u igri, potez, kasu i vrijeme posljednjeg igranja. Moja država je ona koju je igrač posljednju vodio, inače prva. U Mrežnoj igri se zna tek kad ovaj računar ima sjedište, a prije toga piše da se igrač bira pri ulasku. U Samostalnoj igri nema uloge ni imena igrača, a dugme je „Nastavi“. Detalj pokazuje sadašnje vlasništvo na cijeloj mapi sa istaknutom mojom državom i njenim članicama. Ta karta se učitava samo za izabranu partiju kad se izbor smiri; do tada stoji početna karta scenarija sa natpisom, a ako partija nema mapu, početna karta ili neutralan pregled ostaju. Podaci svih partija stižu jednim upitom za igrače i države. Stara partija bez igrača ili države prikazuje samo ono što ima. Pretraga obuhvata i ime države. Pri kreiranju Samostalne igre predlaže se ime po državi i početnoj godini bez skraćenice, npr. „Jugoslavija 1945“; predlog prati izbor dok igrač ne upiše svoje ime.
+
+.. sreq:: Editor mapa na Komandnom stolu
+   :id: REQ-SW-1461
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1060, REQ-SW-1061
+
+   Issue #882. Dopuna REQ-SW-1060 i REQ-SW-1061; kod razlike u izgledu važi ovaj zahtjev, a pravila čuvanja, prepreka, tastature i izlaza ostaju ista. Editor je modul „Ulaz · Editor mapa“ i početno se prikazuje u Komandnom stolu; stari prikaz ostaje iza razvojnog prekidača. Na 1920 × 1080 stranica nema skrol ni u jednom koraku, u obje palete i sa većim slovima; pomjera se samo spisak ili obrazac unutar svoje ploče. Gornja traka je jedna. Lijevo su koraci i svojstva mape, u sredini karta koraka, a desno alati ili izabrani predmet. Korak Države je tabela svih država (tip, budžet, teritorija i da li su podaci popunjeni) sa obrascem izabrane države. Koraci Nacionalnosti i Scenario imaju spisak država i članica sa pretragom, kratkim opisom onoga što je već zadato i malom kartom na kojoj se država takođe bira; uređuje se samo izabrana. Izbor države ostaje isti pri prelasku između ta tri koraka, a poslije brisanja prelazi na susjednu. Sve radnje, prečice i podaci sa popisa u Docs/analysis/ui-ux-2.18/16-editor-mapa.md postoje i u novom prikazu. Način crtanja mape i format sačuvane mape se ne mijenjaju: mapa sačuvana iz starog prikaza otvara se bez nesačuvanih izmjena i čuva bez razlike.
+
+.. sreq:: Uređene siluete naoružanja
+   :id: REQ-SW-1464
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-256, REQ-SW-1332, REQ-SW-1340
+
+   Issue #1083. Dopuna REQ-SW-256, REQ-SW-1332 i REQ-SW-1340. Svih 21 silueta (7 kategorija × 3 varijante) je nacrtano ponovo unutar istog okvira \ ``viewBox="0 0 120 60"``\ , sa prepoznatljivim dijelovima: drveni kundak i okvir puške, gusjenice sa člancima i točkovima, kupola, raketni lanser, radar, rotori i podvješene rakete. Vozila, helikopteri i avioni gledaju udesno. Trup ima preliv i tanku tamnu ivicu, a boje su zagasitije i izvedene samo iz tokena igre, pa rade u obje palete. Slika je veća u redu registra, u detalju ponude i u zaglavlju zahtjeva i pregovora. Mala ikonica nema sitnih linija ni sjenke. Izbor varijante po artiklu, animacije i poštovanje \ ``prefers-reduced-motion``\  ostaju isti.
+
+.. sreq:: Komandni sto je jedini stil, bez izbora prikaza
+   :id: REQ-SW-1471
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1283, REQ-SW-1285
+
+   Issue #1106. Dopuna REQ-SW-1283 i REQ-SW-1285. Igra ima jedan interfejs, Komandni sto, i ne nudi izbor prikaza ni igraču ni na razvojnoj stranici /dev/ui. Ranije sačuvan izbor u pregledaču (armiskop.uiModules) se ne čita. Stil stoji na <body> (data-ui-style="komanda"), pa ga imaju ekran, okvir, prozori, ladice i poruke u svim modovima igre. Igrač i dalje bira samo paletu boja: Standardna ili Roza.
+
+.. sreq:: Stari prikazi Atlas i Štab uklonjeni iz koda i stilova
+   :id: REQ-SW-1472
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-951, REQ-SW-1471, REQ-SW-1285
+
+   Issue #1107. Zamjenjuje varijante iz REQ-SW-951 i dopunjuje REQ-SW-1471. Komponente, stilovi i tokeni starih prikaza ne postoje u kodu; tokeni su na :root u ks-tokens.css. GM Središte, kartice države koje otvara GM, pločice izabrane jedinice, baze i legende na mapi, mirovni sporazumi i prozori vojske koriste Komandni sto. GM na svakoj stranici ima istu gornju traku kao u REQ-SW-1285, a lijevi meni ne postoji. Podaci, adrese, dozvole i radnje ostaju isti. Test provjerava da u kodu nema imena starih varijanti, izbora prikaza ni grananja po stilu.
+
+.. sreq:: Karta na Središtu ostaje dok se nova učitava
+   :id: REQ-SW-1475
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-954, REQ-SW-1405
+
+   Issue #1108. Dopuna REQ-SW-954 i REQ-SW-1405. Kad se na kraju poteza ili poslije isteka obriše dijeljeni zapis mape, Središte zadržava posljednju kartu iste partije i sjedišta dok nova ne stigne. Dok nijedna karta nije stigla, piše da se učitava. Poruka „Partija nema mapu“ se prikazuje samo kad je server to odgovorio. Karta drugog sjedišta se ne prenosi.
+
+.. sreq:: Sadašnji ministar uz kandidate
+   :id: REQ-SW-1476
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-624
+
+   Issue #1094. Dopuna REQ-SW-624. Kad se mijenja ministar ili premijer, iznad kandidata stoji sadašnji nosilac: ime, perk i nivo, snaga na funkciji, šta daje državi, od kog poteza je na funkciji i kada ide u penziju. Raspored i skala trake snage su isti kao kod kandidata. Red ostaje vidljiv dok se lista pomjera. Prazno mjesto nema ovaj red.
+
+.. sreq:: Konfederacija kao kartica Odnosa
+   :id: REQ-SW-1477
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1364, REQ-SW-673
+
+   Issue #1104. Dopuna REQ-SW-1364 i REQ-SW-673. Konfederacija i njene članice u Odnosima imaju stalnu karticu Konfederacija umjesto dugmeta koje mijenja sadržaj kartice Države. Na konfederaciji je lijevo isti registar kao na kartici Države: članica sa bojom, zahtjev i rok, želja za nezavisnošću, odnos prema KF i doprinos. Registar se sortira zaglavljem i filtrira na članice koje traže odgovor, separatističke i lojalne; izbor, filter i sortiranje su u adresi. Zahtjev koji prvi ističe je prvi. Filter ne zatvara dosije izabrane članice. Stare adrese \ ``panel=confederation``\  rade.
+
+.. sreq:: Infrastruktura i važni trenuci na grafikonu razvoja
+   :id: REQ-SW-1480
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-622, REQ-SW-1424
+
+   Issue #1098. Dopuna REQ-SW-622 i REQ-SW-1424. Pregled države ima i pokazatelj „Infrastruktura“: prosječan nivo gradova, sa jednom decimalom, trendom i grafikonom. Sadašnja vrijednost se računa isto kao snimak poteza. Grafikon „Razvoj države“ uz vladu, mir i teritoriju imenuje i početak i kraj rata, ulazak i izlazak iz rata, primirje, ustanak, egzil, promjene saveza, glasanje o nezavisnosti, ujedinjenje, novo ime, novu prijestonicu i sankcije UN. Kad nema mjesta za sve natpise, rat i mir imaju prednost, zatim država, teritorija i vlada. Događaj bez natpisa ostaje kao tačka i u opisu poteza.
+
+.. sreq:: Upozorenje da isti perk već postoji u vladi
+   :id: REQ-SW-1482
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-624, REQ-SW-1476
+
+   Issue #1113. Dopuna REQ-SW-624 i REQ-SW-1476. Isti perk dva člana vlade se ne sabira, važi samo jači. Kad kandidat za premijera ili ministra daje bonus koji neko u vladi već daje, uz njega piše ko ga daje, na kojoj funkciji, koliki mu je nivo i bonus, i koliki bi bonus bio poslije imenovanja, ili da se neće povećati.

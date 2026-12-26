@@ -1,0 +1,380 @@
+REQ-007 · Sledeci potez
+=======================
+
+.. req:: Sledeci potez
+   :id: REQ-007
+   :status: In Review
+   :layout: zahtjev
+
+   Kada korisnik klikne na dugme "Sledeci potez", aplikacija treba da izvrsi sledece radnje:
+
+   - Uveca budzet svake drzave za 2 \* broj teritorija koje drzava posjeduje
+
+   - Izracuna poene za svaku drzavu i vojnu jedinicu koji definisu snagu drzave odnosno jedinice
+
+   - Uvecava se godina simulacije za 3 mjeseca
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Sledeci potez simulacije kroz API i UI akciju
+   :id: REQ-SW-020
+   :status: Finished
+   :refines: REQ-007
+   :pominje: REQ-SW-024
+
+   Implementirati backend endpoint POST /api/simulations/:simulationId/next-turn i frontend akciju dugmeta "Sledeci potez" na pocetnoj stranici simulacije. Svaki potez mora da: uveca budzet drzava za 2 \* broj njihovih teritorija, primeni transfer budzeta clanica ka konfederaciji prema procentima clanstva (na deo budzeta dobijen u tom potezu), primeni starosno uslovljenu degradaciju performansi i cene po pravilima REQ-SW-024, obradi aktivne kreditne rate medjudrzavnih zajmova i da pomeri datum simulacije unapred za 3 meseca uz pravilno prelivanje godine.
+
+.. sreq:: Porez i prihod fabrika u sledecem potezu
+   :id: REQ-SW-114
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-113, REQ-SW-124
+
+   U sledecem potezu, posle postojecih budzetskih mutacija (prihod od teritorija, konfederacije, krediti, reparacije, UN taksa, MMF), svaka drzava dobija porez od svojih gradova: 1 EUR po nezaposlenom i 2 EUR po zaposlenom stanovniku, plus profit fabrika (REQ-SW-113). Profit fabrike je srazmeran popunjenosti radnih mesta: planirani profit je kapacitet x 1.5 EUR, a stvarni radnici x 1.5 EUR, pa fabrika sa 90% radnika donosi 90% planiranog profita. Stranica grada na kartici fabrike prikazuje popunjenost i planirani profit kada fabrika nema dovoljno radnika, a pokazatelj prihoda grada planirani profit fabrika grada; tabela svih fabrika uz profit prikazuje procenat popunjenosti. Detalj fabrike na stranici grada jasno navodi pravilo: profit je oznacen bojom upozorenja i uz njega stoji "X% od punih ...", a napomena ispod pokazatelja kaze da je popunjeno X% radnih mesta pa fabrika daje X% punog profita, koliko radnika nedostaje i koliko profita se gubi po potezu, i da inzenjeri racionalizacije smanjuju broj potrebnih radnika (isti ljudi popunjavaju veci deo fabrike); puna fabrika ima napomenu da daje pun profit. Lista fabrika grada uz profit nepopunjene fabrike prikazuje "X% punog", a pravila fabrika navode primer 600 od 1.000 radnika = 60% profita. Sa racionalizacijom R radna mesta su kapacitet x (1 - R), a profit racuna radnike kao radnici / (1 - R) (najvise kapacitet). Obracun koristi stanovnistvo i nivo fabrika pre promena tog poteza. Porez gradova i profit fabrika ulaze u bruto prihod poteza drzave (REQ-SW-124), koji je osnovica doprinosa clanica konfederaciji i UN takse. Po gradu se cuvaju porez i profit fabrika poslednjeg poteza.
+
+.. sreq:: Stanovnistvo sveta - smrtnost, rodjenja i raspodela po infrastrukturi
+   :id: REQ-SW-115
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-123, REQ-SW-113, REQ-SW-209, REQ-SW-642
+
+   Posle obracuna poreza, u svakom gradu umire round(0.6% stanovnika). U demografskom obracunu broj rodjenih sveta je zbir umrlih po gradovima plus 0,1% stanovnistva pre obracuna, zaokruzeno na ceo broj. Svet sa stanovnicima dobija najmanje jednog dodatnog stanovnika. Pojedinacni gradovi i drzave mogu gubiti stanovnistvo. Rodjeni se rasporedjuju na sve gradove sveta srazmerno tezini (infrastruktura / 100)^2 \* faktor zaposlenosti \* sqrt(max(stanovnici, 100)), metodom najveceg ostatka, bez obzira na drzavu. Ako su sve tezine nula, rodjeni se dele srazmerno stanovnistvu. Faktor zaposlenosti je 1 - 0.75 \* (stopa nezaposlenosti / 100) (0% nezaposlenih x1, 100% nezaposlenih x0.25), racunat na stanju grada pre promena tog poteza. Stranica grada prikazuje ukupnu privlacnost za nove stanovnike (infrastruktura x zaposlenost). Zatim slede migracije unutar drzave (REQ-SW-123). Zatim infrastruktura svakog grada prirodno opada 2% trenutne vrednosti, a fabrike gube XP po REQ-SW-113. Po gradu se cuvaju rodjeni i umrli poslednjeg poteza, a po potezu zapis sveta (stanovnistvo pre, rodjeni, umrli, stopa, porez, profit fabrika) u simulation\_economy\_turns. Umrli se oduzimaju srazmerno nacionalnom sastavu grada, a rodjeni se dijele po shemi rodjenih grada (REQ-SW-209, REQ-SW-642).
+
+.. sreq:: Snimci stanja drzava i vojski po potezu
+   :id: REQ-SW-120
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-124
+
+   Za svaki potez simulacije cuva se snimak svake drzave (osim UN entiteta): teritorija (km2), broj stanovnika (zbir gradova), budzet, bruto prihod poteza (kolona income, REQ-SW-124; upisuje se u snimak upravo zavrsenog poteza tokom obracuna sledeceg poteza, a za konfederaciju su to doprinosi koje je primila od clanica; potezi pre uvodjenja kolone imaju NULL), ukupni poeni vojske i po kategoriji naoruzanja broj komada i poeni (poeni komada = (napad + 0.8 \* odbrana + 0.3 \* helti) / 3). Konfederacija dobija teritoriju i stanovnike clanica i poene svojih vojski i vojski clanica, a budzet sopstveni. Za svaku vojsku cuvaju se ukupni poeni i poeni/broj komada po kategoriji. Snimak je jedan red po drzavi (vojsci) i potezu (simulation\_state\_turn\_stats, simulation\_army\_turn\_stats); upisuje se (prepisuje) samo kao zavrsno stanje poteza, neposredno pre obracuna sledeceg poteza u istoj transakciji. Citanje statistike ne upisuje snimke i vraca samo zavrsene poteze (turn\_number manji od trenutnog poteza simulacije); trenutni, nezavrseni potez se ne prikazuje, a stari snimci trenutnog poteza se zanemaruju. Postojece simulacije nemaju istoriju pre uvodjenja snimaka; prvi snimak nastaje pri sledecem potezu. Brisanje drzave ili vojske brise i njene snimke.
+
+.. sreq:: Migracije stanovnika izmedju gradova iste drzave
+   :id: REQ-SW-123
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-115, REQ-SW-130, REQ-SW-131, REQ-SW-209, REQ-SW-210
+
+   Svaki sledeci potez, posle smrtnosti i rodjenja (REQ-SW-115), stanovnici se sele izmedju gradova iste drzave (nikad izmedju drzava; drzava sa jednim gradom nema migracije). Koristi se nezaposlenost gradova pre promena tog poteza. Prosek drzave je (zbir nezaposlenih / zbir stanovnika) x 100. Iz svakog grada cija je stopa nezaposlenosti bar 5 procentnih poena iznad proseka drzave odlazi floor(2% nezaposlenih tog grada). Odseljeni se rasporedjuju na gradove iste drzave ciji je procenat nezaposlenih ispod proseka, srazmerno (prosek - stopa grada) x broj stanovnika, metodom najveceg ostatka; ako takvih gradova nema, niko se ne seli. Okupirani gradovi (REQ-SW-130) ne ucestvuju u ovoj migraciji; za njih vazi iseljavanje okupacije (REQ-SW-131). Zbir migracija u drzavi je uvek 0, pa se stanovnistvo drzave i sveta menja samo rodjenima i umrlima. Pravila su u shared/economy migrationPolicy. Po gradu se cuva neto migracija poslednjeg poteza (simulation\_cities.last\_migration), a po potezu ukupan broj odseljenih (simulation\_economy\_turns.migrants). Stranica grada u pokazatelju "Prethodni potez" prikazuje promenu stanovnika ukljucujuci migraciju i rodjene / umrle / migraciju posebno. Kolona "Promena (pret. potez)" u tabeli gradova (kartica Gradovi i stranica drzave) je rodjeni - umrli + neto migracija (polje lastChange iz backenda), a prelaz misem prikazuje rodjene / umrle / migraciju. Postojece baze dobijaju nove kolone sa vrednoscu 0. Odseljeni zadrzavaju nacionalnost (REQ-SW-209). Pored ove selidbe postoji i svetska selidba izmedju drzava (REQ-SW-210).
+
+.. sreq:: Hronika - dogadjaji poteza i dogadjaji van poteza
+   :id: REQ-SW-238
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-243, REQ-SW-272
+
+   Posle svakog poteza aplikacija sakuplja dogadjaje za hroniku iz stanja simulacije: zavrsene bitke (ishod i prenos teritorije), izvestaje sa bojista i stanje u ratovima sa borbama (REQ-SW-243), objavljene ratove, zavrsene ratove (unistena strana, izgubljena teritorija, obostrano unistenje), potpisane mirovne sporazume, ustanke i UN dogadjaje (REQ-SW-272). Dogadjaji koji su se desili izmedju dva poteza (objava rata, mir, ustanak, UN) ulaze u izdanje narednog poteza. Svaki dogadjaj ima tip, kategoriju (rat, ekonomija, industrija, politika, UN, rekord), vaznost 0-100, aktere i podatke, i jedinstven kljuc u simulaciji, pa se isti dogadjaj nikad ne objavljuje dva puta. Dogadjaji se cuvaju u tabeli simulation\_chronicle\_events uz broj poteza izdanja.
+
+.. sreq:: Hronika - detektori promena
+   :id: REQ-SW-239
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-279
+
+   Uz svako izdanje cuva se snimak sveta (drzave: budzet, teritorija, stanovnici, poeni vojske, prihod poslednjeg poteza, BDP po stanovniku, indeks znanja, nezaposlenost, glavni grad; gradovi: okupiranost, stanovnici; najvisi nivo fabrike; svetski pokazatelji). Novo izdanje poredi trenutni snimak sa snimkom prethodnog izdanja i pravi dogadjaje: promena prvog mesta na tabeli budzeta, teritorije, poena vojske, stanovnistva, prihoda, BDP-a po stanovniku i indeksa znanja (REQ-SW-279); stanovnistvo drzave preslo okrugli prag (100 000, 250 000, 500 000, milion, 2.5 miliona, 5 miliona, 10 miliona, ...) navise ili nanize; nezaposlenost drzave u odnosu na svetski prosek (REQ- SW-279); budzet drzave presao u minus; grad okupiran ili oslobodjen (spojeno po okupatoru kada ih je vise); premesten glavni grad; novi najveci grad sveta, nova drzava sa najmanjom nezaposlenoscu i novi rekordni nivo fabrike. Ulazak u top 3 i promena prihoda za 20% nisu vesti. Konfederacije i UN ne ulaze u tabele i pragove. Prvo izdanje simulacije nema detektore, jer nema prethodnog snimka.
+
+.. sreq:: Hronika - izdanje, izbor vesti i traka statistika
+   :id: REQ-SW-240
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-276, REQ-SW-280
+
+   Izdanje poteza nastaje posle commit-a obracuna (kao sjednica uprave kompanija); greska u generisanju ne rusi potez, a izdanje koje nedostaje generise se pri prvom citanju. Dogadjaji se rangiraju po vaznosti, pa po vecoj vrednosti, pa po kljucu (deterministicki): glavna vest je najvaznija, zatim do 8 sporednih vesti (najvise 3 iz iste rubrike) i do 16 kratkih vesti (REQ-SW-276, REQ-SW-280). Traka statistika prikazuje svetsko stanovnistvo, svetsku nezaposlenost, broj aktivnih ratova, ukupne poene vojski i UN trezor, svaku sa promenom od prethodnog izdanja. Izdanje se cuva u simulation\_chronicle\_editions (potez, datum, naslov, vesti, statistike, snimak). API: GET /simulations/:id/chronicle/editions (lista sa filterima q, category, stateId, year), GET .../chronicle/editions/latest i GET .../chronicle/editions/:turn. Hronika je javna i u multiplayeru (samo citanje).
+
+.. sreq:: Hronika - tekst vesti
+   :id: REQ-SW-241
+   :status: In Review
+   :refines: REQ-007
+
+   Tekst vesti nastaje iz sablona po tipu dogadjaja, bez jezickog modela; svaki tip ima vise varijanti, a varijanta se bira deterministicki iz simulacije, poteza i kljuca dogadjaja. Procenti (nezaposlenost, udeo cilja, kamata) se ispisuju zaokruzeni na jednu decimalu. Vest ima naslov u rečeničnom slogu, kratak tekst i veze na stranice entiteta (drzava, grad, rat, bitka, UN). Ton je neutralan (svetska stampa). Svaki novcani iznos (budzet, prihod, BDP po stanovniku, krediti, ulaganja, ugovori, cene, reparacije, trezor UN) ispisuje se sa oznakom valute "EUR", kao u korisnickom interfejsu. Naslovi i uvodne rečenice navode aktera, događaj i poznatu posljedicu kada je ima (#759). Kategorije naoruzanja se ispisuju srpskim nazivima (npr. "Oklopna vozila"), nikad internim kljucem.
+
+.. sreq:: Hronika - iskacuci prozor i arhiva
+   :id: REQ-SW-242
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-1379
+
+   Posle izvrsenog poteza otvara se prozor "Hronika" sa novinskom stranom poslednjeg izdanja: glavna vest, sporedne vesti, kratke vesti i traka statistika, uz kartice Svet, Ratovi, Ekonomija, Industrija, Politika i UN, i Rekordi; u multiplayeru postoji i kartica "Moje drzave" (vesti sa vezom na drzave igraca), a prozor se otvara kada igrac posle novog poteza ucita stranicu. Procitano izdanje se pamti u pregledacu (po simulaciji i igracu), pa se prozor ne otvara ponovo za isto izdanje. Meni simulacije ima stavku "Hronika" sa arhivom: lista izdanja po potezima sa pretragom i filterima po kategoriji, drzavi i godini, i prikaz izabranog izdanja. U multiplayeru veze ka tudjim drzavama ostaju tekst bez linka. Izgled lista, rubrike kao kartice iznad papira i listanje strana su u REQ-SW-1379.
+
+.. sreq:: Hronika - ratni izvestaji sa fronta
+   :id: REQ-SW-243
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-840
+
+   Umesto zbirne vesti o krugovima po ratu, hronika za svaku bitku sa odigranim krugom u potezu objavljuje izvestaj sa bojista: napadac i branilac (bez pomeraja fronta, vidi REQ-SW-840), vazdusna i kopnena snaga strana i prevlast u vazduhu, gubici obe strane u ovom krugu (broj jedinica i poeni) i najvise izgubljena oruzja. Za svaki aktivni rat sa borbama u potezu objavljuje se pregled stanja u ratu: trajanje u potezima, broj aktivnih i zavrsenih bitaka, teritorijalni bilans strana (zavrsene bitke i trenutni polozaj fronta aktivnih bitaka), gubici strana u potezu i od pocetka rata, i ocena ko je u prednosti. Kada se bitka zavrsi ili rat okonca u istom potezu, izvestaj se pripaja vesti o zavrsetku (bez dupliranja). Vest moze imati listu detalja (stavke ispod teksta). Izdanje cuva sve ratne vesti poteza u rubrici "Front" bez ogranicenja broja, pa kartica "Ratovi" prikazuje sve izvestaje, a naslovna strana i dalje bira po vaznosti.
+
+.. sreq:: Trziste rada i seljenje inzenjera
+   :id: REQ-SW-247
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-261
+
+   Privlacnost fabrike je (10 x nivo + 0,1 x popunjenost%) / (1 + n + n\_iste), gde je n broj inzenjera u fabrici, a n\_iste broj inzenjera iste vestine. Posao traze nezaposleni i zaposleni sa bar 4 poteza u fabrici kojima nova fabrika daje bar 1,5 puta vecu privlacnost (sansa za prelazak min(30%, 20% x (odnos - 1))). Prednost imaju visi nivo, pa raniji diplomci. Inzenjer bira samo fabrike drzave u kojoj radi; okupirane fabrike su iskljucene. Kada fabrika promeni vlasnika ili se zatvori, inzenjeri gube posao, osim drzavljana novog vlasnika. Iz drzave ciji je BDP po stanovniku ispod 75% svetskog proseka ili indeks znanja ispod 50% svetskog proseka (REQ-SW-261) inzenjer sa bar 4 poteza u drzavi seli se u bogatiju ili obrazovaniju drzavu (veci indeks znanja) cija je najbolja ponuda, pomnozena mnoziocem znanja cilja, bar 2 puta veca od privlacnosti posla kod kuce (sansa 25% za nezaposlene, 10% za zaposlene).
+
+.. sreq:: Korak poteza - obrazovanje
+   :id: REQ-SW-248
+   :status: In Review
+   :refines: REQ-007
+
+   Pri sledecem potezu, posle obracuna prihoda i promena ekonomije, izvrsava se korak obrazovanja: naplata odrzavanja i pad XP-a univerziteta, penzionisanje, diplomci, gubitak posla, trziste rada, seljenje i XP iskustva inzenjera. Za svaku drzavu se upisuje zbir poteza (odrzavanje, diplomci, penzije, iseljeni, doseljeni, najbolji nivo diplomca, broj inzenjera).
+
+.. sreq:: Hronika - vesti o obrazovanju
+   :id: REQ-SW-251
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-284
+
+   Hronika objavljuje vesti o diplomcu generacije (najvisi pocetni nivo u potezu, link na inzenjera), univerzitetima otvorenim u prethodnom potezu (jedna vest po drzavi, vaznost 55 - iznad vesti o kupovini naoruzanja), odlivu mozgova (bar 2 iseljena inzenjera iz drzave u potezu), sa linkovima na drzavu, grad i stranicu inzenjera. Talas penzionisanja nije vest. Rekord inzenjera i nivoi univerziteta definise REQ-SW-284.
+
+.. sreq:: Evidencija rashoda drzave po potezu
+   :id: REQ-SW-262
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-266
+
+   Svaki izdatak iz budzeta drzave knjizi se u tabelu simulation\_state\_turn\_expenses (simulation\_id, state\_id, turn\_number, category, amount; jedan red po drzavi, potezu i kategoriji, iznos se sabira). Kategorije su stabilni kljucevi iz shared/economy (stateExpensePolicy): weapon\_procurement (uplata pri potpisu, rate i ranija uplata ugovora o nabavci), weapon\_purchase (kupovina naoruzanja od druge drzave), weapon\_modernization, army\_upkeep (odrzavanje naoruzanja, REQ-SW-266), infrastructure\_investment (grad i grupno ulaganje drzave), factory\_investment (izgradnja i ulaganje u fabrike), university\_investment (izgradnja i ulaganje u univerzitete), university\_upkeep, un\_tax, un\_fine, un\_contribution (dobrovoljna uplata UN), imf\_loan\_repayment, state\_credit\_repayment, budget\_transfer (poklon ili kredit drugoj drzavi), confederation\_contribution, war\_reparations, peace\_tribute i peace\_payment (jednokratna isplata iz mirovnog sporazuma). Izdatak se knjizi u potez koji je u toku u trenutku placanja: placanja obracuna poteza (doprinos konfederaciji, rate kredita, reparacije, danak, UN taksa i kazna, rata MMF kredita, odrzavanje univerziteta i naoruzanja) pripadaju potezu koji se zatvara, a rate ugovora o nabavci koje se placaju posle pomeranja poteza pripadaju novom potezu. Akcije igraca knjize se samo ako je budzet stvarno umanjen; nepoznata kategorija se odbija, a iznos 0 se ne knjizi. Kolona simulations.expense\_ledger\_since\_turn pamti prvi potez sa evidencijom: simulacije starije od tabele dobijaju potez u toku pri uvodjenju, a nove simulacije evidenciju od pocetka. Kategorije su svrstane u 5 grupa za prikaz: Vojska (nabavka, kupovina, modernizacija, odrzavanje naoruzanja), Razvoj (infrastruktura, fabrike, univerziteti i njihovo odrzavanje), Otplata dugova (MMF i krediti drzava), Spoljne obaveze (transferi, doprinos konfederaciji, reparacije, danak, isplate iz mira) i UN (taksa, kazne, dobrovoljne uplate). Zajednicka pravila knjiga rashoda i prihoda su u shared/economy/stateLedgerPolicy.js.
+
+.. sreq:: Hronika - UN vesti (clanstvo, rezolucije, MMF)
+   :id: REQ-SW-272
+   :status: In Review
+   :refines: REQ-007
+
+   Hronika objavljuje UN dogadjaje iz perioda od prethodnog poteza (kategorija UN, rubrika "Politika i UN"): (1) ulazak drzave u UN i izlazak iz UN (istupanje ili iskljucenje) sa brojem clanica posle promene - vaznost 100, iznad svih ostalih dogadjaja (najvise 85), pa je takav dogadjaj uvek glavna vest izdanja; (2) zahtev za prijem u UN i odbijen prijem; (3) predlozena rezolucija (predlagac, na koga se odnosi, mandat UN vojske za stranu u ratu, ukidanje ranije rezolucije); predlog koji je odlucen u istom periodu objavljuje se samo kao ishod glasanja; (4) usvojena i odbijena rezolucija sa ishodom glasanja (glasovi za i protiv); vaznost raste za mere protiv drzave i mandat UN vojske; (5) samo odobren MMF kredit: isplacen drzavi ili odobren ali neisplacen zbog praznog trezora UN (iznos, kamata, broj rata, rezolucija); otplata MMF kredita nije vest. Vesti imaju veze ka drzavi, ratu i stranici UN.
+
+.. sreq:: Hronika - prosireni detektori promena drzava i gradova
+   :id: REQ-SW-274
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-239
+
+   Pored detektora iz REQ-SW-239, hronika poredi snimke i objavljuje: promenu teritorije drzave za bar 5% (dobitak ili gubitak, rubrika "Politika i UN"); izlazak budzeta iz minusa (promena budzeta u procentima nije vest); rast ili pad poena vojske za bar 500 poena ili za bar 8% (vaznost raste sa promenom); i grad koji je presao okrugao prag stanovnistva (25 000, 50 000, 100 000, 250 000, 500 000, milion, 2.5 miliona, 5 miliona) navise ili nanize. Nema vesti o promeni stanovnistva drzave bez prelaska praga. Vesti o promenama imaju listu detalja (pre, posle, promena) u okviru "U brojkama".
+
+.. sreq:: Hronika - vesti iz industrije i vojne nabavke
+   :id: REQ-SW-275
+   :status: In Review
+   :refines: REQ-007
+
+   Snimak sveta cuva i stanje industrije: kompanije (ime, status healthy/caution/crisis, povucen kredit), aktivne proizvode (ime, kategorija, kompanija) i najveci ID ugovora o nabavci. Novo izdanje objavljuje: kompaniju koja je usla u krizu i kompaniju koja je izasla iz krize; nove proizvode na trzistu (jedna vest za ceo potez, proizvodi grupisani po kompaniji u detaljima); i ugovore o nabavci potpisane od prethodnog izdanja (ID veci od zapamcenog), spojene u jednu vest po drzavi kupcu sa brojem ugovora, ukupnom vrednoscu i najvecim ugovorima u detaljima (kompanija, proizvod, kolicina, vrednost); vaznost raste sa vrednoscu (20 + 2 x log10 vrednosti, najvise 35), tako da je kupovina naoruzanja nizeg prioriteta od otvaranja univerziteta. Povuceni proizvodi nisu vest. Vesti su u rubrici "Industrija" i imaju veze ka drzavi i stranici kompanije. Stari snimak bez podataka o industriji ne daje ove vesti.
+
+.. sreq:: Hronika - obim izdanja
+   :id: REQ-SW-276
+   :status: In Review
+   :refines: REQ-007
+
+   Naslovna strana prikazuje glavnu vest, do 8 sporednih i do 16 kratkih vesti, a vesti koje nisu stale na naslovnu cuvaju se u polju "more" izdanja, pa rubrike i pretraga arhive obuhvataju sve vesti poteza. Nema stalnih pregleda koji se objavljuju u svakom izdanju bez obzira na dogadjaje (ekonomski pregled, tabela moci i vojni pregled su uklonjeni); jedine vesti svakog poteza su najveci rast poteza iz REQ- SW-279. Poteza bez ijednog dogadjaja naslov je "MIRAN POTEZ U SVETU".
+
+.. sreq:: Hronika - vojne vesti
+   :id: REQ-SW-277
+   :status: In Review
+   :refines: REQ-007
+
+   Snimak drzave cuva arsenal po kategorijama oruzja (komada i poeni) i broj vojski. Hronika objavljuje (rubrika "Ratovi", osim lidera roda koji je u "Rekordima"): rast i pad poena vojske po pravilu iz REQ- SW-274 (bar 500 poena ili bar 8%); jacanje arsenala - kategorije u kojima je broj komada porastao za bar 5 i bar 20%, ili koje drzava dobija prvi put (naslov "dobija prve"), jedna vest po drzavi sa detaljima pre/posle po kategoriji; gubitak arsenala po istom pravilu nanize (borbe, prodaja ili rashodovanje); formiranje nove i rasformiranje vojske (promena broja vojski); i novog lidera po poenima u svakoj kategoriji oruzja (tenkovi, avioni, PVO, ...). Stari snimak bez arsenala ne daje vesti o promenama arsenala.
+
+.. sreq:: Hronika - vesti o fabrikama, kreditima, trgovini oruzjem i ulaganjima
+   :id: REQ-SW-278
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-262, REQ-SW-265, REQ-SW-285
+
+   Snimak sveta cuva svaku fabriku (ime, nivo, grad, drzava), kredit (povucen dug) svake kompanije i najveci ID transfera izmedju drzava. Novo izdanje objavljuje, jedna vest po drzavi sa listom do 5 fabrika (ime, grad, nivo): izgradjene fabrike i fabrike koje su nestale (promena nivoa fabrike nije vest). Kompanija koja uzme kredit (prvo zaduzenje ili rast duga za bar 50%) i koja ga potpuno vrati. Kredit izmedju drzava (davalac, primalac, iznos, kamata, broj rata) i bespovratni transfer; otplata kredita izmedju drzava nije vest. Iz knjiga prihoda i rashoda zatvorenog poteza (REQ-SW-262, REQ-SW-265): za ulaganja u fabrike, u infrastrukturu i u univerzitete po jedna vest o najvecem ulaganju poteza (drzava i iznos, uz ukupan iznos u svetu i broj drzava); za modernizaciju naoruzanja ista vest samo kada je najvece ulaganje bar 10% budzeta te drzave sa pocetka poteza; i vest o trgovini oruzjem izmedju drzava (najveci kupci i prodavci; osnovna vaznost 25). Vaznost raste sa iznosom. Vesti o fabrikama, kreditima kompanija i ulaganju u fabrike su u rubrici "Industrija". Pojedinacna fabrika sa najvecim ulaganjem je posebna vest (REQ-SW-285). Stari snimak bez ovih podataka ne daje vesti o promenama.
+
+.. sreq:: Hronika - najveci rast poteza, lideri kategorija i nezaposlenost prema proseku
+   :id: REQ-SW-279
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-280
+
+   U svakom izdanju koje ima prethodni snimak objavljuje se, za svaku od kategorija, drzava sa najvecim rastom u potezu (samo kada je rast veci od nule): najvise ulozila u vojsku (rast poena vojske, rubrika "Ratovi"), najveci rast prihoda, najveci rast BDP-a po stanovniku i najveci skok indeksa znanja (rubrika "Ekonomija"), sa vrednoscu pre, posle i rastom. Promena vodece drzave objavljuje se za budzet, teritoriju, poene vojske, stanovnistvo, prihod, BDP po stanovniku i indeks znanja; vaznost je 70 za teritoriju, vojsku i stanovnistvo, a 50 za budzet, prihod, BDP po stanovniku i indeks znanja (cesto se smenjuju). Ulazak u top 3 nije vest. Najveci rast vojske poteza spaja se u vest o jacanju vojske iste drzave (REQ-SW-280). U rubrici "Rekordi" objavljuje se i nova drzava sa najmanjom nezaposlenoscu na svetu. Nezaposlenost nema fiksne pragove: vest nastaje kada drzava predje ispod polovine svetskog proseka nezaposlenosti ili iznad dvostrukog svetskog proseka (prethodno stanje se meri prema proseku prethodnog snimka), uz prikaz svetskog proseka.
+
+.. sreq:: Hronika - uredjivacka pravila naslovne strane
+   :id: REQ-SW-280
+   :status: In Review
+   :refines: REQ-007
+
+   Pri sklapanju izdanja: (1) medju 8 sporednih vesti najvise 3 su iz iste rubrike, a visak prelazi u kratke vesti; (2) pri istoj vaznosti prednost ima veca vrednost dogadjaja (ukupna vrednost, iznos, promena, km2, vrednost, kolicina), pa tek onda kljuc; (3) najveci rast vojske poteza za drzavu koja vec ima vest o jacanju vojske spaja se u tu vest (recenica "To je najveci rast vojske u svetu ovog poteza"); (4) serije: vest istog tipa za istu drzavu ili kompaniju (i istu metriku) koja se ponavlja treci ili vise poteza zaredom dobija +10 vaznosti i recenicu "Ovo je N. potez zaredom" (bez izvestaja sa bojista, pregleda rata, godisnjica rata i najkrvavije bitke); (5) uvodnik navodi druge teme zastupljene među glavnim člancima i izostavlja se kad ih nema (#759). Nova rubrika "Industrija" sadrzi vesti o kompanijama, proizvodima, ugovorima, fabrikama, kreditima kompanija i trzistu naoruzanja.
+
+.. sreq:: Hronika - primirje, ulazak i izlazak iz rata, godisnjice, najkrvavija bitka
+   :id: REQ-SW-281
+   :status: In Review
+   :refines: REQ-007
+
+   Hronika objavljuje: primirje (sporazum tipa ceasefire, trajanje i potez do kog vazi, vaznost 60, rubrika "Politika i UN") i istek primirja u ratu koji traje (vaznost 50, "Ratovi"); uslove svakog mira i primirja u detaljima vesti (reparacije sa iznosom i brojem rata, ustupanje i vracanje teritorije, izlazak iz konfederacije); ulazak drzave u vec zapocet rat (strana i protivnik, vaznost 65); izlazak ucesnika iz rata koji se nastavlja, kada izlazak nije deo mirovnog sporazuma (vaznost 55); godisnjicu aktivnog rata svake 4 poteza (vaznost 35 + 2 po godini, najvise 45); i najkrvaviju bitku poteza (najveci zbir izgubljenih poena obe strane, samo kada je u potezu bilo bar dve bitke sa gubicima; vaznost 45, gubici po strani u detaljima).
+
+.. sreq:: Hronika - trziste naoruzanja
+   :id: REQ-SW-282
+   :status: In Review
+   :refines: REQ-007
+
+   Snimak industrije cuva kapacitet aktivnih proizvodnih linija po kompaniji i kategoriji, poslednju statistiku trzista po kategoriji (prosecna cena, zalihe, kapacitet, narudzbe na cekanju) i najveci ID isporuke. Hronika (rubrika "Industrija") objavljuje: nestasicu u kategoriji (narudzbe na cekanju vece od zaliha i kapaciteta jednog poteza, vaznost 40); skok prosecne cene kategorije za bar 15% (35); novog najveceg proizvodjaca kategorije po kapacitetu linija (40); postojecu kompaniju koja otvara proizvodnju u novoj kategoriji (35); i najvecu isporuku naoruzanja od prethodnog izdanja (drzava, kompanija, proizvod, vrsta naoruzanja srpskim nazivom, kolicina, vrednost u EUR i cena po komadu u detaljima; 25). Stari snimak bez ovih podataka ne daje vesti.
+
+.. sreq:: Hronika - politicke promene u snimku sveta
+   :id: REQ-SW-283
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-643
+
+   Snimak sveta cuva clanice konfederacija, dug drzava (aktivni krediti drugih drzava i MMF-a), ratne reparacije sa statusom, aktivne UN sankcije (embargo na trgovinu oruzjem, finansijske sankcije), najbolje rangiranog inzenjera, nivoe univerziteta i za svaki grad vecinsku nacionalnost, njen udeo i broj stanovnika drugih naroda. Hronika objavljuje: vladu u egzilu (obicna drzava izgubila posljednju kontrolisanu celiju mape, vaznost 80, Issue #126); osnivanje (70), pristupanje (60), napustanje (60) i raspustanje (65) konfederacije; uvodjenje (55) i ukidanje (45) UN sankcija; potpuno isplacene ratne reparacije (35); prazan trezor UN (40); i promenu vecinske nacionalnosti grada (40; imena iz kataloga, polje snimka majorityNationality) i ujedinjenje drzava (90, REQ-SW-643), koje nije vlada u egzilu. Reparacije se uvek placaju po rati, pa vest o kasnjenju ne postoji; UN nema novcane kazne.
+
+.. sreq:: Hronika - ekonomske serije, migracije i rekordi svih vremena
+   :id: REQ-SW-284
+   :status: In Review
+   :refines: REQ-007
+
+   Snimak drzave cuva broj poteza zaredom sa budzetom u minusu i sa padom prihoda, a snimak sveta najvecu vrednost ikad za budzet, poene vojske i prihod jedne drzave. Hronika objavljuje: finansijsku krizu (budzet treci potez zaredom u minusu, vaznost 55); ekonomski pad (prihod pada treci potez zaredom, 40); prezaduzenost (dug veci od budzeta i prihoda poteza zajedno, pri prelasku granice, 45); talas migracija (najveca promena broja stanovnika drugih naroda u drzavi, bar 5 000 ili 2% stanovnistva, bez drzava kojima su se menjali gradovi; 35); rekord svih vremena kada svetski maksimum predje novu okruglu granicu 1, 2, 5 x 10^n (rubrika "Rekordi", 40); novi najvisi nivo inzenjera u svetu ("Rekordi", 35); i univerzitet koji dostigne nivo 5, 10, 15... (30).
+
+.. sreq:: Hronika - fabrika sa najvecim ulaganjem poteza
+   :id: REQ-SW-285
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-278
+
+   Svako ulaganje u fabriku (iz grada ili ulaganje drzave u sve fabrike) upisuje se u tabelu simulation\_factory\_investments: fabrika, potez u toku, iznos i iskustvo (XP) fabrike pre i posle ulaganja. Novo izdanje iz zatvorenog poteza sabira ulaganja po fabrici i objavljuje zasebnu vest u rubrici "Industrija" o fabrici sa najvecim ukupnim ulaganjem: ime fabrike, grad, drzava, iznos u EUR, nivo pre prvog i posle poslednjeg ulaganja u potezu i dobijeno iskustvo. Naslov naglasava prelazak na visi nivo kada se nivo promenio. Vaznost je 30 plus do 12 po velicini iznosa, plus 5 ako je fabrika porasla za nivo. Vest postoji pored vesti o drzavi koja je najvise ulozila u fabrike (REQ-SW-278). Ulaganja pre uvodjenja tabele ne daju ovu vest.
+
+.. sreq:: Hronika - jedinice koje su presle u aktivni sastav
+   :id: REQ-SW-302
+   :status: In Review
+   :refines: REQ-007
+
+   Snimak hronike cuva grupe u rezervnom sastavu (military.formations: groupId -> reserve \| entering \| leaving). Sledece izdanje za svaku grupu iz prethodnog snimka koja i dalje postoji, a vise nije rezervni sastav, belezi da je presla u aktivni sastav i objavljuje jednu vest po drzavi ("Aktivirane jedinice" / "... vraca jedinice u aktivni sastav", kategorija rat) sa spiskom jedinica i vojske kojoj pripadaju (najvise 12, ostatak kao "... i jos N"), linkom na drzavu i linkovima na vojske.
+
+.. sreq:: Hronika - veca vaznost ratnih vesti dok traje rat
+   :id: REQ-SW-305
+   :status: In Review
+   :refines: REQ-007
+
+   Pri sklapanju izdanja hronike, ako u simulaciji postoji bar jedan aktivan rat (activeWars iz snimka sveta tog poteza), svaka vest rubrike Ratovi (kategorija war) i svaka vest o ugovorima za nabavku naoruzanja (arms\_contracts) dobija +15 vaznosti, posle bonusa za uzastopne vesti a pre cuvanja. Tako ratne vesti i nabavke cesce postaju glavna ili sporedna vest na naslovnoj nego u miru. U miru se vaznost ne menja, a ostala uredjivacka pravila (najvise 3 sporedne vesti iz iste rubrike) vaze nepromenjena.
+
+.. sreq:: Hronika - ceo tekst usvojene UN rezolucije u vesti
+   :id: REQ-SW-315
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-272, REQ-SW-1379
+
+   Vest hronike o usvojenoj UN rezoluciji (REQ-SW-272) nosi ceo tekst rezolucije, sacuvan u payload-u dogadjaja u trenutku usvajanja: broj, naslov, predlagac, opis koji je predlagac napisao, datum odluke (mesec i godina igre), ishod glasanja i sve odredbe, napisane obicnim recenicama i grupisane u odeljke: Odnos prema ranijim rezolucijama (ukida / zamenjuje rezoluciju br. N), Obaveze clanica (ogranicenja vojske, teritorije, komada po kategoriji), Ogranicenja (embargo, UN taksa), Sankcije clanici koja prekrsi obavezu, Mere (ulazak u rat sa ishodom po clanici, ekonomska pomoc, zabrana ulaska u rat, embargo na trgovinu oruzjem, finansijske sankcije) i Mandat UN vojske. Isto pravilo doneto za vise clanica pise se kao jedan clan sa spiskom clanica; iznosi su u EUR, kategorije srpskim nazivima. U novinama se tekst prikazuje kao zvanicni dokument UN unutar vesti: zaglavlje (amblem, "Ujedinjene nacije - Generalna skupstina", "Rezolucija br. N", naslov), uvod "Generalna skupstina, na predlog drzave X, usvaja sledecu rezoluciju:" sa opisom kao citatom, clanovi numerisani redom kroz sve odeljke ("Clan 1.") i podnozje sa glasovima i datumom; rezolucija bez odredbi prikazuje se kao izjava clanica. Dokument je uvijek ceo otvoren na stranama "Nastavci i dokumenti" (REQ-SW-1379), a clanak pokazuje broj strane na kojoj je. Pretraga arhive hronike pretrazuje i tekst rezolucije. Izdanja i dogadjaji sacuvani pre ove izmene ostaju bez teksta rezolucije.
+
+.. sreq:: Hronika - imenovanja u vladi, mandatar i sastav vlade
+   :id: REQ-SW-316
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-308, REQ-SW-777
+
+   Snimak hronike (politics.governments) cuva sastav vlade svake drzave (REQ-SW-308): po funkciji inzenjer, ime, nivo, perk i nivo perka. Poredjenjem sa prethodnim snimkom hronika objavljuje (kategorija Politika): (1) novi premijer - vest da je imenovan za mandatara (vaznost 62) sa prethodnim premijerom ako ga je bilo, brojem popunjenih ministarstava i celim spiskom vlade (premijer pa svih 7 ministarstava redom, za svako ime, nivo i perk ili "upraznjeno", sa oznakom "novo" za funkcije popunjene u ovom periodu); ostale promene ministara iste drzave ulaze u tu vest; (2) premijer otisao bez naslednika (vaznost 45); (3) potvrđena rekonstrukcija vlade (REQ-SW-777) daje jednu vijest sa cijelim sastavom i oznakama novih ministara. Redovno popunjavanje i prirodno pražnjenje resora nisu zasebne vijesti. Arhiva postojećih vijesti zadržava stari format. Tekst je rodno neutralan. Prvi snimak posle uvodjenja ove funkcije samo belezi stanje (postojece vlade ne izlaze kao nova imenovanja). U novinama se sastav vlade prikazuje kao okvir "Sastav vlade" unutar vesti.
+
+.. sreq:: Izolacija faza posle upisa poteza
+   :id: REQ-SW-455
+   :status: In Review
+   :refines: REQ-007
+
+   Posle upisa obracuna poteza svaka faza (tenderi, sjednica uprave, nasljednik premijera, premijer, ministar finansija, ministar odbrane, generali, rat i mir, spoljni i unutrasnji ministri, hronika) se izvrsava zasebno: greska jedne faze se upisuje u log, a ostale faze se izvrsavaju i zahtjev vraca vec upisanu simulaciju.
+
+.. sreq:: Hronika - konfederacija kao jedna vojna sila
+   :id: REQ-SW-468
+   :status: In Review
+   :refines: REQ-007
+
+   Snimak hronike ukljucuje konfederaciju (npr. SFRJ) kao jednu vojnu silu: poeni vojske, arsenal po kategorijama i broj vojski su zbir zajednicke vojske konfederacije i vojski clanica. Clanicama se vojni podaci u snimku nuliraju jer su vec uracunati u konfederaciju (nema dvostrukog brojanja, ni u ukupnoj vojnoj moci sveta). Ekonomske metrike (budzet, teritorija, stanovnistvo, prihod, BDP, znanje, nezaposlenost) konfederacija nema u snimku i one ostaju po clanicama. Tako vesti o vodstvu po vojnoj moci, rekordima, rastu vojske i vodstvu po kategorijama naoruzanja vide i vojsku konfederacije.
+
+.. sreq:: Zastita od dvostrukog obracuna poteza
+   :id: REQ-SW-520
+   :status: In Review
+   :refines: REQ-007
+
+   Obracun sledeceg poteza (upis poteza i sve AI faze posle njega) izvrsava se najvise jednom istovremeno po simulaciji; drugi zahtev dok obracun traje dobija 409 turn\_in\_progress. Predlog obracuna bitaka vraca trenutni broj poteza (turnNumber), a frontend ga salje kao expectedTurnNumber; ako se trenutni potez razlikuje, server odbija zahtev sa 409 turn\_already\_processed i ne obracunava novi potez. Upis datuma/poteza u bazi je uslovljen trenutnim turn\_number (CAS): drugi upis istog poteza ne mijenja red i baca turn\_already\_processed. Multiplayer "svi spremni" salje expectedTurnNumber trenutnog poteza. Frontend drzi modulsku i ref zastitu po simulaciji, ignorise drugi klik u nizu (dblclick detail>1) i na 409 samo osvezava simulaciju umesto da ponavlja zahtev.
+
+.. sreq:: Ishod rata za nezavisnost u Hronici
+   :id: REQ-SW-768
+   :status: In Review
+   :refines: REQ-007
+
+   Issue #121. Vijest o trajnom miru navodi status republike. Hronika prikazuje po jednu vezu za svaku drzavu, bitku ili rat u vijesti. Izdanje partije 253 za potez 110 ponovo se generise nakon ponistenja pogresnog sporazuma 16.
+
+.. sreq:: Bitka ne pomera front - bez pomeraja u vijestima, prikazu i tumacenju
+   :id: REQ-SW-840
+   :status: In Review
+   :refines: REQ-007
+
+   Bitka je dodir jedinica i uvijek ima pomeraj fronta 0; front se pomjera van bitke. Zato hronika (izvestaj sa bojista i pregled stanja u ratu) ne pise pomeraj, polozaj ni zamah fronta: naslov i tekst govore o gubicima, vazdusnoj i kopnenoj snazi. Procjena pomeraja se ne racuna u poredjenju snaga (push.estimatedFrontShift ukinut), a zadnja runda bitke u ratnom hubu izlaze samo broj runde. Ratna soba, vremenska linija runda, kartica predloga kruga i odobravanje ne prikazuju pomeraj ni procjenu pomeraja (linija runda govori o gubicima). AI i sistem igre ne izvode zakljucke iz pomeraja bitke. Kolona front\_shift u bazi ostaje radi istorije.
+
+.. sreq:: Vijest o miru sa tacnim odredbama
+   :id: REQ-SW-921
+   :status: In Review
+   :refines: REQ-007
+
+   Issue #413. Vijest o mirovnom sporazumu (peace) i primirju (ceasefire) navodi ko je sa kim potpisao, teritorijalno nacelo razumljivim rijecima (zadrzava se okupirano / povratak na prijeratne granice), teritoriju po zonama i pomjeranjima (km2 i gradovi koje je strana zadrzala, vratila ili ustupila), reparacije i ostale odredbe, obaveze iz sporazuma (danak, nenapadanje, ogranicenje naoruzanja, demilitarizovana zona), trajanje rata i gubitke kada je rat zavrsen mirom. Prikazuje se samo ono sto postoji u podacima; stari dogadjaji bez novih polja prikazuju se kao i ranije. Sporazum "zadrzi okupirano" bez klauzula vise nema praznu vijest.
+
+.. sreq:: Bogatije vijesti o pocetku, kraju rata i ustanku
+   :id: REQ-SW-922
+   :status: In Review
+   :refines: REQ-007
+
+   Issue #413. Vijest o pocetku rata navodi ucesnike po stranama; vijest o kraju rata (bez mira) navodi trajanje, gubitke i ucesnike; vijest o ustanku navodi oslobodjene gradove, broj polja i rat koji je pokrenut. Podaci dolaze iz tabela ucesnika, bitaka i ustanka; polja koja ne postoje se preskacu.
+
+.. sreq:: Prikaz detalja vijesti u hronici
+   :id: REQ-SW-923
+   :status: In Review
+   :refines: REQ-007
+
+   Issue #413. Kutija detalja uz vijest u hronici ima naslov prema vrsti vijesti (Odredbe sporazuma, Odredbe primirja, Ishod rata, Strane u ratu, Ustanak), a za ostale vijesti ostaje "U brojkama".
+
+.. sreq:: Hronika ne otkriva vladu u egzilu u vojnim vijestima
+   :id: REQ-SW-1160
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-277
+
+   Issue #546 (podjela #506). Dopuna REQ-SW-277. Na jednom mjestu, u generateChronicleEdition prije serija i upisa događaja, chronicleExileNews.neutralizeExileMilitaryEvents(events, snapshot, turnNumber) obrađuje sve događaje izdanja. Vlada u egzilu je država iz snimka hronike koja nije u controlledStateIds i nije pripojena (unifiedStateIds); snimak bez mape nema egzil. Vijesti o jačanju njene vojske (arsenal\_buildup, army\_formed, units\_activated, army\_growth) zamjenjuju se jednim događajem armed\_groups\_sighted po području, bez ID-ja i imena vlade u egzilu. Ostale vojne vijesti u kojima je vlada u egzilu država ili prethodnik (arsenal\_losses, army\_disbanded, army\_decline, category\_leader, turn\_top\_growth i leader\_change za armyPoints) se ne objavljuju. Nevojne vijesti i vijest o ustanku ostaju iste. Pravilo važi u svim modovima jer je hronika javna; mehanike egzila, tabele i statistika se ne mijenjaju.
+
+.. sreq:: Neutralna vijest o naoružanim grupama i švercu naoružanja
+   :id: REQ-SW-1161
+   :status: In Review
+   :refines: REQ-007
+
+   Issue #546. Događaj armed\_groups\_sighted (rubrika "Ratovi", važnost 35) nosi područje djelovanja: države koje drže okupirane gradove vlade u egzilu (occupiedFromStateId) i do tri najveća takva grada. Šablon chronicleArmedGroupsTemplates daje naslov "Zabilježen šverc naoružanja: <područje>" (rast arsenala) ili "Primijećene naoružane grupe: <područje>" (nova vojska, aktivirane jedinice, rast vojske), telo "Na području države X ..." bez pominjanja vlade u egzilu i detalj "Područje: <gradovi>". Bez okupiranih gradova vijest govori o okupiranim teritorijama. Linkovi vode samo ka državama područja. Više vlada u egzilu na istom području daje jednu vijest.
+
+.. sreq:: Hronika kao novinski list koji se lista
+   :id: REQ-SW-1379
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-242, REQ-SW-591, REQ-SW-1308, REQ-SW-1380, REQ-SW-1381
+
+   Issue #880. Zamjenjuje raspored iz REQ-SW-242, REQ-SW-591 i REQ-SW-1308. Izdanje se čita kao prave novine: strana zauzima visinu ekrana, a na širokom ekranu su dvije strane jedna do druge. Naslovna je sama desno, zatim idu parovi. Ništa se ne skroluje. Strane se listaju dugmadima „Nazad“ i „Listaj dalje“, klikom na ugao strane, točkićem i tastaturom: strelice lijevo i desno, Page Up, Page Down, Home i End. Između dugmadi piše koja je strana od koliko. List se okreće 720 ms; novi zahtjev odmah završava okret koji traje, a uz prefers-reduced-motion strana se mijenja bez animacije. Kartice iznad papira vode na stranu rubrike i pokazuju broj vijesti, a „Moje države“ redom na strane sa mojim vijestima. Naslovna nosi zaglavlje lista, glavnu vijest, pokazatelje svijeta, sadržaj sa brojevima strana i sporedne vijesti. Slijede Ratovi, Politika i UN, Ekonomija, Industrija i Rekordi, pa „Nastavci i dokumenti“ i „Svijet u brojkama“ sa impresumom. Rubrika bez vijesti se ne štampa. Svaka vijest izdanja je u listu tačno jednom. Dug tekst se siječe na kraju rečenice i nastavlja na drugoj strani, sa brojem strane na oba mjesta; tekst rezolucije UN-a je uvijek cijeli. Prelom se računa iz stvarno izmjerenih visina za veličinu čitača i učitani slog, pa nijedan red ne prelazi dno strane; blok veći od cijele strane ima svoje pomjeranje. Praznine popunjavaju slike (REQ-SW-1380, REQ-SW-1381). Najmanji tekst je 13 px. U arhivi je isti čitač uz registar izdanja, a „Preko cijelog ekrana“ ga otvara u prozoru koji zatvara Esc. Novi tekstovi vijesti su na ijekavici sa č, ć, š, ž i đ; ranije sačuvana izdanja zadržavaju svoj tekst.
+
+.. sreq:: Arhivske fotografije i ilustracije u Hronici
+   :id: REQ-SW-1380
+   :status: In Review
+   :refines: REQ-007
+
+   Issue #880, #1024, #1025. Uz vijesti stoje fotografije i ilustracije po temi i periodu izdanja (1945–1969, 1970–1994, 1995–2019, 2020–2050): diploma, Ujedinjene nacije, vlade i sporazumi, vojska i oružje, front, mir, fabrike, energija, gradovi, sela, luke, nauka, novac i drugo. Vijest o najboljem diplomcu dobija sliku diplome za period izdanja kada postoji, a vijest o gradu fotografiju tog grada. Stariji periodi su crno-bijeli, dok slike iz perioda od 1970-ih/1980-ih nadalje mogu biti i u boji. Biblioteka u frontend/public/novine dio je igre (radi bez interneta). Arhivske fotografije su pod slobodnom licencom (CC BY 2.0 ili slobodnijom: CC BY 3.0/4.0, CC0, javno vlasništvo), a napravljene ilustracije (Gemini) nose oznaku „Ilustracija“ i nikad „Arhivska fotografija“. Svaka u potpisu ima opis i izvor (autor i licenca za fotografiju, odnosno autor ilustracije), a impresum vodi na spisak izvora /novine/izvori.html. Slike su ukras: ne predstavljaju se kao snimak događaja iz igre. U jednom izdanju se nijedna ne ponavlja, a isto izdanje uvijek ima iste. Slika koja se ne učita ne pomjera prelom. Issue #1024: svaka slika u spisku ima upisan period ili oznaku 0 za sve periode. Bezvremeni predmeti, zgrade i pogledi na gradove važe za sve; predmeti i prizori vezani za doba (oružje, lokomotive, građani, ruševine, dizalice) nose svoj period, a snimci stariji od 1945. idu u prvi. Prednost ima period izdanja, pa slika za sve periode, pa najbliži period, zato izdanje ne ostaje bez slike.
+
+.. sreq:: Karte i grafikoni iz igre u Hronici
+   :id: REQ-SW-1381
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-1160
+
+   Issue #880. Vijest o ratu, bici, miru, okupaciji, promjeni teritorije, savezu ili konfederaciji može imati kartu država o kojima govori, najviše četiri ratne i dvije ostale po izdanju: granice na dan izdanja, istaknute države iz vijesti, zemljište koje je od prethodnog izdanja promijenilo vlasnika i gradove pomenute u ratnim, političkim i UN vijestima. Uz vijest o ratu su istaknute sve države koje u njemu učestvuju do dana izdanja, pa se vidi ko ratuje. „Svijet u brojkama“ ima kartu svijeta. Vlasništvo ćelija se čuva sažeto u snimku izdanja, pa stari broj pokazuje granice iz svog poteza; izdanja sačuvana prije ove izmjene nemaju kartu. Karta ne prikazuje jedinice i ne zavisi od magle rata igrača. Vijest o kretanju jedne države (vojska, prihod, budžet, nezaposlenost, znanje, stanovništvo, teritorija) ima liniju kroz do 12 izdanja, a vijest o poretku stupce do šest država. Linija traži bar tri izdanja, a stupci bar tri države. Države bez teritorije koje se javno ne objavljuju (REQ-SW-1160) nisu na grafikonima. Vrijednosti su iz snimaka izdanja, pa se slažu sa vijestima. Greška u izračunu slika ne sprečava čitanje izdanja.
+
+.. sreq:: Provjera prije „Završi potez“ i „Spreman za potez“ kad nešto ističe
+   :id: REQ-SW-1395
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-580, REQ-SW-232, REQ-SW-953
+
+   Issue #901. Dopuna REQ-SW-580, REQ-SW-232 i REQ-SW-953. Prije završetka poteza (Samostalna igra) ili označavanja spremnosti (Mrežna igra), \ ``useEndTurnCheck``\  provjerava da li postoje stavke koje stvarno ističu u tekućem potezu (bez savjeta, informacija i aktivnih ratova). Ako takve stavke postoje, otvara se mala ploča uz dugme sa najviše 5 stavki, radnjom „Riješi“ i dugmetom „Ipak završi potez“ / „Ipak spreman za potez“. Enter dok je ploča otvorena ne završava potez slučajno, a Esc je zatvara i vraća fokus na dugme. Ako ništa ne ističe ili spisak nije učitan, potez kreće odmah bez blokade.
+
+.. sreq:: Indeksi baza podataka za ubrzanje obrade poteza u kasnoj partiji
+   :id: REQ-SW-1416
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-742, REQ-SW-791
+
+   Issue #923. Dopuna REQ-SW-742 i REQ-SW-791. Dodato je 11 SQLite indeksa na tabelama koje rastu iz poteza u potez: \ ``companyAgentSchema.js``\  (\ ``simulation_company_parameter_changes(company_id, id DESC)``\ , \ ``simulation_company_decisions(simulation_id, turn)``\ , \ ``simulation_company_experiments(company_id, id DESC)``\ , \ ``simulation_company_announcements(simulation_id, status)``\ ), \ ``companySchema.js``\  (\ ``simulation_company_ledger(simulation_id, turn)``\ ), \ ``chronicleSchema.js``\  (\ ``simulation_factory_investments(factory_id, turn_number DESC)``\ ) i \ ``procurementSchema.js``\  (\ ``simulation_procurement_deliveries(contract_id, turn)``\ , \ ``simulation_procurement_payments(contract_id, turn)``\ , \ ``simulation_procurement_installments(status, due_turn)``\ , \ ``simulation_procurement_batches(status, due_turn)``\ , \ ``simulation_procurement_reservations(batch_id)``\ ). Svaki indeks je provjeren kroz \ ``EXPLAIN QUERY PLAN``\  bez izmjene pravila ili rezultata poteza.
+
+.. sreq:: Konfederacija na kartama u Hronici
+   :id: REQ-SW-1426
+   :status: In Review
+   :refines: REQ-007
+   :pominje: REQ-SW-1381
+
+   Issue #1026. Dopuna REQ-SW-1381. Karta svijeta u „Svijet u brojkama“ prikazuje konfederaciju kao jednu državu: jedan natpis i jedna deblja spoljna granica, a granice njenih članica su tanke, isprekidane i bez natpisa. Karta uz vijest o članici (nezavisnost, izlazak iz konfederacije, sukob članica) ili o samoj konfederaciji prikazuje i članice sa natpisima, a oko njih granicu konfederacije. Vijest koja pominje konfederaciju ističe cijelu njenu teritoriju. Potpis karte objašnjava deblju granicu, pa razlika ne zavisi od boje. Članstvo se čita iz snimka izdanja, pa stari broj i poslije raspada pokazuje tadašnju konfederaciju. Vijest o raspadu ističe teritoriju iz prethodnog izdanja. Izdanje bez podatka o članstvu otvara se kao ranije, bez greške. Zemljište koje pređe iz jedne članice u drugu i dalje se vidi kao promjena vlasnika. Glavna mapa se ne mijenja.

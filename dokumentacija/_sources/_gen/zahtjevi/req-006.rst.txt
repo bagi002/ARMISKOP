@@ -1,0 +1,66 @@
+REQ-006 · Pocetna stranica simulacije
+=====================================
+
+.. req:: Pocetna stranica simulacije
+   :id: REQ-006
+   :status: In Review
+   :layout: zahtjev
+
+   Na pocetnoj stranici simulacije, korisnik treba da moze da vidi:
+
+   - Naziv simulacije
+
+   - Broj drzava u simulaciji
+
+   - Top tri drzave u sledecim segmentima
+
+   - Najveci budzet
+
+   - Najvece teritorije
+
+   - Njavise poena Pored toga te akrtice tada u meniju trea da se vide kartice
+
+   - Drzave u simulaciji
+
+   - Vojske
+
+   - Ratovi i bitke
+
+   - Vojni market
+
+   - UN
+
+   - Savezi Na ovoj pocetnoj stranici prvoj kartici treba da se nalzi i dugme sledeci potez
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: API detalja simulacije za pocetnu tablu
+   :id: REQ-SW-009
+   :status: Finished
+   :refines: REQ-006
+
+   Implementirati backend endpoint GET /api/simulations/:simulationId koji vraca detalje simulacije i sve drzave sa vrednostima budzeta, teritorije i izracunatim pocetnim poenima, kao i podatke o trenutnoj godini i mesecu u igri potrebne za prikaz na pocetnoj stranici simulacije.
+
+.. sreq:: Pocetna stranica simulacije sa top pregledima i menijem
+   :id: REQ-SW-010
+   :status: Finished
+   :refines: REQ-006
+
+   Implementirati frontend pocetnu stranicu simulacije koja prikazuje naziv, trenutnu godinu i mesec u igri, broj drzava, tri top tabele po budzetu, teritoriji i poenima prikazane jednu pored druge, kontekstualni meni gde se van simulacije vidi globalna navigacija a u simulaciji samo meni modula (Drzave u simulaciji, Vojske, Ratovi i bitke, Vojni market, UN, Savezi), akciju "Napusti simulaciju" koja vraca na pocetnu stranicu, vizuelno istaknute neimplementirane stavke sa banerom "Uskoro", zaglavlje sa samo nazivom igre, jednovrstni prikaz teksta stavki menija i dugme "Sledeci potez" kao vece vizuelno istaknuto dugme uz naziv simulacije sa prikazom km² u superscript formatu i pregledom poena drzava.
+
+.. sreq:: First-play tutorijal - spotlight engine
+   :id: REQ-SW-683
+   :status: In Review
+   :refines: REQ-006
+   :pominje: REQ-SW-1310
+
+   Interaktivni vođeni tour: dim overlay sa spotlight cutout-om oko elementa oznacenog data-tour, kartica sa naslovom, 1-3 recenice, progress N/M i dugmadima Nazad, Dalje i Preskoci. Esc trazi potvrdu pa prekida cijeli tour. Dok traje tour, Esc ne otvara meni pauze. Koraci sa rutom navigiraju na stranicu i cekaju mount targeta; nedostajuci target se soft-skipuje. Vizuelni jezik prati UI kit (--ui-\* tokeni, vojni panel). Prikaz na Komandnom stolu prati REQ-SW-1310.
+
+.. sreq:: Usklađen tutorijal sa novim rasporedom HUD-a, Središta, navigacije i mape
+   :id: REQ-SW-1090
+   :status: In Review
+   :refines: REQ-006
+   :pominje: REQ-SW-682, REQ-SW-683, REQ-SW-684, REQ-SW-1310
+
+   Issue #490 (epik #466). Dopuna REQ-SW-682, REQ-SW-683 i REQ-SW-684. Katalog koraka tutorijala prati novi raspored partije: polje države u HUD-u (data-tour="hud-state"), lijevu navigaciju i Središte (odvojeno za play i GM profil), alati mape (data-tour="map-tools") i opciona legenda mape (data-tour="map-legend", kratko čekanje i preskok u smjeru kretanja ako je sakrivena). Spotlight mjeri cilj preko ResizeObserver-a i transitionend-a, sklanja se dok je otvoren drugi modalni dijalog (depeša, hronika, prelaz poteza, potvrda), drži fokus i Tab u kartici, a po zatvaranju vraća fokus na prethodni element. Tekst koraka o prečicama prati izabrani režim prečica iz Podešavanja. Vizuelni prikaz koristi Atlas tokene (--ui-surface-raised, --ui-line-strong, --ui-selection). Prikaz na Komandnom stolu prati REQ-SW-1310.

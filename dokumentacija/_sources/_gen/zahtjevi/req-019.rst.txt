@@ -1,0 +1,90 @@
+REQ-019 · Stranica "Ratovi i bitke"
+===================================
+
+.. req:: Stranica "Ratovi i bitke"
+   :id: REQ-019
+   :status: In Review
+   :layout: zahtjev
+
+   Na stranici treba da budu prikazani svi aktivni i zavrseni ratovi Klikom na odredjeni rat treba da se omoguci prikaz svih bitakka vodjenih do sada u tom ratu Klikom na bitku prikzace se detaljnije informacije o samoj bitci i njenom ishodu Na vrhu stranicie treba da bude i opcija z akreiranje novog rata Tu s ebira koje drzave ucestvuju u ratu MOguce je editovati i ipostojece ratove ali da bih neka drzava izasla iz rata da vis ene ucestvuje ativno treba da se desi neki mirovni  sporqazum Mirovni sporazum nakon koga sve drzave izladju aktivno iz rata zavrsice i sam rat Takodje treba biti opcija za ivrsavanje bitke u nekom ratu
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Pregled aktivnih i zavrsenih ratova
+   :id: REQ-SW-056
+   :status: In Review
+   :refines: REQ-019
+   :pominje: REQ-SW-1392
+
+   Implementirati rutu /simulations/:simulationId/wars kao komandni pregled svih ratova te simulacije. Stranica mora imati hero metrike za broj aktivnih ratova, broj aktivnih bitaka, ukupne gubitke naoruzanja i ukupnu neto promenu teritorije, zatim odvojene tabove "Aktivni ratovi" i "Zavrseni ratovi". Svaki red ili kartica rata prikazuje naziv, obe strane i aktivne ucesnike, status, ko trenutno vodi, datum pocetka, trajanje, broj aktivnih i zavrsenih bitaka i zbirne gubitke. Omoguciti pretragu po nazivu i ucesniku, sortiranje po datumu, trajanju i gubicima, otvaranje detalja rata i akciju "Kreiraj rat" (za igraca "Objavi rat", REQ-SW-1392). Stranica mora imati jasna loading, error i prazna stanja, a zavrseni ratovi ne smeju nuditi mutacione akcije.
+
+.. sreq:: Detalj bitke i vizuelni prikaz linije fronta
+   :id: REQ-SW-069
+   :status: In Review
+   :refines: REQ-019
+
+   Implementirati /simulations/:simulationId/wars/:warId/battles/:battleId kao desktop komandni ekran u postojecoj tamnoj zeleno-sivoj paleti. Zaglavlje prikazuje naziv, status, broj odigranih borbenih krugova, in-game datum pocetka i ishod. Interni broj poteza simulacije ne sme se prikazivati ni uz datum pocetka niti uz datum pojedinacnog kruga; prikazuje se samo in-game mesec i godina. Broj borbenih krugova ostaje vidljiva statistika bitke. Centralni prikaz fronta mora biti horizontalna skala od negativnog zaledja do pozitivne ciljane teritorije, sa jasno oznacenim tackama 0, napadackim pragom 50%, oba krajnja cilja i trenutnom pozicijom; tekst mora razlikovati privremenu kontrolu od konacno prenete teritorije. Ispod se paralelno prikazuju snage napada i odbrane: ucesnici, sazet spisak naziva angazovanih jedinica bez tipova naoruzanja i bez gubitaka po jedinici, kategorijski ATK/DEF/HELTH zbirovi, izracunati AIR i GROUND poeni i ukupno preostalo naoruzanje. Tab "Krugovi" prikazuje samo zbirne fondove, potrosene poene, relativnu nadmoc i pomeraj fronta, bez redosleda unistenja i bez pojedinacnih gubitaka. Tab "Gubici" mora biti jedna zbirna tabela sa po jednim redom za svaku od sest kategorija naoruzanja i kolonama izgubljene kolicine za napadacku i odbrambenu stranu. Detalji po krugu, drzavi, vojsci, jedinici, konkretnom naoruzanju i borbenom domenu ne prikazuju se korisniku. Sekcija ili tab "Pravila" ne postoji na stranici bitke. Aktivna bitka nudi akcije za pojacanje i povlacenje izabranih angazovanih jedinica, kao i uslovne akcije za zavrsetak napadaca/odbrane; onemogucena akcija mora prikazati tacan neispunjen uslov. Zavrsena bitka je potpuno read-only.
+
+.. sreq:: API ugovori i modularne granice modula ratova i bitaka
+   :id: REQ-SW-070
+   :status: In Review
+   :refines: REQ-019
+   :pominje: REQ-SW-090
+
+   Backend mora obezbediti odvojene rute, kontrolere, servise, policy module i repozitorijume za listu i kreiranje ratova, detalj i izmenu rata, dodavanje ucesnika, mirovne sporazume, listu i kreiranje bitaka, detalj bitke, pojacanja, povlacenja jedinica i zahteve za zavrsetak. Osnovni REST ugovor koristi /api/simulations/:simulationId/wars, /wars/:warId/participants, /wars/:warId/peace-agreements, /wars/:warId/battles, /wars/:warId/battles/:battleId/reinforcements, /wars/:warId/battles/:battleId/withdrawals, /wars/:warId/battles/:battleId/conclude, kao i GET /api/simulations/:simulationId/next-turn/battle-preview za predlog obracuna bitaka sledeceg poteza iz REQ-SW-090. Svaka mutacija mora proveriti pripadnost svih ID-jeva istoj simulaciji, status roditeljskih entiteta i ocekivanu verziju zapisa, a zatim vratiti osvezen snapshot rata i bitke. GET /api/simulations/:simulationId/wars/:warId mora kroz eksplicitnu repozitorijumsku zavisnost ucitati i mapu clanica konfederacija potrebnu za izbor teritorijalnog nosioca, bez oslanjanja na nedeklarisane globalne funkcije. Neocekivana programska ili infrastrukturna greska vraca HTTP 500 sa stabilnim code poljem internal\_error i ne sme se predstaviti kao greska klijentskog zahteva. Konflikt statusa, cooldown-a, rezervacije, verzije ili zakljucane jedinice vraca HTTP 409 sa stabilnim masinski citljivim code poljem; nevalidan unos vraca 400, nepostojeci ili tudji resurs 404. Combat policy, casualty allocator, territory policy i war lifecycle ne smeju zavisiti od Express-a ili SQLite-a i moraju biti mali, samostalno testabilni moduli.
+
+.. sreq:: Tok i izgled formi za rat, bitku, pojacanja, povlacenja i mir
+   :id: REQ-SW-074
+   :status: In Review
+   :refines: REQ-019
+
+   Forma za novi rat mora biti siroki modal sa osnovnim podacima na vrhu i dve ravnopravne kolone strana ispod, gde se akteri dodaju kao jasno obojeni tagovi i isti akter odmah nestaje iz ponude suprotne strane. Kreiranje bitke mora biti wizard od cetiri koraka: 1) naziv i izbor vodeceg napadaca i ciljane odbrambene drzave, 2) cilj i zaledje sa prikazom raspolozivih i vec rezervisanih km2, odnosom 1:1 i vizuelnim preview-om skale fronta, 3) dva paralelna stabla vojski za izbor jedinica/holdinga koja prikazuju samo dostupne jedinice i holdinge (nisu vec angazovani, imaju naoruzanje, holding ima podredjene jedinice) uz oznaku "bez kopna"; nedostupan holding ostaje samo kao neoznaciv nadredjeni red ako ima dostupnog potomka, a vojske i akteri bez dostupnih jedinica se ne prikazuju, 4) pregled cooldown-a, teritorijalnog rizika, zbirnih snaga i konacnog payload-a pre potvrde. Modal pojacanja ponavlja samo treci korak za izabranu stranu, sa istim prikazom samo dostupnih jedinica. Modal povlacenja prikazuje samo aktivno angazovane jedinice izabrane strane, omogucava visestruki izbor i pre potvrde upozorava kada izbor poslednjih operativnih snaga odmah zavrsava bitku na trenutnom frontu. Modal mira mora jasno razdvojiti delimicni i sveobuhvatni sporazum i privremeni prekid vatre, potpisnike i aktere koji izlaze, uz preview bitaka koje ce se zavrsiti, perioda u kome su bitke zamrznute i tipizovanih odredbi koje ce biti izvrsene. Za korekciju teritorije mora prikazati odvojeno poravnanje trenutnog fronta i dodatni prenos koji je izricito ugovoren odredbom. Korak se ne moze nastaviti dok lokalne validacije nisu ispunjene; server 409 greska mora korisnika vratiti na odgovarajuci korak, oznaciti konfliktno polje ili jedinicu i sacuvati ostali nacrt. Sve destruktivne posledice mira i zavrsetka zahtevaju aplikacionu potvrdu sa citljivim sazetkom, bez native browser confirm dijaloga.
+
+.. sreq:: Prva funkcionalna faza stranice Ratovi
+   :id: REQ-SW-075
+   :status: In Review
+   :refines: REQ-019
+   :pominje: REQ-SW-068
+
+   Implementirati rutu /simulations/:simulationId/wars i aktivnu stavku "Ratovi i bitke" u meniju simulacije. Stranica u ovoj fazi prikazuje zbirne metrike ratova, odvojene prikaze aktivnih i zavrsenih ratova, pretragu po nazivu rata, nazivu strane i ucesniku, sortiranje po nazivu, datumu pocetka, trajanju i broju ucesnika, kao i jasna loading, error i prazna stanja. Svaki rat prikazuje naziv, status, in-game datum pocetka, trajanje i obe strane sa njihovim aktivnim politickim ucesnicima. Ova prva faza je zavrsena i prosirena je punim modulom bitaka, pa kartica rata sada prikazuje i broj aktivnih i zavrsenih bitaka, zbirne gubitke, vodecu stranu i neto teritorijalni rezultat, a naziv rata vodi na detalj rata definisan zahtevom REQ-SW-068.
+
+.. sreq:: Istaknuto poredjenje snaga napada i odbrane na kopnu i u vazduhu
+   :id: REQ-SW-091
+   :status: In Review
+   :refines: REQ-019
+   :pominje: REQ-SW-097
+
+   Pregled bitke prikazuje odnos snaga za kopnene i vazdusne ciljeve i efektivni prodor, sa fondovima, ATK/DEF/HELTH, prenetim poenima, udelima i jasnom oznakom strane koja prednjaci. ATK aviona raspodeljen je izmedju domena kao u REQ-SW-097; DEF i HELTH PVO i helikoptera prikazuju njihovo ucesce u oba domena i ne sabiraju se u ukupnu snagu cele vojske. Za aktivnu bitku fondovi koriste isti tekuci front i zive stackove kao predlog kruga. Procena fronta koristi isti resolver i predlozene prezivele snage, a prenos ne doprinosi prodoru. Odnos bez fondova je neutralan. U prozoru odobravanja prikazati i tabelu ATK/DEF/HELTH/fond sa procentima napad:odbrana koji daju zbir 100. Zavrsena bitka koristi fondove poslednjeg snapshot-a i sacuvani prodor; krugovi bez rulesetVersion cuvaju istorijsko tumacenje sa 25% AIR podrske. Nema retroaktivne rekalkulacije istorije. Vazdusni fond je steta koju strana nanosi protivnickim avionima i helikopterima, pa strana cije protivnik nema avione ni helikoptere ima vazdusni fond 0 iako ima avione. Poredjenje zato po strani vraca air.hasAirAssets (ima avione/helikoptere) i air.aircraftGroundAttack (ATK aviona usmeren na kopno), a presuda vazduha u panelu pregleda i u prozoru odobravanja ne sme reci da "samo druga strana ima snage u vazduhu": ako samo jedna strana ima avione/helikoptere, presuda kaze da druga strana nema avione ni helikoptere, da avioni prve strane ceo ATK usmeravaju na kopno i da ih PVO druge strane gadja (ili da nema cime); ako ih nema nijedna strana - "nema vazdusne borbe"; kada ih imaju obe strane, presuda poredi fondove. Uz vrednosti strane prikazuje se "avioni na kopno: ATK x".
+
+.. sreq:: Ratni hub (aktivni, mir u toku, istorija; moji ratovi; bitke sa rundom)
+   :id: REQ-SW-610
+   :status: In Review
+   :refines: REQ-019
+   :pominje: REQ-SW-609, REQ-SW-958
+
+   Stranica Ratovi i bitke ima tabove Aktivni, Mir u toku (aktivni ratovi sa otvorenim pregovorom o miru, REQ-SW-609) i Istorija (zavrseni ratovi); izabrani tab je u adresi (?tab=active\|peace\|completed), pa stavka Sredista "Ponude mira za mene" vodi na /wars?tab=peace. U partiji sa sjedistima igrac podrazumijevano vidi "Svi ratovi", i one u kojima ne ucestvuje (Issue #120), uz prekidac "Moji ratovi" (ratovi u kojima ucestvuje neka njegova drzava); kartica takvog rata ima oznaku "Moj rat". Pokazatelji (aktivni ratovi, mir u toku, aktivne bitke, gubici) racunaju se za izabrani skup. GM vidi sve kao do sada. Kartica rata ima oznaku "Pregovor o miru u toku" i "Ceka tvoj odgovor" kada tekuca runda ceka igraca. Lista ratova sa backenda nosi openNegotiationCount, peaceAwaitingPlayerIds i metrics.peaceWars (warHubService). Stranica rata spaja aktivne i zavrsene bitke u jedan tab "Bitke" (aktivne prve, u SP/MP bitke mojih drzava na vrhu i oznaka "Moja bitka"); kartica bitke prikazuje status posljednje runde ("Runda N: napad napreduje / odbrana potiskuje X km2 / front miruje", ili "Prva runda jos nije odigrana"), iz posljednje runde koju detalj rata dodaje svakoj bitki (lastRound). Tabovi rata: Pregled, Bitke, Pregovori (SP/MP), Mirovni sporazumi, Hronologija. Logika prikaza je u frontend/src/utils/warHubUi.js. Dopuna REQ-SW-958: filter statusa i Svi/Moji su u glavnom panelu spiska; kartica rata čija ponuda čeka moj odgovor ima glavnu radnju "Odgovori na ponudu" (/wars/:id?tab=negotiations); linkovi bitaka nose ?from=.
+
+.. sreq:: Ratovi, bitke i ponude mira u varijanti Štab
+   :id: REQ-SW-958
+   :status: In Review
+   :refines: REQ-019
+   :pominje: REQ-SW-957, REQ-SW-1392, REQ-SW-610, REQ-SW-954, REQ-SW-627, REQ-SW-1303
+
+   Issue #476. Spisak ratova, detalj rata, detalj bitke i pregovori o miru (/simulations/:id/wars, /wars/:warId, /wars/:warId/battles/:battleId) koriste varijantu Štab (utils/uiVariant.js) i obrazac ekrana vojske iz REQ-SW-957. Boje samo kroz --ui-\* tokene; jedina vrijednost iz podataka je politička boja strane. Spisak: nadnaslov "Ratna soba", naslov "Ratovi i bitke" (SP/MP filter Moji: "Moji ratovi") bez imena partije (ono je u HUD-u), "Kreiraj rat" (igraču "Objavi rat", REQ-SW-1392), sažetak ratova, a u glavnom panelu filter statusa Aktivni / Mir u toku / Istorija sa brojem (?tab=, /wars?tab=peace sa Središta i REQ-SW-610), u SP/MP i Svi / Moji sa brojem, pretraga i redoslijed. Kartica rata nosi status kao tekst uz boju (Aktivan, Primirje do datuma, Završen sa razlogom), oznake pregovora i "Čeka tvoj odgovor"; kada ponuda čeka igrača, glavna radnja je "Odgovori na ponudu" (/wars/:id?tab=negotiations), inače "Otvori rat". Prazan filter ima poruku po statusu i razlogu. Detalj rata: zaglavlje WarCommandHead sa putanjom "Ratovi i bitke › rat", stranama u bojama vodećih država, statusom kao tekstom uz boju, radnjama ("Nazad na mapu" uz ?from= sa izborom na mapi, #456, inače "Otvori mapu"; strana u ratu: Dodaj učesnike, Izmijeni rat i "Ponudi mir" / "Mirovni sporazum") i jednim redom činjenica (početak, trajanje ili završetak, vodi, bitke u toku, gubici strana, teritorija strane A) umjesto dva reda pločica. Ispod su tabovi i jedan glavni panel. Tab Pregovori ima oznaku kada ponuda čeka moj odgovor. ?tab=negotiations sa Središta (REQ-SW-954) i ?peace=1 iz ratne sobe bitke (REQ-SW-627) rade kao ranije; ?from= ostaje u adresi i ide dalje na linkove bitaka, pa "Nazad na mapu" važi i na bitki. Detalj bitke: isto zaglavlje sa putanjom "Ratovi i bitke › rat › bitka", napadom i odbranom, oznakom "Bitka · U toku / Završena" i činjenicama runde, teritorija u igri i početak; "Promijeni ime" i povratak na mapu. Pregovori: kartica ima status i rok "Runda N od 6" (posljednja runda označena) kao tekst, ko još odgovara i radnje Prihvati / Kontra-ponuda / Odbij / Povuci ponudu sa stanjem busy; greška pregovora ima ponovni pokušaj. Postojeće potvrde (Završi bitku, povlačenje jedinica, kreiranje i izmjena rata, dodavanje učesnika, promjena imena bitke) ostaju iste, sa dijakriticima i stanjem busy. Učitavanje i greška sva tri ekrana idu kroz ViewState sa "Pokušaj ponovo"; osvježavanje poslije radnje ne sklanja prikaz. Tekst prerađenih ekrana ima dijakritike (zajedničke oznake u shared/ i tekst sa servera se ne mijenjaju). Pravila obračuna, mira i bitaka, API, rute, prečice, data-tour cilj page-wars i ovlašćenja SP/MP/GM se ne mijenjaju. Logika prikaza: utils/warScreenUi.js; stil styles/war-command.css. Komandni sto razdvaja aktivne predmete i završene dokumente po REQ-SW-1303.
+
+.. sreq:: Traka sa činjenicama u dosijeu rata prikazuje cijele vrijednosti
+   :id: REQ-SW-1399
+   :status: In Review
+   :refines: REQ-019
+   :pominje: REQ-SW-958, REQ-SW-1348
+
+   Issue #875. Dopuna REQ-SW-958 i REQ-SW-1348. U Komandnom stolu (\ ``WarCommandHead.jsx``\  sa \ ``tabs``\ ), traka činjenica izostavlja stavke \ ``loss-a``\  i \ ``loss-b``\  koje su već prikazane u tabelama gubitaka ispod, a klasa \ ``.ks-war-facts-bar``\  dozvoljava prelamanje i ukida \ ``text-overflow: ellipsis``\  na vrijednostima, pa se početak, trajanje, vodstvo, bitke i teritorija vide cijeli na 1920 × 1080. Klasični prikaz zadržava sve stavke.
+
+.. sreq:: Ratovi u miru prikazuju prijetnje i saveznike
+   :id: REQ-SW-1441
+   :status: In Review
+   :refines: REQ-019
+   :pominje: REQ-SW-1440
+
+   Issue #893. Ekran „Ratovi i bitke“ ima karticu „Prijetnje“ za igrača koji vodi državu. Dok u partiji nema aktivnog rata, ekran se otvara na njoj; uz rat ostaje registar, a završeni ratovi su uvijek u Arhivi. Lijevo su susjedne sile poredane po opasnosti, i protivnik u ratu koji nije susjed. Konfederacija je jedna sila: snage nje i članica se sabiraju, a kad je igrač vodi, gledaju se granice svih članica. Ocjena je riječ (U ratu, Velika, Umjerena ili Mala prijetnja) sa razlogom: prvo odnos, pa javna snaga prema našoj, a savez i pakt o nenapadanju je spuštaju. Snaga koja nije poznata tako i piše i ne ulazi u ocjenu. Desno su prijedlog, saveznici i ugovori koji ističu u naredna četiri poteza. Prijedlog je „Ponudi pakt“ ili, uz neprijateljski odnos, zaštitu ili rat, „Ojačaj odbranu“, i samo vodi na taj ekran. Svaki red vodi u dosije države. Bez susjeda stoji prazno stanje sa putem na Odnose. Procjena koristi samo podatke koje igrači već vide u Svijetu i Odnosima. Brza pretraga (REQ-SW-1440) uzima susjede iz iste procjene.

@@ -1,0 +1,103 @@
+REQ-032 · Mapa u ratovima i bitkama
+===================================
+
+.. req:: Mapa u ratovima i bitkama
+   :id: REQ-032
+   :status: In Review
+   :layout: zahtjev
+
+   Bitka se moze voditi samo izmedju drzava koje granice na mapi. Pri kreiranju bitke bira se deo granice na kojem se bitka vodi i na mapi se oznacava i moze korigovati podrucje koje se napada. Promene teritorija tokom rata vide se na mapi srafirano, kao nepriznate; po zavrsetku rata i mirovnim sporazumom postaju zvanicne granice. Prenosi teritorije iz mirovnih sporazuma i podela drzave pri pretvaranju u konfederaciju prikazuju se na mapi.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Deo granice i podrucje bitke na mapi
+   :id: REQ-SW-103
+   :status: In Review
+   :refines: REQ-032
+
+   U simulaciji sa mapom bitka se kreira samo izmedju teritorijalnih aktera koji na mapi granice (po stvarnom drzanju). Korisnik u koraku teritorije klikom bira deo granice i sirinu fronta; mapa oznacava podrucje napada (zemlja odbrane iza granice, velicine cilja) i zaledje napadaca, bez preklapanja sa podrucjima drugih aktivnih bitaka. Korisnik koriguje podrucje pomeranjem tacke i sirine; km2 cilja i zaledja se ne menjaju. Server ponovo racuna podrucja i cuva ih uz bitku. Mehanika bitke ostaje ista. Pri zavrsetku bitke km2 dobitka napadaca uzimaju se iz podrucja napada, a dobitka odbrane iz zaledja napadaca, od granice ka dubini; celije menjaju drzavu koja ih drzi, ali ne i zvanicnu drzavu.
+
+.. sreq:: Mir, kraj rata i konfederacija na mapi
+   :id: REQ-SW-104
+   :status: In Review
+   :refines: REQ-032
+   :pominje: REQ-SW-134
+
+   Prenos teritorije mirovnom odredbom crta se duz zajednicke granice dve drzave; vracanje na stanje pre rata prvo vraca bas celije koje je rat promenio. Celije prenete sporazumom su zvanicno priznate. Okupacione zone ovog rata poravnavaju se po principu sporazuma (REQ-SW-134); posle toga sve preostale celije ciji drzalac i zvanicna drzava vise nisu protivnici u aktivnom ratu postaju zvanicne i srafura nestaje. Pri pretvaranju drzave u konfederaciju korisnik na mapi rasporedjuje nove clanice unutar teritorije drzave istim alatom kao pri kreiranju.
+
+.. sreq:: Okupirani gradovi tokom rata i glavni grad napadnute drzave
+   :id: REQ-SW-130
+   :status: In Review
+   :refines: REQ-032
+   :pominje: REQ-SW-128, REQ-SW-111, REQ-SW-215, REQ-SW-219
+
+   Grad pripada drzavi koja efektivno drzi njegovu celiju na mapi: stvarni drzalac (holders) uz napredak fronta aktivne bitke, tj. isto sto prikazuje mapa. Cim front aktivne bitke obuhvati celiju grada (ili napadac zauzme celiju), grad nestaje sa spiska gradova drzave branioca i prelazi napadacu kao okupiran grad (zvanicna granica - officials - i dalje pripada braniocu). Okupiran grad: 1. daje napadacu samo 30% prihoda: porez stanovnistva i profit fabrika umanjeni su za kaznu okupacije od 70% (shared/economy OCCUPIED\_CITY\_INCOME\_PENALTY); isto umanjenje vazi za procenu na stranicama, bruto prihod poteza (statistika, doprinos konfederaciji, UN taksa) i stvarno knjizenje poreza i profita u budzet pri sledecem potezu; 2. ne daje nikakav prihod braniocu dok ga ne povrati; 3. ne moze biti glavni grad napadaca (409 city\_occupied, REQ-SW-128). Ako napadac zauzme glavni grad, grad pri prelasku gubi status glavnog grada, a glavni grad branioca se automatski premesta na njegov najveci grad (po broju stanovnika, pa po ID-u) koji i dalje drzi. Uskladjivanje gradova (REQ-SW-111) se radi posle svake runde bitaka, posle zavrsetka bitke, posle finalizacije promena mape, pri citanju mape i ekonomije i na pocetku obracuna poteza. Ako se front povuce pre nego sto obuhvati celiju, grad se vraca braniocu. Kada branilac povrati celiju, grad mu se vraca punopravno (bez kazne), ali bez automatskog vracanja statusa glavnog grada. Kada se potpise mirovni sporazum ili rat zavrsi (celije postaju zvanicne), okupiran grad postaje punopravno vlasnistvo napadaca sa punim prihodom. API gradova vraca isOccupied, occupiedFromStateId, occupiedFromStateName i occupationPenalty, a drzava occupiedCityCount i occupationPenalty. Stranica grada prikazuje oznaku "Okupiran (drzava)", a tabele gradova kratku oznaku "Okupiran" (drzava i pravila u tooltipu) (kazna ne vazi kada je vecina stanovnika nacionalnosti okupatora, REQ-SW-215; glavni grad drzave bez neokupiranih gradova, REQ-SW-219) koja ne sme da prelama naziv grada (naziv ostaje u jednom redu, oznake po potrebi prelaze u novi red); uz prihod se prikazuje -70%, a kartica Ekonomija na stranici drzave broj okupiranih gradova i iznos kazne po potezu. Pri gubitku kontrolisanog glavnog grada pamti se njegov ID. Kada država ponovo drži taj grad i grad je na njenoj zvaničnoj teritoriji, vraća mu se status glavnog grada. Ručni izbor novog glavnog grada mijenja zapamćeni izbor (Issue #130).
+
+.. sreq:: Iseljavanje stanovnistva iz okupiranih gradova tokom rata
+   :id: REQ-SW-131
+   :status: In Review
+   :refines: REQ-032
+   :pominje: REQ-SW-130, REQ-SW-123, REQ-SW-209
+
+   Svaki sledeci potez, dok je grad okupiran (REQ-SW-130, samo tokom rata), iz njega odlazi floor(2% stanovnika grada, stanje pre promena poteza) u neokupirane gradove maticne drzave (zvanicni vlasnik celije grada - officials) koje ona i dalje kontrolise. Iseljeni se rasporedjuju srazmerno broju stanovnika odredisnih gradova, metodom najveceg ostatka. Ako maticna drzava nema nijedan svoj neokupiran grad, niko ne odlazi. Okupiran grad ne ucestvuje u migraciji po nezaposlenosti (REQ-SW-123). Iseljavanje se sabira u neto migraciju grada (last\_migration) i broj odseljenih poteza (simulation\_economy\_turns.migrants), pa se vidi u koloni "Promena (pret. potez)". Posle mirovnog sporazuma ili kraja rata grad postaje punopravno vlasnistvo drzave koja ga je dobila, vise nije okupiran i iseljavanje prestaje. Pravila su u shared/economy occupationMigrationPolicy (OCCUPATION\_EXODUS\_RATE = 0.02); tooltip oznake okupacije navodi pravilo. Iseljeni zadrzavaju nacionalnost (REQ-SW-209).
+
+.. sreq:: Vracanje saveznicke teritorije posle bitke
+   :id: REQ-SW-133
+   :status: In Review
+   :refines: REQ-032
+   :pominje: REQ-SW-130, REQ-SW-140, REQ-SW-139
+
+   Kada se bitka zavrsi i strana koja je dobila teritoriju preuzme celije mape, svaka preuzeta celija koja zvanicno (officials) pripada savezniku pobednika vraca se tom savezniku: stvarni drzalac celije postaje saveznik, a odgovarajuci km2 (broj celija x velicina celije, najvise koliko pobednik ima) prelaze sa pobednika na saveznika. Saveznici su aktivni ucesnici iste strane rata kome bitka pripada, ukljucujuci clanice njihovih konfederacija. Pravilo vazi za obe strane bitke (napadac koji osvoji podrucje napada i branilac koji osvoji zaledje), samo za celije prenete tom bitkom i izvrsava se u istoj transakciji kao poravnanje bitke, pre uskladjivanja gradova, pa gradovi na vracenim celijama pripadaju savezniku bez statusa okupacije. Tokom bitke prikaz fronta i gradova i dalje prati napredak napadaca (REQ-SW-130). Zapis bitke (territory\_transfer) ostaje ukupna teritorija koju je bitka prenela, a povratci saveznicima se cuvaju uz bitku (allied\_returns: drzava i km2) za bilans rata (REQ-SW-140). Pri zavrsetku bitke prelazi round(km2 / velicina celije) celija, isto kao prikaz fronta (REQ-SW-139). Pravila su u simulationAlliedTerritoryRepository.
+
+.. sreq:: Korekcija teritorije izborom celija ili tacke na granici
+   :id: REQ-SW-135
+   :status: In Review
+   :refines: REQ-032
+
+   Odredba territory\_transfer ima dva nacina. Nacin "duz granice" zadrzava km2 iznos i opcionu tacku na mapi (mapAnchor) od koje se celije biraju duz zajednicke granice davaoca i primaoca. Nacin "celije na mapi" salje listu celija (mapCells, najvise 2000): svaka celija mora biti u stvarnom drzanju teritorijalnog nosioca davaoca posle poravnanja okupacionih zona, ne sme biti rezervisana u aktivnoj bitci, a sve izabrane celije moraju kroz izbor biti povezane sa teritorijom primaoca (bez enklava). Iznos km2 je tada broj celija x velicina celije, proverava se nerezervisana teritorija davaoca, a bas te celije prelaze primaocu i odmah su zvanicno priznate. Validacija izbora je zajednicka funkcija za server i formu (shared/map peaceSettlement), pa forma prikazuje istu gresku pre slanja.
+
+.. sreq:: Zapis celija sporazuma i prikaz sporazuma na mapi
+   :id: REQ-SW-137
+   :status: In Review
+   :refines: REQ-032
+
+   Svaki stvarni teritorijalni prenos sporazuma (direktna odredba, ponistavanje, poravnanje zone) cuva listu celija koje su promenile drzaoca. Detalj rata za svaki sporazum prikazuje teritorijalni princip, poravnate zone (par drzava, odluka, km2) i dugme "Prikazi na mapi" koje otvara mapu sa istaknutim celijama tog sporazuma: vraceno savezniku, pripojeno, vraceno i preneto odredbom, svako svojom bojom, uz legendu. Stari sporazumi bez zapisa celija prikazuju samo tekstualni zapis.
+
+.. sreq:: Tacna procena teritorije mira istim redosledom kao server
+   :id: REQ-SW-139
+   :status: In Review
+   :refines: REQ-032
+   :pominje: REQ-SW-134
+
+   Forma mira racuna projekciju mape istim redosledom kao server: (1) poravnanje samo bitaka koje sporazum zavrsava, na njihovoj trenutnoj liniji fronta, (2) povratak saveznicima i okupacione zone po REQ-SW-134, uz rezervisane celije samo bitaka koje nastavljaju, (3) odredbe o korekciji teritorije redom kojim su dodate, gde nacin "duz granice" bira celije istom funkcijom kao server (selectTransferLocals, uz tacku na granici kroz computeBattleAreas). Da bi rezultat bio jednak prikazu, broj celija koje prelaze pri zavrsetku bitke, prenosu "duz granice" i ponistavanju je round(km2 / velicina celije) (najvise koliko davalac drzi), isto kao prikaz napretka fronta. Pregled prikazuje bilans po drzavi: km2 iz bitaka, povratak saveznicima, vracene zone, odredbe, neto promenu i priznatu (pripojenu) teritoriju, kao i sazetak razmene po stranama (koliko svaka strana drzi, koliko se razmenjuje, koliko ostaje).
+
+.. sreq:: Demilitarizovana zona na mapi
+   :id: REQ-SW-145
+   :status: In Review
+   :refines: REQ-032
+
+   Odredba demilitarized\_zone ima listu celija kopna mape (1-2000) i trajanje; oznacava se cetkom na mapi posle sporazuma. Dok zona vazi, njene celije se pri postavljanju nove bitke tretiraju kao rezervisane, pa front i zaledje nove bitke ne mogu ulaziti u zonu (server i pregled u formi bitke koriste isti ulaz; mapa bitke prikazuje zonu i legendu). Postojece bitke se ne menjaju. Mapa simulacije vraca aktivne zone (celije, sporazum, datum isteka), a prikaz sporazuma na mapi istice celije zone posebnom bojom. Bez mape simulacije odredba se odbija.
+
+.. sreq:: Crtanje po mapi sporazuma cetkom
+   :id: REQ-SW-147
+   :status: In Review
+   :refines: REQ-032
+
+   Na mapama sporazuma (raspored okupacionih zona, korekcija teritorije izborom celija i demilitarizovana zona) cetka crta prevlacenjem: pritisak levog dugmeta zapocinje potez, a sve celije ispod cetke tokom prevlacenja se primenjuju od stanja na pocetku poteza, bez gubitka celija pri brzom pokretu. Shift + prevlacenje ili alat "Pomeri mapu" pomera mapu, tockic zumira. Obris cetke (heksagoni, boja prema alatu) prati kursor, velicine su 1, 7, 19 i 37 celija. Dugme "Ponisti" i Ctrl+Z (van polja za unos) vracaju stanje pre poslednjeg poteza ili izmene na mapi (do 50 koraka). Traka alata ima imenovane grupe (prikaz, alat, velicina), a statusna linija opisuje zonu ispod kursora (drzalac, zvanicna drzava, celije, km2, koliko se vraca, ostaje i nije rasporedjeno) ili uputstvo za alat.
+
+.. sreq:: Privremena direktna kontrola osvojene teritorije od strane konfederacije
+   :id: REQ-SW-527
+   :status: In Review
+   :refines: REQ-032
+   :pominje: REQ-SW-528, REQ-SW-529
+
+   Kada se u ratu konfederacije osvaja teritorija neprijatelja (zona kontrole, pad grada, dzepovi ili bitka), holder tih celija postaje sama konfederacija, a ne clanica (ni nosioc bitke, ni clanica sa najduzom granicom dzepa). Zvanicni vlasnik ostaje nepriznat do mira (srafura / okupacija). Konfederacija ne dobija prihod od nepriznate teritorije. Celije ciji je holder konfederacija ne postaju zvanicno njene automatski na kraju rata (finalize ne priznaje konfederaciju kao official); raspodjeljuju se mirovnim sporazumom republikama clanicama ili formiranjem nove republike (REQ-SW-528, REQ-SW-529). Staro pravilo da osvajanje ide clanici-nosiocu sa najvise celija vise ne vazi za federalno osvajanje.
+
+.. sreq:: Teritorija trece drzave se ne priznaje drzaocu bez rata sa njom
+   :id: REQ-SW-944
+   :status: In Review
+   :refines: REQ-032
+   :pominje: REQ-SW-130, REQ-SW-527
+
+   Issue #428. Dopunjava REQ-SW-130. Po sklapanju bilo kog mira ili zavrsetku rata polje ciji drzalac i zvanicni vlasnik nisu aktivni protivnici postaje svojina drzaoca samo ako su te dvije drzave (ili njihove konfederacije) nekada bile na suprotnim stranama istog rata. Ako nikad nisu ratovale (drzalac je polje oteo drugoj drzavi koja ga je drzala okupiranim), polje i grad ostaju okupirani dok drzalac ucestvuje u bilo kom ratu ili je polje u aktivnoj bici, a pri prvom sljedecem miru bez toga vracaju se zvanicnom vlasniku zajedno sa km2. Federalni plijen (REQ-SW-527) i polja UN ostaju po postojecim pravilima.

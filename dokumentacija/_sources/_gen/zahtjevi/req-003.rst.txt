@@ -1,0 +1,845 @@
+REQ-003 · Funkcionalnosti
+=========================
+
+.. req:: Funkcionalnosti
+   :id: REQ-003
+   :status: In Review
+   :layout: zahtjev
+
+   Aplikacija treba da sluzi za simuliranje virtuelnog vojno politickog svijeta
+
+   - Korisnik u okviru simulacije simulira svijet i palalelno vise drzava i njihovih vojski
+
+   - Svakak drzava posjeduje budzet i teritorije kao i svoje vojske
+
+   - Korisnik na kreiranju simulacije bira broj drzava i njihov budzet i teritorije
+
+   - Korisnik moze da simulira i ratove i bitke izmedju drzava i njihovih vojski
+
+   - Svakka vojska ima svoju strukturu i organizaciju
+
+   - Svakak drzava i vojska posjeduje naoruzanje i vojnu opremu
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Automatsko generisanje gradova drzave
+   :id: REQ-SW-109
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-112
+
+   Svaka teritorijalna drzava (obicna drzava ili clanica konfederacije; ne konfederacija i ne UN) ima gradove. Broj gradova zavisi od teritorije: min(12, broj celija drzave na mapi, 1 + floor(sqrt(km2 / 4000))). Prvi grad je glavni grad (prestonica). Broj stanovnika drzave je round(km2 \* 3) i deli se na gradove tezinama: glavni grad 1.3, i-ti ostali grad 1 / (i + 1)^0.9 (i = 1..n-1), metodom najveceg ostatka, pa glavni grad ima najvise stanovnika, a ostali su razlicitih velicina. Broj stanovnika drzave je uvek zbir stanovnika njenih gradova. Pocetna infrastruktura je 60 za glavni grad i max(30, 48 - 3 \* (i - 1)) za ostale (bez gornje granice, REQ-SW-112). Podrazumevano ime grada bira se iz skupa imena (koren + nastavak, npr. Belograd, Dubovac, Lipica; shared/economy cityNamePolicy) deterministicki po imenu drzave i indeksu grada, bez duplikata u simulaciji: imena postojecih gradova i imena koja je korisnik uneo se preskacu. Pravila su deterministicka i dele se izmedju frontenda i backenda (shared/economy), pa pregled pri kreiranju odgovara upisu.
+
+.. sreq:: Stranica grada, promena imena i ulaganje u infrastrukturu
+   :id: REQ-SW-112
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-122, REQ-SW-214
+
+   Ruta /simulations/:id/cities/:cityId prikazuje grad: ime (moze se promeniti), drzavu, oznaku glavnog grada, broj stanovnika, zaposlene, nezaposlene i stopu nezaposlenosti, infrastrukturu i privlacnost ((L/100)^2 u odnosu na nivo 100), procenjeni porez i prihod fabrika po potezu, rodjene/umrle u prethodnom potezu i budzet drzave vlasnika u zaglavlju. Infrastruktura nema gornju granicu. Drzava moze ulagati u infrastrukturu grada: bira se broj poena (ceo broj 1-1000 po jednom ulaganju; brzi izbor +1/+5/+10/+25/+50 sa cenom, pregled novog nivoa i cene pre potvrde). Cena jednog poena na nivou L je 0.1 \* max(stanovnici, 1000) \* (1 + L / 100) EUR, a cena N poena je zbir cena poena od trenutnog nivoa navise. Budzet drzave vlasnika mora biti dovoljan; iznos se skida atomski sa upisom nove infrastrukture. Posle uspesne akcije prikazuje se kratka potvrda. Postojece baze sa CHECK infrastructure <= 100 prepisuju tabelu gradova bez gubitka podataka. Novo ime grada ne sme biti ime drugog grada u simulaciji (REQ-SW-122). API: GET/PATCH /simulations/:id/cities/:cityId, POST /simulations/:id/cities/:cityId/infrastructure {points}. Raspored i izgled stranice grada definise REQ-SW-214.
+
+.. sreq:: Fabrike - izgradnja, XP poeni, nivo i zaposlenost
+   :id: REQ-SW-113
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-122
+
+   Fabrike se ne kvare i nemaju popravku; svaka fabrika ima XP poene iz kojih se izvodi nivo. Nova fabrika pocinje sa 0 XP (nivo 1), a cena izgradnje zavisi od broja fabrika koje grad vec ima: 60000 x (1 + 0.5 x N), tj. 60000, 90000, 120000, ... EUR za prvu, drugu, trecu fabriku u gradu. Prelaz sa nivoa L na L+1 trazi 100 \* L XP, pa je ukupno XP za nivo L jednako 50 \* L \* (L - 1); nivo nema gornju granicu i najmanji je 1. Ulaganje u fabriku kupuje XP poene (ceo broj 1-100000 po ulaganju, 300 EUR po poenu); kada XP predje prag, fabrika prelazi na visi nivo. Svaki potez fabrika gubi 1.5% svog trenutnog XP-a, pa bez ulaganja moze pasti nivo. Odrzavanje nivoa L tako kosta 0.015 x 50 x L x (L-1) x 300 EUR po potezu i raste istim tempom kao kapacitet, pa svaki podignuti nivo (uz pune radnike) vraca isti udeo ulozenog, oko 4.75% po potezu, sto je vise od druge fabrike u istom gradu (oko 4.17%); vise ne vazi da su nivoi 2-4 gubitasi i da je najisplativije graditi samo fabrike nivoa 1. Kapacitet fabrike ne raste linearno po nivou, vec srazmerno ulaganju koje nivo trazi: kapacitet = 1500 + 7.5 \* (ukupno XP praga nivoa L) = 1500 + 375 \* L \* (L - 1), tj. 1500, 2250, 3750, 6000, 9000, 12750, 17250, ... radnika; prelaz L -> L+1 (100 \* L XP) dodaje 750 \* L radnih mesta, pa je broj radnih mesta po ulozenom XP poenu isti (7.5) na svakom nivou. Zaposleni grada su min(zbir kapaciteta fabrika grada, stanovnici); ako je kapaciteta vise od stanovnika, svaka fabrika dobija srazmeran deo radnika. Svaki zaposleni radnik donosi drzavi 1.5 EUR profita po potezu. Na stranici grada fabrike su kartice: nivo, traka napretka XP ka sledecem nivou, gubitak XP po potezu, radnici/kapacitet, profit, upozorenje ako fabrika sledeceg poteza pada nivo, dugme "Do nivoa L+1" (tacan broj XP i cena) i proizvoljan unos XP (brzi izbor +10/+50/+100/+500); poslednja kartica je izgradnja nove fabrike sa tacnom cenom za taj grad (costs.factoryBuildCost), a pravila fabrika na stranici grada objasnjavaju procentualni gubitak XP i poskupljenje svake sledece fabrike. Troskove placa drzava vlasnik grada, uz proveru budzeta i atomski upis. Postojece baze dobijaju kolonu xp = XP praga dotadasnjeg nivoa; kolona condition se vise ne koristi. Ime fabrike je jedinstveno u simulaciji i predlaze se iz skupa imena fabrika (REQ-SW-122). API: POST /simulations/:id/cities/:cityId/factories {name?}, POST .../factories/:factoryId/invest {points}.
+
+.. sreq:: Kartica "Gradovi" (tabela svih gradova)
+   :id: REQ-SW-116
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-118, REQ-SW-1316
+
+   Meni simulacije ima karticu "Gradovi" (/simulations/:id/cities) koja zamenjuje raniju karticu "Ekonomija"; stara ruta /simulations/:id/economy preusmerava na /cities. Stranica sadrzi samo sortabilnu tabelu svih gradova (grad sa oznakom glavnog grada i brojem fabrika koje sledeceg poteza padaju nivo, drzava, stanovnici, infrastruktura, stopa nezaposlenosti - kozmeticki, istaknuta bojom do 25% zeleno i od 75% crveno, broj fabrika sa zbirom nivoa, prihod po potezu, promena u prethodnom potezu), pretragu po imenu grada ili drzave, filter po drzavi sacuvan u URL-u (?state=ID) i broj rezultata; kratak zbir sveta (broj gradova, stanovnici, nezaposlenost) je u opisu stranice. Klik na red otvara stranicu grada, a klik na drzavu stranicu drzave (REQ-SW-118). API: GET /simulations/:id/economy (gradovi dobijaju i factoryLevelTotal i decliningFactoryCount). Mapa (GET /simulations/:id/map) vraca i listu gradova (id, ime, drzava, celija, glavni grad, stanovnici). Atlas registar gradova u URL-u cuva pretragu, drzavu, opseg i redoslijed. Grad bez dozvoljenog pristupa ostaje u tabeli kao red bez linka; oznake pored imena opisuje REQ-SW-1316.
+
+.. sreq:: Stranica drzave sa gradovima i grupnim upravljanjem
+   :id: REQ-SW-118
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-212, REQ-SW-112, REQ-SW-113
+
+   Klik na red u tabeli "Drzave u simulaciji" otvara stranicu drzave (/simulations/:id/states/:stateId). Tabela nema kolone Akcije i Savez; modal uredjivanja drzave (ime, boja, tip, clanice, brisanje) otvara se dugmetom "Uredi drzavu" u zaglavlju stranice drzave (ne za UN), koje tek tada ucitava podatke simulacije; posle cuvanja stranica se osvezava uz potvrdu, a posle brisanja vraca na tabelu drzava. Isti modal se i dalje otvara iz panela dugova transfera budzeta. Stranica drzave ima putanju (simulacija / drzave / drzava), boju i oznake (konfederacija, UN), vezu ka konfederaciji ili clanicama, budzet i pokazatelje: stanovnistvo, broj gradova i teritorija, glavni grad (veza), nezaposlenost, prihod gradova po potezu (porez + fabrike), fabrike (broj, zbir nivoa, radna mesta, gubitak XP po potezu ili broj fabrika koje padaju nivo), promena stanovnistva u prethodnom potezu, kao i dugmad "Svi gradovi" i "Sve fabrike" (filtrirano na drzavu). Sadrzaj je podeljen u kartice (izbor sacuvan u URL-u ?tab=): podrazumevana "Pregled" (REQ-SW-212); "Gradovi" - tabela gradova drzave; "Fabrike" - sortabilna tabela svih fabrika drzave (fabrika, grad, nivo sa trakom XP, radnici/kapacitet, profit, gubitak XP po potezu, oznaka "Pada nivo"), klik otvara grad fabrike; "Vojska" - zbir naoruzanja drzave po svih 6 kategorija (broj komada i poeni, i sa 0 komada), ukupni poeni i spisak vojski (ime, poeni, broj komada po kategoriji; klik otvara stranicu vojske); "Grupno upravljanje" - samo za drzavu koja poseduje gradove (ne konfederacija i ne UN). Za konfederaciju se prikazuju gradovi i fabrike njenih clanica, a vojske njene i vojske clanica, sa kolonom drzave. Grupne akcije: ulaganje istog broja poena infrastrukture (1-1000, brzi izbor +1/+5/+10/+25 sa ukupnom cenom) u sve gradove i ulaganje istog broja XP poena (1-100000, brzi izbor +10/+50/+100/+500) u svaku fabriku drzave; ukupna cena je zbir pojedinacnih cena (REQ-SW-112, REQ-SW-113), naplacuje se jednim atomskim umanjenjem budzeta, a bez dovoljno budzeta nista se ne menja (409 insufficient\_budget; drzava bez fabrika 409 state\_has\_no\_factories). Posle akcije prikazuje se kratka potvrda. Stranica grada ima putanju simulacija / drzave / drzava / grad i dugmad "Drzava" i "Gradovi". API: GET /simulations/:id/states/:stateId/economy (i factories, armies, armyCategories, armyPoints), POST /simulations/:id/states/:stateId/infrastructure {points}, POST /simulations/:id/states/:stateId/factories/invest {points}.
+
+.. sreq:: Kartica "Fabrike" (sve fabrike svih drzava)
+   :id: REQ-SW-119
+   :status: In Review
+   :refines: REQ-003
+
+   Meni simulacije ima karticu "Fabrike" (/simulations/:id/factories). Stranica prikazuje zbir (broj fabrika i zbir nivoa, radnici od ukupnog kapaciteta, procena profita po potezu, ukupan gubitak XP po potezu i broj fabrika koje padaju nivo) i sortabilnu tabelu svih fabrika svih drzava (fabrika, grad sa oznakom glavnog grada, drzava, nivo sa trakom XP, radnici/kapacitet, profit, gubitak XP po potezu), sa pretragom po fabrici, gradu ili drzavi i filterom po drzavi sacuvanim u URL-u (?state=ID). Klik na red otvara grad fabrike, a klik na drzavu stranicu drzave. API: GET /simulations/:id/factories.
+
+.. sreq:: Kartica "Statistika"
+   :id: REQ-SW-121
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-129, REQ-SW-120, REQ-SW-213
+
+   Meni simulacije ima karticu "Statistika" (/simulations/:id/statistics) sa dve kartice (izbor u URL-u ?tab=): "Drzave" i "Vojske". Drzave: izbor pokazatelja (teritorija, stanovnistvo, poeni vojske, prihod po potezu, BDP po stanovniku po REQ-SW-129), gde "Prihod po potezu" zamenjuje raniji prikaz stanja budzeta i prikazuje bruto prihod ostvaren u svakom potezu (REQ-SW-120) uz kratko objasnjenje; potezi bez vrednosti se preskacu na grafikonu i u tabeli promena. Izbor drzava (cipovi sa bojom drzave, dugmad Sve/Nijedna, podrazumevano do 8 obicnih drzava), linijski grafikon kroz poteze (x osa mesec/godina poteza) i tabela izabranih drzava sa trenutnom vrednoscu, promenom od prethodnog poteza i od prvog snimka; ispod je grafikon vojske izabrane drzave po kategorijama naoruzanja (prikaz poena ili broja komada). Pokazatelj "Stanovnistvo" ima i raspodelu "Po nacionalnosti" na istom grafikonu (REQ-SW-213). Raspored kartice: naslov, izbor pokazatelja kao kartice sa kratkim objasnjenjem izabranog pokazatelja, jedan red kontrola iznad grafikona (raspodela, izbor serija sa brojem izabranih i Sve/Nijedna, ili izbor drzave i broj/udeo), grafikon, pa tabela promena (i donut za nacionalnosti); kartica Vojske koristi isti raspored. Vojske: izbor vojski, grafikon ukupnih poena kroz poteze i tabela promena, i grafikon izabrane vojske po kategorijama (poeni ili broj komada). Prelaz misem preko grafikona prikazuje potez, datum i tacne vrednosti svih linija. Grafikoni su SVG bez dodatnih biblioteka. Prikazuju se samo zavrseni potezi (REQ-SW-120), bez trenutnog poteza; dok nema nijednog zavrsenog poteza, stranica prikazuje poruku da se statistika pojavljuje posle prvog sledeceg poteza. API: GET /simulations/:id/statistics -> { simulation, turns, categories, states: [{ id, name, color, isConfederation, series }], armies: [{ id, name, stateId, stateName, stateColor, series }] }.
+
+.. sreq:: Jedinstvena imena gradova, vojski i fabrika i skup imena fabrika
+   :id: REQ-SW-122
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-109
+
+   U jednoj simulaciji dva grada ne mogu imati isto ime, dve vojske (ukljucujuci UN vojske) isti naziv, niti dve fabrike isto ime. Imena se porede bez razlike velikih i malih slova i visestrukih razmaka (shared/naming nameKey), pa su "Novi Sad" i "novi  sad" isto ime. Pravilo vazi pri kreiranju simulacije (korak "Gradovi" oznacava polja sa ponovljenim imenom i ne dozvoljava dalje; server odbija map.cityNames sa duplikatom), pri promeni imena grada (grad moze zadrzati svoje ime; zauzeto ime -> 409 city\_name\_taken), pri izgradnji fabrike (409 factory\_name\_taken, bez skidanja budzeta) i pri kreiranju vojske (409; forma vojske proverava i na frontendu). Podrazumevana imena gradova (REQ-SW-109) preskacu i imena koja se razlikuju samo po velikim slovima. Postoji skup imena fabrika (shared/economy factoryNamePolicy): vrsta + naziv (npr. Celicana Iskra, Rafinerija Zora; 24 vrste x 30 naziva). Predlog imena nove fabrike bira se deterministicki po imenu grada i broju njegovih fabrika, preskacuci imena fabrika koja vec postoje u simulaciji (kada se skup iscrpi dodaje se broj, npr. "Celicana Iskra 2"). Stranica grada dobija predlog u polju suggestedFactoryName, kartica "Nova fabrika" ga unapred upisuje u polje za ime (moze se promeniti, dugme "Predlog" ga vraca), a izgradnja bez imena dobija isti predlog na serveru. Postojeci duplikati u starim bazama se ne menjaju.
+
+.. sreq:: Promena glavnog grada drzave
+   :id: REQ-SW-128
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-130, REQ-SW-111
+
+   Drzava moze promeniti glavni grad u bilo kom trenutku, bez troska iz budzeta. Na stranici grada koji nije glavni grad dugme "Proglasi glavnim gradom" proglasava taj grad za glavni grad drzave vlasnika. Na kartici Gradovi stranice drzave (samo obicna drzava ili clanica konfederacije sa vise od jednog grada; ne konfederacija i ne UN, state\_not\_manageable) padajuci izbor gradova drzave sa dugmetom "Promeni glavni grad" radi isto. Promena je atomska: novi grad dobija oznaku glavnog grada, a prethodni je gubi, pa drzava uvek ima tacno jedan glavni grad. Grad druge drzave ne moze biti izabran (city\_not\_in\_state), izbor postojeceg glavnog grada se odbija (city\_already\_capital), a okupirani grad ne moze biti izabran (city\_occupied, REQ-SW-130). Posle uspesne promene prikazuje se kratka potvrda, a oznaka glavnog grada se osvezava na stranici grada, stranici drzave, tabelama gradova i fabrika i na mapi. Automatsko dodeljivanje glavnog grada pri prelasku gradova (REQ-SW-111) ostaje nepromenjeno. API: POST /simulations/:id/cities/:cityId/capital i POST /simulations/:id/states/:stateId/capital (telo { cityId }).
+
+.. sreq:: BDP po stanovniku u prikazima drzava
+   :id: REQ-SW-129
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-011, REQ-SW-121
+
+   BDP po stanovniku drzave je njen prihod po potezu podeljen brojem stanovnika drzave (shared/economy resolveGdpPerCapita). Prihod po potezu je bruto prihod poteza iz istog obracuna kojim se puni budzet: teritorija (2 x km2) + porez gradova + profit fabrika; konfederacija ima doprinose clanica, a broj stanovnika konfederacije je zbir stanovnika clanica. Drzava bez stanovnika ili bez prihoda nema vrednost (prikaz "-"). Vrednost se prikazuje sa dve decimale u EUR: 1. Tabela "Drzave u simulaciji" (REQ-SW-011) ima sortabilnu kolonu Stanovnistvo, a nema kolone Prihod / potez, BDP po stanovniku, Savez i Akcije; GET /simulations/:id i dalje vraca za svaku drzavu population, turnIncome i gdpPerCapita (procena na trenutnom stanju gradova i fabrika). 2. Pokazatelji na stranici drzave su grupisani u tri kartice: Stanovnistvo (broj stanovnika sa promenom u prethodnom potezu, gradovi i km2, traka zaposlenih/nezaposlenih sa stopom nezaposlenosti, glavni grad), Ekonomija (jedan prihod po potezu kao glavni broj, traka i legenda strukture prihoda - teritorija, porez gradova, fabrike, doprinosi clanica - sa iznosom i udelom, i BDP po stanovniku) i Industrija (broj fabrika i ukupan nivo, radna mesta, gubitak XP po potezu, oznaka fabrika koje padaju nivo). Nema vise dva razlicita prihoda jedan pored drugog. GET /states/:stateId/economy vraca state.turnIncome, state.turnIncomeBreakdown (territoryIncome, taxIncome, factoryIncome, confederationIncome) i state.gdpPerCapita. 3. Kartica "Statistika" (REQ-SW-121) ima pokazatelj "BDP po stanovniku" koji za svaki zavrseni potez deli upisani prihod poteza brojem stanovnika iz snimka tog poteza; potezi bez prihoda nemaju vrednost.
+
+.. sreq:: Preimenovanje fabrike i pregledan panel fabrika na stranici grada
+   :id: REQ-SW-155
+   :status: In Review
+   :refines: REQ-003
+
+   Postojeca fabrika se preimenuje preko PATCH /simulations/:simulationId/cities/:cityId/factories/:factoryId sa { name }. Ime se sece, obavezno je, najvise 60 karaktera i jedinstveno u celoj simulaciji po istom poredjenju kao pri izgradnji (bez razlike velikih/malih slova i visestrukih razmaka; sopstveno ime se ne racuna kao zauzeto). Preimenovanje je besplatno i ne menja XP, nivo ni radnike; fabrika mora pripadati navedenom gradu (inace 404 factory\_not\_found), zauzeto ime vraca 409 factory\_name\_taken. Panel "Fabrike" na stranici grada prikazuje jednu traku sazetka (prosecan nivo, zaposleni / radna mesta sa popunjenoscu, profit po potezu, ukupan gubitak XP i, samo ako ih ima, broj fabrika blizu pada) i listu fabrika sa zaglavljem kolona (Fabrika, Nivo i XP, Radnici, Profit / potez) u kojoj je svaka fabrika jedan red. Redosled je uvek redosled izgradnje i ne sme se menjati posle ulaganja, promene statusa ili preimenovanja; nema filtera ni sortiranja. Red ima ime sa oznakom samo za ugrozene fabrike (Blizu pada nivoa / Pada sledeceg poteza, uz obojenu levu ivicu), nivo sa XP napretkom, radnike sa trakom, profit, dugme "Nivo N · cena" i dugme za prosirenje koje prikazuje gubitak XP, XP do sledeceg nivoa, radna mesta sledeceg nivoa, planirani profit i proizvoljno ulaganje. Ikonica pored imena (vidljiva pri prelasku misem) otvara uredjivanje u mestu (Sacuvaj / Odustani, Esc), uz lokalno upozorenje ako ime vec postoji u gradu. Ispod liste je jedan red za izgradnju nove fabrike (ime, Predlog, "Izgradi · cena"), a na dnu objasnjenje "Kako rade fabrike?". Na uskim ekranima kolone prelaze u oznacena polja.
+
+.. sreq:: Redizajn stranice pojedinacne drzave
+   :id: REQ-SW-212
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-118, REQ-SW-211, REQ-SW-255
+
+   Stranica drzave ima zaglavlje sa akcentom u boji drzave: amblem sa inicijalima, ime, oznake (konfederacija, UN), veze ka konfederaciji ili clanicama, dugme "Uredi drzavu" i kompaktna dugmad (Svi gradovi, Sve fabrike, Mapa, Sve drzave). Ispod imena je traka kljucnih pokazatelja: budzet, prihod po potezu, stanovnici (sa promenom prethodnog poteza), nezaposlenost, teritorija (km2 i broj gradova) i fabrike (broj i broj koje padaju nivo). Prva i podrazumevana kartica je "Pregled" (bez ?tab= u URL-u); ostale su Gradovi, Fabrike, Vojska i Grupno upravljanje kao u REQ-SW-118. Pregled je mreza: Stanovnistvo i Stanovnistvo po nacionalnosti jedno pored drugog, zatim Ekonomija, Industrija i Najveci gradovi (do 5 gradova po broju stanovnika sa udelom u stanovnistvu drzave; klik otvara grad, dugme "Svi gradovi drzave" otvara karticu Gradovi). Kartica nacionalnosti (REQ-SW-211) na stranici drzave ima isti izgled kao ostale kartice pregleda, a grafikon i lista se prilagodjavaju sirini kartice (u uskoj kartici lista ide ispod grafikona). Na uskim ekranima sve kartice idu jedna ispod druge. Zaglavlje, raspored pregleda i kartice zamenjuje REQ-SW-255.
+
+.. sreq:: Redizajn stranice grada
+   :id: REQ-SW-214
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-212, REQ-SW-130, REQ-SW-131, REQ-SW-211, REQ-SW-155, REQ-SW-112
+
+   Stranica grada ima zaglavlje istog stila kao stranica drzave (REQ-SW-212): akcenat u boji drzave koja drzi grad, amblem sa inicijalima grada, ime sa oznakama (Glavni grad, Okupiran), veza ka drzavi (boja i ime), akcije "Preimenuj" i "Proglasi glavnim gradom" (ne za glavni ni okupiran grad), brze veze (Drzava, Gradovi, Mapa) i traka kljucnih pokazatelja: budzet drzave, stanovnici (promena prethodnog poteza), nezaposlenost, infrastruktura (privlacnost), prihod drzavi po potezu (porez i fabrike) i fabrike (broj i radna mesta ili broj blizu pada nivoa). Okupiran grad ispod zaglavlja prikazuje upozorenje sa posledicama okupacije (REQ-SW-130, REQ-SW-131). Sadrzaj je u dve kolone: levo kartica "Stanovnistvo" (zaposleni / nezaposleni / slobodna radna mesta na traci, privlacnost za nove stanovnike i tok prethodnog poteza: rodjeni, umrli, migracija u drzavi i okupacija, svetska selidba, ukupno) i kompaktna kartica "Nacionalnosti" (REQ-SW-211); desno panel "Infrastruktura" (nivo, privlacnost, pad sledeceg poteza i cena poena kao pokazatelji, brzi izbor poena sa cenom, unos i pregled novog nivoa; cijena je u preview redu, dugme "Ulozi" bez dugog EUR teksta u labeli; celije i preview imaju overflow-wrap da se vidi cijeli iznos; odgovor posle ulaganja ucitava mapu bez decor JSON-a radi brzeg odziva) i panel "Fabrike" (REQ-SW-155). Na uskim ekranima kolone idu jedna ispod druge. Zamenjuje raniju mrezu od sedam plocica pokazatelja (REQ-SW-112).
+
+.. sreq:: Univerzitet - gradnja, nivo, profil i odrzavanje
+   :id: REQ-SW-244
+   :status: In Review
+   :refines: REQ-003
+
+   Drzava gradi univerzitet u svom gradu sa stranice grada (ime i profil). Prvi univerzitet u gradu kosta 150.000 EUR, a svaki sledeci u istom gradu 50% vise. Univerzitet ima XP i nivo po istim pragovima kao fabrika (prelaz L -> L+1 trazi 100 x L poena), XP poen kosta 400 EUR (najvise 100.000 poena po ulaganju), nivo nema gornju granicu, a XP opada 1,5% po potezu. Odrzavanje 2.500 + 1.500 x nivo EUR po potezu se skida uvek, pa budzet moze otici u minus. Profil je "opsti" (sve vestine podjednako) ili jedna vestina (50% diplomaca te vestine, ostatak podjednako); ime i profil se mogu menjati. U okupiranom gradu univerzitet se ne moze graditi, a postojeci je zatvoren: nema odrzavanja ni diplomaca, a XP i dalje opada. Univerziteti, inzenjeri i statistika obrazovanja cuvaju se u tabelama simulation\_universities, simulation\_engineers i simulation\_education\_turns.
+
+.. sreq:: Diplomci i inzenjeri
+   :id: REQ-SW-245
+   :status: In Review
+   :refines: REQ-003
+
+   Svaki potez otvoren univerzitet daje ocekivano 0,2 x nivo^0,8 inzenjera bez gornje granice: ceo deo je siguran, a decimalni deo je sansa za jos jednog (deterministicki slucajni broj po simulaciji i potezu). Pocetni nivo inzenjera je 1 + floor(nivo univerziteta x (0,3 + 0,4 x slucajno)), bez gornje granice. Inzenjer ima ime i prezime, jednu vestinu prema profilu, drzavljanstvo drzave univerziteta, i karijeru od 40 poteza, posle cega odlazi u penziju i brise se (nema arhive). Zaposlen inzenjer dobija 10 + 2 x nivo fabrike XP po potezu, a prelaz L -> L+1 trazi 40 x L XP. Inzenjer pamti poslednjih 5 dogadjaja karijere (diploma, zaposlenje, promena posla, gubitak posla, selidba, unapredjenje).
+
+.. sreq:: Vestine inzenjera i efekti na fabriku
+   :id: REQ-SW-246
+   :status: In Review
+   :refines: REQ-003
+
+   Vestine su racionalizacija (manje potrebnih radnika, najvise 40%), produktivnost (veci profit, najvise 60%), razvoj (jeftiniji XP poen fabrike, najvise 50%) i odrzavanje (sporiji pad XP-a fabrike, najvise 80%). Efekat vestine u fabrici je max x (1 - e^(-S/k)), gde je S zbir nivoa inzenjera te vestine u fabrici (k = 30, za odrzavanje 20), pa broj inzenjera u fabrici nije ogranicen, ali prinos opada. Radna mesta su round(kapacitet x (1 - racionalizacija)), a profit fabrike je min(kapacitet, radnici / (1 - racionalizacija)) x 1,5 x (1 + produktivnost), tako da racionalizovana fabrika sa manje radnika daje isti osnovni profit. Popust razvoja vazi za ulaganje u fabriku sa stranice grada i za grupno ulaganje drzave (cena se racuna po fabrici), a odrzavanje smanjuje pad XP-a pri potezu i u prikazu.
+
+.. sreq:: UI - univerziteti na stranici grada i inzenjeri u fabrikama
+   :id: REQ-SW-249
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-253, REQ-SW-260
+
+   Stranica grada ima karticu "Univerziteti" (REQ-SW-253): detalj izabranog univerziteta sa imenom (izmena na mestu), profilom i editorom usmerenja (REQ-SW-260), nivoom i XP trakom, dugmetom za sledeci nivo sa cenom, blokom "Sta daje" (diplomci po potezu, raspon pocetnog nivoa, odrzavanje, aktivni diplomci, uz poredjenje sa sledecim nivoom), trakom udela vestina, proizvoljnim ulaganjem i poslednjim diplomcima (link na inzenjera); oznaku zatvorenog univerziteta u okupiranom gradu, red za gradnju (ime, profil, cena) i objasnjenje pravila. Red fabrike prikazuje inicijale inzenjera u boji vestine sa nivoom i zbir efekata, broj radnih mesta usteden racionalizacijom, a detalji fabrike efekat svake vestine prema maksimumu, dobitak sledeceg inzenjera i snizenu cenu XP poena.
+
+.. sreq:: UI - stranica "Inzenjeri" i kartica "Obrazovanje" drzave
+   :id: REQ-SW-250
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-258
+
+   Meni simulacije ima stavku "Inzenjeri" (/simulations/:id/engineers): pokazatelji (broj, zaposleni, prosecan nivo, tokovi poslednje godine), raspodela po vestinama (klik filtrira), pretraga, filteri po drzavi, statusu (zaposleni, nezaposleni, u inostranstvu, pred penzijom) i sortiranje cuvani u URL-u, prikaz tabela ili kartice, i bocni detalj inzenjera (nivo, preostala karijera, doprinos fabrici, projekcija nivoa do penzije, drzavljanstvo, posao, istorija karijere), sa praznim stanjem koje vodi na gradnju univerziteta. Pregled drzave ima karticu "Obrazovanje": inzenjeri po vestini (krug), univerziteti, odrzavanje, zaposleni, strani i nasi u inostranstvu, priliv i odliv za 12 poteza i upozorenje kada je BDP po stanovniku ispod praga odliva mozgova. Raspored stranice "Inzenjeri" definise REQ-SW-258.
+
+.. sreq:: UI - stranica grada u karticama sa listom i detaljem
+   :id: REQ-SW-253
+   :status: In Review
+   :refines: REQ-003
+
+   Stranica grada ima zaglavlje, poruke, oznaku okupacije i kartice "Pregled", "Fabrike" (broj, upozorenje kada je fabrika blizu pada nivoa) i "Univerziteti" (broj). Izabrana kartica i izabrani objekat se cuvaju u URL-u (?tab=&factory=&university=). "Pregled" prikazuje stanovnistvo, nacionalnosti, infrastrukturu i zbirne kartice fabrika i univerziteta sa dugmetom koje otvara njihovu karticu. Kartice "Fabrike" i "Univerziteti" imaju traku (zbir, pravila u "?" oblacicu, dugme za gradnju sa cenom), tabelu levo (red se bira misem ili tastaturom, status tackom, nivo mini trakom, kod fabrika i inzenjeri) i detalj izabranog objekta desno (ulaganje u sledeci nivo kao glavna akcija, cinjenice, proizvoljno ulaganje, efekti inzenjera ili diplomci). Dugme za gradnju u detalju otvara formu za gradnju; posle uspesne gradnje bira se novoizgradjeni objekat.
+
+.. sreq:: UI - stranica "Univerziteti" sveta
+   :id: REQ-SW-254
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-258
+
+   Backend GET /api/simulations/:id/universities vraca sve univerzitete sveta (ime, profil, grad, drzava sa bojom, nivo i napredak, pad nivoa sledeceg poteza, zatvorenost zbog okupacije, odrzavanje, ocekivani i aktivni diplomci), drzave koje imaju univerzitet i zbir (broj, zatvoreni, odrzavanje, diplomci po potezu, aktivni diplomci, najvisi nivo); zatvoren univerzitet nema odrzavanja ni diplomaca. Stranica "Univerziteti" (meni "Drzave i ekonomija") prikazuje zbir, filtere po drzavi i profilu i kartice ili tabelu sortiranu klikom na zaglavlje (filteri, sortiranje i prikaz u URL-u; raspored po REQ-SW-258). Ime univerziteta vodi na karticu "Univerziteti" njegovog grada sa izabranim univerzitetom; kartica "Obrazovanje" drzave vodi na listu filtriranu po drzavi.
+
+.. sreq:: UI - stranica drzave (upozorenja i upravljanje)
+   :id: REQ-SW-255
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-259
+
+   Kartice stranice drzave su Pregled, Gradovi, Fabrike, Vojska, Upravljanje (samo kad igrac upravlja drzavom koja ima gradove) i Ustanak (drzava u egzilu); kartica je u URL-u. Pregled ima "Sta trazi paznju" sa stavkama od najhitnije (Hitno / Paznja / Predlog): egzil, fabrike koje padaju nivo, okupirani gradovi, nezaposlenost od 25% (hitno od 50%), pad stanovnistva, rizik odliva mozgova i drzava bez univerziteta; svaka stavka ima jednu akciju (otvara karticu ili gradnju univerziteta u glavnom gradu), a bez stavki pise da je drzava stabilna. Kartica "Upravljanje" spaja grupno ulaganje u infrastrukturu i XP fabrika, izbor glavnog grada i izmenu podataka drzave. Raspored stranice (baner, navigacija, pregled, imenik gradova) definise REQ-SW-259.
+
+.. sreq:: UI - zajednicki imenik za stranice "Inzenjeri" i "Univerziteti"
+   :id: REQ-SW-258
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-1071
+
+   Stranice "Inzenjeri" i "Univerziteti" imaju isti raspored: zaglavlje sa putanjom, kompaktnu traku pokazatelja (inzenjeri: broj i rad van domovine, zaposleni i udeo, prosecan nivo, tokovi poslednje godine; univerziteti: broj sa zatvorenima ili najvisim nivoom, diplomci po potezu, aktivni diplomci, odrzavanje) i jedan panel imenika. Panel ima red cipova sa ikonicom, bojom vestine i brojem (inzenjeri po vestini, univerziteti po profilu ukljucujuci "Opsti"; "Sve" prvo, klik na aktivni cip vraca "Sve", cip bez stavki je onemogucen; broj profila prati filter drzave i pretragu) i jednu alatnu traku: pretraga (inzenjeri: ime, fabrika, grad, univerzitet; univerziteti: ime, grad, drzava), drzava, status (samo inzenjeri), sortiranje, broj prikazanih i prekidac "Tabela/Kartice". Filteri, sortiranje i prikaz se cuvaju u URL-u (?skill\|profile, state, status, sort, view); pretraga i smjer sortiranja su takodje u URL-u (?q=, ?dir=; REQ-SW-1071). Tabele zauzimaju punu sirinu sa levo poravnatim zaglavljima i izborom reda (inzenjeri otvaraju bocni detalj). Tabela je dominantan prikaz: obe stranice je podrazumevano prikazuju, a kartice se biraju prekidacem (?view=cards). Kartica univerziteta ima ikonicu i boju profila, ime, grad i drzavu sa bojom, nivo sa trakom napretka ili upozorenjem o padu, diplomce po potezu, aktivne diplomce, odrzavanje i oznaku "Zatvoren", a klik vodi na karticu "Univerziteti" grada sa izabranim univerzitetom. Boje dolaze iz promenljivih teme i vestina. Aplikacija je iskljucivo za PC.
+
+.. sreq:: UI - stranica drzave kao komandni centar i imenik gradova
+   :id: REQ-SW-259
+   :status: In Review
+   :refines: REQ-003
+
+   Stranica drzave pocinje banerom u boji drzave (gradijent i sare): putanja, precice Mapa, Statistika i "Uredi", veliki amblem, ime sa oznakama (Konfederacija, UN, U egzilu), red cinjenica (glavni grad sa linkom, broj gradova, teritorija, fabrike), veze ka konfederaciji ili clanicama i blok "Riznica" (budzet, prihod po potezu, upozorenje o okupiranim gradovima). Ispod je navigacija sekcija koja ostaje vidljiva pri skrolovanju (ikonica, naziv, broj i oznaka "!" za fabrike u padu, okupirane gradove i egzil). Kartice: Pregled, Gradovi, Stanovnistvo, Fabrike, Vojska, Ekonomija, Obrazovanje (sa "!" pri riziku odliva mozgova), Upravljanje i Ustanak. Pregled staje na jedan ekran PC-a bez skrolovanja i ima samo tri reda: (1) cetiri pokazatelja - stanovnici sa promenom i zaposlenost sa prstenom (otvaraju Stanovnistvo), indeks znanja sa rangom i odnosom prema proseku (otvara Obrazovanje) i vojna moc (otvara Vojsku); (2) "Sta trazi paznju" (svaka stavka sa akcijom, npr. opadanje stanovnistva -> Stanovnistvo, odliv mozgova -> Obrazovanje) i "Brze akcije" (Upravljanje, vojni market za ovu drzavu, ratovi, UN; 2 x 2); (3) tri kratke kartice od najvise pet redova: "Prihod po potezu" (ukupno i izvori sa iznosom i udelom, dugme "Ekonomija"), "Najveci gradovi" (3 grada: ime sa linkom, stanovnici, prihod; dugme "Svi") i "Obrazovanje" (broj inzenjera, univerziteti, zaposleni inzenjeri, odrzavanje; dugme "Obrazovanje"). Teritorija i broj fabrika su samo u baneru. Kartica "Stanovnistvo" prikazuje zaposlene, nezaposlene, slobodna mesta, BDP po stanovniku prema svetskom proseku, glavni grad i nacionalnosti; kartica "Obrazovanje" ceo blok obrazovanja (vestine, indeks znanja, priliv i odliv, odliv mozgova, linkovi na univerzitete i inzenjere drzave). Kartica "Gradovi" je imenik: brzi filteri sa brojem (svi, glavni grad, okupirani, fabrike u padu, nezaposlenost iznad 25%, bez fabrika), pretraga, sortiranje (stanovnici, prihod, nezaposlenost, fabrike, rast, ime) i prikaz tabela (podrazumevano, dominantan prikaz) ili kartice; filter, sortiranje i prikaz su u URL-u (?tab=cities&filter=&sort=&view=cards). Istaknut grad se skroluje i u tabeli i u karticama. Iznad imenika je kompaktna traka odluka (dugmad "Ulozi u infrastrukturu", "Osnuj grad", teritorija/nezavisnost) koja otvara GameModal; puni paneli vise ne guraju imenik ispod pregleda. Kartica grada prikazuje ime, glavni grad, okupaciju, stanovnike, trake zaposlenosti i infrastrukture (0..max u simulaciji), broj i nivo univerziteta kao kod fabrika, te stanovnike sa promenom, velicinu prema najvecem gradu, nezaposlenost, infrastrukturu, fabrike i prihod; klik bilo gdje na karticu (ne samo na ime) otvara grad (u multiplayeru samo gradove igraca; dugme "Proglasi glavnim" ne navigira). Linkovi ka drzavi sa stranice grada (putanja, "Drzava", oznaka drzave) vode na ?tab=cities&city=<id>: otvara se imenik gradova, a grad sa kojeg se doslo je istaknut (oznaka "odavde ste dosli", pulsiranje, skrol do njega; u tabeli istaknut red). Boje dolaze iz promenljivih teme; aplikacija je iskljucivo za PC.
+
+.. sreq:: Usmerenje univerziteta posle osnivanja (tezine vestina)
+   :id: REQ-SW-260
+   :status: In Review
+   :refines: REQ-003
+
+   Svaki univerzitet ima tezine vestina (racionalizacija, produktivnost, razvoj, odrzavanje), cele brojeve 0-10, koje se mogu menjati u svakom trenutku posle osnivanja, bez troska. Udeo vestine medju diplomcima je tezina / zbir tezina, a vestina diplomca se bira prema tim udelima. Pri gradnji izabrani profil je pocetna postavka (ravnomerno: 5 za sve; fokus: 9 za vestinu fokusa i 3 za ostale, kao ranije 50% fokusa). Prikazani profil se izvodi iz tezina: jedinstvena najveca tezina daje profil te vestine, inace "Opsti". Nevazece tezine ili sve nule se odbijaju pri izmeni; stari univerziteti bez tezina koriste postavku svog profila. Kartica univerziteta na stranici grada ima editor "Usmerenje": brze postavke (Ravnomerno i fokus na svaku vestinu), klizac 0-10 po vestini sa tezinom i udelom uzivo, i dugmad "Sacuvaj" i "Ponisti"; editor vidi samo vlasnik u multiplayeru (tudji grad: pregled bez Sacuvaj). Pri gradnji select "Usmerenje" prikazuje kratke nazive vestina (puni opis u title), bez seckanja dugih labela. Tezine se cuvaju u koloni skill\_weights (JSON) tabele simulation\_universities.
+
+.. sreq:: Indeks znanja drzave
+   :id: REQ-SW-261
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-247, REQ-SW-259
+
+   Indeks znanja je novi faktor rangiranja drzava. Racuna se kao zbir doprinosa univerziteta koji rade (10 + 5 x nivo; univerziteti u okupiranim gradovima se ne racunaju, a univerzitet pripada drzavi koja drzi grad) i inzenjera koji rade u drzavi (1,25 x nivo inzenjera, bez fiksne osnove, pa inzenjer vrijedi srazmjerno nivou: nivo 2 = 2,5, nivo 10 = 12,5 bodova; Issue #350; po drzavi rada, bez obzira na drzavljanstvo). Kartica indeksa znanja ispisuje pravilo bodova. Konfederacija ima zbir svojih clanica. Svetski prosek je prosecan indeks naseljenih drzava bez konfederacija (i onih sa indeksom 0); kada nijedna drzava nema znanja, prosek ne postoji. Indeks utice na seljenje inzenjera (REQ-SW-247): drzava ispod 50% svetskog proseka gubi inzenjere kao i siromasna drzava; cilj seljenja mora biti bogatiji ili imati veci indeks znanja; najbolja ponuda u ciljnoj drzavi mnozi se sa 0,75 + 0,25 x min(3, indeks / prosek) (0,75 bez znanja, 1 na proseku, najvise 1,5), a pri jednakoj ponudi bira se drzava sa vecim indeksom. Indeks se racuna u koraku obrazovanja posle diplomaca, a pre trzista rada. Snimak poteza za statistiku pamti indeks (kolona knowledge\_index tabele simulation\_state\_turn\_stats; potezi pre uvodjenja nemaju vrednost), a stranica "Statistika" za drzave ima pokazatelj "Indeks znanja" sa grafikonom i objasnjenjem formule. Kartica "Obrazovanje" na stranici drzave ima blok indeksa: vrednost, rang medju drzavama, procenat svetskog proseka, skalu 0-300% sa sarenom zonom odliva (ispod 50%), oznakama praga i proseka i tackom polozaja drzave, podelu indeksa na univerzitete i inzenjere (broj, prosecan nivo, poeni i udeo) i efekat (mnozilac ponuda za strane inzenjere ili upozorenje o odlivu); boja bloka prati stanje (ispod praga, ispod proseka, iznad proseka). Red pokazatelja na Pregledu drzave ima plocicu "Indeks znanja" koja otvara karticu "Obrazovanje" (REQ-SW-259), a napomena o odlivu mozgova navodi i nizak indeks. Pocetna stranica simulacije ima tabelu "Top 3 drzave po indeksu znanja".
+
+.. sreq:: Kartica "Ekonomija" - rashodi po kategorijama za dva poteza
+   :id: REQ-SW-263
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-269, REQ-SW-262
+
+   Stranica drzave ima karticu "Ekonomija" (?tab=economy, ikonica novcica) koju podatcima puni GET /api/simulations/:simulationId/states/:stateId/finances (u multiplayeru samo vlasnik drzave). Pod-kartica "Rashodi" (REQ-SW-269) ima izbor jednog poteza (tekuci u toku - podrazumevano, poslednji obracunati, potez pre njega) i tabelu sa kolonama Stavka, Iznos, Udeo, Potez pre i Promena: red grupe (REQ-SW-262: Vojska, Razvoj, Otplata dugova, Spoljne obaveze, UN) sa zbirom, ispod njega stavke grupe, i red "Ukupno"; rast rashoda je crven, pad zelen. Za potez u toku rashodi su vec knjizena placanja plus procena placanja obracuna iz obaveza sledeceg poteza (bez rata nabavke, koje se knjize u sledeci potez), a procenjene stavke imaju oznaku "procena". Za potez bez evidencije prihoda bilans koristi zapisani bruto prihod poteza. Grupa i stavka koje nema u ovom, a ima u prethodnom potezu ostaju sa 0. Potez pre uvodjenja evidencije prikazuje "Nema podataka za potez pre uvodjenja evidencije rashoda", potez bez izdataka "U ovom potezu drzava nije imala rashoda", a nepostojeci potez "Simulacija jos nema ovaj potez". Napomena objasnjava u koji potez se knjize placanja obracuna, rate nabavke i akcije igraca.
+
+.. sreq:: Evidencija i pregled prihoda drzave po potezu
+   :id: REQ-SW-265
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-262, REQ-SW-263, REQ-SW-269
+
+   Svaka uplata u budzet drzave knjizi se u tabelu simulation\_state\_turn\_incomes (simulation\_id, state\_id, turn\_number, category, amount; zbir po drzavi, potezu i kategoriji), u potez koji je u toku u trenutku uplate, po istim pravilima kao rashodi (REQ-SW-262). Kategorije (shared/economy/stateIncomePolicy.js) u 4 grupe: Redovni prihodi (territory\_income, city\_tax, factory\_profit, diaspora\_tax, confederation\_contribution - knjize se pri obracunu poteza na mestu gde se budzet uvecava), Od drugih drzava (budget\_transfer - poklon, state\_credit\_repayment - naplata rate datog kredita, war\_reparations, peace\_tribute, peace\_payment, weapon\_sale - prodaja naoruzanja drugoj drzavi), Krediti i pomoc (state\_credit\_received, imf\_loan\_received - isplata odobrenog MMF kredita, un\_aid - rata ekonomske pomoci UN) i Ostalo (procurement\_penalty - penal firme za kasnjenje, procurement\_refund - povrat pri otkazu ugovora). Nepoznata kategorija se odbija, iznos 0 se ne knjizi; simulations.income\_ledger\_since\_turn pamti prvi potez sa evidencijom. Pod-kartica "Prihodi" (REQ-SW-263, REQ-SW-269) ima isti izbor poteza i istu tabelu za grupe i stavke prihoda (rast zeleno, pad crveno). Za potez u toku prikazuju se vec knjizene uplate i svi ocekivani prilivi obracuna (redovni prihodi, rate datih kredita, reparacije, danak) sa oznakom "procena". Potez pre uvodjenja evidencije prikazuje "Nema podataka za potez pre uvodjenja evidencije prihoda".
+
+.. sreq:: Kartica "Ekonomija" - sledeci obracun, prilivi od kredita i odrzavanje po naoruzanju
+   :id: REQ-SW-269
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-266, REQ-SW-263, REQ-SW-265, REQ-SW-264
+
+   GET /api/simulations/:simulationId/states/:stateId/finances pored postojecih podataka vraca incomeForecast (ocekivani prilivi sledeceg obracuna: redovni prihodi na trenutnom stanju - teritorija, porez gradova, profit fabrika, porez dijaspore, doprinosi clanica - kao procena, naplata rata aktivnih kredita koje je drzava dala drugim drzavama, rata reparacija koje drzava prima i danak iz mira kao procenat bruto prihoda drzave koja ga placa; stavke sa kljucem, nazivom, iznosom, opisom i oznakom procene) i armyUpkeep (odrzavanje naoruzanja na trenutnom stanju vojski i tekucim cenama, kao obracun REQ-SW-266: zbir po spremnosti aktivno / rezerva / rezervni sastav / u prelazu, po kategoriji, po vojsci i po tipu naoruzanja sa kolicinom, kolicinom po spremnosti, prosecnom cenom komada, odrzavanjem po komadu i ukupnim odrzavanjem po potezu). Za potez u toku knjige prihoda i rashoda dobijaju i polje estimated (iznosi procene po kategoriji) koje je ukljuceno u zbirove. Kartica "Ekonomija" na vrhu uvek prikazuje traku Budzet sada + Stize pri obracunu - Placa se pri obracunu = Budzet posle obracuna (procena; negativan rezultat crveno), a ispod nje pod-kartice (izbor u URL-u ?view=, prikazuje se samo jedna): (1) "Pregled" - upozorenje kada budzet ne pokriva obaveze, dve kratke liste "Sta stize pri obracunu" i "Sta se placa pri obracunu" (jedan red po stavci: naziv, oznaka "procena", traka srazmerna najvecoj stavci, iznos; opis u tooltipu), brzi pokazatelji (odrzavanje vojske po potezu, nas dug, drugi nam duguju, UN taksa) koji otvaraju svoju pod-karticu i tabela "Poslednji potezi" (potez, prihodi, rashodi, bilans; potez u toku sa zvezdicom kao procena); (2) "Prihodi" i (3) "Rashodi" (REQ-SW-263, REQ-SW-265); (4) "Krediti" (REQ-SW-264); (5) "Odrzavanje vojske": ukupno po potezu i po spremnosti, filter po kategoriji sa iznosom, tabela tipova naoruzanja sortirana po odrzavanju (prvih 10 uz "Prikazi sve") i zbir po vojsci kada drzava ima vise vojski; (6) "UN" - placanja UN.
+
+.. sreq:: Kartica "Ekonomija" - prihodi i rashodi po godinama
+   :id: REQ-SW-273
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-262, REQ-SW-265
+
+   Pod-kartice "Prihodi" i "Rashodi" i tabela na "Pregledu" prikazuju prihode i rashode drzave po godinama umesto po potezima: tekuca godina (oznaka "u toku") i prethodna godina. Godina zbira knjige prihoda i rashoda svih poteza ciji datum pada u tu godinu (REQ-SW-262, REQ-SW-265); tekuca godina dodaje procenu priliva i placanja obracuna poteza u toku (oznaka "procena"). Tabela po grupama i stavkama pokazuje od cega je zaradjeno i na sta je potroseno, sa udelom; tekuca godina se poredi sa istim delom prosle godine (isti redni potezi u godini, "Isti period lani"), a prethodna sa celom godinom pre nje ("Godina pre"). Uz godinu stoji raspon poteza i broj poteza sa evidencijom (npr. 3 od 4); nepotpuna godina ima napomenu, a godina bez evidencije poruku. Pregled ima tabelu "Po godinama" (prihodi, rashodi, bilans). API: zapis kartice Ekonomija dobija polje years { income: [tekuca, prethodna], expense: [tekuca, prethodna] }.
+
+.. sreq:: Podela budzeta drzave na namenske budzete (kase)
+   :id: REQ-SW-307
+   :status: In Review
+   :refines: REQ-003
+
+   Ukupan budzet svake drzave (osim UN entiteta) podeljen je na pet namenskih budzeta: Vojska, Obrazovanje, Industrija, Infrastruktura i Spoljne obaveze, UN i krediti; budzet Ostalo ne postoji. Svaki budzet je zasebna kasa koja se akumulira, a zbir kasa je uvek jednak ukupnom budzetu drzave (simulation\_states.starting\_budget ostaje ukupan iznos). Drzava odredjuje celobrojne procente (0-100, zbir 100) koji se primenjuju na svako pristiglo primanje (podrazumevano 35/15/20/15/15). Svaki rashod pripada tacno jednom budzetu: nabavka, kupovina, modernizacija i odrzavanje naoruzanja idu u Vojsku; ulaganje u univerzitete i njihovo odrzavanje u Obrazovanje; ulaganje u fabrike u Industriju; ulaganje u infrastrukturu u Infrastrukturu; rate MMF i drzavnih kredita, UN porez, kazne i doprinosi, transferi drugim drzavama, doprinos konfederaciji, reparacije, danak i placanja iz mira u Spoljne obaveze, UN i krediti. Rashod se placa samo iz svog budzeta. Akcija koju bira igrac (nabavka, kupovina, modernizacija, ranija uplata rate, ulaganje u grad, fabriku, univerzitet ili infrastrukturu, transfer drugoj drzavi ili UN) odbija se ako njen budzet nema dovoljno sredstava; rata ugovora o nabavci se tada ne placa i ugovor se pauzira. Obavezni rashodi poteza (odrzavanje, rate, UN, reparacije) placaju se uvek, a manjak ostaje kao negativno stanje njihovog budzeta. Na svakom mestu u aplikaciji gde se trosi novac kao raspolozivi budzet prikazuje se i proverava samo budzet te akcije: na stranici grada kartica Pregled (infrastruktura) koristi budzet Infrastruktura, Fabrike budzet Industrija, Univerziteti budzet Obrazovanje (zaglavlje grada prikazuje budzet aktivne kartice); grupne akcije drzave budzet Infrastruktura odnosno Industrija; kupovina, modernizacija i prodaja naoruzanja i trziste naoruzanja budzet Vojska; transfer drugoj drzavi budzet Spoljne obaveze, UN i krediti. Zato prikaz drzave (lista drzava simulacije, ekonomija drzave, kupac na trzistu) i zapis grada sadrze stanja kasa. Minimalni procent budzeta je onaj deo ocekivanog prihoda sledeceg obracuna koji pokriva obaveze tog budzeta (odrzavanje vojske za Vojsku, rate kredita, UN i reparacije za Spoljne obaveze, odrzavanje univerziteta za Obrazovanje) koje trenutno stanje budzeta ne pokriva. Na pocetku obracuna poteza, kao i pri cuvanju procenata, procent ispod minimuma automatski se podize na minimum, a razlika se oduzima ostalim budzetima srazmerno njihovom visku iznad minimuma. Na vrhu kartice Ekonomija (ispod trake obracuna) uvek je istaknuta traka Namenski budzeti: ukupan iznos, obojena traka raspodele novca po budzetima, stanje, procenat i minimum svakog budzeta, upozorenje za budzete u minusu i dugme za upravljanje. Pod-kartica Budzeti ima sazetak (ukupno, ocekivani priliv, obaveze, upozorenja), posebnu obojenu karticu za svaki budzet (stanje, sta se iz njega placa, pokrivenost obaveza sledeceg obracuna trakom, klizac i polje za procenat, oznaka minimuma, priliv po potezu i procena stanja posle obracuna), vizuelnu raspodelu procenata sa zbirom, ponistavanjem i dopunom do 100% (razlika ide budzetu sa najvecim procentom), i rucni prenos sredstava izmedju budzeta sa prikazom stanja i brzim iznosima (ukupan budzet se ne menja). U multiplayeru procente i prenos menja samo vlasnik drzave. Postojece drzave dobijaju kase podelom trenutnog budzeta po podrazumevanim procentima; ranije postojeca kasa Ostalo pri pokretanju backenda deli se (stanje i procenat) na preostale budzete srazmerno njihovim procentima. Svaka razlika izmedju ukupnog budzeta i zbira kasa (izmena mimo knjiga) deli se po procentima priliva.
+
+.. sreq:: Vlada drzave - premijer, sedam ministarstava i imenovanje inzenjera
+   :id: REQ-SW-308
+   :status: In Review
+   :refines: REQ-003
+
+   Svaka drzava (osim UN entiteta) ima vladu sa funkcijama premijer i sedam ministarstava: Odbrana, Obrazovanje, Industrija, Infrastruktura, Spoljni poslovi, Finansije i Unutrasnji poslovi (tabela simulation\_government\_posts, jedna osoba po funkciji, jedan inzenjer najvise na jednoj funkciji). Na funkciju se moze imenovati samo inzenjer kome je work\_state\_id jednak drzavi. Imenovanjem inzenjer napusta fabriku i trziste rada, ne seli se (iskljucen iz migracije inzenjera) i ne skuplja iskustvo fabrike; ako je funkcija zauzeta, prethodni nosilac se razresava. Razreseni ministar se vraca na trziste rada (unemployed\_since = tekuci potez). Penzionisanje ministra oslobadja funkciju, a funkcija ciji nosilac vise ne radi u drzavi brise se na pocetku obrazovnog poteza. Ministri nemaju platu. API: GET /api/simulations/:id/states/:stateId/government (javno), POST .../government/appoint {post, engineerId} i POST .../government/dismiss {post} (u multiplayeru samo vlasnik drzave). U karijeri inzenjera beleze se imenovanje i razresenje.
+
+.. sreq:: Perk inzenjera i njegovo napredovanje
+   :id: REQ-SW-309
+   :status: In Review
+   :refines: REQ-003
+
+   Svaki inzenjer ima tacno jedan perk zauvek (perk\_key) i perk iskustvo (perk\_xp). Postoji 19 perkova rasporedjenih po ministarstvima (npr. Logisticar, Pregovarac nabavke, Mobilizator, Akademik, Rektor, Cuvar kadrova, Industrijalac, Tehnolog, Cuvar pogona, Graditelj, Urbanista, Diplomata, Trgovinski izaslanik, Mirotvorac, Poreznik, Kreditni analiticar, Integrator, Red i mir, Demograf). Nivo perka je 1-10; prelaz L na L+1 trazi 20\*L perk XP (ukupno 10\*L\*(L-1)). Perk XP po potezu: ministar u ministarstvu svog perka +10, premijer +8, ministar u drugom ministarstvu +4, inzenjer u fabrici +1, nezaposlen 0. Novi diplomci dobijaju perk nivoa 1 izabran tezinski po afinitetu vestine; postojeci inzenjeri pri pokretanju backenda dobijaju deterministicki perk nivoa 1 + floor(nivo/4). Napredak perka belezi se u karijeri. Lista inzenjera prikazuje perk, filtrira po perku ili ministarstvu, sortira po nivou perka i ima status "U vladi".
+
+.. sreq:: Bonusi vlade i njihova primena u simulaciji
+   :id: REQ-SW-310
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-707
+
+   Snaga perka je s = 1 - e^(-L/4). Ministar ciji perk pripada ministarstvu daje bonus svog perka sa snagom s; ministar sa perkom drugog ministarstva daje 1/3 osnovnog perka ministarstva (snaga nivoa max(1, floor(L/3))). Premijer koordinacijom mnozi doprinos svih ministara sa (1 + 0.25 s), a sopstveni perk daje sa 0.5 s; isti perk se ne sabira nego se uzima veci. U prvom potezu na funkciji doprinos je 50%. Bonusi se primenjuju na: odrzavanje vojske i prikaz odrzavanja, trajanje mobilizacije (aktivacija rezerve i formacija), cenu nabavke naoruzanja, porez gradova, profit fabrika, cenu XP fabrika i infrastrukture, propadanje fabrika, odrzavanje univerziteta, pocetni nivo diplomaca, iseljavanje inzenjera, privlacnost gradova i iseljavanje stanovnistva, UN porez, reparacije i danak (placa se umanjen iznos, dug se smanjuje punom ratom), prihod od prodaje oruzja i kamatu kredita (drzavni i MMF). Integrator: svakog poteza do 1% stanovnika drugih nacionalnosti u gradovima koje drzava zvanicno drzi prelazi u nacionalnost drzave. Red i mir: prag ustanka protiv drzave raste sa 35% do najvise 47% (REQ-SW-707), a iseljavanje iz gradova koje drzava okupira pada sa 2% do najmanje 1% po potezu. Prognoze budzeta i prikazi cena koriste iste faktore.
+
+.. sreq:: Kartica Vlada na stranici drzave
+   :id: REQ-SW-311
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-312, REQ-SW-313, REQ-SW-314
+
+   Stranica drzave (osim UN entiteta) ima karticu "Vlada". Pri ulasku se prikazuje samo simbolicna sema vlade: premijer veliki na vrhu, linija grananja i ispod sedam ministarstava u redu. Svako sediste ima krug sa inicijalima nosioca (prazno sediste: isprekidan krug sa "+"), ikonu ministarstva, kratak naziv funkcije i ime nosioca ili "Prazno"; ministarstvo ciji ministar sam upravlja (industrija, infrastruktura, obrazovanje; polje managed u odgovoru vlade) ima oznaku "Upravlja". Nema drugih podataka na pocetnom prikazu. Klik na sediste otvara bocni panel funkcije (ulazi sa animacijom, zatvara se klikom van panela, dugmetom ✕ ili tasterom Esc). Zaglavlje panela je u boji ministarstva: veca ikona, naziv funkcije i ime ministra (uz "upravlja" kada ima ukljucen mandat). Sadrzaj je u karticama: ministar (avatar, ime sa linkom na inzenjera, perk i nivo, potez imenovanja, sta daje drzavi: konkretan tekst efekta, napomena kada perk nije iz tog ministarstva ili je prvi potez na funkciji), za premijera i koordinacija i spisak svih bonusa vlade, a za industriju, infrastrukturu i obrazovanje kartica "Upravljanje" (REQ-SW-312..314). Dugmad "Promeni" i "Razresi" (prazno: "Imenuj") vidi samo onaj ko upravlja drzavom. "Imenuj"/"Promeni" u istom panelu prikazuje jednostavan spisak kandidata (inzenjeri koji rade u drzavi) sa pretragom po imenu, rangiran po projekciji doprinosa (najbolji oznacen). Za svakog kandidata pise perk sa nivoom ("Perk Akademik · nivo 3/10") i u istaknutom polju "Kao ministar (premijer) daje drzavi:" konkretan bonus sa brojem koji bi dao bas na toj funkciji (premijer i koliko jaca sve ministre). Kada perk nije iz tog ministarstva, polje je zuto i objasnjava da daje samo 1/3 osnovnog bonusa i sta bi njegov perk dao u pravom ministarstvu. Napomena: pun bonus od drugog poteza (prvi potez pola). Ispod je upozorenje kada se kandidat skida sa druge funkcije ili iz fabrike. Kartica postojeceg ministra takodje pise sta njegov perk znaci na trenutnom nivou.
+
+.. sreq:: Mandat ministra industrije - automatsko upravljanje ulaganjima u fabrike
+   :id: REQ-SW-312
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-376, REQ-SW-313, REQ-SW-314, REQ-SW-311
+
+   Drzava (osim UN entiteta i konfederacije) podesava mandat ministra industrije (tabela simulation\_ministry\_directives). Kada je mandat ukljucen (bez ministra radi vrsilac duznosti, REQ-SW-376), ministar svakog poteza, na pocetku obracuna cim svi prilivi tog poteza (teritorija, porez gradova, profit fabrika) stignu u kase, dakle sa novcem tog poteza a ne samo sa ostatkom iz prethodnog, i pre pada XP-a fabrika i infrastrukture (pad se racuna na stanje posle ulaganja; ulaganje deluje na prihod od sledeceg poteza), sam ulaze iskljucivo iz budzeta Industrija, istim putem placanja kao rucno ulaganje (knjiga rashoda, kasa Industrija, iste cene sa popustom inzenjera i bonusom vlade). Perk ministra ne menja nacin rada. Podesavanja: stil rada (Uravnotezen, Cuvar, Zaposljavac, Profiter ili prilagodjen), najvise % budzeta Industrija po potezu, rezerva koju ne dira, najvise po fabrici u potezu, najvise za novu fabriku; ciljevi po prioritetu koji se mogu ukljuciti, poredjati i imati prag. Ukljuceno Cuvanje nivoa ima prednost nad gradnjom i ostalim ulaganjima iz kase Industrija. Ostali ciljevi zadrzavaju medjusobni redoslijed. Izvjestaj navodi fabrike kojima nedostaje novca za cuvanje. Cuvanje nivoa (XP potreban da fabrika posle pada XP-a ovog poteza ne bude u fazi pada nivoa, tj. da ni sledeceg poteza ne bi pala i ne dobije oznaku "Pada nivo"; isto vazi za nivo koji ministar podigne; prvo najvise radnih mesta), Zaposljavanje (gradovi sa nezaposlenoscu iznad praga, dok nova mesta ne pokriju nezaposlene), Najbolji povrat (najkraci povracaj: dodatni porez i profit grada po potezu prema ceni, do zadatog broja poteza), Zavrsavanje nivoa (fali najvise zadati % nivoa), Fabrike sa inzenjerima (razvoj i produktivnost) i Nova fabrika (podrazumevano iskljucen; najvise jedna po potezu, u gradu sa nezaposlenoscu iznad praga kada je jeftinija po radnom mestu od dizanja nivoa). Dizanje nivoa kupuje XP tako da nivo ne padne u istom potezu. Filteri gradova: preskakanje okupiranih gradova (podrazumevano), preskakanje gradova sa udelom nacionalnosti drzave ispod praga, rucni prioritet i iskljucenje grada. Svaki potez se upisuje izvestaj (simulation\_ministry\_reports, poslednjih 20): raspolozivo, potroseno, akcije sa ciljem i razlogom i preskoceni ciljevi. Mehanizam mandata je zajednicki za sva upravljana ministarstva (industrija, infrastruktura REQ-SW-313, obrazovanje REQ-SW-314): zajednicko jezgro pravila (stilovi, ciljevi po prioritetu sa pragom, procenat kase, rezerva, filteri gradova), registar ministarstava (pravila, planer, kasa), jedan servis i API po ministarstvu i jedan korak poteza koji redom izvrsava industriju, infrastrukturu i obrazovanje. Podesavanje je samo u bocnom panelu ministarstva na kartici Vlada (REQ-SW-311), kartica "Upravljanje": prekidac-klizac (npr. "Ministar sam ulaze u fabrike") sa iznosom kase ministarstva. Kada je ukljucen, podesavanja su u cetiri kartice sa kratkom vrednoscu uz naziv: "Pregled" (stilovi kao izbori sa kratkim opisom, "Prilagodjen" kada su podesavanja menjana; klizac koliko % kase sme da potrosi sa iznosom; pravila obicnim recenicama ✓/✗; sta bi uradio sledeceg poteza, izracunato uzivo istim planerom kao potez, pojedinacna ulaganja na klik; precice ka ostalim karticama), "Ciljevi" (ukljuceni ciljevi kao kartice redom prioriteta sa brojem, vidljivim opisom, strelicama za redosled (aktivno Cuvanje nivoa u industriji ostaje prvo), dugmetom za iskljucenje i pragom kao klizac + broj; iskljuceni ciljevi ispod kao "+ dodaj" sa opisom), "Novac" (u kasi sada / stize ovog poteza - procena: deo ocekivanog prihoda sledeceg obracuna koji pripada kasi ministarstva po procentima kasa / sme ovog poteza / odrzavanje; pregled i sledeci potez racunaju sa kasom posle priliva, kao i stvarni potez; procenat kase, "Uvek ostavi u kasi" i ogranicenja po jednom ulaganju sa objasnjenjem i prikazom iznosa ili "bez ogranicenja") i "Gradovi" (u koliko gradova ulaze, prekidaci za okupirane gradove i gradove sa malo nase nacionalnosti, pretraga kada ima vise od 6 gradova, za svaki grad "Normalno / Prvo ovde / Nikad"). Na dnu je stalna traka: sledeci potez (iznos i broj ulaganja) i "Sacuvaj"/"Ponisti" kada ima nesacuvanih izmena, inace "Sve je sacuvano"; iznad nje linija o proslom potezu. Detalj fabrike prikazuje ulaganje ministra industrije iz proslog poteza. API: GET i POST /api/simulations/:id/states/:stateId/government/directives/:ministry (ministry = industry \| infrastructure \| education; POST u multiplayeru samo vlasnik drzave). Kada ukljucen cilj ne potrosi nista, izvestaj poteza i pregled navode razlog: nista nije trebalo (npr. nijedna fabrika ne bi pala nivo, svi gradovi su vec iznad cilja), ili za konkretnu fabriku / univerzitet koliko bi ulaganje kostalo i da li ga sprecava ogranicenje po ulaganju ili nedovoljno novca (sa iznosom koji je ostao); ulaze se samo u ceo sledeci nivo univerziteta, pa neutrosen novac ostaje u kasi za sledece poteze.
+
+.. sreq:: Mandat ministra infrastrukture - automatsko ulaganje u infrastrukturu gradova
+   :id: REQ-SW-313
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-312, REQ-SW-376
+
+   Isti mehanizam mandata kao REQ-SW-312 za Ministarstvo infrastrukture. Kada je mandat ukljucen (bez ministra radi v.d., REQ-SW-376), ministar svakog poteza (cim svi prilivi poteza stignu u kase, kao REQ-SW-312, pre pada infrastrukture od 2%) sam ulaze iskljucivo iz kase Infrastruktura, istim putem placanja kao rucno ulaganje (rashod "ulaganje u infrastrukturu", cena poena 0.1 \* max(P, 1000) \* (1 + L/100) sa popustom vlade Graditelj). Ministar sme da ulaze i delove poena. Stilovi: Uravnotezen (50%, cuva i dize zaostale), Cuvar (30%, cuvanje kao cilj stila), Graditelj (70%, sva tri cilja). Ciljevi po prioritetu: Cuvanje infrastrukture (tacno onoliko koliko grad izgubi u potezu, prvo najveci gradovi), Podizanje zaostalih (gradovi ispod cilja, podrazumevano 50, dizu se do cilja, prvo najslabiji) i Vise rodjenih (ostatak ide gde svaki evro najvise povecava tezinu grada za rodjene (L/100)^2 \* sqrt(P), najvise do zadatog nivoa, podrazumevano 120). Ogranicenje: najvise u jedan grad po potezu (podrazumevano 50.000). Filteri gradova i izvestaj poteza kao REQ-SW-312.
+
+.. sreq:: Mandat ministra obrazovanja - automatsko ulaganje u univerzitete
+   :id: REQ-SW-314
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-312, REQ-SW-376
+
+   Isti mehanizam mandata kao REQ-SW-312 za Ministarstvo obrazovanja. Kada je mandat ukljucen (bez ministra radi v.d., REQ-SW-376), ministar svakog poteza (cim svi prilivi poteza stignu u kase, kao REQ-SW-312, pre obrazovnog poteza sa odrzavanjem i padom XP-a univerziteta od 1.5%) sam ulaze iskljucivo iz kase Obrazovanje, istim putem placanja kao rucno ulaganje (400 po XP poenu, gradnja 150.000). Ministar uvek ostavlja u kasi iznos odrzavanja univerziteta za taj potez (sa popustom Rektora), pored zadate rezerve. Univerziteti u okupiranim gradovima (zatvoreni) se preskacu. Stilovi: Uravnotezen (50%), Cuvar (30%, cuvanje nivoa kao cilj stila), Razvoj (80%, sto vise diplomaca). Ciljevi po prioritetu: Cuvanje nivoa (tacno XP potreban da univerzitet ne padne nivo, prvo najjaci), Zavrsavanje nivoa (fali najvise zadati % nivoa), Vise diplomaca (nivo sa najvise novih ocekivanih diplomaca 0.2 \* L^0.8 po evru, najvise do zadatog nivoa) i Novi univerzitet (podrazumevano iskljucen; najvise jedan po potezu, opsti profil, u najvecem neokupiranom gradu bez univerziteta sa bar zadatim brojem stanovnika). Dizanje nivoa kupuje XP tako da nivo ne padne u istom potezu. Ogranicenje: najvise u jedan univerzitet po potezu (podrazumevano 200.000). Filteri gradova i izvestaj poteza kao REQ-SW-312.
+
+.. sreq:: Usmerenje univerziteta prema potrebama
+   :id: REQ-SW-452
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-461
+
+   Nova opcija ministra obrazovanja education.focus (obracun posle ministra finansija) sa parametrima "Najmanja tezina vjestine" (1), "Mijenja kada se tezina razlikuje bar" (2) i "Racuna i nezaposlene inzenjere". Za svaku vjestinu racuna korist sledeceg inzenjera (Max / K) x e^(-S / K), gdje je S prosjecan zbir nivoa inzenjera te vjestine po fabrici drzave; tezina je 10 x korist / najveca korist (najmanje zadata). Univerzitet drzave cija se tezina neke vjestine razlikuje bar za prag dobija nove tezine postojecim tokom izmjene univerziteta. Savezna opcija obuhvata univerzitete, fabrike i inzenjere konfederacije i svih njenih clanica, kao opseg mandata iz REQ-SW-461. Nezaposleni se, kada su ukljuceni, broje po drzavi rada. Panel mandata prikazuje plan i izvjestaj.
+
+.. sreq:: Preuredjena stranica Statistika - Pregled, period i korisnije tabele
+   :id: REQ-SW-500
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-121, REQ-SW-1318
+
+   Stranica Statistika (REQ-SW-121) ima kartice Pregled (podrazumijevana), Drzave i Vojske i izbor perioda (6 poteza, 12 poteza, svi potezi) koji vazi za sve kartice; promjene "od pocetka" racunaju se od pocetka perioda. Pregled ima kartice "Ko vodi" (za svaki pokazatelj lider na kraju poslednjeg poteza i drzava sa najvecim rastom u procentima od prethodnog poteza) i rang listu svih drzava sa svim pokazateljima u jednoj tabeli: vrijednost, mjesto na rang listi i promjena u %, sortiranje klikom na zaglavlje, a konfederacije se prikazuju oznacene (vojsku drze one, ne clanice) i mogu se sakriti. Klik na drzavu otvara karticu Drzave sa tom drzavom na grafikonu i u prikazu po kategorijama, uz izabrani pokazatelj (URL ?tab=states&state=&metric=). Novi pokazatelj "Stanje kase" prikazuje novac drzave na kraju poteza. Grafikoni drzava i vojski podrazumijevano prikazuju najjacih 8 po trenutnoj vrijednosti (ne prve po redu), uz brzi izbor "Top 5". Tabela uz grafikon ima rang, udio medju izabranima i promjene apsolutno i u procentima. Zamijenjeno REQ-SW-1318 (Issue #758): kartica Pregled (Ko vodi i rang lista) je uklonjena, a Drzave su prva kartica; period i ostalo iz ovog zahtjeva vaze.
+
+.. sreq:: Ministri ulazu visak kase (industrija, obrazovanje, infrastruktura)
+   :id: REQ-SW-506
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-312, REQ-SW-313, REQ-SW-314, REQ-SW-759, REQ-SW-413
+
+   Posle ciljeva mandata (REQ-SW-312, REQ-SW-313, REQ-SW-314) ministar ulaze ostatak svog budzeta poteza u fazi "Ulaganje viska" (cilj invest\_surplus), da novac ne lezi u kasi. Faza trosi najvise 25% kase ministarstva po potezu (i ne vise od budzeta poteza po stilu), pa se visak trosi postepeno. Industrija: nivoi fabrika po najboljem povratu bez praga povrata, pa nove fabrike u gradovima sa nezaposlenima (najvise jedna po gradu, do ogranicenja cijene nove fabrike). Obrazovanje: nivoi univerziteta po najvise diplomaca po evru do nivoa 30, pa univerziteti u gradovima od 10000 stanovnika bez univerziteta. Infrastruktura: poeni po najvise rodjenih po evru do racionalne granice (REQ-SW-759). Ogranicenje ulaganja po fabrici i po univerzitetu u potezu uvijek dozvoljava jedan pun nivo, i kada je nivo skuplji od ogranicenja, da kasa ne ostane zarobljena. U fazi viska se privremeno skidaju i limiti maxPerCity / maxPerFactory / maxPerUniversity, da kasa ne raste bez kraja kada su obicni ciljevi vec ispunjeni (npr. svi gradovi iznad raise\_low, a maxPerCity x broj gradova manji od priliva). Mandat ima polje investSurplus (podrazumijevano ukljuceno), nezavisno od izabranog stila. Opis Cuvara navodi cuvanje kao cilj stila, a Pregled mandata zasebno navodi je li ulaganje viska omoguceno. Zelja ministarstva u predlogu budzeta (REQ-SW-413) racuna se bez faze viska.
+
+.. sreq:: Dodatni pokazatelji statistike drzava i grupe pokazatelja
+   :id: REQ-SW-510
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-121, REQ-SW-262, REQ-SW-500
+
+   Snimak poteza drzave (REQ-SW-121) cuva i nezaposlenost (udio stanovnika gradova bez posla u fabrikama), broj fabrika, broj univerziteta, prosjecnu infrastrukturu gradova ponderisanu stanovnicima i broj vojnika svih vojski drzave (covjek sa puskom, i rezervni sastav); konfederacija dobija zbir clanica. Statistika racuna i rashode po potezu iz knjige rashoda (REQ-SW-262) i saldo poteza (prihod - rashodi); potezi prije uvodjenja pokazatelja ili knjige nemaju vrijednost. Pokazatelji su podijeljeni u grupe (Drzava i drustvo, Ekonomija, Vojska); Pregled (REQ-SW-500) i grafikon drzava imaju izbor grupe (Svi, ili jedna grupa). Za nezaposlenost je manje bolje: rang i lider su najniza vrijednost, napredak je najveci pad, a porast je u tabeli oznacen kao los.
+
+.. sreq:: Povratak sa grada na karticu Gradovi sa istim filterima
+   :id: REQ-SW-511
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-259
+
+   Grad otvoren sa kartice Gradovi stranice drzave ili konfederacije (REQ-SW-259) nosi povratnu adresu te kartice (?from=) sa svim filterima: brzi filter, sortiranje, prikaz (tabela/kartice) i pretraga (pretraga je sada u URL-u kao ?q=). Na stranici grada linkovi "Drzava" i "Konfederacija", cipovi i putanja vode nazad na tu adresu sa istaknutim gradom (?city=). Bez povratne adrese (grad otvoren drugdje) oba linka vode na karticu Gradovi drzave odnosno konfederacije, a ne na pocetnu karticu. Povratna adresa vazi samo ako je interna adresa iste simulacije i te drzave; promjena kartice grada je ne brise. Iz opsteg registra gradova isti parametar nosi filtere, pretragu i redoslijed. URL povratka mora pripadati registru iste simulacije. Iz Naroda povratak vodi na tu sekciju iste drzave ili konfederacije i pamti izabrani grad.
+
+.. sreq:: Univerziteti prema trzistu rada - racionalizacija i manjak radnika
+   :id: REQ-SW-522
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-553
+
+   Trziste rada drzave (gradovi koje ministri drzave pokrivaju, bez okupiranih) daje nezaposlenost i udio nepopunjenih radnih mjesta. Racionalizacija smanjuje radna mjesta za isti ucinak, pa dok ima nezaposlenih ne dize profit. Zato education.focus mnozi korist racionalizacije: 0 kada je nezaposlenost na pragu rationalizationUnemploymentPercent (podrazumijevano 5%) ili iznad, linearno do punog maksimuma 2 pri 0% nezaposlenosti (najjaci signal; REQ-SW-553); nepopunjena radna mjesta drze maksimum (20% = puni boost); prag 0 iskljucuje uticaj. Izvjestaj navodi stanje trzista rada i mnozilac. Mandat ministra obrazovanja dobija cilj "Manjak radnika" (stilovi Uravnotezen i Razvoj): kada je nezaposlenost drzave do praga (podrazumijevano 3%), dize univerzitete za vise diplomaca do nivoa 30 i gradi univerzitete u gradovima od 10.000 stanovnika; inace navodi stanje trzista rada. Posto zelja kase obrazovanja proizlazi iz plana ministra, premijer tada daje obrazovanju veci udio budzeta. Sacuvan mandat ministra kome nedostaje cilj dodat kasnije dobija taj cilj ukljucen ako ga sadrzi stil mandata.
+
+.. sreq:: Red odluka na cekanju posle sledeceg poteza
+   :id: REQ-SW-534
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-575
+
+   Nakon uspjesnog "Sledeci potez", sve jos otvorene odluke na cekanju (one koje AI sa foreign.consent ili drugim automatizmom nije rijesio) iskacu jedna po jedna kao modal. Na svakoj odluci igrac moze odgovoriti (Potvrdi/Odbij ili rat/mirno za nezavisnost) ili izabrati "Cekaj sledeci potez" sto pomjera expires\_turn na trenutniPotez + 1. Odluke istice tek pri ulasku u potez strogo poslije expires\_turn, tako da red posle poteza stigne da se prikaze prije isteka. Dopuna REQ-SW-575: red je u ladici depesa u HUD-u, odluka se otvara kao dosije (GameModal), a red se sam otvara jednom po potezu u svim modovima.
+
+.. sreq:: AI ministri i premijer prema zategnutom trzistu rada
+   :id: REQ-SW-1121
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-522, REQ-SW-413, REQ-SW-507, REQ-SW-759
+
+   Kada je nezaposlenost drzave na pragu cilja zaposljavanja industrije ili ispod (podrazumijevano 3–5%), trziste rada je zategnuto: ministar industrije radi samo cuvanje nivoa fabrika i ne izvrsava employment / best\_return / finish\_level / new\_factory / engineer\_factories ni fazu ulaganja viska (ne siri kapacitet dok fali radnika). Ministar obrazovanja (cilj Manjak radnika, stil Razvoj) jace ulaze u univerzitete; education.focus dize racionalizaciju prema trzistu rada (REQ-SW-522). Premijer pri podesavanju mandata (premier.tuneMinisters) u tom stanju postavlja industriju na stil Cuvar a obrazovanje na Razvoj. Predlog budzeta (REQ-SW-413/507) industriji tada daje manju zelju i invests=false, pa priliv preko zelja ide obrazovanju umjesto da se gomila u industriji. Posle ulaganja industrije u istom potezu zaglavljeni visak kase Industrija (iznad rezerve za cuvanje nivoa za 2 poteza) prenosi se u Obrazovanje. Infrastruktura se ne tretira isto: i dalje raste: premijer pri premier.tuneMinisters racuna raise\_low i births po obrascu iz stanja gradova (ne fiksni prag) — raise\_low = max(prosjek+razmak, najslabiji+25) zaokruzeno navise na 5, births = raise\_low + dodatak; razmak zavisi od stila (balanced +15/+30, builder +25/+40), najvise do racionalne granice 120/150 (REQ-SW-759). MaxPerCity podrazumijevano 150000. Kada nezaposlenost poraste iznad praga, vracaju se obicni stilovi profila i industrija opet smije rasti.
+
+.. sreq:: Nezaposlenost 0% - najjaci signal za univerzitete i racionalizaciju
+   :id: REQ-SW-553
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-522, REQ-SW-532
+
+   Kada je nezaposlenost drzave 0%, to je najjaci moguci znak za (1) ulaganje u univerzitete (premijer stavlja obrazovanje na stil Razvoj, industriju na Cuvar; cilj Manjak radnika trosi kasu na nivoe i nove univerzitete) i (2) profil vjestina racionalizacije na univerzitetima: resolveRationalizationFactor daje pun maksimum 2 vec pri 0% nezaposlenosti (bez obzira da li ima nepopunjenih radnih mjesta), pa education.focus stavlja racionalizaciju na najvecu tezinu. Linearno izmedju praga i 0%. Dopuna REQ-SW-522/532. Issue #21: "0%" znaci nezaposlenost do ukljucivo 0,5% (FULL\_SIGNAL\_UNEMPLOYMENT\_PERCENT), jer podno zaokruzivanje raspodjele radnika po fabrikama ostavlja par nezaposlenih i pri punom kapacitetu (npr. 4 od 10.000 = 0,04%). Isti prag koriste laborZeroUnemployment (odluka premijera) i resolveRationalizationFactor (pun maksimum 2 do 0,5%, linearno do praga). Stvarna stopa u izvjestaju i statistici se ne mijenja; drzava bez stanovnika i prag 0 (iskljucen uticaj) ostaju kao do sada.
+
+.. sreq:: Drzava, grad, gradovi i fabrike u stilu dosijea (UI-06)
+   :id: REQ-SW-587
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-1305
+
+   Stranice drzave i grada imaju zaglavlje dosijea (DossierHeader): traka i amblem u boji drzave, nadnaslov "<partija> · Dosije drzave/grada", naziv sa oznakama kao Chip (konfederacija, UN, egzil, glavni grad, okupacija, vlasnik drzave), veze (Drzave/Drzava, Konfederacija, Gradovi, Mapa, Statistika), akcije kao GameButton (Uredi, Preimenuj, Glavni grad) i red StatTile plocica: drzava - riznica sa prihodom po potezu, gradovi (okupirani crveno), teritorija, fabrike; grad - isti pokazatelji kao ranije (budzet kartice, stanovnici, nezaposlenost, infrastruktura, prihod, fabrike) sa tonom i trendom. Tabovi stranica drzave i grada su GameTabs (broj kao badge, upozorenje kao crveni "!", strelice/Home/End), lijepljeni ispod HUD-a. Tabele gradova i fabrika (stranice Gradovi i Fabrike i kartice drzave) su DataTable: sortiranje klikom na zaglavlje, prvi klik ili Enter bira red, drugi na izabranom redu otvara grad (samo vlasnik); linkovi na grad i drzavu u celijama ostaju. Stranice Gradovi i Fabrike imaju SectionHeader, sazetak kao StatTile i alatnu traku (pretraga, filter drzave, "Dosije drzave", broj redova) u GamePanel. Greske i ucitavanje koriste EmptyState. Mehanike se ne mijenjaju. Atlas registar fabrika cuva pretragu i filter drzave u URL-u. Izbor otvara konkretnu fabriku u gradu i omogucava povratak na filtrirani registar; strana fabrika ostaje samo za pregled. Prikaz registara i povratak na Komandnom stolu prate REQ-SW-1305.
+
+.. sreq:: Moja drzava - okvir ekrana (zaglavlje i navigacija sekcija)
+   :id: REQ-SW-621
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-956
+
+   Task 32 (US-UX-2): stranica drzave (/simulations/:id/states/:stateId, igraceva i GM) ima novi okvir. Zaglavlje (StateCommandHeader): traka, amblem i sjaj u boji drzave, ime i oznake (vlasnik, Konfederacija, UN, U egzilu), glavni grad i clanstvo/clanice, prekidac mojih drzava (konfederacija / republika, ranije u PlayerStateBar), "Uredi" samo uz GM alate i cetiri StatTile plocice: Riznica sa razlikom prema proslom potezu (serija /statistics), Poslije obracuna (budzet + stize - placa se; crveno kada je < 0), Teritorija (trend) i Gradovi (okupirani). Linkovi Drzave/Mapa/Statistika su uklonjeni (ima ih meni). Umjesto 11 tabova u redu lijeva sticky navigacija (StateSectionRail) u grupama Komanda (Pregled, Ustanak u egzilu), Drzava (Ekonomija, Vlada, Narod = Stanovnistvo + Obrazovanje), Teritorija (Gradovi, Fabrike, Upravljanje samo uz canUseGmTools) i Sila (Ministarstvo odbrane / MO, Odnosi), sa bedzom broja, "!" upozorenja (budzet poslije obracuna u minusu, okupacija, fabrike u padu, odliv mozgova, odluke koje cekaju) i sazetkom novca na dnu koji ostaje vidljiv dok se sekcija skroluje. Tastatura: strelice/Home/End u navigaciji, [ i ] prethodna/sljedeca sekcija, Alt+1..9 direktno (cifre bez Alt ostaju ljusci). ?tab= kljucevi ostaju; stari ?tab=education vodi na Narod. Svaka sekcija ima zajednicki naslov (grupa, ime, opis ili upozorenje). Finansije se ucitavaju jednom na nivou stranice (useStateFinances) i dijele ih zaglavlje, navigacija i Ekonomija; "Ceka me" i preuzimanje republike su na Pregledu. "Uredi drzavu" u Upravljanju samo uz GM alate. Sadrzaj sekcija se ne mijenja (taskovi 33-36). Logika: stateSectionsUi.js, stateCommandHeaderUi.js; stil state-shell.css. Zaglavlje, oznake novca i navigaciju sekcija je preuredio REQ-SW-956: lijeva navigacija i sazetak novca u njoj su zamijenjeni vodoravnim redom sekcija (StateSectionNav), a "Riznica"/"Poslije obracuna" oznakama "Budzet"/"Budzet poslije obracuna"; kod razlike vazi REQ-SW-956.
+
+.. sreq:: Moja drzava - Pregled kao komandni pult poteza
+   :id: REQ-SW-622
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-612, REQ-SW-956
+
+   Task 33 (US-UX-2): sekcija Pregled "Moje drzave" ima pet cjelina i staje na jedan ekran 1920x1080. (1) "Odluke i upozorenja" - jedna lista umjesto "Ceka me" i "Sta trazi paznju": ponude mira, odluke vlade (otvara depese), predlozi za pristanak (inbox), diplomatske ponude, manjak budzeta sljedeceg obracuna i upozorenja drzave (fabrike u padu, okupacija, nezaposlenost, pad stanovnistva, odliv mozgova, nema univerziteta), sortirano Hitno -> Paznja -> Predlog, svaka sa jednom akcijom (link, sekcija sa pogledom npr. Ekonomija -> Budzeti, depese ili inbox); prazno: "Drzava je stabilna". Preuzimanje republike (REQ-SW-612) je dodatak liste. (2) "Novac ovog obracuna": jednacina budzet + stize - placa se = poslije, trake po kategoriji srazmerne vecem toku i precice na raspodjelu budzeta i ekonomiju. (3) Pet pokazatelja sa trendom (stanovnici, zaposlenost, indeks znanja sa rangom, vojna moc, BDP po stanovniku): vrijednost iz zapisa drzave, razlika prema proslom potezu i linija posljednjih 12 poteza iz /statistics; konfederacija sabira clanice (zbir ili prosjek ponderisan stanovnistvom); klik otvara sekciju. (4) "Moja teritorija": SVG mini mapa isjecena oko celija mojih drzava, tudje drzave prigusene, okupirano isprekidano crveno, gradovi i glavni grad, "Glavna mapa". (5) "Ratovi i odnosi": aktivni ratovi mojih drzava (protivnik, Vodis/Gubis/Izjednaceno, pomak fronta, bitke, pregovor), najbolji i najgori odnos na traci -100..100, broj saveza i sporazuma. Uklonjeni su Brze akcije, stare kartice Pregleda (vitali, ekonomija, gradovi, obrazovanje) i traka PlayerStateBar. Mapa, ratovi i odnosi se ucitavaju nezavisno; greska jednog dijela ne rusi Pregled. Logika: stateCommandUi, stateTrendsUi, stateSettlementUi, stateMiniMapUi, stateStandingUi; stil state-overview.css. Dopuna REQ-SW-956: lista odluka je glavni panel Pregleda i vodi i na Središte, a precice novca otvaraju sekciju Ekonomija bez gubitka povratka na mapu.
+
+.. sreq:: Moja drzava - Ekonomija (tok novca, budzeti, dugovi, obaveze)
+   :id: REQ-SW-623
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-1296
+
+   Task 34 (US-UX-2): sekcija Ekonomija ima red od cetiri pokazatelja (Stize pri obracunu, Placa se pri obracunu, Saldo obracuna, Nas dug sa ratom po potezu), crveni banner kada budzet ne pokriva sljedeci obracun (iznos manjka i akcije "Raspodjela budzeta" i "Dugovi i krediti") i cetiri teme umjesto osam pod-pogleda: (1) Tok novca - paneli "Stize" i "Placa se" sa trakom po kategoriji (sirina prema vecem toku) i spiskom stavki, prihodi i rashodi po godinama kao parovi traka sa bilansom i legendom (godina u toku prugasto kao procjena; klik bira godinu) i knjiga prihoda/rashoda izabrane godine (DataTable) sa prekidacima vrste i godine; (2) Budzeti - pokazatelji, raspodjela priliva sa pregledom "Sta se mijenja pri cuvanju" (procenat i priliv po potezu za svaki promijenjen budzet), kartice budzeta sa klizacem i pokrivenoscu obaveza, prenos izmedju budzeta u GameModal-u; (3) Dugovi i krediti - pokazatelji duga i potrazivanja i dvije tabele sa prijevremenom otplatom; (4) Obaveze - odrzavanje vojske i placanja UN. Konfederacija ima i temu Konfederacija (doprinosi i pravila republika). Stari ?view= kljucevi se preusmjeravaju (overview, income, expense -> flow uz knjigu te vrste; loans -> debts; upkeep, un -> obligations; contributions -> confederation). Kartice DashCard dobijaju izgled panela igre. Podaci i API /finances se ne mijenjaju. Logika: stateEconomyViewUi (teme), stateMoneyFlowUi; stil state-economy.css. Atlas pregled povezuje priliv i rashod s knjigom odgovarajuce vrste, saldo s raspodjelom i dug s dugovima i kreditima kada je tema dostupna. Precice i kartice cuvaju povratnu adresu. Clanicama u citanju ostaju dozvoljene teme, a svaka kartica je povezana sa svojim panelom. U prikazu Komandnog stola početni pregled i pristup ovim temama uređuje REQ-SW-1296.
+
+.. sreq:: Prečice ka knjizi prihoda i rashoda i adresa kao jedini izvor vrste knjige
+   :id: REQ-SW-1193
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-623
+
+   Issue #566. Dopuna REQ-SW-623. Prečice "Knjiga prihoda" i "Knjiga rashoda" (uz pokazatelje obračuna i u panelima toka) svaki put otvaraju Tok novca sa knjigom te vrste, pomjeraju ekran do nje i daju joj fokus, i kada je adresa već ista ili je otvorena druga tema. Vrstu knjige određuje samo adresa (?ledger=income\|expense, odnosno stari ?view=income\|expense), pa ručna promjena vrste u knjizi mijenja adresu, a povratak u istoriji vraća prikaz. Izabrana godina ostaje pri promjeni vrste. Sam ulazak u Ekonomiju ili povratak na temu Tok novca ne pomjera ekran i ne mijenja fokus. Na Komandnom stolu iste prečice otvaraju zasebnu karticu Knjiga, a ranije adrese ostaju važeće.
+
+.. sreq:: Moja drzava - Vlada (odluke premijera, kabinet, resor)
+   :id: REQ-SW-624
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-311, REQ-SW-1298, REQ-SW-1300
+
+   Task 35 (US-UX-2): sekcija Vlada ima red od cetiri pokazatelja (Popunjena mjesta, Koordinacija premijera, Odluke na cekanju, Resori pod mandatom). Odluke koje cekaju premijera su na vrhu kao kartice: ko predlaze (funkcija i ime nosioca ili v.d.), sta, opcija mandata, posljedica po vrsti odluke i rok (crveno kada istice ovaj potez); Prihvati / Odbij su na kartici, zahtjev republike ima i Kontra (drugi doprinos), nezavisnost Mirno rjesenje (prolaz i raspad) ili Objavi rat - odluka se rjesava bez odlaska na drugi ekran; bez odluka stoji mirna poruka. Kabinet zadrzava izgled seme vlade (REQ-SW-311) u stilu kita: premijer na vrhu, linija grananja i ministri u jednom redu kao okrugli portreti (inicijali u boji resora sa ikonom, funkcija, ime, tanka traka kompetencije = nivo perka; stil i doprinos u opisu na prelaz misem); oznaka "AI vodi" / "Igrac" samo u GM partiji (canUseGmTools); prazno mjesto je isprekidan krug sa "Imenuj" i odmah otvara izbor kandidata; ispod "Vlada daje drzavi". Resor se otvara kao bocni panel kita (GameModal size="side"): nosilac sa kompetencijom, smjernice kao lista "smjernica -> stanje -> izmijeni" (uredjivac ulaganja i parametri u redu), vremenska linija resora (izmjene smjernica i rijesene odluke te funkcije, najnovije prvo) i izbor kandidata kao lista sa poredjenjem (snaga na funkciji u %, traka prema najboljem, razlika prema sadasnjem nosiocu, posljedica imenovanja). Zapis vlade (GET /government) dobija recentDecisions (do 30 rijesenih odluka drzave). government.css i government-directive.css koriste samo --ui-\* tokene i boju resora iz podataka (--gov-color). Logika: governmentCabinetUi. Atlas pregled kabineta vodi od pokazatelja do odluka ili sastava vlade i premjesta tastaturni fokus na odabranu sekciju. Resor ostaje nemodalna fioka, a greska akcije je vidljiva uz sadrzaj fioke. Ministarstvo odbrane na Komandnom stolu koristi punu radnu stranicu po REQ-SW-1298. Komandni sto prikazuje kabinet, ostale resore i rekonstrukciju prema REQ-SW-1300.
+
+.. sreq:: Moja drzava - Narod, Gradovi, Fabrike, Vojska i Odnosi
+   :id: REQ-SW-625
+   :status: In Review
+   :refines: REQ-003
+
+   Task 36: preostale sekcije drzave koriste raspored pokazatelji, Odluke, Izvjestaj i UI kit. Narod spaja stanovnistvo i obrazovanje: stanovnici, zaposlenost, BDP po stanovniku, indeks znanja, nacionalnosti kao prsten sa legendom, univerziteti i rizik odliva mozgova sa izborom dostupnog neokupiranog grada i akcijom Otvori univerzitet. Gradovi podrazumijevano prikazuju plocice sa stanovnicima, infrastrukturom, fabrikama i okupacijom; filteri, sortiranje, tabela i povratna adresa ostaju. Promjena glavnog grada je akcija na plocici, dostupna vlasniku drzave/konfederacije ili GM, samo za neokupiran grad. Fabrike imaju pokazatelje i panel grupnog ulaganja sa cijenom unaprijed, popustima inzenjera i vlade, provjerom industrijske kase i postojecih limita; ispod je DataTable sa nivoom, XP trakom i upozorenjem pada. Vojska ima kartice (BP, aktivni i rezervni vojnici, popuna puskom, broj aktivnih bitaka, link armije) i traku raspodjele priliva budzeta. Popuna je udio naoruzanih vojnika u ljudstvu jedinica; bez ljudstva nema procenta. useStateArmyDetails ucitava postojece detalje svojih vojski (personnel, soldiers, groups.engagedBattleId), do cetiri zahtjeva paralelno; greska jedne kartice ne skriva ostale, nepoznato stanje nije prikazano kao nula ili Van bitke. API i mehanike ostaju nepromijenjeni. Odnosi prikazuju sve drzave sa trakom -100 do 100, oznakama sporazuma i ponudom/ultimatumom uz drzavu; forma unaprijed bira tu drzavu. Ponude, sporazumi i istorija ostaju. Upravljanje se prikazuje samo uz canUseGmTools; igracke teritorijalne akcije ostaju u Gradovima, a mirovni kontingenti u Vojsci. components/state i components/diplomacy nemaju stare panel-card, panel-grid, muted-text ni button klase; stilovi koriste --ui-\* tokene. Tabela Gradovi pamti i redoslijed zaglavlja, a duga imena se prelamaju. U Narodu izabrani grad ostaje izabran po povratku iz njegovog dosijea.
+
+.. sreq:: Filteri imenika obrazovanja sa vidljivim stanjem i povratkom
+   :id: REQ-SW-1071
+   :status: In Review
+   :refines: REQ-003
+
+   Issue #488. Pretraga (?q=), država, profil ili vještina, perk, status, sortiranje (?sort=) i smjer (?dir=) čuvaju se u URL-u, pa link, osvježavanje i povratak iz detalja vraćaju isti izbor. Promjena filtera ne pravi novi unos u istoriji, a podrazumijevano sortiranje i smjer se ne pišu u adresu. Ispod alatne trake red stanja najavljuje broj ("3 univerziteta", "2 od 15 inženjera", role="status"), navodi aktivne filtere kao oznake ("Država: Srbija") i nudi "Poništi filtere", koje briše samo filtere i pretragu, a zadržava prikaz, sortiranje i izabranog inženjera. Bez filtera piše "Bez filtera".
+
+.. sreq:: Povratak iz grada na filtrirani imenik univerziteta
+   :id: REQ-SW-1074
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-1194
+
+   Issue #488. Ime univerziteta i grad u imeniku (tabela i kartice) otvaraju dosije grada sa ?from= adresom imenika sa filterima. Kartica "Univerziteti" u dosijeu grada tada nudi "Nazad na univerzitete" na tu adresu, samo ako je adresa imenika iste partije; inače nudi "Svi univerziteti". Parametar ostaje pri promjeni kartice ili izbora univerziteta. Povratak u zaglavlju grada i pri grešci učitavanja: REQ-SW-1194.
+
+.. sreq:: Otvoriv i informativan univerzitet u imeniku i povratak iz cijelog dosijea grada
+   :id: REQ-SW-1194
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-1072, REQ-SW-1074, REQ-SW-1315, REQ-SW-1305
+
+   Issue #567. Dopuna REQ-SW-1072 i REQ-SW-1074. U partiji sa igračima ime univerziteta i grad u imeniku (tabela i kartice) su link samo kada server dozvoljava dosije grada: svoj grad ili grad članice konfederacije koju igrač vodi. Grad članice se otvara kao grad konfederacije (?payer=confederation). Ostali univerziteti su informativan red ili kartica bez linka; oznaka "Samo pregled" pored imena je uklonjena (REQ-SW-1315). GM otvara sve. Dosije grada otvoren iz imenika univerziteta ili fabrika u zaglavlju, na svakoj kartici, nudi "Nazad na univerzitete" odnosno "Nazad na fabrike" sa istim filterima, a isti povratak nudi i greška učitavanja grada. Adresa druge partije se ne prihvata. Prikaz registara i povratak na Komandnom stolu prate REQ-SW-1305.
+
+.. sreq:: Gradovi članica otvorivi igraču konfederacije u registru gradova
+   :id: REQ-SW-1221
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-511, REQ-SW-587, REQ-SW-1194, REQ-SW-1316, REQ-SW-461
+
+   Issue #594. Dopuna REQ-SW-511, REQ-SW-587 i REQ-SW-1194. Registar gradova ("Gradovi" i "Moji gradovi"), kartica Gradovi države (tabela i kartice) i izbor grada za univerzitet koriste isto pravilo kao server (GET dosijea grada: vlasnik grada ili igrač konfederacije čija je država članica; ulaganje igrača konfederacije prima se samo uz payer=confederation). Svoj grad je link na dosije, grad članice konfederacije koju igrač vodi je link sa ?payer=confederation (kase i plaćanje konfederacije), a ostali gradovi su red bez linka (REQ-SW-1316). GM otvara sve. Na stranici konfederacije ostaje pravilo REQ-SW-461. Serverska pravila se ne mijenjaju.
+
+.. sreq:: AI budzet pri visokoj nezaposlenosti - industrija prije infrastrukture
+   :id: REQ-SW-713
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-1121, REQ-SW-461, REQ-SW-413, REQ-SW-507, REQ-SW-715
+
+   Dopuna REQ-SW-1121 za labavo trziste rada. Kada je nezaposlenost drzave (ukljucujuci gradove clanica konfederacije koje ministri KF pokrivaju, REQ-SW-461) na ili iznad praga labavosti (podrazumijevano 10%), premijer pri premier.tuneMinisters postavlja industriju na stil Zaposljavac (employment + new\_factory) a infrastrukturu na Cuvar (samo keep\_level), umjesto profilskih stilova kao economic→profiteer+builder koji gase zaposljavanje i guraju sav priliv u infrastrukturu. Predlog budzeta (REQ-SW-413/507): zelja infrastrukture racuna se kao cuvanje nivoa (invests=false), a zelja industrije kao Zaposljavac — priliv preko zelja ide industriji dok ima nezaposlenih. Ne mijenja se zivi budzet partije rucno; AI ispravlja raspored na sledecem premier.budget ciklusu. Zategnuto trziste (REQ-SW-1121) ima prednost nad labavim. Izmjena REQ-SW-715: prekidac je pravio obrnutu krajnost (85-97% industriji), pa infrastruktura pri labavom trzistu vise nije Cuvar (Graditelj se ublazava na Uravnotezenu), zelja infrastrukture se ne gasi, a odnos kasa odmjerava premijer kontinualnim faktorima situacije.
+
+.. sreq:: Statistika - pamcenje izbora drzava na grafikonu
+   :id: REQ-SW-714
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-500, REQ-SW-1307
+
+   Na Statistika → Drzave (REQ-SW-500) izbor drzava u StatisticsSeriesPicker se pamti po partiji u localStorage (kljuc armiskop.statistics.statesSelection.<id>). Pri ponovnom ulasku ucitavaju se sacuvani ID-jevi koji jos postoje; ako nema snimka, ostaje Top 8 po pokazatelju. URL ?state= i dalje dodaje tu drzavu u izbor. Dugme "Zaboravi sacuvano" brise snimak i vraca Top 8 dok korisnik ponovo ne izmijeni izbor. Vojske kartica nije u obimu. Radni prikaz na Komandnom stolu prati REQ-SW-1307.
+
+.. sreq:: Statistika - imenovane konfiguracije izbora drzava
+   :id: REQ-SW-716
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-714, REQ-SW-1307
+
+   Dopuna REQ-SW-714: na Statistika → Drzave korisnik moze sacuvati vise imenovanih konfiguracija izabranih drzava po partiji (localStorage armiskop.statistics.statesPresets.<id>, najvise 12). UI StatisticsStatesPresets prikazuje konfiguracije kao kvadratice (cipove) istog izgleda kao imena drzava, bez posebnog padajuceg izbornika: klik primjenjuje konfiguraciju, cip je oznacen kada trenutni izbor ima tacno njene drzave (isPresetActive), × je brise, a "+ Sacuvaj izbor" otvara polje za ime (npr. Republike SFRJ, SFRJ + susjedi). Primjena postavlja selectedIds (i time azurira poslednji snimak iz REQ-SW-714). Nestali ID-jevi se odbacuju; prazno ime i duplikat imena se odbijaju. Vojske kartica nije u obimu. Radni prikaz na Komandnom stolu prati REQ-SW-1307.
+
+.. sreq:: Ministar obrazovanja stedi kasu za novi univerzitet
+   :id: REQ-SW-727
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-314, REQ-SW-506
+
+   Dopuna REQ-SW-314 i REQ-SW-506. Kada je cilj "Novi univerzitet" ukljucen i postoji neokupiran grad koji zadovoljava prag stanovnika bez univerziteta, a raspolozivi budzet poteza (posle rezerve i odrzavanja) manji je od cijene gradnje, ministar u tom potezu trosi samo na "Cuvanje nivoa" (ako je ukljuceno), a ostatak kase ostavlja nedirnut da se skupi do cijene. Faza "Ulaganje viska" i ostali ciljevi (vise diplomaca, zavrsavanje nivoa, manjak radnika) ne trose tu rezervaciju. Ako cilj "Novi univerzitet" padne usred poteza jer su raniji ciljevi potrosili novac, isto: preostali novac se rezervise, kasniji ciljevi i faza viska se ne izvrsavaju. U izvjestaju poteza skip glasi "Stedi za univerzitet u gradu X: imamo A od B EUR" umjesto "Nema dovoljno novca…". Kada kasa stigne za cijenu, gradi se najvise jedan univerzitet po potezu (najveci grad).
+
+.. sreq:: Doprinos konfederaciji je procenat bruto prihoda i placa se kroz Spoljne obaveze
+   :id: REQ-SW-739
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-307
+
+   NAMJERNA ODLUKA VLASNIKA IGRE (Issue #17 i #72); mijenja se samo uz njegovu odluku i ne smije se "ispravljati". Clanica konfederacije daje konfederaciji contribution\_percent svog BRUTO prihoda poteza (teritorija + porez gradova + profit fabrika + porez dijaspore), isto kao u verziji v1.0.0. Cio iznos placa se iskljucivo kroz kasu Spoljne obaveze (kategorija confederation\_contribution je obaveza te kase, REQ-SW-307). Negativno stanje kase Spoljne obaveze zbog doprinosa je ocekivano i nije greska; ostale kase i budzeti vojski ostaju netaknuti i zadrzavaju cio svoj priliv. Konfederacija dobija puni iznos: rashod clanice, prihod konfederacije, smanjenje budzeta clanice i povecanje budzeta konfederacije su jednaki (applyConfederationTurnContributions pri obracunu poteza). Prognoza i pregled budzeta (loadStateTurnIncomes, obaveze Spoljnih obaveza, minimum procenta kase) koriste istu osnovu, pa prikazuju isto sto se naplati. Kartice, prava clanica i editori koriste kratku oznaku „% bruto prihoda poteza“ za ovu osnovicu. Pokusaji u verziji 1.1.0 (doprinos po svim kasama, pa procenat priliva Spoljnih obaveza) ukinuti su; njihove tabele ostaju u bazi neiskoristene, bez migracije. Zadrzano je zaokruzivanje centi najvecim ostatkom pri podjeli priliva po kasama i zastita da syncStatePots ne spusti kasu Vojska ispod zbira budzeta vojski.
+
+.. sreq:: Savezni ministar gradi prvi univerzitet clanice i ispod praga stanovnistva
+   :id: REQ-SW-746
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-314, REQ-SW-727, REQ-SW-461, REQ-SW-715
+
+   Issue #25 (odluka vlasnika 14.12.2026). Cilj "Novi univerzitet" (REQ-SW-314, REQ-SW-727) bira kandidate jednim pravilom (pickNewUniversityCities) i za gradnju i za stednju: prvo najveci slobodan (neokupiran, bez univerziteta) grad svake drzave u obuhvatu plana - drzava i, za saveznog ministra, clanice konfederacije (REQ-SW-461) - koja nema nijedan univerzitet u neokupiranom gradu, bez obzira na prag stanovnistva cilja; zatim ostali gradovi bez univerziteta od praga navise, po broju stanovnika. Tako savezna vlast moze izgraditi prvi univerzitet clanice ciji je najveci grad ispod praga (npr. Sarajevo ~19.000 kod praga 30.000), a clanica bez univerziteta ima prednost pred drugim velikim gradom. Clanica koja vec ima univerzitet ne dobija drugi ispod praga. Za drzavu bez clanica pravilo je isto kao ranije (REQ-SW-715). Cuvanje nivoa i redoslijed stednje ostaju.
+
+.. sreq:: Ogranicenje ulaganja po univerzitetu raste pri manjku radnika
+   :id: REQ-SW-747
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-314, REQ-SW-506, REQ-SW-553
+
+   Issue #29 (odluka vlasnika 14.12.2026: sto realnije, unaprijediti metriku). Ogranicenje maxPerUniversity (REQ-SW-314, podrazumijevano 200.000 EUR) je ukupno ulaganje u isti univerzitet u jednom potezu; prvi pun nivo i dalje prolazi preko njega (REQ-SW-506). Kada drzavi fali radnika, vazece ogranicenje se mnozi faktorom 1..2 (resolveUniversityCap, shared/government/educationUniversityCap): x1 kada je nezaposlenost iznad ili na pragu cilja "Manjak radnika" (ukljucen cilj; inace podrazumijevani prag zategnutog trzista 3%), linearno do x2 na 0,5% i ispod (isti najjaci signal kao REQ-SW-553). Vazi za sve ciljeve ministra u tom potezu; faza viska i dalje skida ogranicenje, a 0 znaci bez ogranicenja. Kada je sljedeci nivo blokiran, izvjestaj navodi vec ulozeno u potezu, ukupan zbir sa cijenom sljedeceg nivoa i vazece ogranicenje, uz napomenu kada je podignuto zbog manjka radnika (npr. "vec ulozeno 90.000 EUR, ukupno 212.000 EUR je vise od ogranicenja po univerzitetu 200.000 EUR").
+
+.. sreq:: U fazi viska prva fabrika u gradu bez fabrike ima prednost pred nadogradnjama
+   :id: REQ-SW-748
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-506
+
+   Issue #37 (vlasnik je 14.12.2026 prepustio izbor realnijeg rjesenja). U fazi "Ulaganje viska" ministra industrije (REQ-SW-506) redoslijed je: (1) prva fabrika u svakom gradu bez ijedne fabrike cija je nezaposlenost bar prag cilja "Nova fabrika" (ako je ukljucen, inace 10%) i koji ima bar cetvrtinu posade nove fabrike nezaposlenih (375 od 1.500), po broju nezaposlenih i prioritetu gradova, dok ima novca i dok cijena prve fabrike nije iznad maxNewFactoryCost; (2) nadogradnje fabrika po najboljem povratu; (3) nove fabrike u ostalim gradovima sa nezaposlenima. Razlog: nova fabrika otvara posao tamo gdje ga nema, a nadogradnja siri vec zaposlen grad. Ciljevi mandata (Zaposljavanje po cijeni radnog mjesta i nezaposlenosti) i pravilo zategnutog trzista (visak ne siri kapacitete) ostaju isti.
+
+.. sreq:: Prenos neiskoriscenog salda kase Infrastruktura
+   :id: REQ-SW-749
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-1121
+
+   Issue #19. Dopuna REQ-SW-1121: posle poteza ministra infrastrukture (redoslijed industrija, infrastruktura, obrazovanje) neiskoriscen saldo kase Infrastruktura prenosi se samo iznad rezerve. Rezerva = (obaveze + potroseno na cuvanje nivoa ovog poteza) x 2 poteza (resolveIdleReserve) + sve sto je ministar infrastrukture potrosio u ovom potezu, da sljedeci potez moze isto toliko ulagati. Prenosi se samo ako je visak bar 10% stanja kase. Primaoci (resolveInfrastructureIdleReceivers): Industrija (tezina 2) samo pri labavom trzistu rada (nezaposlenost >= 10%) i kada je ministru industrije u ovom potezu falilo novca (iscrpio raspolozivo ili izvjestaj "nema dovoljno novca"; ne kada je trziste zategnuto); Obrazovanje (tezina 1, pri zategnutom trzistu 2) kada drzava ima mandat obrazovanja. Bez primalaca nema prenosa. Turn-tracker biljezi prenose od->ka po drzavi, pa kasa koja je u istom potezu poslala novac Infrastrukturi ne prima novac nazad. Prenos ulazi u napomene izvjestaja ministra infrastrukture.
+
+.. sreq:: Racionalna granica ulaganja u infrastrukturu
+   :id: REQ-SW-759
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-313, REQ-SW-506, REQ-SW-1121, REQ-SW-749
+
+   Issue #111. Dopuna REQ-SW-313, REQ-SW-506 i REQ-SW-1121 (shared/government/infrastructureCeilingPolicy). Premijerov cilj podizanja zaostalih racunao se od prosjeka gradova, pa je svako ulaganje dizalo i sam cilj (prosjek 50 na 200 za 100 poteza). Sada cilj podizanja ide najvise do 120, a cilj rodjenih i ulaganje viska najvise do 150. Cuvanje nivoa vazi do 150; iznad toga se ne ulaze i nivo sam opada 2% po potezu. Granica je visa samo kada ukljucen cilj mandata (rucno podesen) trazi vise. Kada su svi gradovi na granici, ministar trazi samo cuvanje i ne prima priliv preko zelja (invests=false), pa novac ide industriji i obrazovanju, a visak kase se prenosi po REQ-SW-749. Rucno ulaganje igraca ostaje bez gornje granice.
+
+.. sreq:: Pregled prvih godina partije Balkan 1960 iz sačuvane statistike
+   :id: REQ-SW-810
+   :status: In Review
+   :refines: REQ-003
+
+   Skripta auditBalkan1960.py čita postojeću SQLite bazu u režimu samo za čitanje. Za prvih 1 do 10 godina partije Balkan 1960 prikazuje godišnje bruto prihode i knjigovodstvene kategorije redovnih prihoda po državama, posebno označava prihod federacije i prikazuje stanovništvo sa prvog snimka godine. Po svijetu prikazuje rođenja, smrti, sve selidbe i selidbe među državama prema završenim četvrtinama. Povezuje broj obračunskog poteza sa kalendarom zatvorenog poteza. Nepotpuni godišnji iznosi označeni su vrijednošću null.
+
+.. sreq:: Okvir i Pregled ekrana Moja država
+   :id: REQ-SW-956
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-953, REQ-SW-651, REQ-SW-586, REQ-SW-621, REQ-SW-615, REQ-SW-1295
+
+   Issue #472. Stranica države (/simulations/:id/states/:stateId) u SP-u, MP-u i GM-u ima jedan okvir: zaglavlje, vodoravnu navigaciju sekcija i sadržaj sekcije cijelom širinom. Partija, potez i budžet moje države su u HUD-u (REQ-SW-953), pa ih zaglavlje ne ponavlja. Zaglavlje: nadnaslov "Moja država", "Pregled budžeta konfederacije" (članica KF, REQ-SW-651) ili "Država" (GM, bez imena partije), ime države sa tačkom u njenoj boji, oznake (vlasnik, Konfederacija, Samo pregled, UN, U egzilu), glavni grad, članstvo ili članice i "Vodiš i" sa linkovima na ostale države igrača (isti pojam kao u Središtu; izbor države ostaje i u HUD-u). Desno su "Nazad na mapu" kada je igrač došao sa mape (REQ-SW-586, #456), "Pretvori u konfederaciju" i GM "Uredi". Ispod su stalni pokazatelji: "Budžet poslije obračuna" (stiže / plaća se; crveno kada je < 0), Teritorija i Gradovi; "Budžet" sa trendom samo kada ga HUD ne nosi (GM, članica KF, tuđa država sa punom stranicom). Oznake su iste kao u HUD-u ("Budžet") i Središtu ("Budžet poslije obračuna"), pa se trenutno stanje i stanje poslije obračuna ne miješaju. Navigacija sekcija je jedan red ispod zaglavlja (StateSectionNav), lijepi se ispod HUD-a i ima grupe Komanda, Država, Teritorija i Sila odvojene crtom, bedž broja, "!" upozorenja i aria-current. Strelice, Home i End pomjeraju fokus, a Enter ili klik bira sekciju; [ i ] i Alt+1..9 rade kao ranije (REQ-SW-621). Na 1366 px globalni meni i ova traka ostavljaju sadržaju punu širinu; nema druge bočne trake. Ključevi ?tab= i stari ?tab=education ostaju, a izbor sekcije čuva povratak na mapu. data-tour ciljevi page-state i page-state-rail ostaju; korak tutorijala za sekcije je ispod trake. Pregled počinje listom "Odluke i upozorenja" kao glavnim panelom (odluke koje čekaju, upozorenja i "Sve odluke u Središtu" za moju državu), pa "Novac ovog obračuna" (budžet + stiže - plaća se = budžet poslije obračuna), sažetak države sa pet pokazatelja, mini mapa i ratovi i odnosi; svaka cjelina vodi do svoje sekcije ili ekrana. Bedž Pregleda broji odluke, predloge, ponude i ponude mira iz command-summary (stateCommandUi). Greška prvog učitavanja države ima "Pokušaj ponovo" i povratak na mapu ili spisak država; greška obračuna i odluka je red u svom panelu. Tuđa država u SP/MP zadržava diplomatski prikaz (REQ-SW-615). Ovlašćenja SP/MP/GM i sadržaj ostalih sekcija se ne mijenjaju. Boje samo kroz --ui-\* tokene i boju države iz podataka. U novom prikazu Pregled i Teritorija prate REQ-SW-1295, uz postojeći prikaz dostupan preko /dev/ui.
+
+.. sreq:: Izdvajanja za vojsku — prethodna završena godina
+   :id: REQ-SW-1100
+   :status: In Review
+   :refines: REQ-003
+
+   Issue #526. Statistika prikazuje koliko je svaka država izdvojila za vojsku u prethodnoj završenoj kalendarskoj godini (tekuća godina simulacije - 1). Ulaze samo obračunati potezi te godine (snimci simulation\_state\_turn\_stats prije poteza u toku), pa se godina prikazuje tek kada se njen posljednji potez obračuna i simulacija pređe u sljedeću godinu. U prvoj godini partije pregleda nema (hasData = false) i prikazuje se prazno stanje sa objašnjenjem.
+
+.. sreq:: Izdvajanja za vojsku — iznos i procenat BDP-a
+   :id: REQ-SW-1101
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-262
+
+   Issue #526. Iznos za vojsku je zbir rashoda grupe "Vojska" iz knjige rashoda (REQ-SW-262: nabavka, kupovina i modernizacija naoružanja, održavanje naoružanja, plate vojnika, izgradnja i održavanje vazduhoplovnih baza) za poteze te godine. BDP godine je zbir bruto prihoda poteza (kolona income, ista osnova kao BDP po stanovniku). Procenat BDP-a = iznos / BDP \* 100; bez prihoda procenat je null. Potezi prije početka knjige rashoda (expense\_ledger\_since\_turn) ne daju iznos, a država sa potezima bez evidencije prihoda ili rashoda označena je kao nepotpuna (isPartial).
+
+.. sreq:: Izdvajanja za vojsku — backend sloj
+   :id: REQ-SW-1102
+   :status: In Review
+   :refines: REQ-003
+
+   Issue #526. GET /simulations/:id/statistics vraća polje militarySpending { year, hasData, turnCount, turnsInYear, firstTurn, lastTurn, states: [{ id, name, color, isConfederation, amount, gdp, gdpPercent, isPartial }] }. Zbir računa čist model militarySpendingYearModel (buildMilitarySpendingYear), vojne rashode po državi i potezu čita simulationMilitarySpendingRepository, a spaja ih militarySpendingStatisticsService; nova tabela nije potrebna.
+
+.. sreq:: Izdvajanja za vojsku — panel u Pregledu statistike (Atlas)
+   :id: REQ-SW-1103
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-1080
+
+   Issue #526. Kartica "Pregled" stranice Statistika (REQ-SW-1080) dobija panel "Izdvajanja za vojsku u N. godini" (StatisticsMilitarySpendingPanel) sa DataTable kolonama Država, % BDP-a (vrijednost i traka srazmjerna najvećem procentu, traka je samo ukras uz tekst), Za vojsku i BDP (bruto prihod); podrazumijevano sortiranje po % BDP-a opadajuće, sortiranje klikom na zaglavlje. Panel ne zavisi od izabranog perioda. Napomena objašnjava šta ulazi u vojne rashode i BDP, a zvjezdica označava nepotpunu evidenciju; koriste se isključivo --ui-\* tokeni.
+
+.. sreq:: Izdvajanja za vojsku — format iznosa
+   :id: REQ-SW-1104
+   :status: In Review
+   :refines: REQ-003
+
+   Issue #526. militarySpendingUi.js prikazuje iznos u milijardama ("1,25 mlrd. EUR") ili milionima ("12,4 mil. EUR"), a manje iznose punim brojem; puni iznos je u title. Procenat se prikazuje sa jednom decimalom ("3,5 %"), a vrijednost koje nema kao "—". Opis navodi godinu i, kada partija ne pokriva sve poteze te godine, "Partija pokriva X od Y poteza te godine".
+
+.. sreq:: Izdvajanja za vojsku — testovi
+   :id: REQ-SW-1105
+   :status: In Review
+   :refines: REQ-003
+
+   Issue #526. backend/test/integration/militarySpendingStatistics.test.js provjerava: izbor prethodne godine i izostavljanje godine u toku, zbir vojnih rashoda bez nevojnih kategorija, procenat BDP-a, prvu godinu bez podataka, poteze prije knjige rashoda, polje militarySpending u getSimulationStatisticsRecord i format milion/milijarda/procenat u militarySpendingUi.js.
+
+.. sreq:: Pravilo vidljivosti vlade u egzilu za igrača
+   :id: REQ-SW-1140
+   :status: In Review
+   :refines: REQ-003
+
+   Issue #547 (podjela #506). Vlada u egzilu je država bez ijedne ćelije teritorije na mapi (resolveExileStateIds, bez konfederacija, UN-a i pripojenih država). Čisto pravilo shared/game/exileVisibility.js: hidesExileGovernments(mode) je tačno samo u modovima sa sposobnošću fogOfWar (Samostalna i Mrežna igra); resolveHiddenExileIds({ mode, exileStateIds, ownIds }) vraća vlade u egzilu koje igrač ne vidi, a to su sve osim njegovih država; isHiddenExileState(state, { mode, isOwn }) isto pravilo primjenjuje na zapis države sa poljem isExile. GM i GM multiplayer vide sve države. Pravilo ne mijenja mehanike egzila (porez dijaspore, gerila, ustanak, jurisdikcija).
+
+.. sreq:: Statistika bez vlade u egzilu za igrača
+   :id: REQ-SW-1141
+   :status: In Review
+   :refines: REQ-003
+
+   Issue #547. GET /simulations/:id/statistics prima igrača iz zaglavlja x-player-id (request.multiplayer.playerId) i preko exileVisibilityRepository.loadHiddenExileIds(simulationId, playerId) izostavlja skrivene vlade u egzilu iz serija država, vojski (po stateId), nacionalnosti i izdvajanja za vojsku (militarySpending). Igračeva država u egzilu ostaje vidljiva; bez igrača u Samostalnoj ili Mrežnoj igri skrivene su sve vlade u egzilu. Kartice Pregled, Države i Vojske i brojači na karticama prikazuju samo vidljive države; GM dobija pun zapis.
+
+.. sreq:: Tabela država bez vlade u egzilu za igrača
+   :id: REQ-SW-1142
+   :status: In Review
+   :refines: REQ-003
+
+   Issue #547. Zapis simulacije (findSimulationById, GET /simulations/:id i odgovori izmjena) za svaku državu vraća isExile (exileVisibilityRepository.loadExileStateIdSet). Stranica Države (SimulationStatesView) preko listPlayerVisibleStates (frontend/src/utils/exileVisibilityUi.js) izostavlja tuđe vlade u egzilu iz tabele, pretrage, brojača „X od Y država“ i pločica Države / Konfederacije / Članice u Samostalnoj i Mrežnoj igri; svoja država u egzilu i dalje se vidi i otvara. Transfer budžeta i pregled dugova koriste sve države, pa se tok igre ne mijenja.
+
+.. sreq:: Penzija ministra - pravilo vijeka ostaje 40 poteza, mijenja se samo obavještavanje
+   :id: REQ-SW-1180
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-1181
+
+   Issue #554 (iz #551 i #552). Ministar (i premijer) odlazi u penziju po istom pravilu kao svaki inženjer: kad potez minus graduatedTurn dostigne ENGINEER\_CAREER\_TURNS = 40 (shared/education/engineerPolicy.js, isEngineerRetiring). Vijek se ne mijenja. U potezu obrazovanja (applyTurnEducationMutations) vacateRetiringPosts prazni funkcije penzionisanih i vraća spisak upražnjenih mjesta { stateId, post, engineer } (prepareGovernmentTurn daje i stateByEngineerId), koji ide u depešu (REQ-SW-1181). Zajednička pravila prikaza su u shared/government/ministerRetirementPolicy.js: MINISTER\_RETIRED\_KIND = 'minister\_retired', MINISTER\_RETIREMENT\_WARNING\_TURNS = 3, describeRetirementOutlook, buildMinisterRetirementSummary i describeMinisterRetirement.
+
+.. sreq:: Depeša o penziji ministra u tabu Vlada
+   :id: REQ-SW-1181
+   :status: In Review
+   :refines: REQ-003
+
+   Issue #554. Za svaku funkciju upražnjenu penzijom upisuje se depeša (simulation\_pending\_decisions, kind minister\_retired, post = upražnjena funkcija, option\_key <post>.retirement) sa payloadom { engineerId, fullName, post, postLabel, reason: 'penzija', careerTurns: 40, turn } i sažetkom "Ime Prezime (Funkcija) je otišao u penziju." (ministerRetirementRepository.insertMinisterRetirementNotices). Primalac je država igrača u Samostalnoj i Mrežnoj igri (player\_id nije prazan); države koje vodi vlada države bez igrača ne dobijaju depešu. U GM partijama (gm, gm\_multiplayer, bez država bez igrača) depešu dobija svaka država, pa GM obavještenje vidi u istom toku odluka. Depeša se pojavljuje među odlukama koje čekaju premijera u tabu Vlada i u ladici depeša; kartica navodi ime, funkciju i razlog ("dostigao je 40 poteza karijere; funkcija je upražnjena"), a jedina akcija je "Procitano" (izvršilac vraća "Obavještenje pročitano."). Rok je kao kod ostalih depeša (resolvePendingExpiry).
+
+.. sreq:: Potezi do penzije kandidata i upozorenje pri imenovanju (API)
+   :id: REQ-SW-1182
+   :status: In Review
+   :refines: REQ-003
+
+   Issue #554. GET vlade države (getStateGovernmentRecord) za svakog kandidata, kandidata rekonstrukcije i nosioca funkcije vraća retirement = { remainingTurns, warning, text } (describeRetirementOutlook, preostalo = 40 - (potez - graduatedTurn)); warning je true kad je preostalo najviše 3 poteza. POST imenovanja vraća vladu i appointment = { engineerId, post, remainingTurns, warning, text }; rekonstrukcija vraća appointments sa istim poljima za nove ministre. Imenovanje se ne zabranjuje, samo se upozorava.
+
+.. sreq:: Prikaz penzije u izboru kandidata, resoru i kabinetu (UI)
+   :id: REQ-SW-1183
+   :status: In Review
+   :refines: REQ-003
+
+   Issue #554. U izboru kandidata (CandidatePicker) svaki red prikazuje "Do penzije: N poteza"; kad je preostalo najviše 3 poteza red ističe upozorenje (zlatna boja, znak ⚠, "Odlazi u penziju za N poteza; funkcija će uskoro ostati upražnjena."). Isti zapis (RetirementNote) prikazuje nosilac u panelu resora, a izmjena u nacrtu rekonstrukcije prikazuje upozorenje za kandidata pred penzijom. Kartica mjesta u kabinetu ministra pred penzijom nosi oznaku "Penzija za N". Poruka posle imenovanja dodaje upozorenje, a poruka posle rekonstrukcije broj novih ministara pred penzijom.
+
+.. sreq:: Izdvajanja za vojsku — kartica Statistike
+   :id: REQ-SW-1282
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-1103
+
+   Issue #662. Stranica Statistika ima karticu "Izdvajanja" (?tab=military) sa panelom izdvajanja za vojsku prethodne zavrsene godine (REQ-SW-1103): iznos i procenat BDP-a po drzavi. Kartica je u traci odmah uz Pregled, Drzave i Vojske, pa se pregled nalazi bez skrolovanja ispod rang liste. Period se na toj kartici ne prikazuje, jer pregled ne zavisi od izabranog perioda. Na Pregledu isti panel ostaje, odmah ispod "Ko vodi".
+
+.. sreq:: Izdvajanja za vojsku u statistici država sa istorijom
+   :id: REQ-SW-1294
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-262, REQ-SW-1318
+
+   Izdvajanja za vojsku nisu posebna kartica, nego dva pokazatelja grupe "Vojska" u običnoj statistici država: "Izdvajanja za vojsku (% BDP-a)" (militaryGdpShare) i "Izdvajanja za vojsku (12 mjeseci)" (militarySpendingYear, prikaz u mil./mlrd. EUR). Svaki zatvoreni potez nosi zbir posljednjih 12 mjeseci zaključno sa njim (4 poteza od po 3 mjeseca): iznos je zbir rashoda grupe "Vojska" (REQ-SW-262), a procenat je iznos podijeljen zbirom bruto prihoda (BDP) istih poteza. Najnovija vrijednost je uvijek posljednjih 12 mjeseci, a grafikon, tabela po potezima i period na kartici Države daju istoriju. Potez bez punog prozora (početak partije, potezi prije knjige rashoda, potez bez prihoda) nema vrijednost; bez prihoda procenat nema vrijednost. GET /simulations/:id/statistics vraća vrijednosti u tačkama serije države (militarySpendingSeriesModel.buildMilitarySpendingByTurn, militarySpendingStatisticsService); posebno polje militarySpending se ne vraća. Pokazatelji ulaze u grafikon i tabelu kartice Države kao ostali (Pregled je uklonjen, REQ-SW-1318); magla i skrivene vlade u egzilu važe kao za ostatak statistike. Stara adresa ?tab=military otvara karticu Države sa udjelom u BDP-u i zadržava period.
+
+.. sreq:: Filteri izbora kandidata za funkciju u vladi
+   :id: REQ-SW-1313
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-1183
+
+   Issue #748. Izgled penzije kandidata i ministra (describeRetirementOutlook) nosi i staž: broj poteza od diplome (servedTurns). Izbor kandidata (CandidatePicker) uz pretragu po imenu ima filter "Staž najviše N poteza" (prazno = bez ograničenja, 0..40, karijera traje 40 poteza) koji krije kandidate sa dužim stažem, odnosno one koji ranije idu u penziju, i, osim za premijera, "Samo perk ovog resora". Svaki red prikazuje "U službi N poteza" uz poteze do penzije (REQ-SW-1183); stariji zapis bez staža ga izvodi iz poteza do penzije, a kandidat bez podatka ostaje vidljiv. Pored filtera stoji "Prikazano X od Y", a "Poništi filtere" vraća sve kandidate. Kad filteri sakriju sve kandidate, lista to kaže. Izbor filtera se pamti u pregledaču (localStorage armiskop.candidateFilter) i važi pri sljedećem imenovanju; pravila imenovanja i rang kandidata se ne mijenjaju.
+
+.. sreq:: Imenik univerziteta bez oznake "Samo pregled" pored imena
+   :id: REQ-SW-1315
+   :status: In Review
+   :refines: REQ-003
+
+   Issue #751. U imeniku univerziteta (tabela UniversitiesWorldTable i kartice UniversityWorldCards) pored imena univerziteta više nema oznake "Samo pregled". Univerzitet čiji grad igrač ne smije otvoriti ostaje red ili kartica bez linka, sa objašnjenjem u title linka, a pristup ("Samo pregled" / "Dosije dostupan") i dalje prikazuje panel detalja Komandnog stola (WorldUniversitiesDesk). Oznaka "Zatvoren" ostaje, jer je stanje univerziteta, ne pristup.
+
+.. sreq:: Tabela gradova bez oznaka pored imena, osim glavnog grada
+   :id: REQ-SW-1316
+   :status: In Review
+   :refines: REQ-003
+
+   Issue #750. U tabeli gradova (SimulationCitiesTable: registar Gradovi / Moji gradovi, kartica Gradovi države) pored imena grada više nema oznaka "Samo pregled", "Glavni", "Okupiran" ni "N pada". Glavni grad nosi samo mali zlatni znak ★ sa tekstom "Glavni grad" za čitače ekrana i na prelazu mišem. Grad bez dozvoljenog pristupa ostaje red bez linka, a pristup i dalje pokazuje panel detalja Komandnog stola. Okupacija je u koloni prihoda ("· Okupiran", objašnjenje na prelazu mišem, uz postojeće -X% kazne), a fabrike koje sljedećeg poteza padaju nivo u koloni fabrika ("· N pada").
+
+.. sreq:: Tabela država bez oznaka pored imena, sa redom pripadnosti ispod
+   :id: REQ-SW-1317
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-543
+
+   Issue #749. U tabeli država (SimulationStatesTable: Svijet → Države i stari spisak država) pored imena države više nema oznaka: igrača ("Ti" / ime), pristupa ("Samo pregled" / "Diplomatski pregled"), "AI" ni obojenih oznaka konfederacije. Ispod imena je jedan prigušen red teksta (stateNameMetaUi): za konfederaciju "Konfederacija · N članica" (broj članica u spisku, padež po broju), za članicu "Članica: <ime KF>", a zatim "Tvoja država", "Igrač <ime>" za državu drugog igrača ili, samo za GM, "Vodi AI" (pun AI mandat iz REQ-SW-543 ili AI država u partiji sa igračima). Država bez toga nema red. Pristup tuđoj državi i dalje pokazuje panel detalja Komandnog stola; klik na red i sortiranje se ne mijenjaju.
+
+.. sreq:: Statistika bez kartice Pregled
+   :id: REQ-SW-1318
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-500, REQ-SW-631, REQ-SW-1314
+
+   Issue #758. Kartica Pregled stranice Statistika (lideri "Ko vodi" i rang lista svih država, REQ-SW-500 i REQ-SW-631) je uklonjena, jer je kartica Države sa grafikonom i tabelom ispod dovoljna za isti pregled. Kartice su Države (prva i podrazumijevana, bez ?tab=), Vojska po kategorijama (REQ-SW-1314) i Vojske. Sačuvana adresa ?tab=overview, nepoznata kartica i stara ?tab=military vode na Države; period i pokazatelj ostaju. Država iz ?state= na kartici Države ulazi u početni izbor samo kada nema sačuvanog izbora. Komponente Pregleda (StatisticsOverviewPanel, StatisticsLeaderCards, StatisticsOverviewTable), pomoćne funkcije rang liste i lidera i njihovi stilovi su uklonjeni; period, topIds i formatPercent ostaju.
+
+.. sreq:: Prikaz univerziteta, nivoa i filtera u imeniku gradova države
+   :id: REQ-SW-1345
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-259, REQ-SW-587
+
+   Issue #848. Dopuna REQ-SW-259 i REQ-SW-587. Na kartici „Gradovi“ / „Teritorija“ države (\ ``/simulations/:id/states/:stateId?tab=cities``\ ), tabela gradova (\ ``SimulationCitiesTable``\  sa \ ``showUniversities``\ ) prikazuje novu sortabilnu kolonu \*\*„Univerzitet“\*\* sa postojećim podacima iz \ ``buildStateRecord``\  (\ ``universityCount``\ , \ ``universityLevelTotal``\ : \ ``—``\  kada nema univerziteta, \ ``nv. X``\  za jedan univerzitet ili \ ``N · nv. X``\  za više). Imenik (\ ``StateCitiesDirectory``\  i \ ``stateCityDirectory.js``\ ) dodaje brze filtere \*\*„Sa univerzitetom“\*\* i \*\*„Bez univerziteta“\*\*, izbor minimalnog nivoa univerziteta (\ ``?uniLevel=``\ , vrijednosti 1+, 2+, 3+, 5+, 10+) i opciju sortiranja \*\*„Univerziteti“\*\*. Svi filteri i sortiranje čuvaju se u URL-u i pri povratku iz dosijea grada. Ostale tabele gradova izvan stranice države zadržavaju dosadašnji skup kolona.
+
+.. sreq:: Početni opseg „Moji“ u registrima Univerziteta i Inženjera
+   :id: REQ-SW-1351
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-1070, REQ-SW-1071, REQ-SW-1292
+
+   Issue #934. Dopuna REQ-SW-1070, REQ-SW-1071 i REQ-SW-1292. Kada običan igrač (režim sa sjedištima bez GM alata) otvori registar Univerziteti (\ ``/simulations/:id/universities``\ ) ili Inženjeri (\ ``/simulations/:id/engineers``\ ) bez eksplicitnog opsega (\ ``?scope=``\ ), filtera (\ ``q``\ , \ ``state``\ , \ ``stateId``\ , \ ``profile``\  / \ ``skill``\ , \ ``perk``\ , \ ``status``\ ) ili direktnog izbora stavke (\ ``entry``\  / \ ``engineer``\ ) u adresi, početni opseg je „Moji“ (\ ``mine``\ ). „Moji“ za univerzitete obuhvata univerzitete igračevih država i članica konfederacije koju vodi (\ ``ownsCityState``\ ), a za inženjere i one koji rade u tim državama ili imaju njihovo državljanstvo. Prekidač \ ``ScopeSwitch``\  („Svi / Moji“ sa brojevima) koristi isti izgled kao u ostalim registrima (\ ``Gradovi``\ , \ ``Vojske``\ , \ ``Ratovi``\ ) u \ ``ModuleBar``\  (Komandni sto) odnosno \ ``SectionHeader``\  (postojeći prikaz). Adresa koja već sadrži \ ``?scope=all``\ , filter ili izbor stavke se poštuje bez prepisivanja. Igrač bez ijednog svog univerziteta ili inženjera vidi jasnu poruku i dugme „Prikaži sve“ koje postavlja \ ``?scope=all``\ . GM (režim bez igračke države) kreće od svih zapisa bez prekidača opsega. Unos filtera ili izbor reda iz podrazumijevanog opsega „Moji“ upisuje \ ``scope=mine``\  kako se opseg ne bi nenamjerno prebacio na „Svi“. Pravila iz \ ``Docs/stil/komandni-sto.md``\  (1920 × 1080, obje palete, bez gubitka podataka i radnji) ostaju na snazi.
+
+.. sreq:: Depeša o penziji ministra sa glavnim dugmetom „Imenuj novog“
+   :id: REQ-SW-1368
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-1181, REQ-SW-1283
+
+   Issue #927. Dopuna REQ-SW-1181 i REQ-SW-1283 po pravilima iz \ ``Docs/stil/komandni-sto.md``\  (1920 × 1080, Standardna i Roza paleta, bez gubitka podataka i radnji). (1) \ ``pendingDecisionRepository``\  u \ ``SELECT_DECISIONS``\  kroz \ ``LEFT JOIN simulation_government_posts``\  dodaje polje \ ``postFilled``\  (i \ ``simulationId``\  u mapirani zapis), pa i ladica depeša (\ ``DispatchTray``\  / \ ``DecisionDossier``\ ) i traka u Vladi (\ ``PendingDecisionsBar``\ ) tačno znaju da li je resor u međuvremenu popunjen; u \ ``PendingDecisionsBar``\  prednost ima svjež \ ``record.posts``\  preko \ ``isMinisterPostFilled``\ . (2) Kada je resor iz depeše \ ``minister_retired``\  upražnjen, \ ``PendingDecisionActions``\  prikazuje glavno dugme (\ ``variant="primary"``\ ) „Imenuj novog“ koje otvara izbor kandidata za taj resor, a „Pročitano“ postaje sporedno dugme (\ ``variant="secondary"``\ ). Otvaranje izbora ne označava depešu kao pročitanu (\ ``onAnswer``\  se ne poziva, a \ ``Enter``\  u dosijeu ne potvrđuje depešu dok je mjesto prazno). U \ ``DispatchTray``\ , klik na „Imenuj novog“ zatvara dosije i ladicu da ne prekrivaju izbor kandidata. (3) Kada je mjesto u međuvremenu popunjeno (\ ``postFilled === true``\ ), ostaje samo glavno dugme „Pročitano“. Nakon imenovanja, rekonstrukcije ili razrješenja, \ ``useStateGovernment``\  emituje \ ``announceOpenItemsChanged``\  kako bi ladica depeša odmah osvježila \ ``postFilled``\ . (4) Zajednička funkcija \ ``ministryAppointHref``\  u \ ``governmentDeskUi.js``\  pokriva svih 8 resora vlade: za Odbranu u prikazu Komandnog stola vraća \ ``defenseDeskHref(..., { pick: true })``\  (\ ``?tab=defense&defenseView=mandate&candidate=1``\ ), a za ostalih 7 resora (i Odbranu van tog prikaza) \ ``?tab=government&cabinetPost=<post>&candidate=1``\ . \ ``CabinetDesk``\  i klasični \ ``StateGovernmentTab``\  otvaraju izbor kandidata na osnovu \ ``candidate=1``\  za upražnjeno mjesto ili premijera i uklanjaju parametar po zatvaranju.
+
+.. sreq:: Jedna promjena stanovništva na Pregledu države
+   :id: REQ-SW-1384
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-622
+
+   Issue #872. Dopuna REQ-SW-622. Istorija iz /statistics sadrži samo završene poteze, a pločice prikazuju sadašnju vrijednost. Zato je sadašnja vrijednost posljednja tačka linije, a razlika „prema prošlom potezu“ svakog pokazatelja se računa od stanja na kraju prošlog poteza. Upozorenje o padu stanovništva koristi istu razliku kao pločica „Stanovnici“. Dio koji čine rođeni, umrli i seobe naveden je zasebno, a ostatak je „Vojska i promjena gradova“. Bez istorije nema upozorenja o padu. Snimak konfederacije već sadrži zbir članica, pa se članice ne sabiraju još jednom; indeks znanja konfederacije je i u istoriji zbir indeksa članica.
+
+.. sreq:: Raspodjela u procentima koja se sama poravna do 100%
+   :id: REQ-SW-1419
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-1387, REQ-SW-1325
+
+   Issue #1012. Dopuna REQ-SW-1387 i REQ-SW-1325. Svaka kasa na kartici Novac i svaka vojska u Budžetima vojski ima klizač, polje sa brojem i bravu. Kad se jedna stavka poveća, ostale se ravnomjerno smanje, i obrnuto, pa je zbir uvijek tačno 100% u cijelim procentima. Računa se od raspodjele prije pomjeranja te stavke: pomjeranje gore pa nazad vraća početno stanje. Zaključana stavka se ne mijenja poravnavanjem. Nijedna kasa ne ide ispod svog minimuma ni ispod nule; klizač stane kad ostale nemaju šta da daju i napiše zašto. Upis broja daje isto što i klizač, a broj van granica se poslije Entera ili izlaska iz polja vraća na najbližu dozvoljenu vrijednost. Priliv i stanje u redu se mijenjaju odmah. Kod vojski se prvo troši neraspoređeni dio, a smanjenje se vraća u njega. Pravilo je u jednoj funkciji (\ ``shareBalanceUi.balanceShares``\ ), a koristi je i podjela nacionalnosti u editoru mapa. Dugme „Dopuni do 100%“ na kartici Novac više nije potrebno. Server i dalje provjerava zbir i minimume.
+
+.. sreq:: Vlada kao okrugli sto
+   :id: REQ-SW-1421
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-624, REQ-SW-917, REQ-SW-1300, REQ-SW-1422, REQ-SW-777
+
+   Issue #1016. Dopuna REQ-SW-624, REQ-SW-917 i REQ-SW-1300. Vlada na Komandnom stolu je jedan ekran bez kartica i bez skrola stranice: okrugli sto sa premijerom na čelu i sedam ministara u smjeru kazaljke na satu. Mjesto ima inicijale u boji resora, funkciju, ime, broj odluka koje čekaju i jednu oznaku stanja. Oznaka je ono što prvo traži igrača: nacrt zamjene, odluka koja ističe ovaj potez, skora penzija, odluka sa kasnijim rokom, prazno mjesto, pa način rada. Prazno mjesto ima dugme „Imenuj“ koje odmah otvara kandidate. Klik na mjesto otvara prozor ministra (REQ-SW-1422). Odluke stoje u sredini stola po roku, a svaka otvara prozor ministra koji ju je predložio. Ispod stola su doprinosi vlade državi, zamjena ministara i, samo u GM partiji, ciljevi države. „Zamijeni ministre“ uključuje izbor na samom stolu: biraju se samo ministri na dužnosti, izabrana mjesta nose „Nacrt zamjene“, a potvrda je ispod stola. Pravila zamjene ostaju po REQ-SW-777. Tab i strelice obilaze mjesta redom oko stola od premijera, a zatvoren prozor vraća fokus na isto mjesto. Stara adresa sa \ ``cabinetView=decisions``\  vodi u sredinu stola, \ ``cabinetView=reshuffle``\  uključuje zamjenu kada je dozvoljena, \ ``cabinetPost``\  otvara prozor tog resora, a sam \ ``ministryView``\  prozor resora koji prvi traži igrača. Povratak iz Odbrane (\ ``focusPost``\ ) samo vraća fokus na mjesto. Prikaz za čitanje nema radnji koje mijenjaju vladu.
+
+.. sreq:: Prozor ministra sa smjernicama, učinkom i planom
+   :id: REQ-SW-1422
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-380, REQ-SW-409, REQ-SW-1299, REQ-SW-1300, REQ-SW-1298, REQ-SW-1411
+
+   Issue #1017. Dopuna REQ-SW-380, REQ-SW-409, REQ-SW-1299 i REQ-SW-1300. Premijer i svih sedam ministara imaju isti prozor. Gore je ministar: ime, sposobnost, šta donosi državi, penzija i dozvoljene radnje. Ispod su odluke tog ministra koje čekaju. Lijevo su smjernice grupisane po poslu; svaka ima prekidač, jednu rečenicu šta radi i red šta je uradila prošli put i šta planira za sljedeći potez. Desno je izabrana smjernica: izvršeno i planirano, pa parametri kao poređenje „Važi sada“, „Nacrt“ i dozvoljene granice. Smjernica ulaganja zadržava svoj uređivač sa ciljevima, novcem i gradovima. Isključena smjernica to jasno kaže. Istorija je sklopljena na dnu. Prekidač se čuva odmah, a parametri na „Sačuvaj smjernicu“. Nacrt ostaje dok se gledaju druge smjernice i u spisku nosi „nije sačuvano“. Zatvaranje prozora, ulaz u Odbranu i odlazak na dosije ministra uz nesačuvan nacrt prvo pitaju. Smjernica ulaganja se ne uključuje i ne isključuje dok ima nesačuvan nacrt. Esc zatvara prozor. Odbrana uz isti prozor ima „Otvori Odbranu“ za svoj puni ekran (REQ-SW-1298, REQ-SW-1411). Pravila mandata i prava nosioca se ne mijenjaju.
+
+.. sreq:: Razvoj države na Pregledu
+   :id: REQ-SW-1424
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-622, REQ-SW-1295, REQ-SW-1338, REQ-SW-1353, REQ-SW-1384
+
+   Issue #1011. Dopuna REQ-SW-622, REQ-SW-1295, REQ-SW-1338, REQ-SW-1353 i REQ-SW-1384. Država → Pregled na Komandnom stolu više ne crta istu teritoriju kao Središte, nego grafikon „Razvoj države“: jedan pokazatelj kroz najviše 40 poteza. Klik na pokazatelj ispod grafikona bira stanovništvo, zaposlenost, znanje, vojnu moć ili BDP, a dugme u zaglavlju otvara njegovu sekciju. Prošli potezi su iz Statistike, a posljednja tačka je sadašnje stanje države, isto kao na pločici. Konfederacija ima svoj red i članice se ne sabiraju ponovo. Na liniji su potezi u kojima je država ušla u rat, sklopila mir, promijenila teritoriju ili dobila novu vladu, iz njenih vijesti u Hronici; vlada članice nije vlada konfederacije. Oznaka uz boju ima natpis. Pokazivač ili strelice prikazuju vrijednost, promjenu i događaje poteza. Čitač ekrana dobija opis i tabelu. Prije prvog obračuna piše da trend stiže poslije prvog poteza. Kad događaji nisu dostupni, grafikon ostaje bez oznaka. Uz grafikon stoji lična karta: glavni grad, površina, broj gradova, okupirane zone, mjesto među susjedima po izabranom pokazatelju na kraju posljednjeg završenog poteza i tri najveća grada. Susjed je država sa zajedničkom granicom na mapi. Ostaju ulazi „Otvori gradove“, „Glavna mapa“ i, u egzilu, „Otvori Ustanak“. Raniji prikaz zadržava malu mapu.
+
+.. sreq:: Registar država sa šest kolona i republikama pod konfederacijom
+   :id: REQ-SW-1442
+   :status: In Review
+   :refines: REQ-003
+
+   Issue #897. Registar „Države“ igraču prikazuje šest kolona: država, stanovništvo, teritorija, vojna snaga, odnos prema meni i status. Odnos i status su iz ugla izabrane države igrača i iz istog zapisa kao ekran Odnosi. Status je U ratu, Saveznik, pripadnost istoj konfederaciji, važeći sporazum, Bez sporazuma ili Moja država. „Prikaži budžet i vojsku“ dodaje budžet, aktivne vojnike, rezervni sastav i broj oružja po kategorijama, a izbor se pamti u pregledaču. Republike su sklopljene pod svojom konfederacijom; otvorene grupe se pamte po partiji. Sortiranje radi za svaku kolonu, važi i unutar grupe i ne razdvaja republike od konfederacije. Pretraga nalazi sklopljenu republiku, otvara njenu grupu i bira nju, a isto važi za adresu sa izabranom republikom. Brojevi su poravnati desno, a nula je prigušena crtica koju čitač ekrana čita kao nulu. GM uvijek vidi sve kolone i počinje sa otvorenim grupama. Posmatrač bez države nema odnos i status.
+
+.. sreq:: Raspored inženjera na ekranu Narod
+   :id: REQ-SW-1448
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-1333, REQ-SW-1071, REQ-SW-512
+
+   Issue #912. Dopuna REQ-SW-1333, REQ-SW-1071 i REQ-SW-512. Ploča Obrazovanje na vrhu pokazuje gdje su inženjeri države: traka i četiri broja, u vladi, u fabrikama, diplomate i slobodni. Svaki inženjer koji radi u državi je na tačno jednom mjestu, istim pravilom kao u registru, pa je zbir jednak ukupnom broju. Kod konfederacije piše i koliko ih je u kojoj republici. Klik na broj ili republiku otvara registar sa tim spiskom; novi filter \ ``place=work``\  izostavlja državljane koji rade u inostranstvu, pa spisak ima isti broj. Kad igrač ima slobodnih, piše koliko ih fabrike mogu primiti i koliko bi porastao prihod po potezu, po istim pravilima kojima ih obračun zapošljava i računa prihod grada. Ako ih nijedna fabrika ne može primiti, piše šta igrač može uraditi. „Rasporedi“ otvara registar sa filterom moji, slobodni. Bez inženjera piše kako se dobijaju. Kod tuđe države nema računice ni dugmeta. Pravila zapošljavanja se ne mijenjaju.
+
+.. sreq:: Kasa kroz 12 poteza i izračunati predlozi
+   :id: REQ-SW-1449
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-1348, REQ-SW-1387, REQ-SW-1425
+
+   Issue #914. Dopuna REQ-SW-1348, REQ-SW-1387 i REQ-SW-1425. Iznos poslije obračuna stoji samo u računici na traci Ekonomije; nalaz pored nje kaže da li kasa raste, pada ili koliko nedostaje, a gornja traka igre i dalje nosi iznos i promjenu. Kartica Novac desno ispod Potvrđenog obračuna ima grafikon kase: do 12 poteza zajedno sa sadašnjim i procjenu sljedećeg. Istorija je iz Statistike, bez novog zapisa, a procjena iz iste računice kao traka. Puna linija su stvarne vrijednosti, isprekidana procjena. Minus je označen linijom nule, obojenim pojasom, natpisom i u tabeli. Čitač ekrana dobija opis i tabelu. Sa manje od tri stvarne vrijednosti umjesto linije stoji tabela. Vlasnik ispod vidi do tri predloga, od najvećeg dobitka po potezu: najbolju novu fabriku, najbolje podizanje nivoa fabrike i otplatu kredita prije roka. Dobitak fabrike je razlika prihoda grada po istom računu kao u obračunu, umanjena za dio koji ide drugoj kasi preko doprinosa konfederaciji; dobitak otplate je rata koja se više ne plaća. Predlog postoji samo kad je iznos izračunat i kad ga odgovarajuća kasa može odmah platiti. Dugme vodi u grad ili na kredit.
+
+.. sreq:: Jedan klizač za ulaganje sa prikazom učinka
+   :id: REQ-SW-1453
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-635
+
+   Issue #920. Zamjenjuje dugme nivoa, brze iznose i odvojeno polje iz REQ-SW-635 na stranici grada, za fabriku, univerzitet i infrastrukturu. Klizač ide od 0 do najvećeg broja poena koji kasa plaća, a najviše do granice po radnji. Radi mišem i strelicama, a broj se može i upisati. Svaki nivo ima oznaku na klizaču; dugmad vode na tri sljedeća nivoa, na najviši dostižni i na najveći iznos. Početni cilj je sljedeći nivo ako ga kasa plaća, inače 0. Iznad stoji stanje kase, a kad novca nema za sljedeći nivo piše koliko nedostaje i vodi do prenosa u tu kasu. Cijena uključuje popuste vlade i inženjera. Za fabriku se odmah vide nivo, radna mjesta, popunjenost i procjena dobiti po potezu, istim pravilima kojima obračun raspoređuje radnike grada, i upozorenje ako nivo pada na kraju poteza. Rok povrata uračunava XP za održavanje, a prikazuje se samo kad plaća vlasnik grada, grad nije okupiran, nivo raste i računica je pozitivna. Za univerzitet se vide diplomci i održavanje, a za infrastrukturu nivo, privlačnost i pad.
+
+.. sreq:: Narod: panel izabranog grada umjesto dugmeta u redu
+   :id: REQ-SW-1457
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-1333
+
+   Issue #913. Dopuna REQ-SW-1333. U tabeli gradova na ekranu Narod red bira grad, klikom ili tasterima Enter i razmak, a ime i dalje otvara grad. Kolona sa dugmetom „Za univ.“ i spisak gradova iznad izvještaja se ukidaju. Na ploči Obrazovanje stoji panel izabranog grada: stanovnici sa promjenom, nezaposlenost, broj i ukupan nivo univerziteta, kasa Obrazovanje i radnja „Izgradi univerzitet“ sa cijenom, koja otvara obrazac za gradnju u tom gradu. Kad grad već ima univerzitete, tu je i veza na njih. Bira se svaki grad: okupiran ili tuđi pokazuje razlog zašto gradnja nije moguća, a kad u kasi nema dovoljno, piše koliko nedostaje. Tabela ima pretragu po imenu, a izbor ostaje pri sortiranju i pretrazi (adresa universityCity).
+
+.. sreq:: Nabavka: pregovori i tenderi u spisku „U toku“
+   :id: REQ-SW-1458
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-1050, REQ-SW-1052
+
+   Issue #919. Dopuna REQ-SW-1050 i REQ-SW-1052 za Komandni sto. Kartice Pregovori i Tenderi zamjenjuje jedna kartica „U toku“. Lijevo je spisak pregovora i tendera kupca sa oznakom vrste, rokom, najnižom ponuđenom vrijednošću i stanjem, poredan po roku; bez roka je na kraju. Izabrani red desno otvara postojeći detalj pregovora ili tendera sa svim koracima, bez prozora. Filter vrste nudi sve, pregovore ili tendere, a drugi filter predmete u toku ili završene, koji ostaju dostupni. Adrese tab=negotiations i tab=tenders otvaraju isti spisak sa filterom vrste, a negotiation i tender biraju predmet. Poslije potpisa, izbora ponude ili otkaza predmet ostaje izabran i filter ide za njim. „Raspiši tender“ otvara formu na mjestu detalja. Broj na kartici su samo predmeti koji čekaju igrača: otvorene ponude i otvoreni tenderi sa bar jednom ponudom. Pokazatelj na Statistici tržišta bira se padajućim izborom.
+
+.. sreq:: Statistika: početni izbor suparnika i oznake velikih događaja
+   :id: REQ-SW-1459
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-714, REQ-SW-1080
+
+   Issue #921. Dopuna REQ-SW-714 i REQ-SW-1080. Dok igrač ne izabere države, grafikon na kartici Države prikazuje njegovu državu i pet najjačih suparnika po izabranom pokazatelju, pa se izbor mijenja sa pokazateljem. Države bez vrijednosti ili sa nulom ne ulaze, ni igračeva konfederacija sa članicama. Bez svoje države (GM) ulazi šest najjačih. Početni izbor se ne čuva; izbor koji igrač napravi čuva se i ima prednost, a „Zaboravi posljednji“ vraća početni. Iznad linija su oznake početka rata, kraja rata i nezavisnosti (izlazak iz konfederacije ili njeno raspuštanje) za države na grafikonu. Vrstu nose oblik i slovo, ne samo boja. Prelaz mišem ili fokus kaže datum i šta se desilo, a bliske oznake se spajaju u jednu sa brojem. Oznake se mogu isključiti i taj izbor se pamti. Izvor je samo objavljena Hronika završenih poteza: djelimičan mir, pregovori i krize koje nisu vijest ne šalju se, a događaj nosi samo države koje igrač vidi.
+
+.. sreq:: Usmjerenje svih ili izabranih univerziteta države
+   :id: REQ-SW-1479
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-260, REQ-SW-813, REQ-SW-1322
+
+   Issue #1095. Dopuna REQ-SW-260, REQ-SW-813 i REQ-SW-1322. Na ekranu Narod, u Obrazovanju, dugme „Usmjeri univerzitete“ otvara spisak svih univerziteta države. Svi su izabrani, a svaki se može isključiti. Jedno usmjerenje, kao na ekranu grada, važi za sve izabrane od sljedećeg poteza i ne košta ništa. Konfederacija vidi i univerzitete članica. Autonomni univerzitet članice i univerzitet republike pod upravom konfederacije su zaključani sa razlogom, a pod smjernicama važi dozvoljeni opseg. Upis je zajednički: ako jedan nije dozvoljen, ne mijenja se nijedan. Kad ministar obrazovanja sam usmjerava univerzitete, prozor to kaže.
+
+.. sreq:: Prenos između kasa uvijek na vidnom mjestu
+   :id: REQ-SW-1481
+   :status: In Review
+   :refines: REQ-003
+   :pominje: REQ-SW-307, REQ-SW-1425
+
+   Issue #1110. Dopuna REQ-SW-307 i REQ-SW-1425. Na kartici Novac, u redu za čuvanje raspodjele, vlasnik države uvijek vidi dugme „Prebaci novac između kasa“. Otvara postojeći prenos bez biranja kase, a dugme u detalju kase ostaje. Bez prava izmjene dugmeta nema.

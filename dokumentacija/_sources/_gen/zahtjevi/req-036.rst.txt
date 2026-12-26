@@ -1,0 +1,415 @@
+REQ-036 · Multiplayer simulacija
+================================
+
+.. req:: Multiplayer simulacija
+   :id: REQ-036
+   :status: In Review
+   :layout: zahtjev
+
+   Pored obicne simulacije sa jednim igracem postoji multiplayer simulacija u kojoj dva ili vise igraca na istoj mrezi upravljaju svojim drzavama. Pri kreiranju se svaka drzava dodeljuje jednom igracu. Pri ulasku igrac bira kao koji igrac ulazi. Igrac otvara i menja samo svoje drzave, vojske i gradove (okupirani grad pripada okupatoru), a tudje vidi u tabelama. U UN-u predlaze i glasa samo za svoje drzave. Kredit tudjoj drzavi, mirovni sporazum i ulazak tudje drzave u rat mora prihvatiti drugi igrac. Sledeci potez se izvrsava kada svi igraci kliknu sledeci potez, a bitke se obracunaju po podrazumevanom predlogu bez pitanja. GM alati su iskljuceni. Obicna simulacija ostaje nepromenjena.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Kreiranje multiplayer simulacije i dodela drzava igracima
+   :id: REQ-SW-227
+   :status: In Review
+   :refines: REQ-036
+
+   Simulacija ima tip mode (single ili multiplayer, podrazumevano single). Na prvom koraku kreiranja korisnik bira tip; za multiplayer unosi 2 do 8 igraca sa razlicitim imenima i svakoj drzavi bira igraca (playerIndex). Kreiranje se odbija ako neka drzava nema igraca ili neki igrac nema nijednu drzavu. Konfederacija i sve njene clanice pripadaju istom igracu. Igraci se cuvaju u simulation\_players, a vlasnik drzave u simulation\_states.player\_id. Obnovljena drzava i ustanicka drzava zadrzavaju igraca kog su vec imale. Snimak simulacije vraca mode, players i playerId svake drzave; lista simulacija oznacava multiplayer simulacije. Obicna simulacija se kreira i radi kao do sada, bez igraca.
+
+.. sreq:: Izbor igraca pri ulasku i identitet zahteva
+   :id: REQ-SW-228
+   :status: In Review
+   :refines: REQ-036
+
+   Pri ulasku u multiplayer simulaciju igrac bira kao koji igrac ulazi; izbor se pamti u localStorage tog racunara po simulaciji i moze se promeniti dugmetom "Promeni". Svaki zahtev ka simulaciji automatski nosi zaglavlje X-Player-Id. Backend proverava da igrac pripada simulaciji; bez izabranog igraca u multiplayeru nisu dozvoljene izmene ni otvaranje stranica drzave, vojske i grada. Igraci rade na istoj LAN mrezi bez PIN-a; u obicnoj simulaciji zaglavlje se ignorise.
+
+.. sreq:: Vlasnistvo i pravila pristupa u multiplayeru
+   :id: REQ-SW-229
+   :status: In Review
+   :refines: REQ-036
+
+   Backend za multiplayer simulaciju proverava svaki zahtev deklarativnom tabelom pravila (metoda + putanja). Izmena bez pravila je zabranjena, a citanje bez pravila dozvoljeno (tabele, statistika, market, ratovi i UN su javni). Igrac otvara detalje i menja samo svoje drzave, vojske (i prenose samo izmedju svojih vojski), gradove i fabrike; grad kontrolise drzava koja ga trenutno drzi, pa okupirani grad pripada okupatoru. Pregovore i ugovore sa kompanijama vodi samo vlasnik drzave kupca. Rat moze objaviti igrac cije su sve drzave strane A; bitku pokrece vlasnik napadaca svojim jedinicama, pojacanja i povlacenja salje vlasnik jedinica, a bitku zakljucuje igrac ciji je ucesnik u bici. GM alati su iskljuceni: kreiranje, izmena i brisanje drzava, izrada mape, izmene kompanija i politike trzista. Brisanje cele simulacije ostaje radnja sa liste simulacija. Frontend tudje redove u tabelama prikazuje bez linka, stranicu tudje drzave zamenjuje porukom da njom upravlja drugi igrac i u izborima drzava nudi samo svoje drzave.
+
+.. sreq:: Pristanak drugog igraca (kredit, mir, saveznik)
+   :id: REQ-SW-230
+   :status: In Review
+   :refines: REQ-036
+
+   Kredit iz svoje drzave drzavi drugog igraca, mirovni sporazum ciji su potpisnici ili izlazeci ucesnici drzave drugih igraca i dodavanje drzave drugog igraca na stranu rata na kojoj predlagac vec ima drzavu ne izvrsavaju se odmah, vec postaju predlog (simulation\_multiplayer\_proposals) sa listom igraca ciji je pristanak potreban (odgovor HTTP 202). Grant ide direktno. Drzava drugog igraca dodata na suprotnu stranu je napadnuta i ne trazi pristanak. Predlog se izvrsava postojecom logikom kada ga prihvate svi potrebni igraci; odbija ga bilo koji od njih, a predlagac ga moze povuci. Ako izvrsenje ne uspe (npr. nedovoljan budzet), predlog dobija status failed sa porukom. Igrac vidi predloge koji cekaju njegov odgovor, svoje predloge i nedavno zatvorene u traci multiplayera.
+
+.. sreq:: UN u multiplayeru
+   :id: REQ-SW-231
+   :status: In Review
+   :refines: REQ-036
+
+   U multiplayeru igrac predlaze rezolucije, podnosi zahtev za prijem, glasa, salje transfer u trezor, trazi MMF kredit i istupa iz UN-a samo za svoje drzave; listic prikazuje glasove svih clanica, ali dugmad su aktivna samo za njegove. Iskljucenje clanice po usvojenoj rezoluciji moze pokrenuti bilo koji igrac. Rucno zatvaranje glasanja ne postoji. Glasanje o rezoluciji i o prijemu clanice moze trajati kroz vise poteza: izvrsavanje poteza ga ne zatvara, vec se zatvara iskljucivo automatski po vazecim pravilima prebrojavanja (ZA dostigne 50% + 1 aktivnih clanica, PROTIV onemoguci vecinu ili su glasale sve aktivne clanice, ukljucujuci ponovnu procenu pri promeni sastava clanstva).
+
+.. sreq:: Sledeci potez kada su svi igraci spremni
+   :id: REQ-SW-232
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-953, REQ-SW-231, REQ-SW-577
+
+   U multiplayeru dugme "Spreman za potez" (REQ-SW-953) oznacava igraca spremnim za trenutni potez (simulation\_turn\_readiness) i moze se povuci dok potez nije izvrsen; direktno pokretanje poteza je zabranjeno. Kada su svi igraci spremni, backend pod globalnim zakljucavanjem izmena izvrsava potez (otvorena UN glasanja ostaju otvorena, REQ-SW-231), a svaka aktivna bitka se obracunava tacno po podrazumevanom predlogu kruga (front i gubici iz predloga), bez prozora za odobravanje. Sve izmene u multiplayeru se serijalizuju jer dele jednu SQLite konekciju; writeMutex je reentrantan dok isti vlasnik drzi katanac (multiplayerGate do kraja HTTP odgovora), pa ugnjezdeni runExclusive ne deadlockuje (npr. cuvanje doprinosa konfederacije). Traka multiplayera na svim stranicama simulacije prikazuje ko igra, ko je spreman i predloge; stanje se osvezava na svake 4 sekunde. Kada traka vidi novi broj poteza (kod svih igraca, i kod onoga ciji je pristanak pokrenuo potez), prikazuje obavestenje "Novi potez je izvrsen. Ucitavam nove podatke..." i posle 1,5 sekunde sama ponovo ucitava stranicu, bez klika; dugme "Osvezi odmah" ucitava odmah. Dopuna REQ-SW-577: stranica se vise ne ucitava ponovo; ljuska partije meko osvjezava podatke odmah po novom potezu, a "Osvezi odmah" je ponovni pokusaj tog osvjezavanja. Spremnost igraca je u HUD-u, a ne na traci.
+
+.. sreq:: AI kompanije naoruzanja bez upravljanja u multiplayeru
+   :id: REQ-SW-233
+   :status: In Review
+   :refines: REQ-036
+
+   U multiplayer simulaciji nijedan igrac ne moze upravljati AI kompanijama naoruzanja: backend odbija svaku izmenu kompanije (identitet, tezine ciljeva, intervencija novcem, korekcija zaliha, parametri agenta, dodavanje proizvoda) i globalne politike trzista porukom da kompanijama upravljaju iskljucivo njihovi agenti. Citanje (pregled industrije, kartica kompanije, statistika) ostaje dozvoljeno. U UI-ju se u multiplayeru ne prikazuju sekcija "Uredi", editor ciljeva i GM podesavanja trzista, a tabela parametara agenta je samo za citanje (bez dugmeta "Postavi") uz napomenu da kompanijama upravljaju agenti.
+
+.. sreq:: Rat i bitka u multiplayeru - samo sopstvene jedinice i odluke
+   :id: REQ-SW-303
+   :status: In Review
+   :refines: REQ-036
+
+   U multiplayer simulaciji igrac u ratu i bici deluje samo za svoje drzave. Pokretanje bitke: vodeci napadac se bira samo medju drzavama igraca i napadac bira samo jedinice svojih drzava. Ako je napadnuta drzava drugog igraca, napadac ne bira odbranu: backend automatski angazuje sve slobodne aktivne jedinice te drzave sa naoruzanjem (bez Rezerve, rezervnog sastava, jedinica u prelazu i jedinica vec angazovanih u drugoj bici); ako takvih nema, bitka se ne moze pokrenuti. Ako napadnuta drzava nema igraca, napadac bira odbranu, ali ne sme izabrati jedinice drzava drugih igraca. Pojacanja, povlacenje jedinica i zavrsetak bitke (uloga napadac/odbrana) dozvoljeni su samo igracu koji ima aktivnu drzavu na odgovarajucoj strani rata, i to samo sa jedinicama sopstvenih drzava. Izmena rata menja naziv strane samo igrac te strane. Frontend prikazuje dugmad za akcije rata samo igracu koji ucestvuje u ratu, a u bici dugmad za pojacanje, povlacenje i zavrsetak samo za njegovu stranu; spiskovi jedinica sadrze samo njegove jedinice. Obicna simulacija ostaje nepromenjena.
+
+.. sreq:: Citanje mape ceka izmjene drugih zahtjeva
+   :id: REQ-SW-456
+   :status: In Review
+   :refines: REQ-036
+
+   GET mape simulacije upisuje pozicije jedinica i sinhronizuje gradove, pa se izvrsava pod istim zakljucavanjem upisa kao izmjene (runExclusive), da se u multiplayeru ne preplice sa transakcijom poteza na zajednickoj SQLite konekciji.
+
+.. sreq:: Cetiri moda igre i tabela sposobnosti
+   :id: REQ-SW-570
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-579
+
+   Simulacija ima jedan mod od cetiri: gm (GM sandbox, nekadasnja "obicna" simulacija), gm\_multiplayer (igraci na mrezi dijele sve drzave izmedju sebe, nekadasnji "multiplayer"), single\_player (jedan igrac, ostale drzave AI) i multiplayer (igraci vode svoje drzave, ostale drzave AI). Pravila modova su u jednoj tabeli sposobnosti shared/game/gameModes.js (resolveModeCapabilities): usesSeats, minPlayers, maxPlayers, gmTools, turnTrigger, battleApproval, aiStatesWithoutPlayer i everyStateNeedsPlayer; backend i frontend odlucuju po sposobnosti, a ne po imenu moda. Jednokratna migracija baze (marker game-modes-v1 u armiskop\_data\_migrations) prepisuje 'single', NULL i prazno u 'gm', a 'multiplayer' u 'gm\_multiplayer'; poslije nje 'multiplayer' znaci novi mod sa AI drzavama. Citanje iz baze normalizuje nepoznatu vrijednost u gm. Kreiranje: bez moda ili sa starim 'single' daje gm, nepoznat mod daje 400; broj igraca se provjerava po sposobnosti (single\_player tacno 1, gm\_multiplayer i multiplayer 2-8); u gm\_multiplayer svaka drzava mora imati igraca, a u single\_player i multiplayer drzava bez igraca je AI drzava (player\_id NULL); svaki igrac mora imati bar jednu drzavu. multiplayerGate i MultiplayerContext primjenjuju pravila vlasnistva na svaki mod sa sjedistima; za upise gate drzi globalni writeMutex do kraja odgovora, a runExclusive unutar tog zahtjeva je reentrantan (bez deadlocka). Wizard kreiranja nudi GM i GM multiplayer (ostali modovi stizu sa novim tokom kreiranja). Dopuna REQ-SW-579: tabela dobija sposobnost maxStatesPerPlayer (single\_player 1, ostali bez ogranicenja), a nova igra iz mape kreira sva cetiri moda. Lista partija prikazuje oznaku moda u boji za svaki od cetiri moda. Ponasanje AI drzava i Single playera nije dio ovog zahtjeva.
+
+.. sreq:: Sloj "igraj kao drzava" - sposobnosti partije umjesto zastavice multiplayera
+   :id: REQ-SW-573
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-570
+
+   Kontekst partije u frontendu (MultiplayerContext) vise ne izlaze golu zastavicu isMultiplayer, nego sposobnosti izvedene iz tabele modova (REQ-SW-570) preko resolvePlayCapabilities(mode, player): usesSeats (mod sa sjedistima i pravilima vlasnistva), canUseGmTools (gmTools 'all', ili 'gm\_seat' samo za igraca oznacenog kao GM - prikljucak za US-12) i usesReadyTurn (potez se pokrece oznakom "Spreman"). Predikati vlasnistva ownsState, ownsCityState, ownsArmy i ownedByOtherPlayer prave se jednom funkcijom buildOwnershipPredicates: u GM partiji je sve "moje", u svakom modu sa sjedistima samo drzave izabranog igraca; drzava bez igraca (AI) nije "drugi igrac". GM alati (kreiranje i izmjena drzave, pravila bitaka, rucno zatvaranje UN glasanja, diplomatske ponude, podesavanja trzista i kompanija) prikazuju se po canUseGmTools; filteri vlasnistva (kupac na trzistu, izbor jedinica u ratu, hronika "Moje drzave", zastita ruta, HUD budzet) po usesSeats; kontrola poteza po usesReadyTurn. Kada GM alat nije dostupan, dugme ne nestaje tiho nego ostaje vidljivo kao zakljucano (LockedAction: katanac, aria-disabled i tooltip "Samo GM" ili "Tudja drzava"), a otvaranje tudje drzave prikazuje panel "Tudja drzava" u stilu igre. Backend: authorizeMultiplayerRequest prima objekat igraca (player), a igrac sa isGm prolazi bez provjere vlasnistva (prikljucak za US-12); poruke zabrane su neutralne ("U ovoj partiji...") jer vaze za sve modove sa sjedistima. Ponasanje GM i GM multiplayer partija se ne mijenja.
+
+.. sreq:: AI drzave u partijama sa igracima - pristanak, rat i odluke bez ljudi
+   :id: REQ-SW-574
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-566
+
+   U modu sa sposobnoscu aiStatesWithoutPlayer (single\_player, multiplayer) drzava bez igraca koja nije UN je AI drzava (aiStateControl: isAiControlledState, listAiControlledStateIds, filterAiStates); u GM i GM multiplayer partiji AI drzava ne postoji. Pristanak: kada predlog igraca (kredit, ulazak u rat kao saveznik, mirovni sporazum) trazi pristanak AI drzave, ona se vise ne preskace, nego predlog pamti required\_ai\_state\_ids i ceka AI odluku; predlog se izvrsava tek kada su pristali svi igraci i sve AI drzave. AI odlucuje u fazi "AI drzave" obracuna sledeceg poteza (aiStateTurnService) po tabeli vrsta: kredit - pravilo ponude kredita (kamata do praga saglasnosti i stvarna potreba za novcem); saveznik - pravilo poziva saveznika (najbolji odnos prema strani i puna vojna kasa); mir - odgovor premijera na prekid vatre (premier.peace), uz odbijanje svakog ustupka (predaja ili pripajanje teritorije, reparacije, isplata, razoruzanje) dok AI drzava ne gubi rat (shared/game/aiStateConsent.js); nepoznata vrsta ili greska pravila - odbijeno. Jedno AI odbijanje zatvara predlog sa porukom "AI drzava X odbija: razlog". Rat: AI drzava objavljuje rat i ulazi u rat kao da je autoDeclare ukljucen, bez ljudske potvrde; u GM partiji potvrda i dalje ide GM-u. Odluke na cekanju AI drzava nikad ne ostaju ljudima: u istoj fazi premijer odgovara na ponude mira i pravilo saglasnosti na zahtjeve drugih drzava (i bez ukljucenih opcija, sa podrazumijevanim parametrima), sopstveni predlozi vlade se potvrdjuju, a sve sto i dalje ceka se odbija. bootstrapAiState(simulationId, stateId) pravi vojsku ako je nema i pali sve opcije vlade i generala; poziva ga samo tok kreiranja partije (US-10), pa REQ-SW-566 ostaje na snazi. UI: kontekst partije izlaze isAiState, a AI drzava nosi cip "AI" u tabeli drzava, legendi mape i matrici odnosa; inbox predloga prikazuje AI drzave koje jos odlucuju ("Beta (AI, sledeci potez)").
+
+.. sreq:: Odluke na cekanju samo za moje drzave i ladica depesa u HUD-u
+   :id: REQ-SW-575
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-1383
+
+   GET /pending-decisions/open u partiji sa sjedistima trazi izabranog igraca (pravilo seatedPlayer umjesto allowAny; bez igraca 403) i vraca samo odluke drzava tog igraca; GM partija i igrac oznacen kao GM sjediste dobijaju sve odluke. Odgovor na odluku tudje drzave (confirm, reject, war, peaceful, defer) ostaje pod paramState i vraca 403. Frontend: red odluka vise nije modal na "Sledeci potez", nego ladica depesa u HUD-u (DispatchTray): ikona sa zlatnim brojacem (9+), lista desno sortirana po isticanju (EmptyState kada nema odluka; ladica se renderuje portalom na document.body da backdrop-filter HUD-a ne skrati fixed panel), a svaka odluka se otvara kao dosije DecisionDossier (GameModal; drzava, predlagac, rok, posljedica; Enter potvrdjuje osim na kontrolama i za odgovor na nezavisnost, Esc zatvara).     usePendingDecisionQueue ucitava red pri montiranju, posle poteza u GM-u i kada se promijeni potez iz statusa partije sa igracima; posle novog poteza red se sam otvori jednom po potezu (zapamceno u sessionStorage) i vodi odluku po odluku, pa radi i posle osvjezavanja stranice u multiplayeru. Za potez koji pokriva izvještaj poteza red se ne otvara sam: igrač ga pokreće iz izvještaja sa „Riješi zahtjeve“ (REQ-SW-1383). Posle odgovora na depesu/odluku (OPEN\_ITEMS\_CHANGED\_EVENT) Stab i Pregled ponovo citaju command-summary da broj "Odluke na cekanju" ne ostane lazan; lista otvorenih stavki prikazuje samo stavke sa brojem > 0. U partiji sa igracima ladica radi tek kada je izabrano sjediste. Ladica nije modal: pri otvaranju prima fokus, a Tab moze da nastavi prema stranici. Esc prvo zatvara otvoreni modal odluke, zatim najvisi otvoreni bocni panel, a pauza dolazi kada vise nema panela. Ako fokus ostane u ladici, pri zatvaranju se vraca na okidac kada je jos dostupan.
+
+.. sreq:: Otvorene odluke se čitaju bez pisanja i jednim zahtjevom
+   :id: REQ-SW-1235
+   :status: In Review
+   :refines: REQ-036
+
+   GET /pending-decisions/open je čisto čitanje: servis provjerava samo da partija postoji (bez sinhronizacije gradova koja piše u bazu), pa zahtjev na ekranu tržišta više ne puca sa 400 u sudaru sa drugim zahtjevima. Frontend (fetchOpenPendingDecisions) istovremene pozive za istu partiju (ladica depesa, Središte, ponovno montiranje) svodi na jedan zahtjev u letu.
+
+.. sreq:: Diplomatija za vlasnika drzave
+   :id: REQ-SW-576
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-643
+
+   U partiji sa igracima diplomatija vise nije samo za citanje. Pravila pristupa: POST /diplomacy/offers - posiljalac (fromStateId) je drzava igraca; accept i reject ponude - primalac ponude je drzava igraca (paramOffer('to')); withdraw - posiljalac je drzava igraca (paramOffer('from')); POST /diplomacy/treaties/:treatyId/cancel - drzava koja najavljuje raskid (stateId u tijelu, inace prva strana) je strana sporazuma i drzava igraca (paramTreaty). Ostale diplomatske izmjene nemaju pravilo i ostaju zabranjene; GM partija nema ogranicenja. Ujedinjenje (REQ-SW-643): salje vlasnik domacina, odgovara vlasnik drzave koja se pripaja, povlaci domacin. Ponuda AI drzavi dobija odgovor u fazi "AI drzave" istog obracuna (aiDiplomacyService): sporazume i ultimatume rjesava pravilo ministra spoljnih poslova (foreign.treaties, podrazumijevani parametri i uvijek ukljucen odgovor na ultimatume), a sto ostane bez odgovora se odbija. UI (diplomacyAccessUi): Prihvati i Odbij vidi primalac, Povuci posiljalac (osim poziva saveznika), Najavi raskid strana saveza koja je moja, Ponudi sporazum i Ultimatum vlasnik drzave; GM vidi sve. Status ponude i sporazuma je cip u boji (ceka - zlatna, prihvacena/aktivan - zelena, odbijena/prekrsen - crvena), akcije su GameButton; poruka "diplomatija samo za citanje" je uklonjena.
+
+.. sreq:: Novi potez bez ponovnog ucitavanja stranice i prelazni ekran poteza
+   :id: REQ-SW-577
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-1383, REQ-SW-953, REQ-SW-1190
+
+   U partiji sa igracima (GM multiplayer, Single player, Multiplayer) novi potez vise ne radi location.reload(). Kada status partije (osvjezava se na 4 s, ili odmah iz odgovora na poslednje "Spreman") pokaze novi broj poteza, ljuska partije (useSeatTurnRefresh) ponovo ucita vlasnistvo i simulaciju, ponovo montira sadrzaj ekrana, potvrdi potez i objavi TURN\_ADVANCED\_EVENT, pa se hronika i izvještaj poteza (REQ-SW-1383) otvaraju bez osvježavanja. Ruta, izabrano sjediste i otvoren inbox predloga (stanje u MultiplayerProvideru) ostaju. Ako ucitavanje ne uspije, potez ostaje nepotvrdjen i banner "Novi potez" nudi "Osvježi odmah" (TURN\_REFRESH\_EVENT, ponovni pokusaj). Isti put koristi i GM potez. Ucitavanje Sredista / drzave / ekonomije retry-uje prolazni 404 (withFetchRetry) umjesto da odmah pokaze "ne postoji"; vlasnistvo pri gresci zadrzava posljednje uspjesno stanje (ne pada u GM). Sync gradova na GET ekonomije/mape ide kroz writeMutex. Prelazni ekran je od REQ-SW-1383 kratki sažetak za GM partiju i za potez čiji izvještaj nije učitan. Preko cijele igre prikazuje: "POTEZ N · mjesec godina" (Oswald) i do 5 kljucnih promjena mojih drzava, u GM-u svih (budzet, teritorija, vojna snaga, vojnici, nestale drzave; bez promjena "bez većih promjena"; tekstovi pravopisnom latinicom, Issue #587); traje 2,6 s, a preskace se klikom, Enter, Esc ili razmakom (turnTransitionUi, useTurnTransition). HUD prikazuje spremnost kao "Spremni 2 od 4" sa spiskom igraca (REQ-SW-953); traka multiplayera vise nema svoje cipove spremnosti. Fokus i tastatura: REQ-SW-1190.
+
+.. sreq:: Fokus i nastavak na ekranu obrade i prelaznom ekranu poteza
+   :id: REQ-SW-1190
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-666, REQ-SW-577, REQ-SW-665, REQ-SW-1383
+
+   Issue #563. Ekran obrade (REQ-SW-666) i prelazni ekran (REQ-SW-577) preuzimaju fokus i drže ga dok su otvoreni. Obrada se čitaču ekrana najavljuje jednom, nazivom i opisom ekrana koji dobija fokus. Prelazni ekran ima vidljivo dugme "Nastavi" sa početnim fokusom, a naslov i spisak promjena su njegov naziv i opis. "Nastavi", Enter, razmak, Esc i klik vraćaju u partiju. Bez radnje se zatvara sam poslije 2,6 s; Tab, strelice ili druga tipka ga zadržavaju otvorenim dok igrač ne nastavi. Enter na "Nastavi" ne pokreće novi potez, a zadržan taster ne zatvara ekran i ne aktivira dugme poteza koje je dobilo fokus nazad. Poslije zatvaranja fokus ide elementu koji ga je imao prije ekrana, a ako ga je zamjena sadržaja uklonila ili je isključen, sadržaju partije. Isto odredište ima prozor (npr. hronika) čiji je otvarač nestao. Dosije ili hronika koji se otvore u međuvremenu zadržavaju svoj fokus; dok je hronika otvorena prelazni ekran se ne prikazuje (REQ-SW-665). Prelazni ekran ostaje za GM partiju i za potez bez učitanog izvještaja (REQ-SW-1383).
+
+.. sreq:: Kontrola poteza čeka da se novi potez učita
+   :id: REQ-SW-1213
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-577, REQ-SW-953
+
+   Issue #586. Dopuna REQ-SW-577 i REQ-SW-953. U SP-u i MP-u od objave novog poteza dok se on ne učita i potvrdi kontrola poteza je zauzeta i piše "Učitavanje poteza…"; klik, Enter i razmak ne šalju ništa. Ako učitavanje ne uspije ili za 30 s nema odgovora, kontrola prikazuje "Novi potez nije učitan." i radnju "Učitaj novi potez" (u SP-u i Enter), a baner kaže da podaci nisu učitani; ponovni pokušaj ne šalje potez. Potez koji stigne tokom učitavanja učitava se odmah poslije njega. Prije prvog statusa partije potez se ne može poslati. Potvrda spremnosti nosi broj poteza koji igrač vidi (expectedTurnNumber, neobavezan): izmjene se na serveru izvršavaju redom, pa bi potvrda poslata tokom obračuna inače važila za naredni potez i u SP-u ga odmah pokrenula. Ako je taj potez već obračunat, server vraća 409 turn\_already\_processed i ne bilježi spremnost, a igra učitava novo stanje.
+
+.. sreq:: Nova igra iz mape - mod, mapa, drzave, brifing
+   :id: REQ-SW-579
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-961, REQ-SW-569, REQ-SW-578, REQ-SW-641
+
+   Izgled i tekst koraka u Atlasu, čuvanje unosa pri povratku i završni pregled uređuje REQ-SW-961. /simulations/new je niz ekrana glavnog menija (bez okvira aplikacije):
+
+   - Mod - iste plocice i dostupnost kao u glavnom meniju (REQ-SW-569). Samo izricito izabran SP ili obicni MP moze se poslati iz carobnjaka. Vazeci ?mode= preskace izbor moda. Pauziran, stari ili nepoznat ?mode= otvara izbor uz poruku. Dostupna unaprijed izabrana mapa (?map=) se zadrzava i preskace korak mape kada igrac izabere dostupan mod.
+
+   - Mapa - katalog ugradjenih mapa sa mini-pregledom (REQ-SW-578); bez dostupne mape nema prelaska na drzave. 3) Drzave - SP bira tacno jednu drzavu, a u obicnom MP-u 2-8 igraca dodjeljuju drzave. Svaki igrac mora imati bar jednu drzavu, ostale moze voditi AI.
+
+   - Brifing - ime partije (podrazumijevano ime mape), pocetna godina (podrazumijevano predlozena godina mape) i ko vodi sta, pa "Kreiraj partiju". Gore je oznaka koraka u mono fontu; Esc = korak nazad (sa prvog u glavni meni), Enter = dalje. Generator kontinenta, gradovi i dekor nisu dio toka (stari carobnjak ostaje u kodu kao osnova editora mapa, US-09). Pravila dodjele su u shared/game/stateControl.js (defaultStateControl, validateStateControl) i koriste ih i frontend i backend; tabela modova dobija maxStatesPerPlayer (single\_player 1). POST /api/simulations prima { name, startYear, mode, mapTemplateId, players, stateControl: { s<indeks>: indeksIgraca \| 'ai' \| 'manual' } }: server ucitava sablon (nepoznata mapa -> 400 "Izaberi mapu iz kataloga"), provjerava dodjelu, kreira partiju (prazno ime -> ime mape), pa u modu sa sjedistima pravi vojsku za svaku teritorijalnu drzavu (clanice konfederacije umjesto same konfederacije), a AI drzave (i njihove konfederacije) dobijaju mandate preko bootstrapAiState; u GM-u vojsku i mandate dobijaju samo Full AI drzave. Igracke i rucne drzave nemaju AI mandat. Ako pripremanje drzava ne uspije, upravo kreirana partija se brise, pa kreiranje uspijeva ili ne ostavlja nista. Mapa bez nacionalnosti ili bez titularne neke drzave ne moze dalje u carobnjaku, a server vraca 400 (REQ-SW-641). Stari payload (states + map) ostaje za seed skripte i testove, uz obavezan nationalitySetup.
+
+.. sreq:: Single player - jedna drzava protiv AI svijeta
+   :id: REQ-SW-580
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-953, REQ-SW-954, REQ-SW-575, REQ-SW-577, REQ-SW-573, REQ-SW-583, REQ-SW-962
+
+   Single player koristi motor sjedista sa jednim igracem. Sposobnost autoSeat (usesSeats i maxPlayers = 1) znaci da MultiplayerProvider sam zauzima jedino sjediste (resolveAutoSeat), pa nema ekrana izbora igraca. Drzavu igraca (listOwnedStates) prikazuje HUD (REQ-SW-953), bez promjene sjedista. Predlozi prema AI drzavama se vide u bocnom panelu kada postoje (REQ-SW-954). HUD nema prikaz spremnosti, a umjesto dugmeta spremnosti ima "Završi potez" (precica Enter ili razmak kada fokus nije na kontroli, polju ili prozoru, isEndTurnKey): to je POST /multiplayer/ready jedinog igraca, pa backend odmah izvrsava potez sa podrazumijevanim obracunom bitaka, bez modala. Ime drzave u HUD-u vodi na "Moju drzavu" (REQ-SW-953). Posle poteza vazi meko osvjezavanje, prelazni ekran, hronika i ladica depesa (REQ-SW-575, REQ-SW-577). GM alati nisu aktivni (REQ-SW-573). Tudje drzave i vojske se ne otvaraju u UI-u (OwnedEntityRoute za drzavu i vojsku; vojska iz tekuceg poteza koju UI jos ne zna ide na provjeru backenda), a backend vraca 403 za tudje drzave, vojske i gradove. Igrac smije ukljucivati mandate svoje drzave; pri kreiranju njegova drzava nema nijedan AI mandat. Dugme spremnosti u partijama sa vise igraca i "Zavrsi potez" dijele logiku (useReadyToggle). Dopuna REQ-SW-583: automatsko sjediste se zauzima i na backendu (force). Greška zauzimanja i mjesto koje je preuzeo drugi računar: REQ-SW-962.
+
+.. sreq:: Prečica poteza ne reaguje na taster koji je obradila kontrola
+   :id: REQ-SW-1184
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-580
+
+   Issue #557. Enter ili razmak koji je već obradila fokusirana kontrola (red tabele koji se bira ili otvara, pločica grada, kartica inženjera) ne završava potez i ne šalje spremnost. Isto važi za kontrole koje nisu nativno dugme ili link, a imaju ulogu kontrole (npr. grad na mapi). Provjera je zajednička (isEndTurnEvent): događaj sa preventDefault, uloga cilja, kucanje u polje, otvoren prozor, modifikator i zadržan taster isključuju prečicu. Enter ili razmak na praznoj radnoj površini i dugme "Završi potez" rade kao ranije (REQ-SW-580).
+
+.. sreq:: GM multiplayer - regresija i oznaka igraca uz drzavu
+   :id: REQ-SW-581
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-573, REQ-SW-579, REQ-SW-577
+
+   GM multiplayer (gm\_multiplayer) je danasnji multiplayer: igraci dijele sve drzave izmedju sebe, nema AI drzava, GM alata ni GM sjedista (GM sjediste ostaje opciono prosirenje, prikljucak player.isGm iz REQ-SW-573 postoji, ali se ne koristi). Partija kreirana kroz novu igru iz mape (REQ-SW-579) radi kao i ranije: igrac mijenja samo svoje drzave, GM alati i rucni potez vracaju 403, potez krece kada su svi igraci spremni, kredit i diplomatske ponude cekaju odgovor drugog igraca (ne AI-ja), red odluka je po igracu, a faza AI drzava ne radi nista. UI: u partiji sa igracima uz ime drzave u tabeli drzava, legendi mape i matrici odnosa stoji cip vlasnika (StateOwnerChip): "AI" za AI drzavu ili ime igraca u njegovoj boji ("Ti" za sopstvene drzave); u GM partiji nema oznake. Spremnost igraca je u HUD-u kao cipovi u boji igraca (REQ-SW-577).
+
+.. sreq:: Multiplayer sa AI drzavama i legenda vlasnika na mapi
+   :id: REQ-SW-582
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-574, REQ-SW-579, REQ-SW-570, REQ-SW-581
+
+   U modu multiplayer drzava ne mora imati igraca: drzave bez igraca su AI drzave (REQ-SW-574), i kroz novu igru iz mape (REQ-SW-579) i kroz stari nacin kreiranja (drzave sa playerIndex, bez indeksa = AI). U gm\_multiplayer pravilo "svaka drzava ima igraca" ostaje. Regresija: potez krece kada su svi igraci spremni (spremnost se moze povuci), bez modala bitaka; predlog drugom igracu ceka njegov pristanak, a predlog AI drzavi rjesava AI u obracunu poteza; igrac ne upravlja AI drzavama ni glasa u UN-u u njihovo ime (403); stare partije se citaju kroz migraciju modova (REQ-SW-570). Mapa partije sa igracima ima legendu vlasnika iznad legende drzava: igraci u svojim bojama (sopstveni "(ti)") i "AI drzave" kada ih ima (buildOwnerLegend); uz svaku drzavu stoji cip vlasnika (REQ-SW-581).
+
+.. sreq:: Zauzimanje sjedista na LAN-u i ekran "Izaberi igrača"
+   :id: REQ-SW-583
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-962, REQ-SW-954
+
+   Bez naloga i account servera: svaki pregledac ima nasumicnu oznaku (clientId u localStorage, u memoriji kada skladiste nije dostupno) i salje je kao X-Client-Id uz svaki zahtjev ka simulaciji. simulation\_players dobija claimed\_client\_id i last\_seen\_at (ms). Sjediste je "zauzeto" kada ga drzi drugi klijent koji se javio u posljednjih 30 s, "moje" kada ga drzim ja, a inace "slobodno" (shared/game/seatClaim.js). API: GET /multiplayer/seats (igraci sa stanjem zauzetosti), POST /multiplayer/seats/:playerId/claim { force } (aktivno tudje sjediste bez force -> 409 seat\_busy sa podacima) i DELETE .../claim (oslobadja samo sopstveno sjediste); obje izmjene rade i prije izbora igraca. Provjera stanja partije (svake 4 s) je heartbeat: obnavlja moje zauzimanje, zauzima slobodno sjediste izabranog igraca i javlja seat.state; kada je 'busy' (drugi racunar je preuzeo sjediste), klijent napusta sjediste i prikazuje poruku. Izbor sjedista je ekran "Izaberi igrača" prije okvira partije (izgled, stanja i poruke: REQ-SW-962): strelice biraju, Enter zauzima, a zauzeto sjediste trazi potvrdu "Preuzmi mjesto" (ConfirmDialog). "Promijeni igrača" u meniju pauze oslobadja sjediste (REQ-SW-954). Mutacije igraca se i dalje ne vezuju za clientId (LAN povjerenje).
+
+.. sreq:: Ucitaj partiju i Stab (pocetna partije za igraca)
+   :id: REQ-SW-584
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-954, REQ-SW-953, REQ-SW-960
+
+   Lista partija je ekran "Ucitaj partiju" glavnog menija (/simulations otvara isti meni): partije lijevo kao meni (strelice, Enter ucitava, Delete pita za brisanje kroz ConfirmDialog), brifing izabrane partije desno (mod kao Chip u boji moda, ime mape, potez, datum, broj drzava, igraci sa brojem drzava, vrijeme posljednjeg poteza). Kada ovaj racunar ima zapamceno sjediste u partiji sa sjedistima, akcija je "Nastavi kao <igrac>" i vodi direktno u partiju. GET /api/simulations vraca mapName, lastPlayedAt (posljednji obracunat potez, inace kreiranje) i players, a lista je sortirana po lastPlayedAt; simulations dobija map\_name (upisuje ga kreiranje iz kataloga mapa) i last\_turn\_at (upisuje ga obracun poteza). Pocetna partije je "Srediste" (REQ-SW-954): naslov je drzava igraca (kontrola poteza je u HUD-u na svim ekranima, REQ-SW-953); u GM-u su StatTile plocice cijelog svijeta; objasnjenje pravila po modu (Spreman / Zavrsi potez, bitke bez modala, predlozi, AI drzave; zatvara se jednom i pamti po modu u localStorage; GM ga nema), red zadataka igraca (odluke -> dosije, predlozi -> bocni panel, ponude -> dosije, ponude mira i ratovi -> stranica rata), vijesti posljednjeg poteza (naslovi hronike) i globalne top 3 liste (GM). GET /multiplayer/command-summary (trazi izabranog igraca) vraca stateIds, wars, confederationTakeover i counts { incomingOffers, proposalsAwaiting, pendingDecisions, peaceOffers } samo za drzave igraca. U GM partiji (bez sjedista) isti endpoint vraca prazan sazetak (200), a bez izabranog igraca u partiji sa sjedistima vraca 403. Frontend zove endpoint samo kada je sjediste zapamceno (X-Player-Id). Raspored lista–pregled biblioteke, natpise radnji ("Nastavi", "Uđi u partiju") i ulogu u pregledu uređuje REQ-SW-960.
+
+.. sreq:: Ekran Moja drzava (hub drzave igraca) - zamijenjen sa REQ-SW-613
+   :id: REQ-SW-601
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-613, REQ-SW-954, REQ-SW-622
+
+   Zamijenjeno sa REQ-SW-613: poseban hub /simulations/:id/my-state je uklonjen; "Moja drzava" je postojeca stranica igraceve drzave (/states/:stateId) sa trakom igraca. Adresa /my-state samo preusmjerava na prvu igracevu drzavu (ili listu drzava). Otvorene stavke su na Sredistu (REQ-SW-954) i u listi "Odluke i upozorenja" (REQ-SW-622).
+
+.. sreq:: Srediste fokusirano na drzavu igraca
+   :id: REQ-SW-602
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-584, REQ-SW-954
+
+   Dopuna REQ-SW-584: kada je korisnik igrac (mod sa sjedistima i izabrano sjediste), Srediste prvo prikazuje ime izabrane drzave, red "Za ovaj potez" i kartu (REQ-SW-954) uz vijesti posljednjeg poteza; objasnjenje moda je ispod. Globalne top liste (top 3 po budzetu, teritoriji, snazi i znanju) prikazuju se samo u GM-u. GM Srediste ima isti okvir sa plocicama svijeta i top listama. Na Sredistu SP/MP prikaz otvorenih stavki i broja aktivnih ratova razlikuje ucitavanje, uspjesan sazetak i neuspjeh. Tek uspjesan sazetak bez otvorenih stavki prikazuje "Nista ne ceka". Ucitavanje i neuspjeh nemaju broj nula, a greska nudi ponovno ucitavanje. Osvjezavanje koristi postojeci API i dogadjaje poteza i odluka. Odgovori prethodne partije, sjedista ili zahtjeva ne mogu zamijeniti trenutni prikaz. Dopuna REQ-SW-954: neuspjelo osvjezavanje zadrzava vec ucitane stavke uz gresku.
+
+.. sreq:: Moja drzava je postojeca stranica drzave
+   :id: REQ-SW-613
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-599, REQ-SW-612
+
+   Stavka menija "Moja drzava" (profil play, REQ-SW-599) i drzave na panelu Sredista vode na stranicu prve igraceve drzave /simulations/:id/states/:stateId (bez vlasnistva na listu drzava), a ne na poseban hub. Na svojoj drzavi u partiji sa sjedistima igrac vidi: zaglavlje "Moja drzava" (umjesto imena partije i rijeci "dosije"); prekidac "Moje drzave" kada vodi vise drzava (npr. konfederaciju i republiku); panel "Ceka me" sa otvorenim odlukama, predlozima, ponudama, ponudama mira i ratovima (command-summary) i panel jednokratnog preuzimanja AI republike (REQ-SW-612) dok je dostupan. Dugme "Uredi" (GM izmjena imena, boje i clanica) vidi se samo uz GM alate. U GM-u stranica drzave ostaje pun alat. Rijec "dosije" nestaje iz igrackog teksta: "Stranica drzave" na Gradovima i Fabrikama, "Odnosi" na karticama ministarstva spoljnih poslova. Privremeni hub (SimulationMyStatePage, MyStateSections, useMyStateHub, myStateHubUi) je uklonjen; /my-state je preusmjerenje (MyStateRedirect). Logika je u frontend/src/utils/playerStateUi.js, traka u PlayerStateBar.
+
+.. sreq:: Tudje drzave za igraca kao diplomatski pregled
+   :id: REQ-SW-615
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-599, REQ-SW-647, REQ-SW-613
+
+   U SP/MP (partija sa sjedistima) play meni ima i listu "Drzave" (/states) i "Vojske" (/armies), pored precica Moja drzava / Moje vojske (REQ-SW-599). Klik na tudju drzavu (lista, mapa, Ministarstvo) otvara /simulations/:id/states/:stateId kao diplomatski pregled: ime i boja, reputacija, odnos prema igracevoj drzavi, aktivni sporazumi para, javna snaga (poeni, vojnici, stanovnistvo, budzet, teritorija) i etnicka raspodjela stanovnistva (REQ-SW-647) — bez GM tabova i bez poziva owner-only economy API. Lista vojski bez mine=1 prikazuje i tudje (samo pregled u tabeli; detalj ostaje vlasniku). Svoja drzava otvara punu stranicu "Moja drzava" (REQ-SW-613). U GM-u lista i stranica ostaju admin alat. OwnedEntityRoute ne blokira tudju drzavu; grananje je u SimulationStateEntry -> DiplomaticStateView. UI kit bez panel-grida. Logika: diplomaticStateUi.js, simulationNavigation PLAY\_OWNED\_SHORTCUTS.
+
+.. sreq:: Cekaonica - partija krece kada svi igraci zauzmu sjedista
+   :id: REQ-SW-617
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-583, REQ-SW-1188, REQ-SW-962
+
+   Partija sa vise od jednog sjedista (multiplayer i gm\_multiplayer) nema klasicni host/join: svaki igrac na svom racunaru ucita istu partiju (nova igra ili "Nastavi"), izabere svoje sjediste (REQ-SW-583) i ulazi u cekaonicu. Broj igraca je broj sjedista koji je kreator zadao pri pravljenju partije. GET /multiplayer/lobby (i heartbeat mog sjedista) vraca sjedista sa prisutan/ceka se/ti, presentCount, total i isComplete; isComplete je tacno kada je svako sjediste zauzeto aktivnim klijentom (javio se u posljednjih 30 s) i kada su svi klijenti razliciti. Jedan racunar drzi jedno sjediste: novo zauzimanje oslobadja ostala sjedista istog klijenta. Cekaonica se osvjezava svake 2 s; kada je puna, svi igraci posle kratke pauze (1,5 s) i potvrde novim očitavanjem (REQ-SW-1188) ulaze u simulaciju. Ulazak se pamti dok je stranica otvorena (navigacija unutar partije ne vraca u cekaonicu), a osvjezavanje ili "Nastavi" ponovo prolazi kroz cekaonicu. Izgled, prisustvo i fokus pri prelazu: REQ-SW-962. Single player ulazi odmah. Iz cekaonice igrac moze promijeniti sjediste ili ucitati drugu partiju. Logika: shared/game/lobbyStatus.js, lobbyService.js, MultiplayerLobby.jsx. Spectator i host-GM alati (taskovi 29/30) se ne rade.
+
+.. sreq:: MP/SP osvjezavanje bez punog reload-a (provjera refetch tokova)
+   :id: REQ-SW-619
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-577
+
+   Provjera i ucvrscivanje REQ-SW-577: u frontendu nema punog reload-a stranice (API location.reload/assign/replace, window.location.href, document.location, navigate(0)). Novi potez u SP/MP ide mekim putem: status (poll STATUS\_POLL\_MS = 4 s ili odmah iz odgovora na /ready) -> turnChanged -> useSeatTurnRefresh (reloadOwnership, fetch simulacije, onAdvanced/contentKey remount, acknowledgeTurn, TURN\_ADVANCED\_EVENT); pri gresci banner "Novi potez" nudi "Osvezi odmah" (TURN\_REFRESH\_EVENT). Ruta, sjediste i inbox predloga ostaju; hronika je overlay van remounta. softRefreshUi.js opisuje ugovor; regresija softRefreshUi.test.js. Mehanike se ne mijenjaju.
+
+.. sreq:: Stanje partije pod sporom ili prekinutom vezom
+   :id: REQ-SW-1209
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-232, REQ-SW-619
+
+   Issue #582. Dopuna REQ-SW-232 i REQ-SW-619. Za stanje partije (spremnost, potez, predlozi, mjesto) u letu je najviše jedan zahtjev: naredni kreće 4 s poslije završetka prethodnog, a bez odgovora se prekida poslije 15 s. Osvježavanje poslije radnje i događaj predloga prekidaju zahtjev u letu i odmah šalju novi; odgovor na radnju (npr. spremnost) prekida zahtjev u letu, pa stariji odgovor ne može vratiti spremnost ili broj poteza unazad. Vlasništvo partije ima rok od 30 s i isto pravilo zamjene. Odgovor druge partije ili drugog igrača se ne računa. Greška ne briše posljednje stanje, ne izbacuje igrača i ne javlja novi potez; u HUD-u umjesto natpisa iznad imena partije piše "Veza je prekinuta" (razlog na hover i za čitač ekrana), bez pomjeranja rasporeda, do prvog uspješnog očitavanja. Logika: hooks/useMultiplayerStatus.js, hooks/useSimulationOwnership.js i utils/recordPoller.js.
+
+.. sreq:: Etnicka raspodjela u diplomatskom pregledu drzave
+   :id: REQ-SW-647
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-615
+
+   Diplomatski pregled tudje drzave (REQ-SW-615) prikazuje NationalityCard sa etnickom raspodjelom stanovnistva (udio i broj po nacionalnosti, domaci udio = titularna). Podaci dolaze iz GET /simulations/:id/diplomacy/states/:stateId kao polje nationalities (isti oblik kao economy.nationalities), bez poziva owner-only economy API-ja. Za konfederaciju zbir je stanovnistvo gradova clanica. Servis: loadStateNationalitySummary (dijeli se sa economy).
+
+.. sreq:: Hronika odmah po zavrsenom obracunu poteza
+   :id: REQ-SW-665
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-577, REQ-SW-1378, REQ-SW-1383
+
+   Dok traje obracun poteza (osnovni obracun, AI faze i hronika), status partije sa igracima vraca potez od kojeg je obracun poceo, pa dugme ostaje "Obrada poteza..." i novi potez se ne objavljuje prerano. Kada je cio obracun gotov, status objavljuje novi potez, a hronika se otvara odmah, bez cekanja prelaznog ekrana (REQ-SW-577); otvorena hronika gasi prelazni ekran. Kada nema novog izdanja, prelazni ekran radi kao ranije. Kada potez ima promjene na mapi, hronika i prelazni ekran cekaju kraj njihovog prikaza (REQ-SW-1378). Kada se hronika zatvori ili novog izdanja nema, otvara se izvještaj poteza (REQ-SW-1383).
+
+.. sreq:: Ekran obrade poteza
+   :id: REQ-SW-666
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-665
+
+   Dok traje obračun poteza, preko cijele igre stoji otvoren ekran "Obrada poteza" bez okvira oko pješčanog sata (#760). Pijesak i okret čine neprekidan ciklus, a prigušene siluete aviona prolaze iza teksta. Brojevi prikazuju potvrđeni potez i očekivani sljedeći potez. Fazu prikazuje samo kad je potvrđena statusom servera. Prikaz ne procjenjuje trajanje ili procenat. Uz prefers-reduced-motion sve dekoracije miruju. Ekran se pojavljuje odmah igraču koji je pokrenuo obracun (GM, Single player, poslednji spreman u Multiplayeru), a ostalima i posle osvjezavanja stranice iz polja processing u statusu partije. Blokira klik i precice igre (ne i F5 / Ctrl+R), a nestaje kada obracun zavrsi ili padne; tada se otvara hronika (REQ-SW-665).
+
+.. sreq:: First-play tutorijal - katalog koraka
+   :id: REQ-SW-684
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-1310
+
+   Katalog koraka je jedini izvor copy-ja (tutorialSteps.js, verzija TUTORIAL\_CONTENT\_VERSION). Pokriva Srediste, HUD, komandnu traku, hero / potez, Moju drzavu, depese, mapu, hroniku, statistiku, gradove, univerzitete, inzenjere, vojske, vojni market, ratove, odnose, UN i pauzu. Play profil koristi precice Moja drzava / Moji gradovi / Moje vojske; full (GM) profil umjesto toga obilazi Fabrike i Kompanije gdje postoje. Nova stavka u simulationNavigation zahtijeva data-tour anchor i korak u katalogu. Tour ne forsira game akcije (kupovina, zavrsetak poteza). Prikaz na Komandnom stolu prati REQ-SW-1310.
+
+.. sreq:: Središte oko države igrača i odluka za potez
+   :id: REQ-SW-954
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-953, REQ-SW-1423, REQ-SW-1293, REQ-SW-1401, REQ-SW-622
+
+   Issue #473. Središte u SP-u i MP-u ima isti raspored: naslov je ime izabrane države (izbor iz REQ-SW-953), lijevo "Za ovaj potez" i ispod "Šta se promijenilo kod mene" (REQ-SW-1423), a desno sažeta karta sa "Otvori mapu" u postojećem prikazu. Komandni sto koristi raspored iz REQ-SW-1293. Na 1366x768 prvi prikaz bez skrolovanja vodi do odluka, ponuda, ratova, hronike i mape. Sadržaj, grupe i brojanje spiska "Za ovaj potez" od #879 određuje REQ-SW-1401; ostatak ovog zahtjeva i dalje važi. "Za ovaj potez" je red zadataka po vrstama: odluke na čekanju, predlozi za moj pristanak, diplomatske ponude, ponude mira i aktivni ratovi. Svaka vrsta ima broj i put na zajednički prikaz, a svaki red naslov, rok ili drugu stranu i put na svoju stavku: dosije odluke, dosije ponude, spisak predloga, tab "Pregovori" rata ili stranicu rata. Igraču sa više država uz odluke, ponude, pregovore i ratove piše država; ostale države su uz naslov kao linkovi sa brojem stavki. Prvi prikaz ima najviše sedam redova: svaka vrsta bar jedan, a u vrsti prvo po jedan za svaku državu u postojećem prikazu. Broj skrivenih stavki i njihove države su navedeni. Podaci dolaze iz postojećih zahtjeva za tog igrača (command-summary, otvorene odluke, ratovi, stanje partije). Kada spisak odluka ili ratova ne stigne, ostaju broj i zajednički put. Učitavanje, greška i prazan red su različita stanja u zadacima, vijestima i karti, svako sa svojim ponovnim pokušajem. Igrač bez države vidi poruku o tome. Rat se ne broji u ono što čeka odgovor. Vijesti GM-a "Od prošlog poteza" nose datum i potez izdanja i "Otvori hroniku". Karta je mini mapa iz REQ-SW-622 za izabranu državu (konfederacija sa članicama) i crta maglu rata iz zapisa mape; bez države crta cijelu mapu. Karta i budžet poslije obračuna se učitavaju tek poslije reda zadataka, a zapis karte se u istoj partiji, sjedištu i potezu ponovo koristi do jednog minuta. Budžet poslije obračuna je uz naslov samo kada je dostupan; trenutni budžet, datum i potez su u HUD-u. GM zadržava pločice svijeta, vijesti i top liste u istom okviru, sa kartom cijele mape. Traka iznad sadržaja ne ponavlja ko igra. Pojavljuje se samo za nov potez i, van Središta, za predloge koji čekaju. Spisak predloga je bočni panel dostupan i sa Središta, a "Promijeni igrača" je u meniju pauze u partijama sa izborom igrača. Tutorijal ima korake za zadatke, vijesti i kartu, a pločice svijeta samo u GM-u.
+
+.. sreq:: Izbor igrača i čekaonica prije okvira partije u Atlasu
+   :id: REQ-SW-962
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-580, REQ-SW-583, REQ-SW-617, REQ-SW-953, REQ-SW-1187, REQ-SW-1188, REQ-SW-1309
+
+   Issue #480 (epik #466). Dopuna REQ-SW-580, REQ-SW-583 i REQ-SW-617; kod razlike važi ovaj zahtjev. Okvir partije (HUD, komandna traka, pauza, hronika, tutorijal) se montira tek kad igrač ima mjesto i kad je čekaonica prošla. Prije toga se vidi samostalan ekran ulaza sa imenom partije i načinom igre, uvijek u varijanti Atlas, i kad link vodi na vojske, ratove ili market; po ulasku važi varijanta putanje. Isti ulaz važi za običnu mrežnu igru i sačuvane GM mrežne partije; GM partija bez mjesta ulazi čim se učita. "Izaberi igrača" za svako mjesto odvojeno prikazuje ime i boju igrača, sve države koje vodi, stanje mjesta, prisustvo na mreži i radnju: "Slobodno" (nije na mreži; "Uđi"), "Zauzeto" (na mreži na drugom računaru, vrijeme posljednjeg javljanja; "Preuzmi mjesto" uz potvrdu) i "Tvoje mjesto" (na ovom računaru; "Nastavi"). Igrač bez države ima objašnjenje i može ući kao posmatrač, jer partija čeka da sva mjesta budu popunjena. Kad drugi računar preuzme mjesto, igrač se vraća na izbor sa porukom koje je mjesto izgubio. Neuspio ulazak i neučitan spisak imaju poruku i "Pokušaj ponovo". Prvo je izabrano mjesto koje ovaj računar već drži, a periodična provjera ne pomjera fokus. "Čekaonica" piše koga igraš, "Prisutni 2 od 4", imena igrača koji se čekaju i za svakog "Na mreži" ili "Čeka se" (moj red ima "Ti"), zatim uputstvo za ulazak sa iste mreže sa adresom igre. Prisustvo se ne zove spremnost, a ekran kaže da se spremnost za potez potvrđuje u partiji (REQ-SW-953). Prekid veze zadržava posljednje stanje uz upozorenje (očitavanje: REQ-SW-1187). Kad su svi prisutni, ulazak je automatski poslije postojeće provjere (REQ-SW-1188). Fokus ide na naslov ekrana koji traži odluku, a poslije čekaonice ili oporavka na sadržaj partije; automatski ulazak ga ne pomjera. Samostalna igra sama zauzima jedino mjesto uz "Učitavamo tvoju državu…". Ako zauzimanje ne uspije, piše razlog i "Pokušaj ponovo". Ako partiju preuzme drugi računar, mjesto se ne otima nazad samo, nego igrač bira "Preuzmi mjesto". Partija koja se ne učita ima grešku sa "Pokušaj ponovo" i put do "Učitaj drugu partiju". "Promijeni igrača" iz pauze i čekaonice oslobađa mjesto i vodi na izbor. Pravila zauzimanja i API na backendu se ne mijenjaju. Prikaz na Komandnom stolu prati REQ-SW-1309.
+
+.. sreq:: Osvježavanje čekaonice i izbora igrača pod sporom vezom
+   :id: REQ-SW-1187
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-583, REQ-SW-617, REQ-SW-962
+
+   Issue #560 (epik #466). Dopuna REQ-SW-583, REQ-SW-617 i REQ-SW-962; kod razlike važi ovaj zahtjev. U letu je najviše jedan zahtjev za spisak mjesta, odnosno čekaonicu: naredni kreće 4 s, odnosno 2 s poslije završetka prethodnog, pa se odgovor prikaže i kad stalno kasni više od tog razmaka. Zahtjev bez odgovora se prekida poslije 15 s i važi kao greška. Svaka greška se prikaže sa "Pokušaj ponovo", ne briše posljednje stanje i nestaje poslije prvog uspješnog očitavanja; provjera se i bez igrača nastavlja. "Pokušaj ponovo" prekida zahtjev u letu i odmah šalje novi. Promjena partije ili zatvaranje ekrana prekida zahtjev: stanje jedne partije se ne prikazuje u drugoj, a zakašnjeli odgovor se ne računa. Logika: utils/recordPoller.js i hooks/usePolledRecord.js.
+
+.. sreq:: Ulazak iz čekaonice samo uz potvrđeno prisustvo
+   :id: REQ-SW-1188
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-617, REQ-SW-962, REQ-SW-1187, REQ-SW-583
+
+   Issue #561 (epik #466). Dopuna REQ-SW-617, REQ-SW-962 i REQ-SW-1187; kod razlike važi ovaj zahtjev. Kad su svi prisutni, čekaonica poslije pauze od 1,5 s još jednom očita prisustvo i ulazi u partiju samo ako je to očitavanje uspjelo i svi su i dalje prisutni. Greška očitavanja zaustavlja ulazak: umjesto "Partija počinje…" piše da ulazak čeka novu uspješnu provjeru, broj prisutnih i oznake igrača nose "Posljednje poznato" bez zelene boje, a ispod je razlog sa "Pokušaj ponovo". Poslije novog uspješnog očitavanja pauza i potvrda kreću ispočetka. Dok prvo očitavanje nije uspjelo, piše da prisustvo nije poznato. "Promijeni igrača" zaustavlja ulazak i uklanja najavu početka; ako oslobađanje mjesta ne dobije odgovor za 10 s, igrač se ipak vraća na izbor, a mjesto se oslobađa samo istekom prisustva (REQ-SW-583).
+
+.. sreq:: Usklađeni nazivi modova u vodiču za način igre
+   :id: REQ-SW-1040
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-584, REQ-SW-961
+
+   Issue #522 (dopuna REQ-SW-584 i REQ-SW-961). Vodič za način igre na Središtu (frontend/src/utils/modeGuideUi.js) koristi usklađene nazive modova „Samostalna igra“ i „Mrežna igra“ u naslovima oblika „Kako igrati: <naziv moda>“ („Kako igrati: Samostalna igra“, „Kako igrati: Mrežna igra“, „Kako igrati: GM multiplayer“), bez starih naziva „Single player“ i „Multiplayer“ i bez ponavljanja „igra … igra“ u naslovu. Interni ključevi modova (single\_player, multiplayer, gm\_multiplayer) i ponašanje zatvaranja vodiča ostaju nepromijenjeni.
+
+.. sreq:: Tekst Samostalne i Mrežne igre - ijekavica, dijakritika i vlada umjesto AI
+   :id: REQ-SW-1133
+   :status: In Review
+   :refines: REQ-036
+
+   Issue #491. Tekst u fajlovima koje je migracija mijenjala je ijekavica latinicom sa dijakritikom (Učitavanje…, Pokušaj ponovo, Nazad na Središte, Pošalji ponudu, Odluči). U Samostalnoj i Mrežnoj igri država, članica konfederacije, sunarodnička država ili kompanija bez igrača nije "AI": državu vodi "Vlada države" / "njena vlada", a kompaniju "njena uprava" (memberStanceUi, kinSupportUi, stateCommandUi, simulationMarketHistoryUi, confederationBudgetRequestUi, paneli sunarodnika, konfederacije i kompanija). GM alati zadržavaju oznake "Full AI" i "Ručno (GM)" (Issue #520).
+
+.. sreq:: Podaci izvještaja poteza
+   :id: REQ-SW-1382
+   :status: In Review
+   :refines: REQ-036
+
+   Issue #880. Neposredno prije obračuna poteza za svaku državu igrača se čuva stanje kase, najavljeno stanje, knjiga prihoda i rashoda od početka poteza, zahtjevi kojima ističe rok i osnovni pokazatelji. Kada je cio obračun gotov, izvještaj se dopunjuje stvarnim stanjem. Za svaku državu sadrži kasu prije i poslije, najavljeno stanje, stavke sa najavljenim i stvarnim iznosom, trošak koji je igrač sam napravio tokom poteza i ono što je propalo. Zbir stavki je uvijek jednak stvarnoj promjeni kase u cijelim EUR. Razlika koju knjiga ne objašnjava je u stavci „Ostalo“, a razlika od zaokruživanja (najviše 1 EUR) ulazi u prvu stavku. Kao propalo se vode odluke, ponude, pregovori, ujedinjenja i tenderi čiji je rok istekao u obračunu. Uz izvještaj idu vijesti izdanja o državama igrača i jedna svjetska vijest; rat, bitka i grad moje države se ne vode kao svjetska vijest. Čuva se samo posljednji izvještaj partije (simulation\_turn\_reports). GET /simulations/:id/multiplayer/turn-report vraća izvještaj samo za države izabranog igrača; za GM sjedište i prije prvog poteza vraća null. Greška u izvještaju ne prekida potez.
+
+.. sreq:: Izvještaj poteza na jednom ekranu
+   :id: REQ-SW-1383
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-1378, REQ-SW-1190
+
+   Issue #880. Poslije poteza se redom otvaraju prikaz na mapi (REQ-SW-1378), Hronika i, kada je igrač zatvori, izvještaj poteza. Nikad nisu otvorena dva prozora odjednom. Ako novog izdanja nema ili se ne javi za 8 s, izvještaj ne čeka. Izvještaj ostaje otvoren dok ga igrač ne zatvori. Redoslijed je: kasa i šta ju je promijenilo, šta je propalo, šta traži odgovor, šta se desilo kod nas i jedna vijest iz svijeta. Najavljeno i stvarno stanje kase su jedno pored drugog, sa razlikom od najave riječima. „Traži odgovor“ ima isti spisak i redoslijed kao „Za ovaj potez“ na Središtu. Igrač sa više država bira zbir ili jednu državu. Na dnu su „Riješi zahtjeve“ (samo kada nešto čeka), „Otvori hroniku“ i „Na Središte“; prva dostupna radnja ima fokus, a Esc zatvara izvještaj. Dosije odluke i pošta se za potez iz izvještaja ne otvaraju sami, nego ih pokreće „Riješi zahtjeve“. Prije prvog poteza, u potezu bez promjene, bez izdanja i pri grešci piše šta se desilo i šta se može. Posljednji izvještaj se ponovo otvara dugmetom „Izvještaj poteza“ na Središtu. Izvještaj koji igrač nije zatvorio otvara se i poslije osvježavanja stranice; zatvoren ne. Tokom tutorijala se ne otvara sam. Radi isto u Samostalnoj i Mrežnoj igri. GM partija i potez čiji izvještaj nije učitan zadržavaju kratki sažetak (REQ-SW-1190). Zadržan taster Esc zatvara samo jedan prozor, pa se izvještaj ne zatvori zajedno sa Hronikom.
+
+.. sreq:: Tuđa država pokazuje poređenje, radnju prema odnosu i korist ambasade
+   :id: REQ-SW-1391
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-615, REQ-SW-652, REQ-SW-1348
+
+   Issue #894. Dopuna REQ-SW-615, REQ-SW-652 i REQ-SW-1348 na Komandnom stolu. Stranica tuđe države se gleda iz ugla moje države: one iz ?from=, inače one izabrane u gornjoj traci. Tabela „Mi i oni“ poredi vojsku, stanovništvo, ekonomiju, saveznike i sporazume iz javnih podataka koje šalje server (GET diplomacy/states/:id/compare/:drugi). Podatak koji nije poznat piše „nije poznato“, a ne 0. Glavna radnja prati odnos: ultimatum, pakt, trgovina ili savez, a rat i otvorena ponuda imaju prednost; preskaču se sklopljeni i zabranjeni sporazumi. Ostale ponude, ujedinjenje i ultimatum ostaju pored nje. Uz ambasadu piše koliko odnosa po potezu donosi moj najbolji slobodan inženjer (ili početnik ako ga nema), koliko u prvom potezu i šta mijenja sljedeći nivo; računa server istim pravilom kao obračun poteza. Odnos para se bilježi na kraju svakog poteza i crta za najviše 24 posljednja poteza; raniji, nezabilježeni potezi se ne izmišljaju. Republika iz moje ili iste konfederacije umjesto ambasade pokazuje uslove u konfederaciji, položaj i vezu do članica.
+
+.. sreq:: Jedan spisak „Za ovaj potez“ za Središte, Depeše, izvještaj i kraj poteza
+   :id: REQ-SW-1401
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-1394, REQ-SW-1395, REQ-SW-954, REQ-SW-575
+
+   Issue #879. Objedinjuje i REQ-SW-1394 (ponude u Nabavci) i izvor podataka provjere prije kraja poteza iz REQ-SW-1395: provjera čita grupu „Ističe sada“ istog spiska. Mijenja red zadataka iz REQ-SW-954 i brojač iz REQ-SW-575 za igrača sa sjedištem. Server uz command-summary vraća tasks { turnNumber, items, failedSources }; stavka nosi izvor, hitnost, naslov, detalj, posljednji potez za odgovor, državu i cilj. „Ističe sada“ su ponude nabavke, odluke i diplomatske ponude koje propadaju na kraju ovog poteza, po istom pravilu kao obračun. „Čeka odluku“ su kasniji rokovi, ponude mira, predlozi, glasanja u UN-u, prazna mjesta u vladi (samo kad postoji slobodan kandidat), manjak opreme poslije Rezerve i naručenog i kasa koja poslije obračuna ide u minus. „Može bolje“ su novac koji stoji (više od pet poteza troškova kase i bar pola prihoda poteza), nezaposlenost od 15% i najmanje pet slobodnih inženjera; vide se najviše tri savjeta. Savjet se može sakriti na pet poteza, a vraća se ranije ako se pogorša za više od četvrtine. Svaka stavka ima jedno dugme koje otvara baš njeno rješenje. Odluke iste vrste i države su jedan red sa brojem. Broj u naslovu Središta i na Depešama je ista funkcija nad istim spiskom; savjeti, obavještenja i ratovi se ne broje. Izvor koji ne uspije ne obara ostale, navodi se po imenu, i tada se ne tvrdi „Ništa ne čeka“. Spisak se ponovo čita poslije svake uspješne radnje igrača, pa riješena stavka nestaje bez učitavanja stranice. Igrač dobija samo stavke svojih država, uz provjeru sjedišta na serveru. GM zadržava dosadašnje Depeše.
+
+.. sreq:: Zahtjevi republika iz istog poteza kao jedna zajednička odluka
+   :id: REQ-SW-1410
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-575, REQ-SW-614, REQ-SW-1401
+
+   Issue #887. Dopuna REQ-SW-575, REQ-SW-614 i REQ-SW-1401. Otvoreni zahtjevi \ ``confederation_rights_demand``\  istog primaoca i istog poteza nastanka su jedna depeša: jedan red u „Za ovaj potez“, jedna kartica u Vladi i jedan prozor, i broje se kao jedna stavka i kad je dio odložen. Tabela po republici pokazuje odnos, sadašnji i traženi doprinos, tražena prava, promjenu odnosa i prihoda za oba odgovora i sam odgovor (prihvati, kontraponuda, odbij, čekaj, ostavi otvoreno); zahtjev koji se razlikuje od većine je označen. „Prihvati sve“ i „Odbij sve“ popune kolonu, a red se može promijeniti. Prije slanja se vide ukupna promjena prihoda konfederacije i broj nezadovoljnih republika. Jedan zahtjev serveru (\ ``POST government/rights-demands/answers``\ ) nosi sve odgovore; svaki se izvršava postojećim putem odluke u svojoj transakciji, pa greška jednog stoji uz tu republiku i ne poništava ostale. Riješena odluka vraća „već odgovoreno“, pa ponovljeno slanje nema posljedica. Svaka republika u bazi zadržava svoju odluku. Odnose i prihode republika čita samo vlasnik konfederacije.
+
+.. sreq:: Šta se promijenilo kod mene na Središtu
+   :id: REQ-SW-1423
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-954, REQ-SW-1293, REQ-SW-1383
+
+   Issue #1008 i #906. Dopuna REQ-SW-954, REQ-SW-1293 i REQ-SW-1383. Igrač na Središtu više ne vidi naslove iz svijeta, nego promjene države koju vodi: kasu, stanovništvo, vojnu snagu i teritoriju, svaku sa razlikom od prošlog poteza, i najviše dva domaća događaja. Brojevi i događaji dolaze iz posljednjeg izvještaja poteza, pa su isti kao u njemu. Klik na broj otvara sekciju države ili mapu, a klik na događaj bitku, rat, kompaniju, grad, vojsku ili državu na koju se odnosi. Domaća je vijest čija oznaka pominje državu igrača, njenu članicu, njen grad, vojsku ili rat u kom učestvuje; ime u tekstu se ne traži. Konfederaciji pripadaju i vijesti članica koje ne vodi igrač. Rat i mir stoje ispred ostalih domaćih vijesti, a redoslijed u Hronici se ne mijenja. Svaki igrač ima svoj izvještaj, pa i svoje vijesti. Kad domaćih događaja nema, traka je jedan red, a mapa dobija taj prostor. Prije prvog poteza piše da promjena još nema. „Izvještaj poteza“ kaže koliko događaja još ima, a „Otvori hroniku“ otvara izdanje istog poteza. GM nema svoju državu, pa zadržava vijesti svijeta.
+
+.. sreq:: Poseban ekran za velike trenutke partije
+   :id: REQ-SW-1439
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-1378, REQ-SW-1382, REQ-SW-1383
+
+   Issue #890. Dopuna REQ-SW-1378, REQ-SW-1382 i REQ-SW-1383. Objava rata, pad glavnog grada, nezavisnost, mir i savez otvaraju se preko cijele igre, najviše jedan po potezu. Trenutak se prikazuje samo ako pominje igračevu državu, njenu članicu ili konfederaciju kojoj pripada, ili susjeda na mapi. Prednost ima događaj moje države, pa redoslijed iz prve rečenice, pa važnost u Hronici; mir i kraj istog rata su jedan trenutak, a izlazak države iz konfederacije zbog pripajanja nije nezavisnost. Na ekranu su vrsta i datum, naslov, boje i imena strana, jedna rečenica posljedice i jedna radnja (ratna soba, grad ili država). Ekran ide poslije prikaza na mapi, a prije Hronike i izvještaja. Enter, razmak, Esc i klik ga zatvaraju, fokus se vraća, a zadržan taster ne radi ništa. Potez se pamti po partiji i igraču čim je trenutak ponuđen, pa ga osvježavanje ne ponavlja; prva posjeta samo pamti zatečeni potez. Ulazak traje do 400 ms, a uz sistemsko smanjeno kretanje ga nema. Ostali trenuci su u izvještaju poteza: moji pod „Kod nas“, a susjeda pod „Kod susjeda“. Hronika na podatak čeka najviše 4 sekunde. Tutorijal i GM partija ekran ne otvaraju. Ilustracija nema.
+
+.. sreq:: Trajna pravila za zahtjeve republika
+   :id: REQ-SW-1444
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-1410
+
+   Issue #899. Dopuna REQ-SW-1410. Igrač iz same odluke bira „Ubuduće odgovaraj ovako“ i dobija obrazac popunjen odgovorom koji je upravo izabrao. Pravilo ima granicu doprinosa, odgovor na granici i iznad nje (prihvati ili pitaj me), odgovor ispod nje (odbij, ponudi granicu ili pitaj me) i opseg: sve republike ili izabrane. Pravilo jedne republike ima prednost nad opštim, a novo pravilo istog opsega zamjenjuje staro. Zaštita „pitaj me kad je odnos ispod 0“ je u početku uključena. Pravilo se primjenjuje na serveru, u potezu u kojem zahtjev nastane, prije ministra spoljnih poslova i istim putem kao ručni odgovor, pa su posljedice iste. Igraču i dalje stižu: zahtjev koji traži i prava, zahtjev koji pravilo ne pokriva, zahtjev koji je igrač ostavio otvoren, zahtjev republike koju vodi igrač i ponuda koja ne bi smanjila doprinos. Nezavisnost, rat, mir i pristup konfederaciji pravilo nikad ne pokriva. Izvještaj poteza navodi šta je pravilo odgovorilo, kojim republikama i s kojom promjenom odnosa. Spisak pravila je u „Ekonomija → Konfederacija → Pravila republika“; svako se gasi jednim klikom i može se obrisati. Novi igrač nema nijedno pravilo. Pravila čita i mijenja samo vlasnik konfederacije; pravilo republike koja je izašla ne važi.
+
+.. sreq:: Stanje države na Središtu
+   :id: REQ-SW-1445
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-954, REQ-SW-1401, REQ-SW-1423, REQ-SW-1384, REQ-SW-1441
+
+   Issue #905. Dopuna REQ-SW-954, REQ-SW-1401 i REQ-SW-1423. Ispod spiska „Za ovaj potez“ stoji ploča „Stanje države“ sa četiri pokazatelja vođene države: kasa, stanovništvo, vojna snaga i prosječan odnos sa susjedima. Svaki ima sadašnju vrijednost, razliku prema kraju prošlog poteza i liniju posljednjih 12 poteza, po istom pravilu kao Pregled države (REQ-SW-1384), a klik otvara Ekonomiju, Narod, Vojsku ili Odnose. Uz naslov stoji teritorija sa promjenom i vodi na mapu. Brojevi se time sele iz trake „Šta se promijenilo kod mene“, koja zadržava domaće događaje i dugmad, pa nijedan broj ne stoji dvaput. Susjed je isti kao u „Prijetnje i saveznici“ (REQ-SW-1441): umjesto članice broji se njena konfederacija, a konfederacija ima granice svih svojih članica. Odnos 0 ulazi u prosjek, a potez u kojem odnosi nisu zabilježeni ne prikazuje se kao nula. Kad spisak ima više od četiri reda, pokazatelji su jedan red sa skraćenim brojem i smjerom, a puna vrijednost ostaje u nazivu veze. U prvom potezu piše „trend poslije prvog poteza“. Država bez susjeda ima crticu i „nema susjeda“. Mapa zadržava svoju veličinu. Pokazatelje čita samo vlasnik države; greška njihovog učitavanja ima svoje „Pokušaj ponovo“ i ne dira spisak zadataka. Stari prikaz ostaje kakav je bio.

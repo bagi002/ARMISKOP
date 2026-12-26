@@ -1,0 +1,650 @@
+REQ-013 · Stranica konkretne vojske
+===================================
+
+.. req:: Stranica konkretne vojske
+   :id: REQ-013
+   :status: In Review
+   :layout: zahtjev
+
+   Na stranici konkretne vojske igrac treba iamti mogucnost da viid organizaciju te vojske i njenu strukturu Vojska se satoji od jedinica koje mogu biti grupisane a grupe dodatno grupiane To se radi na nacin da je vojsak podjeljena u grupe a svkak moze biti holding grupa Svaka holding grupa moze u sebii imati 0 ili vise holding grupa i 0 ili vise grupa(jedinica) Svakka ejdinica mzoe posjedovati veci broj naoruzanja svih vrsta i aktegorija Holding grupa ima brojeve naoruzanja i naourzanje kao zbir svih  jedinica u njemu Jedinice i grupe treeba pregledno prikazati strukturu i broejve naoruzanja
+
+   Treba prikazati i broj upunki svih tipova naoruzanja
+
+   za svako naoruzanje treba omoguciti povlacenje iz upotrevbe sto ga brie iz vosjke Svakka vosjka kada se kreira treba da ima jednu pocetnu default grupu pod nazivomr ezerva naoruzanje akda s ekupi se default rasporedjuje u tu grupu Svakoj grupi se trbea moci mjenjati ime Treba omoguciti lako prebsacivanje naoruzanja izmedju grupa
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Podloga za stranicu konkretne vojske
+   :id: REQ-SW-016
+   :status: Finished
+   :refines: REQ-013
+
+   Uvesti osnovni model za organizaciju vojske kroz tabelu grupa i endpoint detalja vojske GET /api/simulations/:simulationId/armies/:armyId. Pri kreiranju vojske backend mora automatski kreirati default grupu tipa jedinica "Rezerva" kao inicijalnu tacku za kasnije rasporedjivanje naoruzanja. Frontend stranica /simulations/:simulationId/armies/:armyId treba da prikaze osnovne podatke vojske i pocetni prikaz strukture grupa kao bazu za punu implementaciju REQ-013 hijerarhije, jedinica i transfera naoruzanja.
+
+.. sreq:: Kompletna struktura vojske sa grupama, stackovima i transferima unutar vojske
+   :id: REQ-SW-017
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-161, REQ-SW-174, REQ-SW-164
+
+   Prosiriti model vojske tabelom stackova naoruzanja, API operacijama i UI komandnim prikazom za /simulations/:simulationId/armies/:armyId tako da korisnik moze da kreira holding grupe i jedinice, menja ime grupe i nadredjenu holding grupu, brise grupu uz pravila (holding bez podgrupa i jedinica, jedinica bez naoruzanja), narucuje naoruzanje iskljucivo ugovorom sa jednom kompanijom (REQ-SW-161, REQ-SW-174); godina kupovine predatog stacka je datum proizvodnje serije. Placanje ide iz budzeta drzave kojoj vojska pripada po ratama ugovora (REQ-SW-164). UI modala nabavke mora istaci raspoloziv novac drzave, okvirnu vrednost i preostali budzet, uz napomenu da konacnu cenu i rokove predlaze kompanija. Izbor ponude u modalu ide kroz tri koraka: izbor kategorije, zatim nacina sortiranja (podrazumevano po ceni, uz rok, vrednost za novac i ATK/DEF/HP i poene po komadu), pa izbor konkretnog proizvoda iz filtrirane liste. Kompaktni redovi ponuda isticu naziv, kompaniju, poene po komadu i ATK/DEF/HP prije cijena sa stanja i iz proizvodnje, zalihe i roka. Ponude imaju pretragu po nazivu i kompaniji, jasno oznacen izbor i razlog nedostupnosti. Prebacuje naoruzanje izmedju grupa iste vojske i povlaci naoruzanje iz upotrebe. Struktura vojske i odeljak naoruzanja moraju biti prikazani u formi stabla, pri cemu prikaz podstrukture po svakom cvoru prikazuje kolicine po svim kategorijama bez posebnih kolona za ukupno/poene, a detalji konkretnog naoruzanja otvaraju se izborom cvora u stablu, pri cemu u jednom trenutku moze biti prikazan detalj samo jednog cvora (master-detail ponasanje), sa stackovima grupisanim po kategorijama. Za holding cvorove, u detaljima naoruzanja isti tip stacka koji postoji u vise jedinica istog podstabla treba prikazati kao jednu objedinjenu stavku sa zbirnom kolicinom, umesto vise odvojenih stavki po jedinicama, pri cemu akcije prebacivanja/modernizacije/povlacenja ostaju dostupne i za te objedinjene stavke na nivou holding prikaza. Backend treba da vraca hijerarhiju grupa sa agregiranim brojevima naoruzanja i poenima po grupi/vojsci, a model stacka mora imati polja koja olaksavaju kasniju realizaciju REQ-014 (transfer izmedju vojski), REQ-017 (modernizacija) i REQ-018 (racunanje poena).
+
+.. sreq:: Raspodela naoruzanja pri kupovini i transferu ka holding grupama
+   :id: REQ-SW-018
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-164, REQ-SW-053
+
+   Holding grupe ne smeju dobijati direktne stackove kroz predaju po ugovoru (REQ-SW-164) i transfer. Kada je cilj ugovora ili prebacivanja holding grupa, backend mora rekurzivno pronaci sve jedinice u podstablu te holding grupe i, ako korisnik ne unese rucnu raspodelu, primeniti ravnomernu raspodelu (razlika izmedju jedinica moze biti najvise 1). UI mora prikazati plan raspodele i omoguciti lako rucno podesavanje kolicine po svakoj jedinici, uz validaciju da zbir raspodele bude jednak ukupnoj kolicini; dodatna pravila transfera definise REQ-SW-053. U modalu kupovine izbor ciljne grupe mora jasno razdvojiti holding grupe od jedinica i ocuvati vizuelnu dubinu cvora. Kada je cilj holding, uz svaku jedinicu mora prikazati trenutnu kolicinu izabrane kategorije naoruzanja i poene jedinice, a pored rucnog unosa ponuditi sablone: ravnomerno, sve na nulu, izjednacavanje postojece kolicine kategorije i raspodelu divizijama sa manje poena proporcionalno njihovom manjku u odnosu na najjacu jedinicu holdinga. Backend mora odbiti operaciju ako holding nema nijednu jedinicu, ako rucna raspodela sadrzi jedinice van holding podstabla ili ako zbir rucne raspodele ne odgovara ukupnoj kolicini. Rucna raspodela iz ugovora primenjuje se kada se ceo ugovor predaje jednom isporukom; ako isporuka dolazi iz vise proizvodnih serija, raspodela se deli redom po serijama tako da zbir po jedinici ostane isti. Kod ugovora sa vise isporuka i pri fallback cilju (nestala jedinica -> Rezerva) primenjuje se ravnomerna raspodela.
+
+.. sreq:: Prikaz poena po jedinici i ukupno po tipu naoruzanja u detalju grupe
+   :id: REQ-SW-028
+   :status: Finished
+   :refines: REQ-013
+
+   Na stranici detalja vojske, u prikazu konkretnog naoruzanja za posmatranu jedinicu ili holding podstablo, za svaki prikazani tip naoruzanja prikazati dve vrednosti: poene po jednoj jedinici naoruzanja i ukupan broj poena za taj tip u trenutno posmatranoj grupi. Za holding objedinjene stavke ukupan broj poena mora biti zbir poena svih izvornih stackova koji cine tu stavku. Obe prikazane vrednosti poena u UI moraju biti zaokruzene na ceo broj.
+
+.. sreq:: Refaktorisan komandni centar stranice konkretne vojske
+   :id: REQ-SW-036
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-174
+
+   Potpuno refaktorisati stranicu /simulations/:simulationId/armies/:armyId u jedinstven prikaz zasnovan na organizacionom dijagramu (org-chart) vojske, koji zadrzava sve postojece funkcionalnosti (kreiranje/izmena/brisanje grupa i jedinica, narucivanje naoruzanja ugovorom (REQ-SW-174), transfer izmedju grupa, modernizacija, povlacenje iz upotrebe i slot za buduci transfer izmedju vojski), ali objedinjuje ranije odvojene prikaze strukture i naoruzanja u jedan tok preko cele sirine stranice. Novi UI mora da obezbedi:
+
+   - kompaktnu komandnu traku na vrhu sa nazivom vojske, drzavom vlasnikom i kljucnim metrikama (poeni, ukupno naoruzanja, broj holding grupa, broj jedinica, default grupa) i sa akcijama vojske u istom redu,
+
+   - org-chart dijagram cele organizacije vojske sa korenskim cvorom "cela vojska" i karticama grupa/jedinica povezanim linijama hijerarhije, gde svaka kartica prikazuje naziv, tip, ukupnu i direktnu kolicinu naoruzanja i poene, dok se kolicine po 6 kategorija prikazuju tek na hover/fokus kartice kako glavni prikaz ne bi bio pretrpan,
+
+   - dijagram u povrsini fiksne visine koja se uklapa u ekran, sa pomeranjem prevlacenjem misa (drag-to-pan) po obe ose kada dijagram ne staje u vidljivi prostor, uz zadrzavanje klika za izbor cvora,
+
+   - sazimanje/sirenje podredjenih cvorova po kartici, akcije "Rasiri sve" i "Skupi sve" i pretragu strukture koja oznacava pogodjene cvorove i automatski siri njihove nadredjene cvorove,
+
+   - panel naoruzanja izabranog cvora ispod dijagrama, preko cele sirine, sa putanjom (breadcrumb), statistikom cvora (ukupno, direktno, poeni, broj direktnih podcvorova), akcijama nad cvorom (kupovina u taj cvor, izmena, dodavanje podgrupe, brisanje sa objasnjenjem kada je zabranjeno) i pretragom naoruzanja u okviru cvora,
+
+   - naoruzanje grupisano po kategorijama, gde svaka kategorija ima zbirnu kolicinu, poene i broj tipova, moze se sazeti/rasiriti, a stackovi se prikazuju u tabeli sa kolonama naziv (sa nivoom modernizacije), lokacija, kolicina, ATK/DEF/HELTH, poeni po jedinici, ukupni poeni, godina kupovine i akcije prebaci/modernizuj/povuci; tabela mora imati sortiranje po svim merljivim kolonama, lepljivo (sticky) zaglavlje, desno poravnate brojcane kolone, vizuelni indikator udela kolicine i brze filtere po kategoriji,
+
+   - kupovinu naoruzanja koja se podrazumevano cilja na trenutno izabrani cvor, a na nivou cele vojske na default grupu "Rezerva". Refaktor mora biti modularan kroz manje komponente, izdvojeno stanje prikaza u zasebne hook-ove i razdvojene stil fajlove.
+
+.. sreq:: Objedinjen prikaz identicnih stackova naoruzanja u cvoru vojske
+   :id: REQ-SW-038
+   :status: In Review
+   :refines: REQ-013
+
+   U panelu naoruzanja izabranog cvora na stranici konkretne vojske, stackovi sa identicnim nazivom, kategorijom, ATK/DEF/HELTH vrednostima, godinom kupovine i nivoom modernizacije moraju se prikazati kao jedan red sa zbirnom kolicinom i zbirnim poenima, bez obzira na to da li je izabrani cvor jedinica ili holding grupa. Do sada je objedinjavanje radilo samo za holding cvorove, pa su se identicni stackovi u istoj jedinici prikazivali odvojeno. Objedinjeni red mora zadrzati sve akcije (prebaci/modernizuj/povuci) koje se izvrsavaju nad svim izvornim stackovima po planu podele kolicine, prikazati naziv jedinice kao lokaciju kada svi izvori pripadaju istoj jedinici (a oznaku holding podstabla samo kada izvori dolaze iz vise jedinica) i napomenom naznaciti da je red objedinjen. Ostaci floating-point racunanja u ATK/DEF/HELTH vrednostima ne smeju razdvojiti semanticki identicne stackove u vise redova. Frontend mora isti naziv, kategoriju i nivo modernizacije prikazati kao jedan zbirni red kada se svaka od ATK/DEF/HELTH karakteristika svih stackova u redu medjusobno razlikuje najvise za 5, a godine kupovine su iste ili se medjusobno razlikuju najvise za 1; zbirni red za susedne godine mora prikazati njihov opseg, a brojevi se pre poredjenja kanonizuju na osam decimala. Zajednicki backend upsert za kupovinu, prebacivanje, konverziju i modernizaciju mora istom preciznoscu porediti ATK/DEF/HELTH/cenu, kako se novi fizicki duplikati ne bi stvarali u istoj grupi. Degradacija na svakom potezu mora rezultate ponovo kanonizovati na istu preciznost, jer razlicit redosled degradacije i modernizacije ne sme proizvesti skrivena odstupanja. Inicijalizacija seme mora pronaci postojece fizicke duplikate prema istom kljucu, sabrati njihove kolicine u najstariji zapis i ukloniti suvisne redove. Objedinjeni prikaz i dalje mora cuvati svaki stvarno razlicit izvorni stack i njegovu cenu radi tacnog izvrsavanja svih akcija.
+
+.. sreq:: Pretvaranje jedinice u holding grupu i holding grupe u jedinicu
+   :id: REQ-SW-039
+   :status: In Review
+   :refines: REQ-013
+
+   Na stranici konkretne vojske svaki cvor (osim korena "cela vojska") mora imati akciju za promenu tipa, realizovanu kroz endpoint POST /api/simulations/:simulationId/armies/:armyId/groups/:groupId/convert sa poljem targetType ("holding" ili "unit"). Pretvaranje jedinice u holding grupu mora otvoriti modal u kome korisnik definise nove jedinice koje se formiraju ispod tog cvora (dodavanje i uklanjanje jedinica, naziv svake jedinice) i rasporedjuje celokupno naoruzanje izvorne jedinice u te nove jedinice kroz tabelu kolicina po naoruzanju i jedinici, uz akciju za ravnomernu raspodelu i stalni prikaz nerasporedjene kolicine. Zahtev se sme poslati samo ako je svako naoruzanje rasporedjeno u celosti i ako svaka nova jedinica ima jedinstven naziv; backend mora ponoviti istu validaciju i u jednoj transakciji kreirati nove jedinice, preneti naoruzanje (uz spajanje sa identicnim stackovima) i promeniti tip cvora u holding, tako da holding grupa nikada ne ostane sa direktnim naoruzanjem. Jedinica bez naoruzanja moze se pretvoriti u holding grupu i bez novih jedinica. Pretvaranje holding grupe u jedinicu mora u modalu jasno prikazati posledice (koliko komada naoruzanja se upija i koliko podcvorova se brise), a backend mora u jednoj transakciji preneti celokupno naoruzanje iz podstabla u taj cvor uz spajanje identicnih stackova, obrisati sve podcvorove i promeniti tip cvora u jedinicu.
+
+.. sreq:: Vizuelno premestanje grupa i jedinica u stablu vojske
+   :id: REQ-SW-049
+   :status: In Review
+   :refines: REQ-013
+
+   U org-chart stablu stranice konkretne vojske korisnik mora moci da prevuce karticu postojece holding grupe ili jedinice na drugu holding grupu i time promeni njenu nadredjenu grupu. Spustanje kartice na korenski cvor "Cela vojska" mora premestiti cvor na korenski nivo. Tokom prevlacenja izvorni cvor, dozvoljene mete i aktivna meta moraju imati razlicite vizuelne indikatore, dok jedinice, sam izvorni cvor, njegovo podstablo i trenutni roditelj ne smeju prihvatiti spustanje. Prevlacenje kartice cvora mora biti odvojeno od postojeceg drag-to-pan pomeranja prazne povrsine dijagrama. Uspesno spustanje mora koristiti postojeci PATCH endpoint za izmenu grupe, sacuvati naziv i tip premestenog cvora, osveziti celu strukturu iz odgovora i zadrzati izbor premestenog cvora. Backend ostaje odgovoran za proveru da je cilj holding grupa iz iste vojske i da promena ne stvara ciklus, a eventualna greska mora biti prikazana u stranici bez promene lokalnog stabla.
+
+.. sreq:: Jedinstveni prikaz naziva jedinica i holding grupa velikim slovima
+   :id: REQ-SW-050
+   :status: In Review
+   :refines: REQ-013
+
+   Svaki naziv cvora tipa "unit" ili "holding" mora se u korisnickom interfejsu prikazati velikim slovima bez obzira na velika i mala slova u korisnickom unosu. Pravilo mora vaziti u org-chart karticama, breadcrumb putanji i detalju cvora, lokaciji naoruzanja, izborima ciljnih grupa, pregledima raspodele, modalima kupovine, transfera i konverzije i svim drugim prezentacionim mestima strukture vojske. Polja za unos naziva jedinice i holding grupe moraju isti prikaz primeniti i tokom kucanja. Transformacija je iskljucivo prezentaciona: frontend i backend payload moraju zadrzati izvorno uneti naziv, pretraga ostaje neosetljiva na velika i mala slova, a nazivi vojski prikazuju se bez ove transformacije.
+
+.. sreq:: Pregledniji izbor cilja i sabloni raspodele transfera unutar vojske
+   :id: REQ-SW-053
+   :status: In Review
+   :refines: REQ-013
+
+   Modal za prebacivanje naoruzanja izmedju grupa iste vojske mora u izboru cilja jasno razdvojiti holding grupe od jedinica, uz broj dostupnih ciljeva po tipu i ocuvanu indikaciju dubine cvora u hijerarhiji. Kada je cilj holding grupa, za svaku jedinicu njenog podstabla mora biti prikazana trenutna kolicina naoruzanja iste kategorije kao naoruzanje koje se prebacuje i trenutni broj poena jedinice. Pored rucnog unosa, korisniku moraju biti dostupni sabloni: ravnomerna raspodela, postavljanje svih kolicina na nulu, dopuna jedinica sa najmanjom trenutnom kolicinom radi izjednacavanja kategorije i raspodela jedinicama/divizijama sa manje poena, proporcionalno njihovom manjku poena u odnosu na najjacu prijemnu jedinicu. Ako se jedinica koja salje naoruzanje nalazi u podstablu ciljnog holdinga, njena inicijalna kolicina u raspodeli mora biti nula; kod objedinjenog izvora isto pravilo vazi za sve jedinice iz kojih se uzima deo trazene kolicine. Ove nulte vrednosti nisu zakljucane: korisnik ih moze rucno promeniti, uz istu validaciju ukupnog zbira. Automatski sabloni i dalje podrazumevano preskacu izvorne jedinice. Svaki sablon menja samo lokalni nacrt raspodele, a potvrda transfera ostaje onemogucena dok zbir pozitivnih kolicina nije jednak ukupnoj kolicini koja se prebacuje. Backend ugovor i validacija holding raspodele ostaju nepromenjeni.
+
+.. sreq:: Prodaja naoruzanja trecoj strani
+   :id: REQ-SW-152
+   :status: In Review
+   :refines: REQ-013
+
+   Drzava moze prodati izabranu kolicinu naoruzanja iz steka svoje vojske trecoj strani van igre. Komadi se uklanjaju iz vojske, a drzava dobija fiksnih 80% trzisne cene po komadu, gde je trzisna cena cena koju bi market trazio za naoruzanje sa trenutnim (istrosenim) performansama steka (ista formula cene kao na marketu). Prodaja nije dozvoljena za naoruzanje jedinice angazovane u aktivnoj bitci, za UN vojske i pod UN embargom na trgovinu oruzjem.
+
+.. sreq:: Nabavka iskljucivo ugovorom sa jednom kompanijom i sastav ponude
+   :id: REQ-SW-161
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-287, REQ-SW-288, REQ-SW-289, REQ-SW-290, REQ-SW-291, REQ-SW-292, REQ-SW-205
+
+   Svaka nabavka (i sa stanja) je ugovor sa jednom kompanijom; direktna kupovina sa marketa i iz vojske se ukida. Pored zahteva jednoj kompaniji drzava moze raspisati tender (REQ-SW-287..292), ali i tender se zavrsava ugovorom sa jednom, izabranom kompanijom. Zahtev (POST /simulations/:simulationId/negotiations) sadrzi proizvod, kolicinu, drzavu, vojsku, grupu, opcionu rucnu raspodelu i opcione zelje (avans, dinamika isporuke standard/sve odjednom, rok isporuke u potezu, trazeni popust do 20%). Pravila iz stanja firme sastavljaju pakete: sve sa stanja odmah (stock\_now), rezervacija sa stanja (avans >= 30%, najvise 2 poteza), deo sa stanja + serije iz proizvodnje (standardno ili uz vecu uplatu), sve iz proizvodnje kasnije, sve odjednom i deo do trazenog roka. Ako firma ima robu, bar jedna varijanta mora ukljuciti predaju sa stanja. Agent nudi do tri najbolje rangirane varijante (P(prihvat) x EV) sa obrazlozenjem iz brojki; ponuda vazi jedan potez i ne rezervise robu ni liniju. Proaktivna ponuda kompanije nema cilj, pa kupac pri potpisu bira vojsku i grupu. Napomena (REQ-SW-205): forme iz vojske i sa marketa salju samo vojsku; jedinica i raspodela biraju se posle potpisa.
+
+.. sreq:: Ugovor, escrow, rate, isporuke, penali, otkaz i aneks
+   :id: REQ-SW-164
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-190, REQ-SW-185, REQ-SW-205, REQ-SW-223
+
+   Potpis (POST .../negotiations/:id/sign sa variantId i offerVersion, idempotentno) u transakciji ponovo proverava ponudu, UN pravila, budzet i zalihu, rezervise robu, naplacuje deo sa stanja i avans, upisuje ugovor, serije i rate i predaje placenu robu vojsci. Svaka uplata odmah je na racunu firme (REQ-SW-190); invarijanta: uplaceno - vraceno = predato + placeno a nepredato; roba se predaje samo placena. Rate se automatski placaju pri dospecu ako ima budzeta, inace ugovor se pauzira; posle tolerancije od jednog poteza neisporuceni ostatak se otkazuje. Kasnjenje firme nosi penal 1% vrednosti serije po potezu (najvise 5%) u korist kupca, placen iz postojeceg novca firme (neplaceni deo se naplacuje kasnije, REQ-SW-185). GM moze platiti ranije, otkazati ostatak (firma vraca placeno a nepredato, predato ostaje kupcu, gotova roba postaje slobodna zaliha) ili zatraziti aneks kojim se preostale serije pomeraju 1-4 poteza kasnije ako firma to moze. Napomena (REQ-SW-205): ugovor potpisan bez jedinice ceka raspored, pa se predaja pri potpisu odlaze do rasporeda ili do obracuna poteza. Kartica varijante prikazuje avans kao udeo kasnijih serija ("avans X% na kasnije serije"), a iznos "Placa se odmah" rasclanjuje na robu sa stanja predatu pri potpisu (placa se cela) i avans. Penal kasnjenja i naknada za otkaz dopunjeni su u REQ-SW-223.
+
+.. sreq:: Nabavka sa stranice vojske kroz ugovor i prikaz narucene opreme
+   :id: REQ-SW-174
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-180
+
+   Modal nabavke na stranici vojske prikazuje kompaktne uporedive redove ponuda sa poenima po komadu, ATK/DEF/HP, firmom, osnovnom ponudjenom cijenom i zalihom/rokom. Klik na cijeli red bira model; pretraga, sortiranje i stranice liste olaksavaju izbor. Na sirokom ekranu panel narudzbine stoji pored kataloga: izabrani model, obje cijene, kolicina, odrediste i sazetak budzeta su zajedno. Jedna povrsina skroluje sadrzaj, dok zaglavlje i dugme za ponudu ostaju dostupni. Na telefonu izbor modela otvara panel narudzbine i omogucava povratak na katalog bez gubitka nacrta. Korisnik vidi razlog zasto zahtjev jos ne moze poslati; rucna raspodela i posebni uslovi ugovora otvaraju se po potrebi. Statistike su vidljive bez horizontalnog skrolovanja. Poeni koriste zajednicku formulu shared/weapons/weaponPoints.js kao u prikazu vojske; sazetak izabranog modela prikazuje i poene za trazenu kolicinu, mnozenjem nezaokruzene vrijednosti prije prikaznog zaokruzivanja. To su poeni po specifikaciji modela; stvarni doprinos vojsci nastaje tek predajom serije. Poeni i statistike modela ostaju vidljivi i tokom pregovora. Zelje za uslove ugovora prikazuju se u sklopivoj cjelini. Filtriranje ne brise narudzbinu; ucitavanje ne prikazuje zastarjelu ponudu. Dugmetom Zatrazi ponudu otvara isti zahtev za ugovor sa popunjenom drzavom, vojskom i jedinicom, pa pregovore i potpis u istom panelu. Raspodela na holding grupe koristi postojeca pravila pri svakoj predaji. Stari POST weapon-stacks endpoint kupovine je uklonjen. Stranica vojske prikazuje panel "Nabavke vojske" (REQ-SW-180) odvojeno od predatog naoruzanja. Svi rokovi i datumi nabavke i kompanija (isporuke, rate, vazenje ponude, rok u zahtevu i kontraponudi, poruke kompanije) prikazuju se kao mesec/godina i udaljenost od tekuceg poteza ("za 2 poteza", "ovaj potez", "prije 3 poteza"), bez apsolutnog broja poteza.
+
+.. sreq:: Nabavke vojske - pregled i korekcija ugovora na stranici vojske
+   :id: REQ-SW-180
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-164, REQ-SW-1304
+
+   Stranica vojske ima panel "Nabavke vojske" koji ucitava ugovore te vojske (GET .../contracts?armyId=) i zamenjuje karticu ugovora sa marketa. Zaglavlje sazima aktivne ugovore, komade u isporuci, preostale rate i dospelo neplaceno (upozorenje). Kalendar prikazuje rate vojske za narednih 8 poteza kao vremensku liniju: datum (MM/YYYY) i udaljenost odvojeno, prazni potezi bez trake. Filter bira aktivne ili zavrsene i otkazane ugovore. Tabela ima kolone ugovor, proizvod, tip, kompanija, preostalo, sledeca isporuka, sledeca rata i status; klik na red ili "Upravljaj" otvara detalj u istom redu: novac (vrednost, placeno, predato, escrow, vraceno, penali), serije i rate, i za aktivan ugovor akcije uplati sledecu ili sve rate, aneks 1-4 poteza i otkazi ostatak uz potvrdu (REQ-SW-164). Posle akcije panel se osvezava i prikazuje poruku; posle potpisa novog ugovora sa stranice vojske ugovor se pojavljuje u panelu. Panel je prikazan i kada vojska nema ugovora, sa kratkim objasnjenjem. Na Komandnom stolu izabrani ugovor i filter ostaju u adresi po REQ-SW-1304.
+
+.. sreq:: Kartice borbenog rasporeda - ima / planirano po kategoriji
+   :id: REQ-SW-181
+   :status: In Review
+   :refines: REQ-013
+
+   Na kartici svake grupe i jedinice u dijagramu borbenog rasporeda, kao i na kartici "Cela vojska", prikaz po kategoriji (OV, ART, TNK, PVO, HEL, AVI) ima oblik "ima / planirano". "Ima" je trenutna kolicina naoruzanja u podstablu cvora. "Planirano" je "ima" uvecano za nepredate serije (u izradi ili spremne) otvorenih ugovora vojske (aktivan, zastoj uplate, zastoj isporuke). Nepredate serije rasporedjuju se kao pri stvarnoj isporuci: ugovor za jedinicu ide toj jedinici, ugovor bez cilja ide default grupi, ugovor za holding po validnoj rucnoj raspodeli redom po serijama, inace ravnomerno po jedinicama holdinga; holding i vojska sabiraju svoje podstablo. Kategorija sa narucenim komadima je istaknuta, a opis (title) navodi ima, planirano i koliko je na putu. Ugovori se ucitavaju jednom za stranicu vojske i dele sa panelom "Nabavke vojske", pa akcije u panelu (aneks, otkaz) odmah menjaju "planirano".
+
+.. sreq:: Uplate kupca odmah na racun firme
+   :id: REQ-SW-190
+   :status: In Review
+   :refines: REQ-013
+
+   Svaka uplata drzave po ugovoru - uplata pri potpisu (avans i roba sa stanja), rata ili ranija uplata - u istom trenutku prelazi na racun firme (knjizenje "Uplata kupca") i firma je koristi slobodno. Koliko se placa na startu, a koliko kasnije i kojom dinamikom, odredjuju uslovi ugovora dogovoreni u pregovoru (udeo avansa, rate po serijama), kao i do sada. Na ugovoru se vodi samo evidencija "placeno a nepredato"; serija se i dalje predaje tek kada je placena. Prihod firme u KPI je vrednost predate robe. Pri otkazu firma vraca kupcu placeno a nepredato sa svog racuna; ako nema dovoljno novca, manjak pozajmljuje od banke (kredit). Postojeci ugovori pri sledecem potezu jednom prenose firmi uplate koje su do tada cekale predaju.
+
+.. sreq:: Nabavljena oprema ide u Rezervu bez pitanja
+   :id: REQ-SW-205
+   :status: In Review
+   :refines: REQ-013
+
+   Pri narucivanju naoruzanja za vojsku zahtev i potpis sadrze vojsku; izbor jedinice se ne trazi od igraca. Ugovor ili tender potpisan bez groupId automatski dobija cilj default grupe "Rezerva" te vojske (allocation\_pending = 0) i predaja robe sa stanja ide odmah u Rezervu. API POST .../contracts/:id/allocation ostaje za rijetke legacy ugovore koji jos cekaju raspored (UI ih tiho smjesta u Rezervu). Dalji raspored iz Rezerve u jedinice je odvojen (oruzje / stablo vojske). Ako grupa nestane do predaje, obracun poteza i dalje predaje u Rezervu bez penala firmi.
+
+.. sreq:: Nabavka naoruzanja za UN vojsku ugovorom iz UN trezora
+   :id: REQ-SW-206
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-205
+
+   UN vojska nabavlja naoruzanje istim tokom ugovora kao vojske drzava (ponuda, pregovor, potpis, raspored iz REQ-SW-205). Kupac je UN entitet (red simulation\_states sa is\_un\_entity = 1), pa ga snimak industrije ucitava medju kupce sa oznakom isUnEntity; sve uplate (pri potpisu, rate, ranija uplata) i povrati idu preko budzeta UN entiteta, a ogledalo treasury\_budget prati promenu u istoj transakciji. UN entitet nije clanica, pa na njega ne deluju UN zabrane kupovine. UN entitet ne ulazi u velicinu industrije, signale trzista, listu drzava kupaca na marketu ni u proaktivne ponude kompanija.
+
+.. sreq:: UN kao kupac najsigurnije klase
+   :id: REQ-SW-207
+   :status: In Review
+   :refines: REQ-013
+
+   Svaka kompanija UN entitet (kupac za UN vojske) tretira kao institucionalnog kupca najsigurnije klase A, bez obzira na stanje UN trezora, prihod i strogocu firme prema kupcima: uslovi klase A (osnovni avans, do 4 rate, rok do 12 poteza). Verovatnoca placanja UN-a u oceni posla je najmanje 0,98, i kada privatna ocena placanja firme pokazuje manje. Kartica firme prikazuje UN sa klasom A. Ako trezor pri potpisu ili dospecu rate nema dovoljno novca, vaze ista pravila kao za drzave (potpis se odbija, rata se ne placa i ugovor se pauzira).
+
+.. sreq:: Otvoreni pregovori rezervisu robu i kapacitet kompanije
+   :id: REQ-SW-235
+   :status: In Review
+   :refines: REQ-013
+
+   Dok je pregovor drzave sa kompanijom otvoren (status offered i ponuda jos nije istekla), za sve druge pregovore, kontraponude, potpise i prikaz marketa racuna se kao da je ta narudzba vec potpisana: slobodna zaliha proizvoda umanjuje se za najvecu kolicinu sa stanja iz bilo koje varijante ponude, a serije iz proizvodnje varijante sa najvise proizvodnje zauzimaju kapacitet linija kompanije do svog roka. Pregovor nikad ne blokira sam sebe (njegova kontraponuda i potpis ne vide sopstvenu rezervaciju), pa drzava koja je prva usla u pregovor moze potpisati ponudu sa stanja i kada je druga drzava u medjuvremenu sklopila ugovor. Rezervacija nestaje potpisom (prelazi u pravi ugovor), odustajanjem, odbijanjem ili istekom ponude. Proaktivna ponuda kompanije rezervise tek kada drzava na nju odgovori kontraponudom. Obracun poteza (proizvodnja, planiranje zaliha, odluke agenta) ne koristi rezervacije. Market prikazuje slobodnu zalihu umanjenu za rezervacije i broj komada "u pregovorima"; ako je cela zaliha rezervisana i proizvodnja obustavljena, razlog nedostupnosti to navodi.
+
+.. sreq:: Rezerva naoruzanja - jeftinije odrzavanje, brze starenje i spor prelaz
+   :id: REQ-SW-267
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-266, REQ-SW-105, REQ-SW-268
+
+   Rezervu vojske cine podrazumevana grupa "Rezerva" i celo njeno podstablo; sve ostale grupe su aktivni deo vojske. Naoruzanje u rezervi placa 5 puta manje odrzavanje (REQ-SW-266), ali stari 50% brze: pri svakom obracunu poteza stack u rezervi dobija pola meseca dodatne istrosenosti po mesecu poteza (kolona reserve\_wear\_months, +1.5 po potezu), koja se dodaje starosti u formuli stanja (REQ-SW-105); modernizacioni refit ne sme preci starost uvecanu za tu istrosenost. Premestanje naoruzanja preko granice rezerve nije trenutno: prebacivanje u rezervu traje 1 potez, a iz rezerve 2 poteza. Premesteni komadi odmah se nalaze u ciljnoj grupi, ali sa oznakom transit\_kind (to\_reserve / to\_active) i transit\_ready\_turn (potez u toku + 1 ili + 2); pravilo vazi za premestanje stacka unutar vojske, u drugu vojsku (ukljucujuci raspodelu kroz holding) i za premestanje cele grupe sa podstablom preko granice rezerve (unutar vojske i u drugu vojsku). Premestanje unutar rezerve ili unutar aktivnog dela je trenutno kao i ranije, a nova isporuka nabavke ide direktno u izabranu grupu bez prebacivanja. Naoruzanje u prebacivanju se ne moze ponovo premestati (moze se povuci, prodati ili modernizovati), ne ulazi u bitke (ni pri angazovanju ni u obracunu kruga), odrzava se kao aktivno i ne stari ubrzano. Pri obracunu poteza ciji je novi broj >= transit\_ready\_turn oznaka se brise i stack se spaja sa identicnim stackom iste grupe. Stackovi se spajaju samo ako se poklapaju i reserve\_wear\_months, transit\_kind i transit\_ready\_turn. Tabela naoruzanja prikazuje oznaku Aktivno / Rezerva / Ide u rezervu - potez N / Izlazi iz rezerve - potez N, dugmad za premestanje su onemogucena tokom prebacivanja, a modali premestanja upozoravaju koliko poteza traje prelaz kada cilj prelazi granicu rezerve. Vojska ima tri zone (aktivno, rezerva, rezervni sastav iz REQ-SW-268; zone racuna shared/weapons/armyReserveGroups.js, Rezerva ima prednost): premestanje u jedinicu u rezervnom sastavu iz druge zone traje 2 poteza (transit\_kind to\_formation), izlazak iz rezervnog sastava u aktivni deo 2 poteza (to\_active), a premestanje iz ili u jedinicu ciji prelaz rezervnog sastava je u toku je zabranjeno.
+
+.. sreq:: Rezervni sastav jedinice - 3x jeftinije odrzavanje, 10% brze starenje, bez bitaka
+   :id: REQ-SW-268
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-266
+
+   Igrac moze celu jedinicu ili holding grupu (sa celim podstablom) oznaciti kao rezervni sastav: POST /api/simulations/:simulationId/armies/:armyId/groups/:groupId/formation sa action "reserve" ili "activate". Podatak se cuva u kolonama formation\_status (NULL, entering, reserve, leaving) i formation\_ready\_turn tabele simulation\_army\_groups. Ulazak u rezervni sastav i aktivacija traju po 2 poteza: status entering odnosno leaving sa potezom zavrsetka (potez u toku + 2); pri obracunu poteza ciji je novi broj >= formation\_ready\_turn entering prelazi u reserve, a leaving se brise (jedinica je aktivna). Rezervni sastav se ne moze postaviti na Rezervu ili grupu u njenom podstablu, na grupu cija je nadredjena grupa vec u rezervnom sastavu, ni na grupu cije podstablo sadrzi drugu grupu u rezervnom sastavu, naoruzanje u prebacivanju ili jedinice angazovane u bitci. Naoruzanje u stabilnom rezervnom sastavu placa 3 puta manje odrzavanje od aktivnog (REQ-SW-266) i stari samo 10% brze (+0.1 mesec dodatne istrosenosti po mesecu poteza u reserve\_wear\_months, +0.3 po potezu); tokom ulaska i aktivacije odrzava se kao aktivno i ne stari ubrzano. Jedinica u rezervnom sastavu ili u prelazu ne moze se angazovati u bitci (greska unit\_in\_reserve\_formation), a dok prelaz traje naoruzanje se ne moze premestati u nju niti iz nje i grupa se ne moze premestati preko granice zone. Ukidanje rezervnog sastava (activate) dozvoljeno je samo iz statusa reserve. API strukture vojske za svaku grupu vraca zone, zonePhase, zoneReadyTurn, zoneOwnerGroupId, formationStatus i formationReadyTurn, a stack readiness formation / formation\_entering / formation\_leaving. Zaglavlje izabranog cvora ima dugme "Prebaci u rezervni sastav" / "Aktiviraj jedinicu" (sa potvrdom; onemoguceno uz razlog za Rezervu, ugnjezdeni rezervni sastav i tokom prelaza) i oznaku "Rezervni sastav" / "Ulazi u rezervni sastav - potez N" / "Aktivira se
+
+   - potez N", koja se prikazuje i na kartici grupe u dijagramu.
+
+.. sreq:: UI - zaglavlje stranice vojske i dijagram rasporeda
+   :id: REQ-SW-270
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-036, REQ-SW-482
+
+   Dopuna REQ-SW-036, samo korisnicki interfejs (bez promene API-ja i pravila). Zaglavlje vojske ima red identiteta (link "← Vojske", naziv, drzava vlasnik) sa glavnom akcijom "Naruci naoruzanje" (i "Obrisi vojsku" samo kada je vojska prazna) i cetiri plocice pokazatelja (borbeni poeni, naoruzanje u komadima, struktura "N grupa · M jedinica", odrzavanje po potezu). Oznaka "Komandni centar", metrika "Default grupa" i duplirane akcije se ne prikazuju u zaglavlju ("Nova grupa/jedinica" je u dijagramu, "Prebaci u drugu vojsku" u akcijama cvora). Dijagram ima jednu kratku uputu ispod naslova, visinu po sadrzaju (najmanje 300px, najvise kao do sada uz skrol), a oznaka faze rezervnog sastava na kartici se prelama unutar kartice. Izgled zaglavlja je zamijenjen banerom iz REQ-SW-482; pravila za dijagram ostaju.
+
+.. sreq:: UI - stranica vojske sa pod-karticama, stablom jedinica i bocnim panelom naoruzanja
+   :id: REQ-SW-271
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-270, REQ-SW-036, REQ-SW-180, REQ-SW-483, REQ-SW-484, REQ-SW-485
+
+   Stranica /simulations/:simulationId/armies/:armyId ispod zaglavlja (REQ-SW-270) ima pod-kartice (izbor u URL-u ?view=, prikazuje se samo jedna): Pregled, Raspored, Naoruzanje (sa brojem komada) i Nabavke (sa brojem aktivnih ugovora, crveno kada ima dospelih neplacenih rata). (1) "Pregled" staje na jedan ekran PC-a: sest plocica kategorija cele vojske (komadi, poeni, udeo u poenima sa trakom, broj tipova, komadi na putu iz otvorenih ugovora; klik otvara Naoruzanje cele vojske za tu kategoriju, ?view=weapons&cat=), kartica "Spremnost i odrzavanje" (odrzavanje po potezu, stopa, traka po kolicini i red za svako stanje - Aktivno, Rezerva, Rezervni sastav, U prebacivanju - sa komadima, odrzavanjem i pravilima ispisanim kao tekst, bez tooltipa), "Jedinice" (6 najjacih po poenima: naziv, nadredjena grupa, oznaka rezervnog sastava, komadi, poeni; klik otvara Naoruzanje te jedinice) i "Nabavke" (aktivni ugovori, na putu, preostale rate, dospelo neplaceno). (2) "Raspored": kartica izabranog cvora (putanja, naziv, tip, oznaka rezervnog sastava, Naoruzanje / Direktno u cvoru / Poeni / Podcvorova u jednom redu, akcije cvora i "Naoruzanje ovog cvora") iznad dijagrama (REQ-SW-036, prevlacenje ostaje). (3) "Naoruzanje": leva lepljiva kolona sa stablom (pretraga, Rasiri/Skupi, Cela vojska pa grupe i jedinice sa uvlacenjem, oznaka tipa bojom, oznaka R za rezervni sastav, broj komada, istaknut izabrani cvor i pogoci pretrage, legenda) i desno panel izabranog cvora: kartice kategorija sa brojem komada ("Sve" + kategorije cvora; bez izbora otvara se kategorija sa najvise poena), pretraga po svim kategorijama i tabela jedne kategorije (kod "Sve" ili pretrage po kategoriji sa naslovom i zbirom) bez unutrasnjeg skrola, sa lepljivim zaglavljem. Red tabele je u jednoj liniji (naziv, tackice modernizacije, oznaka stanja samo za neaktivno naoruzanje kada cvor ima mesovito stanje, lokacija sa ikonicom objedinjenog reda, kolicina sa trakom, ATK/DEF/HELTH, poeni po komadu i ukupno, godina, stanje, ›); klik ili Enter na red otvara bocni panel sa desne strane: kategorija, naziv, stanje, nivo modernizacije, lokacija, plocice podataka i cetiri velika dugmeta akcija sa ikonicom i opisom (Prebaci u drugu grupu, Prebaci u drugu vojsku, Modernizuj (N/3), Povuci / prodaj); onemoguceno dugme umesto opisa prikazuje razlog. Akcija zatvara panel i otvara postojeci modal; panel se zatvara i sa ×, Escape i klikom van. (4) "Nabavke": postojeci panel nabavki vojske (REQ-SW-180). Akcije cvora su u meniju "Uredi cvor" ciji su redovi dugmad sa ikonicom, naslovom i opisom ili razlogom zabrane (izmena, dodavanje podgrupe, pretvaranje, prebacivanje u drugu vojsku, brisanje); dugme rezervnog sastava je vidljivo kada je dostupno, a "Naruci za ovaj cvor" samo za grupe i jedinice. Izbor cvora je zajednicki za Raspored i Naoruzanje. Izgled zaglavlja cvora i kartica kategorija mijenja REQ-SW-483, brze akcije u redu tabele dodaje REQ-SW-484, a izbor cvora je u URL-u (REQ-SW-485).
+
+.. sreq:: Borbeni raspored - zbirni poeni po kategoriji naoruzanja
+   :id: REQ-SW-286
+   :status: In Review
+   :refines: REQ-013
+
+   Struktura vojske (GET detalja vojske) za svaku grupu vraca categoryPoints: zbir poena naoruzanja po kategoriji (oklopna vozila, artiljerija, tenkovi, PVO, helikopteri, avioni) za grupu zajedno sa celim podstablom, a za vojsku isti zbir za sve stackove. Zaglavlje izabranog cvora (cela vojska, holding grupa ili jedinica) uvek vidljivo prikazuje karticu po kategoriji sa poenima, brojem komada i udelom u ukupnim poenima cvora (sa trakom); prazne kategorije su prigusene. Hover kartica cvora u org-chartu uz "ima / planirano" prikazuje i poene kategorije.
+
+.. sreq:: Rezerva i rezervni sastav ne ucestvuju u bitci
+   :id: REQ-SW-299
+   :status: In Review
+   :refines: REQ-013
+
+   Podrazumevana grupa "Rezerva" sa celim podstablom i rezervni sastav (i jedinice u prelazu) ne mogu ucestvovati u bitci. Pri pokretanju bitke i slanju pojacanja direktan izbor takve grupe vraca gresku (unit\_in\_reserve, odnosno unit\_in\_reserve\_formation), a iz izabrane nadredjene grupe takve jedinice se izostavljaju; ako ne ostane nijedna jedinica van rezerve, izbor je neispravan. Snage rata za izbor jedinica (bitka i pojacanje) ne prikazuju grupe iz rezerve ni njihovo naoruzanje. Jedinica angazovana u aktivnoj bitci ne moze se premestiti pod "Rezervu" ni u rezervni sastav.
+
+.. sreq:: Promjena imena vojske
+   :id: REQ-SW-460
+   :status: In Review
+   :refines: REQ-013
+
+   Na stranici vojske igrac mijenja ime vojske (olovka pored naslova, Enter cuva, Escape odustaje) preko PATCH /simulations/:simulationId/armies/:armyId/name. Ime se skracuje od suvisnih razmaka, obavezno je, ima najvise 60 znakova i mora biti jedinstveno medju vojskama simulacije (bez obzira na velika i mala slova); vojska moze promijeniti samo velicinu slova svog imena. U multiplayeru ime mijenja samo vlasnik vojske (postojece pravilo PATCH /armies/:armyId/\*).
+
+.. sreq:: Raspored kupljenog naoruzanja po slobodnom mjestu
+   :id: REQ-SW-480
+   :status: In Review
+   :refines: REQ-013
+
+   Kod rasporeda potpisanog ugovora (ili tendera) u holding, podrazumijevana raspodjela je "Po slobodnom mjestu": naoruzanje ide samo u jedinice koje po formacijskoj tablici imaju mjesta za tu kategoriju (npr. tenkovi ne idu u pjesadijske jedinice), ravnomjerno do slobodnog mjesta, a ostatak se prikazuje kao "ide u Rezervu". Dok korisnik rucno ne promijeni raspodjelu, ugovor se cuva bez rucne raspodjele, pa isporuka puni slobodna mjesta u trenutku predaje i visak salje u Rezervu. Uz svaku jedinicu prikazuje se slobodno mjesto ili "Nema mjesta po formacijskoj tablici". Sablon "Po slobodnom mjestu" je dostupan i u ostalim raspodjelama. Kada je odrediste jedinica bez dovoljno mjesta, raspored upozorava koliko ide u Rezervu.
+
+.. sreq:: UI - baner vojske, vitalni pokazatelji i navigacija sa ikonicama
+   :id: REQ-SW-482
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-270, REQ-SW-259, REQ-SW-460
+
+   Novi izgled vrha stranice vojske (zamjenjuje zaglavlje iz REQ-SW-270), samo korisnicki interfejs, u istom vizuelnom jeziku kao stranica drzave (REQ-SW-259). (1) Baner u boji drzave vlasnika: putanja (breadcrumbs), linkovi Drzava i Mapa, amblem sa inicijalima vojske, naziv sa izmjenom imena (REQ-SW-460), red cinjenica (drzava vlasnik kao link, "N grupa · M jedinica", ljudstvo, bazni grad) i desno kutija "Budzet vojske" (stanje, raspolozivo posle obaveza; bez budzeta odrzavanje po potezu) sa glavnom akcijom "Naruci naoruzanje" i "Obrisi vojsku" kada je vojska prazna. (2) Lepljiva navigacija pod-kartica (Pregled, Raspored, Naoruzanje, Nabavke, General) ima ikonice, broj i oznaku upozorenja (dospele neplacene rate). (3) Na vrhu pod-kartice Pregled je pet plocica pokazatelja sa ikonicom, vrijednoscu i objasnjenjem: Borbeni poeni (najjaca kategorija), Naoruzanje (broj tipova i komadi na putu), Popunjenost jedinica (prsten sa procentom, koliko komada fali u koliko jedinica), Ljudstvo (koliko ih je sa puskom) i Odrzavanje po potezu; klik otvara Naoruzanje ili Raspored cele vojske. Pokazatelji nisu na ostalim pod-karticama da tabela naoruzanja bude sto vise na ekranu.
+
+.. sreq:: UI - sazeto zaglavlje cvora sa trakom formacije i plocicama kategorija
+   :id: REQ-SW-483
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-271, REQ-SW-286, REQ-SW-467, REQ-SW-477, REQ-SW-478
+
+   Zaglavlje izabranog cvora na pod-karticama Raspored i Naoruzanje (mijenja prikaz iz REQ-SW-271, REQ-SW-286, REQ-SW-467, REQ-SW-477 i REQ-SW-478, bez promjene pravila) je sazeto da tabela naoruzanja bude vidljiva bez skrolovanja. (1) Red naslova: NATO oznaka, naziv, tip, oznake (Rezerva, rezervni sastav) i akcije kao dugmad: "Izmeni", "+ Podgrupa" (holding), rezervni sastav, "Jos" (pretvaranje, prebacivanje u drugu vojsku, brisanje sa razlogom zabrane), "Na mapi" i "Naruci za ovaj cvor"; za cijelu vojsku "Nova grupa/jedinica". (2) Red cinjenica u jednoj liniji: naoruzanje (i direktno u cvoru), poeni, ljudstvo i vojnici sa puskom, broj podcvorova, lokacija. (3) Traka formacije: prsten popunjenosti, tekst "nedostaje N kom u M jedinica" (i visak), dugmad "Popuni iz Rezerve" i "Modernizuj iz Rezerve", red "Ljudstvo" za jedinicu i sklopiva lista manjka po tipu za holding. Traka postoji i za cijelu vojsku: zbir svih jedinica van Rezerve, a dugmad popunjavaju odnosno modernizuju sve korenske grupe redom. (4) Jedan red plocica kategorija zamjenjuje odvojene blokove "Poeni po kategorijama", redove formacijske tablice i kartice kategorija: plocica prikazuje naziv, komade (uz maksimum po formaciji kada postoji), traku popunjenosti ili udjela u poenima, poene i oznaku manjka ili viska. Klik na plocicu bira kategoriju tabele naoruzanja (na Rasporedu otvara Naoruzanje za tu kategoriju); plocica "Sve" prikazuje sve kategorije.
+
+.. sreq:: UI - brze akcije nad naoruzanjem i prevlacenje na stablo
+   :id: REQ-SW-484
+   :status: In Review
+   :refines: REQ-013
+
+   Ceste operacije nad naoruzanjem traze manje koraka, bez novih pravila i bez promjene API-ja. (1) Red tabele naoruzanja ima dugmad "Prebaci" (otvara modal premjestanja) i "U Rezervu" (posle potvrde premjesta cijelu kolicinu reda u grupu Rezerva; kod objedinjenog reda samo dio koji nije vec u Rezervi); klik na ostatak reda i dalje otvara bocni panel, koji takodje ima akciju "U Rezervu". Dugme je onemoguceno sa razlogom kada je naoruzanje u prelazu ili vec u Rezervi. (2) Red tabele se moze prevuci na grupu ili jedinicu u stablu lijevo: dozvoljeni ciljevi se oznacavaju, a pustanje otvara modal premjestanja sa vec izabranim ciljem. (3) Modal premjestanja ima precice kolicine "Sve" i "Pola" i precice cilja: Rezerva i do tri poslednja cilja koristena u toj vojsci (pamte se u pregledacu do zatvaranja kartice). (4) Stablo ima dugme "+ Nova" (pravi podgrupu izabranog holdinga, inace korenski cvor), traku popunjenosti uz jedinice kojima fali naoruzanje i samo siri nadredjene grupe izabranog cvora. (5) Dvoklik na karticu u dijagramu Rasporeda otvara Naoruzanje tog cvora.
+
+.. sreq:: UI - izabrani cvor u URL-u i obavjestenja o ishodu akcija
+   :id: REQ-SW-485
+   :status: In Review
+   :refines: REQ-013
+
+   (1) Izabrani cvor stranice vojske cuva se u URL-u (?node=<id grupe>, bez parametra je cijela vojska), pa ostaje posle osvjezavanja i povratka sa druge stranice; nepostojeci cvor se tretira kao cijela vojska. Izbor je i dalje zajednicki za Raspored i Naoruzanje. (2) Akcije bez modala (popuna i modernizacija iz Rezerve, slanje u Rezervu, premjestanje cvora, brisanje cvora, rezervni sastav, izmjena ljudstva) i uspjesno zatvoreni modali prikazuju obavjestenje u donjem desnom uglu sa ishodom: koliko je komada prebaceno, promjena poena posle modernizacije ili poruka da Rezerva nema sta da da. Uspjesno obavjestenje nestaje samo posle nekoliko sekundi, a greska ostaje dok se ne zatvori. Dok akcija traje, dugmad brzih akcija su onemogucena.
+
+.. sreq:: Svi troskovi vojske po potezu i brza izmjena ljudstva u novom zaglavlju cvora
+   :id: REQ-SW-486
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-467
+
+   (1) Zapis vojske (GET vojske) uvijek sadrzi turnCosts = { salary, upkeep, installments, total } za sledeci obracun, iz istog izvora kao obaveze budzeta vojske (loadArmyObligation): plate vojnika (2 EUR po vojniku, rezervni sastav 5x manje, Rezerva bez plata), odrzavanje naoruzanja sa faktorom vlade i rate ugovora koje dospjevaju do sledeceg poteza. Vazi i za vojsku bez sopstvenog budzeta. Odrzavanje vazduhoplovnih baza ide na teret drzave i nije dio troskova vojske. (2) Na Pregledu vojske pokazatelj "Troskovi / potez" prikazuje ukupan iznos sa podjelom "plate · odrzavanje · rate"; kartica "Troskovi po potezu" prikazuje svaku stavku sa pravilom i ukupno. Baner vojske bez budzeta prikazuje ukupne troskove po potezu umjesto samog odrzavanja. (3) Brza izmjena ljudstva jedinice (REQ-SW-467) je u traci formacije ispod zaglavlja izabranog cvora na Rasporedu i Naoruzanju, i prikazuje se za svaku jedinicu van Rezerve i kada jedinica nema formaciju.
+
+.. sreq:: Ulazak u rezervni sastav dok je naoruzanje u prebacivanju
+   :id: REQ-SW-488
+   :status: In Review
+   :refines: REQ-013
+
+   Jedinica ili holding moze uci u rezervni sastav i kada u njegovom podstablu ima naoruzanja u prebacivanju (npr. iz Rezerve u aktivno). Prebacivanje se zavrsava u svom roku i naoruzanje je tada u zoni grupe, odnosno u rezervnom sastavu. I dalje vazi: grupa sa Rezervom u podstablu, podstablo koje vec ima rezervni sastav, jedinica u aktivnoj bici i jedinica van radijusa grada ne mogu u rezervni sastav.
+
+.. sreq:: Elitnost jedinice (4 nivoa), raspored novog naoruzanja i preuzimanje iz manje elitnih
+   :id: REQ-SW-489
+   :status: In Review
+   :refines: REQ-013
+
+   (1) Svaka jedinica van Rezerve ima elitnost 1-4 (Redovna, Veteranska, Elitna, Gardijska; kolona elite\_level, podrazumijevano 1); postavlja se na traci formacije izabrane jedinice (PUT .../groups/:groupId/elite { eliteLevel }), a na kartici borbenog rasporeda se prikazuju zvjezdice za nivo iznad 1. U multiplayer/play modu PUT na /armies/:armyId/\* ima pravilo autorizacije (vlasnik vojske, paramArmy), pa igrac moze mijenjati elitnost svojih jedinica. (2) Automatski raspored isporuke i kupovine po slobodnom mjestu (backend planCapacityAwareDistribution i frontend createCapacityDistributionPlan, zajednicko fillByEliteTiers) puni prvo jedinice najviseg nivoa elitnosti, u nivou ravnomjerno, pa sledeci nivo; ostatak ide u Rezervu kao ranije. Kada su sve jedinice istog nivoa raspored je isti kao prije. (3) Akcija "Uzmi jace iz manje elitnih" (POST .../groups/:groupId/pull-from-less-elite, jedinica ili holding; holding obradjuje svoje jedinice od najelitnije) mijenja najslabije naoruzanje jedinice (poen po komadu) za jace iste kategorije iz jedinica iste vojske sa nizim nivoom elitnosti, iste zone spremnosti i bez prelaza zone, van aktivne bitke; slabije ide donorskoj jedinici, komad za komad, pa se broj komada nigdje ne mijenja. Naoruzanje u prebacivanju se ne dira. Obavjestenje prikazuje dobitak poena. (4) Rang pri kreiranju (Issue #364): forma kreiranja jedinice ima vidljivo i obavezno polje "Rang jedinice" (unaprijed popunjeno podrazumijevanim nivoom 1); POST .../groups prima eliteLevel (izostavljen = 1, neispravan se odbija). General pri formiranju novih jedinica dodjeljuje rang po rodu (specijalna/oklopna/mehanizovana/zrakoplovna visi, pjesadija i PVO redovni) uz ogranicen udio elitnih nivoa (shared/military/generalRankPolicy.js). (5) Isto dugme "Uzmi jace iz manje elitnih" postoji i na traci formacije holdinga (obradjuje sve njegove jedinice od najelitnije). Na cvoru "Cijela vojska" dugme "Presortiraj vojsku po elitnosti" poziva POST .../armies/:armyId/resort-by-elite: sve jedinice vojske van Rezerve se obradjuju jednim globalnim redom od najelitnije (ne grupa po grupa), pa je poredak potpun — elitnija jedinica nikad nema slabiju kategoriju od manje elitne iste zone. Jedinice istog nivoa se medjusobno ne mijenjaju, a broj komada po jedinici ostaje isti.
+
+.. sreq:: Izbor nivoa jedinica na mapi sa strane umjesto po zumu
+   :id: REQ-SW-490
+   :status: In Review
+   :refines: REQ-013
+
+   Na svakoj Canvas mapi sa jedinicama, uz lijevu ivicu (na glavnoj mapi uz desnu, ispod zuma) je izbor nivoa jedinica: Bataljoni (II), Brigade (X), Divizije (XX), Armije (XXX) i Po zumu. Izabrani nivo je najnizi nivo formacije koji se crta (groupUnitsForDisplay sa minLevel = izabrani nivo); manje jedinice se spajaju u nadredjenu formaciju tog nivoa, a samostalne jedinice se crtaju same, nezavisno od zuma. "Po zumu" zadrzava staro ponasanje (Kontinent divizije, Region brigade, Detalj bataljoni). Podrazumijevano su Brigade; izbor se pamti u pregledacu (localStorage). Isti nivo vazi za crtanje i za klik na oznaku jedinice. Slojevi mape (gradovi, reke, putevi) i dalje zavise od zuma. Jedinica se spaja samo u nadredjenu formaciju tacno izabranog nivoa: bataljon direktno pod divizijom (bez brigade) na nivou Brigade crta se kao bataljon, ne kao divizija; bez takve formacije crta se najvisa formacija ispod izabranog nivoa na putanji (ili ona sama).
+
+.. sreq:: Sadrzaj aplikacije preko cijele sirine prozora
+   :id: REQ-SW-491
+   :status: In Review
+   :refines: REQ-013
+
+   Zaglavlje i sadrzaj svih stranica (.container) zauzimaju cijelu sirinu prozora, sa malim unutrasnjim razmakom uz ivice (0.6-1.4rem, zavisno od sirine), umjesto ranije sirine od najvise 1640px centrirane sa praznim prostorom lijevo i desno. Mapa, stranica vojske, borbeni raspored i tabele tako dobijaju svu raspolozivu sirinu; izbor teme ostaje uz desnu ivicu zaglavlja.
+
+.. sreq:: Uocljivost oznaka jedinica na mapi
+   :id: REQ-SW-492
+   :status: In Review
+   :refines: REQ-013
+
+   Okvir oznake jedinice zadrzava boju drzave, ali se na mapi svaka oznaka crta na tamnoj poluprozirnoj podlozi sa svijetlom ivicom i sjenkom, a oko okvira ide bijeli prsten. Podloga obuhvata i oznaku esalona, broj jedinice i ikone stanja, pa su oni citljivi na svakoj boji drzave. Okvir izabrane jedinice prati granice podloge. Pregledi oznaka van mape (SVG) se ne mijenjaju.
+
+.. sreq:: Strogo grupisanje po dubini i prelaz sa mape na raspored vojske
+   :id: REQ-SW-493
+   :status: In Review
+   :refines: REQ-013
+
+   Na izabranom nivou dubine svaka jedinica koja ima nadredjenu formaciju tog nivoa ne crta se posebno, nego ulazi u tu formaciju, bez obzira na udaljenost od ostalih jedinica (nema izdvojenog prikaza; npr. kada su izabrane Brigade vidi se samo brigada, a ne njeni bataljoni, i analogno za ostale nivoe). Formacija se crta u tezistu svih svojih jedinica na mapi. Panel izabrane jedinice na mapi ima dugme "Otvori u rasporedu vojske" koje otvara stranicu vojske te jedinice na kartici Raspored sa izabranim cvorom (?view=structure&node=<id>); dugme se prikazuje samo za jedinice vojske kojom igrac komanduje.
+
+.. sreq:: Ulazak u rezervni sastav sa bilo kog mjesta na mapi
+   :id: REQ-SW-494
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-346, REQ-SW-355
+
+   U rezervni sastav moze se prebaciti bilo koja jedinica ili holding, ne samo jedinice u radijusu grada (mijenja ogranicenje iz REQ-SW-346/REQ-SW-355). Jedinica koja je vec u radijusu grada staje odmah. Jedinica van grada dobija naredjenje ka najblizem gradu koji drzi njena drzava (konfederacija: clanice, UN: clanice UN-a) do kojeg postoji put: kopnena "Garnizon", vazduhoplovna i helikopterska "Premjesti u bazu". Naredjenje nosi oznaku formationMarch: kretanje ga izvrsava i u zoni rezervnog sastava, jedinica pritom ne zauzima teritoriju i ne pokrece bitke, a igrac ni general ga ne mogu promijeniti ni otkazati. Ako ni do jednog od 6 najblizih gradova nema puta, ulazak se odbija sa porukom. Prelaz u rezervni sastav traje kao i do sada (2 poteza), nezavisno od trajanja pokreta.
+
+.. sreq:: Kretanje formacije sa jedinicama u rezervnom sastavu
+   :id: REQ-SW-495
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-494, REQ-SW-949
+
+   Naredjenje formaciji (holdingu) koja ima i jedinice u rezervnom sastavu vise se ne odbija: naredjenje dobijaju sve njene jedinice na mapi koje nisu u rezervnom sastavu, a jedinice u rezervnom sastavu ostaju gdje jesu (i zadrzavaju eventualni pokret ka gradu iz REQ-SW-494). Otkazivanje naredjenja formaciji takodje vazi samo za te jedinice. Naredjenje se odbija samo kada su sve jedinice izabrane grupe u rezervnom sastavu. Na mapi se dugmad naredjenja prikazuju kad god je izabrana bar jedna grupa van rezervnog sastava; grupe u rezervnom sastavu se pri slanju naredjenja preskacu. Izuzetak su naredjenja igraca Kreni, Garnizon i Premjesti u bazu, uz koja ide i rezervni sastav (REQ-SW-949).
+
+.. sreq:: Uskladjivanje generala sa rezervnim sastavom van grada
+   :id: REQ-SW-496
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-398, REQ-SW-494, REQ-SW-399
+
+   Opcija generala "rezervni sastav" (REQ-SW-398) salje u rezervni sastav slobodan kopneni blok daleko od prijetnje kada su mu sve jedinice na teritoriji svojih drzava; vise ne trazi da jedinice vec budu u radijusu grada, jer jedinica van grada sama krece do najblizeg svog grada (REQ-SW-494). Zahtjev generala za budzet rasta (REQ-SW-399) racuna prisutnu snagu sektora samo od jedinica aktivnog sastava, kao i raspored po sektorima i manjak sektora, jer rezervni sastav ne ide u bitke.
+
+.. sreq:: Stabilan mirnodopski raspored generala i kupovina uz alternativne ponude
+   :id: REQ-SW-497
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-530, REQ-SW-308
+
+   (1) Mirnodopski raspored generala (REQ-SW-530) je stabilan iz poteza u potez: tezine gradova ne zavise od trenutnog polozaja stranih jedinica. Issue #206: prazni dostupni gradovi se prvo pokrivaju, a postojece naredjenje za isti garnizon se ne izdaje ponovo. (2) Kupovina generala za svaku kategoriju pokusava najbolju ponudu pa do 3 alternativna proizvoda iste kategorije; preskocena kupovina navodi odbijanja svih pokusanih proizvoda. (3) Popust pregovaraca nabavke u vladi kupca (REQ-SW-308) snosi firma: kupac placa snizenu cijenu, a firma ocjenjuje minimalnu marzu po cijeni prije popusta, pa bonus vise ne dovodi do odbijanja ponude zbog cijene.
+
+.. sreq:: Razvoj cijele vojske generala po sastavu (RV, PVO i ostali rodovi)
+   :id: REQ-SW-498
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-463
+
+   General razvija sve rodove vojske, ne samo pjesadiju. Ciljni sastav (FORCE\_MIX) daje udio rodova: pjesadija 26%, mehanizovane 16%, oklopne 10%, artiljerija 12%, PVO 12%, avijacija 14%, helikopteri 10% (motorizovane i specijalne se broje kao pjesadija). Svaka vojska mora imati bar jednu vazduhoplovnu (RV) i jednu PVO jedinicu; one se planiraju i kada mirnodopska snaga (REQ-SW-463) nema manjak. Ostale nove jedinice ovog poteza (najvise 3) su rod koji najvise zaostaje za ciljnim udjelom. Rod cije kljucno naoruzanje nema ponudu na marketu, a nema ga u Rezervi ni u ugovorima, ne ulazi u plan. Kupovina trazi cijelu opremu planiranih jedinica po formacijskoj tablici roda (i zahtjev za budzet je racuna u popuni), a kljucno naoruzanje planiranih rodova kupuje prvo. Regrutacija pravi novu jedinicu planiranog roda cim njeno kljucno naoruzanje stigne u Rezervu (velicina do kapaciteta tog naoruzanja); puske namijenjene RV i PVO ne postaju pjesadija dok pjesadija nije u planu. Naoruzanje dodijeljeno novoj jedinici u istom potezu ne trazi jos jednu jedinicu.
+
+.. sreq:: Popuna po kategoriji, tacno neisporuceno i paritet prema susjedima
+   :id: REQ-SW-499
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-395, REQ-SW-463
+
+   (1) Popuna iz Rezerve (REQ-SW-395) primjenjuje prag po kategoriji naoruzanja: jedinica se popunjava kada je bilo koja kategorija ispod praga formacijske tablice, a Rezerva ima tu kategoriju (ukupna popunjenost u komadima je skrivala prazno tesko naoruzanje iza punih pusaka). Popunjavaju se i jedinice rezervnog sastava koje nisu u bici ni u fazi, poslije jedinica aktivnog sastava. (2) Neisporucena kolicina vojske broji serije ugovora, ponude van tendera i otvoren tender jednom po njegovoj kolicini; ponude firmi na tender se ne broje (ranije je deset ponuda na tender od 500 komada davalo 5000 komada "u ugovorima" i zaustavljalo kupovinu). (3) Mirnodopska snaga (REQ-SW-463) uzima veci od dva pariteta: prosjek stranih drzava po celiji i polovinu prosjecne snage stranih susjeda. Susjed clanica konfederacije racuna se kao konfederacija, jer ona drzi vojsku; svijet generala nosi mapu clanica u konfederaciju (confederationOf).
+
+.. sreq:: Premjestanje jedinica rezervnog sastava u svoj grad
+   :id: REQ-SW-501
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-949, REQ-SW-494, REQ-SW-495
+
+   Jedinica (ili formacija cije su sve jedinice) u rezervnom sastavu moze dobiti samo naredjenje premjestanja u grad koji drzi njena drzava ili saveznik u njenoj konfederaciji: kopnena "Garnizon", avijacija "Premjesti u bazu"; ostala naredjenja i otkazivanje se odbijaju. Naredjenje se oznacava kao reserveMove i ide samo preko svoje, saveznicke i teritorije sa pravom prolaza (REQ-SW-949). Jedinica rezervnog sastava se krece duplo sporije (brzina x 0,5, i pri pokretu ka gradu iz REQ-SW-494) i ne zauzima teritoriju niti ulazi u bitke. Dok je na putu (pokretno naredjenje, a stvarna celija nije cilj) na mapi se prikazuje u celiji/gradu polaska (originCell u naredjenju), ne nestaje; vidi se na cilju kada stigne, a pri aktivaciji (faza leaving) na stvarnoj celiji. Na mapi panel jedinice u rezervnom sastavu nudi samo dugme "Premjesti u grad". Pokret ka gradu iz REQ-SW-494 se moze preusmjeriti u drugi svoj grad. Formacija sa jedinicama u oba sastava postupa po REQ-SW-495 i REQ-SW-949, a Kreni igraca za rezervni sastav znaci premjestaj u svoj grad najblizi cilju (REQ-SW-949).
+
+.. sreq:: Raspored preko celog prostora i upravljanje cvorom desnim klikom
+   :id: REQ-SW-502
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-483, REQ-SW-957
+
+   Na kartici Raspored stranice vojske dijagram rasporeda (org-chart) zauzima ceo prostor ispod navigacije (visina prozora umjesto ogranicenog okvira), a kartica izabranog cvora vise nije iznad dijagrama. Desni klik na karticu cvora u dijagramu (cela vojska, holding ili jedinica) bira taj cvor i otvara bocni GameModal (size=side) sa zaglavljem cvora iz REQ-SW-483: putanja, naziv i oznake, sve akcije upravljanja (izmjena, nova podgrupa, pretvaranje, brisanje, prenos, rezervni sastav i dr.), cinjenice, formacijska traka (popuna, modernizacija, ljudstvo, elitnost) i plocice kategorija, uz dugme "Naoruzanje cvora". Modal pokrenute akcije se otvara tek nakon zatvaranja panela. Panel detalja je GameModal size=side: backdrop ne gutuje klikove (HUD, traka, pod-kartice Pregled/Raspored/Naoruzanje ostaju klikabilni), zatvara se Esc / ESC dugmetom i pri odlasku sa kartice Raspored. Uvijek je zatvoriv i dok traje cuvanje; dugmad akcija su disabled. Modali akcija vojske takodje zadrzavaju onClose tokom cuvanja. Prevlačenje pozadine pomera dijagram, ali ne zapocinje na dugmadima/kartici cvora; pointer capture se cisti na window pointerup/cancel/blur. Klik i dalje bira cvor, dvoklik otvara Naoruzanje, a prevlacenje kartice premjesta grupu; uputstvo iznad dijagrama pominje desni klik. Dopuna REQ-SW-957: bocni GameModal je zamijenjen stalnim panelom "Izabrana jedinica" desno od dijagrama sa istim zaglavljem cvora i dugmetom "Naoruzanje jedinice"; desni klik i dugme "Detalji" biraju cvor i prebacuju fokus na taj panel.
+
+.. sreq:: Raspustanje jedinice (ljudstvo van, naoruzanje u Rezervu)
+   :id: REQ-SW-539
+   :status: In Review
+   :refines: REQ-013
+
+   Na stranici vojske, za izabranu jedinicu (ne holding, ne Rezervu) postoji akcija "Raspusti jedinicu" (POST /api/simulations/:simulationId/armies/:armyId/groups/:groupId/disband). Ljudstvo se demobilise (vraca se u bazen stanovnistva drzave), sve naoruzanje jedinice (ukljucujuci ono u prelazu) prelazi u grupu Rezerva vojske uz uobicajeni prelaz zone, a cvor jedinice se brise. Zabranjeno je za jedinicu u aktivnoj bici, za Rezervu i za holding. Postojece "Obrisi cvor" i dalje brise samo prazan cvor bez naoruzanja.
+
+.. sreq:: Jedinica ne smije imati podgrupe; popravka korumpiranog stabla
+   :id: REQ-SW-541
+   :status: In Review
+   :refines: REQ-013
+
+   Cvor tipa unit ne smije imati djeci; roditelj nove jedinice mora biti holding (createChildUnitGroup i ensureValidParentGroup). Ako u bazi postoji jedinica sa podgrupama, pri ucitavanju rasporeda vojske automatski se popravlja: taj cvor postaje holding, a njegovi direktni ljudi i naoruzanje prelaze u novu jedinicu ispod njega; postojece podjedinice ostaju. Prikaz ljudstva (totalPersonnel) sabira sve jedinice u podstablu, ukljucujuci slucaj korumpiranog stabla prije popravke, tako da LJUDI na formaciji nije manji od zbira podjedinica.
+
+.. sreq:: Vojska u stilu igre (UI-07)
+   :id: REQ-SW-588
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-957
+
+   Lista vojski ima SectionHeader sa dugmetom "Kreiraj vojsku" (samo kada igrac ima drzavu), sazetak kao StatTile (vojske, poeni, aktivni vojnici, rezervni sastav) i DataTable sa sortiranjem svih kolona, bojom i vlasnikom drzave; prvi klik ili Enter bira vojsku, drugi otvara njenu strukturu (samo vlasnik). Stranica vojske ima zaglavlje dosijea u boji drzave (ime sa promjenom imena, drzava, vlasnik, bazni grad, StatTile: budzet vojske ili troskovi po potezu, sastav, ljudstvo, borbena moc; akcije "Obrisi vojsku" i "Naruci naoruzanje") i pod-kartice kao GameTabs (broj i upozorenje). Kartice organizacione seme koriste tokene: boja roda gore (holding plavo, jedinica zeleno, vojska zlatno) i zlatna linija izbora; izabrani red stabla i tabele naoruzanja je zlatno oznacen, a tabele naoruzanja imaju mono zaglavlja. Svi modali vojske i nabavke (kreiranje vojske, grupa, prebacivanja, modernizacija, povlacenje, pretvaranje, nabavka/tender, zahtjev za ponudu, raspored ugovora) su GameModal (Esc, fokus u modalu, zatvaranje onemoguceno dok radnja traje). Potvrde vojske (brisanje grupe i vojske, raspustanje jedinice, promjena sastava, slanje u Rezervu) idu kroz ConfirmDialog preko useConfirm (ConfirmProvider u korijenu aplikacije) umjesto window.confirm. Mehanike se ne mijenjaju. Spisak i zaglavlje vojske u varijanti Štab preuredio je REQ-SW-957; kod razlike vazi REQ-SW-957.
+
+.. sreq:: Stranica armije - vojni pregled, sema i naoruzanje
+   :id: REQ-SW-626
+   :status: In Review
+   :refines: REQ-013
+
+   Task 37: ArmyBanner u boji drzave prikazuje BP, vojnike, novac vojske, formacijsku popunu kao traku i aktivne bitke. Pregled koristi UI kit, pokazatelje i listu Sta fali: jedinice sa popunom ispod 70%, oprema sa stanjem ispod 70% ili nemodernizovana oprema kupljena prije najmanje 20 godina. Svaka stavka otvara odgovarajucu jedinicu/kategoriju ili postojecu akciju. Municija nije modelirana i ne prikazuje se izmisljen manjak. Modernost je prikazana postojecim nivoom modernizacije MOD 0-3; starost i stanje ostaju odvojeni podaci. Sema cuva NATO oznake, drag-and-drop, pretragu i sazimanje, a cvor dodaje traku formacijske popune, oznake U bitci i Na mapi, te dugme Detalji dostupno tastaturom. Detalji cvora i oruzja koriste GameModal size=side. Akcija zatvara bocni panel prije otvaranja modala akcije. Tabela oruzja po kategoriji ima jedan meni Akcije po redu: transfer unutar/izmedju vojski, Rezerva, modernizacija i povlacenje/prodaja; zabrane i objedinjeni redovi zadrzavaju postojeca pravila. Modali transfera, modernizacije, povlacenja/prodaje i konverzije imaju pregled posljedice i zajednicko podnozje sa potvrdom i odustajanjem; dok se cuva dugmad potvrde su disabled, a Esc / zatvaranje ostaju dostupni da backdrop ne blokira pod-kartice i ostatak UI. Obuhvaceni Army\* i army/ koriste UI kit bez starih klasa; dinamicke trake koriste SVG/progress a dubina stabla CSS, bez inline stilova osim boje drzave. Kupovina, tenderi i nabavke nisu obuhvaceni. API, troskovi i mehanike se ne mijenjaju.
+
+.. sreq:: Narucivanje samo u Rezervu, prebacivanje u jedinicu iz Rezerve
+   :id: REQ-SW-887
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-205, REQ-SW-483
+
+   Issue #366. Dopuna REQ-SW-205 i REQ-SW-483. Na stranici strukture vojske ukinuta je opcija "Naruci za ovaj cvor". Naruceno naoruzanje (ugovor, tender, general AI) uvijek stize u default grupu Rezerva vojske: potpis ugovora i tender ignorisu izabranu jedinicu i raspodjelu, a API alokacije (POST .../contracts/:id/allocation, .../tenders/:id/allocation) odbija svaki cilj koji nije Rezerva (reserve\_only). Jedinica u zaglavlju cvora umjesto toga ima dugme "Prebaci iz Rezerve": bira se vrsta naoruzanja iz Rezerve, a kolicina u postojecem modalu prebacivanja sa unaprijed izabranom jedinicom. Pored toga ostaju samo "Popuni iz Rezerve" i "Modernizuj iz Rezerve".
+
+.. sreq:: Grupisanje naoruzanja po tipu na nivou jedinice, holdinga i vojske
+   :id: REQ-SW-895
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-489
+
+   Issue #363. Akcija "Grupisi naoruzanje po tipu" (dugme uz akcije izabranog cvora na kartici Raspored; POST .../armies/:armyId/consolidate-weapons za cijelu vojsku i POST .../groups/:groupId/consolidate-weapons za jedinicu ili holding) preraspodjeljuje naoruzanje tako da svaka jedinica ima sto manje razlicitih tipova (stavki: model + stanje + modernizacija), umjesto da jedna jedinica ima npr. 100 razlicitih tipova. Komadi samo mijenjaju mjesta medju jedinicama, komad za komad: kolicina po jedinici i kategoriji, pa i popunjenost formacije, ostaju nepromijenjeni, a ukupno naoruzanje vojske se ne mijenja. Nivo holdinga i vojske (armyWeaponConsolidationPolicy.planConsolidationForScope) slaze komade po tipu i jedinicama redom dodjeljuje uzastopne isjecke, pa jedinica dobija cijele tipove (najvise jedan nepotpun na rubu). Nivo jedinice (planConsolidationForUnit) bira najzastupljenije tipove u cijeloj zoni, uzima ih od drugih jedinica zamjenom za svoje rijetke tipove (donori primaju ono sto su im dali, uz prednost tipovima koje vec drze) i mijenja se samo ako joj to smanjuje broj tipova. Zamjena je samo medju jedinicama iste zone spremnosti (aktivna ili unutar Rezerve), bez Rezerve kao grupe, bez jedinica u prelazu zone ili u aktivnoj bici i bez komada u prebacivanju. Logika je odvojena od rekombinacije po rangu (REQ-SW-489) i ne mijenja elitnost. Obavjestenje prikazuje broj stavki naoruzanja prije i poslije. Grupisanje cijelog skupa (vojska ili holding) cuva raspored po elitnosti (REQ-SW-489): jedinice se obradjuju od najelitnije, a tipovi od najjaceg (poeni), pa elitnija jedinica dobija jace naoruzanje.
+
+.. sreq:: Panel Ogranicenja na stranici vojske
+   :id: REQ-SW-920
+   :status: In Review
+   :refines: REQ-013
+
+   Issue #392. Na stranici vojske, u detalju izabranog cvora, kompaktan panel "Ogranicenja" lista svako ogranicenje drzave po kategoriji: kategorija, trenutno stanje / limit (ili zabrana) i izvor sa objasnjenjem; prekoraceni limiti i zabrane su istaknuti. Bez ogranicenja panel se ne prikazuje.
+
+.. sreq:: Simbol formacije na teritoriji svoje drzave
+   :id: REQ-SW-924
+   :status: In Review
+   :refines: REQ-013
+
+   Issue #414. Simbol brigade/divizije/armije na mapi (groupUnitsForDisplay, resolveFormationAnchor) ne smije ispasti na tudjoj teritoriji samo zbog usrednjavanja polozaja podredjenih jedinica. Teziste na teritoriji koju drzava formacije KONTROLISE (okupator, ne formalni vlasnik; scene.holderByCell) ostaje isto. Inace se simbol pomjera na najblizu kontrolisanu celiju (pretraga prstenovima, najvise 12 celija od tezista), a samo kad teziste lezi van svoje teritorije. Pojedinacne jedinice, polozaji u bazi i borbe se ne mijenjaju - samo prikaz. Rezultat se kesira po sceni i nivou zuma (isti za crtanje i pogodak misa).
+
+.. sreq:: Izuzeci polozaja formacije (inostranstvo, napredovanje)
+   :id: REQ-SW-925
+   :status: In Review
+   :refines: REQ-013
+
+   Issue #414. Ako su SVE podredjene jedinice formacije stvarno na tudjoj teritoriji (napredovanje, saveznicki prolaz, egzil, trupe u inostranstvu), ili drzava nema kontrolisanu celiju u dometu pretrage, simbol se crta na polozaju stvarne podredjene jedinice najblize tezistu, pa formacija ne skace daleko od svojih jedinica.
+
+.. sreq:: Spisak i detalj vojske u varijanti Štab
+   :id: REQ-SW-957
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-599, REQ-SW-615, REQ-SW-955, REQ-SW-1302
+
+   Issue #477. Spisak vojski i stranica vojske (/simulations/:id/armies i /armies/:armyId) koriste varijantu Štab (utils/uiVariant.js): maslinaste podloge, zbijeni naslovi, mreža karte i zasječen ugao samo glavnog panela dolaze iz --ui-\* tokena, a ekrani ne upisuju boju, prozirnost ni gradijent mimo tokena (boja države ostaje podatak). Spisak: nadnaslov "Oružane snage", naslov "Moje vojske" (?mine=1, prečica u traci), "Sve vojske" (SP/MP bez filtera) ili "Vojske" (GM), filter Moje/Sve kao GameTabs sa brojem vojski (samo SP/MP), "Kreiraj vojsku" kada igrač ima državu, četiri pokazatelja prikazanih vojski i tabela kao glavni panel (ime je zaglavlje reda, brojevi tabularno desno). Prazan spisak ima poruku i "Kreiraj vojsku"; učitavanje i greška sa "Pokušaj ponovo" idu kroz ViewState. Tuđa vojska se u SP/MP samo bira u spisku, ne otvara (REQ-SW-599, REQ-SW-615); GM otvara sve. Detalj: putanja "Moje vojske › ime vojske" (GM "Vojske › ime"), ime sa promjenom imena, država vlasnik u boji, stanje bitke, popunjenost i bazni grad; desno "Nazad na mapu" kada adresa nosi ?from= sa izborom na mapi (#456), inače "Otvori mapu" kada partija ima mapu, "Obriši vojsku" za praznu vojsku i "Naruči naoružanje". Ispod je red sažetih pokazatelja vojske (budžet vojske ili troškovi po potezu, sastav, vojnici, borbena moć). Ime partije, datum i budžet države su u HUD-u i ne ponavljaju se. Pod-kartice (?view=) i parametri ?node= i ?cat= ostaju; izbor pod-kartice čuva ostale parametre, pa i ?from=. Raspored: dijagram je glavni panel (kompaktno zaglavlje sa pretragom, Raširi/Skupi i "Nova grupa/jedinica"), a desno je stalno vidljiv panel "Izabrana jedinica" sa zaglavljem čvora (putanja, oznake, radnje, činjenice, formacija, pločice kategorija) i "Naoružanje jedinice". Klik bira čvor, desni klik i "Detalji" biraju čvor i prebacuju fokus na panel, dvoklik i pločica kategorije otvaraju Naoružanje. Link "Otvori u rasporedu vojske" sa mape (?view=structure&node=, REQ-SW-955) otvara baš taj čvor u panelu. Naoružanje: stablo lijevo i tabela izabranog čvora kao glavni panel. Nabavke: glavni panel, filter Aktivne / Završene i otkazane kao GameTabs sa brojem, učitavanje i greška ugovora kroz ViewState sa ponovnim pokušajem. Učitavanje i greška stranice vojske imaju "Pokušaj ponovo". Tekst prerađenih ekrana ima dijakritike. Rute, prečice, data-tour cilj page-armies i ovlašćenja SP/MP/GM se ne mijenjaju; mehanike vojske se ne mijenjaju. Komandni sto koristi registar i detalj po REQ-SW-1302.
+
+.. sreq:: Vojna terminologija u rasporedu vojske i prozorima jedinica
+   :id: REQ-SW-1349
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1302, REQ-SW-1336
+
+   Issue #932. Dopuna REQ-SW-1302, REQ-SW-1336 i pravila Komandnog stola (\ ``Docs/stil/komandni-sto.md``\ , \ ``Docs/analysis/ui-ux-2.18/12-raspored-i-naredbe.md``\ ). U tekstu koji igrač vidi na karticama rasporeda vojske i u svim prozorima vojske zamijenjeni su tehnički nazivi iz programa: „Holding“ postaje „Grupa“, „Default“ postaje „Glavna rezerva“, „Direktno“ postaje „Bez podređenih“, a „HOLDING GRUPE“ i „JEDINICE“ u izborima ciljne grupe postaju „Grupe“ i „Jedinice“ bez velikih slova na natpisima i značkama. Provjerom dvije rezerve utvrđeno je da je glavna skladišna rezerva (\ ``isDefault``\ , zona \ ``reserve``\ ) odvojena od operativne rezerve (\ ``zone === 'formation'``\ ), koja već nosi naziv „Rezervni sastav“, pa nema sudaranja imena. Nazivi polja u bazi i API-ju (\ ``type: 'holding'``\ , \ ``isDefault``\ , \ ``directTotalWeaponCount``\ ) ostaju nepromijenjeni.
+
+.. sreq:: Jedna radnja nad više jedinica i formacija vojske
+   :id: REQ-SW-1360
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1434
+
+   Issue #863. \ ``POST /api/simulations/:id/armies/:armyId/groups/batch``\  izvršava jednu radnju nad najviše 200 izabranih grupa iste vojske u jednoj transakciji: \ ``borders``\  (REQ-SW-1434), \ ``move``\  (svaka grupa u svoju novu nadređenu), \ ``createFormation``\  (nova formacija koja odmah prima izbor), \ ``refill``\ , \ ``upgrade``\ , \ ``elite``\ , \ ``autoRefill``\  i \ ``formation``\  (rezervni sastav ili aktiviranje). Greška u jednoj stavci poništava cijelu radnju. Pravila dubine, vidova, Rezerve i rezervnog sastava su ista kao za pojedinačne radnje. Automatski nazivi se računaju jednom, na kraju. Formacija koja ostane prazna uklanja se samo na zahtjev (\ ``removeEmptied``\ ). Bez zadatog mjesta nova formacija ostaje uz dosadašnju nadređenu. Odgovor je vojska sa poljem \ ``batch``\  (\ ``applied``\ , \ ``skipped``\ , \ ``removed``\ , \ ``formationId``\ ). U SP-u i MP-u radnju izdaje samo vlasnik vojske.
+
+.. sreq:: Spisak formacija, karta i radnje za izbor na kartici Raspored
+   :id: REQ-SW-1361
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-957, REQ-SW-1302, REQ-SW-1370, REQ-SW-1375, REQ-SW-1417, REQ-SW-1432
+
+   Issue-i #863, #951, #962 i #1019. Dopuna REQ-SW-957 i REQ-SW-1302. Raspored na Komandnom stolu ima tri prikaza iste organizacije: Stablo (REQ-SW-1370), koje se prvo otvara, Karta (REQ-SW-1375) i Spisak (\ ``?layout=list``\ ): spisak svih jedinica po formacijama, uz njega mala karta partije, a desno ploča posla (REQ-SW-1417). Radnje za izbor su iste u sva tri prikaza. Spisak ima kolone Položaj (ljudi, popuna, manjak, grad, udaljenost jedinice od težišta formacije, raspon formacije) i Naoružanje (ima / treba po vrsti), pretragu po jedinici i gradu i filtere: fali oprema, 120 km ili više od formacije, rezervni sastav, u bici. Klik bira red, Ctrl i kvadratić dodaju, Shift bira niz, dvoklik otvara naoružanje, a prevlačenje izbora na formaciju ga premješta. Popuna jedinice kojoj nešto fali ne prikazuje se kao 100%. Izbor je zajednički za spisak i kartu. Mala karta pokazuje jedinice izbora i prostor njihove formacije (REQ-SW-1432). Karta bira samo ovu vojsku, prima ista naređenja kao glavna mapa i pamti svoj nivo jedinica. Bez mape partije i pri grešci mape sastav i naoružanje se i dalje uređuju. Za izbor postoje: sastav (formacije po udaljenosti sa razlogom zabrane, nova formacija od izbora), naoružanje i popuna (ima, treba, fali i u Rezervi; popuna, modernizacija, elitnost, automatska popuna) i kretanje (naređenja, slanje u grad po udaljenosti, okupljanje udaljenih jedinica u različite gradove oko sredine izbora, rezervni sastav uz potvrdu). Jedna izabrana grupa zadržava sve radnje čvora. Raspored tih radnji u ploči određuje REQ-SW-1417.
+
+.. sreq:: Prostorna provjera sastava vojske
+   :id: REQ-SW-1362
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1376, REQ-SW-1360
+
+   Issue-i #863 i #962. Kada ništa nije izabrano, Stablo i Spisak kažu koliko jedinica stoji 120 km ili više od svoje formacije i vode na Kartu, gdje su rasponi formacija i reorganizacija (REQ-SW-1376). Način „Male izmjene“ predlaže jedinice koje stoje bliže drugoj formaciji istog vida i roda: čuva 2–4 podređena po formaciji, traži dobitak od bar 25 km i ne predlaže prelazak poslije kojeg bi sama jedinica bila dalje od svoje formacije. Jedinice u bici, u prelazu rezervnog sastava i formacije sa nepoznatim položajem se izostavljaju. Primjena je jedna radnja (REQ-SW-1360) i mijenja samo pripadnost, ne i položaj. Kada vojska ima divizije, ista provjera važi i za brigade.
+
+.. sreq:: Stablo organizacije vojske sa premještanjem i prikazom preko cijelog ekrana
+   :id: REQ-SW-1370
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1361, REQ-SW-1360
+
+   Issue-i #951, #892 i #1019. Dopuna REQ-SW-1361. Raspored prvo otvara Stablo: vojska i Rezerva na vrhu, ispod njih vidovi, formacije i jedinice, složene ispod svoje formacije. Stara adresa šeme (\ ``?layout=chart``\ ) vodi na Stablo. Prekidač vida prikazuje cijelu vojsku, samo Kopnenu vojsku ili samo RV i PVO; pretraga i filteri iznad stabla ističu pogotke. Kartica nosi samo simbol, naziv, popunu, broj jedinica formacije i oznaku kada nešto traži pažnju (u bici, slaba popuna, prazna formacija, istrošena oprema, na putu, 120 km ili više od formacije). Rezervni sastav pokazuje katanac na simbolu. Svi ostali brojevi (naoružanje, manjak, poeni, ljudi, grad, udaljenost, raspon, elitnost i kategorije sa naručenim) su u okviru koji se otvara kada pokazivač zastane na kartici, a pritisak na karticu ga zatvara. Hijerarhija se mijenja u samom stablu. Prevlačenje kartice, ili cijelog izbora, na formaciju ga premješta; cijeli stupac formacije je cilj. Kartica vojske prima na vrh vojske, a mjesto „+“ pravi novu formaciju od prevučenih ili izabranih grupa. Tokom prevlačenja su istaknuta samo mjesta koja po pravilima REQ-SW-1360 mogu primiti izbor, a uz ivicu vidnog polja stablo se samo pomjera. Klik bira, Ctrl dodaje, Shift bira niz, dvoklik otvara naoružanje, a desni klik vodi na radnje. Grane se skupljaju pojedinačno ili sve odjednom; skupljena formacija pokazuje simbole jedinica. Dugme „Cijeli ekran“ otvara alate i stablo preko cijele igre, iznad traka igre. Tada jedan red na dnu nosi izbor: premještanje u drugu ili novu formaciju i sve radnje jednog čvora. Isto dugme ili Esc vraća stablo uz radnje, prije menija pauze; otvoren prozor se zatvara prvi. Izbor, skupljene grane i položaj stabla se pri tome ne gube. Slova su najmanje 13 px, a vojska koja ne staje u širinu pomjera se unutar stabla, bez skrola stranice.
+
+.. sreq:: Čitljiva kartica Naoružanje u dosijeu vojske
+   :id: REQ-SW-1371
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1302, REQ-SW-1435
+
+   Issue #951. Dopuna REQ-SW-1302. Putanja do izabranog čvora je naslov ploče: nadređene grupe su veze, a izabrani čvor je naslov. Stablo jedinica ima kolone Popuna i Komada umjesto tačaka i legende. Tabela naoružanja se pomjera unutar ploče, pa filteri i zaglavlje ostaju vidljivi. Popuna sa manjkom se ni ovdje ne zaokružuje na 100%, u stablu i u traci formacije, pa je broj isti kao u Rasporedu i Pregledu. Nalaz, tabelu kategorija i redoslijed jedinica određuje REQ-SW-1435.
+
+.. sreq:: Ugovori i naredni potezi na kartici Nabavke
+   :id: REQ-SW-1372
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1302
+
+   Issue #951. Dopuna REQ-SW-1302. Nabavke imaju dvije ploče. Lijevo je registar ugovora (aktivni / završeni i otkazani) sa zbirom, količinom koja stiže, sljedećom isporukom, ratom i stanjem. Desno je pregled narednih poteza: šta stiže i koliko se plaća u svakom od njih. Izbor ugovora u registru ili u pregledu otvara njegov dosije na istom mjestu, sa svim dosadašnjim radnjama (rate, aneks, otkazivanje), a „Zatvori“ vraća pregled. Izbor se čuva u adresi.
+
+.. sreq:: Tri gotova stila AI generala
+   :id: REQ-SW-1373
+   :status: In Review
+   :refines: REQ-013
+
+   Issue-i #916 i #951. General ima tri stila: Štedljivo, Uravnoteženo i Borbeno. Svaki zadaje svih osam opcija i njihove parametre u dozvoljenim granicama; Uravnoteženo su podrazumijevane vrijednosti. Prije primjene igrač vidi šta se mijenja: koje se opcije uključuju ili isključuju i koji parametri dobijaju drugu vrijednost. Stanje koje ne odgovara nijednom stilu piše „Prilagođeno“, a „Isključi sve“ gasi opcije i čuva njihove parametre. Opcije se i dalje podešavaju pojedinačno: lista lijevo, a desno sljedeći potez, prošli potez i parametri izabrane opcije. \ ``POST /api/simulations/:id/states/:stateId/mandates/:post/options``\  čuva više opcija u jednoj transakciji; greška u jednoj ne mijenja nijednu, a prazan spisak i ista opcija dva puta se odbijaju. Prava su ista kao za jednu opciju.
+
+.. sreq:: Stvarni manjak kao odluka na Pregledu vojske
+   :id: REQ-SW-1374
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1302, REQ-SW-1431
+
+   Issue-i #930, #951 i #1018. Dopuna REQ-SW-1302. Pregled na ploči „Šta mi fali“ (REQ-SW-1431) navodi svaku kategoriju u kojoj nešto fali, najveći stvarni manjak prvi, sa brojem jedinica i već pokrivenim dijelom. Dugme „Naruči N“ otvara Nabavku sa izabranom vojskom i kategorijom; samo prva stavka je glavna radnja ploče. Popuna vojske kojoj nešto fali ne prikazuje se kao 100%.
+
+.. sreq:: Karta formacija u Rasporedu vojske
+   :id: REQ-SW-1375
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1361, REQ-SW-1432, REQ-SW-1417
+
+   Issue-i #962, #1019 i #1020. Dopuna REQ-SW-1361. Raspored ima prikaz Karta (\ ``?layout=map``\ ) preko cijele površine. Svaka formacija ima svoju boju i naziv na teritoriji koju stvarno drži (REQ-SW-1432). Kopno i avijacija pokrivaju istu teritoriju, pa Karta uvijek prikazuje jedan vid vojske i nema izbor „Sve“; Stablo i Spisak ga imaju. Pogoci pretrage i filtera dobijaju žuti okvir. Izbor ističe svoju formaciju, a ostale stišava. Dok ništa nije izabrano, ploča desno je spisak formacija, sa istom bojom uz one čiji je prostor na karti, brojem podređenih, rasponom i brojem onih koji su daleko (120 km i više). Izabrana formacija pokazuje svoje jedinice sa gradom i udaljenošću. U spisku uz izbor svaka formacija koja ga može primiti nudi „Prebaci ovdje“, a jedinica se može i prevući na formaciju. Sve radnje za izbor su na Karti (REQ-SW-1417). Stablo nema malu kartu, a „Prikaži na karti“ iz njega otvara Kartu na izboru. Bez mape partije prebacivanje i dalje radi.
+
+.. sreq:: Reorganizacija vojske po teritoriji sa ishodom prije primjene
+   :id: REQ-SW-1376
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1362, REQ-SW-1432
+
+   Issue-i #962 i #1019. Dopuna REQ-SW-1362. Reorganizacija se otvara iz spiska formacija na Karti, gdje već piše najbolji ishod. Nudi tri načina i za svaki piše broj izmjena i koliko jedinica je daleko od svoje formacije prije i poslije. „Male izmjene“ su prijedlog iz REQ-SW-1362. „Novi sastav“ iznova dijeli sve jedinice istog vida i roda na postojeće formacije: 2–4 podređena, najmanja ukupna udaljenost, što manje dalekih i što manje prelazaka; isti sastav uvijek daje isti prijedlog, a ukupni dobitak manji od 25 km se ne predlaže. Pojedina jedinica tu smije završiti nešto dalje, ali podjela po kojoj bi premještena jedinica ostala daleko i dalje nego prije bira se samo ako bolje nema. „Premještanje“ ne mijenja sastav: svaka daleka jedinica dobija naređenje za najbliži svoj slobodan grad do 90 km od sredine formacije, svaka u drugi grad. Rezervni sastav, jedinice u bici i one koje su već na putu ne dobijaju novo naređenje. Izabrani način se vidi na karti: strelice pokazuju izmjene, a „Sada“ i „Poslije“ prostor koji bi formacije stvarno držale (REQ-SW-1432). „Po formacijama“ pokazuje broj, raspon i daleke prije i poslije. Svaka stavka se može skinuti, a brojevi važe samo za prihvaćene. Ništa se ne mijenja prije potvrde. Kada vojska ima divizije, prva dva načina važe i za brigade.
+
+.. sreq:: Prostor koji formacija drži i raspored jedinica po njemu
+   :id: REQ-SW-1377
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1375, REQ-SW-1433, REQ-SW-1432, REQ-SW-1360, REQ-SW-1434
+
+   Issue-i #963, #1019, #1020, #1021 i #1022. Dopuna REQ-SW-1375. Izabranoj brigadi, diviziji ili armiji igrač na Karti zadaje prostor: „Zadaj prostor“, pa linija mišem oko prostora. Iz Stabla i Spiska ista radnja otvara Kartu i počinje crtanje. Računa se samo teritorija pod kontrolom njegove države. Prostor se dijeli odozgo nadolje na povezane dijelove srazmjerne broju jedinica: svaka brigada divizije dobija svoj dio, a svaka jedinica mjesto u dijelu svoje brigade. Dijelovi se dodjeljuju tako da ukupan put bude najmanji. Jedinica ide u grad blizu sredine svog dijela, pri čemu veći grad ima prednost, a bez grada u ratu na sredinu dijela, a u miru u zajednički grad (REQ-SW-1433). Jedinica koja je u svom dijelu, do 25 km od sredine, ostaje. Dvije jedinice iste brigade mijenjaju mjesta kada to skraćuje put. Rezervni sastav i avijacija idu samo u grad. Jedinica u bici ne dobija naređenje. Prije potvrde karta pokazuje dijelove i strelice, a ploča mjesto i put svake jedinice; jedna potvrda izdaje sva naređenja. Ponovljen raspored na mjestu ne pokreće nikoga. Zadati prostor je cilj: karta i dalje boji ono što formacija stvarno drži (REQ-SW-1432), pa se boja približava zadatoj liniji tek kako jedinice stižu. Prostor ostaje upisan uz formaciju (radnja \ ``area``\  u grupnom zahtjevu, REQ-SW-1360): vidi se isprekidanom linijom, uz broj jedinica koje su u njemu i na putu u njega, a „Rasporedi ponovo“ vraća ostale. Prostor zadat višoj formaciji poništava ranije prostore njenih podređenih; brigada kojoj se poslije zada svoj prostor zadržava ga i kada se divizija ponovo raspoređuje. Uklanjanje prostora ne pomjera jedinice. General koji ima ovlašćenje da pomjera jedinice ne mora poštovati prostor koji je igrač zadao. Prostor nastao pomjeranjem granice (REQ-SW-1434) čuva se kao spisak ćelija, pa susjedi nemaju ni rupu ni preklapanje. „Rasporedi ponovo“ za takav prostor vraća samo jedinice koje su van njega.
+
+.. sreq:: Dosije vojske koristi iste težine poena po zonama kao Pregled
+   :id: REQ-SW-1397
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-464, REQ-SW-487
+
+   Issue #926. Dopuna REQ-SW-464 i REQ-SW-487. \ ``resolveArmyZonePointsWeight``\  u \ ``shared/weapons/weaponPoints.js``\  dijeli iste težine kao \ ``armyPointsSql``\  (aktivne jedinice 1, rezervni sastav 0,6, Rezerva bez ljudstva 0). Dosije vojske (\ ``simulationArmyStructureReadRepository.js``\ ) računa \ ``points``\  po tim težinama, a ukupne poene uključujući Rezervu čuva u \ ``rawPoints``\ . \ ``ArmyVitals``\  prikazuje usklađene poene i objašnjava razliku sa Rezervom u podnaslovu i opisu.
+
+.. sreq:: Raspored vojske sa tri vrste izbora, kartom preko cijele površine i jednom pločom posla
+   :id: REQ-SW-1417
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1361, REQ-SW-1370, REQ-SW-1375, REQ-SW-1376, REQ-SW-1377
+
+   Issue #1019. Dopuna REQ-SW-1361, REQ-SW-1370, REQ-SW-1375, REQ-SW-1376 i REQ-SW-1377. Tri vrste izbora na kartici Raspored imaju tri izgleda i tri mjesta. Prikaz (Stablo, Karta, Spisak) su velike kartice sa simbolom i kratkim opisom. Vid vojske je prekidač uz naslov, koji kaže šta se gleda, koliko ima jedinica i koliko ih je daleko. Pretraga i filteri su iznad spiska na koji se odnose: iznad stabla, tabele, odnosno spiska formacija. Karta zauzima cijelu površinu ispod traka igre, a zaglavlje, ploča i alatke („Cijela vojska“, „Izbor“, „Jedinice“, „Gradovi“, nivo prostora i zum) stoje na njoj. Vojska se kadrira u dio karte koji ploča i zaglavlje ne pokrivaju. Desno je u svakom prikazu jedna ploča sa jednim poslom: cijela vojska ili spisak formacija, izbor, premještanje, nova formacija, prostor, reorganizacija ili ostale radnje. Nikad se ne prikazuju dva posla istovremeno. Naziv posla je na vrhu, a iznad njega povratak sa nazivom onoga na šta vraća; Esc vraća isti korak. Kada ništa nije izabrano, ploča kratko kaže šta se u tom prikazu može uraditi. Izbor ima tri glavne radnje: Premjesti, Zadaj prostor i Nova formacija. Zabranjena radnja ostaje vidljiva sa razlogom. „Još“ nosi ostale, svaku sa opisom ili razlogom zabrane: izmjenu, podgrupu, rezervni sastav, pretvaranje, drugu vojsku, modernizaciju, uzimanje od manje elitnih, prebacivanje iz Rezerve, grupisanje naoružanja, Naoružanje, Nabavke, glavnu mapu, raspuštanje i brisanje. Kretanje i popuna ostaju u ploči izbora. Nijedan podatak ni radnja nije izgubljen. Izbor jedinica, pretraga, filter i vid vojske ostaju isti pri prelasku između Stabla, Karte i Spiska. Običan klik na jedinicu vodi na njen izbor, a Ctrl dopunjava izbor i ostavlja otvoren započeti posao.
+
+.. sreq:: Pregled vojske u tri pitanja
+   :id: REQ-SW-1431
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1302, REQ-SW-1336, REQ-SW-1339, REQ-SW-1374, REQ-SW-1462
+
+   Issue #1018. Dopuna REQ-SW-1302, REQ-SW-1336, REQ-SW-1339 i REQ-SW-1374. Pregled ima tri ploče i ništa van njih. „Koga imam“ pokazuje broj jedinica i ljudi, koliko je ljudi u aktivnom, a koliko u rezervnom sastavu (zajedno su uvijek ukupno ljudstvo) i broj jedinica i ljudi po vrsti: pješadijske, motorizovane, mehanizovane, oklopne, artiljerijske, PVO, avijacija, helikopterske i specijalne. Vrste kojih nema stoje u jednom redu. „Šta mi fali“ za svaku kategoriju sa manjkom pokazuje samo „Ima“ (cijela vojska sa Rezervom), „Treba“ (po formaciji) i „Stvarno fali“, uz traku popunjenosti i jedno dugme. Dok Rezerva ima komade koje odmah može dati, dugme je „Popuni iz Rezerve“ i popunjava samo tu kategoriju; oprema u prevozu i jedinice koje mijenjaju sastav se ne računaju. Poslije toga je „Naruči N“, a kada je sve naručeno, dugmeta nema. „Stvarno fali“ je isti broj kao u Naoružanju i Nabavci. Najveći manjak je napisan uz naslov, a kategorije bez manjka i one koje jedinice ne traže stoje u po jednom redu. „Koliko vrijedi i košta“ pokazuje borbene poene, odnos KoV prema RV i PVO i trošak po potezu. Klik na trošak otvara od čega se sastoji i spremnost sa pravilima održavanja. Broj jedinica ispod 70% popune i broj serija opreme za obnovu (stanje ispod 70% ili 20 godina bez modernizacije) stoje u dnu svoje ploče samo kada postoje. Prvi otvara Raspored → Spisak poredan od najslabije jedinice, a drugi Naoružanje sa uključenim izborom „Za obnovu“. Klik na zaglavlje kolone Spiska reda jedinice, drugi klik okreće redoslijed, a treći vraća formacije; Spisak ima i kolone Komada i Poeni. Poeni i udio po kategoriji su na trećoj ploči (REQ-SW-1462), broj tipova i udio sa naručenim u Naoružanju cijele vojske, a ugovori na kartici Nabavke.
+
+.. sreq:: Karta vojske pokazuje stvarni prostor brigada, divizija ili armija
+   :id: REQ-SW-1432
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1375, REQ-SW-1246, REQ-SW-1377
+
+   Issue #1020. Dopuna REQ-SW-1375 i REQ-SW-1246. Karta u Rasporedu boji teritoriju koju svaka formacija stvarno drži, po istom računu kao zona odgovornosti na glavnoj mapi, pa je prostor iste formacije isti na obje mape. Prostor uvijek prati položaj bataljona: kada ih igrač ili general pomjeri sa glavne mape, mijenja se prostor brigade i svih viših formacija. Prostor koji je igrač zadao (REQ-SW-1377) je cilj i crta se samo isprekidanom linijom. Uz kartu se bira nivo: Brigade, Divizije ili Armije, a nude se samo nivoi koje vojska ima. Izbor nivoa se pamti. Prostori jednog nivoa pokrivaju cijelu teritoriju bez preklapanja; vojska konfederacije pokriva teritoriju članica. Formacija koja ispod sebe nema izabrani nivo prikazuje se kao cjelina. Kopnene formacije, avijacija i PVO imaju svaka svoju podjelu i nikad nisu zajedno na karti; kada vid vojske ima više njih, bira se jedna. Bataljoni van formacija izabranog nivoa su izbrojani uz izbor nivoa („Van brigada 2“); klik ih bira, a na karti imaju isprekidanu traku. Klik na teritoriju bira njenu formaciju. Izabrana divizija ili armija dobija obris i u njemu prostore svojih podređenih, a ploča izbora kaže koliko km² drži i kojoj formaciji pripada. Susjedne formacije nemaju istu boju, a boja se ne mijenja sa izborom. Karta bez izbora pokazuje samo teritorije i nazive: nema linija pripadnosti, boja pod oznakama ni oznaka jedinica. Oznake se pojavljuju za izabranu formaciju, pogotke filtera i pretrage, jedinice iz prijedloga i dok se bira cilj naređenja, a „Jedinice“ prikazuje sve i pamti izbor. Linije i strelice kretanja ostaju. Naziv države ispod prostora prelazi u oblačić uz pokazivač. Pomjeranje karte sa 60 i više jedinica ne crta prostore ponovo.
+
+.. sreq:: U miru raspored vodi bataljone u gradove, a u malom prostoru više njih dijeli grad
+   :id: REQ-SW-1433
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1377, REQ-SW-530
+
+   Issue #1022. Dopuna REQ-SW-1377. Država je u miru kada ni ona ni njena konfederacija nema neprijatelja, a UN kada nema mandat protiv nekoga; isto pravilo koristi general (REQ-SW-530). Prijedlog rasporeda po prostoru u miru svakom bataljonu daje grad. Redom: slobodan grad u svom dijelu, slobodan grad u prostoru svoje brigade, pa grad u tom prostoru koji već drži neko drugi. Pri dijeljenju veći grad prima više bataljona. Grad u kojem stoji ili u koji ide jedinica druge formacije nije slobodan. Bez grada u prostoru bataljon ide u najbliži svoj grad, uz upozorenje. Avijacija koja je u vazduhoplovnoj bazi u tom prostoru ostaje u njoj. Na teren ne ide niko dok država ima grad. Prijedlog uz jedinicu piše da dijeli grad, a ispod spiska koji grad se dijeli, koliko jedinica je u njemu i zašto. Isti prostor uvijek daje isti prijedlog, a ponovljen raspored na mjestu ne pokreće nikoga, ni u miru ni u ratu. Ručno naređenje na teren je u miru dozvoljeno i ne traži potvrdu. Raspored tada samo napominje koliko je bataljona aktivnog sastava van grada i koji su im gradovi najbliži, a jedno dugme ih šalje tamo; pri izboru blizine zauzet grad vrijedi kao dalji. Napomena je u ploči cijele vojske, u spisku formacija na Karti i uz izabrane jedinice. Ne broji jedinice u bici, gerilu, rezervni sastav, avijaciju, jedinice kod saveznika ni one koje već idu u grad. U ratu nema napomene, a bataljon bez slobodnog grada drži sredinu svog dijela.
+
+.. sreq:: Pomjeranje granice između dvije formacije mišem, uz prijedlog rasporeda
+   :id: REQ-SW-1434
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1377, REQ-SW-1432, REQ-SW-1433
+
+   Issue #1021. Dopuna REQ-SW-1377, REQ-SW-1432 i REQ-SW-1433. Na Karti u Rasporedu igrač mišem hvata granicu između dvije brigade, divizije ili armije i pomjera je. Ne ulazi u poseban način rada: uz granicu se pojave istaknuta linija i ručka, a klik bez pomjeranja i dalje bira formaciju. Granica se savija za mišem, najviše na mjestu gdje je uhvaćena. Što jedna formacija dobije, susjedna gubi, a ostale se ne mijenjaju, pa nema preklapanja ni ničije teritorije. Komad koji pomjeranje odsiječe prelazi susjedu, a ostrvo ostaje svojoj formaciji. Granica ne izlazi van teritorije države. Formacija uvijek zadržava bar onoliko ćelija koliko ima jedinica; granica tada stane, a poruka kaže zbog koje. Polazi se od zadatih prostora, a gdje ih nema od stvarnih. Dok se granica pomjera, karta odmah pokazuje novu podjelu i strelice jedinica koje bi krenule, a ploča „Nove granice“ koliko km² ko dobija ili gubi, ko kreće, odakle i kuda i koliko daleko. Pomjera se što manje jedinica: ko je u novom prostoru svoje formacije ostaje, ostali idu u najbliži slobodan grad u njemu. Još najviše dvije jedinice kreću kada bi veći dio dobijenog prostora i dalje držao susjed. U miru važi REQ-SW-1433: niko ne ide na teren. Jedinica u bici, u prinudnom povlačenju ili van komande igrača ostaje, a ploča kaže zašto; kaže i ko ne može stići. Ako formacije ni poslije kretanja neće držati bar 90% novih prostora, ploča to kaže u procentima. Može se pomjeriti više granica zaredom. „Poništi“ i Esc vraćaju posljednju, a „Odustani“ sve. Ništa nije naređeno dok igrač ne potvrdi jednim dugmetom. Potvrda upisuje prostore i izdaje sva naređenja (radnja \ ``borders``\ : \ ``areas``\  i \ ``orders``\ ). Server ponovo provjerava da su sve formacije iz te vojske, da prostori nisu prazni, da su na teritoriji države i da se ne preklapaju, i da svaka jedinica može na svoje mjesto. Ako jedno ne prođe, ne upisuje se ništa. Kada se pomjeri granica brigade, mijenja se i zadati prostor njene divizije; pomjerena granica divizije briše ranije prostore ispod nje. Poslije potvrde karta i dalje boji ono što formacije stvarno drže. Novi prostor je isprekidan obris dok jedinice putuju na svoja mjesta, a boja mu se približava kako stižu. Ručna naređenja sa glavne mape uvijek su dozvoljena i mijenjaju stvarni prostor. General koji ima ovlašćenje da pomjera jedinice ne mora poštovati granice koje je igrač zadao.
+
+.. sreq:: Naoružanje vojske sa jasnim sljedećim korakom
+   :id: REQ-SW-1435
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-478, REQ-SW-483, REQ-SW-1335, REQ-SW-1371, REQ-SW-1431
+
+   Issue #1023. Dopuna REQ-SW-478, REQ-SW-483, REQ-SW-1335 i REQ-SW-1371 na Komandnom stolu. Iznad naoružanja izabrane jedinice, grupe ili cijele vojske stoji jedna rečenica nalaza i jedna glavna radnja, ovim redom: (1) nešto fali, a Rezerva to odmah može dati
+
+   - „Popuni iz Rezerve“; (2) Rezerva ima jače od onoga što jedinice imaju - „Zamijeni jačim“; (3) fali, a u Rezervi nema - „Naruči“, u Nabavku za tu kategoriju; (4) sve je popunjeno, već naručeno ili čeka promjenu sastava - rečenica bez dugmeta. Broj na dugmetu za popunu je broj komada za koje sada ima mjesta: oprema u prevozu i jedinice koje mijenjaju sastav ne ulaze, a puške koje stignu mogu otvoriti mjesto za još. Rezerva kaže koliko odmah može u jedinice i popunjava cijelu vojsku. Ispod je tabela kategorija: ima / treba, fali sa naručenim i stvarnim manjkom, najslabije i najjače naoružanje sa poenima po komadu, koliko ima u Rezervi, ima li tamo jačeg i dugme za sljedeći korak te kategorije. Brojevi manjka su isti kao na Pregledu (REQ-SW-1431) i u Nabavci. Naziv kategorije bira šta prikazuje tabela naoružanja ispod. „Zamijeni jačim“ prvo pokaže šta izlazi, šta ulazi, u koliko jedinica i koliko poena donosi, a mijenja tek na potvrdu. Prijedlog koristi isto pravilo kao server, pa su obećani poeni oni koje jedinice dobiju. Zahtjev može imati kategoriju (\ ``category``\ ), kao i popuna. Jedinica koja u kategoriji ima više od tablice preskače se, pa zamjena ostalih prolazi. Lijeva kolona ima redoslijed „Po sastavu“ i „Najslabije prve“. Drugi prikazuje samo jedinice, od najslabije popunjene, sa nadređenom grupom i brojem komada koji fale; jedinice bez propisane popune su na kraju. Izbor se pamti, a pretraga, Rezerva i prevlačenje naoružanja rade u oba. Poređenje dvije jedinice nije dio ekrana, po odluci vlasnika. Sve ranije radnje nad naoružanjem i jedinicom ostaju; formacija, ljudstvo i elitnost su u istom sklopivom dijelu.
+
+.. sreq:: Snaga po naoružanju na Pregledu vojske
+   :id: REQ-SW-1462
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1431, REQ-SW-1339
+
+   Issue #1081. Dopuna REQ-SW-1431 i REQ-SW-1339. Ploča „Koliko vrijedi i košta“ ispod odnosa vidova pokazuje svih sedam kategorija naoružanja (puške, oklopna vozila, artiljerija, tenkovi, PVO, helikopteri i avioni): koliko borbenih poena nose i koliki su procenat ukupnih poena. Računa se i oprema u Rezervi, pa je zbir isti kao u odnosu KoV prema RV i PVO, a brojevi su isti kao u tabeli kategorija u Naoružanju. Traka udjela nosi boju vida kojem kategorija pripada. Udio manji od jedan posto piše „<1%“, a kategorija koje vojska nema ostaje u tabeli sa crticom. Poeni naručenog naoružanja pišu uz poene samo kada postoje. Klik na naziv otvara Naoružanje sa tom kategorijom.
+
+.. sreq:: Brze radnje u Rasporedu prema prikazu
+   :id: REQ-SW-1469
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1417
+
+   Issue #1088. Dopuna REQ-SW-1417. Uz Stablo i Spisak brze radnje izbora su Premjesti, Nova formacija, U rezervni sastav odnosno Aktiviraj, Popuni, Modernizuj i, za jedan izabrani čvor, Izmijeni. Zadaj prostor, Kreni, Napadni i Garnizon tu ne stoje; položaj izbora ima vezu „Naređenja na karti“. Sastav se nudi samo u smjeru koji izbor može, a kod mješovitog izbora oba, sa brojem jedinica. Prelaz traži potvrdu i ima ista pravila kao ranije. Zabranjena radnja ima razlog. Radnja koja je među brzim se ne ponavlja u „Još“. Traka radnji uz stablo preko cijelog ekrana nudi sastav, popunu i modernizaciju i za više izabranih grupa.
+
+.. sreq:: Ploča izbora na Karti za naređenja
+   :id: REQ-SW-1470
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1417, REQ-SW-1436
+
+   Issue #1087. Dopuna REQ-SW-1417 i REQ-SW-1436. Na Karti ploča izbora počinje naređenjima (Kreni, Napadni, Garnizon i ostala), a red ispod njih uvijek kaže sljedeći korak: izaberi naređenje, pa klikni cilj na karti. Za garnizon i bazu grad se može izabrati i iz spiska poredanog po udaljenosti. Ispod su Premjesti, Zadaj prostor, Nova formacija i rezervni sastav. Popuna, elitnost i automatska popuna su na Karti pod „Još“ → „Popuna, elitnost i automatska popuna“. Spisak podređenih se ne ponavlja u ploči izbora, jer ga pokazuju Stablo, Spisak i spisak formacija na Karti.
+
+.. sreq:: Karta RV i PVO pokazuje prostor svake jedinice
+   :id: REQ-SW-1497
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1246, REQ-SW-1432
+
+   Issue #1118. Dopuna REQ-SW-1246 i REQ-SW-1432. U avijaciji i PVO prostor drži i jedinica koja nije ni u jednoj formaciji: PVO bataljoni i eskadrile stoje po gradovima i bazama, pa ih je malo u brigadama i pukovima. Takva jedinica dijeli teritoriju države sa formacijama svog roda, po istom računu i bez preklapanja, i ima svoju boju i naziv na karti. Samostalni PVO bataljon pripada PVO podjeli, a ne kopnenoj; PVO unutar kopnene formacije ostaje u njenom prostoru. U kopnenoj vojsci samostalni bataljon pored brigada i dalje nema svoj prostor. Izbor jedinice ili više jedinica istog roda prebacuje kartu na taj rod, pa se odmah vidi prostor izabranog PVO bataljona ili prostor brigade u kojoj je; miješan izbor ne mijenja prikaz. Uz „Avijacija“ i „PVO“ stoji koliko ih drži prostor. Prvi nivo se u RV i PVO zove „Pukovi i brigade“. Spisak „Formacije“ uz kartu navodi i jedinice bez formacije, sa bojom prostora i gradom u kojem su. Na glavnoj mapi klik na takvu jedinicu iscrtava njenu zonu odgovornosti, istu kao na karti vojske. Prostor se i dalje zadaje samo formaciji, pa se granica jedinice bez formacije ne pomjera mišem.

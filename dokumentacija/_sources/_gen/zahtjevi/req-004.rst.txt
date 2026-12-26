@@ -1,0 +1,113 @@
+REQ-004 · Pocetna stranica
+==========================
+
+.. req:: Pocetna stranica
+   :id: REQ-004
+   :status: In Review
+   :layout: zahtjev
+
+   Pocetna stranica treba da sadrzi:
+
+   - Naslov aplikacije
+
+   - Kratak opis aplikacije
+
+   - Dugme za kreiranje nove simulacije
+
+   - Dugme za pregled postojećih simulacija
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Pocetna stranica sa akcijama
+   :id: REQ-SW-003
+   :status: Finished
+   :refines: REQ-004
+
+   Implementirati pocetnu stranicu sa naslovom aplikacije, opisom, dugmetom za kreiranje nove simulacije i aktivnim dugmetom za pregled postojecih simulacija.
+
+.. sreq:: Pregled postojecih simulacija
+   :id: REQ-SW-008
+   :status: Finished
+   :refines: REQ-004
+
+   Implementirati stranicu pregleda postojecih simulacija sa listom sacuvanih zapisa, brojem drzava, akcijom za otvaranje pocetne stranice izabrane simulacije i akcijom za brisanje postojece simulacije uz potvrdu korisnika. Backend mora obezbediti DELETE /api/simulations/:simulationId i obrisati povezane podatke simulacije preko relacija u bazi.
+
+.. sreq:: Pocetna stranica kao glavni meni igre
+   :id: REQ-SW-569
+   :status: In Review
+   :refines: REQ-004
+   :pominje: REQ-SW-578, REQ-SW-234, REQ-SW-959, REQ-SW-003
+
+   Pocetna stranica (/) je glavni meni igre preko cijelog ekrana, bez zaglavlja aplikacije i bocnog menija (ruta / je van AppLayout-a). Pozadina je ukrasna animirana takticka mapa (heks mreza, teritorije, animirana linija fronta, strelice napada, jedinice, radar), sakrivena od citaca ekrana i bez animacija kada je ukljuceno prefers-reduced-motion. Lijevo je naslov ARMISKOP i vertikalni meni: "Nastavi" (samo kada postoji dostupna SP ili obicna MP partija; posljednja otvorena od tih partija u localStorage, inace najnovija dostupna SP ili obicna MP partija sa liste; detalj: ime, potez, datum, broj drzava), "Nova igra" (izbor moda), "Ucitaj partiju" (/simulations), "Mape" (REQ-SW-578), "Editor mapa" i "Podesavanja" (REQ-SW-234). Ljuska partije pamti samo uspjesno ucitan SP ili obicni MP, po identitetu i modu otvorene partije. Otvaranje GM ili GM multiplayer partije ne mijenja izbor za "Nastavi". Meni radi misem i tastaturom: strelice/W/S preskacu neaktivne stavke, Enter potvrdjuje, Esc vraca u glavni meni. "Nova igra" prikazuje SP i obicni MP kao prve, aktivne plocice sa oznakom "Beta". GM i GM multiplayer su manje, neaktivne plocice ispod njih, sa oznakom "Uskoro". Samo aktivni modovi vode na /simulations/new?mode=<mod>. Desno je brifing partije koju nudi "Nastavi" ili poruka da nastavak nije dostupan. U podnozju su verzija i precice tastature. Stare GM partije i njihove oznake ostaju u redovnom spisku sacuvanih partija. GET /api/simulations vraca i currentYear, currentMonth i turnNumber. Raspored u Atlasu, mirnu pozadinu, pregled posljednje partije i smanjeno kretanje uredjuje REQ-SW-959. Na uskom ekranu meni i brifing idu jedan ispod drugog, a plocice modova u 2 pa 1 kolonu. Dopuna REQ-SW-003.
+
+.. sreq:: Glavni meni, podešavanja i pregled posljednje partije u Atlasu
+   :id: REQ-SW-959
+   :status: In Review
+   :refines: REQ-004
+   :pominje: REQ-SW-569, REQ-SW-578, REQ-SW-1091, REQ-SW-1132, REQ-SW-954, REQ-SW-1309
+
+   Issue #482 (epik #466). Dopuna REQ-SW-569 za varijantu Atlas; kod razlike važi ovaj zahtjev. Lijevo je naslov ARMISKOP sa podnaslovom "Vojno-politička strategija", zatim glavne radnje "Nastavi" (samo kada postoji dostupna SP ili obična MP partija, pravilo iz REQ-SW-569 i pauziranja GM-a), "Nova igra" i "Učitaj partiju". Ispod linije je mirniji red sekundarnih alata "Scenariji" (ekran kataloga mapa, REQ-SW-578), "Editor mapa" i "Podešavanja" (stavke sa tier 'secondary' u istom navu i istom redoslijedu tastature: strelice/W/S, Enter, Esc). Desno je jedan glavni panel (GamePanel main) po stanju liste partija iz postojećeg GET /api/simulations, bez novog API-ja (utils/mainMenuBriefing.js): učitavanje; greška ("Spisak partija nije učitan" sa "Pokušaj ponovo" bez sklanjanja menija i putem do "Učitaj partiju"); prvi ulazak bez partija ("Prva partija" i "Nova igra" kao prva izabrana stavka); samo GM partije (broj pauziranih GM partija i put do "Učitaj partiju", bez "Nastavi"); posljednja SP/MP partija sa stvarnim imenom, modom, mapom, potezom, datumom, brojem država i vremenom igranja, u MP-u "Nastavljaš kao <igrač>" (zapamćeno sjedište) ili "Igrača biraš pri ulasku", i radnjom "Nastavi partiju". Pozadina je mirna karta (heks mreža, teritorije, granica, gradovi) bez animacija, jedinica, radara i linija skeniranja. Podešavanja (glavni meni i meni pauze, ista komponenta SettingsScreen) nude paletu boja "Boje: Standardne/Roza" i prečice (REQ-SW-1091). Opcija "Kretanje" je uklonjena odlukom vlasnika (#625) i raniji zapis se ne čita; animacije gasi samo sistemski izbor prefers-reduced-motion (REQ-SW-1132). Meni pauze zadržava stavke i "Promijeni igrača" (REQ-SW-954). Pločice menija (.mm-tile) više nemaju zasječen ugao (clip-path): miran okvir --ui-line i površina --ui-surface, izabrana --ui-selection i --ui-surface-selected. Boje samo kroz --ui-\* tokene; tekst menija, podešavanja i menija pauze ima dijakritike. Rute, data-tour ciljevi i ovlašćenja SP/MP/GM se ne mijenjaju. Prikaz na Komandnom stolu prati REQ-SW-1309.
+
+.. sreq:: Biblioteka sačuvanih partija i katalog scenarija u rasporedu lista–pregled
+   :id: REQ-SW-960
+   :status: In Review
+   :refines: REQ-004
+   :pominje: REQ-SW-584, REQ-SW-578, REQ-SW-585, REQ-SW-605, REQ-SW-1309
+
+   Issue #481 (epik #466). Dopuna REQ-SW-584 (ekran "Učitaj partiju"), REQ-SW-578, REQ-SW-585 i REQ-SW-605 (katalog "Scenariji") za varijantu Atlas; kod razlike važi ovaj zahtjev. Oba ekrana glavnog menija imaju isti raspored (LibraryLayout): zaglavlje sa "‹ Nazad", naslovom i kratkim opisom, spisak lijevo i jedan glavni panel (GamePanel main) desno sa izabranom stavkom. Na ekranima biblioteke naslov ARMISKOP je sveden u jedan red. Biblioteka: SP, obična MP i sačuvane GM partije su na istom spisku (posljednje igrane na vrhu), svaka sa imenom (dugo ime se skraćuje, puno je u title i u pregledu), oznakom moda (Chip u boji moda), potezom, datumom i vremenom igranja. Pregled izabrane partije prikazuje kartu ili neutralan pregled iste veličine, naziv, mod, mapu, potez, datum, broj država, ulogu kad je poznata ("Igrač <ime>" za SP i MP sa zapamćenim sjedištem, "Igrača biraš pri ulasku" za MP bez sjedišta, "Game master · sve države" u GM-u) i igrače MP partije. Karta je početna karta scenarija: partija pamti samo ime mape (mapName), pa se ona traži u katalogu GET /api/maps po imenu ili id-u; bez pogotka (obrisana moja mapa, stari zapis) pregled je neutralan sa imenom mape. Glavna radnja vodi u postojeći tok /simulations/:id: "Nastavi" (SP), "Nastavi kao <igrač>" (zapamćeno sjedište) ili "Uđi u partiju" (MP bez sjedišta i GM; izbor igrača ostaje u partiji). GM partije imaju napomenu da je razvoj GM modova pauziran, a otvaraju se kao i ranije. "Obriši partiju" je odvojena radnja sa potvrdom (ConfirmDialog). Katalog "Scenariji": ugrađeni scenariji i moje mape na spisku (izvor "Ugrađena"/"Moja" i broj država, oznake "Uskoro" i "Ne može u partiju"); pregled sa kartom (nedostupan scenarij je posivljen sa oznakom "Uskoro"), opisom, brojem država i teritorija, igračima, početnom godinom i veličinom. "Pokreni" otvara čarobnjak nove igre sa odabranom mapom (/simulations/new?map=<id>); scenarij u pripremi ili sa problemom šablona (startProblem) ima neaktivno "Pokreni" i razlog u tekstu. Editor mapa ostaje dostupan iz kataloga ("Nova mapa" u zaglavlju, "Uredi" / "Uredi kao novu" uz izabranu mapu), kao i "Dupliraj" i "Obriši mapu" (samo moja, uz potvrdu). Nedostupni scenariji se mogu izabrati da bi se vidio razlog. Kada šablon mape ne stigne ili nema podataka za crtanje, pregled kaže "Pregled karte nije dostupan" umjesto beskonačnog učitavanja (i u čarobnjaku). Tastatura: strelice (i W/S) biraju stavku, Enter ili dvoklik otvara (partiju, odnosno čarobnjak), Delete traži potvrdu brisanja izabrane partije ili moje mape, Esc vraća u glavni meni (ne dok je potvrda otvorena). Učitavanje, greška sa "Pokušaj ponovo" i prazno stanje ("Još nema sačuvanih partija" sa "Nova igra"; prazan katalog sa "Nova mapa") idu kroz ViewState. Brzina: karta pregleda (šablon i raspored u workeru) se traži samo za izabranu stavku i tek kad se izbor zadrži (oko 220 ms), a katalog za kartu biblioteke se traži poslije spiska partija i njegov pad ne smeta biblioteci. Bez novog API-ja i izmjena backenda. Boje samo kroz --ui-\* tokene (političke boje karte ostaju iz scenarija), tekst ovih ekrana ima dijakritike. Rute /simulations i /maps, /maps/new i /maps/:id/edit se ne mijenjaju. Prikaz na Komandnom stolu prati REQ-SW-1309.
+
+.. sreq:: Potvrda brisanja zaustavlja prečice biblioteke i vraća fokus na pravo mjesto
+   :id: REQ-SW-1186
+   :status: In Review
+   :refines: REQ-004
+   :pominje: REQ-SW-960, REQ-SW-569
+
+   Issue #559 (dopuna REQ-SW-960 i REQ-SW-569). Dok je otvorena potvrda brisanja partije ili moje mape, prečice spiska (strelice, W/S, Enter, Delete, Esc u meni) ne rade: izbor ostaje na stavci iz potvrde, a fokus u potvrdi, gdje rade Tab, Enter i Esc. Spisak ne uzima fokus ni kad se podaci osvježe ispod otvorene potvrde. Odustajanje i neuspjelo brisanje vraćaju fokus pokretaču (redu sa kog je pritisnut Delete ili dugmetu brisanja). Poslije uspješnog brisanja fokus i izbor idu na red koji je zauzeo mjesto obrisanog, a kad je obrisan posljednji red na prethodni, nikad na dugme brisanja sljedeće stavke. Kad spisak ostane prazan, fokus ide na njegovu radnju ("Nova igra", odnosno "Nova mapa"). Glavni meni, podešavanja, meni pauze, način igre i korak "Scenarij" nemaju prozor preko menija, a izbor igrača zaustavlja prečice na isti način (isPaused), pa se njihovo ponašanje ne mijenja.
+
+.. sreq:: Čarobnjak nove igre za samostalni i mrežni tok u Atlasu
+   :id: REQ-SW-961
+   :status: In Review
+   :refines: REQ-004
+   :pominje: REQ-SW-579, REQ-SW-605, REQ-SW-612, REQ-SW-960, REQ-SW-1309
+
+   Issue #479 (epik #466). Dopuna REQ-SW-579, REQ-SW-605 i REQ-SW-612 za varijantu Atlas; kod razlike važi ovaj zahtjev. /simulations/new ima korake "Način igre → Scenarij → Države → Pregled" (oznaka koraka i traka sa završenim koracima označenim kvačicom). Način igre: glavne kartice "Samostalna igra" (1 igrač) i "Mrežna igra" (2–8 igrača), svaka sa jednom rečenicom o razlici i oznakom "Beta"; ispod su neaktivni "GM" i "GM multiplayer" sa "Uskoro". Isti nazivi modova važe svuda gdje se mod prikazuje (glavni meni, biblioteka, HUD). ?mode= preskače izbor samo za samostalnu ili mrežnu igru; pauziran GM ili nepoznata vrijednost otvaraju izbor uz poruku koja kaže zašto ("je pauziran" / "ne postoji") i nikad ne biraju GM. Ulaz iz kataloga (?map=, REQ-SW-960) i obična nova igra koriste isti izbor načina igre; izabrani scenarij iz kataloga je naveden ispod koraka i njegov korak se preskače. Scenarij: raspored lista–pregled kao u katalogu (karta samo za izabranu stavku, opis, činjenice, razlog za nedostupan scenarij), "Izaberi scenarij" (Enter ili dvoklik); scenarij u pripremi ili sa problemom šablona ne vodi dalje. Države: samostalna igra ("Izaberi državu koju ćeš voditi") bira jednu državu, konfederaciju ili republiku; mrežna igra ("Dodijeli države igračima") zadržava postojeće uređivanje igrača (ime u FormField, boja, dodavanje i uklanjanje) i dodjelu država, gdje se država bez igrača zove "Vlada države". Budžet države se na kartici prikazuje samo kad ga šablon zadaje. Važeći unos ostaje pri povratku kroz korake: ponovni izbor istog načina igre ili istog scenarija ne briše igrače, dodjelu, ime ni godinu. Promjena scenarija prenosi izbor po imenu države; kad raniji izbor ne postoji u novom scenariju, korak "Države" to objašnjava poimence (i koju je državu igra izabrala umjesto nje). Ime partije i godina prate scenarij samo dok ih igrač nije sam promijenio. Promjena načina igre zadržava igrače koliko mod dozvoljava, vraća dodjelu na početnu i to kaže. Pregled: ime partije i početna godina u FormField-u, a sažetak (jedini glavni panel) prikazuje isti naziv (prazno ime postaje ime scenarija), početnu godinu, način igre, scenarij i dodjelu (samostalna: "Tvoja država"; mrežna: igrač i njegove države) kao zahtjev POST /api/simulations. Postojeća validacija i poruke grešaka ostaju; greška polja (ime igrača, početna godina) stoji uz polje, a neuspjelo "Dalje" ili "Kreiraj partiju" fokusira prvo neispravno polje (za dodjelu država prvu kontrolu dodjele). "Kreiraj partiju" koristi busy stanje. Bez novog API-ja i izmjena backenda. Boje samo kroz --ui-\* tokene (boje država i igrača ostaju iz podataka), tekst čarobnjaka ima dijakritike. Ruta, prečice (Enter dalje, Esc nazad, strelice na izboru) i ovlašćenja SP/MP/GM se ne mijenjaju. Prikaz na Komandnom stolu prati REQ-SW-1309.
+
+.. sreq:: U čarobnjaku nove igre važi samo odgovor za trenutni izbor scenarija
+   :id: REQ-SW-1185
+   :status: In Review
+   :refines: REQ-004
+   :pominje: REQ-SW-579, REQ-SW-961
+
+   Issue #558 (dopuna REQ-SW-579 i REQ-SW-961). Na koraku "Scenarij" šablon izabranog scenarija se učitava poslije izbora. Samo odgovor za posljednji izabrani scenarij smije postaviti šablon i pomjeriti korak, i to jednom: izbor drugog scenarija, "‹ Nazad" ili Esc poništavaju raniji izbor, pa se njegov zakašnjeli odgovor i njegova greška odbacuju. Ponovni izbor scenarija koji se već otvara ne šalje novi zahtjev, a novi pokušaj sklanja raniju grešku. Dok se scenarij otvara (openingId), njegov red na spisku ima oznaku "Otvara se…", pregled kaže "Otvara se scenarij „<ime>“…" i kad je na spisku izabran drugi scenarij, a dugme izbora je u stanju "Otvaranje…". Spisak ostaje upotrebljiv. Ulaz iz kataloga (?map=) nije izbor na ovom koraku: njegovo učitavanje ostaje važeće i kad se igrač vrati na način igre. Bez izmjena API-ja i backenda.
+
+.. sreq:: Povratak je onemogućen dok se nova partija kreira
+   :id: REQ-SW-1210
+   :status: In Review
+   :refines: REQ-004
+   :pominje: REQ-SW-579, REQ-SW-961
+
+   Issue #583 (dopuna REQ-SW-579 i REQ-SW-961). Kreiranje partije se ne može opozvati, pa dok zahtjev "Kreiraj partiju" traje (dugme "Kreiranje…") dugme "‹ Nazad" je onemogućeno uz objašnjenje "Partija se kreira; povratak nije moguć dok se ne završi.", a Esc ne vraća korak. Uspjeh vodi u novu partiju (/simulations/:id). Neuspjeh prikazuje grešku i vraća mogućnost povratka. Ako igrač ipak napusti čarobnjak (npr. Nazad pregledača), kasni odgovor ga ne prebacuje u partiju. Bez izmjena API-ja i backenda.
+
+.. sreq:: Kontrola jednokarakternih prečica u Podešavanjima
+   :id: REQ-SW-1091
+   :status: In Review
+   :refines: REQ-004
+   :pominje: REQ-SW-572, REQ-SW-580, REQ-SW-621, REQ-SW-959
+
+   Issue #490 (epik #466). Dopuna REQ-SW-572, REQ-SW-580, REQ-SW-621 i REQ-SW-959. Ekran Podešavanja nudi izbor jednokarakternih prečica partije: "Jednim tasterom" (1–9, M, [, ] i razmak za kraj poteza), "Uz Shift" (Shift+1–9, Shift+M, Shift+[ / ], čitano iz event.code, bez razmaka za kraj poteza) ili "Isključene". Izbor se pamti u localStorage (armiskop.shortcuts) i odmah osvježava oznake u lijevoj navigaciji, tekst tutorijala i slušaoce tastature. Esc, Enter, strelice i Alt+broj ostaju aktivni u svakom izboru. Globalne prečice ne reaguju tokom unosa u polja, contenteditable, tekstualne ARIA uloge (textbox, searchbox, combobox, spinbutton) ni tokom IME sastavljanja.
+
+.. sreq:: Sačuvane partije i stari ključevi poslije migracije
+   :id: REQ-SW-1131
+   :status: In Review
+   :refines: REQ-004
+
+   Issue #491. Partija sačuvana prije migracije otvara se bez praznog ili pokvarenog ekrana. Stari URL parametri padaju na važeće vrijednosti: ?tab=education vodi na Narod, stari ?view= ekonomije (overview, income, expense, loans, upkeep, un, contributions) vodi na novu temu i knjigu, a nepoznat tab UN-a, ratova, statistike, ministarstva spoljnih poslova i vojske otvara podrazumijevani prikaz; rute /simulations/:id/economy i /simulations/:id/my-state ostaju. Zapisi u localStorage se normalizuju: pokazivač "Nastavi" na obrisanu ili GM partiju, prazan unos na listi ili neispravan broj pada na najnoviju partiju za igru; oštećen zapis tutorijala ili status nepoznat ovoj verziji (tutorialProgressUi.readProgress) znači da se tutorijal nudi kao za novu partiju; nepoznata tema ili kretanje znače Standardnu temu i puno kretanje. Pokriva savedGameCompatibilityUi.test.js.
+
+.. sreq:: Redoslijed scenarija stavlja spremne mape prve i sklapa „Uskoro“
+   :id: REQ-SW-1403
+   :status: In Review
+   :refines: REQ-004
+   :pominje: REQ-SW-960, REQ-SW-961
+
+   Issue #936. Dopuna REQ-SW-960 i REQ-SW-961. U katalogu „Scenariji“ (\ ``MapsScreen.jsx``\ ) i u čarobnjaku nove igre (\ ``WizardMapStep.jsx``\ ), \ ``groupScenariosByStatus``\  i \ ``buildScenarioItems``\  iz \ ``libraryUi.js``\  slažu mape redom: spremne (\ ``ready``\ ), moje mape koje traže dopunu (\ ``blocked``\ ) i „Uskoro“ (\ ``soon``\ ). Scenariji „Uskoro“ su na dnu spiska sklopljeni u jedan red sa brojem (\ ``ScenarioSoonToggle.jsx``\ ), pa je prvi izabrani scenarij spreman kad god takav postoji. Kad nijedan scenarij nije spreman, prikazuje se jasna poruka šta igrač može da uradi. Dupliranje bira novonastalu mapu po ID-u (\ ``useScenarioCatalog.js``\ ), a brisanje pogađa izabranu mapu po stvarnom ID-u.

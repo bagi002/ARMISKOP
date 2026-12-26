@@ -1,0 +1,13 @@
+REQ-026 · AI bot za upravljanje vojskom
+=======================================
+
+.. req:: AI bot za upravljanje vojskom
+   :id: REQ-026
+   :status: In Review
+   :layout: zahtjev
+
+   AI bot moze da se ukljuci ili iskljuci za sranicu svake vosjke pojedinacno Ai bot treba da mzoe da se nakonfigurise za svaku vojsku pojedinacno  AI bot mzoe da radi sledece stvari: - Da kupuje naoruzanje za vojsku - Da vodi racuna da razbacano anoruznaje grupise po tipu po grupama u okviru vojske, naprimer da nisu 2 tenak A u jednoj grupi dva u drugoj tako b vcec da koliko je moguce grupise po tipu ujedinici  - Da vodi racuna o modernizaciji naoruzanja u vojci - Da prebacuje zastarjelo naoruzanje iz vojske u rezervu - Da organziuje vosjku i anorazanje po ciljanom modelu AI botu ako je aktivan da bih nekom grupom upralvlajo treba za svaku grupu tipa jedinice definisati sledece stvari Definsiati samo za grupe tipa jedinica
+
+   - koliko poena grupa cilja da ima
+
+   - u psototcima koliko kog naoruzanja treba da ima u grupi i to po kategorijama naoruzanja, naprimer neka jedinica treba samo avione i helikopter i to 60 -40 %

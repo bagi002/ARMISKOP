@@ -1,0 +1,9 @@
+REQ-025 · Vojska saveza
+=======================
+
+.. req:: Vojska saveza
+   :id: REQ-025
+   :status: In Review
+   :layout: zahtjev
+
+   Vojska saveza

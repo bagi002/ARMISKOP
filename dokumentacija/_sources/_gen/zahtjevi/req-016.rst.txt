@@ -1,0 +1,39 @@
+REQ-016 · Kreiranje novog naoruzanja
+====================================
+
+.. req:: Kreiranje novog naoruzanja
+   :id: REQ-016
+   :status: In Review
+   :layout: zahtjev
+
+   Na stranici za kreiranje novog naoruzanja, korisnik treba da moze da:
+
+   - Unese naziv naoruzanja
+
+   - Odabere kategoriju naoruzanja
+
+   - Unese ATK (napadacka snaga)
+
+   - Unese DEF (odbrambena snaga)
+
+   - Unese HELTH (izdrzljivost)
+
+   - Unese CENA (cena na vojnom marketu) PArametri icena moraju biti pozitivni brojevi i u zavisnosti od aktegorije podlezu nekim ogranicenjima
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Modalni unos naoruzanja sa validacijama kategorije za rucni proizvod kompanije
+   :id: REQ-SW-014
+   :status: In Review
+   :refines: REQ-016
+   :pominje: REQ-SW-173, REQ-SW-092
+
+   Modal za unos naoruzanja (naziv, kategorija, ATK, DEF, HELTH) sa sekcijama forme i klizacima ciji su min/max/step ograniceni limitima izabrane kategorije koristi se za GM rucno dodavanje proizvoda kompaniji (REQ-SW-173), uz polje pocetne zalihe i izbor samo onih kategorija u kojima kompanija ima proizvodnu liniju. CENA (bazna vrednost) se automatski preracunava u realnom vremenu preko backend procene po REQ-SW-092, nije izmenjiva i koeficijenti se ne salju frontendu; zastareli odgovor procene ne sme zameniti rezultat za novije parametre. Backend validira opsege, ignorise poslatu cenu i vrednost ponovo izvodi iz parametara. Dugme "Kreiraj naoruzanje" na stranici marketa se uklanja.
+
+.. sreq:: GM uredjivanje kompanije i rucno dodavanje proizvoda
+   :id: REQ-SW-173
+   :status: In Review
+   :refines: REQ-016
+
+   GM u kartici Uredi menja naziv i stil oznaka kompanije, evidentira uplatu ili isplatu novca, koriguje slobodnu zalihu proizvoda i dodaje proizvod rucno (naziv, kategorija, ATK/DEF/HELTH u limitima kategorije; cena je izvedena iz statistika) uz obaveznu kategoriju u kojoj firma ima liniju i pocetnu kolicinu. Svaka izmena je GM intervencija u dnevniku i ledgeru, nije prodaja ni prihod i iskljucena je iz ucenja; potpisani ugovori i rezervisana roba se ne menjaju.

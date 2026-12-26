@@ -1,0 +1,183 @@
+REQ-035 · Drzava bez teritorije, ustanak i obnova drzave
+========================================================
+
+.. req:: Drzava bez teritorije, ustanak i obnova drzave
+   :id: REQ-035
+   :status: In Review
+   :layout: zahtjev
+
+   Drzava nikada ne nestaje. Drzava bez gradova nema posebnu oznaku; kada ponovo dobije grad, on automatski postaje glavni grad. Drzava koja nema nijednu celiju teritorije je vlada u egzilu, bez obzira na to da li rat traje, i tako ostaje bez vremenskog ogranicenja. Svaki stanovnik nacionalnosti vlade u egzilu, ma gde ziveo, placa drzavi u kojoj zivi 20% manje poreza, a tih 20% dobija vlada u egzilu (od poreza koji se stvarno naplati, posle kazne okupacije). Rat se automatski zavrsava kada sve drzave jedne strane ostanu bez teritorije, a zauzeta teritorija postaje zvanicna kao posle mira. Okupirana (nepriznata) teritorija ne donosi prihod od teritorije. Okupator nema kaznu okupacije za grad u kojem je vise od 50% stanovnika njegove nacionalnosti. Vlada u egzilu koja vise ne ucestvuje u aktivnom ratu moze besplatno pokrenuti ustanak svoje nacionalnosti u izabranoj drzavi: ustanak izbija istovremeno u svim gradovima te drzave u kojima je vise od 80% stanovnika te nacionalnosti; svaki takav grad sa malom kruznom teritorijom oko sebe (poluprecnik zavisi od broja stanovnika, ali je ogranicen) prelazi ustanickoj drzavi kao okupiran (nepriznat) do kraja rata, najveci oslobodjeni grad postaje glavni i automatski pocinje rat izmedju ustanicke drzave i te drzave. Novi ustanak je moguc tek kada se zavrsi rat. U mirovnom sporazumu svaki potpisnik moze traziti obnovu drzave bez teritorije na teritoriji koju bira na mapi iz zemlje strane koja ustupa; izabrane celije i gradovi postaju zvanicna teritorija obnovljene drzave, a njen najveci grad postaje glavni.
+
+Softverski zahtjevi
+-------------------
+
+.. sreq:: Bez kazne okupacije za grad sa vecinom nacionalnosti okupatora
+   :id: REQ-SW-215
+   :status: In Review
+   :refines: REQ-035
+   :pominje: REQ-SW-130
+
+   Kazna okupacije od 70% (REQ-SW-130) ne primenjuje se na okupiran grad u kojem je vise od 50% stanovnika titularne nacionalnosti drzave koja ga drzi (shared/economy OCCUPATION\_PENALTY\_EXEMPT\_SHARE = 0.5, isOccupationPenaltyApplied). Grad i dalje ostaje okupiran (oznaka, iseljavanje iz okupacije, ne moze biti rucno izabran za glavni grad), ali porez i profit fabrika idu okupatoru u punom iznosu. Isto pravilo vazi za procenu na stranicama grada i drzave, bruto prihod poteza (statistika, doprinos konfederaciji, UN taksa, danak) i stvarno knjizenje u budzet. API grada vraca occupationPenaltyExempt (true kada je grad okupiran a kazna se ne primenjuje); stranica grada tada umesto -70% prikazuje "bez kazne (vecina stanovnika je nacionalnosti okupatora)".
+
+.. sreq:: Okupirana teritorija ne donosi prihod od teritorije
+   :id: REQ-SW-216
+   :status: In Review
+   :refines: REQ-035
+
+   Prihod od teritorije (2 EUR po km2 po potezu, REQ-007) racuna se samo na priznatu teritoriju koju drzava drzi: od km2 drzave (territories) oduzima se broj celija koje drzava drzi, a zvanicno pripadaju drugoj drzavi (holders != officials), pomnozen velicinom celije. Okupirana teritorija ne donosi prihod ni okupatoru ni zvanicnom vlasniku dok se ne prizna (mir, kraj rata). Isti obracun koriste knjizenje u budzet pri potezu, bruto prihod poteza i procena na stranici drzave.
+
+.. sreq:: Vlada u egzilu i porez dijaspore
+   :id: REQ-SW-217
+   :status: In Review
+   :refines: REQ-035
+   :pominje: REQ-SW-130, REQ-SW-215, REQ-SW-642, REQ-SW-643, REQ-SW-697
+
+   Vlada u egzilu je drzava (ne konfederacija i ne UN) koja na mapi ne drzi nijednu celiju (holders). Stanje vazi bez obzira na rat, nema rok i drzava se nikad ne brise: zadrzava budzet, vojske i clanstva. U svakom gradu se, od poreza koji se stvarno naplati (posle kazne okupacije, REQ-SW-130 i REQ-SW-215), za svaku titularnu nacionalnost vlade u egzilu izdvaja 20% srazmerno udelu stanovnika te nacionalnosti u gradu (shared/economy EXILE\_DIASPORA\_TAX\_SHARE = 0.2, splitDiasporaTax). Taj iznos ne dobija drzava koja drzi grad, vec vlada u egzilu. Primer: porez grada 1.000 EUR, 30% stanovnika nacionalnosti vlade u egzilu: domacin 940 EUR, vlada u egzilu 60 EUR. Profit fabrika se ne deli. Isto pravilo vazi za procenu prihoda, bruto prihod poteza (novi izvor diasporaIncome, ulazi u grossIncome) i stvarno knjizenje u budzet pri potezu. Stranica drzave u raspodeli prihoda prikazuje izvor "Dijaspora" i vraca isExile; API grada vraca diasporaTaxIncome (deo poreza koji ide vladama u egzilu). Vlade u egzilu iste titularne nacionalnosti dijele taj iznos jednako. Broj stanovnika te nacionalnosti dalje zavisi od shema rodjenih gradova (REQ-SW-642). Ujedinjena drzava nije vlada u egzilu (REQ-SW-643). Porez dijaspore dolazi samo iz gradova drzave jurisdikcije vlade u egzilu (REQ-SW-697).
+
+.. sreq:: Automatski kraj rata kada strana ostane bez teritorije
+   :id: REQ-SW-218
+   :status: In Review
+   :refines: REQ-035
+   :pominje: REQ-SW-130
+
+   Na kraju obracuna bitaka svakog poteza, za svaki aktivan rat proverava se koliko celija na mapi drze aktivni ucesnici svake strane (konfederacija se racuna preko svojih clanica). Ako sve drzave jedne strane ne drze nijednu celiju, rat se zavrsava (completion\_reason territory\_lost, "Strana je ostala bez teritorije"; izlaz ucesnika territory\_lost): aktivne bitke se zatvaraju, a zauzeta teritorija i okupirani gradovi postaju zvanicni kao posle mira (finalizacija promena mape, REQ-SW-130). Ako obe strane ostanu bez teritorije, rat se takodje zavrsava. Postojeci kraj rata unistenjem naoruzanja ostaje.
+
+.. sreq:: Glavni grad drzave bez neokupiranih gradova
+   :id: REQ-SW-219
+   :status: In Review
+   :refines: REQ-035
+
+   Drzava bez gradova nema posebnu oznaku. Uskladjivanje gradova (ensureStateCapitals) bira glavni grad medju neokupiranim gradovima drzave (najveci po broju stanovnika, pa po ID-u); ako drzava nema nijedan neokupiran grad, glavni grad postaje njen najveci grad uopste, i kada je okupiran (npr. grad oslobodjen ustankom). Cim drzava dobije neokupiran grad, glavni grad se premesta na najveci neokupiran grad. Tako prvi grad koji drzava bez gradova povrati ili dobije automatski postaje glavni.
+
+.. sreq:: Ustanak vlade u egzilu
+   :id: REQ-SW-220
+   :status: In Review
+   :refines: REQ-035
+   :pominje: REQ-SW-217, REQ-SW-707, REQ-SW-216, REQ-SW-215, REQ-SW-219, REQ-SW-649, REQ-SW-697, REQ-SW-698
+
+   Vlada u egzilu (REQ-SW-217) moze pokrenuti ustanak svoje nacionalnosti u izabranoj drzavi. Uslovi: drzava pokretac nije konfederacija ni UN, ne drzi nijednu celiju i nije aktivan ucesnik nijednog aktivnog rata (rat u kojem je ucestvovala, ukljucujuci rat prethodnog ustanka, je zavrsen); ciljna drzava nije ona sama ni drzava iste titularne nacionalnosti, nije konfederacija ni UN i ima bar jedan grad u kojem je vise od 35% stanovnika titularne nacionalnosti pokretaca (UPRISING\_NATIONAL\_SHARE = 0.35, REQ-SW-707). Ustanak je besplatan i izbija istovremeno u svim takvim gradovima ciljne drzave. Svaki grad dobija kruznu teritoriju: prstenove heksagona oko celije grada, poluprecnik zavisi od broja stanovnika (do 20.000 stanovnika 1 prsten, do 60.000 2 prstena, preko toga 3; najvise 3 prstena = 37 celija, resolveUprisingRadius). U teritoriju ulaze samo celije koje drzi ciljna drzava, nisu u podrucju aktivne bitke i nisu celije drugih gradova; grad cija je celija u podrucju aktivne bitke ne ustaje. Izabrane celije menjaju samo stvarnog drzaoca (holders) u ustanicku drzavu, a zvanicna granica ostaje ciljnoj drzavi: teritorija je okupirana, ne donosi prihod od teritorije (REQ-SW-216), a gradovi su okupirani (kazna 70% osim kada vazi REQ-SW-215). Km2 celija prelaze sa ciljne na ustanicku drzavu (kao pri bitki). Gradovi se uskladjuju, a najveci oslobodjeni grad postaje glavni (REQ-SW-219). Automatski se otvara rat "Ustanak {nacionalnost} u {drzava}" sa stranama ustanicka drzava i ciljna drzava; ostali ucesnici se pridruzuju kao u svakom ratu, vaze paktovi o nenapadanju. Ustanak se upisuje u simulation\_uprisings (drzava, cilj, nacionalnost, rat, potez, gradovi, broj celija). API: GET /simulations/:id/states/:stateId/uprising vraca { isExile, canLaunch, reason, radiusRule, targets: [{ stateId, name, color, cities: [{ id, name, population, sharePercent, radius }] }], history }; POST istog puta sa { targetStateId } pokrece ustanak i vraca { warId, cityIds, cellCount }. Stranica drzave u kartici Upravljanje za vladu u egzilu prikazuje panel "Ustanak": uslove, izbor ciljne drzave, spisak gradova koji ce ustati (udeo nacionalnosti, broj stanovnika, prstenovi) i dugme za pokretanje sa potvrdom; posle pokretanja vodi na novi rat. Ustanak koji finansira drzava sponzor koristi isti tok i isti prag od 35% uz uplatu sponzora (REQ-SW-649); prstenovi se racunaju po broju sunarodnika u gradu (REQ-SW-707). Jedina moguca ciljna drzava je drzava jurisdikcije vlade u egzilu (REQ-SW-697); u trenutku ustanka sve gerilske jedinice postaju regularne (REQ-SW-698).
+
+.. sreq:: Odredba mirovnog sporazuma "Obnova drzave"
+   :id: REQ-SW-221
+   :status: In Review
+   :refines: REQ-035
+   :pominje: REQ-SW-217, REQ-SW-219
+
+   Nova vrsta odredbe state\_restoration (grupa Teritorija): bilo koji potpisnik moze traziti obnovu drzave bez teritorije (REQ-SW-217) na celijama izabranim na mapi iz teritorije davaoca. Parametri: fromParticipantId (potpisnik koji ustupa; za konfederaciju i fromTerritorialStateId clanice), restoredStateId (drzava koja se obnavlja, ne mora biti ucesnik rata) i mapCells. Uslovi: obnovljena drzava nije konfederacija ni UN i u trenutku primene ne drzi nijednu celiju; sve celije drzi davalac, nisu u podrucju aktivne bitke, ima ih najvise 2000 i cine jednu povezanu celinu (validateRestorationSelection). Jedan sporazum moze obnoviti istu drzavu samo jednom. Primena: izabrane celije postaju i stvarna i zvanicna teritorija obnovljene drzave (holders i officials), km2 prelaze sa davaoca, gradovi na celijama prelaze obnovljenoj drzavi kao neokupirani, a najveci postaje glavni grad (REQ-SW-219). Odredba se cuva kao ostale (from ucesnik, ime obnovljene drzave, km2, celije, parameters { restoredStateId }) i prikazuje u istoriji sporazuma i na mapi istorije. Forma sporazuma bira davaoca, drzavu za obnovu (samo drzave bez teritorije) i celije cetkom na mapi uz proveru povezanosti.
+
+.. sreq:: Vlada u egzilu i ustanak koje finansira drzava iste nacionalnosti
+   :id: REQ-SW-649
+   :status: In Review
+   :refines: REQ-035
+   :pominje: REQ-SW-657, REQ-SW-217, REQ-SW-707, REQ-SW-220, REQ-SW-697, REQ-SW-702, REQ-SW-705
+
+   Drzava (i konfederacija, ne UN i ne vlada u egzilu) ciji pripadnici titularne nacionalnosti zive u drzavi druge titularne nacionalnosti moze osnovati vladu u egzilu: novu drzavu bez teritorije, svoje nacionalnosti, koju vodi igrac sponzora. Pri osnivanju bira hostStateId drzave dijaspore (REQ-SW-657). Pocetna uplata je najmanje 10.000 EUR; sponzor kasnije moze uplacivati i kada pokret dobije teritoriju. Sve uplate su grant iz kase Spoljne obaveze i postuju UN finansijske sankcije. Sponzor istovremeno ima najvise jedan svoj pokret u egzilu. Za njega vazi porez dijaspore kao za svaku vladu u egzilu (REQ-SW-217). Sponzor moze finansirati ustanak u izabranoj drzavi druge titularne nacionalnosti: ustaju gradovi sa vise od 35% te nacionalnosti (REQ-SW-707), a Red i mir domacina podize prag za isti broj poena kao i kod 80%. Rat i teritorija su kao u ustanku vlade u egzilu (REQ-SW-220). Vodi ga postojeci pokret u egzilu ili novi, nastao u istoj transakciji. Sponzor placa max(20.000, 0.5 x stanovnici gradova koji ustaju) EUR, a iznos ide pokretu. Sponzor ne postaje ucesnik rata. Neuspjeh ne ostavlja ni uplatu, ni drzavu, ni rat. Ujedinjenjem sponzora veza prelazi na domacina. Ustanak je moguc samo u drzavi jurisdikcije pokreta (REQ-SW-697), a postojeci pokret moze odbiti zahtjev sponzora (REQ-SW-702). Igrac pokrece radnju rucno; AI sponzor je pokrece samo kada ima aktivni form\_state / protect\_kin cilj (REQ-SW-705). API: GET /simulations/:id/states/:stateId/national-support; POST .../government { name, amount, hostStateId }, .../funds { movementStateId, amount }, .../uprising { targetStateId, name? } (prag uvijek 50%; nizi prag form\_state zadaje samo AI interno, nikad HTTP tijelo); samo vlasnik drzave sponzora. UI: Odnosi, kartica "Sunarodnici u drugim drzavama". Tabela simulation\_kin\_movements.
+
+.. sreq:: Izbor drzave dijaspore pri osnivanju vlade u egzilu
+   :id: REQ-SW-657
+   :status: In Review
+   :refines: REQ-035
+
+   Pri POST .../national-support/government sponzor mora poslati hostStateId. Dozvoljene su samo drzave u kojima zivi njegova titularna nacionalnost (udio > 0) a cija titularna nacionalnost nije ista kao sponzorova. GET national-support vraca hosts[] sa kinPopulation i gradovima (udio i broj stanovnika). UI: KinMovementSection bira host kao kod ustanka i prikazuje stanovnistvo nacije po gradu. host\_state\_id se cuva u simulation\_kin\_movements.
+
+.. sreq:: Jurisdikcija vlade u egzilu
+   :id: REQ-SW-697
+   :status: In Review
+   :refines: REQ-035
+   :pominje: REQ-SW-217, REQ-SW-649, REQ-SW-657, REQ-SW-319, REQ-SW-220
+
+   Svaka vlada u egzilu (REQ-SW-217) ima jurisdikciju nad tacno jednom drzavom (resolveExileJurisdictions, shared/economy/exileJurisdictionPolicy). Pokret koji je osnovao sponzor (REQ-SW-649) ima jurisdikciju nad drzavom dijaspore host\_state\_id (REQ-SW-657) dok je ona regularna drzava (nije vlada u egzilu, konfederacija, UN ni pripojena, i nije iste titularne nacionalnosti). Pokret nastao u istoj transakciji sa sponzorisanim ustankom dobija ciljnu drzavu ustanka kao host. Vlada nastala gubitkom teritorije (okupacijom), ili pokret ciji host vise ne vazi, ima jurisdikciju nad regularnom drzavom druge titularne nacionalnosti u cijim zvanicnim gradovima zivi najvise stanovnika njene nacionalnosti (jednako: manji ID); bez takve drzave nema jurisdikciju. Jurisdikcija ogranicava: (1) porez dijaspore: grad daje 20% vladi u egzilu samo ako je grad zvanicno grad drzave jurisdikcije; vlade iste nacionalnosti sa istom jurisdikcijom dijele iznos jednako; (2) regrutaciju iz dijaspore (REQ-SW-319): samo gradovi drzave jurisdikcije; (3) ustanak (REQ-SW-220, REQ-SW-649): jedina moguca meta je drzava jurisdikcije. Vlada bez jurisdikcije nema porez dijaspore, regrutaciju ni metu ustanka. GET .../uprising i GET .../guerrilla vracaju jurisdiction { stateId, name } ili null.
+
+.. sreq:: Zahtjev sponzora za ustanak i odluka vlade u egzilu
+   :id: REQ-SW-702
+   :status: In Review
+   :refines: REQ-035
+   :pominje: REQ-SW-649
+
+   Sponzorisani ustanak (REQ-SW-649) sa postojecom vladom u egzilu je zahtjev maticne drzave koji vlada u egzilu ocjenjuje (decideSponsorUprisingRequest, shared/government/exileUprisingPolicy): odbija samo kada je ekstremno slaba (njeni vojni poeni manji od 10% poena ciljne drzave) i istovremeno ima lose odnose sa sponzorom (odnos manji od -25); inace prihvata. Odbijanje vraca 409 movement\_refused sa razlogom i nista se ne mijenja (bez uplate, ustanka i rata). Nova vlada, osnovana u istoj transakciji, uvijek prihvata. Odobrenje maticne drzave za ustanak (exile\_uprising\_approval) vazi samo za vladu u egzilu koju je osnovala druga (maticna) drzava (zapis u simulation\_kin\_movements): kada takav pokret inicira ustanak, zahtjev salje evidentiranoj maticnoj drzavi i rat pocinje tek nakon potvrde. Drzava koja je postojala, pa je osvojena i postala vlada u egzilu (bez zapisa u simulation\_kin\_movements) ne trazi odobrenje i sama pokrece ustanak direktno. Ustanku koji inicira sam sponzor njegova radnja je saglasnost. Promjena maticne drzave ili mete zahtijeva novu saglasnost.
+
+.. sreq:: Ko vodi novu vladu u egzilu (AI ili prelazak igraca)
+   :id: REQ-SW-706
+   :status: In Review
+   :refines: REQ-035
+
+   Pri osnivanju vlade u egzilu (POST .../national-support/government i sponzorisan ustanak sa novom vladom) tijelo moze nositi control: 'ai' (podrazumijevano) ili 'player'. Jednu od dvije drzave uvijek vodi AI: 'ai' - pokret nema igraca (player\_id NULL) i dobija Full AI (premijer, ministri, generali; enableStateFullAi u istoj transakciji); 'player' - igrac sponzora prelazi na pokret, a sponzor gubi igraca i dobija Full AI. Bez igraca na sponzoru (GM, AI) moguce je samo 'ai'. Sponzor usmjerava pokret koji vodi AI ili isti igrac (canDirect). Migracija pri startu: postojeci pokreti sa istim igracem kao sponzor prelaze na AI, a repairAiGovernance im pali Full AI (pokreti iz simulation\_kin\_movements ulaze u uslov). GET national-support vraca movements[].controlledBy (ai \| sponsor \| player), hostName i sponsorHasPlayer. Odgovor osnivanja vraca control; UI pri prelasku trazi potvrdu i vodi na novu drzavu.
+
+.. sreq:: Jedinstven prag ustanka 35%, snaga po sunarodnicima i rast nacije
+   :id: REQ-SW-707
+   :status: In Review
+   :refines: REQ-035
+   :pominje: REQ-SW-697, REQ-SW-650
+
+   Grad ustaje kada u njemu zivi vise od 35% nacije ustanka, za sopstveni ustanak vlade u egzilu, sponzorisan ustanak i AI form\_state jednako (UPRISING\_NATIONAL\_SHARE = SPONSORED\_UPRISING\_SHARE = 0.35); Red i mir domacina podize prag najvise za 12 poena. Prstenovi teritorije ustanka racunaju se po broju sunarodnika u gradu (stanovnici x udio: do 20.000 jedan, do 60.000 dva, preko tri prstena), pa grad sa vise sunarodnika daje vecu teritoriju; gradovi ustanka vracaju kinPopulation, a AI bira metu po zbiru sunarodnika. Jurisdikcija ostaje kao u REQ-SW-697. AI vlada u egzilu (i ustanicka vlada dok je u egzilu) jednom po potezu ulaze u udio svoje nacije u rodjenima grada drzave jurisdikcije (applyExileKinGrowthTurn, planExileKinGrowth; ulaganje REQ-SW-650 iz kase Infrastruktura, do 50% kase): prvo grad tik ispod praga ustanka (udio bar 5%), pa grad iznad praga sa najmanjim udjelom rodjenih.
+
+.. sreq:: Neutralno posredovanje konfederacije i prijem države nastale ustankom
+   :id: REQ-SW-769
+   :status: In Review
+   :refines: REQ-035
+
+   Issue #137. Ako se napadnuta republika vrati u konfederaciju, raniji ustanak ne uvodi konfederaciju u taj rat. Konfederacija koja je izvan rata može ponuditi sveobuhvatan mir nakon 12 mjeseci igre od ustanka, dok ustanici još drže najmanje jedan grad iz tog ustanka. Ponuda polazi od trenutnog držanja teritorije, a uslove mogu prihvatiti, odbiti ili izmijeniti učesnici kroz mirovne pregovore. AI konfederacija nudi posredovanje jednom po ratu kada nema otvorenih pregovora. Igrač koji vodi konfederaciju može pokrenuti posredovanje u dosijeu rata. Država nastala ustankom protiv današnje članice može pristupiti tek nakon prestanka njihovog rata, dostignutog praga i zadržanog grada. Redovno glasanje o prijemu ostaje obavezno za redovan pristup. Planiranje i prijem provjeravaju iste uslove trajanja, grada i mira.
+
+.. sreq:: Konfederacija stalno nudi posredovanje u ustanku na svojoj teritoriji
+   :id: REQ-SW-795
+   :status: In Review
+   :refines: REQ-035
+   :pominje: REQ-SW-769
+
+   Issue #158. Mijenja REQ-SW-769. Konfederacija nastoji da ne izgubi teritoriju napadnute clanice, pa AI konfederacija ne nudi posredovanje samo jednom po ratu, nego ponavlja ponudu na svaka 4 poteza (UPRISING\_MEDIATION\_INTERVAL\_TURNS) od posljednje svoje ponude, dok rat traje i nema otvorenih pregovora. Prag opstanka od 12 mjeseci i drzani grad iz ustanka ostaju uslov ponude. Legitimitet ustanka: postoji bar 12 mjeseci igre (UPRISING\_LEGITIMACY\_MONTHS), drzi bar jedan grad iz ustanka i ne gubi rat, odnosno nema manje teritorije nego prije 4 poteza (UPRISING\_LOSING\_WINDOW\_TURNS). Dosije rata prikazuje legitimitet, da li je rat predug i najraniji potez sledece ponude. Brojke su imenovane konstante u shared/confederation/uprisingSettlementPolicy.js i cekaju potvrdu vlasnika.
+
+.. sreq:: Rjesenje predugog rata prijemom ustanika u konfederaciju
+   :id: REQ-SW-796
+   :status: In Review
+   :refines: REQ-035
+   :pominje: REQ-SW-795
+
+   Issue #158. Kada rat ustanka protiv clanice traje bar 36 mjeseci igre (UPRISING\_PROLONGED\_WAR\_MONTHS), a ustanak ima legitimitet (REQ-SW-795), ponuda posredovanja postaje rjesenje: sveobuhvatan mir po trenutnom drzanju teritorije (uti\_possidetis) i prijem ustanicke drzave u konfederaciju sa teritorijom koju drzi. Konfederacija ne ulazi u rat protiv napadnute clanice. AI ustanici prihvataju rjesenje, a AI napadnuta clanica ga prihvata dok ustanak ima legitimitet; ako ustanici gube rat, rjesenja nema i napadnuta clanica moze ustanak unistiti. Drzave koje vodi igrac odgovaraju same kroz mirovne pregovore; igrac koji vodi konfederaciju rjesenje nudi rucno iz dosijea rata. Kontra-ponuda igraca ne nosi prijem. Kada svi potpisu, mir se zakljucuje, a ustanici postaju clanica uz doprinos koji bi i sami ponudili pri pristupu (foreign.confederation), pa se ekonomska pravila i doprinos konfederaciji ne mijenjaju.
+
+.. sreq:: Ustanicka drzava siri svoju naciju u drzavi od koje se otcijepila
+   :id: REQ-SW-805
+   :status: In Review
+   :refines: REQ-035
+   :pominje: REQ-SW-707, REQ-SW-804, REQ-SW-650
+
+   Issue #181. Dopunjava REQ-SW-707. AI ustanicka drzava iz para revansizma (REQ-SW-804) svakog poteza, kao vlada u egzilu, jednim ulaganjem podize udio svoje nacije medju rodjenima u gradu napadnute drzave (postojece ulaganje u tudji grad, REQ-SW-650): prvo gradovi tik ispod praga ustanka, zatim gradovi iznad praga sa najmanjim udjelom rodjenih. Trosi najvise 20% kase Infrastruktura (REVANCHE.kinGrowthBudgetShare), umjesto 50% koliko trosi vlada u egzilu. Cijene i ekonomska pravila se ne mijenjaju. Drzavu koju vodi igrac AI ne zamjenjuje.
+
+.. sreq:: Vlada u egzilu formira jedinice uz odobrenje maticne drzave
+   :id: REQ-SW-831
+   :status: In Review
+   :refines: REQ-035
+   :pominje: REQ-SW-764
+
+   Vlada u egzilu sama kupuje naoruzanje (puske i pjesadija, REQ-SW-764) bez odobrenja maticne drzave. Odobrenje za formiranje novih jedinica (exile\_unit\_formation) vazi samo za vlade u egzilu koje je osnovala druga (maticna) drzava (zapis u simulation\_kin\_movements): formiranje (rucno ili AI general) salje evidentiranoj maticnoj drzavi (sponzoru) odluku "exile\_unit\_formation", potvrdom se jedinica formira i puni iz Rezerve, a odbijanje ili istek je ne formira (AI maticna drzava prihvata; bez aktivne maticne drzave zahtjev se odbija). Drzava koja je postojala, pa je osvojena i postala vlada u egzilu (bez zapisa u simulation\_kin\_movements) ne trazi odobrenje i sama formira jedinice direktno.
+
+.. sreq:: Pauza zahtjeva za formiranje jedinice poslije odbijanja
+   :id: REQ-SW-832
+   :status: In Review
+   :refines: REQ-035
+   :pominje: REQ-SW-831
+
+   Kada maticna drzava odbije zahtjev vlade u egzilu za formiranje jedinice (exile\_unit\_formation, REQ-SW-831) u potezu R, ista vlada u egzilu toj drzavi ne salje novi zahtjev do kraja poteza R + 2. Rucni pokusaj vraca poruku od kog poteza je zahtjev moguc, a AI general preskace formiranje. Istek bez odgovora ne pokrece pauzu.
+
+.. sreq:: Zahtjevi maticne drzave stvorenoj drzavi i AI odluka
+   :id: REQ-SW-912
+   :status: In Review
+   :refines: REQ-035
+   :pominje: REQ-SW-649
+
+   Issue #397. Drzava sponzor (REQ-SW-649) u bilo kom potezu moze od drzave koju je stvorila (vlada u egzilu ili drzava nastala ustankom, simulation\_kin\_movements) zatraziti akciju: POST /simulations/:id/states/:stateId/national-support/requests { movementStateId, kind, targetStateId?, warId? }. Zahtjev je moguc samo za stvorenu drzavu koju vodi AI (drzavu drugog igraca sponzor ne usmjerava, kod movement\_player\_led) i isti zahtjev istoj drzavi samo jednom po potezu (kin\_request\_repeated); neizvodljiv zahtjev se ne salje i ne broji. Stvorena drzava odlucuje deterministicki (decideKinRequest, shared/government/kinRequestPolicy): ocjena = lojalnost 20 + odnos sa sponzorom / 2 + zavisnost 15 (samo vlada u egzilu) - 8 po zahtjevu u posljednja 3 poteza - cijena zahtjeva + situacija; prihvata kada je ocjena >= 0. Situacija: za ustanak i ulazak u rat odnos vojnih poena prema protivniku (>= 50% +10, >= 20% 0, >= 10% -20, manje ili bez vojske -40); za zahladjenje dobar odnos sa trecom drzavom (> 30) smanjuje ocjenu; za popravljanje odnosa rat sa tom drzavom -60, drzava od koje trazi slobodu -25; za vojsku spremanje za borbu (egzil ili rat) +10. Posljedice: odbijanje -4 odnosa sponzor-stvorena drzava, prihvatanje jeftinog zahtjeva (cijena <= 10) +1. Svaki zahtjev se upisuje u simulation\_kin\_requests i kao dogadjaj odnosa kin\_request\_accepted / kin\_request\_refused (akter je stvorena drzava) koji ide u istoriju odnosa i hroniku.
+
+.. sreq:: Tab Zahtjevi u panelu Sunarodnici
+   :id: REQ-SW-914
+   :status: In Review
+   :refines: REQ-035
+   :pominje: REQ-SW-708, REQ-SW-933
+
+   Issue #397. Panel Sunarodnici (REQ-SW-708) ima tab Zahtjevi: izbor stvorene drzave koju vodi AI (tip, odnos, broj skorih zahtjeva), kartice akcija (unutrasnja: ustanak, vojska; spoljna: rat, savez, zahladi i popravi odnose) sa izborom cilja, procjenom odluke prije slanja (sigurno / vjerovatno prihvata, vjerovatno odbija, odbija; GET national-support vraca requests.movements sa procjenama po cilju) i razlogom kada akcija nije moguca, te listu ranijih zahtjeva sa ishodom. Ustanak i rat traze potvrdu; poruka nakon slanja kaze da li je drzava prihvatila i zasto. Izbor mete rata je podijeljen po REQ-SW-933.
+
+.. sreq:: Zahtjev stvorenoj drzavi da objavi rat bilo kojoj dozvoljenoj meti
+   :id: REQ-SW-932
+   :status: In Review
+   :refines: REQ-035
+   :pominje: REQ-SW-912, REQ-SW-418
+
+   Issue #418. Dopuna REQ-SW-912: maticna drzava moze traziti objavu rata (kind declare\_war, targetStateId) i drzavi sa kojom sama nije u ratu. Nemoguce mete (resolveKinWarTargetBlocker, shared/government/kinWarRequestPolicy): sama stvorena drzava; maticna drzava, njena KF i clanice; ista KF stvorene drzave; drzava sa kojom je stvorena drzava vec u ratu (i tokom primirja); neprijatelj iz rata maticne drzave u koji moze uci (koristi se join\_war); saveznik stvorene drzave ili meta u cijoj KF je njen saveznik; aktivan pakt o nenapadanju iz mirovnog sporazuma; UN i drzave bez teritorije. Vlada u egzilu ne objavljuje rat (koristi ustanak). Diplomatski pakt o nenapadanju ne zabranjuje rat, kao ni kod obicne objave: smanjuje ocjenu, a objava ga krsi uz postojece kazne. Ocjena = lojalnost 20 + odnos sa maticnom / 2 - 8 po zahtjevu u posljednja 3 poteza - cijena 30 + situacija; prihvata kada je >= 0. Situacija = pola zbira dijelova ratne napetosti premijera (REQ-SW-418: odnos, povodi, nadmoc na granici i sa saveznicima, pakt, UN mjera, kasa, drugi ratovi) - pola pozitivnog odnosa sa metom, -15 bez zajednicke granice, -15 kada maticna drzava nije u ratu sa metom, -40 kada su snage ispod 0.3x i -40 bez vojske. Razlog odluke navodi ove cinioce.
