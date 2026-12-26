@@ -12,7 +12,7 @@ import DemandRulesCard from './DemandRulesCard';
 const TABS = [
   { key: 'contributions', label: 'Doprinosi' },
   { key: 'rules', label: 'Pravila republika' },
-  { key: 'recommendations', label: 'Budžetske preporuke' }
+  { key: 'recommendations', label: 'Budžet republika' }
 ];
 
 function ConfederationEconomyDesk({ simulationId, stateId, record, onChanged, refreshError, isLoading, onReturnToLedger }) {

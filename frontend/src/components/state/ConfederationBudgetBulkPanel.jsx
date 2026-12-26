@@ -1,164 +1,67 @@
-import {
-  EQUAL_BULK_SHARES, MAX_RECOMMENDATION_NOTE, POT_DISPLAY, POT_OPTIONS,
-  shortBlockedLabel, summarizeBulkRecipients, validateTargetDraft
-} from '../../utils/confederationBudgetRequestUi';
-import { KomandaSymbol } from '../komanda';
-import { Chip, GameButton } from '../ui';
+import { averageShares, describeDraftBlocker } from '../../utils/budgetShareDraftUi';
+import { confederationDeskPath } from '../../utils/confederationDeskUi';
+import { MAX_CONTRIBUTION, hasNoOwnBudget, shortBlockedLabel, summarizeBulkRecipients } from '../../utils/confederationBudgetRequestUi';
+import { GameButton } from '../ui';
+import BudgetRequestFields from './BudgetRequestFields';
+import BudgetShareEditor from './BudgetShareEditor';
 
-// Radni panel za slanje istovjetne budzetske preporuke svim spremnim republikama (REQ-SW-1346, Issue #856).
-function ConfederationBudgetBulkPanel({
-  members, selectedMember, canEdit, busy, draftPots, useCustomShares, draftShares, draftNote,
-  onTogglePot, onToggleCustomShares, onShareChange, onSetShares, onNoteChange, onSendAll
-}) {
+const MODES = [
+  { key: true, label: 'Isti procenti svima' },
+  { key: false, label: 'Svaka polazi od svoje raspodjele' }
+];
+
+// Ista preporuka svim republikama koje je mogu primiti (REQ-SW-1346, REQ-SW-1478).
+function ConfederationBudgetBulkPanel({ members, simulationId, stateId, canEdit, busy, draft, onChange, onTogglePot, onSendAll }) {
   const { eligible, skipped } = summarizeBulkRecipients(members);
-  const validation = validateTargetDraft(draftShares);
-  const noteLength = (draftNote ?? '').length;
-  const editable = canEdit && !busy;
-  const sharesOk = !useCustomShares || validation.valid;
-  const canSend = editable && eligible.length > 0 && draftPots.length > 0 && sharesOk && noteLength <= MAX_RECOMMENDATION_NOTE;
-  const sendLabel = eligible.length === 1 ? 'Pošalji svima (1)' : `Pošalji svima (${eligible.length})`;
+  const editable = canEdit && !busy && eligible.length > 0;
+  const blocker = describeDraftBlocker({ pots: draft.pots, shares: draft.useShares ? draft.shares : averageShares([]) });
+  const withoutBudget = skipped.filter(hasNoOwnBudget);
 
   return (
-    <section className="ks-kf-rec-detail ks-kf-bulk-panel" aria-label="Istovjetna preporuka za sve republike">
+    <section className="ks-kf-rec-detail ks-kf-bulk-panel" aria-label="Budžet svih republika">
       <header className="ks-kf-rec-detail-head">
         <div>
-          <h3>Istovjetna preporuka svima</h3>
-          <p className="ui-muted">
-            Biće poslato: <strong>{eligible.length}</strong>
-            {skipped.length ? ` · Preskočeno: ${skipped.length}` : ''}
-          </p>
+          <h3>Sve republike</h3>
+          <p className="ui-muted">{eligible.length ? `Dobijaju: ${eligible.map(({ name }) => name).join(', ')}` : 'Nijedna republika sada ne može dobiti preporuku.'}</p>
         </div>
-        {editable ? (
-          <div className="ks-kf-bulk-presets">
-            {selectedMember ? (
-              <GameButton size="small" onClick={() => onSetShares({ ...selectedMember.shares })}>
-                Udio: {selectedMember.name}
-              </GameButton>
-            ) : null}
-            <GameButton size="small" onClick={() => onSetShares({ ...EQUAL_BULK_SHARES })}>
-              Po 20%
-            </GameButton>
-          </div>
-        ) : null}
       </header>
 
+      {skipped.length ? (
+        <div className="ks-kf-rec-notice">
+          <p>Bez preporuke: {skipped.map((member) => `${member.name} (${shortBlockedLabel(member).toLowerCase()})`).join(', ')}.
+            {withoutBudget.length ? ` Republika ima svoj budžet kad daje KF najviše ${MAX_CONTRIBUTION}% prihoda.` : ''}</p>
+          {canEdit && withoutBudget.length ? (
+            <GameButton size="small" variant={eligible.length ? 'secondary' : 'primary'} to={confederationDeskPath(simulationId, stateId, 'contributions')}>Promijeni doprinose</GameButton>
+          ) : null}
+        </div>
+      ) : null}
+
       <div className="ks-kf-rec-scroll">
-        <div className="ks-kf-bulk-recipients" aria-label="Primaoci i preskočene republike">
-          {(members ?? []).map((member) => {
-            const isBlocked = Boolean(member.blockedReason);
-            return (
-              <Chip
-                key={member.stateId}
-                tone={isBlocked ? 'neutral' : 'green'}
-                title={member.blockedReason || `Doprinos ${member.contributionPercent}% — spremna za preporuku`}
-              >
-                {member.name}: {shortBlockedLabel(member)}
-              </Chip>
-            );
-          })}
+        <div className="ks-kf-rec-pot-list" role="radiogroup" aria-label="Procenti">
+          {MODES.map((mode) => (
+            <label key={mode.label}>
+              <input type="radio" name="kf-bulk-mode" checked={draft.useShares === mode.key} disabled={!editable} onChange={() => onChange({ useShares: mode.key })} />
+              <span>{mode.label}</span>
+            </label>
+          ))}
         </div>
-
-        <fieldset className="ks-kf-rec-pots">
-          <legend>Civilne kase za sve republike</legend>
-          <div className="ks-kf-rec-pot-list">
-            {POT_OPTIONS.map((option) => (
-              <label key={option.key}>
-                <input
-                  type="checkbox"
-                  checked={draftPots.includes(option.key)}
-                  disabled={!editable}
-                  aria-label={`Svima: ${option.label}`}
-                  onChange={() => onTogglePot(option.key)}
-                />
-                <span>{option.label}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        <div className="ks-kf-bulk-shares-box">
-          <label className="ks-kf-bulk-toggle">
-            <input
-              type="checkbox"
-              checked={useCustomShares}
-              disabled={!editable}
-              onChange={(event) => onToggleCustomShares(event.target.checked)}
-            />
-            <span>Zadaj iste očekivane procente po svih 5 kasa za sve republike</span>
-          </label>
-          {useCustomShares ? (
-            <>
-              <div className="ks-kf-rec-table-wrap">
-                <table className="ks-kf-rec-table">
-                  <thead>
-                    <tr>
-                      <th>Kasa</th>
-                      <th className="is-num">Očekivanje KF (isto svima)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {POT_DISPLAY.map((pot) => (
-                      <tr key={pot.key}>
-                        <td>
-                          <span className={`ks-kf-pot-name is-${pot.tone}`}>
-                            <KomandaSymbol name={pot.tone} />
-                            <span>{pot.label}</span>
-                          </span>
-                        </td>
-                        <td className="is-num">
-                          <input
-                            type="number" min="0" max="100" step="1"
-                            value={draftShares?.[pot.key] ?? 0}
-                            disabled={!editable}
-                            aria-label={`Svima: očekivanje KF za ${pot.label}`}
-                            onChange={(event) => onShareChange(pot.key, event.target.value)}
-                          />
-                          <span className="ks-kf-rec-unit">%</span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="ks-kf-rec-sum">
-                <span className={validation.valid ? 'is-ok' : 'is-bad'}>
-                  Zbir očekivanja: <strong>{validation.total}%</strong>
-                  {validation.valid ? ' (tačno)' : ` · ${validation.error}`}
-                </span>
-              </div>
-            </>
-          ) : (
-            <p className="ui-muted ks-kf-rec-hint">
-              Bez zadanih procenata, svaka republika dobija proporcionalnu preporuku iz svoje tekuće raspodjele.
-            </p>
-          )}
-        </div>
-
-        <label className="ks-kf-rec-note">
-          <span>Zajednička smjernica / napomena ({noteLength}/{MAX_RECOMMENDATION_NOTE})</span>
-          <textarea
-            rows="2"
-            maxLength={MAX_RECOMMENDATION_NOTE}
-            value={draftNote}
-            disabled={!editable}
-            placeholder="Npr. prioritet u ovom ciklusu su pruge i fabrike u svim republikama."
-            aria-label="Zajednička smjernica KF za sve republike"
-            onChange={(event) => onNoteChange(event.target.value)}
-          />
-        </label>
+        {draft.useShares ? (
+          <BudgetShareEditor who="Sve republike" current={averageShares(eligible.length ? eligible : members)} currentLabel="Prosjek sada"
+            draft={draft.shares} editable={editable} onChange={(shares) => onChange({ shares })} />
+        ) : <p className="ui-muted ks-kf-rec-hint">Svaka republika dobija svoje procente: označene kase rastu, a ostale se srazmjerno smanjuju.</p>}
+        <BudgetRequestFields who="Sve republike" pots={draft.pots} note={draft.note} editable={editable} onTogglePot={onTogglePot} onNoteChange={(note) => onChange({ note })} />
       </div>
 
-      <footer className="ks-kf-rec-actions">
-        {!canEdit ? (
-          <p className="ui-muted">Samo vlasnik konfederacije šalje preporuke.</p>
-        ) : eligible.length === 0 ? (
-          <p className="ks-kf-rec-blocked">Nijedna republika trenutno ne može primiti novu preporuku u ovom potezu.</p>
-        ) : (
-          <GameButton size="small" variant="primary" disabled={!canSend} onClick={onSendAll}>
-            {sendLabel}
-          </GameButton>
-        )}
-      </footer>
+      {canEdit && !eligible.length ? null : (
+        <footer className="ks-kf-rec-actions">
+          {canEdit ? (
+            <>
+              <GameButton variant="primary" disabled={!editable || Boolean(blocker)} onClick={onSendAll}>Pošalji republikama ({eligible.length})</GameButton>
+              {blocker ? <p className="ks-kf-rec-blocked">{blocker}</p> : null}
+            </>
+          ) : <p className="ui-muted">Samo vlasnik konfederacije šalje preporuke.</p>}
+        </footer>
+      )}
     </section>
   );
 }

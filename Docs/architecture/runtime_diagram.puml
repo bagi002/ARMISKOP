@@ -9045,4 +9045,19 @@ Register1477 --> Player1477 : prvi je zahtjev koji ističe
 Player1477 -> Register1477 : filter, sortiranje ili red
 Register1477 -> Desk1477 : kfFilter, kfSort, kfMember u adresi
 Desk1477 -> Dossier1477 : izabrana članica
+
+newpage Preporuka budžeta republikama (#1093, REQ-SW-1478)
+actor "Igrač KF" as Kf1478
+participant "Budžet republika" as Desk1478
+participant "budget-requests API" as Api1478
+Kf1478 -> Desk1478 : jedna ili sve republike
+alt nema svoj budžet
+  Desk1478 --> Kf1478 : razlog i „Promijeni doprinos“
+else
+  Kf1478 -> Desk1478 : brzi izbor ili procenti
+  Desk1478 --> Kf1478 : razlika i zbir, ili šta nedostaje
+  Kf1478 -> Desk1478 : Pošalji
+  Desk1478 -> Api1478 : procenti, kase, poruka
+  Api1478 --> Desk1478 : poslato i preskočeno
+end
 @enduml

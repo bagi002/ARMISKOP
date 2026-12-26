@@ -21326,3 +21326,15 @@
     zahtjev i rok, želja za nezavisnošću, odnos prema KF i doprinos. Registar se sortira zaglavljem i filtrira na članice koje
     traže odgovor, separatističke i lojalne; izbor, filter i sortiranje su u adresi. Zahtjev koji prvi ističe je prvi. Filter ne
     zatvara dosije izabrane članice. Stare adrese `panel=confederation` rade.
+
+- id: REQ-SW-1478
+  name: Budžet republika u tri koraka
+  status: In Review
+  refines: REQ-017
+  description: >
+    Issue #1093. Dopuna REQ-SW-1344, REQ-SW-1346 i REQ-SW-1347. Kartica „Budžet republika“ u Finansijama konfederacije ima izbor
+    „Jednoj republici“ i „Svim republikama“ i isti uređivač raspodjele za oba: sadašnji procenti, tvoja preporuka i razlika
+    za svih pet kasa. Brzi izbor vraća sadašnju raspodjelu, daje po 20% ili prebacuje 10% u fabrike, infrastrukturu ili obrazovanje,
+    a zbir ostaje 100%. Za sve republike procenti su odmah vidljivi i polaze od prosjeka; druga mogućnost je da svaka polazi od svoje
+    raspodjele. Kad se ne može poslati, piše šta nedostaje. Republika čiji je doprinos veći od dozvoljenog nema svoj budžet: ekran to
+    kaže i vodi na promjenu doprinosa. Prva se otvara republika koja može dobiti preporuku.

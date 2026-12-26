@@ -162,7 +162,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Pregovori | primljeni, poslati i završeni predmeti lijevo, uslovi i posljedice izabranog predmeta desno |
 | Odnosi → Sunarodnici | odjeljak dosijea: položaj nacije u toj državi, pa vlada u egzilu, ustanak, rast nacije ili zahtjevi, uz obračun prije potvrde |
 | Odnosi → Konfederacija | stalna kartica; lijevo isti registar kao na kartici Države, sa filterom i sortiranjem, a članice čiji zahtjevi čekaju odgovor su prve; dosije poredi važeće i tražene uslove pa nudi radnje |
-| Ekonomija → Konfederacija | doprinosi i procjena priliva, pravila republika i budžetske preporuke na posebnim karticama |
+| Ekonomija → Konfederacija | doprinosi i procjena priliva, pravila republika i budžet republika na posebnim karticama; budžet ima isti uređivač procenata za jednu i za sve republike, a razlog zašto se ne može poslati stoji iznad njega |
 | Odnosi → Arhiva | hronologija i završeni predmeti svih država na odvojenim pločama |
 | Svijet → Odnosi i sporazumi | karta javnih odnosa svih država sa skalom crvenih i zelenih nijansi i spiskom tačnih vrijednosti; zasebna kartica važećih sporazuma |
 | Ekonomija | kartice, nalaz i računica u jednoj traci; ispod tok novca i kase kao kartice; desno uzrok, kasa kroz 12 poteza i do tri izračunata predloga (REQ-SW-1449) |

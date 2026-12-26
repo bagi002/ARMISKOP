@@ -5143,4 +5143,15 @@ component "confederationRegisterUi.js" as KfRows1477
 RelDesk1477 --> KfDesk1477 : panel=confederation
 KfDesk1477 --> KfRegister1477
 KfRegister1477 --> KfRows1477 : redovi, filter, sortiranje
+
+' REQ-SW-1478: budžet republika (#1093)
+component "ConfederationBudgetRequestsCard.jsx" as KfBudget1478
+component "useBudgetRequestDrafts\n(nacrti po republici i za sve)" as KfDrafts1478
+component "BudgetShareEditor.jsx\n(brzi izbor, procenti, zbir)" as KfShares1478
+component "BudgetRequestFields.jsx\n(šta preuzima, poruka)" as KfFields1478
+component "budgetShareDraftUi.js" as KfShareRules1478
+KfBudget1478 --> KfDrafts1478
+KfBudget1478 --> KfShares1478 : jedna ili sve republike
+KfBudget1478 --> KfFields1478
+KfShares1478 --> KfShareRules1478
 @enduml

@@ -16992,4 +16992,20 @@ class ConfederationRegister1477 <<frontend/src/utils/confederationRegisterUi.js>
   +selectMemberRows(rows, {filter, sort})
   +buildMemberFilters(rows, activeKey, {canAct})
 }
+
+' REQ-SW-1478: budžet republika (#1093)
+class BudgetShareDraft1478 <<frontend/src/utils/budgetShareDraftUi.js>> {
+  +averageShares(members)
+  +focusShares(shares, pot)
+  +describeShareTotal(shares): {valid, text}
+  +describeDraftBlocker({shares, pots}): razlog | ""
+}
+class BudgetRequestDrafts1478 <<frontend/src/hooks/useBudgetRequestDrafts.js>> {
+  +drafts: stateId -> {shares, pots, note}
+  +bulk: {useShares, shares, pots, note}
+  +copyToAll(id)
+  +send(member)
+  +sendAll()
+}
+BudgetRequestDrafts1478 --> BudgetShareDraft1478
 @enduml
