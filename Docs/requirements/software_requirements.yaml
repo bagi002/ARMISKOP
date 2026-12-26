@@ -21297,3 +21297,66 @@
     ili HTML, izostavlja dio prijave ili je predug se odbija i Issue ostaje isti. Isto važi kad je Issue u međuvremenu
     izmijenjen. Tekst agenta, predug i već dotjeran tekst se preskaču. Pristup daje secret COPILOT_PAT; bez njega posao samo
     ispisuje obavještenje. Ručno pokretanje prima broj Issue-a.
+
+- id: REQ-SW-1475
+  name: Karta na Središtu ostaje dok se nova učitava
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1108. Dopuna REQ-SW-954 i REQ-SW-1405. Kad se na kraju poteza ili poslije isteka obriše dijeljeni zapis mape, Središte
+    zadržava posljednju kartu iste partije i sjedišta dok nova ne stigne. Dok nijedna karta nije stigla, piše da se učitava. Poruka
+    „Partija nema mapu“ se prikazuje samo kad je server to odgovorio. Karta drugog sjedišta se ne prenosi.
+
+- id: REQ-SW-1476
+  name: Sadašnji ministar uz kandidate
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1094. Dopuna REQ-SW-624. Kad se mijenja ministar ili premijer, iznad kandidata stoji sadašnji nosilac: ime, perk i nivo,
+    snaga na funkciji, šta daje državi, od kog poteza je na funkciji i kada ide u penziju. Raspored i skala trake snage su isti kao kod
+    kandidata. Red ostaje vidljiv dok se lista pomjera. Prazno mjesto nema ovaj red.
+
+- id: REQ-SW-1477
+  name: Konfederacija kao kartica Odnosa
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1104. Dopuna REQ-SW-1364 i REQ-SW-673. Konfederacija i njene članice u Odnosima imaju stalnu karticu Konfederacija umjesto
+    dugmeta koje mijenja sadržaj kartice Države. Na konfederaciji je lijevo isti registar kao na kartici Države: članica sa bojom,
+    zahtjev i rok, želja za nezavisnošću, odnos prema KF i doprinos. Registar se sortira zaglavljem i filtrira na članice koje
+    traže odgovor, separatističke i lojalne; izbor, filter i sortiranje su u adresi. Zahtjev koji prvi ističe je prvi. Filter ne
+    zatvara dosije izabrane članice. Stare adrese `panel=confederation` rade.
+
+- id: REQ-SW-1478
+  name: Budžet republika u tri koraka
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #1093. Dopuna REQ-SW-1344, REQ-SW-1346 i REQ-SW-1347. Kartica „Budžet republika“ u Finansijama konfederacije ima izbor
+    „Jednoj republici“ i „Svim republikama“ i isti uređivač raspodjele za oba: sadašnji procenti, tvoja preporuka i razlika
+    za svih pet kasa. Brzi izbor vraća sadašnju raspodjelu, daje po 20% ili prebacuje 10% u fabrike, infrastrukturu ili obrazovanje,
+    a zbir ostaje 100%. Za sve republike procenti su odmah vidljivi i polaze od prosjeka; druga mogućnost je da svaka polazi od svoje
+    raspodjele. Kad se ne može poslati, piše šta nedostaje. Republika čiji je doprinos veći od dozvoljenog nema svoj budžet: ekran to
+    kaže i vodi na promjenu doprinosa. Prva se otvara republika koja može dobiti preporuku.
+
+- id: REQ-SW-1479
+  name: Usmjerenje svih ili izabranih univerziteta države
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #1095. Dopuna REQ-SW-260, REQ-SW-813 i REQ-SW-1322. Na ekranu Narod, u Obrazovanju, dugme „Usmjeri univerzitete“ otvara
+    spisak svih univerziteta države. Svi su izabrani, a svaki se može isključiti. Jedno usmjerenje, kao na ekranu grada, važi za
+    sve izabrane od sljedećeg poteza i ne košta ništa. Konfederacija vidi i univerzitete članica. Autonomni univerzitet članice i
+    univerzitet republike pod upravom konfederacije su zaključani sa razlogom, a pod smjernicama važi dozvoljeni opseg. Upis je
+    zajednički: ako jedan nije dozvoljen, ne mijenja se nijedan. Kad ministar obrazovanja sam usmjerava univerzitete, prozor to kaže.
+
+- id: REQ-SW-1480
+  name: Infrastruktura i važni trenuci na grafikonu razvoja
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1098. Dopuna REQ-SW-622 i REQ-SW-1424. Pregled države ima i pokazatelj „Infrastruktura“: prosječan nivo gradova, sa jednom
+    decimalom, trendom i grafikonom. Sadašnja vrijednost se računa isto kao snimak poteza. Grafikon „Razvoj države“ uz vladu, mir i
+    teritoriju imenuje i početak i kraj rata, ulazak i izlazak iz rata, primirje, ustanak, egzil, promjene saveza, glasanje o
+    nezavisnosti, ujedinjenje, novo ime, novu prijestonicu i sankcije UN. Kad nema mjesta za sve natpise, rat i mir imaju prednost,
+    zatim država, teritorija i vlada. Događaj bez natpisa ostaje kao tačka i u opisu poteza.

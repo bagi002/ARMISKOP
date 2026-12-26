@@ -80,11 +80,11 @@ test('stalna traka ima odredišta bez menija i čuva direktnu ponudu', () => {
   assert.doesNotMatch(html, /class="ks-more/);
 });
 
-test('članica ima vidljiv ulaz u Konfederaciju, a država bez članstva ga nema', () => {
+test('Konfederacija je stalna kartica za konfederaciju i članicu, a država bez članstva je nema (REQ-SW-1477)', () => {
   const state = (record) => renderInRouter(h(Workspace, {
     simulationId: '1', stateId: 1, record, access: ACCESS, canAct: true, handlers: HANDLERS
   }), '/simulations/1/states/1?tab=relations');
-  assert.match(state({ ...RECORD, confederationMembership: { confederationId: 4 } }), /<button[^>]*>Konfederacija: prava i članice/);
-  assert.match(state({ ...RECORD, confederationMembers: { members: [{}, {}] } }), /<button[^>]*>Registar članica \(2\)/);
-  assert.doesNotMatch(state(RECORD), /Konfederacija: prava|Registar članica/);
+  assert.match(state({ ...RECORD, confederationMembership: { confederationId: 4 } }), /role="tab"[^>]*>Konfederacija/);
+  assert.match(state({ ...RECORD, confederationMembers: { members: [{}, {}] } }), /role="tab"[^>]*>Konfederacija/);
+  assert.doesNotMatch(state(RECORD), /role="tab"[^>]*>Konfederacija/);
 });

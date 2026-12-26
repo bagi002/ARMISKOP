@@ -1,0 +1,79 @@
+import { UNIVERSITY_CONTROL, clampToGuidance, resolveUniversityControl } from '../../../../shared/confederation/universityControlPolicy.js';
+import { findMemberRules } from '../../repositories/confederation/confederationRulesRepository.js';
+import { loadGovernmentWorkStateIds } from '../../repositories/confederationMembershipRepository.js';
+import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
+import { listStateLabels } from '../../repositories/simulationEducationStatsRepository.js';
+import { listSimulationUniversities, updateUniversityDetails } from '../../repositories/simulationUniversityRepository.js';
+import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
+import { loadEconomySimulation } from '../simulationEconomyService.js';
+import { parsePositiveInteger } from '../simulationEconomyValidation.js';
+import { conflictError, notFoundError, validationError } from '../warErrors.js';
+import { loadUniversityGuidance } from './educationTargetService.js';
+import { requireSkillWeights } from './universityValidation.js';
+
+const FOCUS_OPTION = 'education.focus';
+
+// Ko smije usmjeriti univerzitet, isto kao na ekranu grada: republika ne mijenja svoje pod upravom KF,
+// a KF ne mijenja autonomne univerzitete članice (REQ-SW-813, REQ-SW-1322).
+function resolveLock(control, isOwn, confederationName) {
+  if (isOwn && control === UNIVERSITY_CONTROL.FEDERAL) return `Usmjerava ga ${confederationName}.`;
+  if (!isOwn && control === UNIVERSITY_CONTROL.AUTONOMOUS) return 'Autonomija republike.';
+  return '';
+}
+
+async function loadContext(simulationIdValue, stateIdValue) {
+  const simulation = await loadEconomySimulation(simulationIdValue);
+  const stateId = parsePositiveInteger(stateIdValue, 'ID države');
+  const names = new Map((await listStateLabels(simulation.id)).map((state) => [state.id, state.name]));
+  if (!names.has(stateId)) throw notFoundError('Država nije pronađena.', 'state_not_found');
+  const covered = await loadGovernmentWorkStateIds(simulation.id, stateId);
+  const rules = new Map();
+  for (const id of covered) rules.set(id, await findMemberRules(simulation.id, id));
+  const universities = (await listSimulationUniversities(simulation.id)).filter((university) => covered.has(university.stateId))
+    .map((university) => {
+      const memberRules = rules.get(university.stateId);
+      const lock = memberRules ? resolveLock(resolveUniversityControl(memberRules), university.stateId === stateId, memberRules.confederationName) : '';
+      return { ...university, stateName: names.get(university.stateId) ?? '', lock };
+    });
+  return { simulation, stateId, universities, guidance: await loadUniversityGuidance(simulation.id, stateId) };
+}
+
+async function presentFocus({ stateId, universities, guidance }) {
+  const { enabled } = await loadMandateOptionState(stateId, FOCUS_OPTION);
+  return {
+    guidance,
+    isMinisterSteering: Boolean(enabled),
+    universities: universities.map(({ id, name, cityId, cityName, stateId: ownerId, stateName, level, profile, skillWeights, lock }) => ({
+      id, name, cityId, cityName, stateId: ownerId, stateName, level, profile, skillWeights, lock
+    }))
+  };
+}
+
+async function getStateUniversityFocus(simulationIdValue, stateIdValue) {
+  return presentFocus(await loadContext(simulationIdValue, stateIdValue));
+}
+
+function selectUniversities(universities, universityIds) {
+  if (!Array.isArray(universityIds) || !universityIds.length) throw validationError('Izaberi bar jedan univerzitet.', 'university_selection_empty');
+  const wanted = new Set(universityIds.map((id) => parsePositiveInteger(id, 'ID univerziteta')));
+  const selected = universities.filter(({ id }) => wanted.has(id));
+  if (selected.length !== wanted.size) throw notFoundError('Neki od izabranih univerziteta ne pripadaju ovoj državi.', 'university_not_found');
+  const locked = selected.find(({ lock }) => lock);
+  if (locked) throw conflictError(`${locked.name}: ${locked.lock}`, 'university_focus_locked');
+  return selected;
+}
+
+// Isto usmjerenje za izabrane univerzitete države (REQ-SW-1479, Issue #1095). Sve se upiše ili ništa.
+async function saveStateUniversityFocus(simulationIdValue, stateIdValue, body) {
+  const requested = requireSkillWeights(body?.skillWeights);
+  const context = await loadContext(simulationIdValue, stateIdValue);
+  const selected = selectUniversities(context.universities, body?.universityIds);
+  const { guidance } = context;
+  const skillWeights = guidance ? clampToGuidance(requested, guidance.target, guidance.tolerance) : requested;
+  await withTransaction(async () => {
+    for (const university of selected) await updateUniversityDetails(university.id, { name: university.name, skillWeights });
+  });
+  return { ...(await getStateUniversityFocus(simulationIdValue, stateIdValue)), updatedCount: selected.length };
+}
+
+export { getStateUniversityFocus, saveStateUniversityFocus };

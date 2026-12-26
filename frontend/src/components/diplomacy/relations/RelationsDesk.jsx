@@ -1,13 +1,13 @@
 import { useId } from 'react';
 import { useRelationsDeskParams } from '../../../hooks/useRelationsParams';
 import { ModuleBar } from '../../komanda';
-import { GameButton, GameTabPanels, GameTabs } from '../../ui';
+import { GameTabPanels, GameTabs } from '../../ui';
 import RelationsPanel from './RelationsPanel';
 import RelationsRegistry from './RelationsRegistry';
 import RelationsTalkDesk from './RelationsTalkDesk';
 
-// Tri kartice Odnosa (REQ-SW-1364): Države, Pregovori i Arhiva. Sporazumi, ambasada i sunarodnici su odjeljci dosijea
-// države, a registar članica se otvara dugmetom u traci i pripada kartici Države.
+// Kartice Odnosa (REQ-SW-1364, REQ-SW-1477): Države, Konfederacija (za konfederaciju i njene članice), Pregovori i Arhiva.
+// Sporazumi, ambasada i sunarodnici su odjeljci dosijea države.
 // Raspuštanje konfederacije stoji u traci modula na svim karticama (REQ-SW-1348), umjesto reda iznad registra i
 // zasebne kartice sa istim dugmetom.
 function RelationsDesk({ simulationId, stateId, view, canAct, handlers, dissolution }) {
@@ -15,29 +15,22 @@ function RelationsDesk({ simulationId, stateId, view, canAct, handlers, dissolut
   const address = useRelationsDeskParams(canAct);
   const { panel, update } = address;
   const { attention, record, names, context } = view;
+  const hasConfederation = Boolean(record.confederationMembership || record.confederationMembers);
   const tabs = [
     { key: 'states', label: 'Države' },
+    ...(hasConfederation ? [{ key: 'confederation', label: 'Konfederacija' }] : []),
     { key: 'talks', label: 'Pregovori', badge: attention.total || null },
     { key: 'archive', label: 'Arhiva' }
   ];
   const active = tabs.find((entry) => entry.key === panel)?.key ?? 'states';
-  const { confederationMembership: membership, confederationMembers: members } = record;
-  const hasConfederation = Boolean(membership || members);
-  const isConfederationOpen = hasConfederation && panel === 'confederation';
-  const openPanel = (key) => update({ panel: key });
 
   return (
     <div className="ks-relations-layout">
-      <ModuleBar className="ks-relations-bar" tabs={<GameTabs tabs={tabs} activeKey={active} onChange={openPanel} label="Odnosi" groupId={groupId} />}>
-        {hasConfederation ? (
-          <GameButton size="small" onClick={() => openPanel(isConfederationOpen ? 'states' : 'confederation')}>
-            {isConfederationOpen ? 'Nazad na registar država' : membership ? 'Konfederacija: prava i članice' : `Registar članica (${members.members.length})`}
-          </GameButton>
-        ) : null}
+      <ModuleBar className="ks-relations-bar" tabs={<GameTabs tabs={tabs} activeKey={active} onChange={(key) => update({ panel: key })} label="Odnosi" groupId={groupId} />}>
         {dissolution}
       </ModuleBar>
       <GameTabPanels tabs={tabs} activeKey={active} groupId={groupId} className="ks-relations-content">
-        {isConfederationOpen || active === 'archive' ? (
+        {active === 'confederation' || active === 'archive' ? (
           <div className="ks-relations-sheet">
             <RelationsPanel panel={panel} simulationId={simulationId} stateId={stateId} record={record}
               names={names} cityNames={context.cityNames} access={context.access} canAct={canAct} onChanged={handlers.reload} />

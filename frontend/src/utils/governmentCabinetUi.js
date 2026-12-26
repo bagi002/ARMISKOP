@@ -135,6 +135,7 @@ function buildMinistryTimeline({ changes = [], decisions = [], post }) {
 function buildCandidateRows(ranked, post) {
   const current = post?.holder ? Number(post.contribution?.strength) || 0 : 0;
   const best = Math.max(0, ...ranked.map((entry) => entry.strength));
+  const scale = Math.max(best, current);
   return ranked.map((entry) => {
     const strength = Number(entry.strength) || 0;
     const delta = Math.round((strength - current) * 100);
@@ -142,7 +143,7 @@ function buildCandidateRows(ranked, post) {
       ...entry,
       level: Number(entry.candidate.perkLevel) || 0,
       strengthPercent: Math.round(strength * 100),
-      barPercent: best > 0 ? Math.round((strength / best) * 100) : 0,
+      barPercent: scale > 0 ? Math.round((strength / scale) * 100) : 0,
       delta,
       deltaText: post?.holder ? `${delta > 0 ? '+' : delta < 0 ? '−' : '±'}${Math.abs(delta)}% od sadašnjeg` : 'popunjava prazno mjesto',
       isBest: strength > 0 && strength === best
@@ -150,4 +151,22 @@ function buildCandidateRows(ranked, post) {
   });
 }
 
-export { applyReshuffleDraft, buildCabinet, buildCabinetKpis, buildCabinetSeat, buildCandidateRows, buildMinistryTimeline, describeDeadline, describePendingDecision };
+// Sadasnji nosilac u istoj skali kao kandidati (REQ-SW-1476), da se kandidat uporedi sa njim. Prazno mjesto nema red.
+function buildHolderRow(ranked, post) {
+  if (!post?.holder) return null;
+  const { contribution } = post;
+  const strength = Number(contribution?.strength) || 0;
+  const scale = Math.max(strength, ...ranked.map((entry) => Number(entry.strength) || 0));
+  return {
+    holder: post.holder,
+    level: Number(post.holder.perkLevel) || 0,
+    strengthPercent: Math.round(strength * 100),
+    barPercent: scale > 0 ? Math.round((strength / scale) * 100) : 0,
+    effectText: contribution?.effectText ?? '',
+    coordinationText: post.isPremier && post.coordination ? formatStrength(post.coordination - 1) : '',
+    matching: Boolean(contribution?.matching),
+    isNew: contribution?.breakIn < 1
+  };
+}
+
+export { applyReshuffleDraft, buildCabinet, buildCabinetKpis, buildCabinetSeat, buildCandidateRows, buildHolderRow, buildMinistryTimeline, describeDeadline, describePendingDecision };

@@ -5122,4 +5122,52 @@ GhIssues724 --> IssueText1474 : issues.opened ili ručno
 IssueText1474 --> IssueTool1474
 IssueTool1474 --> Copilot1474 : samo tekst prijave
 IssueTool1474 --> GhIssues724 : naslov i opis
+
+' REQ-SW-1475: posljednja karta na Središtu (#1108)
+component "useMapPreview\n(posljednja karta partije i sjedišta)" as MapPreviewKeep1475
+component "MapPreview.jsx" as MapPreviewView1475
+MapPreviewKeep1475 --> MapPreviewView1475 : karta ili učitavanje
+
+' REQ-SW-1476: sadašnji ministar uz kandidate (#1094)
+component "CandidatePicker.jsx" as Picker1476
+component "CurrentHolderRow.jsx" as Holder1476
+component "governmentCabinetUi.js\n(buildCandidateRows, buildHolderRow)" as Rows1476
+Rows1476 --> Picker1476
+Picker1476 --> Holder1476 : sadašnji nosilac
+
+' REQ-SW-1477: kartica Konfederacija u Odnosima (#1104)
+component "RelationsDesk.jsx\n(Države, Konfederacija, Pregovori, Arhiva)" as RelDesk1477
+component "ConfederationMembersDesk.jsx" as KfDesk1477
+component "ConfederationMembersRegister.jsx\n(komanda/Registry)" as KfRegister1477
+component "confederationRegisterUi.js" as KfRows1477
+RelDesk1477 --> KfDesk1477 : panel=confederation
+KfDesk1477 --> KfRegister1477
+KfRegister1477 --> KfRows1477 : redovi, filter, sortiranje
+
+' REQ-SW-1478: budžet republika (#1093)
+component "ConfederationBudgetRequestsCard.jsx" as KfBudget1478
+component "useBudgetRequestDrafts\n(nacrti po republici i za sve)" as KfDrafts1478
+component "BudgetShareEditor.jsx\n(brzi izbor, procenti, zbir)" as KfShares1478
+component "BudgetRequestFields.jsx\n(šta preuzima, poruka)" as KfFields1478
+component "budgetShareDraftUi.js" as KfShareRules1478
+KfBudget1478 --> KfDrafts1478
+KfBudget1478 --> KfShares1478 : jedna ili sve republike
+KfBudget1478 --> KfFields1478
+KfShares1478 --> KfShareRules1478
+
+' REQ-SW-1479: usmjerenje univerziteta države (#1095)
+component "StateUniversityFocusDialog.jsx\n(Narod, Obrazovanje)" as FocusDialog1479
+component "SkillWeightFields.jsx\n(zajedničko sa ekranom grada)" as WeightFields1479
+component "GET/POST /states/:id/university-focus" as FocusApi1479
+component "universityFocusService.js" as FocusService1479
+FocusDialog1479 --> WeightFields1479
+FocusDialog1479 --> FocusApi1479
+FocusApi1479 --> FocusService1479
+
+' REQ-SW-1480: infrastruktura i važni trenuci (#1098)
+component "stateTrendsUi.js\n(infrastructureAvg)" as Trends1480
+component "stateDevelopmentUi.js\n(raspored natpisa po važnosti)" as Development1480
+component "stateMilestonesService.js\n(natpis po vrsti događaja)" as Milestones1480
+Development1480 --> Trends1480
+Development1480 --> Milestones1480 : GET /chronicle/states/:id/milestones
 @enduml

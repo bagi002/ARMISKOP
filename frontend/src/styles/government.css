@@ -92,6 +92,10 @@
 .gov-candidate-gives { grid-column: 1 / -1; color: var(--ui-ink-soft); font-size: 0.84rem; }
 .gov-candidate-gives small { color: var(--ui-dim); }
 .gov-warning { grid-column: 1 / -1; color: var(--ui-red-bright); font-size: 0.78rem; }
+/* Sadasnji nosilac ostaje iznad liste dok se kandidati pomjeraju (REQ-SW-1476). */
+.gov-current { grid-template-columns: auto minmax(0, 1fr) 150px 74px; position: sticky; top: 0; z-index: 1; border-color: var(--ui-line-strong); background: var(--ui-surface-raised); }
+.gov-current .gov-candidate-who em { color: var(--ui-ink-soft); }
+.gov-current .gov-candidate-power .gov-seat-bar > span { background: var(--ui-ink-soft); }
 /* Penzija kandidata i ministra (REQ-SW-1183) */
 .gov-candidate-service { grid-column: 1 / -1; color: var(--ui-dim); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .gov-retirement { grid-column: 1 / -1; color: var(--ui-dim); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; }

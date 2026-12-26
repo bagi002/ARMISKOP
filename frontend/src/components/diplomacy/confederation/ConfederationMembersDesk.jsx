@@ -1,13 +1,15 @@
 import { describeSeats } from '../../../../../shared/confederation/index.js';
 import { useSearchParams } from 'react-router-dom';
 import useConfederationDemands from '../../../hooks/useConfederationDemands';
+import { DEFAULT_SORT, buildMemberRows, selectMemberRows } from '../../../utils/confederationRegisterUi';
 import { confederationDeskPath, demandsByMember } from '../../../utils/confederationDeskUi';
 import { describeControl, describeDesire, describeLeverageEffects, describeLeverageMode, describeStrengthFactors, signed } from '../../../utils/memberStanceUi';
 import { Dossier, DossierSection, ReadOnlyNote } from '../../komanda';
-import { Chip, DataTable, ErrorState, GameButton, LoadingState } from '../../ui';
+import { Chip, ErrorState, GameButton, LoadingState } from '../../ui';
 import MemberStanceGauges from '../MemberStanceGauges';
 import MemberRightsList from './MemberRightsList';
 import MemberWeaponLimitsCard from './MemberWeaponLimitsCard';
+import ConfederationMembersRegister from './ConfederationMembersRegister';
 import ConfederationDemand from './ConfederationDemand';
 
 const OUTCOMES = {
@@ -17,59 +19,39 @@ const OUTCOMES = {
   failed: 'Odluka nije primijenjena'
 };
 
-function memberColumns(pending, turnNumber, canAct) {
-  return [
-    { key: 'name', label: 'Članica', rowHeader: true, longText: true },
-    { key: 'relation', label: 'Odnos', numeric: true, render: (member) => signed(member.relationToConfederation) },
-    { key: 'desire', label: 'Želja za nezavisnošću', numeric: true, render: (member) => `${member.independenceDesire}%` },
-    { key: 'contribution', label: 'Doprinos', numeric: true, render: ({ rights }) => rights?.contributionPercent == null ? '—' : `${rights.contributionPercent}%` },
-    ...(canAct ? [{
-      key: 'demand', label: 'Zahtjev',
-      render: (member) => {
-        const decision = pending.get(String(member.stateId))?.[0];
-        return decision ? <Chip tone={decision.expiresTurn <= turnNumber ? 'red' : 'gold'}>
-          {decision.expiresTurn <= turnNumber ? 'Ovaj potez' : `Do poteza ${decision.expiresTurn}`}
-        </Chip> : '—';
-      }
-    }] : [])
-  ];
-}
-
-function ConfederationMembersDesk({ simulationId, stateId, members, summary, canAct }) {
+function ConfederationMembersDesk({ simulationId, stateId, members, colors, canAct }) {
   const [params, setParams] = useSearchParams();
   const demands = useConfederationDemands(simulationId, stateId, canAct);
   const { pending, recent } = demandsByMember(demands.record, stateId);
   const turn = demands.record?.turnNumber;
-  const firstDeadline = (member) => pending.get(String(member.stateId))?.[0]?.expiresTurn ?? Infinity;
-  const ordered = [...members].sort((left, right) => firstDeadline(left) - firstDeadline(right));
-  const selected = ordered.find((member) => String(member.stateId) === params.get('kfMember')) ?? ordered[0];
+  const rows = buildMemberRows(members, { pending, turnNumber: turn, colors });
+  const filter = params.get('kfFilter') ?? 'all';
+  const sort = params.get('kfSort') ?? DEFAULT_SORT;
+  // Izabrana članica ostaje otvorena i kad je filter sakrije iz registra.
+  const wantedId = params.get('kfMember') ?? (selectMemberRows(rows, { filter, sort })[0] ?? rows[0]).stateId;
+  const selected = members.find((member) => String(member.stateId) === wantedId) ?? members[0];
   const selectedId = String(selected.stateId);
   const open = pending.get(selectedId) ?? [];
   const latest = recent.get(selectedId)?.[0];
-  const waiting = members.reduce((count, member) => count + (pending.get(String(member.stateId))?.length ?? 0), 0);
   const desire = describeDesire(selected.independenceDesire);
-  const select = (member) => setParams((current) => {
+  const update = (changes) => setParams((current) => {
     const next = new URLSearchParams(current);
-    next.set('kfMember', member.stateId);
+    for (const [key, value] of Object.entries(changes)) {
+      if (value === null) next.delete(key);
+      else next.set(key, value);
+    }
     return next;
   }, { replace: true });
+  const select = (id) => update({ kfMember: id });
   const handleResolved = (next) => {
-    select(selected);
+    select(selectedId);
     demands.setRecord(next);
   };
 
   return (
     <div className="ks-split ks-conf-work ks-kf-members">
-      <section className="ks-plate ks-kf-register" aria-label="Registar članica">
-        <header>
-          <h2>Članice konfederacije</h2>
-          <p>{summary.count} članica · {summary.separatists} sa željom za nezavisnošću od najmanje 70%</p>
-          {canAct && demands.record ? <Chip tone={waiting ? 'gold' : 'neutral'}>{waiting ? `Zahtjevi na čekanju: ${waiting}` : 'Nema otvorenih zahtjeva'}</Chip> : null}
-        </header>
-        <DataTable label="Članice konfederacije" stickyHeader columns={memberColumns(pending, turn, canAct)}
-          rows={ordered} rowKey={(member) => String(member.stateId)} selectedKey={selectedId} onSelect={select} />
-      </section>
-      <Dossier title={selected.name} subtitle={describeControl(selected)?.label} score={signed(selected.relationToConfederation)} scoreNote="Odnos prema KF"
+      <ConfederationMembersRegister rows={rows} selectedId={selectedId} filter={filter} sort={sort} canAct={canAct} onSelect={select} onUpdate={update} />
+      <Dossier title={selected.name} color={colors?.get(selectedId) ?? undefined} subtitle={describeControl(selected)?.label} score={signed(selected.relationToConfederation)} scoreNote="Odnos prema KF"
         actions={(
           <>
             <GameButton size="small" to={confederationDeskPath(simulationId, stateId, 'contributions', selectedId)}>Doprinosi u Ekonomiji</GameButton>

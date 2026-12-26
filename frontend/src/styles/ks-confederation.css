@@ -1,15 +1,6 @@
 /* Konfederacija (#786): registar članica, zahtjevi i zasebna finansijska odredišta. */
-.ks-kf-register {
-  display: grid;
-  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
-  gap: 8px;
-  overflow: hidden;
-}
-.ks-kf-register > header { padding: 10px 12px 0; }
-.ks-kf-register h2 { margin: 0 0 4px; font: 700 calc(30px * var(--ks-slovo))/1.1 var(--ks-naslovi); }
-.ks-kf-register p { margin: 0 0 6px; color: var(--ks-tih); }
-.ks-kf-register .ui-table-wrap.is-sticky { max-height: 100%; }
-.ks-kf-register .ui-table thead th { white-space: normal; }
+.ks-kf-desire { display: flex; gap: 10px; justify-content: space-between; }
+.ks-kf-desire b { font-weight: 500; font-variant-numeric: tabular-nums; }
 .ks-kf-members .ks-kin-detail { gap: 12px; }
 .ks-kf-members .ks-kf-no-demand { margin: 0; color: var(--ks-tih); }
 .ks-kf-members .conf-weapon-limits { overflow-wrap: anywhere; }
@@ -44,34 +35,24 @@
   display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between;
   padding-bottom: 8px; border-bottom: 1px solid var(--ks-linija); flex-shrink: 0;
 }
-.ks-kf-rec-mode-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-.ks-kf-rec-tab {
-  min-height: 36px; padding: 5px 12px; font: 600 calc(15px * var(--ks-slovo))/1.2 var(--ks-tekst-font, inherit);
-  color: var(--ks-tih); background: var(--ks-udubljeno);
-  border: 1px solid var(--ks-linija); border-radius: var(--ks-oblina); cursor: pointer;
-}
-.ks-kf-rec-tab:hover { color: var(--ks-tekst); border-color: var(--ks-ivica); }
-.ks-kf-rec-tab.is-active {
-  color: var(--ks-tekst); background: var(--ks-uzdignuto);
-  border-color: var(--ks-akcija); box-shadow: inset 0 -2px 0 var(--ks-akcija);
-}
-.ks-kf-rec-tab:focus-visible, .ks-kf-info-trigger:focus-visible { outline: 2px solid var(--ks-fokus); outline-offset: 2px; }
-.ks-kf-rec-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ks-kf-rec-toolbar > p { flex: 1; margin: 0; color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); }
+.ks-kf-info-trigger:focus-visible { outline: 2px solid var(--ks-fokus); outline-offset: 2px; }
+.ks-kf-rec-panel { display: flex; flex: 1; min-height: 0; }
 .ks-kf-info-trigger {
   min-height: 30px; padding: 3px 10px; font: 600 calc(14px * var(--ks-slovo))/1.2 inherit;
   color: var(--ks-tih); background: var(--ks-udubljeno);
   border: 1px solid var(--ks-linija); border-radius: var(--ks-oblina); cursor: help;
 }
 .ks-kf-info-trigger:hover { color: var(--ks-tekst); border-color: var(--ks-ivica); }
-.ks-kf-rec-meta .ui-tooltip-bubble {
+.ks-kf-rec-toolbar .ui-tooltip-bubble {
   top: calc(100% + 8px); bottom: auto; left: auto; right: 0;
   width: min(440px, 78vw); max-width: none; padding: 8px 12px;
   background: var(--ks-plocha); color: var(--ks-tekst); border: 1px solid var(--ks-ivica);
   box-shadow: var(--ks-dubina-plocha); text-align: left; font-size: calc(14px * var(--ks-slovo)); line-height: 1.45;
   transform: translate(0, -4px);
 }
-.ks-kf-rec-meta .ui-tooltip:hover .ui-tooltip-bubble,
-.ks-kf-rec-meta .ui-tooltip:focus-within .ui-tooltip-bubble { transform: translate(0, 0); }
+.ks-kf-rec-toolbar .ui-tooltip:hover .ui-tooltip-bubble,
+.ks-kf-rec-toolbar .ui-tooltip:focus-within .ui-tooltip-bubble { transform: translate(0, 0); }
 .ks-kf-rec-error { margin: 0; flex-shrink: 0; }
 .ks-kf-rec-history-pane { flex: 1; min-height: 0; overflow: auto; }
 .ks-kf-rec-split {
@@ -120,16 +101,22 @@
 .ks-kf-spent-bar .is-industrija { background: var(--ks-kasa-industrija); }
 .ks-kf-spent-bar .is-infrastruktura { background: var(--ks-kasa-infrastruktura); }
 .ks-kf-spent-bar .is-spoljne { background: var(--ks-kasa-spoljne); }
-.ks-kf-rec-spent { display: grid; justify-items: end; gap: 2px; }
-.ks-kf-rec-spent small { font-size: calc(14px * var(--ks-slovo)); color: var(--ks-tih); }
-.ks-kf-spent-bar { display: block; width: 72px; height: 5px; background: var(--ks-linija); border-radius: 2px; overflow: hidden; }
+.ks-kf-rec-spent small { margin-left: 6px; font-size: calc(14px * var(--ks-slovo)); color: var(--ks-tih); }
+.ks-kf-spent-bar { display: block; width: 72px; height: 4px; margin: 3px 0 0 auto; background: var(--ks-linija); border-radius: 2px; overflow: hidden; }
 .ks-kf-spent-bar > span { display: block; height: 100%; }
 .ks-kf-rec-delta.is-up { color: var(--ks-dobar); font-weight: 700; }
 .ks-kf-rec-delta.is-down { color: var(--ks-los); background: var(--ks-udubljeno); font-weight: 700; }
-.ks-kf-rec-sum { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; font-size: calc(15px * var(--ks-slovo)); }
-.ks-kf-rec-sum-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.ks-kf-rec-sum .is-ok { color: var(--ks-dobar); }
-.ks-kf-rec-sum .is-bad { color: var(--ks-los); padding: 2px 6px; background: var(--ks-udubljeno); }
+.ks-kf-share-editor { display: grid; gap: 8px; }
+.ks-kf-share-presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ks-kf-share-total { margin: 0; text-align: right; font: 600 calc(16px * var(--ks-slovo))/1.3 var(--ks-tekst-font, inherit); }
+.ks-kf-share-total.is-ok { color: var(--ks-dobar); }
+.ks-kf-share-total.is-bad { color: var(--ks-los); }
+.ks-kf-rec-notice {
+  display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-shrink: 0;
+  padding: 10px 12px; border: 1px solid var(--ks-linija); border-left: 3px solid var(--ks-paznja); background: var(--ks-plocha);
+}
+.ks-kf-rec-notice .ui-button { flex-shrink: 0; }
+.ks-kf-rec-notice p { margin: 0; font-size: calc(15px * var(--ks-slovo)); }
 .ks-kf-rec-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 10px; align-items: start; }
 .ks-kf-rec-pots { margin: 0; padding: 8px 10px; border: 1px solid var(--ks-linija); background: var(--ks-dno); }
 .ks-kf-rec-pots legend { padding: 0 4px; font-size: calc(14px * var(--ks-slovo)); color: var(--ks-tih); }
@@ -150,6 +137,3 @@
 .ks-kf-history-detail { display: grid; gap: 2px; }
 .ks-kf-history-detail small { font-size: calc(14px * var(--ks-slovo)); color: var(--ks-tekst); }
 .ks-kf-finance-panel .budget-recommendation-note { margin: 6px 0; font-size: calc(15px * var(--ks-slovo)); }
-.ks-kf-bulk-presets, .ks-kf-bulk-recipients { display: flex; flex-wrap: wrap; gap: 6px; }
-.ks-kf-bulk-shares-box { display: grid; gap: 8px; padding: 8px 10px; border: 1px solid var(--ks-linija); background: var(--ks-dno); }
-.ks-kf-bulk-toggle { display: inline-flex; align-items: center; gap: 8px; font-size: calc(15px * var(--ks-slovo)); color: var(--ks-tekst); }

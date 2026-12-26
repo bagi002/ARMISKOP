@@ -16974,4 +16974,58 @@ class PokretanjeTiketa1474 <<ci/tiket.mjs>> {
   +askCopilot(prompt)
 }
 PokretanjeTiketa1474 --> TekstTiketa1474
+
+' REQ-SW-1475: posljednja karta na Središtu (#1108)
+class UseMapPreview1475 <<frontend/src/hooks/useMapPreview.js>> {
+  -result: {owner, key, record, error, isLoading}
+  +useMapPreview(simulationId, {enabled, seat, turnNumber}): {record, error, isLoading, reload}
+}
+
+' REQ-SW-1476: sadašnji ministar uz kandidate (#1094)
+class HolderRow1476 <<frontend/src/utils/governmentCabinetUi.js>> {
+  +buildHolderRow(ranked, post): {holder, level, strengthPercent, barPercent, effectText, coordinationText, matching, isNew} | null
+}
+
+' REQ-SW-1477: kartica Konfederacija u Odnosima (#1104)
+class ConfederationRegister1477 <<frontend/src/utils/confederationRegisterUi.js>> {
+  +buildMemberRows(members, {pending, turnNumber, colors})
+  +selectMemberRows(rows, {filter, sort})
+  +buildMemberFilters(rows, activeKey, {canAct})
+}
+
+' REQ-SW-1478: budžet republika (#1093)
+class BudgetShareDraft1478 <<frontend/src/utils/budgetShareDraftUi.js>> {
+  +averageShares(members)
+  +focusShares(shares, pot)
+  +describeShareTotal(shares): {valid, text}
+  +describeDraftBlocker({shares, pots}): razlog | ""
+}
+class BudgetRequestDrafts1478 <<frontend/src/hooks/useBudgetRequestDrafts.js>> {
+  +drafts: stateId -> {shares, pots, note}
+  +bulk: {useShares, shares, pots, note}
+  +copyToAll(id)
+  +send(member)
+  +sendAll()
+}
+BudgetRequestDrafts1478 --> BudgetShareDraft1478
+
+' REQ-SW-1479: usmjerenje univerziteta države (#1095)
+class UniversityFocusService1479 <<backend/src/services/education/universityFocusService.js>> {
+  +getStateUniversityFocus(simulationId, stateId): {universities[], guidance, isMinisterSteering}
+  +saveStateUniversityFocus(simulationId, stateId, {universityIds, skillWeights}): {..., updatedCount}
+  -resolveLock(control, isOwn, confederationName): razlog | ""
+}
+
+' REQ-SW-1480: infrastruktura i važni trenuci (#1098)
+class StateMilestone1480 {
+  +kind: war | peace | state | territory | government
+  +label: kratak natpis
+  +title: naslov iz Hronike
+  +turnNumber
+}
+class DevelopmentTag1480 {
+  +text
+  +left, width, row
+}
+StateMilestone1480 --> DevelopmentTag1480 : placeTags, prvo važniji
 @enduml

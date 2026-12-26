@@ -4,12 +4,16 @@ import { formatRoundedCurrency, formatRoundedNumber } from './displayNumber.js';
 // prema proslom potezu i linija posljednjih poteza iz /statistics. Konfederacija sabira svoje clanice.
 const TREND_POINTS = 12;
 
+// Prosječan nivo se mijenja sporo, pa se cijeli broj ne bi pomjerio godinama.
+const formatLevel = (value) => (Math.round(Number(value) * 10) / 10).toLocaleString('sr-RS', { maximumFractionDigits: 1 });
+
 const METRICS = Object.freeze([
   { key: 'population', label: 'Stanovnici', section: 'people', format: (value) => formatRoundedNumber(value), weighted: false },
   { key: 'employment', label: 'Zaposlenost', section: 'people', format: (value) => `${formatRoundedNumber(value)} %`, weighted: true, unit: 'p.p.' },
   { key: 'knowledgeIndex', label: 'Indeks znanja', section: 'people', format: (value) => formatRoundedNumber(value), weighted: true },
   { key: 'armyPoints', label: 'Vojna moć', section: 'armies', format: (value) => `${formatRoundedNumber(value)} BP`, weighted: false },
-  { key: 'gdpPerCapita', label: 'BDP po stanovniku', section: 'economy', format: (value) => formatRoundedCurrency(value), weighted: true }
+  { key: 'gdpPerCapita', label: 'BDP po stanovniku', section: 'economy', format: (value) => formatRoundedCurrency(value), weighted: true },
+  { key: 'infrastructureAvg', label: 'Infrastruktura', section: 'cities', format: formatLevel, weighted: true }
 ]);
 
 function pointValue(point, key) {
@@ -49,6 +53,13 @@ function metricSeries(statistics, state, metric) {
   return ownPoints.length ? ownPoints : combineSeries(members, metric);
 }
 
+// Isto kao snimak poteza: nivo gradova ponderisan radnom snagom (zaposleni i nezaposleni).
+function averageInfrastructure(cities) {
+  const residents = (city) => (Number(city.employed) || 0) + (Number(city.unemployed) || 0);
+  const total = (cities ?? []).reduce((sum, city) => sum + residents(city), 0);
+  return total > 0 ? cities.reduce((sum, city) => sum + residents(city) * (Number(city.infrastructure) || 0), 0) / total : null;
+}
+
 function currentValue(metric, record) {
   const { state, education, armyPoints } = record;
   if (metric.key === 'population') return Number(state.population ?? 0);
@@ -58,6 +69,7 @@ function currentValue(metric, record) {
   }
   if (metric.key === 'knowledgeIndex') return education?.knowledge?.index ?? null;
   if (metric.key === 'armyPoints') return Number(armyPoints ?? 0);
+  if (metric.key === 'infrastructureAvg') return averageInfrastructure(record.cities);
   return state.gdpPerCapita ?? null;
 }
 

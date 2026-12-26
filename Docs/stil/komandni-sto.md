@@ -150,19 +150,19 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Ekran | Raspored |
 | --- | --- |
 | Središte | kadar izabrane države sa vidljivim susjedstvom, rijekama i čitljivim oznakama naselja; desno spisak „Za ovaj potez“ u grupama „Ističe sada“, „Čeka odluku“ i „Može bolje“ (REQ-SW-1401), po jedno dugme u redu; ispod mape „Šta se promijenilo kod mene“: četiri broja sa razlikom i do dva domaća događaja; bez događaja je to jedan red (REQ-SW-1423); ispod spiska „Stanje države“ sa četiri pokazatelja, a sa više od četiri zadatka u jednom redu (REQ-SW-1445) |
-| Država → Pregled | grafikon „Razvoj države“ sa događajima na liniji i ličnom kartom uz njega; pokazatelj ispod bira šta grafikon crta, a karta teritorije se ne ponavlja jer je na Središtu; desno odluke s karticama za obračun te ratove i odnose |
-| Država → Narod | četiri pokazatelja sa trendom i znakom rizika iznad ploča; lijevo zaposlenost, 2×2 činjenice, nacionalnosti i sortabilna tabela gradova; desno rizik odliva, izbor grada sa brojem univerziteta i pročišćeni izvještaj obrazovanja sa dijagnostikom i istorijom |
+| Država → Pregled | grafikon „Razvoj države“ sa događajima na liniji i ličnom kartom uz njega; pokazatelj ispod, uključujući infrastrukturu, bira šta grafikon crta; kad natpisi nemaju mjesta, rat i mir imaju prednost, a karta teritorije se ne ponavlja jer je na Središtu; desno odluke s karticama za obračun te ratove i odnose |
+| Država → Narod | četiri pokazatelja sa trendom i znakom rizika iznad ploča; lijevo zaposlenost, 2×2 činjenice, nacionalnosti i sortabilna tabela gradova; desno rizik odliva, izbor grada sa brojem univerziteta i pročišćeni izvještaj obrazovanja sa dijagnostikom i istorijom; „Usmjeri univerzitete“ mijenja sve ili izabrane univerzitete odjednom |
 | Grad | stalno zaglavlje sa identitetom, nezaposlenošću i kasom kartice; pregled stanovništva lijevo, gradske radnje desno; u registrima se lista i detalj pomjeraju odvojeno |
 | Država → Teritorija | registar gradova ili fabrika lijevo, pokazatelji i dostupne odluke desno; povratak iz dosijea zadržava registar, filter, sortiranje i fokus na stavci |
-| Odnosi | kartice Države, Pregovori i Arhiva; registar država lijevo (republike su jedan red koji se otvara), desno dosije sa skalom odnosa (REQ-SW-1450) i odjeljcima Odnos, Sporazumi, Ambasada, Sunarodnici i Istorija |
+| Odnosi | kartice Države, Konfederacija (samo konfederacija i njene članice), Pregovori i Arhiva; registar država lijevo (republike su jedan red koji se otvara), desno dosije sa skalom odnosa (REQ-SW-1450) i odjeljcima Odnos, Sporazumi, Ambasada, Sunarodnici i Istorija |
 | Vojska → Pregled | tri ploče: koga imam (jedinice po vrsti, ljudi po sastavu), šta mi fali (ima, treba, stvarno fali i jedno dugme), koliko vrijedi (poeni po vidu i po vrsti naoružanja) i košta |
 | Vojska → Raspored | zaglavlje sa prikazom i vidom vojske, desno jedna ploča posla od 400 px, sa brzim radnjama prema prikazu (REQ-SW-1469). Stablo: organizacija lijevo, jednim klikom preko cijelog ekrana. Karta: preko cijele površine, a zaglavlje, ploča i alatke su na njoj. Spisak: jedinice po formacijama, pa mala karta |
 | Bitka | odnos snaga i odluke lijevo, mapa fronta desno; ispod tok bitke i gubici |
 | Tuđa država | odnos, radnja prema odnosu, grafikon i ambasada lijevo (za republiku iz konfederacije njeni uslovi); desno „Mi i oni“ i nacionalnosti; javni podaci u traci |
 | Pregovori | primljeni, poslati i završeni predmeti lijevo, uslovi i posljedice izabranog predmeta desno |
 | Odnosi → Sunarodnici | odjeljak dosijea: položaj nacije u toj državi, pa vlada u egzilu, ustanak, rast nacije ili zahtjevi, uz obračun prije potvrde |
-| Odnosi → Članice | otvara se dugmetom u traci Odnosa; registar prvo prikazuje članice čiji zahtjevi čekaju odgovor; dosije poredi važeće i tražene uslove pa nudi radnje |
-| Ekonomija → Konfederacija | doprinosi i procjena priliva, pravila republika i budžetske preporuke na posebnim karticama |
+| Odnosi → Konfederacija | stalna kartica; lijevo isti registar kao na kartici Države, sa filterom i sortiranjem, a članice čiji zahtjevi čekaju odgovor su prve; dosije poredi važeće i tražene uslove pa nudi radnje |
+| Ekonomija → Konfederacija | doprinosi i procjena priliva, pravila republika i budžet republika na posebnim karticama; budžet ima isti uređivač procenata za jednu i za sve republike, a razlog zašto se ne može poslati stoji iznad njega |
 | Odnosi → Arhiva | hronologija i završeni predmeti svih država na odvojenim pločama |
 | Svijet → Odnosi i sporazumi | karta javnih odnosa svih država sa skalom crvenih i zelenih nijansi i spiskom tačnih vrijednosti; zasebna kartica važećih sporazuma |
 | Ekonomija | kartice, nalaz i računica u jednoj traci; ispod tok novca i kase kao kartice; desno uzrok, kasa kroz 12 poteza i do tri izračunata predloga (REQ-SW-1449) |

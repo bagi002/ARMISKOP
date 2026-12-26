@@ -9013,4 +9013,78 @@ else
   Flow1474 -> Issues1474 : da li je Issue i dalje isti
   Flow1474 -> Issues1474 : novi naslov i opis, izvorni tekst na dnu
 end
+
+newpage Karta na Središtu poslije kraja poteza (#1108, REQ-SW-1475)
+participant "Kraj poteza" as Turn1475
+participant "simulationSharedCache" as Cache1475
+participant "useMapPreview" as Hook1475
+participant "Središte" as Home1475
+Turn1475 -> Cache1475 : briše zapis mape
+Hook1475 -> Cache1475 : nema zapisa
+Hook1475 --> Home1475 : posljednja karta iste partije i sjedišta
+Hook1475 -> Cache1475 : GET /map, novi zapis
+Hook1475 --> Home1475 : nova karta
+
+newpage Poređenje ministra sa kandidatima (#1094, REQ-SW-1476)
+actor "Igrač" as Player1476
+participant "CandidatePicker" as Pick1476
+participant "governmentCabinetUi" as Ui1476
+Player1476 -> Pick1476 : Promijeni ministra
+Pick1476 -> Ui1476 : buildCandidateRows, buildHolderRow
+Ui1476 --> Pick1476 : kandidati i sadašnji nosilac u istoj skali
+Pick1476 --> Player1476 : nosilac stalno iznad liste
+
+newpage Registar članica konfederacije (#1104, REQ-SW-1477)
+actor "Igrač" as Player1477
+participant "Odnosi" as Desk1477
+participant "Registar članica" as Register1477
+participant "Dosije članice" as Dossier1477
+Player1477 -> Desk1477 : kartica Konfederacija
+Desk1477 -> Register1477 : članice, zahtjevi, boje
+Register1477 --> Player1477 : prvi je zahtjev koji ističe
+Player1477 -> Register1477 : filter, sortiranje ili red
+Register1477 -> Desk1477 : kfFilter, kfSort, kfMember u adresi
+Desk1477 -> Dossier1477 : izabrana članica
+
+newpage Preporuka budžeta republikama (#1093, REQ-SW-1478)
+actor "Igrač KF" as Kf1478
+participant "Budžet republika" as Desk1478
+participant "budget-requests API" as Api1478
+Kf1478 -> Desk1478 : jedna ili sve republike
+alt nema svoj budžet
+  Desk1478 --> Kf1478 : razlog i „Promijeni doprinos“
+else
+  Kf1478 -> Desk1478 : brzi izbor ili procenti
+  Desk1478 --> Kf1478 : razlika i zbir, ili šta nedostaje
+  Kf1478 -> Desk1478 : Pošalji
+  Desk1478 -> Api1478 : procenti, kase, poruka
+  Api1478 --> Desk1478 : poslato i preskočeno
+end
+
+newpage Usmjerenje univerziteta države (#1095, REQ-SW-1479)
+actor "Igrač" as Player1479
+participant "Usmjeri univerzitete" as Dialog1479
+participant "universityFocusService" as Service1479
+database "SQLite" as Db1479
+Player1479 -> Dialog1479 : otvori sa ekrana Narod
+Dialog1479 -> Service1479 : univerziteti, zaključavanje, smjernice KF
+Player1479 -> Dialog1479 : izbor univerziteta i vještina
+Dialog1479 -> Service1479 : universityIds, skillWeights
+alt jedan je zaključan ili nije iz ove države
+  Service1479 --> Dialog1479 : razlog, bez izmjene
+else
+  Service1479 -> Db1479 : težine svih izabranih u jednoj transakciji
+  Service1479 --> Dialog1479 : updatedCount
+end
+
+newpage Važni trenuci na grafikonu razvoja (#1098, REQ-SW-1480)
+actor "Igrač" as Player1480
+participant "StateDevelopmentCard" as Card1480
+participant "stateMilestonesService" as Service1480
+Player1480 -> Card1480 : izabere pokazatelj Infrastruktura
+Card1480 -> Service1480 : događaji države iz Hronike
+Service1480 --> Card1480 : vrsta, natpis, naslov, potez
+Card1480 -> Card1480 : natpisi rata i mira prvi, ostali gdje ima mjesta
+Player1480 -> Card1480 : pokazivač ili strelice
+Card1480 --> Player1480 : vrijednost i svi događaji tog poteza
 @enduml
