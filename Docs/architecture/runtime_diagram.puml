@@ -9087,4 +9087,13 @@ Service1480 --> Card1480 : vrsta, natpis, naslov, potez
 Card1480 -> Card1480 : natpisi rata i mira prvi, ostali gdje ima mjesta
 Player1480 -> Card1480 : pokazivač ili strelice
 Card1480 --> Player1480 : vrijednost i svi događaji tog poteza
+
+newpage Prenos između kasa (#1110, REQ-SW-1481)
+actor "Vlasnik države" as Player1481
+participant "StateMoneyDesk" as Desk1481
+participant "StateBudgetTransferForm" as Form1481
+Player1481 -> Desk1481 : Prebaci novac između kasa
+Desk1481 -> Form1481 : otvori sa izabranom kasom
+Player1481 -> Form1481 : iz kase, u kasu, iznos
+Form1481 --> Desk1481 : preneseno, osvježi kase
 @enduml

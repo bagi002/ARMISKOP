@@ -21360,3 +21360,11 @@
     teritoriju imenuje i početak i kraj rata, ulazak i izlazak iz rata, primirje, ustanak, egzil, promjene saveza, glasanje o
     nezavisnosti, ujedinjenje, novo ime, novu prijestonicu i sankcije UN. Kad nema mjesta za sve natpise, rat i mir imaju prednost,
     zatim država, teritorija i vlada. Događaj bez natpisa ostaje kao tačka i u opisu poteza.
+
+- id: REQ-SW-1481
+  name: Prenos između kasa uvijek na vidnom mjestu
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #1110. Dopuna REQ-SW-307 i REQ-SW-1425. Na kartici Novac, u redu za čuvanje raspodjele, vlasnik države uvijek vidi dugme
+    „Prebaci novac između kasa“. Otvara postojeći prenos bez biranja kase, a dugme u detalju kase ostaje. Bez prava izmjene dugmeta nema.

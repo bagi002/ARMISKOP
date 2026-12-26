@@ -5170,4 +5170,9 @@ component "stateDevelopmentUi.js\n(raspored natpisa po važnosti)" as Developmen
 component "stateMilestonesService.js\n(natpis po vrsti događaja)" as Milestones1480
 Development1480 --> Trends1480
 Development1480 --> Milestones1480 : GET /chronicle/states/:id/milestones
+
+' REQ-SW-1481: prenos između kasa na vidnom mjestu (#1110)
+component "StateMoneyDesk.jsx\n(Prebaci novac između kasa)" as MoneyDesk1481
+component "StateBudgetTransferForm.jsx" as TransferForm1481
+MoneyDesk1481 --> TransferForm1481
 @enduml

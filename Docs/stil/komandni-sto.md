@@ -214,7 +214,7 @@ Knjiga, a konfederacija ima i svoju (REQ-SW-1387). Ploče se pomjeraju unutar ek
 trake je stalna boja kase. Procjena ima riječ „procjena“ i isprekidanu, bljeđu traku. Ispod su kase kao kartice: stanje, promjena,
 poslije obračuna, dokle staje za obaveze i udio kao klizač, broj i brava (`ShareSlider`, REQ-SW-1419); ostale kase se same poravnaju.
 Kasa kojoj ne staje ima crveni okvir, „!“ i iznos koji nedostaje. Važeći udio i minimum su u detalju desno. Nacrt preživi
-promjenu kartice i ima oznaku na kartici Novac, a red za čuvanje je uvijek na dnu ploče.
+promjenu kartice i ima oznaku na kartici Novac, a red za čuvanje je uvijek na dnu ploče, zajedno sa dugmetom „Prebaci novac između kasa“ (REQ-SW-1481).
 
 **Obaveze** su registar sa filterom vrste: svaki dug i potraživanje, rate ugovora, održavanje, plate i UN. Spisak ima dijelove
 (REQ-SW-1427): sljedeći obračun, kasnije, nama stiže i završeno. Dio tabele ima naslov na ploči i zbir desno; zbir prvog

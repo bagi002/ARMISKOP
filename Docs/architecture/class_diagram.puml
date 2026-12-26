@@ -17028,4 +17028,10 @@ class DevelopmentTag1480 {
   +left, width, row
 }
 StateMilestone1480 --> DevelopmentTag1480 : placeTags, prvo važniji
+
+' REQ-SW-1481: prenos između kasa na vidnom mjestu (#1110)
+class BudgetFooter1481 <<frontend/src/components/state/economy/StateMoneyDesk.jsx>> {
+  +draft
+  +onTransfer()
+}
 @enduml
