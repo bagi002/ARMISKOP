@@ -1,3 +1,4 @@
+import { resolveProductLimits } from '../../companies/clearancePolicy.js';
 import { DORMANCY_RULES } from '../../companies/companyConstants.js';
 import { resolveFirstAvailableTurn, resolveProducibleUnits } from '../../companies/leadTimePolicy.js';
 import { summarizeDemandSignals } from '../../companies/demandSignalPolicy.js';
@@ -50,8 +51,9 @@ function resolveFreeTimeline(lines, product, context) {
 }
 
 function buildProductView(product, context) {
-  const { timeline, limits } = context;
+  const { timeline } = context;
   const turn = timeline.turn;
+  const limits = resolveProductLimits(product, context.limits, turn);
   const baseValue = resolveBaseValue(product);
   const workPoints = resolveWorkPoints(product);
   const learningFactor = resolveLearningFactor(product.cumulativeUnits, Math.max(2, product.trialUnits));
@@ -89,6 +91,7 @@ function buildProductView(product, context) {
     learningFactor: Number(learningFactor.toFixed(4)),
     unitCost,
     price,
+    priceFloor: limits.floor,
     stockPrice: resolveUnitPrice(stockBaseValue, adjustment),
     stockBaseValue,
     combatPoints: resolveCombatPoints(product),

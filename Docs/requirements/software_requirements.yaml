@@ -21438,3 +21438,85 @@
     vrijednost, a unos iznad nje se ne šalje. Dok igrač kuca, poruka kaže da li je uslov nemoguć, iznad znanja kompanija, preko granice
     ili traži poseban model. Ponuda nosi vrstu „Poseban model“ i, za model preko granice, koliko je preko nje i koliko je izrada
     skuplja. Uslovi tendera prikazuju se sa dvije decimale.
+
+- id: REQ-SW-1488
+  name: Godina pojave i naziv modela
+  status: In Review
+  refines: REQ-022
+  description: >
+    Issue #1115. Svaka verzija svake porodice naoružanja ima godinu pojave. Početna ponuda se bira prema godini scenarija (1945:
+    T-34-85, F-80A, M4A3E8 Sherman), a scenario prije 1936. koristi katalog od 1945. i napreduje istom brzinom. Nova porodica je uvijek
+    novija od modela koji zamjenjuje i ne izlazi prije svoje godine; samo kompanija sa najviše znanja u kategoriji smije da je pretekne,
+    najviše pet godina uz znanje 0,8. Kad nova porodica još nije stigla, kompanija razvija novu verziju postojeće: sljedeću stvarnu
+    oznaku ili naziv sa godinom (T-34-85 M1947). Naziv se određuje na početku projekta i model izlazi pod njim. Modeli u već započetim
+    partijama ostaju kakvi jesu, a pravila važe za sve što se razvije poslije.
+- id: REQ-SW-1489
+  name: Osobine modela prema ulozi
+  status: In Review
+  refines: REQ-022
+  description: >
+    Issue #1115. Svaka porodica ima ulogu (laki, srednji, probojni i glavni borbeni tenk, lovac, jurišni avion, bombarder, vučna,
+    samohodna i raketna artiljerija...). Uloga pomjera odnos napada, odbrane i zdravlja oko istog nivoa, a zbir pomaka je nula, pa
+    ukupna snaga i dalje zavisi od znanja kompanije i ostaje u granicama iz REQ-SW-1483. Nasljednik se bira iz iste linije uloga kad
+    postoji, a nova porodica druge uloge nije ukupno slabija od prethodnika. Poseban model za tender zadržava osobine iz ponude.
+- id: REQ-SW-1490
+  name: Kompanija živi i bez narudžbi
+  status: In Review
+  refines: REQ-022
+  description: >
+    Issue #1115. Kompanija ne napušta glavnu kategoriju iz misije ni kategoriju u kojoj je posljednji proizvođač: linija se ne prodaje,
+    najnoviji model ostaje u ponudi dok ne dobije nasljednika, a najveća linija glavne kategorije se ne konzerviše. Dok u takvoj
+    kategoriji nema posla, izvoz i remont donose tačno onoliko novca koliko košta održavanje jedne linije i podrška njenog modela
+    (stavka „Izvoz i remont“). Znanje glavne kategorije sa linijom ne pada ispod početnog nivoa 0,45. Kategorija bez ijedne narudžbe u
+    osam poteza drži četvrtinu osnovne zalihe, a zaliha posljednjeg modela koju 16 poteza niko nije kupio ide u izvoz.
+- id: REQ-SW-1491
+  name: Ulaganje prema misiji
+  status: In Review
+  refines: REQ-022
+  description: >
+    Issue #1115. Kompanija sa novcem iznad rezerve ulaže u glavnu kategoriju i bez narudžbi. Novi model planira kad najnoviji napuni 8
+    poteza (vodeći u tenkovima, avionima i PVO) ili 12 poteza (ostali); nova porodica ima prednost, a nova verzija je zamjena kad
+    porodica nije stigla ili je preskupa. Bez zarade ide najviše pola razvojnog fonda, osim kad je model dvostruko stariji od tog roka.
+    Istraživanje glavne kategorije troši novac preko cijene sljedeće verzije. Proizvođači povoljnog naoružanja uz to razvijaju jeftiniju
+    izradu: tri nivoa po 3 % nižeg troška, a nasljednik zadržava nivo manje. Izrada naoružanja koje se prodaje donosi iskustvo, najviše
+    0,02 x (1 - znanje) po potezu kad posao zauzme četvrtinu linija kategorije. Kompanija bez glavne kategorije prvo se u nju vraća.
+- id: REQ-SW-1492
+  name: Premijum model preko granice bez tendera
+  status: In Review
+  refines: REQ-022
+  description: >
+    Issue #1115. Dopuna REQ-SW-1484. Kompanija sa znanjem od najmanje 0,8 u glavnoj kategoriji može sama ponuditi jedan model preko
+    granice kategorije, najviše do apsolutnog maksimuma. Trošak izrade, cijena, trajanje i cijena razvoja računaju se kao za poseban
+    model za tender. Dok je takav model u ponudi ili u razvoju, drugi se ne pokreće.
+- id: REQ-SW-1493
+  name: Rasprodaja ima kraj
+  status: In Review
+  refines: REQ-022
+  description: >
+    Issue #1115. Popust na rasprodaji počinje sa 10 % i raste 4 % svakog poteza, najviše do 40 %, i smije ispod obične donje granice
+    cijene. Poslije osam poteza slobodan ostatak ide u izvoz za četvrtinu troška izrade i model napušta ponudu. Komadi iz otvorenih
+    pregovora čekaju ishod pregovora. Cijene sa rasprodaje ne ulaze u prosječnu korekciju kategorije.
+- id: REQ-SW-1494
+  name: Konkurencija u svakoj kategoriji
+  status: In Review
+  refines: REQ-022
+  description: >
+    Issue #1115. Na početku partije svaka kategorija ima najmanje dva proizvođača. Meridian uz artiljeriju (55 % početnog kapaciteta) i
+    PVO (20 %) proizvodi i tenkove (25 %); ostale kompanije imaju dvije kategorije u odnosu 70/30. Kartica misije prikazuje stvarne udjele.
+- id: REQ-SW-1495
+  name: Modernizacija uz penal preko granice kategorije
+  status: In Review
+  refines: REQ-037
+  description: >
+    Issue #1115. Modernizacija i dalje podiže svaku osobinu za 20 %, ali najviše do apsolutnog maksimuma kategorije. Dio preko granice
+    kategorije košta kao u novom modelu (REQ-SW-1484), tri do šest puta više, pa modernizacija ne poništava penal na nove modele.
+    Naoružanje koje je već na maksimumu ne može se modernizovati, a ono iz starih partija preko maksimuma ne gubi snagu. Prozor prikazuje
+    osobine prije i poslije modernizacije i upozorava kad je dio preko granice.
+- id: REQ-SW-1496
+  name: UI - šta kompanija razvija
+  status: In Review
+  refines: REQ-022
+  description: >
+    Issue #1115. Pregled kompanije ima odjeljak „U razvoju“: naziv i uloga modela, kategorija, vrsta projekta, generacija i datum
+    izlaska. Kartica proizvoda i tabela razvojnih projekata prikazuju ulogu, godinu modela i generaciju. Generacija je redni broj
+    osnovnog modela kompanije u kategoriji, a početna ponuda je prva. Podaci dolaze u GET /simulations/:simulationId/companies/:companyId.

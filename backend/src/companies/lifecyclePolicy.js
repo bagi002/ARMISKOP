@@ -23,8 +23,9 @@ function resolveForecastTrend(previousTrend, previousForecast, nextForecast) {
 const TECH_GAP_DECLINE = 0.1 + 1e-6;
 
 // Opadanje bez povratka: uspavan proizvod sa naslednikom ili bez narudzbine dvostruko duze od praga uspavanosti (REQ-SW-223).
+// Posljednji model kategorije koju firma ne napusta ceka nasljednika (REQ-SW-1490).
 function shouldRetire(input) {
-  if (!input.dormant) return false;
+  if (!input.dormant || input.isLastModel) return false;
   return Boolean(input.successorLaunched) || Number(input.turnsWithoutOrders) >= 2 * Number(input.dormantTurns || 8);
 }
 

@@ -33,6 +33,12 @@ function resolveResearchGain(techLevel, amount, quarterCost) {
   return TECH.researchRate * (1 - Number(techLevel || 0)) * Math.min(1, Math.sqrt(Number(amount) / fullAmount));
 }
 
+// Iskustvo iz izrade naoruzanja koje se prodaje; zaliha bez kupaca ga ne donosi (REQ-SW-1491).
+function resolveProductionGain(techLevel, buyerShare) {
+  const intensity = Math.min(1, Math.max(0, Number(buyerShare) || 0) / TECH.productionFullShare);
+  return TECH.productionRate * (1 - Number(techLevel || 0)) * intensity;
+}
+
 function resolveAdjacency(fromCategory, toCategory) {
   const [costMultiplier, levelShare] = ADJACENCY[fromCategory]?.[toCategory] ?? [1, 0];
   return { costMultiplier, levelShare, isAdjacent: levelShare > 0 };
@@ -93,16 +99,17 @@ function applyTechGain(competency, gain, currentTurn) {
   };
 }
 
-// Bez proizvodnje i razvoja 8 poteza znanje opada 0,01 po potezu, najnize do 0,25.
-function resolveDecayedLevel(competency, currentTurn) {
+// Bez proizvodnje i razvoja 8 poteza znanje opada 0,01 po potezu, najnize do 0,25; glavnoj kategoriji sa linijom
+// donju granicu daje remont (REQ-SW-1490).
+function resolveDecayedLevel(competency, currentTurn, floor = TECH.entryFloor) {
   const idleTurns = Number(currentTurn) - Number(competency.lastActiveTurn ?? currentTurn);
   const level = Number(competency.techLevel || 0);
 
-  if (idleTurns < TECH.decayAfterTurns || level <= TECH.entryFloor) {
+  if (idleTurns < TECH.decayAfterTurns || level <= floor) {
     return level;
   }
 
-  return roundLevel(Math.max(TECH.entryFloor, level - TECH.decayPerTurn));
+  return roundLevel(Math.max(floor, level - TECH.decayPerTurn));
 }
 
 export {
@@ -112,6 +119,7 @@ export {
   resolveCategoryEntry,
   resolveDecayedLevel,
   resolveFamilyGain,
+  resolveProductionGain,
   resolveRemainingGain,
   resolveResearchGain,
   resolveUpgradeGain,

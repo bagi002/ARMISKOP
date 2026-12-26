@@ -99,9 +99,17 @@ function resolveDesignEffort({ level, stats }, techLevel) {
   };
 }
 
+// Najjaci model koji firma moze sama ponuditi bez tendera (REQ-SW-1492), sa istim troskom napora i penalom preko granice.
+function designPremiumModel(category, techLevel, mix = 'balanced') {
+  const level = resolveReachLevel(techLevel);
+  const design = { level, mix, stats: designAt(category, level, mix) };
+  return { ...design, ...resolveDesignEffort(design, techLevel) };
+}
+
 export {
   SPECIAL_MODEL,
   describeUnmetCriteria,
+  designPremiumModel,
   designSpecialModel,
   formatStat,
   listReachDesigns,

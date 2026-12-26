@@ -5,11 +5,11 @@ const EXPENSE_GROUPS = {
   production: ['production'],
   operations: ['maintenance', 'storage', 'support'],
   interest: ['interest'],
-  development: ['investment', 'research', 'setup'],
+  development: ['investment', 'development', 'research', 'setup'],
   penalties: ['penalty', 'overdue_costs']
 };
-// Prihod poteza je novac od kupaca: uplate (ranije 'sale' pri predaji) umanjene za povrate (REQ-SW-190).
-const REVENUE_TYPES = new Set(['sale', 'buyer_payment', 'refund']);
+// Prihod poteza je novac od kupaca: uplate (ranije 'sale' pri predaji) umanjene za povrate (REQ-SW-190) i izvoz (REQ-SW-1490).
+const REVENUE_TYPES = new Set(['sale', 'buyer_payment', 'refund', 'export']);
 const GROUP_BY_TYPE = new Map(Object.entries(EXPENSE_GROUPS).flatMap(([group, types]) => types.map((type) => [type, group])));
 
 function emptyTurnMoney() {

@@ -77,6 +77,11 @@ async function reserveFreeUnits(simulationId, productId, quantity) {
   return allocations;
 }
 
+// Slobodni komadi modela napustaju skladiste; rezervisani ostaju kupcima.
+async function clearFreeStock(productId) {
+  await run('UPDATE simulation_company_inventory SET quantity_free = 0 WHERE product_id = ?;', [productId]);
+}
+
 async function releaseReservations(allocations) {
   for (const allocation of allocations) {
     await run(
@@ -130,6 +135,7 @@ async function clearReservations(batchId) {
 }
 
 export {
+  clearFreeStock,
   adjustFreeStock,
   findLotsByIds,
   clearReservations,

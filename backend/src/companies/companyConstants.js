@@ -23,6 +23,9 @@ const TECH = Object.freeze({
   familyRate: 0.15,
   researchRate: 0.03,
   researchFullShareOfQ: 0.25,
+  // Rad na ugovorima donosi iskustvo (REQ-SW-1491): pun prirast kad narudzbe zauzmu cetvrtinu linija kategorije.
+  productionRate: 0.02,
+  productionFullShare: 0.25,
   capPerFourTurns: 0.12,
   decayPerTurn: 0.01,
   decayAfterTurns: 8
@@ -37,6 +40,8 @@ const PROJECT_RULES = Object.freeze({
   specialized: { turns: 1, costShareOfQ: 0.15 },
   // Poseban model po uslovima tendera (REQ-SW-1485); napor iznad znanja i dio preko granice mnoze trosak.
   special: { turns: 3, costShareOfQ: 0.4 },
+  // Jeftinija izrada postojeceg modela (REQ-SW-1491).
+  process: { turns: 2, costShareOfQ: 0.15 },
   category: { turns: 4, costShareOfQ: 1.0 }
 });
 
@@ -98,7 +103,8 @@ const PLANNING_HORIZON_TURNS = 16;
 const PORTFOLIO_HARD_LIMIT = 8;
 const PROACTIVE_OFFER_RULES = Object.freeze({ perStateCooldownTurns: 4, maxOpenPerCompany: 3 });
 // Osnovna zaliha bez narudzbina (REQ-SW-179): udeo poteza ucinka linije kao planska traznja.
-const BASE_STOCK_RULES = Object.freeze({ outputShare: 1, phases: Object.freeze(['growth', 'maturity']) });
+// Kategorija u kojoj firma nema kupaca drzi samo cetvrtinu osnovne zalihe (REQ-SW-1490).
+const BASE_STOCK_RULES = Object.freeze({ outputShare: 1, idleMarketShare: 0.25, phases: Object.freeze(['growth', 'maturity']) });
 // Uspavan proizvod i zetva kategorije (REQ-SW-186), likvidnost u krizi (REQ-SW-189).
 const DORMANCY_RULES = Object.freeze({
   noOrderTurns: 8,

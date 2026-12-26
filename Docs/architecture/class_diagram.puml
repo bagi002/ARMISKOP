@@ -17071,4 +17071,45 @@ class TenderLimits1483 {
 WeaponCategoryLimit1483 <-- SpecialModelDesign1485
 SpecialModelDesign1485 <-- SpecialModelBid1485
 WeaponCategoryLimit1483 <-- TenderLimits1483
+
+' REQ-SW-1488..1496: rad kompanija i razvoj naoruzanja (#1115)
+class WeaponFamily1488 {
+  +root, role
+  +versions: string[]
+  +years: number[]
+}
+class ModelNaming1488 {
+  +family, versionIndex, name
+  +role, modelYear
+}
+class WeaponRole1489 {
+  +label, line
+  +bias: attack, defense, health (zbir 0)
+}
+class CompanyProduct1488 {
+  +role, modelYear
+  +processLevel: 0..3
+  +clearanceTurn
+  +isLastModel
+}
+class CoreCategories1490 {
+  +kept: primarna i one bez drugog proizvodjaca
+  +exportIncome(): odrzavanje linije bez posla
+  +knowledgeFloor(): 0.45
+}
+class ClearanceRules1493 {
+  +turns: 8
+  +discount: 0.10 + 0.04 x potez, najvise 0.40
+  +scrapShare: 0.25
+}
+class ProjectView1496 {
+  +modelName, roleLabel, modelYear
+  +generation, readyTurn, isForTender
+}
+WeaponFamily1488 --> WeaponRole1489
+ModelNaming1488 --> WeaponFamily1488
+CompanyProduct1488 --> ModelNaming1488
+CompanyProduct1488 --> ClearanceRules1493
+CoreCategories1490 --> CompanyProduct1488 : cuva posljednji model
+ProjectView1496 --> ModelNaming1488
 @enduml

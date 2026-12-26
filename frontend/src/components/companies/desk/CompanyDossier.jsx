@@ -1,8 +1,8 @@
 import { useId } from 'react';
 import { useMultiplayer } from '../../../context/MultiplayerContext';
 import { resolveCompanySectionKeys } from '../../../utils/companyAccessUi';
-import { COMPANY_STATUS_LABELS } from '../../../utils/companyUi';
-import { categoryLabel, formatInteger, formatMoney, formatPercent } from '../../../utils/procurementUi';
+import { COMPANY_STATUS_LABELS, formatCompanyCategories } from '../../../utils/companyUi';
+import { formatInteger, formatMoney, formatPercent } from '../../../utils/procurementUi';
 import { isProductWithdrawn } from '../../../utils/productLifecycleUi';
 import { Dossier } from '../../komanda';
 import { GameTabPanels, GameTabs } from '../../ui';
@@ -42,7 +42,7 @@ function CompanyDossier({ simulationId, section, summary, data, onSectionChange,
   const Section = activeKey === 'overview' ? CompanyOverviewDesk : SECTION_COMPONENTS[activeKey].Component;
   return (
     <Dossier title={company.name}
-      subtitle={`${company.code} · ${categoryLabel(company.primaryCategory)} / ${categoryLabel(company.secondaryCategory)} · ${COMPANY_STATUS_LABELS[company.status] ?? company.status}`}
+      subtitle={`${company.code} · ${formatCompanyCategories(company)} · ${COMPANY_STATUS_LABELS[company.status] ?? company.status}`}
       score={formatPercent(company.goalScore, 0)} scoreNote="ostvarenje ciljeva"
       nav={<GameTabs tabs={tabs} groupId={groupId} activeKey={activeKey} onChange={onSectionChange} label="Pregled izabrane kompanije" />}>
       <CompanyFacts company={company} />

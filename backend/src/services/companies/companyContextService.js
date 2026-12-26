@@ -1,4 +1,5 @@
 import { COMPANY_CATEGORIES } from '../../companies/companyConstants.js';
+import { markLastModels } from '../../companies/coreCategoryPolicy.js';
 import { listDemandSignals } from '../../repositories/simulationCompanyDemandRepository.js';
 import { loadFormationGapsByCategory } from '../../repositories/simulationArmyFormationGapRepository.js';
 import { resolvePriceLimits } from '../../companies/marketPricePolicy.js';
@@ -70,7 +71,7 @@ async function loadIndustryContext(simulationId, options = {}) {
     ledgerByCompany: await loadLedgerByCompany(companies, timeline.turn),
     negotiationHolds: await loadNegotiationHolds(simulationId, timeline.turn, options)
   };
-  const productViews = buildProductViews(base);
+  const productViews = markLastModels(buildProductViews(base), companies, base.lines);
   const withViews = { ...base, productViews };
   const market = buildMarketStats(withViews, signals);
   const context = { ...withViews, market };

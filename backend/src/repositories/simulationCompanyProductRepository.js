@@ -1,6 +1,10 @@
 import { all, run } from '../config/database.js';
 
 // Proizvodi kompanija (REQ-SW-157) i kompetencije po kategoriji.
+function toNumberOrNull(value) {
+  return value === null || value === undefined ? null : Number(value);
+}
+
 function normalizeProductRow(row) {
   return {
     id: Number(row.id),
@@ -17,6 +21,10 @@ function normalizeProductRow(row) {
     level: Number(row.level),
     position: row.position,
     mix: row.mix,
+    role: row.role ?? null,
+    modelYear: toNumberOrNull(row.model_year),
+    processLevel: Number(row.process_level ?? 0),
+    clearanceTurn: toNumberOrNull(row.clearance_turn),
     phase: row.phase,
     productionStatus: row.production_status,
     salesStatus: row.sales_status,
@@ -33,8 +41,8 @@ function normalizeProductRow(row) {
     soldOutTurns: Number(row.sold_out_turns),
     launchStrategy: row.launch_strategy,
     launchedTurn: Number(row.launched_turn),
-    withdrawnTurn: row.withdrawn_turn === null || row.withdrawn_turn === undefined ? null : Number(row.withdrawn_turn),
-    predecessorId: row.predecessor_id === null ? null : Number(row.predecessor_id),
+    withdrawnTurn: toNumberOrNull(row.withdrawn_turn),
+    predecessorId: toNumberOrNull(row.predecessor_id),
     isManual: Number(row.is_manual) === 1
   };
 }
@@ -55,13 +63,13 @@ async function insertProduct(product) {
   const result = await run(
     `INSERT INTO simulation_company_products (simulation_id, company_id, family, version_index, variant, name, category,
        attack, defense, health, level, position, mix, phase, production_status, sales_status, forecast, annual_plan,
-       trial_units, launch_strategy, launched_turn, predecessor_id, is_manual)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+       trial_units, launch_strategy, launched_turn, predecessor_id, is_manual, role, model_year, process_level)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
     [product.simulationId, product.companyId, product.family, product.versionIndex ?? 0, product.variant ?? 'base', product.name,
       product.category, product.attack, product.defense, product.health, product.level, product.position ?? 'standard',
       product.mix ?? 'balanced', product.phase ?? 'trial', product.productionStatus ?? 'trial', product.salesStatus ?? 'regular',
       product.forecast ?? 0, product.annualPlan ?? 0, product.trialUnits ?? 0, product.launchStrategy ?? 'neutral',
-      product.launchedTurn ?? 0, product.predecessorId ?? null, product.isManual ? 1 : 0]
+      product.launchedTurn ?? 0, product.predecessorId ?? null, product.isManual ? 1 : 0, product.role ?? null, product.modelYear ?? null, product.processLevel ?? 0]
   );
   return Number(result.lastID);
 }
@@ -70,7 +78,8 @@ const PRODUCT_FIELDS = {
   phase: 'phase', productionStatus: 'production_status', salesStatus: 'sales_status', marketAdjustment: 'market_adjustment',
   targetAdjustment: 'target_adjustment', adjustmentReason: 'adjustment_reason', forecast: 'forecast', forecastTrend: 'forecast_trend',
   annualPlan: 'annual_plan', cumulativeUnits: 'cumulative_units', trialSold: 'trial_sold', turnsAvailableNoSale: 'turns_available_no_sale',
-  soldOutTurns: 'sold_out_turns', launchStrategy: 'launch_strategy', name: 'name', withdrawnTurn: 'withdrawn_turn', launchedTurn: 'launched_turn'
+  soldOutTurns: 'sold_out_turns', launchStrategy: 'launch_strategy', name: 'name', withdrawnTurn: 'withdrawn_turn', launchedTurn: 'launched_turn',
+  clearanceTurn: 'clearance_turn', processLevel: 'process_level'
 };
 
 async function updateProduct(productId, fields) {

@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { resolveCompanySectionKeys } from '../../utils/companyAccessUi';
-import { categoryLabel, formatMoney, formatPercent } from '../../utils/procurementUi';
+import { formatCompanyCategories } from '../../utils/companyUi';
+import { formatMoney, formatPercent } from '../../utils/procurementUi';
 import { isProductWithdrawn } from '../../utils/productLifecycleUi';
 import DossierHeader from '../dossier/DossierHeader';
 import { GameTabs, GameTabPanels } from '../ui';
@@ -54,7 +55,7 @@ function CompanyDetailView({ simulationId, section, detail, data, onSectionChang
       <DossierHeader
         color={company.color}
         emblem={initialsOf(company.name)}
-        eyebrow={`${company.code} · ${categoryLabel(company.primaryCategory)} / ${categoryLabel(company.secondaryCategory)}`}
+        eyebrow={`${company.code} · ${formatCompanyCategories(company)}`}
         title={company.name}
         badges={<CompanyStatusChip status={company.status} />}
         relation={!canUseGmTools ? <span className="so-note">Samo pregled: status, cijene i kapacitet. Kompanijom upravlja njena uprava.</span> : null}

@@ -5,6 +5,7 @@ import { resolveWeaponUnitPoints } from '../../../shared/weapons/weaponPoints.js
 import { marketWeaponCategoryConstraints } from '../models/marketWeaponModel.js';
 import { resolveWeaponPrice } from '../models/weaponPricingPolicy.js';
 import { POSITION_LEVEL_OFFSETS } from './companyConstants.js';
+import { resolveRoleBias } from './weaponRoles.js';
 
 // Dizajn proizvoda: nivo L iz T i pozicije, udeli statistika oko L (+-0,2) i statistike u limitima kategorije.
 const WORK_FACTORS = Object.freeze({
@@ -28,13 +29,14 @@ function resolveProductLevel(techLevel, position = 'standard') {
 }
 
 // ceiling 1 drzi model u granici kategorije; poseban model za tender smije do ABSOLUTE_SHARE (REQ-SW-1485).
-function resolveDesignShares(level, mix = 'balanced', ceiling = 1) {
+// Uloga i profil firme se sabiraju, najvise 0,2 od nivoa po osobini (REQ-SW-1489).
+function resolveDesignShares(level, mix = 'balanced', ceiling = 1, roleBias = MIX_BIASES.balanced) {
   const bias = MIX_BIASES[mix] ?? MIX_BIASES.balanced;
-  return Object.fromEntries(STAT_KEYS.map((key) => [key, clampUnit(level + Math.max(-0.2, Math.min(0.2, bias[key])), Math.min(ABSOLUTE_SHARE, ceiling))]));
+  return Object.fromEntries(STAT_KEYS.map((key) => [key, clampUnit(level + Math.max(-0.2, Math.min(0.2, bias[key] + roleBias[key])), Math.min(ABSOLUTE_SHARE, ceiling))]));
 }
 
-function resolveDesignStats(category, level, mix = 'balanced', { ceiling = 1 } = {}) {
-  return resolveStatsAtShares(category, resolveDesignShares(level, mix, ceiling));
+function resolveDesignStats(category, level, mix = 'balanced', { ceiling = 1, role = null } = {}) {
+  return resolveStatsAtShares(category, resolveDesignShares(level, mix, ceiling, resolveRoleBias(category, role)));
 }
 
 // Nivo postojecih statistika (prosek udela) - za rucno dodate i migrirane proizvode.

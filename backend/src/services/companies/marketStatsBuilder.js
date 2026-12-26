@@ -17,7 +17,9 @@ function buildCategoryStats(category, context) {
   const total8 = [...byCompany.values()].reduce((sum, value) => sum + value, 0);
   const shares = Object.fromEntries([...byCompany.entries()].map(([companyId, units]) => [companyId, total8 > 0 ? units / total8 : 0]));
   const offers = context.productViews.filter((product) => product.category === category && product.available);
-  const averageAdjustment = offers.length > 0 ? offers.reduce((sum, product) => sum + product.marketAdjustment, 0) / offers.length : 0;
+  // Popust rasprodaje raste po planu i ne govori o potraznji (REQ-SW-1493).
+  const regular = offers.filter((product) => product.phase !== 'clearance');
+  const averageAdjustment = regular.length > 0 ? regular.reduce((sum, product) => sum + product.marketAdjustment, 0) / regular.length : 0;
   const categoryProductIds = new Set(context.productViews.filter((product) => product.category === category).map((product) => product.id));
   // Formacijski manjak vojski (REQ-SW-321) je traznja rasporedjena na horizont planiranja.
   const formationDemand4 = Number(context.formationGaps?.[category] ?? 0) / (PLANNING_HORIZON_TURNS / 4);

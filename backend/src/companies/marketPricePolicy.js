@@ -28,7 +28,7 @@ function resolveSupplyDemandSignal(input) {
   const coverage = forecast > 0 ? free / forecast : (free > 0 ? Infinity : 0);
   const noSaleTurns = Number(input.turnsAvailableNoSale || 0);
 
-  if (input.isClearance) return { value: -0.1, reason: 'rasprodaja' };
+  if (input.clearanceDiscount > 0) return { value: -input.clearanceDiscount, reason: 'rasprodaja' };
   if (input.isDormant && free > 0) return { value: -0.12, reason: 'likvidacija zalihe' };
   if (free > 0 && (coverage > 4 || noSaleTurns >= 5)) return { value: -0.06 - Math.min(0.04, Math.max(0, noSaleTurns - 3) * 0.02), reason: 'višak zalihe' };
   if (free > 0 && (coverage > 2 || noSaleTurns >= 2)) return { value: -0.03 - Math.min(0.03, Math.max(0, noSaleTurns - 2) * 0.01), reason: 'višak zalihe' };

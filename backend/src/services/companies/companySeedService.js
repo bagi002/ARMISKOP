@@ -1,8 +1,9 @@
 import { all, run } from '../../config/database.js';
 import { buildInitialParameters } from '../../companies/agentParameterCatalog.js';
 import { CAPACITY_RULES, TECH } from '../../companies/companyConstants.js';
-import { COMPANY_PROFILES, findCompanyProfile, normalizeGoalWeights } from '../../companies/companyProfiles.js';
-import { pickFamily, resolvePreferredFamilyIndex, resolveVersionName } from '../../companies/names/nameRegistry.js';
+import { COMPANY_PROFILES, findCompanyProfile, listProfileCategories, normalizeGoalWeights } from '../../companies/companyProfiles.js';
+import { SEED_MODEL_AGE_YEARS, resolveCatalogYear } from '../../companies/modelEraPolicy.js';
+import { pickFamily } from '../../companies/names/nameRegistry.js';
 import { resolveDesignStats, resolveProductLevel, resolveWorkPoints } from '../../companies/productDesignPolicy.js';
 import { resolveInvestmentForPoints, resolveReferenceProduct, resolveUnitCost } from '../../companies/productCostPolicy.js';
 import { resolveProjectCost } from '../../companies/successorPolicy.js';
@@ -17,7 +18,6 @@ import { isMarketBuyer, loadBuyerStates, loadTimeline, resolveTotalIncome } from
 
 // Idempotentna inicijalizacija sedam kompanija (REQ-SW-156, REQ-SW-175).
 const MIN_INDUSTRY_INCOME = 400000;
-const FAMILY_INDEX_SHIFT = Object.freeze({ premium: 2, standard: 0, economy: -3 });
 const inFlight = new Map();
 
 async function resolveIndustryValue(simulationId, factor) {
@@ -27,15 +27,15 @@ async function resolveIndustryValue(simulationId, factor) {
   return Math.max(MIN_INDUSTRY_INCOME, income > 0 ? income : budgetProxy) * factor;
 }
 
+// Pocetni model je onaj koji se u godini scenarija zaista proizvodio; ekonomicni je stariji (REQ-SW-1488).
 async function seedProduct(context, company, category, position, linePoints, share) {
   const { simulationId, timeline, usedFamilies } = context;
   const techLevel = category === company.profile.primary ? TECH.primary : TECH.secondary;
   const level = resolveProductLevel(techLevel, position);
   const mix = company.profile.mix ?? 'balanced';
-  const stats = resolveDesignStats(category, level, mix);
-  const preferredIndex = resolvePreferredFamilyIndex(category, company.profile.style, techLevel) + (FAMILY_INDEX_SHIFT[position] ?? 0);
-  const family = pickFamily(category, company.profile.style, usedFamilies, { preferredIndex });
-  const versionIndex = family.versions.length > 1 ? 1 : 0;
+  const year = resolveCatalogYear(timeline);
+  const family = pickFamily(category, company.profile.style, usedFamilies, { maxYear: year, age: SEED_MODEL_AGE_YEARS[position] });
+  const stats = resolveDesignStats(category, level, mix, { role: family.role });
   const draft = { category, ...stats };
   const workPoints = resolveWorkPoints(draft);
   const unitsPerTurn = Math.max(1, Math.floor((linePoints * share) / workPoints));
@@ -43,8 +43,8 @@ async function seedProduct(context, company, category, position, linePoints, sha
   usedFamilies.add(family.root);
   await reserveFamily({ simulationId, family: family.root, category, companyId: company.id, style: company.profile.style, turn: timeline.turn });
   const productId = await insertProduct({
-    simulationId, companyId: company.id, family: family.root, versionIndex, name: resolveVersionName(family, versionIndex, company.profile.style, category),
-    category, ...stats, level, position, mix, phase: 'maturity', productionStatus: 'regular', salesStatus: 'regular',
+    simulationId, companyId: company.id, family: family.root, versionIndex: family.versionIndex, name: family.name, role: family.role,
+    modelYear: timeline.year - Math.max(0, year - family.year), category, ...stats, level, position, mix, phase: 'maturity', productionStatus: 'regular', salesStatus: 'regular',
     forecast: Number((unitsPerTurn * 0.6).toFixed(2)), annualPlan: Math.round(unitsPerTurn * 0.6 * 4), trialUnits: 2,
     launchedTurn: timeline.turn - 8
   });
@@ -55,31 +55,28 @@ async function seedProduct(context, company, category, position, linePoints, sha
   return unitsPerTurn * resolveUnitCost(draft);
 }
 
-async function seedCategory(context, company, category, share) {
+async function seedCategory(context, company, { category, share, positions }) {
   const { simulationId, timeline, perCompanyValue } = context;
   const reference = resolveReferenceProduct(category);
   const points = Math.max(reference.modulePoints * CAPACITY_RULES.minimumModuleShare, (perCompanyValue * share / reference.baseValue) * reference.workPoints);
   await insertLine({ simulationId, companyId: company.id, category, capacityPoints: points, investmentValue: resolveInvestmentForPoints(category, points), createdTurn: timeline.turn - 8 });
   const techLevel = category === company.profile.primary ? TECH.primary : TECH.secondary;
   await upsertCompetency(company.id, { category, techLevel, peakLevel: techLevel, lastActiveTurn: timeline.turn, gains: [] });
-  const positions = category === company.profile.primary ? company.profile.positions.primary : company.profile.positions.secondary;
-  const uniquePositions = [...new Set(positions)];
-  for (const position of uniquePositions) {
-    await seedProduct(context, company, category, position, points, 1 / uniquePositions.length);
+  for (const position of positions) {
+    await seedProduct(context, company, category, position, points, 1 / positions.length);
   }
 }
 
 async function seedCompany(context, profile) {
   const { simulationId, timeline, perCompanyValue } = context;
-  const shares = { [profile.primary]: 0.7, [profile.secondary]: 0.3 };
   const variableCost = perCompanyValue * 0.7;
   const cash = 2 * variableCost + resolveProjectCost('upgrade', profile.primary);
   const companyId = await insertCompany(simulationId, profile, { goals: normalizeGoalWeights(profile.goals), cash, turn: timeline.turn });
   const company = { id: companyId, profile };
   await insertInitialParameters(companyId, buildInitialParameters(profile.tilt), timeline.turn);
 
-  for (const [category, share] of Object.entries(shares)) {
-    await seedCategory(context, company, category, share);
+  for (const entry of listProfileCategories(profile)) {
+    await seedCategory(context, company, entry);
   }
 }
 
@@ -107,7 +104,7 @@ async function hasMissingProfileCategories(simulationId) {
     const profile = findCompanyProfile(company.code);
     if (!profile) continue;
     const cats = byCompany.get(company.id) ?? new Set();
-    if (!cats.has(profile.primary) || !cats.has(profile.secondary)) return true;
+    if (listProfileCategories(profile).some(({ category }) => !cats.has(category))) return true;
   }
   return false;
 }
@@ -120,12 +117,11 @@ async function backfillProfileCategories(simulationId, context) {
     const profile = findCompanyProfile(company.code);
     if (!profile) continue;
     const cats = byCompany.get(company.id) ?? new Set();
-    const shares = { [profile.primary]: 0.7, [profile.secondary]: 0.3 };
     const seeded = { id: company.id, profile };
-    for (const [category, share] of Object.entries(shares)) {
-      if (cats.has(category)) continue;
-      await seedCategory(context, seeded, category, share);
-      cats.add(category);
+    for (const entry of listProfileCategories(profile)) {
+      if (cats.has(entry.category)) continue;
+      await seedCategory(context, seeded, entry);
+      cats.add(entry.category);
       changed = true;
     }
   }
