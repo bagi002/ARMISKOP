@@ -215,8 +215,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Klik bira, Ctrl dodaje, Shift bira niz, dvoklik otvara naoružanje, a svi brojevi se vide kada pokazivač zastane na
   kartici. „Cijeli ekran“ otvara stablo preko cijele igre, sa radnjama za izbor na dnu; Esc ga vraća.
 - **Ploča rasporeda** (REQ-SW-1417): Stablo, Karta i Spisak imaju isti izbor, pretragu i vid vojske. Desno je uvijek jedna
-  ploča: bez izbora kaže šta se može, a uz izbor nudi Premjesti, Zadaj prostor i Nova formacija. Izmjena, rezervni sastav,
-  modernizacija, druga vojska i ukidanje su pod „Još“. Povratak je na vrhu ploče, a isto radi i Esc.
+  ploča: bez izbora kaže šta se može, a uz izbor nudi brze radnje. Uz Stablo i Spisak (REQ-SW-1469) to su
+  Premjesti, Nova formacija, U rezervni sastav ili Aktiviraj, Popuni, Modernizuj i Izmijeni. Na Karti (REQ-SW-1470) prvo stoje
+  naređenja: izaberi Kreni, Napadni ili Garnizon, pa klikni cilj (grad možeš izabrati i u spisku), a ispod su Zadaj prostor i
+  rezervni sastav. Ostalo je pod „Još“. Povratak je na vrhu ploče, a isto radi i Esc.
 - **Formacije vojske** (REQ-SW-1360 do REQ-SW-1363): Raspored → Spisak daje iste jedinice u tabeli, uz kartu i radnje.
   Izabrane jedinice jednim klikom prelaze u drugu ili novu formaciju, popunjavaju se iz Rezerve, dobijaju elitnost,
   automatsku popunu i naređenja, ili se okupljaju u gradovima oko sredine izbora. Na glavnoj

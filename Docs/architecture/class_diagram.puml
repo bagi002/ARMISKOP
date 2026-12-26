@@ -15645,8 +15645,7 @@ class useFormationTask1019 <<hook>> {
 class armyTaskUi1019 <<util>> {
   +resolveHome({isMap, wantsReorganization})
   +resolveTask({home, step, hasSelection, isAreaActive, hasArea, isBorderActive})
-  +listMainActions(...) : Premjesti, Zadaj prostor, Nova formacija
-  +listTaskMembers(rows, roots), describeBestMode(modes)
+  +resolveAreaError(...), describeBestMode(modes)
 }
 class armyNodeActionsUi1019 <<util>> {
   +listNodeMenuActions(...), listTaskActions(...), listBatchTaskActions(...)
@@ -15662,7 +15661,7 @@ class FormationListTask1019 <<React>> {
   +boja, broj, raspon i daleki; „Prebaci ovdje“ i prevlačenje
 }
 class SelectionTask1019 <<React>> {
-  +tri glavne radnje i Još, podređeni, kretanje, popuna
+  +brze radnje i Još; Karta: naređenja; Stablo i Spisak: popuna i položaj
 }
 class MoveTask1019 <<React>>
 class CreateTask1019 <<React>>
@@ -15692,6 +15691,25 @@ ArmyTaskPanel1019 *-- MoreTask1019
 SelectionTask1019 *-- TaskPanel1019 : isti okvir u svim poslovima
 SelectionTask1019 ..> armyTaskUi1019
 SelectionTask1019 --> mapUnitOrdersUi863 : ista naređenja kao na mapi
+' REQ-SW-1469, REQ-SW-1470 (#1088, #1087)
+class armySelectionActionsUi1088 <<util>> {
+  +listMainActions({isMap, summary, node, ...})
+  +resolveZoneActions({units, node}), omitMainActions(sections, actions)
+}
+class useSelectionActions1088 <<hook>> {
+  +actions, node, run(entry)
+}
+class SelectionActions1088 <<React>>
+class SelectionOrders1087 <<React>> {
+  +naređenja, sljedeći korak, grad iz spiska, okupljanje
+}
+class SupplyTask1087 <<React>>
+SelectionTask1019 ..> useSelectionActions1088
+SelectionTask1019 *-- SelectionActions1088
+SelectionTask1019 *-- SelectionOrders1087 : Karta
+useSelectionActions1088 ..> armySelectionActionsUi1088
+MoreTask1019 ..> armySelectionActionsUi1088 : bez radnji koje su već među brzim
+ArmyTaskPanel1019 *-- SupplyTask1087 : popuna na Karti, iz „Još“
 MoreTask1019 ..> armyNodeActionsUi1019
 FormationListTask1019 ..> useFormationDrag951
 AreaTask1019 ..> useFormationArea963

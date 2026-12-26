@@ -1,4 +1,5 @@
 import { forwardRef, useMemo, useState } from 'react';
+import useSelectionActions from '../../../hooks/useSelectionActions';
 import { describeSelection } from '../../../utils/armyFormationBoardUi';
 import { listMoveTargets, toParentId } from '../../../utils/armyFormationMoveUi';
 import { formatKm } from '../../../utils/armyFormationPositionsUi';
@@ -8,14 +9,16 @@ import { GameButton } from '../../ui';
 import ArmyNodeActions from '../node/ArmyNodeActions';
 
 // Traka izbora uz stablo preko cijelog ekrana (REQ-SW-1370): premještanje, nova formacija i sve radnje jednog čvora u jednom redu.
-const ArmyTreeActions = forwardRef(function ArmyTreeActions({ formations, commandCenter, nodeActions, isSaving, onMove, onCreateFormation }, ref) {
+// Više izabranih grupa dobija iste brze radnje kao u ploči (REQ-SW-1469).
+const ArmyTreeActions = forwardRef(function ArmyTreeActions({ formations, commandCenter, nodeActions, isSaving, onBatch, onMove, onCreateFormation }, ref) {
   const { index, positions, selection, summary } = formations;
   const { roots } = summary;
   const [targetId, setTargetId] = useState('');
   const targets = useMemo(() => listMoveTargets(index, roots, positions), [index, roots, positions]);
   const target = targets.find((entry) => String(entry.id) === targetId && !entry.error) ?? null;
   const hasBranch = roots.some((id) => index.groupsById.get(id).branchKind);
-  const isSingle = roots.length === 1 && Number(commandCenter.selectedNodeId) === roots[0];
+  const { actions, node, run } = useSelectionActions({ formations, commandCenter, nodeActions, onBatch });
+  const batchActions = node ? [] : actions.filter(({ key }) => !['move', 'create'].includes(key));
   const move = () => {
     onMove(roots, toParentId(target.id));
     setTargetId('');
@@ -35,7 +38,8 @@ const ArmyTreeActions = forwardRef(function ArmyTreeActions({ formations, comman
           <GameButton size="small" disabled={isSaving} title="Napravi formaciju i odmah prebaci izbor u nju" onClick={() => onCreateFormation({})}>Nova formacija</GameButton>
         </>
       )}
-      {isSingle ? <ArmyNodeActions commandCenter={commandCenter} isSaving={isSaving} {...nodeActions} /> : null}
+      {batchActions.map((entry) => <GameButton key={entry.key} size="small" disabled={isSaving || Boolean(entry.error)} title={entry.error || entry.hint} onClick={() => run(entry)}>{entry.label}</GameButton>)}
+      {node ? <ArmyNodeActions commandCenter={commandCenter} isSaving={isSaving} {...nodeActions} /> : null}
       <GameButton size="small" variant="ghost" onClick={selection.clear}>Poništi izbor</GameButton>
     </section>
   );

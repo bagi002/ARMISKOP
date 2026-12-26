@@ -21231,3 +21231,25 @@
     se pokreću sami, bez podizanja verzije i spajanja. Ništa se ne objavljuje ako provjera padne, ako tag već postoji ili ako se dev
     promijenio dok su provjere trajale. Izmjene u `.github/workflows` stižu na main samo kroz PR, jer ih ugrađeni token ne smije
     upisati; ručno izdanje tada staje na početku i to objašnjava.
+
+- id: REQ-SW-1469
+  name: Brze radnje u Rasporedu prema prikazu
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1088. Dopuna REQ-SW-1417. Uz Stablo i Spisak brze radnje izbora su Premjesti, Nova formacija, U rezervni sastav odnosno
+    Aktiviraj, Popuni, Modernizuj i, za jedan izabrani čvor, Izmijeni. Zadaj prostor, Kreni, Napadni i Garnizon tu ne stoje; položaj
+    izbora ima vezu „Naređenja na karti“. Sastav se nudi samo u smjeru koji izbor može, a kod mješovitog izbora oba, sa brojem
+    jedinica. Prelaz traži potvrdu i ima ista pravila kao ranije. Zabranjena radnja ima razlog. Radnja koja je među brzim se ne
+    ponavlja u „Još“. Traka radnji uz stablo preko cijelog ekrana nudi sastav, popunu i modernizaciju i za više izabranih grupa.
+
+- id: REQ-SW-1470
+  name: Ploča izbora na Karti za naređenja
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1087. Dopuna REQ-SW-1417 i REQ-SW-1436. Na Karti ploča izbora počinje naređenjima (Kreni, Napadni, Garnizon i ostala), a red
+    ispod njih uvijek kaže sljedeći korak: izaberi naređenje, pa klikni cilj na karti. Za garnizon i bazu grad se može
+    izabrati i iz spiska poredanog po udaljenosti. Ispod su Premjesti, Zadaj prostor, Nova formacija i rezervni sastav. Popuna,
+    elitnost i automatska popuna su na Karti pod „Još“ → „Popuna, elitnost i automatska popuna“. Spisak podređenih se ne ponavlja u
+    ploči izbora, jer ga pokazuju Stablo, Spisak i spisak formacija na Karti.
