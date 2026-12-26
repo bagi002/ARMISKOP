@@ -1,55 +1,37 @@
-# CI for every PR into dev/main (and master during transition).
+# Provjere svakog PR-a i spojenih izmjena: samo ono na šta izmjena utiče (REQ-SW-1465).
 name: CI
 
 on:
   pull_request:
-    branches: [dev, main, master]
+    branches: [dev, main]
   push:
-    branches: [dev, main, master]
+    branches: [dev, main]
+
+permissions:
+  contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
-  backend-test:
-    name: Backend tests
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: npm
-          cache-dependency-path: backend/package-lock.json
-      - name: Install backend deps
-        run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install; fi
-      - name: Install frontend deps (UI harness tests)
-        working-directory: frontend
-        run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install; fi
-      - name: Run backend tests
-        run: npm test
+  provjere:
+    name: Provjere
+    uses: ./.github/workflows/provjere.yml
+    with:
+      osnova: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
 
-  frontend-build:
-    name: Frontend build
+  # Jedina provjera koju treba označiti kao obaveznu: preskočeni poslovi se računaju kao prolaz, pali i prekinuti ne.
+  ishod:
+    name: CI ishod
+    needs: provjere
+    if: always()
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
+    timeout-minutes: 2
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - name: Install frontend deps
+      - name: Provjeri ishod
+        env:
+          ISHOD: ${{ needs.provjere.result }}
         run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install; fi
-      - name: Build frontend
-        run: npm run build
+          echo "Provjere: $ISHOD"
+          [ "$ISHOD" = "success" ]

@@ -1,4 +1,3 @@
-import { describeVetoedBy } from './vetoDescription.js';
 import { VOTE_PEACE_MIN, scoreIndependencePeace } from './independenceVotePolicy.js';
 
 // Pravo veta clanice KF (REQ-SW-897): svaka republika jednom u dvije godine moze vetom oboriti jednu odluku

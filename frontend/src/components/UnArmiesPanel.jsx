@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { formatRoundedCurrency } from '../utils/displayNumber';
 import { GameButton } from './ui';
 

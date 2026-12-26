@@ -74,6 +74,22 @@ Rules:
 6. Record the CI results. When an infrastructure problem prevents GitHub Actions from starting jobs, record the cause and the available local results, then continue. Investigate test or build failures tied to the change.
 7. Merge the validated PR, update and close resolved issues, and publish the release when it is part of the task. Use the review labels in `AGENTS.md` when recording a review.
 
+## Testovi i CI
+
+Testovi stoje po nivoima, a zajednički alati su u `backend/test/helpers`:
+
+| Folder | Šta ide tu | Komanda |
+| --- | --- | --- |
+| `backend/test/unit` | Pravila i funkcije bez baze i bez ekrana | `npm --prefix backend run test:unit` |
+| `backend/test/integration` | Servisi, API i kraj poteza nad pravom SQLite bazom | `npm --prefix backend run test:integration` |
+| `backend/test/qa` | Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst | `npm --prefix backend run test:qa` |
+
+- `npm --prefix backend test` pokreće sve, a `npm --prefix backend run test:izmjene` samo testove na koje utiče tvoja grana.
+- Statička analiza: `npm ci --prefix ci`, pa `node ci/staticka.mjs` za izmjene ili `node ci/staticka.mjs --sve`.
+- Na PR-u `CI` određuje šta izmjena dodiruje (uvozi, pročitani fajlovi, pregledani folderi) i pokreće samo te testove i te fajlove
+  u statičkoj analizi. Izmjena u `ci/`, `.github/` ili `package.json`/`package-lock.json` pokreće sve.
+- `CI ishod` je zbirna provjera. Samo nju treba označiti kao obaveznu u podešavanjima grane.
+
 ## PR review (agents)
 
 When reviewing a PR (Bugbot-style or human-requested review):

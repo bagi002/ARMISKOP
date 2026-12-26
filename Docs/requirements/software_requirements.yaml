@@ -10724,7 +10724,7 @@
     izgovara meni, HUD, upozorenja, datume i kontrole kao srpski tekst latinicom (č, ć, š, ž, đ). Portali
     dijaloga i ladica (GameModal, DispatchTray, TutorialSpotlight) iscrtavaju se u document.body i nasljeđuju
     istu oznaku; nijedan dio interfejsa ne postavlja engleski kao jezik. Test:
-    backend/test/documentLanguage.test.js.
+    backend/test/qa/documentLanguage.test.js.
 
 - id: REQ-SW-572
   name: Ljuska partije (HUD, komandna traka i meni pauze)
@@ -11250,7 +11250,7 @@
     (resolveReturnTo čita ref kamere SimulationMapView), uz postojeći izbor, sloj i vidljivost gradova i
     jedinica. Pomjeranje i zum ne iscrtavaju panel ponovo, zato se link osvježava kad miš ili fokus dođu na
     dugme, a klik uvijek otvara dosije sa trenutnom kamerom. Povratak radi poslije pomjeranja bez zuma,
-    poslije zuma i poslije promjene sloja. Test: backend/test/mapReturnCamera.test.js.
+    poslije zuma i poslije promjene sloja. Test: backend/test/qa/mapReturnCamera.test.js.
 
 - id: REQ-SW-587
   name: Drzava, grad, gradovi i fabrike u stilu dosijea (UI-06)
@@ -14200,7 +14200,7 @@
     spremnosti ako se commit promijenio ili obavezni CI još nije prošao.
     Agent otvara i spaja PR, ažurira tikete i objavljuje zadato izdanje bez zasebnog odobrenja vlasnika.
     Zabranjen reset --hard / force-push / discard tuđeg rada. Agent evidentira GitHub Actions provjere
-    (backend test i frontend build). Ako infrastruktura ne pokrene poslove, agent bilježi uzrok i
+    prema REQ-SW-1465. Ako infrastruktura ne pokrene poslove, agent bilježi uzrok i
     rezultate dostupnih lokalnih provjera i nastavlja rad. start.sh uvijek ispisuje verziju iz
     main grane (fajl VERSION preko origin/main), ne sa lokalnog checkout-a.
     Dokumentacija: CONTRIBUTING.md i AGENTS.md. Migracija: migrate +
@@ -17967,7 +17967,7 @@
   status: In Review
   refines: REQ-041
   description: >
-    backend/test/formationAirRebase504.test.js provjerava: sastav formacije (air, mixed, ground,
+    backend/test/qa/formationAirRebase504.test.js provjerava: sastav formacije (air, mixed, ground,
     i kroz podformacije), isAirOnly/hasAir izbora, stavke desnog klika na svom gradu i vazduhoplovnoj
     bazi za brigadu avijacije, mješovitu i kopnenu formaciju, da rebase formacije pomjera samo
     avijaciju (pickMovers) i dugmad panela za brigadu avijacije i mješovitu formaciju.
@@ -18002,7 +18002,7 @@
     daje "Poeni vojske", a nepoznata ili izbačena država državu sa najviše poena vojske. Država iz adrese
     ulazi u sačuvanu listu država na grafikonu (REQ-SW-714) samo kad je otvorena klikom iz Pregleda ili
     kad sačuvane liste nema; nepostojeći ID nikad ne ulazi u listu, a imenovane konfiguracije se ne
-    mijenjaju. Test: backend/test/statisticsStatesAddress.test.js.
+    mijenjaju. Test: backend/test/qa/statisticsStatesAddress.test.js.
     Radni prikaz na Komandnom stolu prati REQ-SW-1307.
 
 - id: REQ-SW-1081
@@ -18017,7 +18017,7 @@
     Izabrano izdanje (?turn=) i filteri arhive (?q=, ?category=, ?state=, ?year=) čuvaju se u
     adresi (chronicleArchiveUi.js), pa Središte (StateChanges, u GM partiji DispatchFeed) i ChroniclePopup otvaraju tačno
     izdanje. Oznake rubrika u novinama koriste lokalni --ui-font-body umjesto Arial-a. Testovi:
-    backend/test/statisticsChronicleAtlas.test.js.
+    backend/test/qa/statisticsChronicleAtlas.test.js.
     Prikaz na Komandnom stolu prati REQ-SW-1308.
 
 - id: REQ-SW-1196
@@ -18031,7 +18031,7 @@
     filterima" umjesto starog izdanja. Izričito izdanje van rezultata ostaje otvoreno uz napomenu
     (ChronicleOutsideFilterNote) da nije među rezultatima i dugme "Otvori prvi rezultat". Dok se čekaju
     rezultati novog filtera, panel arhive ima aria-busy i poruku "Osvježavanje rezultata za izabrane
-    filtere…". Test: backend/test/chronicleArchiveFilters.test.js.
+    filtere…". Test: backend/test/qa/chronicleArchiveFilters.test.js.
     Prikaz na Komandnom stolu prati REQ-SW-1308.
 
 - id: REQ-SW-1060
@@ -18190,7 +18190,7 @@
   status: In Review
   refines: REQ-003
   description: >
-    Issue #526. backend/test/militarySpendingStatistics.test.js provjerava: izbor prethodne godine i
+    Issue #526. backend/test/integration/militarySpendingStatistics.test.js provjerava: izbor prethodne godine i
     izostavljanje godine u toku, zbir vojnih rashoda bez nevojnih kategorija, procenat BDP-a, prvu
     godinu bez podataka, poteze prije knjige rashoda, polje militarySpending u
     getSimulationStatisticsRecord i format milion/milijarda/procenat u militarySpendingUi.js.
@@ -18373,7 +18373,7 @@
   status: In Review
   refines: REQ-040
   description: >
-    Issue #544. backend/test/guerrillaFog544.test.js provjerava: tuđa gerila u vidokrugu, ali dalje od susjednog
+    Issue #544. backend/test/integration/guerrillaFog544.test.js provjerava: tuđa gerila u vidokrugu, ali dalje od susjednog
     polja, je skrivena zajedno sa formacijom; gerila na istom ili susjednom polju i gerila u bitki igračeve strane se
     vide; obična tuđa jedinica i dalje prati običan vidokrug; matična država, osnivač i sponzor uvijek vide svoju
     gerilu; servis magle u Samostalnoj igri skriva udaljenu gerilu igraču i posmatraču, a GM vidi sve.
@@ -18422,7 +18422,7 @@
   status: In Review
   refines: REQ-041
   description: >
-    Issue #545. backend/test/guerrillaAttack545.test.js provjerava: način napada (bitka u ratu, okršaj za državu
+    Issue #545. backend/test/integration/guerrillaAttack545.test.js provjerava: način napada (bitka u ratu, okršaj za državu
     jurisdikcije, odbijanje treće države); uočavanje jedinicom na istom ili susjednom polju i bitkom strane
     napadača; praćenje gerile samo dok je uočena i praćenje bez magle u GM-u; naredbu "Napadni" u Samostalnoj igri
     (uočena meta prihvaćena, skrivena i treća država odbijene) i u GM modu (bez uslova uočavanja).
@@ -21179,3 +21179,17 @@
     Trup ima preliv i tanku tamnu ivicu, a boje su zagasitije i izvedene samo iz tokena igre, pa rade u obje palete. Slika je
     veća u redu registra, u detalju ponude i u zaglavlju zahtjeva i pregovora. Mala ikonica nema sitnih linija ni sjenke.
     Izbor varijante po artiklu, animacije i poštovanje `prefers-reduced-motion` ostaju isti.
+
+- id: REQ-SW-1465
+  name: CI provjere na PR-u po nivoima i samo za ono na šta izmjena utiče
+  status: In Review
+  refines: REQ-001
+  description: >
+    Issue #1089. Dopuna REQ-SW-724. Testovi stoje u `backend/test/unit` (pravila bez baze i ekrana), `integration` (servisi,
+    API i potez nad SQLite bazom) i `qa` (iscrtani ekrani, tokovi igrača, stilovi i tekst). Statička analiza obara test koji
+    stoji na pogrešnom nivou. PR u dev i main i svaka spojena izmjena pokreću workflow `CI`: plan, statičku analizu, testove
+    po nivoima, build i probu pokretanja izgrađene igre u pregledaču. Plan gradi graf od uvoza, pročitanih fajlova i pregledanih
+    foldera i bira samo testove do kojih izmjena stiže. Obrisan fajl pogađa sve koji na njega još pokazuju. Izmjena u `ci/`,
+    `.github/` ili u `package.json`/`package-lock.json` pokreće sve. Statička analiza gleda izmijenjene fajlove i one koji ih
+    direktno uvoze (ESLint), te izmijenjene shell, Python i workflow fajlove. `CI ishod` pada ako bilo koja provjera padne ili bude
+    prekinuta. Iste provjere se lokalno pokreću preko `ci/testovi.mjs` i `ci/staticka.mjs`.

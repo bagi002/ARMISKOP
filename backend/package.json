@@ -6,7 +6,11 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "test": "node --test",
+    "test": "node ../ci/testovi.mjs",
+    "test:unit": "node ../ci/testovi.mjs unit",
+    "test:integration": "node ../ci/testovi.mjs integration",
+    "test:qa": "node ../ci/testovi.mjs qa",
+    "test:izmjene": "node ../ci/testovi.mjs --izmjene",
     "test:ui-release": "node scripts/testUiRelease.js",
     "migrate:weapon-health": "node scripts/migrateWeaponHealthAndRestoreBattle12.js --apply",
     "migrate:weapon-pricing": "node scripts/migrateWeaponPricing.js --apply"

@@ -1,0 +1,30 @@
+name: Priprema
+description: Node i zavisnosti igre. Repozitorijum mora već biti preuzet.
+inputs:
+  alati:
+    description: Instaliraj i ESLint i ostale alate za statičku analizu.
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: '22'
+        cache: npm
+        cache-dependency-path: |
+          backend/package-lock.json
+          frontend/package-lock.json
+          ci/package-lock.json
+    - name: Zavisnosti backend-a
+      shell: bash
+      run: npm ci --prefix backend --no-audit --no-fund
+    - name: Zavisnosti frontend-a
+      shell: bash
+      run: npm ci --prefix frontend --no-audit --no-fund
+    - name: Alati za statičku analizu
+      if: inputs.alati == 'true'
+      shell: bash
+      run: |
+        npm ci --prefix ci --no-audit --no-fund
+        pip install --quiet --user -r ci/requirements.txt
+        echo "$HOME/.local/bin" >> "$GITHUB_PATH"

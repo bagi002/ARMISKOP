@@ -2783,7 +2783,7 @@ component "POST /api/feedback\n(feedbackService)" as FeedbackApi636
 component "githubIssueClient\n(token | gh CLI)" as GhClient724
 component "GitHub Issues\n(ticket source of truth)" as GhIssues724
 component "GET /feedback-board/\n(Issues lista + legacy MD)" as FeedbackBoard639
-component "GitHub Actions CI\n(backend test + frontend build)" as Ci724
+component "GitHub Actions CI\n(plan, statička analiza, testovi po nivoima, build i proba; REQ-SW-1465)" as Ci724
 component "Branches main + dev\n(feature from dev → PR to dev)" as Branches724
 PauseSupport636 --> FeedbackApi636
 FeedbackApi636 --> GhClient724
@@ -2791,6 +2791,17 @@ GhClient724 --> GhIssues724
 FeedbackBoard639 --> GhIssues724
 FeedbackBoard639 ..> FeedbackApi636 : legacy MD archive
 Ci724 --> Branches724
+' REQ-SW-1465: izbor provjera prema izmjeni
+component "ci/plan.mjs + ci/alati\n(graf uvoza, pročitanih fajlova i foldera)" as CiPlan1465
+component "backend/test\n(unit | integration | qa | helpers)" as TestLevels1465
+component "ci/staticka.mjs\n(ESLint, shellcheck, ruff, actionlint, nivoi testova)" as CiStatic1465
+component "ci/testovi.mjs" as CiTests1465
+component "ci/proba.mjs\n(server + izgrađen frontend + Chrome)" as CiSmoke1465
+Ci724 --> CiPlan1465 : izmjene prema osnovi PR-a
+CiPlan1465 --> CiTests1465 : testovi do kojih izmjena stiže
+CiPlan1465 --> CiStatic1465 : izmijenjeni fajlovi i njihovi uvoznici
+CiTests1465 --> TestLevels1465
+Ci724 --> CiSmoke1465 : poslije builda
 actor "Agent koji pregleda PR" as ReviewAgent724
 component "GitHub PR" as ReviewedPr724
 Branches724 --> ReviewedPr724 : PR u dev

@@ -3,7 +3,7 @@ import { useMultiplayer } from '../../context/MultiplayerContext';
 import { formatEur, formatInfrastructure, formatPopulation } from '../../utils/cityEconomyUi';
 import { formatRoundedNumber } from '../../utils/displayNumber';
 import { stateTerritoryReturnPath } from '../../utils/stateDeskUi';
-import { GameButton, GamePanel, GameTabs, StatTile } from '../ui';
+import { GameButton, GameTabs, StatTile } from '../ui';
 import SimulationFactoriesTable from '../SimulationFactoriesTable';
 import StateCitiesActions from './StateCitiesActions';
 import StateCitiesDirectory from './StateCitiesDirectory';
