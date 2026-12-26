@@ -10,7 +10,7 @@ Postupak važi za svaku cjelinu iz #623. Zahtjev je REQ-SW-1286, a mjerila izgle
 
 ## Zajedničke provjere
 
-Iz root foldera pokreni `npm --prefix backend run test:ui-release`. Paket obuhvata izolaciju stilova i portale, stanje i tastaturu zajedničkih komponenti, isti sadržaj Odnosa, nastavak partije, navigaciju, prečice i oporavak veze. U paket su uključeni i uređivanje budžeta i mandata, kabinet, karta, vojni registri, nabavka, registri Svijeta, UN, Statistika, Hronika, ulaz i tutorijal. Testna provjera radi na Node.js 20 kao i na CI-ju. Dodatne provjere pogođenog modula i njihove ishode zabilježi na tiketu.
+Iz root foldera pokreni `npm --prefix backend run test:ui-release`. Paket obuhvata izolaciju stilova i portale, stanje i tastaturu zajedničkih komponenti, isti sadržaj Odnosa, nastavak partije, navigaciju, prečice i oporavak veze. U paket su uključeni i uređivanje budžeta i mandata, kabinet, karta, vojni registri, nabavka, registri Svijeta, UN, Statistika, Hronika, ulaz i tutorijal. Testna provjera radi na Node.js 22 kao i na CI-ju. Dodatne provjere pogođenog modula i njihove ishode zabilježi na tiketu.
 
 | Opseg | Šta uporediti | Dokaz na tiketu |
 | --- | --- | --- |
@@ -39,14 +39,13 @@ Pokreni mjerač kada učesnik dobije zadatak i početni prikaz je spreman. Zaust
 
 ## Povratak prikaza
 
-- **Razvojna proba.** U postojećoj partiji otvori ciljni URL. Zabilježi izabranu državu ili predmet i podatke koje prikaz čita. Na `/dev/ui` prebaci samo taj modul na **Postojeći prikaz**, pa ponovo otvori isti URL. Provjeri partiju, izbor, podatke i glavnu radnju. Ponovi sa **Komandni sto**. Ovaj prekidač važi lokalno za pregledač.
-- **Povratak u izdanju.** Pripremi izdanje sa isključenim samo pogođenim modulom. Za Odnose ukloni `relations` iz `UI_MODULES` u [uiModules.js](../../frontend/src/utils/uiModules.js). Time se koristi postojeći prikaz čak i ako je u pregledaču sačuvan izbor Komandnog stola. Ostavlja se ista ruta i pozivi API-ja. Na kandidatu za povratak otvori istu testnu partiju sa sačuvanim izborom novog prikaza i ponovi provjere ulaza i glavne radnje. Zabilježi commit i tag izdanja za povratak.
+- **Povratak u izdanju.** Igra ima jedan prikaz (REQ-SW-1471), pa se ekran ne vraća prekidačem. Povratak je prethodno objavljeno izdanje ili ispravka na `dev`. Na kandidatu za povratak otvori kopiju testne partije na ciljnom URL-u i ponovi provjere ulaza, izbora, podataka i glavne radnje. Zabilježi commit i tag izdanja za povratak.
 - **Podaci.** Povratak prikaza ne uključuje zamjenu aktivne baze starom kopijom. Ako je izdanje mijenjalo format podataka, izdanje za povratak prvo provjeri nad kopijom partije u trenutnom formatu. Stariju verziju aplikacije smatraj upotrebljivom za povratak tek nakon provjere kompatibilnosti nad tom kopijom.
 
 ## Prva cjelina · Odnosi
 
 - Obim demonstracije iz #625 je tab **Odnosi** na kartici države, pripadajuća gornja traka i portali dok je modul aktivan. Ekonomija, Odbrana i ostali moduli imaju zasebne tikete iz #623.
-- Razvojni povratak je provjeren na partiji 257, kartici države 1217 i izabranoj državi 1216, na adresi `/simulations/257/states/1217?tab=relations&with=1216`. Oba prikaza zadržala su isti URL, izabranu državu i isti spisak od 15 država. Poređenje radnji i podataka u `uiModulesUi.test.js` pokriva vlasnika i prikaz samo za čitanje. Rezultati su u [PR-u #682](https://github.com/bagi002/ARMISKOP/pull/682).
+- Prije uklanjanja starog prikaza razvojni povratak je provjeren na partiji 257, kartici države 1217 i izabranoj državi 1216, na adresi `/simulations/257/states/1217?tab=relations&with=1216`. Oba prikaza zadržala su isti URL, izabranu državu i isti spisak od 15 država. Poređenje radnji i podataka u `uiModulesUi.test.js` pokriva vlasnika i prikaz samo za čitanje. Rezultati su u [PR-u #682](https://github.com/bagi002/ARMISKOP/pull/682).
 - Ta provjera je demonstracija povratka prikaza. Zapis o vidljivom izdanju, vremenu na 2.0.0, ponovljenim probama kandidata i njihovom ishodu pripada tiketu cjeline.
 
 ## Zapis za GitHub tiket
@@ -65,7 +64,7 @@ Pokreni mjerač kada učesnik dobije zadatak i početni prikaz je spreman. Zaust
 - SP, obični MP i postojeći GM za zajedničke ulaze
 - Drugi LAN uređaj, prekid i oporavak veze gdje je primjenjivo
 - Komanda, rezultati testova, mjerenja 2.0.0 i kandidata
-- Povratak modula na istoj partiji i provjera kandidata za povratak
+- Provjera kandidata za povratak na istoj partiji
 
 ### Ishod provjere
 

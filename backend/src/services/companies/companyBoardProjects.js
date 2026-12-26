@@ -71,6 +71,19 @@ async function enterCategory(context, company, option) {
   return projectId;
 }
 
+// Poseban model po uslovima tendera (REQ-SW-1485) javno je najavljen kao nova porodica firme.
+async function startSpecialModel(context, company, option) {
+  const turn = context.timeline.turn;
+  const readyTurn = turn + option.turns;
+  await payFromCash(context, company.id, option.cost, 'development', `Razvoj posebnog modela za tender (${option.category})`);
+  const projectId = await insertProject({
+    simulationId: context.simulationId, companyId: company.id, projectType: 'special', category: option.category, cost: option.cost, startTurn: turn, readyTurn,
+    details: { tenderBidId: option.tenderBidId, level: option.level, mix: option.mix, position: option.position }
+  });
+  await insertAnnouncement({ simulationId: context.simulationId, companyId: company.id, category: option.category, kind: 'family', position: option.position, expectedTurn: readyTurn, createdTurn: turn });
+  return projectId;
+}
+
 async function allocateResearch(context, company, option) {
   const turn = context.timeline.turn;
   const competency = context.competencies.find((entry) => entry.companyId === company.id && entry.category === option.category);
@@ -93,4 +106,4 @@ async function startExperiment(context, company, option, value, reason) {
   await updateParameter(company.id, option.paramKey, { value: Number(value), source: 'experiment', reason: String(reason ?? 'Eksperiment politike').slice(0, 300), turn });
 }
 
-export { allocateResearch, enterCategory, startDevelopment, startExperiment, startLineInvestment };
+export { allocateResearch, enterCategory, startDevelopment, startExperiment, startLineInvestment, startSpecialModel };

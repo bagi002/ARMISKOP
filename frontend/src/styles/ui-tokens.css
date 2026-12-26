@@ -1,91 +1,15 @@
-/* Dizajn sistem igre "Politicki atlas" (REQ-SW-571, REQ-SW-593, REQ-SW-951). Ovdje je varijanta Atlas (podrazumijevana);
-   ui-variant-stab.css (html[data-ui-variant='stab']) i ui-theme-pink.css mijenjaju samo vrijednosti istih tokena.
-   Boje se upisuju jedino u ta tri fajla. Uloge (primarna radnja, izbor, fokus, status) su na kraju palete. */
+/* Zajednički tokeni igre (REQ-SW-571, REQ-SW-593): neutralne i dodatne boje, novinski papir, fontovi, razmaci i trajanja.
+   Boje interfejsa su u ks-tokens.css (REQ-SW-1471). Boje se upisuju jedino u ta dva fajla. */
 :root {
-  /* Akcenti prethodnog UN prikaza. */
-  --un-legacy-accent: #93bdf5;
-  --un-legacy-accent-deep: #305c98;
-  --un-legacy-tint: #22385a;
-  --un-legacy-neutral: #9aaa9f;
-
-  --ui-bg: #182422;
-  --ui-bg-rgb: 24 36 34; /* isto kao --ui-bg, za rgb(var(...) / alfa) */
-  --ui-surface: #233330;
-  --ui-surface-raised: #2b3d39;
-  --ui-surface-selected: #3f4032;
-  --ui-overlay: rgba(9, 15, 14, 0.78);
-  --ui-shadow: rgba(0, 0, 0, 0.34);
-
-  --ui-ink: #ede6d7;
-  --ui-ink-soft: #d5d5c6;
-  --ui-dim: #b5c2b4;
-  --ui-muted: #a3b2a7;
-
-  --ui-gold: #d9b978;
-  --ui-gold-soft: rgba(217, 185, 120, 0.16);
-  --ui-green: #8fd0a4;
-  --ui-green-soft: rgba(143, 208, 164, 0.14);
-  --ui-red: #f09a8e;
-  --ui-red-soft: rgba(240, 154, 142, 0.14);
-  --ui-blue: #93bdf5;
-  --ui-blue-soft: rgba(147, 189, 245, 0.14);
-
-  --ui-line: rgba(181, 194, 180, 0.24);
-  --ui-control-line: #8b9c90; /* ivica polja i dugmeta, najmanje 3:1 */
-  --ui-line-strong: rgba(217, 185, 120, 0.7);
-  --ui-glow: rgba(217, 185, 120, 0.2);
-
   /* Prosirena paleta (REQ-SW-593, UI-12): svaka boja u stilovima je jedan od ovih tokena.
      Boje drzava i igraca dolaze iz podataka (inline stil), ne iz CSS-a. */
   /* Osnova i neutralne */
   --ui-black: #000000;
   --ui-white: #ffffff;
-  --ui-bg-raised: #1e2c29;
-  --ui-panel: #233330;
-  --ui-moss: #5a7d6c;
-  /* Zlatna */
-  --ui-gold-bright: #ebcf97;
-  --ui-gold-pale: #e9dcb8;
-  --ui-gold-deep: #a38a56;
-  --ui-amber: #e6b052;
-  --ui-umber: #55401c;
-  /* Zelena */
-  --ui-green-mid: #86b594;
-  --ui-green-deep: #3f7f5d;
-  --ui-forest: #41605a;
-  /* Crvena i topla */
-  --ui-red-deep: #8c3b3b;
-  --ui-red-bright: #f58a80;
-  --ui-blush: #e3a3a3;
-  --ui-orange: #ff8a65;
-  --ui-copper: #c4957f;
-  /* Plava i hladna */
-  --ui-blue-pale: #b9d4ec;
-  --ui-blue-deep: #23487a;
-  --ui-steel: #8cb0da;
-  --ui-slate: #adbfd8;
-  --ui-cyan: #78dce6;
-  --ui-teal: #3a9cad;
   /* Ljubicasta */
   --ui-violet: #c9a0ff;
   --ui-purple: #b8a0ea;
   --ui-magenta: #ec6ec8;
-  /* Oznaka branioca u bitkama */
-  --ui-defender: var(--ui-copper);
-
-  /* Uloge (REQ-SW-951): primarna radnja je puna oker povrsina; izbor je oznaka oblikom (linija, traka) uz blagu
-     podlogu; fokus je plavi prsten; status uvijek ide uz tekst ili ikonu. */
-  --ui-primary: var(--ui-gold);
-  --ui-primary-hover: var(--ui-gold-bright);
-  --ui-on-primary: #182422;
-  --ui-selection: var(--ui-gold);
-  --ui-selection-soft: var(--ui-gold-soft);
-  --ui-focus: #abd3e4;
-  --ui-focus-on-primary: var(--ui-on-primary);
-  --ui-status-good: var(--ui-green);
-  --ui-status-warn: var(--ui-amber);
-  --ui-status-bad: var(--ui-red);
-  --ui-status-info: var(--ui-blue);
 
   /* Novinski papir hronike (namjeran kontrast prema igri) */
   --paper-bg: #f0e7cf;
@@ -103,17 +27,10 @@
   --paper-good: #2f6a48;
   --paper-info: #23487a;
 
-  /* Lokalni fontovi (ui-fonts.css). display = naslovi; mono = brojevi i oznake, uvijek uz tabular-nums. */
-  --ui-font-display: 'Source Serif 4', 'Cambria', 'Georgia', serif;
+  /* Lokalni fontovi (ui-fonts.css); mono = brojevi i oznake, uvijek uz tabular-nums. */
   --ui-font-body: 'Source Sans 3', 'Segoe UI', sans-serif;
   --ui-font-mono: var(--ui-font-body);
-  --ui-title-weight: 600;
-  --ui-title-case: none;
-  --ui-title-tracking: 0;
 
-  /* Glavni panel (REQ-SW-952): Atlas je miran, a Stab mu daje zasjecen ugao i mrezu karte. */
-  --ui-chamfer: 0px;
-  --ui-map-grid: transparent;
   --ui-space-1: 0.25rem;
   --ui-space-2: 0.5rem;
   --ui-space-3: 0.85rem;

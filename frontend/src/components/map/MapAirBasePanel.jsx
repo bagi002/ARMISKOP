@@ -6,7 +6,7 @@ import MapDetailPanel from './MapDetailPanel';
 function MapAirBasePanel({ builder }) {
   if (!builder.isActive) return null;
   return (
-    <MapDetailPanel military className="map-unit-panel" label="Nova vazduhoplovna baza" title="Nova vazduhoplovna baza" eyebrow={AIR_BASE_COST_LABEL} onClose={builder.cancel}>
+    <MapDetailPanel className="map-unit-panel" label="Nova vazduhoplovna baza" title="Nova vazduhoplovna baza" eyebrow={AIR_BASE_COST_LABEL} onClose={builder.cancel}>
       {builder.site ? (
         <>
           <p>Lokacija: ćelija {builder.site.cell} · {builder.site.stateName}</p>

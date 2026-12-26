@@ -14,7 +14,7 @@
   gap: 12px;
   min-height: 0;
 }
-.ks-state-map-column .so-trends { grid-area: auto; gap: 5px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ks-state-map-column .so-trends { grid-area: auto; gap: 5px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .ks-state-map-column .so-trend {
   min-width: 0;
   overflow-wrap: anywhere;

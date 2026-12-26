@@ -14,7 +14,7 @@ function Sparkline({ values, direction }) {
   );
 }
 
-// Pet pokazatelja sa trendom (REQ-SW-622): vrijednost, razlika prema proslom potezu i linija posljednjih poteza;
+// Pokazatelji sa trendom (REQ-SW-622, REQ-SW-1480): vrijednost, razlika prema proslom potezu i linija posljednjih poteza;
 // klik otvara sekciju pokazatelja, a uz grafikon „Razvoj države“ (REQ-SW-1424) bira šta on prikazuje.
 function StateTrendTiles({ trends, onOpenSection, selectedKey = null, onSelect = null }) {
   return (

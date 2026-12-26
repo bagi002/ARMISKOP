@@ -3,12 +3,13 @@ import { ENGINEER_CAREER_TURNS } from '../../../../shared/education/engineerPoli
 import {
   EMPTY_FILTER, describeServedTurns, filterCandidateRows, isCandidateFilterActive, normalizeCandidateFilter, readCandidateFilter, writeCandidateFilter
 } from '../../utils/candidateFilterUi';
-import { buildCandidateRows } from '../../utils/governmentCabinetUi';
+import { buildCandidateRows, buildHolderRow } from '../../utils/governmentCabinetUi';
 import { describeCandidateShortage, listAppointable } from '../../utils/candidateSupplyUi';
 import { appointmentWarning, formatStrength, ministryColor, ministryShortLabel, perkEffectText, rankCandidates } from '../../utils/governmentUi';
 import { EngineerAvatar } from '../education/EducationBadges';
 import { GameButton } from '../ui';
 import CandidateShortage from './CandidateShortage';
+import CurrentHolderRow from './CurrentHolderRow';
 import RetirementNote from './RetirementNote';
 
 function CandidateRow({ row, post, busy, onPick }) {
@@ -35,6 +36,7 @@ function CandidateRow({ row, post, busy, onPick }) {
       </span>
       {describeServedTurns(candidate) ? <small className="gov-candidate-service">{describeServedTurns(candidate)}</small> : null}
       <RetirementNote retirement={candidate.retirement} />
+      {row.samePerk ? <small className="gov-same-perk">{row.samePerk}</small> : null}
       {warning ? <small className="gov-warning">{warning}</small> : null}
     </li>
   );
@@ -45,7 +47,8 @@ function CandidateRow({ row, post, busy, onPick }) {
 function CandidatePicker({ record, post, busy, onPick, onBack }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState(readCandidateFilter);
-  const rows = useMemo(() => buildCandidateRows(rankCandidates({ ...record, candidates: listAppointable(record, post) }, post.post), post), [record, post]);
+  const ranked = useMemo(() => rankCandidates({ ...record, candidates: listAppointable(record, post) }, post.post), [record, post]);
+  const rows = useMemo(() => buildCandidateRows(ranked, post), [ranked, post]);
   const shortage = record.candidatesTaken ? null : describeCandidateShortage(record, post);
   const visible = filterCandidateRows(rows, { ...filter, query }, { isPremier: post.isPremier });
   const isFiltered = isCandidateFilterActive(filter, { isPremier: post.isPremier });
@@ -81,6 +84,7 @@ function CandidatePicker({ record, post, busy, onPick, onBack }) {
         Inženjeri koji rade u državi, najjači za ovu funkciju prvi. Bonus je pun od drugog poteza na funkciji.
         Karijera traje {ENGINEER_CAREER_TURNS} poteza od diplome, pa duži staž znači raniju penziju.
       </p>
+      <CurrentHolderRow post={post} row={buildHolderRow(ranked, post)} />
       <ul className="gov-candidates">
         {visible.length === 0 && rows.length > 0 ? <li className="so-note">Nijedan kandidat ne prolazi filtere.</li> : null}
         {rows.length === 0 ? (

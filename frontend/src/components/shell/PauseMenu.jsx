@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import MainMenuList from '../home/MainMenuList';
 import SettingsScreen from '../home/SettingsScreen';
 import { useMultiplayer } from '../../context/MultiplayerContext';
-import { useUiStyle } from '../../context/UiStyleContext';
 import useMenuKeyboard from '../../hooks/useMenuKeyboard';
 import usePauseFocus from '../../hooks/usePauseFocus';
 import { EMPTY_FEEDBACK } from '../../utils/feedbackUi';
@@ -28,13 +27,13 @@ function withTutorialResume(items, resumeAt) {
     ? [{ ...item, detail: resumeAt }, { key: 'tutorial-restart', label: 'Tutorijal ispočetka', detail: 'Obilazak od prvog koraka' }] : [item])) : items;
 }
 
-function PauseMain({ onResume, onSettings, onSupport, onTutorial, onTutorialRestart, tutorialResume, initialKey, desk }) {
+function PauseMain({ onResume, onSettings, onSupport, onTutorial, onTutorialRestart, tutorialResume, initialKey }) {
   const navigate = useNavigate();
   const { player, autoSeat, leaveSeat } = useMultiplayer();
   const canLeaveSeat = Boolean(player) && !autoSeat;
   const items = useMemo(() => withTutorialResume(PAUSE_ITEMS, tutorialResume)
     .filter((item) => item.key !== 'seat' || canLeaveSeat)
-    .map((item) => desk && item.to ? { ...item, tier: 'secondary' } : item), [canLeaveSeat, desk, tutorialResume]);
+    .map((item) => item.to ? { ...item, tier: 'secondary' } : item), [canLeaveSeat, tutorialResume]);
   const activate = useCallback((item) => {
     if (item.key === 'resume') onResume();
     else if (item.key === 'tutorial') onTutorial();
@@ -58,8 +57,6 @@ function PauseMenu({ onResume, pageContext, opener, onStartTutorial, onRestartTu
   const [screen, setScreen] = useState(initialScreen);
   const [returnKey, setReturnKey] = useState(initialScreen === 'main' ? null : initialScreen);
   const [feedbackDraft, setFeedbackDraft] = useState(EMPTY_FEEDBACK);
-  const uiStyle = useUiStyle();
-  const desk = uiStyle === 'komanda';
   const { usesReadyTurn, autoSeat } = useMultiplayer();
   const isNetworkGame = usesReadyTurn && !autoSeat;
   const panelRef = usePauseFocus(opener);
@@ -78,10 +75,9 @@ function PauseMenu({ onResume, pageContext, opener, onStartTutorial, onRestartTu
   }, []);
   const backToMain = useCallback(() => setScreen('main'), []);
   return (
-    <div ref={rootRef} className="gs-pause" data-ui-style={uiStyle ?? undefined} role="dialog" aria-modal="true" aria-label="Pauza">
+    <div ref={rootRef} className="gs-pause" data-ui-style="komanda" role="dialog" aria-modal="true" aria-label="Pauza">
       <ExitMotion target={rootRef} kind="cover" />
       <div ref={panelRef} className={`gs-pause-panel${screen === 'support' ? ' is-support' : ''}`}>
-        {!desk && !isNetworkGame ? <span className="ui-eyebrow">Partija je zaustavljena</span> : null}
         {screen === 'main' ? (
           <>
             <header className="ks-pause-heading">
@@ -96,14 +92,13 @@ function PauseMenu({ onResume, pageContext, opener, onStartTutorial, onRestartTu
               onSettings={() => openScreen('settings')}
               onSupport={() => openScreen('support')}
               initialKey={returnKey}
-              desk={desk}
             />
             <PausePageLabel pagePath={pageContext?.pagePath} />
           </>
         ) : null}
         {screen === 'settings' ? <SettingsScreen onBack={backToMain} /> : null}
         {screen === 'support' ? (
-          <PauseFeedbackForm desk={desk} pageContext={pageContext} draft={feedbackDraft} onDraftChange={setFeedbackDraft} onBack={backToMain} />
+          <PauseFeedbackForm pageContext={pageContext} draft={feedbackDraft} onDraftChange={setFeedbackDraft} onBack={backToMain} />
         ) : null}
       </div>
     </div>

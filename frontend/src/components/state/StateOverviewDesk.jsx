@@ -29,7 +29,7 @@ function StateOverviewDesk({ queueProps, takeover, footer = null, moneyProps, st
       <aside className="ks-plate ks-state-brief" aria-label="Stanje i odluke države">
         <GameTabs tabs={tabs} groupId={groupId} label="Stanje i odluke države" activeKey={active} onChange={setActive} />
         <GameTabPanels tabs={tabs} groupId={groupId} activeKey={active}>
-          {active === 'decisions' ? <StateActionQueue {...queueProps} desk>{takeover}</StateActionQueue> : null}
+          {active === 'decisions' ? <StateActionQueue {...queueProps}>{takeover}</StateActionQueue> : null}
           {active === 'settlement' ? <StateSettlementCard {...moneyProps} /> : null}
           {active === 'standing' ? <StateStandingCard {...standingProps} /> : null}
         </GameTabPanels>

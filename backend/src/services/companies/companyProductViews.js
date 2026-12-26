@@ -1,10 +1,11 @@
 import { DORMANCY_RULES } from '../../companies/companyConstants.js';
-import { buildCapacityTimeline, resolveFirstAvailableTurn, resolveProducibleUnits, subtractCommittedWork } from '../../companies/leadTimePolicy.js';
+import { resolveFirstAvailableTurn, resolveProducibleUnits } from '../../companies/leadTimePolicy.js';
 import { summarizeDemandSignals } from '../../companies/demandSignalPolicy.js';
 import { resolveTotalAdjustment, resolveUnitPrice } from '../../companies/marketPricePolicy.js';
 import { resolveLearningFactor, resolveUnitCost } from '../../companies/productCostPolicy.js';
 import { resolveBaseValue, resolveCombatPoints, resolveValueForMoney, resolveWorkPoints } from '../../companies/productDesignPolicy.js';
 import { resolveFifoBaseValue } from '../../repositories/simulationCompanyInventoryRepository.js';
+import { buildCommittedOrders, buildFreeTimeline } from './companyCapacityView.js';
 
 // Izvedeni pregled proizvoda (REQ-SW-160): cena, zaliha, rok, traznja, marza i zauzetost.
 function groupBy(items, keyFn) {
@@ -20,15 +21,6 @@ function groupBy(items, keyFn) {
 
 function sumOrders(events, fromTurn, toTurn) {
   return events.filter((event) => event.turn >= fromTurn && event.turn <= toTurn).reduce((sum, event) => sum + event.quantity, 0);
-}
-
-function buildCommittedWork(orders, productsById, companyId, category) {
-  return orders
-    .filter((order) => order.companyId === companyId && (order.contractBatchId || order.negotiationId) && productsById.get(order.productId)?.category === category)
-    .map((order) => {
-      const workPoints = resolveWorkPoints(productsById.get(order.productId));
-      return { dueTurn: order.dueTurn, remainingWork: Math.max(0, order.remaining * workPoints - order.carriedWork) };
-    });
 }
 
 // Potezi bez narudzbine od kasnijeg od lansiranja i ulaska firme u simulaciju (REQ-SW-186).
@@ -49,10 +41,10 @@ function resolveListing(product, context) {
 function resolveFreeTimeline(lines, product, context) {
   const key = `${product.companyId}:${product.category}`;
   if (!context.freeTimelines.has(key)) {
-    context.freeTimelines.set(key, subtractCommittedWork(
-      buildCapacityTimeline(lines, context.timeline.turn),
-      buildCommittedWork(context.committedOrders, context.productsById, product.companyId, product.category)
-    ));
+    context.freeTimelines.set(key, buildFreeTimeline({
+      lines, committedOrders: context.committedOrders, productsById: context.productsById,
+      companyId: product.companyId, category: product.category, turn: context.timeline.turn
+    }));
   }
   return context.freeTimelines.get(key);
 }
@@ -148,7 +140,7 @@ function buildProductViews(context) {
 
   const enriched = {
     ...context,
-    committedOrders: [...context.orders, ...(context.negotiationHolds?.holdOrders ?? [])],
+    committedOrders: buildCommittedOrders(context, productsById),
     productsById,
     freeTimelines: new Map(),
     backlogByProduct,

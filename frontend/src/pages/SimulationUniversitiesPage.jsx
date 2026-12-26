@@ -1,16 +1,12 @@
-import useUiModule from '../hooks/useUiModule';
 import WorldDirectoryScope from '../components/world/WorldDirectoryScope';
 import WorldUniversitiesDesk from '../components/world/WorldUniversitiesDesk';
 import { useMemo } from 'react';
-import { useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { EmptyState, ErrorState, LoadingState, GameButton, GamePanel, ScopeSwitch, SectionHeader, StatTile } from '../components/ui';
+import { useParams, useSearchParams } from 'react-router-dom';
+import { ErrorState, LoadingState, GameButton, ScopeSwitch } from '../components/ui';
 import EducationFilterStatus from '../components/education/EducationFilterStatus';
 import UniversitiesFiltersBar from '../components/education/UniversitiesFiltersBar';
-import UniversitiesWorldTable from '../components/education/UniversitiesWorldTable';
-import UniversityWorldCards from '../components/education/UniversityWorldCards';
 import { useSimulationUniversities } from '../hooks/useSimulationUniversities';
 import { useMultiplayer } from '../context/MultiplayerContext';
-import { buildUniversityTiles } from '../utils/educationTablesUi';
 import {
   clearEducationFilters, describeActiveFilters, educationCountLabel, resolveEducationScope,
   toggleSort, withEducationFilterParam, withParam, withSort
@@ -31,8 +27,7 @@ function universityFilterLabels(filters, states) {
   ]);
 }
 
-function UniversitiesWorkspace({ simulationId, desk }) {
-  const { pathname, search } = useLocation();
+function UniversitiesWorkspace({ simulationId }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const { record, error, reload } = useSimulationUniversities(simulationId);
   const { usesSeats, canUseGmTools, ownsCityState, isLoading: seatLoading, loadError, reloadOwnership } = useMultiplayer();
@@ -80,13 +75,13 @@ function UniversitiesWorkspace({ simulationId, desk }) {
   const actions = (
     <>
       {scopeSwitch}
-      <GameButton size={desk ? 'small' : undefined} variant={desk ? undefined : 'ghost'} to={engineersPath}>Inženjeri</GameButton>
+      <GameButton size="small" to={engineersPath}>Inženjeri</GameButton>
     </>
   );
   const noOwnState = mineOnly && scoped.length === 0 && all.length > 0 ? {
     title: 'Nemaš nijedan univerzitet',
     message: 'Tvoje države još nemaju izgrađen univerzitet. Izgradi ga u dosijeu grada ili prikaži univerzitete svih država.',
-    action: <GameButton size={desk ? 'small' : undefined} variant="primary" onClick={() => setScope(false)}>Prikaži sve</GameButton>
+    action: <GameButton size="small" variant="primary" onClick={() => setScope(false)}>Prikaži sve</GameButton>
   } : null;
   const title = mineOnly ? 'Moji univerziteti' : 'Univerziteti';
   const scopeNote = `${mineOnly ? 'Tvoje države' : 'Obrazovanje'} · potez ${record.turnNumber}`;
@@ -99,57 +94,16 @@ function UniversitiesWorkspace({ simulationId, desk }) {
         activeFilters={activeFilters} onClear={clearFilters} />
     </>
   );
-  if (desk) return (
+  return (
     <WorldUniversitiesDesk simulationId={simulationId} universities={universities} total={scoped.length} filters={filters}
       params={searchParams} setParam={setParam} sortBy={sortBy} toolbar={scoped.length ? toolbar : null}
       title={title} scope={scopeNote} onClear={clearFilters} actions={actions} emptyState={noOwnState} />
-  );
-
-  return (
-    <div className="dossier-page universities-world-page" data-tour="page-universities">
-      <SectionHeader eyebrow={scopeNote} title={title} as="h1"
-        description={mineOnly
-          ? 'Univerziteti tvojih država. Ime otvara univerzitet u dosijeu grada, a povratak čuva filtere.'
-          : usesSeats
-            ? 'Svi univerziteti u partiji. Svoje otvaraš u dosijeu grada, a povratak čuva filtere; tuđi su u listi za pregled.'
-            : 'Svi univerziteti u partiji. Ime otvara univerzitet u dosijeu grada; povratak čuva filtere.'}
-        actions={actions} />
-      <div className="dossier-tiles">
-        {buildUniversityTiles(record.summary).map((tile) => <StatTile key={tile.key} label={tile.label} value={tile.value} hint={tile.hint} tone={tile.tone} />)}
-      </div>
-      <GamePanel chamfered={false} className="education-directory">
-        {all.length === 0 ? (
-          <EmptyState
-            title="Još nema univerziteta"
-            message="Nijedna država još nema univerzitet. Univerzitet se gradi na kartici „Univerziteti“ u dosijeu grada i od prvog nivoa školuje inženjere."
-            action={<GameButton variant="primary" to={`/simulations/${simulationId}/cities`}>Izaberi grad</GameButton>}
-          />
-        ) : noOwnState ? (
-          <EmptyState {...noOwnState} announce />
-        ) : (
-          <>
-            {toolbar}
-            {universities.length === 0 ? (
-              <EmptyState title="Nema pogodaka" announce
-                message="Nijedan univerzitet ne odgovara izabranim filterima. Poništi filtere ili promijeni pretragu."
-                action={<GameButton onClick={clearFilters}>Poništi filtere</GameButton>} />
-            ) : filters.view === 'table' ? (
-              <UniversitiesWorldTable simulationId={simulationId} universities={universities} sort={filters.sort}
-                direction={filters.direction} returnTo={pathname + search} onSortChange={sortBy} />
-            ) : (
-              <UniversityWorldCards simulationId={simulationId} universities={universities} returnTo={pathname + search} />
-            )}
-          </>
-        )}
-      </GamePanel>
-    </div>
   );
 }
 
 function SimulationUniversitiesPage() {
   const { simulationId } = useParams();
-  const desk = useUiModule('worldDirectories');
-  return <WorldDirectoryScope desk={desk}><UniversitiesWorkspace key={simulationId} simulationId={simulationId} desk={desk} /></WorldDirectoryScope>;
+  return <WorldDirectoryScope><UniversitiesWorkspace key={simulationId} simulationId={simulationId} /></WorldDirectoryScope>;
 }
 
 export default SimulationUniversitiesPage;

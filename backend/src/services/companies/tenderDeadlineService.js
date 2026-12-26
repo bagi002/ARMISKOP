@@ -1,6 +1,7 @@
 import { listTenders, updateTender } from '../../repositories/simulationTenderRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
-import { awardBid, closeOtherBids, currentTurn } from './tenderService.js';
+import { closeOtherBids } from './tenderBidClosing.js';
+import { awardBid, currentTurn } from './tenderService.js';
 
 // Najbolja ponuda tendera koja jos vazi; vraca dobitnu ponudu ili null. preferProducts: gotov proizvod prije
 // razvoja novog modela (general, REQ-SW-504), inace samo po ocjeni (REQ-SW-289).

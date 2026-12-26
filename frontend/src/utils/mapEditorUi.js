@@ -1,7 +1,7 @@
 import { START_YEAR_MAX, START_YEAR_MIN, isValidStartYear } from '../../../shared/game/startYear.js';
 import { MAP_EDITOR_STEPS } from './mapDraftUi.js';
 
-// Okvir editora mapa u Atlasu (REQ-SW-1060, REQ-SW-1061): grupe alatne trake, status čuvanja, Esc i prepreke.
+// Okvir editora mapa (REQ-SW-1060, REQ-SW-1061): grupe alatne trake, status čuvanja, Esc i prepreke.
 const MAP_EDITOR_STEP_GROUPS = Object.freeze([
   { key: 'map', label: 'Slojevi mape', steps: ['states', 'layout', 'cities', 'decor'] },
   { key: 'scenario', label: 'Scenario', steps: ['nationalities', 'scenario'] },

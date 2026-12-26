@@ -1044,7 +1044,7 @@ class MarketWeaponPriceHint {
 }
 
 ' REQ-SW-572: bocni meni sajta je zamijenjen komandnom trakom ljuske partije (alias zadrzan zbog postojecih veza navigacije)
-class "CommandRail (REQ-SW-572)" as SimulationSidebar <<React>> {
+class "DeskNav (REQ-SW-572)" as SimulationSidebar <<React>> {
   +render(simulationId, activeKey, isCollapsed, isOpen)
   +grupe i stavke iz simulationNavigation + precice 1-9
   +navProfile: full (GM, GM-MP) | play (SP, MP) (REQ-SW-598)
@@ -7115,6 +7115,48 @@ class "Zapis isporuke" as DeliveryRecord724 <<record>> {
   +mergeCommit, releaseTag
 }
 DeliveryRecord724 ..> GithubIssueClient724 : riješeni tiketi
+' REQ-SW-1465: plan provjera
+class PlanProvjera1465 <<ci/plan.mjs>> {
+  +all, reason, changed[]
+  +tests {unit[], integration[], qa[]}
+  +shards [{level, part, total}]
+  +lint[], shell[], python[], workflows, build, docs
+}
+class GrafZavisnosti1465 <<ci/alati/graf.mjs>> {
+  +buildGraph() / closureOf() / directImporters()
+  edges: targets, scanned, imports
+}
+class NivoTesta1465 <<ci/nivoi.mjs>> {
+  +findMisplacedTests()
+}
+PlanProvjera1465 --> GrafZavisnosti1465
+NivoTesta1465 --> GrafZavisnosti1465 : samo uvozi
+' REQ-SW-1468: verzija i bilješke izdanja
+class AlatIzdanja1468 <<ci/izdanje.mjs>> {
+  +nextVersion(current, kind)
+  +setPackageVersion() / setReadmeVersion()
+  +formatNotes(subjects, version)
+}
+AlatIzdanja1468 ..> DeliveryRecord724 : releaseTag
+' REQ-SW-1466: objekti dokumentacije
+class HighLevelZahtjev1466 <<req>> {
+  +id, title, status
+}
+class SoftverskiZahtjev1466 <<sreq>> {
+  +id, title, status
+  +refines, pominje[]
+}
+class CjelinaArhitekture1466 <<arh>> {
+  +id, title, slika
+  +prikazuje[]
+}
+class FajlSaTestovima1466 <<test>> {
+  +id, nivo
+  +provjerava[]
+}
+SoftverskiZahtjev1466 --> HighLevelZahtjev1466 : refines
+CjelinaArhitekture1466 --> SoftverskiZahtjev1466 : prikazuje
+FajlSaTestovima1466 --> SoftverskiZahtjev1466 : provjerava
 class FeedbackIssueBody724 <<Util>> {
   buildGithubIssueBody
   parseLegacyFeedbackMarkdown
@@ -11015,17 +11057,12 @@ class VisualTheme593 <<module>> {
   +applyVisualTheme(theme) : postavlja data-theme i pamti izbor
   +getVisualTheme(), installVisualTheme()
 }
-note right of VisualTheme593 : Roza koristi ui-theme-pink.css.\nStranica drzave koristi ui-dim ili ui-ink-soft za sitne informativne oznake i ui-focus za fokus.
-' REQ-SW-951: varijante Atlas i Stab
-class UiVariant951 <<module>> {
-  +resolveUiVariant(pathname) : 'atlas' | 'stab'
-  +applyUiVariant(pathname, root), setUiVariant(variant, root)
-}
+note right of VisualTheme593 : Roza su vrijednosti :root[data-theme=pink] u ks-tokens.css.\nStranica drzave koristi ui-dim ili ui-ink-soft za sitne informativne oznake i ui-focus za fokus.
+' REQ-SW-951: lokalni fontovi (varijante Atlas i Stab uklonjene, REQ-SW-1472)
 class MapFonts951 <<module>> {
   +MAP_FONT_FAMILY
   +whenMapFontReady(onReady, fonts)
 }
-note right of UiVariant951 : App poziva pri svakoj promjeni putanje.\nui-variant-stab.css mijenja iste --ui-* tokene;\nui-theme-pink.css ima vrijednosti za obje varijante.
 note right of MapFonts951 : createCanvasMapRenderer se ponovo crta\nkada lokalni font stigne.
 
 ' REQ-SW-594: rucna geografija
@@ -11317,12 +11354,20 @@ class BattleRoomUi627 <<module>> {
   +buildBattleDecisions({detail, canAct})
 }
 class SimulationBattleDetailView627 <<React>>
-class BattleRoomHeader627 <<React>> { WarCommandHead (REQ-SW-958; ranije DossierHeader) }
-class BattleFrontBand627 <<React>> { SVG front + suprotstavljeni stubici }
+class BattleRoomHeader627 <<React>> {
+  WarCommandHead (REQ-SW-958; ranije DossierHeader)
+}
+class BattleFrontBand627 <<React>> {
+  SVG front + suprotstavljeni stubici
+}
 class BattleDecisionsPanel627 <<React>>
 class BattleRoundTimeline627 <<React>>
-class BattleLossesPanel627 <<React>> { DataTable }
-class BattleForcePanel627 <<React>> { DataTable + jedinice }
+class BattleLossesPanel627 <<React>> {
+  DataTable
+}
+class BattleForcePanel627 <<React>> {
+  DataTable + jedinice
+}
 SimulationBattleDetailView627 --> BattleRoomUi627
 SimulationBattleDetailView627 --> BattleRoomHeader627
 SimulationBattleDetailView627 --> BattleFrontBand627
@@ -13287,6 +13332,7 @@ note bottom of SecessionCoalitionService860
   secession_foreign_lobby +3) i ceka saveznike. Javno: samo neutralna vijest
   diplo_secession_talks pri prvom kontaktu para (REQ-SW-892), ishod se ne vidi;
   dogadjaji odnosa su skriveni od ostalih (PRIVATE_RELATION_KINDS).
+end note
 
 ' REQ-SW-855..858 (Issue #337)
 class ConfederationFundingPolicy855 <<shared>> {
@@ -14036,9 +14082,6 @@ UseMultiplayerStatus1209 --> RecordPoller1187
 UseSimulationOwnership1209 --> RecordPoller1187
 GameHud572 ..> UseMultiplayerStatus1209 : connectionError
 class UseEntryFocus962 <<hook>>
-class UiVariant962 <<module>> {
-  +holdUiVariant(variant) : pusti()
-}
 SimulationMultiplayerGate962 --> PartyEntryUi962
 SimulationMultiplayerGate962 --> UseEntryFocus962
 SimulationMultiplayerGate962 --> LobbyEntryUi617
@@ -14047,7 +14090,6 @@ PartyEntryUi962 --> LobbyStatus617 : needsLobby
 PartyEntry962 --> PartyEntryFrame962
 PartyEntry962 --> SeatPicker583
 PartyEntry962 --> MultiplayerLobby617
-PartyEntry962 --> UiVariant962
 SeatPicker583 --> SeatRow962
 SeatPicker583 --> UseSeatPicker962
 UseSeatPicker962 --> UsePolledRecord962
@@ -14478,24 +14520,13 @@ class "governmentDeskUi (REQ-SW-1368)" as GovernmentDeskUi927 <<frontend>> {
 CabinetDesk --> GovernmentDeskUi927 : candidate=1 otvara CandidatePicker
 RetirementNote1183 ..> MinisterRetirementPolicy1180
 
-' REQ-SW-1284 / REQ-SW-1285: opseg i izbor prikaza (#625)
-class "uiModules" as UiModules625 <<module>> {
-  +installUiModules()
-  +getModuleView(key)
-  +setModuleView(key, view)
-  +subscribeUiModules(listener)
-}
-class "useShellStyle" as DeskStyle625 <<hooks>> {
-  +usePublishDeskShell(active)
-  +useDeskShell()
-}
+' REQ-SW-1284 / REQ-SW-1285: opseg Komandnog stola (#625); izbor prikaza uklonjen (REQ-SW-1471)
 class "StyleScope" as StyleScope625 <<component>> {
-  +active
-  +render() : UiStyleProvider i element opsega
+  +as, className
+  +render() : element ks-screen sa data-ui-style=komanda
 }
-class "UiStyleContext" as UiStyleContext625 <<module>> {
-  +UiStyleProvider
-  +useUiStyle()
+class "index.html <body>" as BodyStyle1471 <<document>> {
+  +data-ui-style = komanda
 }
 class "SimulationStatePage" as StatePage625 <<component>>
 class "RelationsWorkspace" as RelationsWorkspace625 <<component>>
@@ -14504,18 +14535,14 @@ class "Registry / Dossier / WorkForm" as DeskUi625 <<components>>
 class "GameShell" as Shell625 <<component>>
 class "GameModal" as PortalModal625 <<component>>
 class "ConfirmProvider / useConfirm" as Confirm625 <<module>>
-StatePage625 --> UiModules625 : useUiModule
-StatePage625 --> DeskStyle625 : objavljuje stil aktivnog ekrana
 StatePage625 --> StyleScope625
 StatePage625 --> RelationsWorkspace625 : StateRelationsTab
 RelationsWorkspace625 --> RelationsDesk625 : prikaz Komandnog stola
 RelationsDesk625 --> DeskUi625 : registar i dosije
-StyleScope625 --> UiStyleContext625
-Shell625 --> DeskStyle625 : čita objavljeni stil
-Shell625 --> UiStyleContext625 : stil portala okvira
-PortalModal625 --> UiStyleContext625 : atribut na korijenu portala
-Confirm625 --> UiStyleContext625 : snima stil pri zahtjevu
-Confirm625 --> PortalModal625 : prosljeđuje snimljeni stil
+BodyStyle1471 ..> StyleScope625 : isti stil van okvira ekrana
+BodyStyle1471 ..> Shell625 : stil okvira
+BodyStyle1471 ..> PortalModal625 : stil portala
+Confirm625 --> PortalModal625 : potvrda kao portal
 
 ' REQ-SW-1292: pet stalnih odredišta (#629) i Narod u drugoj traci Države (#710)
 class "playDeskNav" as PlayDesk629 <<module>> {
@@ -14587,7 +14614,7 @@ class "Dokaz povratka" as UiRollback641 <<record>> {
 UiEvidence641 *-- UiTrialSetup641
 UiEvidence641 *-- "0..*" UiTrialResult641
 UiEvidence641 *-- UiRollback641
-UiRollback641 ..> UiModules625 : provjera izbora prikaza po modulu
+note right of UiRollback641 : Povratak je prethodno izdanje.\nPrikaz se ne bira po modulu (REQ-SW-1471).
 class UiReleaseSuites738 <<test>> {
   +zajedničke i ciljane cjeline
 }
@@ -14672,7 +14699,6 @@ WorldDiplomacy688 ..> RelationsTalkDesk626 : stari direktni link
 class OfferDossier628 <<frontend>>
 class DossierUnification628 <<frontend>>
 class RelationsTalkDesk628 <<frontend>>
-OfferDossier628 ..> UiModules625 : čita prikaz modula Odnosi
 OfferDossier628 --> PortalModal625 : lista, sažetak i radnja
 OfferDossier628 --> DiplomacyNavigation484 : otvara isti predmet
 RelationsTalkDesk628 --> DossierUnification628 : uslovi, posljedice i potvrda
@@ -15594,8 +15620,7 @@ class useFormationTask1019 <<hook>> {
 class armyTaskUi1019 <<util>> {
   +resolveHome({isMap, wantsReorganization})
   +resolveTask({home, step, hasSelection, isAreaActive, hasArea, isBorderActive})
-  +listMainActions(...) : Premjesti, Zadaj prostor, Nova formacija
-  +listTaskMembers(rows, roots), describeBestMode(modes)
+  +resolveAreaError(...), describeBestMode(modes)
 }
 class armyNodeActionsUi1019 <<util>> {
   +listNodeMenuActions(...), listTaskActions(...), listBatchTaskActions(...)
@@ -15611,7 +15636,7 @@ class FormationListTask1019 <<React>> {
   +boja, broj, raspon i daleki; „Prebaci ovdje“ i prevlačenje
 }
 class SelectionTask1019 <<React>> {
-  +tri glavne radnje i Još, podređeni, kretanje, popuna
+  +brze radnje i Još; Karta: naređenja; Stablo i Spisak: popuna i položaj
 }
 class MoveTask1019 <<React>>
 class CreateTask1019 <<React>>
@@ -15641,6 +15666,25 @@ ArmyTaskPanel1019 *-- MoreTask1019
 SelectionTask1019 *-- TaskPanel1019 : isti okvir u svim poslovima
 SelectionTask1019 ..> armyTaskUi1019
 SelectionTask1019 --> mapUnitOrdersUi863 : ista naređenja kao na mapi
+' REQ-SW-1469, REQ-SW-1470 (#1088, #1087)
+class armySelectionActionsUi1088 <<util>> {
+  +listMainActions({isMap, summary, node, ...})
+  +resolveZoneActions({units, node}), omitMainActions(sections, actions)
+}
+class useSelectionActions1088 <<hook>> {
+  +actions, node, run(entry)
+}
+class SelectionActions1088 <<React>>
+class SelectionOrders1087 <<React>> {
+  +naređenja, sljedeći korak, grad iz spiska, okupljanje
+}
+class SupplyTask1087 <<React>>
+SelectionTask1019 ..> useSelectionActions1088
+SelectionTask1019 *-- SelectionActions1088
+SelectionTask1019 *-- SelectionOrders1087 : Karta
+useSelectionActions1088 ..> armySelectionActionsUi1088
+MoreTask1019 ..> armySelectionActionsUi1088 : bez radnji koje su već među brzim
+ArmyTaskPanel1019 *-- SupplyTask1087 : popuna na Karti, iz „Još“
 MoreTask1019 ..> armyNodeActionsUi1019
 FormationListTask1019 ..> useFormationDrag951
 AreaTask1019 ..> useFormationArea963
@@ -16905,4 +16949,126 @@ class useDraftStateRemoval882 <<hook>> {
 }
 mapEditorDeskUi882 ..> StatePick882
 MapEditorStatePicker882 --> StatePick882
+
+' REQ-SW-1473: predefinisani nazivi modernizacije (#1097)
+class modernizationNames1097 <<module>> {
+  +resolveModernizedName(name, level): string | null
+  +listModernizedNames(name, level): {level, name}[]
+}
+class modernizationNameTable1097 <<module>> {
+  +MODERNIZATION_NAMES: naziv modela -> tri naziva
+}
+modernizationNames1097 --> modernizationNameTable1097
+WeaponModernizationPresetUiUtils ..> modernizationNames1097 : listModernizationNameOptions
+ArmyWeaponModernizeModal ..> modernizationNames1097 : listModernizedNames
+
+' REQ-SW-1474: dotjerivanje teksta Issue-a (#1111)
+class TekstTiketa1474 <<ci/alati/tiket.mjs>> {
+  +skipReason(issue): razlog | ""
+  +buildPrompt(issue)
+  +parseReply(reply, issue): {title, problem, solution, questions[]}
+  +buildIssue(issue, reply): {title, body}
+}
+class PokretanjeTiketa1474 <<ci/tiket.mjs>> {
+  +GET / PATCH issues/:broj
+  +askCopilot(prompt)
+}
+PokretanjeTiketa1474 --> TekstTiketa1474
+
+' REQ-SW-1475: posljednja karta na Središtu (#1108)
+class UseMapPreview1475 <<frontend/src/hooks/useMapPreview.js>> {
+  -result: {owner, key, record, error, isLoading}
+  +useMapPreview(simulationId, {enabled, seat, turnNumber}): {record, error, isLoading, reload}
+}
+
+' REQ-SW-1476: sadašnji ministar uz kandidate (#1094)
+class HolderRow1476 <<frontend/src/utils/governmentCabinetUi.js>> {
+  +buildHolderRow(ranked, post): {holder, level, strengthPercent, barPercent, effectText, coordinationText, matching, isNew} | null
+}
+
+' REQ-SW-1477: kartica Konfederacija u Odnosima (#1104)
+class ConfederationRegister1477 <<frontend/src/utils/confederationRegisterUi.js>> {
+  +buildMemberRows(members, {pending, turnNumber, colors})
+  +selectMemberRows(rows, {filter, sort})
+  +buildMemberFilters(rows, activeKey, {canAct})
+}
+
+' REQ-SW-1478: budžet republika (#1093)
+class BudgetShareDraft1478 <<frontend/src/utils/budgetShareDraftUi.js>> {
+  +averageShares(members)
+  +focusShares(shares, pot)
+  +describeShareTotal(shares): {valid, text}
+  +describeDraftBlocker({shares, pots}): razlog | ""
+}
+class BudgetRequestDrafts1478 <<frontend/src/hooks/useBudgetRequestDrafts.js>> {
+  +drafts: stateId -> {shares, pots, note}
+  +bulk: {useShares, shares, pots, note}
+  +copyToAll(id)
+  +send(member)
+  +sendAll()
+}
+BudgetRequestDrafts1478 --> BudgetShareDraft1478
+
+' REQ-SW-1479: usmjerenje univerziteta države (#1095)
+class UniversityFocusService1479 <<backend/src/services/education/universityFocusService.js>> {
+  +getStateUniversityFocus(simulationId, stateId): {universities[], guidance, isMinisterSteering}
+  +saveStateUniversityFocus(simulationId, stateId, {universityIds, skillWeights}): {..., updatedCount}
+  -resolveLock(control, isOwn, confederationName): razlog | ""
+}
+
+' REQ-SW-1480: infrastruktura i važni trenuci (#1098)
+class StateMilestone1480 {
+  +kind: war | peace | state | territory | government
+  +label: kratak natpis
+  +title: naslov iz Hronike
+  +turnNumber
+}
+class DevelopmentTag1480 {
+  +text
+  +left, width, row
+}
+StateMilestone1480 --> DevelopmentTag1480 : placeTags, prvo važniji
+
+' REQ-SW-1481: prenos između kasa na vidnom mjestu (#1110)
+class BudgetFooter1481 <<frontend/src/components/state/economy/StateMoneyDesk.jsx>> {
+  +draft
+  +onTransfer()
+}
+
+' REQ-SW-1482: isti perk u vladi (#1113)
+class RankedCandidate1482 {
+  +candidate
+  +samePerk: tekst | ""
+  +strength
+}
+class AppointmentProjection1482 {
+  +contribution
+  +details: {funkcija: doprinos}
+}
+RankedCandidate1482 ..> AppointmentProjection1482
+
+' REQ-SW-1483..1487: granice snage i poseban model za tender (#1100)
+class WeaponCategoryLimit1483 {
+  +attack, defense, health: min i max
+  +standardMaximum: udio 1
+  +absoluteMaximum: udio 1.2
+  +productionStats(): dio preko granice x (3 + 15 x prekoračenje)
+}
+class SpecialModelDesign1485 {
+  +level, mix, stats, position
+  +costMultiplier, extraTurns
+  +overLimitShare, overLimitSurcharge
+}
+class SpecialModelBid1485 {
+  +mode: special
+  +entryCost, projectTurns
+  +batches: [offset od kraja razvoja, quantity]
+}
+class TenderLimits1483 {
+  +models, best
+  +reach: companyName, designs
+}
+WeaponCategoryLimit1483 <-- SpecialModelDesign1485
+SpecialModelDesign1485 <-- SpecialModelBid1485
+WeaponCategoryLimit1483 <-- TenderLimits1483
 @enduml

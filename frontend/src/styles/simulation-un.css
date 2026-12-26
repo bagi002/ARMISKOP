@@ -6,9 +6,7 @@
 }
 
 .un-content { min-width: 0; }
-.un-main-nav .ui-tabs { display: grid; overflow: visible; }
 .un-content [role="tabpanel"]:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
-.un-main-nav .ui-tab { justify-content: space-between; text-align: left; }
 .un-overview-links {
   grid-area: links;
   display: flex;

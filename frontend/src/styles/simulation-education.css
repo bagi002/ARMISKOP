@@ -171,9 +171,9 @@
 .factory-effect-label { color: var(--skill-color); }
 .factory-effect-value { text-align: right; font-variant-numeric: tabular-nums; }
 
-.factory-effect-track .ui-fill-value { fill: var(--skill-color, var(--ui-green-deep)); }
-.engineer-xp-track .ui-fill-value { fill: var(--ui-green-deep); }
-.engineer-career-track .ui-fill-value { fill: var(--ui-green-deep); }
+.factory-effect-track .ui-fill-value { fill: var(--skill-color, var(--ui-line-strong)); }
+.engineer-xp-track .ui-fill-value { fill: var(--ui-line-strong); }
+.engineer-career-track .ui-fill-value { fill: var(--ui-line-strong); }
 
 @media (max-width: 760px) {
   .factory-effect-bars li { grid-template-columns: 7rem minmax(0, 1fr) 3rem; }

@@ -1,6 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import useUiModule from '../hooks/useUiModule';
-import { useDeskShell } from '../hooks/useShellStyle';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { scrollToElement } from '../utils/scrollToElement';
 import {
@@ -17,7 +15,7 @@ import {
 import { resolveScreenHelp } from './screenHelp';
 import { pathMatches, resolveStepPath } from './tutorialRoute';
 import { resolveTutorialSteps } from './tutorialSteps';
-import { findTutorialTarget, resolveTutorialPresentation, tutorialModule } from './tutorialPresentation';
+import { findTutorialTarget, resolveTutorialPresentation } from './tutorialPresentation';
 import { queryTourTarget, TOUR } from './tutorialTargets';
 
 const TARGET_WAIT_MS = 3500;
@@ -33,8 +31,7 @@ function useTutorialController({
   ownedStates,
   pathname,
   search,
-  enabled,
-  onEnsureRail
+  enabled
 }) {
   const navigate = useNavigate();
   const hasState = ownedStates.length > 0;
@@ -47,10 +44,7 @@ function useTutorialController({
   const [index, setIndex] = useState(0);
   const [target, setTarget] = useState(null);
   const baseStep = phase === 'running' ? steps[index] ?? null : null;
-  const publishedDesk = useDeskShell();
-  const shellDesk = navProfile === 'play' || publishedDesk;
-  const moduleDesk = useUiModule(tutorialModule(baseStep));
-  const step = useMemo(() => resolveTutorialPresentation(baseStep, { shellDesk, moduleDesk }), [baseStep, shellDesk, moduleDesk]);
+  const step = useMemo(() => resolveTutorialPresentation(baseStep), [baseStep]);
   const targetPath = screen ? null : resolveStepPath(simulationId, step, ownedStates);
   const visible = target?.step === step && target.path === pathname && target.search === search ? target : null;
   const isActive = phase === 'offer' || phase === 'running';
@@ -118,7 +112,6 @@ function useTutorialController({
       return undefined;
     }
     if (!screen) markStep(simulationId, step.id);
-    if (!screen && step.ensureRail && !shellDesk) onEnsureRail?.();
 
     let timer;
     const started = Date.now();
@@ -135,7 +128,7 @@ function useTutorialController({
     };
     timer = globalThis.setTimeout(tick, TARGET_POLL_MS);
     return () => globalThis.clearTimeout(timer);
-  }, [navigate, onEnsureRail, pathname, phase, screen, search, shellDesk, simulationId, step, targetPath]);
+  }, [navigate, pathname, phase, screen, search, simulationId, step, targetPath]);
 
   const next = useCallback(() => {
     if (phase !== 'running') return;
@@ -154,7 +147,6 @@ function useTutorialController({
   return {
     phase,
     isActive,
-    shellDesk,
     navProfile,
     isScreenHelp: Boolean(screen),
     hasScreenHelp: screenSteps.length > 0,

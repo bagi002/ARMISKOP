@@ -52,9 +52,10 @@ function BrainDrainNote({ gdp, knowledge }) {
   );
 }
 
-function StateEducationLinks({ simulationId, stateId }) {
+function StateEducationLinks({ simulationId, stateId, children }) {
   return (
     <div className="state-education-links">
+      {children}
       <GameButton variant="ghost" className="state-education-link" to={`/simulations/${simulationId}/universities?state=${stateId}`}>
         Univerziteti države
       </GameButton>

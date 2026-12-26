@@ -1,4 +1,4 @@
-import { cityPath, statePath } from '../cityEconomyUi.js';
+import { statePath } from '../cityEconomyUi.js';
 import { buildPlayDestinations, PLAY_DESK_ENTRIES } from '../playDeskNav.js';
 import { SIMULATION_NAV_GROUPS, simulationPath } from '../simulationNavigation.js';
 import { prepareEntry } from './quickSearchMatch.js';

@@ -1,21 +1,3 @@
-.war-side-un-losses {
-  margin: 0.4rem 0;
-  color: var(--ui-blue-pale);
-  font-size: 0.8rem;
-}
-
-.war-side-un-mandate {
-  margin: 0.4rem 0;
-  padding: 0.35rem 0.55rem;
-  border-left: 3px solid var(--ui-steel);
-  border-radius: 0 0.4rem 0.4rem 0;
-  background: color-mix(in srgb, var(--ui-steel) 12%, transparent);
-  color: var(--ui-blue-pale);
-  font-size: 0.82rem;
-}
-
-
-
 .battle-withdrawal-toolbar {
   display: flex;
   align-items: center;

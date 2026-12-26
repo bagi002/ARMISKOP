@@ -2,7 +2,6 @@ import MapEditorWorkspace from '../components/mapeditor/MapEditorWorkspace';
 import { StyleScope } from '../components/komanda';
 import { ErrorState, GameButton, LoadingState } from '../components/ui';
 import useMapEditorSession from '../hooks/useMapEditorSession';
-import useUiModule from '../hooks/useUiModule';
 import { deriveMapName, emptyMapDraft, templateToDraft } from '../utils/mapDraftUi';
 
 function buildInitialDraft(map, isBuiltin) {
@@ -15,13 +14,12 @@ function buildInitialDraft(map, isBuiltin) {
 // cijelog ekrana bez ljuske partije, u Komandnom stolu (REQ-SW-1461). Ugrađena mapa se uvijek čuva kao nova, moja i preko
 // "Sačuvaj kao novu". Mapa koja se ne učita ima "Pokušaj ponovo" i put nazad u katalog.
 function MapEditorPage() {
-  const desk = useUiModule('mapEditor');
   const { mapId, sessionKey, ...record } = useMapEditorSession();
 
-  if (record.status === 'loading') return <StyleScope active={desk} className="me-root me-center"><LoadingState message="Učitavanje mape…" /></StyleScope>;
+  if (record.status === 'loading') return <StyleScope className="me-root me-center"><LoadingState message="Učitavanje mape…" /></StyleScope>;
   if (record.status === 'error') {
     return (
-      <StyleScope active={desk} className="me-root me-center">
+      <StyleScope className="me-root me-center">
         <ErrorState title="Mapa nije učitana" message={`${record.error} Mapa u katalogu nije promijenjena.`} onRetry={record.retry}
           action={<GameButton variant="ghost" to="/maps">Nazad na scenarije</GameButton>} />
       </StyleScope>

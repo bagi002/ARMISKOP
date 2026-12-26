@@ -7,7 +7,7 @@ import LibraryPreview from './LibraryPreview';
 
 // Pregled izabrane sačuvane partije (REQ-SW-584, REQ-SW-960, REQ-SW-1460): sadašnja karta (do nje početna karta
 // scenarija ili neutralan pregled), naziv, mod, moja država, datum, potez i kasa. "Nastavi" / "Uđi u partiju" vodi u postojeći tok; brisanje je odvojena radnja sa potvrdom.
-function SavedGameDetail({ entry, catalog, onDelete, isDeleting, desk = false }) {
+function SavedGameDetail({ entry, catalog, onDelete, isDeleting }) {
   const scenario = useMemo(() => findScenarioForGame(entry, catalog), [entry, catalog]);
   const facts = useMemo(() => buildSavedGameFacts(entry), [entry]);
   const { record, isLoading: isMapLoading } = useSavedGameMap(entry.id);
@@ -36,7 +36,7 @@ function SavedGameDetail({ entry, catalog, onDelete, isDeleting, desk = false })
     </>
   );
   const labels = <div className="mm-library-chips"><Chip tone={entry.mode.tone}>{entry.mode.title}</Chip><Chip>{entry.mapLabel}</Chip></div>;
-  if (desk) return (
+  return (
     <div className="ks-saved-game">
       <header className="ks-saved-game-head">
         <div><h3 className="mm-library-title">{entry.name}</h3>{labels}</div>
@@ -50,20 +50,6 @@ function SavedGameDetail({ entry, catalog, onDelete, isDeleting, desk = false })
         </section>
       </div>
     </div>
-  );
-  return (
-    <>
-      {preview}
-      <div className="mm-library-info">
-        <span className="mm-library-eyebrow">
-          {entry.lastPlayedLabel === 'Nepoznato' ? 'Sačuvana partija' : `Igrano: ${entry.lastPlayedLabel.toLowerCase()}`}
-        </span>
-        <h3 className="mm-library-title">{entry.name}</h3>
-        {labels}
-        {factsAndPlayers}
-        <div className="mm-library-actions">{resume}{remove}</div>
-      </div>
-    </>
   );
 }
 

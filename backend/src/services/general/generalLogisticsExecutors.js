@@ -9,6 +9,7 @@ import { cancelContractRemainder } from '../companies/contractService.js';
 import { awardBestBid } from '../companies/tenderDeadlineService.js';
 import { createTender } from '../companies/tenderService.js';
 import { buyBestAvailable } from './generalMarketService.js';
+import { resolveModernizedName } from '../../../../shared/weapons/modernizationNames.js';
 import { attempt } from './generalReport.js';
 import { newestGroupId } from './generalUnitExecutors.js';
 import { requestUnitFormation, resolveExileFormation } from '../exile/unitFormationApprovalService.js';
@@ -73,14 +74,10 @@ async function executeRecruit({ simulationId, armyId, context, plan, report }) {
   }
 }
 
-function modernizedName(name, level) {
-  return `${String(name).replace(/\s+M\d+$/, '')} M${level + 1}`;
-}
-
 async function executeModernize({ simulationId, armyId, plan, report }) {
   for (const action of plan.actions) {
     const done = await attempt(report, action.reason, () => modernizeSimulationArmyWeaponStack(simulationId, armyId, action.stackId, {
-      quantity: action.quantity, name: modernizedName(action.name, action.level)
+      quantity: action.quantity, name: resolveModernizedName(action.name, action.level)
     }));
     if (done) report.spent += action.cost;
   }

@@ -21,7 +21,7 @@ function resolveActiveCategory(requestedCategory, options) {
 }
 
 // renewalIds: samo oprema za obnovu, iz svih kategorija (REQ-SW-1431); null je cijeli inventar.
-function useArmyStackTableView(detailStacks, resetKey, requestedCategory, desk, renewalIds = null) {
+function useArmyStackTableView(detailStacks, resetKey, requestedCategory, renewalIds = null) {
   const [searchTerm, setSearchTerm] = useState('');
   const [sortConfig, setSortConfig] = useState(DEFAULT_SORT_CONFIG);
 
@@ -31,7 +31,7 @@ function useArmyStackTableView(detailStacks, resetKey, requestedCategory, desk, 
 
   const categoryOptions = useMemo(() => resolveCategoryOptions(detailStacks), [detailStacks]);
   const validCategory = resolveCategoryParam(requestedCategory);
-  const activeCategory = desk && validCategory !== ALL_CATEGORIES ? validCategory : resolveActiveCategory(requestedCategory, categoryOptions);
+  const activeCategory = validCategory !== ALL_CATEGORIES ? validCategory : resolveActiveCategory(requestedCategory, categoryOptions);
 
   const visibleStacks = useMemo(() => {
     const searchedStacks = filterStacksBySearchTerm(renewalIds ? filterRenewalStacks(detailStacks, renewalIds) : detailStacks, searchTerm);

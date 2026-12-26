@@ -27,7 +27,7 @@ function normalizeProfileValue(value) {
 }
 
 // Tezine usmerenja: ceo broj 0-10 za svaku vestinu, bar jedna veca od nule (REQ-SW-260).
-function normalizeSkillWeightsValue(value) {
+function requireSkillWeights(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw validationError('Usmjerenje mora imati težinu za svaku vještinu.', 'invalid_university_weights');
   }
@@ -48,7 +48,7 @@ function normalizeSkillWeightsValue(value) {
 
 // Tezine imaju prednost; profil je precica (opsti 5/5/5/5, usmeren 9/3/3/3).
 function resolveRequestedWeights(body, currentWeights) {
-  if (body.skillWeights !== undefined) return normalizeSkillWeightsValue(body.skillWeights);
+  if (body.skillWeights !== undefined) return requireSkillWeights(body.skillWeights);
   if (body.profile !== undefined) return defaultSkillWeights(normalizeProfileValue(body.profile));
   return currentWeights;
 }
@@ -80,4 +80,4 @@ function normalizeUniversityXpPoints(payload, maxPoints) {
   return points;
 }
 
-export { normalizeUniversityBuild, normalizeUniversityUpdate, normalizeUniversityXpPoints };
+export { requireSkillWeights, normalizeUniversityBuild, normalizeUniversityUpdate, normalizeUniversityXpPoints };

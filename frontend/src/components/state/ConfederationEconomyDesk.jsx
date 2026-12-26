@@ -12,7 +12,7 @@ import DemandRulesCard from './DemandRulesCard';
 const TABS = [
   { key: 'contributions', label: 'Doprinosi' },
   { key: 'rules', label: 'Pravila republika' },
-  { key: 'recommendations', label: 'Budžetske preporuke' }
+  { key: 'recommendations', label: 'Budžet republika' }
 ];
 
 function ConfederationEconomyDesk({ simulationId, stateId, record, onChanged, refreshError, isLoading, onReturnToLedger }) {
@@ -35,9 +35,9 @@ function ConfederationEconomyDesk({ simulationId, stateId, record, onChanged, re
         <ConfederationRulesCard simulationId={simulationId} stateId={stateId} selectedMemberId={memberId} />
       </>
     );
-    if (key === 'recommendations') return <ConfederationBudgetRequestsCard desk simulationId={simulationId} stateId={stateId} selectedMemberId={memberId} />;
-    return <ConfederationContributionsCard desk simulationId={simulationId} stateId={stateId} members={members}
-      contributionsTotal={record.confederationContributionsTotal ?? 0} selectedMemberId={memberId} onChanged={onChanged} />;
+    if (key === 'recommendations') return <ConfederationBudgetRequestsCard simulationId={simulationId} stateId={stateId} selectedMemberId={memberId} />;
+    return <ConfederationContributionsCard simulationId={simulationId} stateId={stateId} members={members}
+      selectedMemberId={memberId} onChanged={onChanged} />;
   };
 
   return (

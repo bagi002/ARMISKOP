@@ -53,7 +53,7 @@ function FactoryFacts({ factory }) {
   );
 }
 
-function CityFactoryDetail({ city, factory, otherNames, costs, fund, isPayerOwner, busyAction, onInvest, onRename, desk = false }) {
+function CityFactoryDetail({ city, factory, otherNames, costs, fund, isPayerOwner, busyAction, onInvest, onRename }) {
   const status = resolveFactoryStatus(factory);
   const isInvesting = busyAction === `invest-${factory.id}`;
   const decisions = <CityFactoryDecisions city={city} factory={factory} costs={costs} fund={fund} isPayerOwner={isPayerOwner} isInvesting={isInvesting} onInvest={onInvest} />;
@@ -79,9 +79,8 @@ function CityFactoryDetail({ city, factory, otherNames, costs, fund, isPayerOwne
 
       <FactoryXpMeter factory={factory} />
 
-      {desk ? decisions : null}
+      {decisions}
       <FactoryFacts factory={factory} />
-      {desk ? null : decisions}
 
       <FactoryEngineerEffects factory={factory} />
     </GamePanel>

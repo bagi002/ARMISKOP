@@ -6,38 +6,8 @@
 .army-card-head-value { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .army-card-note { margin: -0.4rem 0 0; font-size: 0.8rem; }
 .army-card-head-value.negative { color: var(--ui-red); }
-.army-card-head-action { margin-left: auto; }
-.army-card-head-action .ui-button { padding: 0.25rem 0.65rem; font-size: 0.82rem; }
-
-.army-overview { display: grid; gap: 0.85rem; }
-.army-overview-row { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0.85rem; align-items: start; }
-.army-overview-side { display: grid; gap: 0.85rem; }
-
-.army-category-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.6rem; }
-
-.army-category-tile {
-  display: grid;
-  gap: 0.3rem;
-  padding: 0.7rem 0.8rem;
-  border: 1px solid var(--ui-forest);
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--ui-bg-raised) 45%, transparent);
-  color: var(--ui-ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.12s ease, transform 0.12s ease;
-}
-
-.army-category-tile:hover:not(:disabled) { border-color: var(--ui-green-deep); transform: translateY(-1px); }
-.army-category-tile:disabled { cursor: default; opacity: 0.5; }
-.army-category-label { color: var(--ui-dim); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
-.army-category-tile strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
-.army-category-tile strong small { color: var(--ui-dim); font-size: 0.75rem; font-weight: 400; }
 .army-category-bar { height: 5px; overflow: hidden; border-radius: 999px; background: var(--ui-surface-raised); }
-.army-category-bar > span { display: block; height: 100%; background: var(--ui-green-deep); }
-.army-category-meta { color: var(--ui-dim); font-size: 0.76rem; font-variant-numeric: tabular-nums; }
-.army-category-meta .is-incoming { color: var(--ui-gold-bright); font-weight: 600; }
+.army-category-bar > span { display: block; height: 100%; background: var(--ui-line-strong); }
 
 .army-readiness-bar { display: flex; height: 10px; overflow: hidden; border-radius: 999px; background: var(--ui-surface-raised); }
 .army-readiness-bar > span { height: 100%; }
@@ -65,40 +35,6 @@
 .army-readiness-bar .is-formation, .army-readiness-list .is-formation i { background: var(--ui-steel); }
 .army-readiness-bar .is-transit, .army-readiness-list .is-transit i { background: var(--ui-amber); }
 
-.army-unit-list { display: grid; margin: 0; padding: 0; list-style: none; }
-
-.army-unit-list button {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 4.6rem 6.6rem auto;
-  align-items: center;
-  gap: 0.6rem;
-  width: 100%;
-  padding: 0.5rem 0.4rem;
-  border: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--ui-forest) 45%, transparent);
-  background: transparent;
-  color: var(--ui-ink);
-  font: inherit;
-  font-size: 0.86rem;
-  text-align: left;
-  cursor: pointer;
-}
-
-.army-unit-list li:last-child button { border-bottom: 0; }
-.army-unit-list button:hover { background: color-mix(in srgb, var(--ui-green-deep) 10%, transparent); }
-.army-unit-name { display: grid; min-width: 0; }
-.army-unit-name strong, .army-unit-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.army-unit-name small { display: flex; align-items: center; gap: 0.45rem; color: var(--ui-dim); font-size: 0.74rem; }
-.army-unit-name small .army-readiness-badge { font-size: 0.64rem; }
-.army-unit-num { color: var(--ui-dim); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-.army-unit-num b { color: var(--ui-ink); }
-.army-unit-go { color: var(--ui-dim); font-size: 1.1rem; }
-
-.army-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; margin: 0; }
-.army-facts dt { color: var(--ui-dim); font-size: 0.74rem; }
-.army-facts dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-.army-facts dd.negative { color: var(--ui-red); }
-
 /* Troskovi vojske po potezu (REQ-SW-486) */
 .army-turn-costs-list { display: grid; margin: 0; padding: 0; list-style: none; }
 .army-turn-costs-list li {
@@ -123,27 +59,6 @@
 .army-elite-control small { font-size: 0.76rem; }
 
 /* Manjak naoruzanja u jedinicama na pregledu vojske (REQ-SW-465). */
-.army-shortage-list { display: grid; margin: 0; padding: 0; list-style: none; }
-
-.army-shortage-list button {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 6.5rem minmax(0, 1.4fr);
-  align-items: center;
-  gap: 0.6rem;
-  width: 100%;
-  padding: 0.5rem 0.4rem;
-  border: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--ui-forest) 45%, transparent);
-  background: transparent;
-  color: var(--ui-ink);
-  font: inherit;
-  font-size: 0.86rem;
-  text-align: left;
-  cursor: pointer;
-}
-
-.army-shortage-list li:last-child button { border-bottom: 0; }
-.army-shortage-list button:hover { background: color-mix(in srgb, var(--ui-green-deep) 10%, transparent); }
 .army-shortage-name { display: grid; min-width: 0; }
 .army-shortage-name small { color: var(--ui-dim); }
 .army-shortage-missing b { color: var(--ui-red, var(--ui-red-bright)); }

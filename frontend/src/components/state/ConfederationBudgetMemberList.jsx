@@ -31,7 +31,7 @@ function buildMemberColumns() {
         const compliance = describeCompliance(member.latest);
         const ready = !member.blockedReason;
         const primaryTone = ready ? 'green' : member.latest ? 'blue' : 'neutral';
-        const primaryLabel = ready ? 'Spremna' : shortBlockedLabel(member);
+        const primaryLabel = shortBlockedLabel(member);
         return (
           <span className="budget-request-compliance">
             <Chip tone={primaryTone} title={member.blockedReason || 'Republika može primiti preporuku u ovom potezu.'}>

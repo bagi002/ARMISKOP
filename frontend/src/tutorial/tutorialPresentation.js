@@ -1,12 +1,11 @@
 import { describeNavShortcuts } from './tutorialCopy.js';
 import { queryTourTarget, queryVisibleTourTarget } from './tutorialTargets.js';
 
-// Odredišta su ista kao u meniju. Cilj migriranog koraka je radna kontrola, a postojeća varijanta
-// zadržava svoje oznake data-tour i opis iz kataloga.
-const DESK_STEPS = Object.freeze({
-  rail: { shell: true, selector: '.ks-nav' },
+// Odredišta su ista kao u meniju. Cilj koraka je radna kontrola ekrana, a opis dopunjava onaj iz kataloga.
+const STEP_TARGETS = Object.freeze({
+  rail: { selector: '.ks-nav' },
   'rail-gm': {
-    shell: true, selector: '.ks-nav', title: 'Komandni meni',
+    selector: '.ks-nav', title: 'Komandni meni',
     body: ({ shortcutMode }) => `Gornji meni grupiše stranice prema poslu. Otvori grupu za njena odredišta. ${describeNavShortcuts(shortcutMode)}`
   },
   'hq-my-state': { module: 'headquarters', selector: '.ks-hq-queue' },
@@ -37,7 +36,7 @@ const DESK_STEPS = Object.freeze({
   'page-engineers': { module: 'worldDirectories', selector: '.ks-world-directory-register' },
   'page-armies': { module: 'armies', selector: '.ks-army-register' },
   'page-armies-gm': { module: 'armies', selector: '.ks-army-register' },
-  'nav-market': { shell: true, title: 'Nabavka' },
+  'nav-market': { title: 'Nabavka' },
   'page-market': { module: 'market', selector: '.ks-market-register', title: 'Nabavka' },
   'page-wars': { module: 'wars', selector: '.ks-war-register' },
   'page-diplomacy': {
@@ -51,20 +50,12 @@ const DESK_STEPS = Object.freeze({
 });
 
 function tutorialModule(step) {
-  return DESK_STEPS[step?.id]?.module;
+  return STEP_TARGETS[step?.id]?.module;
 }
 
-function resolveTutorialPresentation(step, { shellDesk = false, moduleDesk = false } = {}) {
-  const variant = DESK_STEPS[step?.id];
-  const isDesk = variant && (variant.shell ? shellDesk : moduleDesk);
-  if (isDesk) return { ...step, ...variant };
-  if (!shellDesk && step?.id === 'rail') {
-    return {
-      ...step, ensureRail: true, title: 'Lijeva navigacija', placement: 'right',
-      body: ({ shortcutMode }) => `Lijeva navigacija grupiše ekrane partije. ${describeNavShortcuts(shortcutMode)}`
-    };
-  }
-  return step;
+function resolveTutorialPresentation(step) {
+  const target = STEP_TARGETS[step?.id];
+  return target ? { ...step, ...target } : step;
 }
 
 function findTutorialTarget(step) {

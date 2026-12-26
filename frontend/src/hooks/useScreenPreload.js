@@ -3,7 +3,7 @@ import { preloadScreen, resolveScreen } from '../utils/screenPreload';
 
 // Prelazak pokazivačem preko cijelog menija ne pokreće učitavanje svake stavke.
 const DWELL_MS = 60;
-const MENU_LINKS = ':is(.gs-hud, .gs-rail) a[href^="/simulations/"], .sc-nav [data-preload-tab]';
+const MENU_LINKS = '.gs-hud a[href^="/simulations/"], .sc-nav [data-preload-tab]';
 
 function readTarget(item) {
   const preloadTab = item.getAttribute('data-preload-tab');
@@ -13,7 +13,7 @@ function readTarget(item) {
 }
 
 // Kod i podaci ekrana kreću čim pokazivač ili fokus stane na stavku menija (REQ-SW-1420). Osluškuje dokument, pa važi i za
-// meni Komandnog stola i za lijevu traku i za sekcije države, bez rada u svakoj stavci.
+// gornji meni i za sekcije države, bez rada u svakoj stavci.
 function useScreenPreload(access) {
   const latest = useRef(access);
   latest.current = access;

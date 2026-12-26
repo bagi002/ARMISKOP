@@ -18,7 +18,7 @@ function WholeArmyLedger({ army, armyContracts, incoming, onOpenCategory }) {
 
 // Pod-kartica "Naoruzanje": stablo jedinica levo (lepljivo), naoruzanje izabranog cvora desno (REQ-SW-271).
 // Red tabele pusten na cvor stabla otvara premjestanje sa vec izabranim ciljem (REQ-SW-484); izgled na Komandnom stolu REQ-SW-1371, REQ-SW-1435.
-function ArmyWeaponsView({ desk, army, simulation, armyContracts, onlyWorn, onWornChange, missingNode, openFormation, commandCenter, groupNameById, requestedCategory, reserveGroupId, isSaving, onCategoryChange, onCreateNode, nodeActions, stackActions, incomingByNode, resolveOrderLink }) {
+function ArmyWeaponsView({ army, simulation, armyContracts, onlyWorn, onWornChange, missingNode, openFormation, commandCenter, groupNameById, requestedCategory, reserveGroupId, isSaving, onCategoryChange, onCreateNode, nodeActions, stackActions, incomingByNode, resolveOrderLink }) {
   const stackDrag = useArmyStackDrag({
     groups: commandCenter.index.groups,
     disabled: isSaving,
@@ -31,15 +31,14 @@ function ArmyWeaponsView({ desk, army, simulation, armyContracts, onlyWorn, onWo
   );
 
   return (
-    <div className={desk ? 'army-weapons-view ks-army-inventory' : 'army-weapons-view'}>
-      <ArmyTreeNav desk={desk} commandCenter={commandCenter} stackDrag={stackDrag} onCreateNode={onCreateNode} />
+    <div className="army-weapons-view ks-army-inventory">
+      <ArmyTreeNav commandCenter={commandCenter} stackDrag={stackDrag} onCreateNode={onCreateNode} />
       <ArmyNodeDetailPanel
-        desk={desk}
         army={army}
         resolveOrderLink={resolveOrderLink}
         missingNode={missingNode}
-        renewal={desk ? { ids: renewalIds, isActive: onlyWorn, onChange: onWornChange } : null}
-        ledger={desk && commandCenter.selectedNode.isArmyRoot
+        renewal={{ ids: renewalIds, isActive: onlyWorn, onChange: onWornChange }}
+        ledger={commandCenter.selectedNode.isArmyRoot
           ? <WholeArmyLedger army={army} armyContracts={armyContracts} incoming={incomingByNode?.get(ARMY_ROOT_NODE_ID)} onOpenCategory={onCategoryChange} /> : null}
         openFormation={openFormation}
         commandCenter={commandCenter}

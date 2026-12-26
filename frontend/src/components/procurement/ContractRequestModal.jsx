@@ -5,7 +5,7 @@ import NegotiationPanel from './NegotiationPanel';
 
 // Modal: novi zahtev za ponudu ili nastavak postojeceg pregovora (REQ-SW-161, REQ-SW-162).
 // Fokus se pri zatvaranju vraća dugmetu koje ga je otvorilo (useModalFocus); dok radnja traje, modal se ne zatvara.
-function ContractRequestDialog({ simulationId, offer, existingNegotiation, buyerStateId, armies, initialArmyId, timeline, onClose, onChanged, buyerBudget, desk = false }) {
+function ContractRequestDialog({ simulationId, offer, existingNegotiation, buyerStateId, armies, initialArmyId, timeline, onClose, onChanged, buyerBudget }) {
   const flow = useContractNegotiation(simulationId, { onChanged, initialNegotiation: existingNegotiation });
   const title = flow.negotiation ? 'Pregovor o ugovoru' : 'Zahtjev za ponudu';
 
@@ -13,13 +13,13 @@ function ContractRequestDialog({ simulationId, offer, existingNegotiation, buyer
     <GameModal
       isOpen
       title={title}
-      size={desk ? 'wide' : undefined}
+      size="wide"
       onClose={flow.isBusy ? undefined : onClose}
-      className={`procurement-modal${flow.negotiation ? ' is-negotiation' : ''}${desk ? ' ks-market-contract-dialog' : ''}`}
+      className={`procurement-modal${flow.negotiation ? ' is-negotiation' : ''} ks-market-contract-dialog`}
     >
       {flow.negotiation ? (
         <NegotiationPanel
-          simulationId={simulationId} desk={desk} buyerBudget={buyerBudget}
+          simulationId={simulationId} buyerBudget={buyerBudget}
           armies={armies}
           negotiation={flow.negotiation}
           signedContract={flow.signedContract}
@@ -34,7 +34,6 @@ function ContractRequestDialog({ simulationId, offer, existingNegotiation, buyer
       ) : (
         <ContractRequestForm
           offer={offer}
-          desk={desk}
           buyerBudget={buyerBudget}
           initialArmyId={initialArmyId}
           buyerStateId={buyerStateId}

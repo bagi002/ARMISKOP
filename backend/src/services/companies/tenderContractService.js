@@ -1,6 +1,7 @@
 import { all } from '../../config/database.js';
-import { DEVELOPMENT_BID } from '../../companies/tenderBidPolicy.js';
+import { ABSOLUTE_SHARE } from '../../../../shared/weapons/weaponLimits.js';
 import { CAPACITY_RULES } from '../../companies/companyConstants.js';
+import { DEVELOPMENT_BID } from '../../companies/developmentBidPolicy.js';
 import { resolveReferenceProduct, resolveTrialUnits, resolveUnitCost } from '../../companies/productCostPolicy.js';
 import { resolveDesignStats, resolveProductLevel } from '../../companies/productDesignPolicy.js';
 import { insertOrder } from '../../repositories/simulationCompanyAssetRepository.js';
@@ -12,12 +13,18 @@ import { updateTender } from '../../repositories/simulationTenderRepository.js';
 import { findArmyDefaultGroupId } from '../../repositories/simulationArmyStructureShared.js';
 import { conflictError } from '../warErrors.js';
 import { resolveProjectName } from '../procurementTurn/turnProjects.js';
+import { listCategoryLines } from './companyCapacityView.js';
 
 // Ugovor sa tendera sa razvojem (REQ-SW-290, REQ-SW-297): potpisuje se pri izboru ponude, za model koji je u razvoju.
 // Bez sopstvene transakcije; pozivalac je u transakciji izbora ponude ili obracuna poteza.
 const MAX_BATCHES = 4;
+// Proba posebnog modela je mala serija uz narudzbu, da skupa roba ne ostane firmi na stanju (REQ-SW-1486).
+const SPECIAL_TRIAL_SHARE = 0.1;
 
 function planBatches(bid, readyTurn) {
+  if (bid.details.batches?.length) {
+    return bid.details.batches.map((batch, index) => ({ seq: index + 1, dueTurn: readyTurn + batch.offset, quantity: batch.quantity }));
+  }
   const unitsPerTurn = Math.max(1, Number(bid.details.unitsPerTurn ?? 1));
   const startTurn = readyTurn + DEVELOPMENT_BID.rampTurns;
   const productionTurns = Math.max(1, Math.ceil(bid.quantity / unitsPerTurn));
@@ -55,17 +62,26 @@ async function insertContractOrders({ context, company, productId, batches, batc
   }
 }
 
+// Probna serija novog modela: pola poteza nove linije, a kod posebnog modela desetina narudzbine.
+function resolveTenderTrialUnits(context, company, tender, bid, stats) {
+  const draft = { category: tender.category, ...stats };
+  if (bid.details.mode !== 'special') return resolveTrialUnits(draft, resolveReferenceProduct(tender.category).modulePoints * CAPACITY_RULES.entryModuleShare);
+  const linePoints = listCategoryLines(context, company.id, tender.category).reduce((sum, line) => sum + line.capacityPoints, 0);
+  return Math.min(resolveTrialUnits(draft, linePoints), Math.max(2, Math.ceil(bid.quantity * SPECIAL_TRIAL_SHARE)));
+}
+
 // Model se imenuje i upisuje odmah u fazi "development": nije na marketu niti u zivotnom ciklusu do kraja razvoja.
+// Ponude date prije REQ-SW-1485 nemaju nivo i profil modela, pa vazi raniji standardni model ulaska.
 async function designTenderProduct(context, company, tender, bid, readyTurn) {
-  const level = resolveProductLevel(bid.details.entryLevel, 'standard');
-  const stats = resolveDesignStats(tender.category, level, 'balanced');
+  const { entryLevel, techLevel, mix = 'balanced', position = 'standard' } = bid.details;
+  const level = bid.details.level ?? resolveProductLevel(entryLevel, 'standard');
+  const stats = resolveDesignStats(tender.category, level, mix, { ceiling: ABSOLUTE_SHARE });
   const project = { projectType: 'category', category: tender.category, details: {} };
-  const naming = await resolveProjectName(context, company, project, null, bid.details.entryLevel);
-  const linePoints = resolveReferenceProduct(tender.category).modulePoints * CAPACITY_RULES.entryModuleShare;
+  const naming = await resolveProjectName(context, company, project, null, Math.max(level, Number(techLevel ?? entryLevel ?? 0)));
   return insertProduct({
     simulationId: context.simulationId, companyId: company.id, ...naming, variant: 'base', category: tender.category, ...stats,
-    level, position: 'standard', mix: 'balanced', phase: 'development', productionStatus: 'trial', forecast: 0.5,
-    trialUnits: resolveTrialUnits({ category: tender.category, ...stats }, linePoints), launchStrategy: 'neutral', launchedTurn: readyTurn
+    level, position, mix, phase: 'development', productionStatus: 'trial', forecast: 0.5,
+    trialUnits: resolveTenderTrialUnits(context, company, tender, bid, stats), launchStrategy: 'neutral', launchedTurn: readyTurn
   });
 }
 

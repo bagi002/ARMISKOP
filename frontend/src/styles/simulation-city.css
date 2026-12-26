@@ -81,8 +81,8 @@
 }
 
 .city-quick-point.active {
-  border-color: var(--ui-green-mid);
-  background: color-mix(in srgb, var(--ui-green-deep) 25%, transparent);
+  border-color: var(--ui-primary);
+  background: var(--ui-surface-selected);
 }
 
 .city-quick-point.unaffordable span {

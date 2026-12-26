@@ -12,9 +12,11 @@ import StatePotCards from './StatePotCards';
 import StateSuggestions from './StateSuggestions';
 import { StateConfirmedSettlement } from './StateSettlementSheet';
 
-function BudgetFooter({ draft }) {
+// Prenos je uvijek vidljiv uz raspodjelu, a ne samo u detalju kase (REQ-SW-1481, Issue #1110).
+function BudgetFooter({ draft, onTransfer }) {
   return (
     <div className="ks-finance-actions ks-budget-footer">
+      <GameButton size="small" onClick={onTransfer} disabled={draft.saving}>Prebaci novac između kasa</GameButton>
       <GameButton size="small" onClick={draft.reset} disabled={draft.saving || !draft.dirty}>Poništi nacrt</GameButton>
       <GameButton size="small" variant="primary" onClick={draft.save} busy={draft.saving}
         disabled={!draft.preview.valid || !draft.dirty}>Sačuvaj raspodjelu</GameButton>
@@ -79,7 +81,7 @@ function StateMoneyDesk({ record, statistics, settlement, draft, views, simulati
               {canEdit ? draft.balance.limit || draft.preview.message || (draft.dirty ? 'Nacrt ima ukupno 100% i spreman je za čuvanje.' : 'Važeća raspodjela · 100%. Pomjeri klizač, a ostale kase se same poravnaju.')
                 : `Samo pregled. Raspodjelu i prenose može mijenjati vlasnik ${isConfederation ? 'konfederacije' : 'države'}.`}
             </p>
-            {canEdit ? <BudgetFooter draft={draft} /> : null}
+            {canEdit ? <BudgetFooter draft={draft} onTransfer={() => setTransfer(pot.key)} /> : null}
           </div>
         ) : null}
       </div>
@@ -100,7 +102,7 @@ function StateMoneyDesk({ record, statistics, settlement, draft, views, simulati
         {record && !isConfederation ? <ConfederationBudgetRecommendationCard simulationId={simulationId} stateId={stateId} /> : null}
       </aside>
       <GameModal isOpen={canEdit && transfer !== null} eyebrow="Raspodjela" title="Prenos između kasa" size="wide" onClose={isTransferring ? undefined : () => setTransfer(null)}>
-        <StateBudgetTransferForm desk initialPot={transfer} simulationId={simulationId} stateId={stateId} categories={budgets?.categories ?? []}
+        <StateBudgetTransferForm initialPot={transfer} simulationId={simulationId} stateId={stateId} categories={budgets?.categories ?? []}
           onChanged={onChanged} onBusyChange={setTransferring} onDone={(amount) => {
             draft.setNotice({ tone: 'good', text: `Preneseno ${formatTransferAmount(amount)} između kasa.` });
             setTransfer(null);

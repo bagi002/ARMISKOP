@@ -1,5 +1,4 @@
 import { useEffect, useId, useMemo } from 'react';
-import { useUiStyle } from '../../context/UiStyleContext';
 import useReplayPlayback from '../../hooks/useReplayPlayback';
 import useTurnDialogFocus from '../../hooks/useTurnDialogFocus';
 import { buildReplayScenes } from '../../utils/turnReplayScene';
@@ -28,7 +27,7 @@ function TurnReplayDialog({ replay, isManual, onClose }) {
   }, [onClose, scenes]);
 
   return (
-    <div ref={dialogRef} className="gs-turn-replay" data-ui-style={useUiStyle() ?? undefined} role="dialog" aria-modal="true" data-turn-dialog="" tabIndex={-1}
+    <div ref={dialogRef} className="gs-turn-replay" data-ui-style="komanda" role="dialog" aria-modal="true" data-turn-dialog="" tabIndex={-1}
       aria-labelledby={`${id}-title`} aria-describedby={`${id}-changes`}>
       <header className="gs-turn-replay-head">
         <h2 id={`${id}-title`}>Promjene na mapi</h2>

@@ -37,6 +37,7 @@
 @import './ks-threats.css';
 @import './ks-market.css';
 @import './ks-market-progress.css';
+@import './ks-market-tender.css';
 @import './ks-world-directories.css';
 @import './ks-world-states.css';
 @import './ks-foreign-state.css';
@@ -53,5 +54,6 @@
 @import './ks-map-editor-states.css';
 @import './ks-world-relations-map.css';
 @import './ks-headquarters.css';
+@import './ks-headquarters-world.css';
 @import './ks-headquarters-preview.css';
 @import './ks-headquarters-state.css';

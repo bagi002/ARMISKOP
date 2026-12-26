@@ -2,7 +2,6 @@
    stvarnog zaglavlja (useHudHeight, REQ-SW-1348). Slova su crtana za 1920 × 1080, pa zoom nije potreban. */
 :root:has(.gs-root.is-desk) { --gs-hud-height: 60px; font-size: calc(17px * var(--ks-slovo)); }
 :root:has(.ks-hud.has-destinations) { --gs-hud-height: 102px; }
-.gs-root.is-desk .gs-body { grid-template-columns: minmax(0, 1fr); }
 .ks-hud.gs-hud {
   gap: 14px;
   height: auto;

@@ -1,5 +1,5 @@
 import {
-  BUDGET_COMPLIANCE, MAX_RECOMMENDATION_NOTE, POT_NAMES, REQUEST_POTS, describeFactors,
+  BUDGET_COMPLIANCE, BUDGET_REQUEST, MAX_RECOMMENDATION_NOTE, POT_NAMES, REQUEST_POTS, describeFactors,
   describeForeignAutonomy, describeUniversityControl
 } from '../../../shared/confederation/index.js';
 import { BUDGET_KEYS, validateBudgetShares } from '../../../shared/economy/stateBudgetPolicy.js';
@@ -64,10 +64,6 @@ function describeShares(shares) {
   return POT_OPTIONS.map((option) => `${option.label.split(' ')[0]} ${Number(shares?.[option.key] ?? 0)}%`).join(' · ');
 }
 
-function buildPotDrafts(members) {
-  return Object.fromEntries((members ?? []).map((member) => [member.stateId, [...(member.recommendedPots ?? [])]]));
-}
-
 // Pocetni nacrt ocekivanih procenata po svih 5 kasa: posljednja preporuka ili trenutni procenti republike.
 function memberSharesFromLatest(member) {
   if (member?.latest?.rows?.length === BUDGET_KEYS.length) {
@@ -77,19 +73,13 @@ function memberSharesFromLatest(member) {
   return Object.fromEntries(BUDGET_KEYS.map((key) => [key, Math.round(Number(member?.shares?.[key]) || 0)]));
 }
 
-function buildShareDrafts(members) {
-  return Object.fromEntries((members ?? []).map((member) => [member.stateId, memberSharesFromLatest(member)]));
-}
+const buildMemberDrafts = (members) => Object.fromEntries((members ?? []).map((member) => [member.stateId, {
+  shares: memberSharesFromLatest(member), pots: [...(member.recommendedPots ?? [])], note: member.latest?.note ?? ''
+}]));
 
-function buildNoteDrafts(members) {
-  return Object.fromEntries((members ?? []).map((member) => [member.stateId, member?.latest?.note ?? '']));
-}
-
-function validateTargetDraft(draft) {
-  const total = BUDGET_KEYS.reduce((sum, key) => sum + (Number(draft?.[key]) || 0), 0);
-  const checked = validateBudgetShares(draft);
-  return { valid: !checked.error, total, error: checked.error ?? '', shares: checked.shares ?? null };
-}
+// Republika koja skoro sav prihod daje KF nema svoj budžet koji bi raspoređivala.
+const MAX_CONTRIBUTION = Math.round((1 - BUDGET_REQUEST.minMemberDelegated) * 100);
+const hasNoOwnBudget = (member) => Number(member?.contributionPercent) > MAX_CONTRIBUTION;
 
 function togglePot(selected, pot) {
   const next = selected.includes(pot) ? selected.filter((entry) => entry !== pot) : [...selected, pot];
@@ -108,10 +98,8 @@ const EQUAL_BULK_SHARES = Object.freeze({ military: 20, education: 20, industry:
 
 // Sazetak kratke oznake razloga blokade za chipove i listu clanica.
 function shortBlockedLabel(member) {
-  if (!member?.blockedReason) return 'Spremna';
-  if (/ve[cć] dobila/i.test(member.blockedReason)) return 'Poslata ovaj potez';
-  if (/85%/.test(member.blockedReason)) return 'Doprinos ≥85%';
-  return 'Blokirana';
+  if (!member?.blockedReason) return 'Može';
+  return hasNoOwnBudget(member) ? 'Nema svoj budžet' : 'Već poslato ovaj potez';
 }
 
 // Sazetak resora koje republika trenutno vodi po pravilima KF (REQ-SW-1344).
@@ -155,8 +143,8 @@ function describeRecommendationChanges(rows) {
 
 export {
   BUDGET_REQUEST_RULES_NOTE, EQUAL_BULK_SHARES, MAX_RECOMMENDATION_NOTE, POT_DISPLAY, POT_OPTIONS,
-  buildNoteDrafts, buildPotDrafts, buildShareDrafts, describeCompliance, describeKfCutChips,
+  MAX_CONTRIBUTION, buildMemberDrafts, describeCompliance, describeKfCutChips, hasNoOwnBudget,
   describeMemberResors, describePots, describeRecommendationChanges, describeRequestFactors,
   describeShares, describeStatus, formatShareDelta, memberSharesFromLatest, shortBlockedLabel,
-  summarizeBulkRecipients, togglePot, validateTargetDraft
+  summarizeBulkRecipients, togglePot
 };

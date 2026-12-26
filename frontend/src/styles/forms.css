@@ -1,7 +1,6 @@
 /* Zajednicki izgled formi na tokenima (REQ-SW-592, REQ-SW-618): polja, grupe i poruke.
    Dugmad su GameButton (.ui-button). Ishod akcija ide u Toast; ovdje ostaju greske validacije. */
-.simulation-form,
-.states-section {
+.simulation-form {
   display: grid;
   gap: 1rem;
 }

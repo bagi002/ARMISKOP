@@ -1,4 +1,3 @@
-import { all } from '../../config/database.js';
 import { moveTerritoryKm2 } from '../simulationAlliedTerritoryRepository.js';
 import { syncSimulationCities } from '../simulationCitySeedRepository.js';
 import { findSimulationMap, saveMapOwnership } from '../simulationMapRepository.js';

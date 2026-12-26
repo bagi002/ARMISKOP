@@ -87,7 +87,7 @@
 .chronicle-timeline-body strong { font-weight: 600; }
 .chronicle-match { color: var(--ui-dim); font-size: 0.78rem; }
 
-/* Novine su namjeran kontrast: papir u okviru Atlasa, sa trakom čitača iznad (REQ-SW-1081). */
+/* Novine su namjeran kontrast: papir u tamnom okviru, sa trakom čitača iznad (REQ-SW-1081). */
 .chronicle-reader {
   display: grid;
   gap: var(--ui-space-2);

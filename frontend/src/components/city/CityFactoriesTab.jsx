@@ -12,7 +12,7 @@ import { FactoryRules } from './CityRules';
 import { GameButton, GamePanel } from '../ui';
 
 // Kartica "Fabrike": zbir, lista levo i detalj izabrane fabrike desno (ili forma za gradnju).
-function CityFactoriesTab({ desk = false, city, costs, fund, isPayerOwner, busyAction, suggestedName, selectedId, onSelect, onBuild, onInvest, onRename }) {
+function CityFactoriesTab({ city, costs, fund, isPayerOwner, busyAction, suggestedName, selectedId, onSelect, onBuild, onInvest, onRename }) {
   const { simulationId } = useParams();
   const [searchParams] = useSearchParams();
   const from = searchParams.get(RETURN_PARAM);
@@ -25,7 +25,7 @@ function CityFactoriesTab({ desk = false, city, costs, fund, isPayerOwner, busyA
   return (
     <GamePanel className="asset-workspace">
       <div className="asset-toolbar">
-        {desk ? <h2>Fabrike grada</h2> : null}
+        <h2>Fabrike grada</h2>
         <CityFactoriesSummary summary={summarizeCityFactories(city)} />
         <div className="asset-toolbar-actions">
           {returnTo ? <GameButton to={returnTo}>Nazad na fabrike</GameButton> : null}
@@ -38,11 +38,11 @@ function CityFactoriesTab({ desk = false, city, costs, fund, isPayerOwner, busyA
       </div>
 
       <div className="asset-master-detail">
-        <CityAssetRegister desk={desk} items={factories} label="Pretraži fabrike">
-          {(visible) => <CityFactoryList desk={desk} factories={visible} selectedId={selection.item?.id ?? ''} onSelect={onSelect} />}
+        <CityAssetRegister items={factories} label="Pretraži fabrike">
+          {(visible) => <CityFactoryList factories={visible} selectedId={selection.item?.id ?? ''} onSelect={onSelect} />}
         </CityAssetRegister>
-        <div className="asset-detail-slot" key={desk ? selection.item?.id ?? NEW_ITEM : undefined}
-          tabIndex={desk ? 0 : undefined} role={desk ? 'region' : undefined} aria-label={desk ? 'Detalj fabrike' : undefined}>
+        <div className="asset-detail-slot" key={selection.item?.id ?? NEW_ITEM}
+          tabIndex={0} role="region" aria-label="Detalj fabrike">
           {selection.isNew ? (
             <GamePanel as="article" className="asset-detail" aria-label="Nova fabrika" title="Nova fabrika">
               <p className="ui-muted">
@@ -70,7 +70,6 @@ function CityFactoriesTab({ desk = false, city, costs, fund, isPayerOwner, busyA
               busyAction={busyAction}
               onInvest={onInvest}
               onRename={onRename}
-              desk={desk}
             />
           )}
         </div>

@@ -4,9 +4,11 @@ import {
   filterNegotiations, filterTenders, isActiveTender, resolveSelectedTender
 } from './tenderScreenUi.js';
 
-// Logika prikaza vojnog marketa u varijanti Štab (REQ-SW-1050): činjenice kupca i tendera i naslov tendera.
+// Logika prikaza vojnog marketa (REQ-SW-1050): činjenice kupca i tendera i naslov tendera.
 // Statusi, filteri i izbor su u tenderScreenUi.js. Pravila kupovine i vidljivosti ostaju na serveru.
 const hasValue = (value) => value !== null && value !== undefined;
+// Uslov puške je manji od 3, pa bi zaokružen na cio broj pisao pogrešnu granicu (REQ-SW-1487).
+const formatCriterion = (value) => Number(value).toLocaleString('sr-RS', { maximumFractionDigits: 2 });
 
 // Uslovi tendera kao činjenice detalja; bez kriterijuma ostaje jedan red "bez dodatnih kriterijuma".
 function buildTenderFacts(tender, timeline) {
@@ -19,7 +21,7 @@ function buildTenderFacts(tender, timeline) {
   const criteria = [
     ['minAttack', 'Min. napad'], ['minDefense', 'Min. odbrana'], ['minHealth', 'Min. zdravlje'], ['minPoints', 'Min. poena/kom']
   ].filter(([key]) => hasValue(tender[key]));
-  criteria.forEach(([key, label]) => facts.push({ key, label, value: formatInteger(tender[key]) }));
+  criteria.forEach(([key, label]) => facts.push({ key, label, value: formatCriterion(tender[key]) }));
   if (!tender.deadlineTurn && criteria.length === 0) facts.push({ key: 'criteria', label: 'Kriterijumi', value: 'bez dodatnih' });
   return facts;
 }

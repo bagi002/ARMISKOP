@@ -47,7 +47,7 @@
 
 .procurement-status.status-open,
 .procurement-status.status-won,
-.procurement-status.status-awarded { border-color: var(--ui-green-deep); color: var(--ui-green); }
+.procurement-status.status-awarded { border-color: var(--ui-line-strong); color: var(--ui-green); }
 .procurement-status.status-development { border-color: var(--ui-amber); color: var(--ui-gold-bright); }
 .procurement-status.status-lost { border-color: var(--ui-red); color: var(--ui-red); }
 

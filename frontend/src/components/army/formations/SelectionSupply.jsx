@@ -9,8 +9,8 @@ const commonElite = (units) => {
 };
 
 // Naoružanje i popuna izbora (REQ-SW-1361): ima, treba, fali i koliko od toga već leži u Rezervi, pa popuna, elitnost i automatska
-// popuna za sve izabrane jedinice. Modernizacija i ostale radnje su u „Još“ (REQ-SW-1417).
-function SelectionSupply({ formations, isSaving, isSingle, onBatch, onOpenWeapons, onOpenProcurement }) {
+// popuna za sve izabrane jedinice. Dugme „Popuni“ je uz Stablo i Spisak među brzim radnjama (REQ-SW-1469), pa ga ovdje nema.
+function SelectionSupply({ formations, isSaving, isSingle, hasRefill = false, onBatch, onOpenWeapons, onOpenProcurement }) {
   const { summary: { roots, units, supply, missing } } = formations;
   const canRefill = supply.some((row) => row.missing > 0 && row.reserve > 0);
   const refillHint = missing === 0 ? 'Izabrane jedinice su popunjene'
@@ -32,7 +32,7 @@ function SelectionSupply({ formations, isSaving, isSingle, onBatch, onOpenWeapon
       </header>
       <SupplyTable rows={supply} onOpenCategory={isSingle ? (cat) => onOpenWeapons({ cat }) : null} />
       <div className="ks-task-buttons">
-        <GameButton size="small" variant={canRefill ? 'primary' : 'secondary'} disabled={isBlocked || !canRefill} title={refillHint} onClick={() => run({ action: 'refill' })}>Popuni iz Rezerve</GameButton>
+        {hasRefill ? <GameButton size="small" variant={canRefill ? 'primary' : 'secondary'} disabled={isBlocked || !canRefill} title={refillHint} onClick={() => run({ action: 'refill' })}>Popuni iz Rezerve</GameButton> : null}
         <label>Elitnost{' '}
           <select value={commonElite(units)} disabled={isBlocked} title="Elitnija jedinica dobija jače naoružanje pri popuni" onChange={(event) => run({ action: 'elite', eliteLevel: Number(event.target.value) })}>
             {commonElite(units) === '' ? <option value="" disabled>Različit</option> : null}

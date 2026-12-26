@@ -1,17 +1,4 @@
 /* Pregled i trezor UN stranice (REQ-SW-208): raspored kartica, lista paznje, knjiga priliva i vojske. */
-.un-overview {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
-  grid-template-areas:
-    'links links'
-    'attention treasury'
-    'attention members'
-    'timeline timeline';
-  gap: 1rem;
-  align-items: start;
-}
-
-.un-overview-attention { grid-area: attention; }
 .un-overview-treasury { grid-area: treasury; }
 .un-overview-members { grid-area: members; }
 .un-overview-timeline { grid-area: timeline; }
@@ -128,10 +115,6 @@
   color: var(--un-accent-text);
   font-size: 0.72rem;
   font-weight: 900;
-}
-
-@media (max-width: 1100px) {
-  .un-overview { grid-template-columns: 1fr; grid-template-areas: 'links' 'attention' 'treasury' 'members' 'timeline'; }
 }
 
 @media (max-width: 640px) {

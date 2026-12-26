@@ -1,16 +1,12 @@
 import { StyleScope } from '../komanda';
-import useUiModule from '../../hooks/useUiModule';
-import MenuBackdrop from '../home/MenuBackdrop';
 import { Chip } from '../ui';
 import { resolveGameMode } from '../../utils/gameModeUi';
 import { ENTRY_TITLE_ID } from '../../utils/partyEntryUi';
 
 // Zajednički okvir ulaza u partiju (REQ-SW-962): partija i način igre, naslov koji prima fokus i sadržaj faze.
 function PartyEntryFrame({ simulationName, mode, title, summary, hints, children }) {
-  const desk = useUiModule('entry');
   return (
-    <StyleScope active={desk} className={`mm-root pe-root${desk ? ' ks-entry-party' : ''}`}>
-      {!desk ? <MenuBackdrop /> : null}
+    <StyleScope className="mm-root pe-root ks-entry-party">
       <main className="pe-layout" aria-labelledby={ENTRY_TITLE_ID}>
         <header className="pe-head">
           <div className="pe-head-main">

@@ -333,8 +333,8 @@
     endpoint POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/modernize
     i modalnu UI akciju "Modernizuj" na stranici detalja vojske, gde korisnik
     unosi novi naziv naoruzanja koji je podrazumevano popunjen po pravilima
-    REQ-SW-037 (poslednja zapamcena modernizacija istog naoruzanja, a ako je
-    nema onda stari naziv).
+    REQ-SW-1473 (poslednji naziv koji je igrac sam izabrao, inace
+    predefinisani naziv).
     Svaka
     modernizacija mora podici bazne ATK/DEF/HELTH za 20% i podmladiti stack
     po REQ-SW-105, povecati nivo modernizacije
@@ -6100,7 +6100,8 @@
     kategorija naoruzanja, kolicina (1-5 000) i vojska koja prima opremu su
     obavezni; opciono navodi rok isporuke kao broj poteza od sada
     (deadlineInTurns; API prihvata i apsolutni deadlineTurn) i minimalni
-    napad, odbranu i zdravlje modela. Provere su iste
+    napad, odbranu i zdravlje modela, najvise do apsolutnog maksimuma
+    kategorije (REQ-SW-1483). Provere su iste
     kao kod zahteva za ponudu: vojska pripada drzavi, drzava nema zabranu
     marketa, a UN embargo i mirovni limit na kategoriju odbijaju tender.
     Drzava moze imati najvise jedan otvoren tender po kategoriji. Ponude
@@ -6134,7 +6135,9 @@
     kolicinu; kompanija trazi avans najmanje 30% troska ulaska, odnosno deo
     troska koji ne moze da pokrije iz polovine svog novca, najvise 60%
     vrednosti ponude. Odbija ako ni sa avansom nema novca za ulazak, ako
-    model ne ispunjava statistike ili ne stize do roka.
+    model ne ispunjava statistike ili ne stize do roka. Kompanija koja
+    kategoriju vec proizvodi, a nema odgovarajuci model, nudi poseban model
+    (REQ-SW-1485).
 
 - id: REQ-SW-289
   name: Tender - izbor pobednika i automatski izbor
@@ -6191,7 +6194,7 @@
     Vojni market ima karticu "Tenderi" za izabranu drzavu kupca: forma
     (kategorija, kolicina, vojska, opciono rok "isporuka za najvise N
     poteza" i minimalni napad,
-    odbrana, zdravlje) i lista tendera drzave. Otvoren tender prikazuje
+    odbrana, zdravlje uz granice kategorije, REQ-SW-1487) i lista tendera drzave. Otvoren tender prikazuje
     ponude rangirane po oceni: kompanija, vrsta (iz proizvodnje / razvoj i
     proizvodnja), model ili ocekivane statistike, cena po komadu, ukupna
     vrednost i avans zajedno u jednoj koloni, isporuka kao "za N-M poteza"
@@ -6834,8 +6837,8 @@
   refines: REQ-037
   description: >
     Uvodi se kategorija small_arms ("Puske") sa granicama po komadu ATK
-    0,3-1,5, DEF 0,2-1,0, HELTH 0,5-2,0 (statistike na dvije decimale) i
-    faktorom cijene 0,6 (srednja puska oko 130 EUR). Kategorija je u svim
+    0,3-1,8, DEF 0,2-1,2, HELTH 0,5-2,4 (statistike na dvije decimale,
+    REQ-SW-1483) i faktorom cijene 0,6 (srednja puska oko 150 EUR). Kategorija je u svim
     listama kategorija: market i katalog porodica (M48, M59/66, M70, AK-47,
     AKM, M16, G3, FAL, AK-74, HK416...), kompanije (standardni modul 1.200
     komada, faktor rada 1, srodnost sa oklopnim vozilima i artiljerijom),
@@ -10724,7 +10727,7 @@
     izgovara meni, HUD, upozorenja, datume i kontrole kao srpski tekst latinicom (č, ć, š, ž, đ). Portali
     dijaloga i ladica (GameModal, DispatchTray, TutorialSpotlight) iscrtavaju se u document.body i nasljeđuju
     istu oznaku; nijedan dio interfejsa ne postavlja engleski kao jezik. Test:
-    backend/test/documentLanguage.test.js.
+    backend/test/qa/documentLanguage.test.js.
 
 - id: REQ-SW-572
   name: Ljuska partije (HUD, komandna traka i meni pauze)
@@ -11250,7 +11253,7 @@
     (resolveReturnTo čita ref kamere SimulationMapView), uz postojeći izbor, sloj i vidljivost gradova i
     jedinica. Pomjeranje i zum ne iscrtavaju panel ponovo, zato se link osvježava kad miš ili fokus dođu na
     dugme, a klik uvijek otvara dosije sa trenutnom kamerom. Povratak radi poslije pomjeranja bez zuma,
-    poslije zuma i poslije promjene sloja. Test: backend/test/mapReturnCamera.test.js.
+    poslije zuma i poslije promjene sloja. Test: backend/test/qa/mapReturnCamera.test.js.
 
 - id: REQ-SW-587
   name: Drzava, grad, gradovi i fabrike u stilu dosijea (UI-06)
@@ -14200,7 +14203,7 @@
     spremnosti ako se commit promijenio ili obavezni CI još nije prošao.
     Agent otvara i spaja PR, ažurira tikete i objavljuje zadato izdanje bez zasebnog odobrenja vlasnika.
     Zabranjen reset --hard / force-push / discard tuđeg rada. Agent evidentira GitHub Actions provjere
-    (backend test i frontend build). Ako infrastruktura ne pokrene poslove, agent bilježi uzrok i
+    prema REQ-SW-1465. Ako infrastruktura ne pokrene poslove, agent bilježi uzrok i
     rezultate dostupnih lokalnih provjera i nastavlja rad. start.sh uvijek ispisuje verziju iz
     main grane (fajl VERSION preko origin/main), ne sa lokalnog checkout-a.
     Dokumentacija: CONTRIBUTING.md i AGENTS.md. Migracija: migrate +
@@ -17967,7 +17970,7 @@
   status: In Review
   refines: REQ-041
   description: >
-    backend/test/formationAirRebase504.test.js provjerava: sastav formacije (air, mixed, ground,
+    backend/test/qa/formationAirRebase504.test.js provjerava: sastav formacije (air, mixed, ground,
     i kroz podformacije), isAirOnly/hasAir izbora, stavke desnog klika na svom gradu i vazduhoplovnoj
     bazi za brigadu avijacije, mješovitu i kopnenu formaciju, da rebase formacije pomjera samo
     avijaciju (pickMovers) i dugmad panela za brigadu avijacije i mješovitu formaciju.
@@ -18002,7 +18005,7 @@
     daje "Poeni vojske", a nepoznata ili izbačena država državu sa najviše poena vojske. Država iz adrese
     ulazi u sačuvanu listu država na grafikonu (REQ-SW-714) samo kad je otvorena klikom iz Pregleda ili
     kad sačuvane liste nema; nepostojeći ID nikad ne ulazi u listu, a imenovane konfiguracije se ne
-    mijenjaju. Test: backend/test/statisticsStatesAddress.test.js.
+    mijenjaju. Test: backend/test/qa/statisticsStatesAddress.test.js.
     Radni prikaz na Komandnom stolu prati REQ-SW-1307.
 
 - id: REQ-SW-1081
@@ -18017,7 +18020,7 @@
     Izabrano izdanje (?turn=) i filteri arhive (?q=, ?category=, ?state=, ?year=) čuvaju se u
     adresi (chronicleArchiveUi.js), pa Središte (StateChanges, u GM partiji DispatchFeed) i ChroniclePopup otvaraju tačno
     izdanje. Oznake rubrika u novinama koriste lokalni --ui-font-body umjesto Arial-a. Testovi:
-    backend/test/statisticsChronicleAtlas.test.js.
+    backend/test/qa/statisticsChronicleAtlas.test.js.
     Prikaz na Komandnom stolu prati REQ-SW-1308.
 
 - id: REQ-SW-1196
@@ -18031,7 +18034,7 @@
     filterima" umjesto starog izdanja. Izričito izdanje van rezultata ostaje otvoreno uz napomenu
     (ChronicleOutsideFilterNote) da nije među rezultatima i dugme "Otvori prvi rezultat". Dok se čekaju
     rezultati novog filtera, panel arhive ima aria-busy i poruku "Osvježavanje rezultata za izabrane
-    filtere…". Test: backend/test/chronicleArchiveFilters.test.js.
+    filtere…". Test: backend/test/qa/chronicleArchiveFilters.test.js.
     Prikaz na Komandnom stolu prati REQ-SW-1308.
 
 - id: REQ-SW-1060
@@ -18190,7 +18193,7 @@
   status: In Review
   refines: REQ-003
   description: >
-    Issue #526. backend/test/militarySpendingStatistics.test.js provjerava: izbor prethodne godine i
+    Issue #526. backend/test/integration/militarySpendingStatistics.test.js provjerava: izbor prethodne godine i
     izostavljanje godine u toku, zbir vojnih rashoda bez nevojnih kategorija, procenat BDP-a, prvu
     godinu bez podataka, poteze prije knjige rashoda, polje militarySpending u
     getSimulationStatisticsRecord i format milion/milijarda/procenat u militarySpendingUi.js.
@@ -18373,7 +18376,7 @@
   status: In Review
   refines: REQ-040
   description: >
-    Issue #544. backend/test/guerrillaFog544.test.js provjerava: tuđa gerila u vidokrugu, ali dalje od susjednog
+    Issue #544. backend/test/integration/guerrillaFog544.test.js provjerava: tuđa gerila u vidokrugu, ali dalje od susjednog
     polja, je skrivena zajedno sa formacijom; gerila na istom ili susjednom polju i gerila u bitki igračeve strane se
     vide; obična tuđa jedinica i dalje prati običan vidokrug; matična država, osnivač i sponzor uvijek vide svoju
     gerilu; servis magle u Samostalnoj igri skriva udaljenu gerilu igraču i posmatraču, a GM vidi sve.
@@ -18422,7 +18425,7 @@
   status: In Review
   refines: REQ-041
   description: >
-    Issue #545. backend/test/guerrillaAttack545.test.js provjerava: način napada (bitka u ratu, okršaj za državu
+    Issue #545. backend/test/integration/guerrillaAttack545.test.js provjerava: način napada (bitka u ratu, okršaj za državu
     jurisdikcije, odbijanje treće države); uočavanje jedinicom na istom ili susjednom polju i bitkom strane
     napadača; praćenje gerile samo dok je uočena i praćenje bez magle u GM-u; naredbu "Napadni" u Samostalnoj igri
     (uočena meta prihvaćena, skrivena i treća država odbijene) i u GM modu (bez uslova uočavanja).
@@ -18604,13 +18607,11 @@
   status: In Review
   refines: REQ-002
   description: >
-    Issue #625. Ekran koji pređe na Komandni sto upisuje se u UI_MODULES i od tada ga koristi; prvi je Odnosi na kartici
-    države. U SP-u i običnom MP-u pet ulaza važi na svakoj stranici (REQ-SW-1292). U GM-u, dok je ekran Komandnog
-    stola otvoren, okvir umjesto lijevog menija ima gornju traku sa ulazima Središte, Mapa, Država, Vojska i Svijet,
-    koja sadrži svako odredište lijevog menija. Razvojni pregled /dev/ui vraća pojedini
-    modul na postojeći prikaz (localStorage armiskop.uiModules), na istoj adresi i nad istim podacima. Nijedan podatak
+    Issue #625. Svaki ekran igre je na Komandnom stolu (REQ-SW-1471, REQ-SW-1472). U SP-u i običnom MP-u pet ulaza važi na
+    svakoj stranici (REQ-SW-1292). U GM-u okvir ima gornju traku sa ulazima Središte, Mapa, Država, Vojska i Svijet,
+    koja sadrži svako odredište ranijeg lijevog menija. Nijedan podatak
     ni radnja postojećeg prikaza ne smije nestati: rjeđe radnje i arhiva su u meniju "Još", a klik na ime države
-    otvara njeno puno zaglavlje. To provjerava test koji poredi oba prikaza nad istim podacima. Registar prvo pokazuje rat i šta
+    otvara njeno puno zaglavlje. Registar prvo pokazuje rat i šta
     čeka odgovor, a dosije ponudu sa rokom i posljedicama prihvatanja i odbijanja iz pravila igre. Poslije odgovora nudi
     sljedeću ponudu.
 
@@ -20798,7 +20799,7 @@
     bez njih, kao i kada se pojavi ekavski oblik.
 
 - id: REQ-SW-1438
-  name: Nova igra: izbor države na karti, težina početka i kratak uvod
+  name: 'Nova igra: izbor države na karti, težina početka i kratak uvod'
   status: In Review
   refines: REQ-002
   description: >
@@ -20992,7 +20993,7 @@
     rat i republika koja je izabrana vide se i kad je red sklopljen. Mala traka u registru ostaje.
 
 - id: REQ-SW-1451
-  name: Dosije rata: jedna tabela i tok rata
+  name: 'Dosije rata: jedna tabela i tok rata'
   status: In Review
   refines: REQ-002
   description: >
@@ -21071,7 +21072,7 @@
     na računaru; oštećen zapis vraća normalna slova i samostalno otvaranje. Izbor za kretanje se ne vraća.
 
 - id: REQ-SW-1457
-  name: Narod: panel izabranog grada umjesto dugmeta u redu
+  name: 'Narod: panel izabranog grada umjesto dugmeta u redu'
   status: In Review
   refines: REQ-003
   description: >
@@ -21083,7 +21084,7 @@
     koliko nedostaje. Tabela ima pretragu po imenu, a izbor ostaje pri sortiranju i pretrazi (adresa universityCity).
 
 - id: REQ-SW-1458
-  name: Nabavka: pregovori i tenderi u spisku „U toku“
+  name: 'Nabavka: pregovori i tenderi u spisku „U toku“'
   status: In Review
   refines: REQ-003
   description: >
@@ -21097,7 +21098,7 @@
     Pokazatelj na Statistici tržišta bira se padajućim izborom.
 
 - id: REQ-SW-1459
-  name: Statistika: početni izbor suparnika i oznake velikih događaja
+  name: 'Statistika: početni izbor suparnika i oznake velikih događaja'
   status: In Review
   refines: REQ-003
   description: >
@@ -21111,7 +21112,7 @@
     koje nisu vijest ne šalju se, a događaj nosi samo države koje igrač vidi.
 
 - id: REQ-SW-1460
-  name: Biblioteka partija: moja država, kasa i sadašnja karta
+  name: 'Biblioteka partija: moja država, kasa i sadašnja karta'
   status: In Review
   refines: REQ-002
   description: >
@@ -21179,3 +21180,261 @@
     Trup ima preliv i tanku tamnu ivicu, a boje su zagasitije i izvedene samo iz tokena igre, pa rade u obje palete. Slika je
     veća u redu registra, u detalju ponude i u zaglavlju zahtjeva i pregovora. Mala ikonica nema sitnih linija ni sjenke.
     Izbor varijante po artiklu, animacije i poštovanje `prefers-reduced-motion` ostaju isti.
+
+- id: REQ-SW-1465
+  name: CI provjere na PR-u po nivoima i samo za ono na šta izmjena utiče
+  status: In Review
+  refines: REQ-001
+  description: >
+    Issue #1089. Dopuna REQ-SW-724. Testovi stoje u `backend/test/unit` (pravila bez baze i ekrana), `integration` (servisi,
+    API i potez nad SQLite bazom) i `qa` (iscrtani ekrani, tokovi igrača, stilovi i tekst). Statička analiza obara test koji
+    stoji na pogrešnom nivou. PR u dev i main i svaka spojena izmjena pokreću workflow `CI`: plan, statičku analizu, testove
+    po nivoima, build i probu pokretanja izgrađene igre u pregledaču. Plan gradi graf od uvoza, pročitanih fajlova i pregledanih
+    foldera i bira samo testove do kojih izmjena stiže. Obrisan fajl pogađa sve koji na njega još pokazuju. Izmjena u `ci/`,
+    `.github/` ili u `package.json`/`package-lock.json` pokreće sve. Statička analiza gleda izmijenjene fajlove i one koji ih
+    direktno uvoze (ESLint), te izmijenjene shell, Python i workflow fajlove. `CI ishod` pada ako bilo koja provjera padne ili bude
+    prekinuta. Iste provjere se lokalno pokreću preko `ci/testovi.mjs` i `ci/staticka.mjs`.
+
+- id: REQ-SW-1466
+  name: Sphinx-Needs dokumentacija iz postojećih izvora
+  status: In Review
+  refines: REQ-001
+  description: >
+    Issue #1090. `Docs/sphinx/izgradi.sh` gradi sajt u `Docs/build/html`. Izvori ostaju YAML zahtjevi, PUML dijagrami i testovi;
+    stranice nastaju pri gradnji i ne upisuju se u repozitorijum. Objekti su high-level zahtjev, softverski zahtjev, cjelina
+    arhitekture i fajl sa testovima, a veze među njima vide se u oba smjera. Cjelina arhitekture je dio velikog PUML dijagrama od
+    jednog zaglavlja `==` ili komentara sa oznakom zahtjeva do sljedećeg. Test je vezan za svaki zahtjev čiju oznaku navodi.
+    Strana Sljedivost pokazuje pokrivenost po high-level zahtjevu, zahtjeve bez testa i zahtjeve bez dijagrama. Gradnju
+    obaraju neispravan YAML, ponovljen ID, nepoznat status, nepostojeći `refines`, sintaksna greška u PUML-u i svako Sphinx
+    upozorenje. PR gradi dokumentaciju kad se promijeni neki njen izvor. Pri izdanju ide na GitHub Pages, u folder
+    `dokumentacija/`, a ostale objavljene stranice ostaju na svojim adresama.
+
+- id: REQ-SW-1467
+  name: Noćna provjera grana dev i main
+  status: In Review
+  refines: REQ-001
+  description: >
+    Issue #1091. Workflow `Noćna provjera` svake noći i na zahtjev provjerava dev i main kroz iste korake kao PR, ali bez izbora:
+    cijela statička analiza, svi testovi sva tri nivoa, build sa probom pokretanja i dokumentacija. Uz to mjeri pokrivenost
+    koda testovima i u sažetku navodi pakete sa poznatim propustom visoke ili kritične ozbiljnosti; propust u paketu ne obara
+    provjeru. Pad otvara tiket „Noćna provjera ne prolazi“ (Bug, High, oznaka `nocna-provjera`) sa spiskom palih poslova. Dok je
+    tiket otvoren, sljedeći pad ga dopunjava, a prolaz ga zatvara.
+
+- id: REQ-SW-1468
+  name: Izdanje nove verzije kroz GitHub Actions
+  status: In Review
+  refines: REQ-001
+  description: >
+    Issue #1092. Dopuna REQ-SW-724. Workflow `Izdanje` se pokreće ručno, sa izborom minor, patch ili major i probom koja ništa ne
+    objavljuje. Provjerava dev kroz sve korake, podiže verziju u `VERSION`, README-u i paketima, spaja dev u main i zajedno
+    šalje obje grane i tag. Zatim pravi GitHub Release sa bilješkama iz naslova commit-a po tiketu, izgrađenim frontendom i
+    dokumentacijom, i mijenja folder `dokumentacija/` na GitHub Pages. Kada PR iz dev u main donese nov `VERSION`, isti koraci
+    se pokreću sami, bez podizanja verzije i spajanja. Ništa se ne objavljuje ako provjera padne, ako tag već postoji ili ako se dev
+    promijenio dok su provjere trajale. Izmjene u `.github/workflows` stižu na main samo kroz PR, jer ih ugrađeni token ne smije
+    upisati; ručno izdanje tada staje na početku i to objašnjava.
+
+- id: REQ-SW-1469
+  name: Brze radnje u Rasporedu prema prikazu
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1088. Dopuna REQ-SW-1417. Uz Stablo i Spisak brze radnje izbora su Premjesti, Nova formacija, U rezervni sastav odnosno
+    Aktiviraj, Popuni, Modernizuj i, za jedan izabrani čvor, Izmijeni. Zadaj prostor, Kreni, Napadni i Garnizon tu ne stoje; položaj
+    izbora ima vezu „Naređenja na karti“. Sastav se nudi samo u smjeru koji izbor može, a kod mješovitog izbora oba, sa brojem
+    jedinica. Prelaz traži potvrdu i ima ista pravila kao ranije. Zabranjena radnja ima razlog. Radnja koja je među brzim se ne
+    ponavlja u „Još“. Traka radnji uz stablo preko cijelog ekrana nudi sastav, popunu i modernizaciju i za više izabranih grupa.
+
+- id: REQ-SW-1470
+  name: Ploča izbora na Karti za naređenja
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1087. Dopuna REQ-SW-1417 i REQ-SW-1436. Na Karti ploča izbora počinje naređenjima (Kreni, Napadni, Garnizon i ostala), a red
+    ispod njih uvijek kaže sljedeći korak: izaberi naređenje, pa klikni cilj na karti. Za garnizon i bazu grad se može
+    izabrati i iz spiska poredanog po udaljenosti. Ispod su Premjesti, Zadaj prostor, Nova formacija i rezervni sastav. Popuna,
+    elitnost i automatska popuna su na Karti pod „Još“ → „Popuna, elitnost i automatska popuna“. Spisak podređenih se ne ponavlja u
+    ploči izbora, jer ga pokazuju Stablo, Spisak i spisak formacija na Karti.
+
+- id: REQ-SW-1471
+  name: Komandni sto je jedini stil, bez izbora prikaza
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1106. Dopuna REQ-SW-1283 i REQ-SW-1285. Igra ima jedan interfejs, Komandni sto, i ne nudi izbor prikaza ni igraču ni
+    na razvojnoj stranici /dev/ui. Ranije sačuvan izbor u pregledaču (armiskop.uiModules) se ne čita. Stil stoji na <body>
+    (data-ui-style="komanda"), pa ga imaju ekran, okvir, prozori, ladice i poruke u svim modovima igre. Igrač i dalje bira
+    samo paletu boja: Standardna ili Roza.
+
+- id: REQ-SW-1472
+  name: Stari prikazi Atlas i Štab uklonjeni iz koda i stilova
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1107. Zamjenjuje varijante iz REQ-SW-951 i dopunjuje REQ-SW-1471. Komponente, stilovi i tokeni starih prikaza ne
+    postoje u kodu; tokeni su na :root u ks-tokens.css. GM Središte, kartice države koje otvara GM, pločice izabrane jedinice,
+    baze i legende na mapi, mirovni sporazumi i prozori vojske koriste Komandni sto. GM na svakoj stranici ima istu gornju
+    traku kao u REQ-SW-1285, a lijevi meni ne postoji. Podaci, adrese, dozvole i radnje ostaju isti. Test provjerava da u
+    kodu nema imena starih varijanti, izbora prikaza ni grananja po stilu.
+
+- id: REQ-SW-1473
+  name: Predefinisani nazivi za sva tri nivoa modernizacije
+  status: In Review
+  refines: REQ-017
+  description: >
+    Issue #1097. Dopuna REQ-SW-022 i REQ-SW-037. Svaki model naoružanja ima predefinisan naziv za nivoe 1, 2 i 3. Poznati modeli
+    iz registra kompanija imaju svoj niz u shared/weapons/modernizationNameTable.js (T-55 → T-55M → T-55AM2 → T-55AMV), a svi
+    ostali naziv sa oznakom nivoa (Leclerc M1; kad model već ima oznaku kao M113, M113 Mod 1). Predefinisan naziv nikad nije
+    naziv drugog modela iz registra. Prozor Modernizuj prikazuje nazive preostalih nivoa i nudi predefinisan naziv, ranije
+    korišćene nazive, sadašnji naziv i ručni unos. Popunjava se posljednji naziv koji je igrač sam izabrao, inače predefinisani.
+    Zahtjev bez naziva dobija predefinisani naziv na serveru, a isti nazivi važe i kada modernizuje general.
+
+- id: REQ-SW-1474
+  name: Dotjerivanje teksta novog Issue-a uz Copilot
+  status: In Review
+  refines: REQ-001
+  description: >
+    Issue #1111. Dopuna REQ-SW-636. Kad vlasnik ili saradnik otvori Issue, i iz igre, workflow `Dotjeraj Issue` uz GitHub Copilot CLI
+    ispravlja greške u naslovu i opisu, piše kratke rečenice i dopunjava samo ono što se vidi iz podataka prijave. Ako nešto
+    nije jasno, dodaje najviše dva pitanja. Podaci prijave, konzola, slike, oznake i tip ostaju, a izvorni tekst se čuva na dnu.
+    Copilot dobija samo tekst prijave, bez alata, koda i tokena repozitorijuma. Odgovor koji dodaje link, korisnika, broj tiketa
+    ili HTML, izostavlja dio prijave ili je predug se odbija i Issue ostaje isti. Isto važi kad je Issue u međuvremenu
+    izmijenjen. Tekst agenta, predug i već dotjeran tekst se preskaču. Pristup daje secret COPILOT_PAT; bez njega posao samo
+    ispisuje obavještenje. Ručno pokretanje prima broj Issue-a.
+
+- id: REQ-SW-1475
+  name: Karta na Središtu ostaje dok se nova učitava
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1108. Dopuna REQ-SW-954 i REQ-SW-1405. Kad se na kraju poteza ili poslije isteka obriše dijeljeni zapis mape, Središte
+    zadržava posljednju kartu iste partije i sjedišta dok nova ne stigne. Dok nijedna karta nije stigla, piše da se učitava. Poruka
+    „Partija nema mapu“ se prikazuje samo kad je server to odgovorio. Karta drugog sjedišta se ne prenosi.
+
+- id: REQ-SW-1476
+  name: Sadašnji ministar uz kandidate
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1094. Dopuna REQ-SW-624. Kad se mijenja ministar ili premijer, iznad kandidata stoji sadašnji nosilac: ime, perk i nivo,
+    snaga na funkciji, šta daje državi, od kog poteza je na funkciji i kada ide u penziju. Raspored i skala trake snage su isti kao kod
+    kandidata. Red ostaje vidljiv dok se lista pomjera. Prazno mjesto nema ovaj red.
+
+- id: REQ-SW-1477
+  name: Konfederacija kao kartica Odnosa
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1104. Dopuna REQ-SW-1364 i REQ-SW-673. Konfederacija i njene članice u Odnosima imaju stalnu karticu Konfederacija umjesto
+    dugmeta koje mijenja sadržaj kartice Države. Na konfederaciji je lijevo isti registar kao na kartici Države: članica sa bojom,
+    zahtjev i rok, želja za nezavisnošću, odnos prema KF i doprinos. Registar se sortira zaglavljem i filtrira na članice koje
+    traže odgovor, separatističke i lojalne; izbor, filter i sortiranje su u adresi. Zahtjev koji prvi ističe je prvi. Filter ne
+    zatvara dosije izabrane članice. Stare adrese `panel=confederation` rade.
+
+- id: REQ-SW-1478
+  name: Budžet republika u tri koraka
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #1093. Dopuna REQ-SW-1344, REQ-SW-1346 i REQ-SW-1347. Kartica „Budžet republika“ u Finansijama konfederacije ima izbor
+    „Jednoj republici“ i „Svim republikama“ i isti uređivač raspodjele za oba: sadašnji procenti, tvoja preporuka i razlika
+    za svih pet kasa. Brzi izbor vraća sadašnju raspodjelu, daje po 20% ili prebacuje 10% u fabrike, infrastrukturu ili obrazovanje,
+    a zbir ostaje 100%. Za sve republike procenti su odmah vidljivi i polaze od prosjeka; druga mogućnost je da svaka polazi od svoje
+    raspodjele. Kad se ne može poslati, piše šta nedostaje. Republika čiji je doprinos veći od dozvoljenog nema svoj budžet: ekran to
+    kaže i vodi na promjenu doprinosa. Prva se otvara republika koja može dobiti preporuku.
+
+- id: REQ-SW-1479
+  name: Usmjerenje svih ili izabranih univerziteta države
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #1095. Dopuna REQ-SW-260, REQ-SW-813 i REQ-SW-1322. Na ekranu Narod, u Obrazovanju, dugme „Usmjeri univerzitete“ otvara
+    spisak svih univerziteta države. Svi su izabrani, a svaki se može isključiti. Jedno usmjerenje, kao na ekranu grada, važi za
+    sve izabrane od sljedećeg poteza i ne košta ništa. Konfederacija vidi i univerzitete članica. Autonomni univerzitet članice i
+    univerzitet republike pod upravom konfederacije su zaključani sa razlogom, a pod smjernicama važi dozvoljeni opseg. Upis je
+    zajednički: ako jedan nije dozvoljen, ne mijenja se nijedan. Kad ministar obrazovanja sam usmjerava univerzitete, prozor to kaže.
+
+- id: REQ-SW-1480
+  name: Infrastruktura i važni trenuci na grafikonu razvoja
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1098. Dopuna REQ-SW-622 i REQ-SW-1424. Pregled države ima i pokazatelj „Infrastruktura“: prosječan nivo gradova, sa jednom
+    decimalom, trendom i grafikonom. Sadašnja vrijednost se računa isto kao snimak poteza. Grafikon „Razvoj države“ uz vladu, mir i
+    teritoriju imenuje i početak i kraj rata, ulazak i izlazak iz rata, primirje, ustanak, egzil, promjene saveza, glasanje o
+    nezavisnosti, ujedinjenje, novo ime, novu prijestonicu i sankcije UN. Kad nema mjesta za sve natpise, rat i mir imaju prednost,
+    zatim država, teritorija i vlada. Događaj bez natpisa ostaje kao tačka i u opisu poteza.
+
+- id: REQ-SW-1481
+  name: Prenos između kasa uvijek na vidnom mjestu
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #1110. Dopuna REQ-SW-307 i REQ-SW-1425. Na kartici Novac, u redu za čuvanje raspodjele, vlasnik države uvijek vidi dugme
+    „Prebaci novac između kasa“. Otvara postojeći prenos bez biranja kase, a dugme u detalju kase ostaje. Bez prava izmjene dugmeta nema.
+
+- id: REQ-SW-1482
+  name: Upozorenje da isti perk već postoji u vladi
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1113. Dopuna REQ-SW-624 i REQ-SW-1476. Isti perk dva člana vlade se ne sabira, važi samo jači. Kad kandidat za premijera
+    ili ministra daje bonus koji neko u vladi već daje, uz njega piše ko ga daje, na kojoj funkciji, koliki mu je nivo i bonus, i koliki
+    bi bonus bio poslije imenovanja, ili da se neće povećati.
+
+- id: REQ-SW-1483
+  name: Granica kategorije i apsolutni maksimum snage naoružanja
+  status: In Review
+  refines: REQ-015
+  description: >
+    Issue #1100. Dopuna REQ-SW-287, REQ-SW-296 i REQ-SW-321. Granice snage su na jednom mjestu (shared/weapons/weaponLimits.js) i
+    koriste ih server i obrazac. Puške imaju više granice: napad 0,3-1,8, odbrana 0,2-1,2 i zdravlje 0,5-2,4, pa najjača obična puška
+    vrijedi 1,16 borbenih poena. Svaka kategorija ima i apsolutni maksimum, 20 % iznad granice (puška 2,16 / 1,44 / 2,88 i 1,39
+    poena), koji ne može preći nijedan model. Tender sa uslovom iznad apsolutnog maksimuma se odbija prije raspisivanja, sa najvećom
+    dozvoljenom vrijednošću u poruci (criteria_above_maximum). GET /simulations/:simulationId/tenders/limits za svaku kategoriju
+    daje modele na tržištu, najjači među njima i najjači model koji kompanije sada mogu razviti.
+
+- id: REQ-SW-1484
+  name: Model preko granice je skuplji za izradu
+  status: In Review
+  refines: REQ-022
+  description: >
+    Issue #1100. Dio napada, odbrane ili zdravlja iznad granice kategorije u osnovnoj vrijednosti i radu na liniji
+    vrijedi 3 + 15 x prekoračenje puta više (3 puta tek iznad granice, 6 puta na +20 %). Zato je model na apsolutnom maksimumu oko
+    2,2 puta skuplji od modela na granici, a linija ih pravi manje. Dio u granici se računa kao do sada. Isto važi za trošak izrade,
+    cijenu i vrijednost zaliha. Obični modeli i ručni unos GM-a ostaju u granici kategorije, a vrijednost opreme u vojsci i
+    modernizacija se ne mijenjaju.
+
+- id: REQ-SW-1485
+  name: Poseban model za tender
+  status: In Review
+  refines: REQ-022
+  description: >
+    Issue #1100. Dopuna REQ-SW-288. Kompanija koja kategoriju proizvodi, a nema model po uslovima tendera, nudi razvoj posebnog modela.
+    Bira najjeftiniji profil (uravnotežen, napad, odbrana ili zdravlje) koji ispunjava uslove, najviše 0,3 iznad svog tehnološkog nivoa i
+    najviše do apsolutnog maksimuma. Razvoj traje 3-5 poteza i košta 0,4 tromjesečne proizvodnje standardne linije, do 5 puta više kad je
+    model iznad znanja kompanije ili preko granice. Cijena je osnovna vrijednost uvećana 20 % i polovina razvoja, uz avans kao kod ulaska u
+    kategoriju. Proizvodnja ide na postojeće linije, iza već potpisanih ugovora. Kompanija koja tek ulazi u kategoriju takođe može
+    ciljati uslove uz skuplji razvoj. Odbijanje navodi razlog: kriza, zauzeti razvojni timovi, najviše komada koje linije stižu, rok,
+    novac ili osobina koja ne prolazi sa vrijednostima („napad 1,39 od traženih 1,8“).
+
+- id: REQ-SW-1486
+  name: Ugovor, linije i nasljednik posebnog modela
+  status: In Review
+  refines: REQ-022
+  description: >
+    Issue #1100. Dopuna REQ-SW-297. Izabrana ponuda odmah postaje ugovor sa modelom i serijama iz ponude; rokovi serija računaju se od
+    kraja razvoja. Do tada ugovor zauzima kapacitet, pa ga druge ponude ne obećavaju ponovo. Linija koja čeka poseban model ili ugovorni
+    nalog nastao u istom potezu ne ide u konzervaciju. Probna serija je 10 % narudžbe. Završen razvoj podiže znanje kompanije kao nova
+    porodica, a model zatim ide na tržište kao i drugi. Nova verzija ili porodica nije slabija od modela koji zamjenjuje.
+
+- id: REQ-SW-1487
+  name: UI - granice snage na obrascu tendera
+  status: In Review
+  refines: REQ-015
+  description: >
+    Issue #1100. Dopuna REQ-SW-292 i REQ-SW-1051. Uslovi modela su uvijek vidljivi na obrascu tendera. Iznad polja je tabela za izabranu
+    kategoriju: „Najviše moguće u igri“ (istaknuto), „Granica bez doplate“, „Kompanije sada mogu razviti“ i „Najjači model na tržištu“,
+    sa napadom, odbranom, zdravljem i poenima po jedinici. Prva dva reda se vide odmah, bez servera. Svako polje kaže najveću dozvoljenu
+    vrijednost, a unos iznad nje se ne šalje. Dok igrač kuca, poruka kaže da li je uslov nemoguć, iznad znanja kompanija, preko granice
+    ili traži poseban model. Ponuda nosi vrstu „Poseban model“ i, za model preko granice, koliko je preko nje i koliko je izrada
+    skuplja. Uslovi tendera prikazuju se sa dvije decimale.

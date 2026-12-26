@@ -10,7 +10,7 @@ function MapUnitContextMenu({ menu, ownStateIds, onAction, onClose, airborneOnly
   if (!items.length) return null;
 
   return (
-    <ul className="map-context-menu" data-ui-variant="stab" style={{ left: x, top: y }} role="menu" onPointerDown={(event) => event.stopPropagation()}>
+    <ul className="map-context-menu" style={{ left: x, top: y }} role="menu" onPointerDown={(event) => event.stopPropagation()}>
       {items.map((item) => (
         <li key={item.key}>
           <button type="button" role="menuitem" title={item.hint} onClick={() => { onAction(item.payload); onClose(); }}>{item.label}</button>

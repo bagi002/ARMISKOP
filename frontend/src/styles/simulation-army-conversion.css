@@ -27,7 +27,7 @@
 
 .army-conversion-table-wrap {
   overflow-x: auto;
-  border: 1px solid color-mix(in srgb, var(--ui-green-deep) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ui-line-strong) 40%, transparent);
   border-radius: 0.6rem;
 }
 
@@ -40,7 +40,7 @@
 .army-conversion-table th,
 .army-conversion-table td {
   padding: 0.45rem 0.6rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--ui-green-deep) 25%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--ui-line-strong) 25%, transparent);
   text-align: left;
   white-space: nowrap;
 }

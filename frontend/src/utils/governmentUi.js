@@ -70,6 +70,21 @@ function appointmentWarning(candidate, post) {
   return '';
 }
 
+// Isti perk u vladi se ne sabira, vazi samo jaci (REQ-SW-1482): ko ga vec daje, koliki je i sta kandidat onda mijenja.
+function samePerkNotice(record, post, projection) {
+  const { contribution, details } = projection;
+  if (!contribution?.perkKey) return '';
+  const [other] = Object.entries(details).filter(([key, entry]) => key !== post && entry.perkKey === contribution.perkKey)
+    .sort((left, right) => right[1].strength - left[1].strength);
+  if (!other) return '';
+  const [otherPost, { strength }] = other;
+  const seat = record.posts.find((entry) => entry.post === otherPost);
+  const level = seat?.holder?.perkKey === contribution.perkKey ? `, ${seat.holder.perkLevel ?? 0}/10` : '';
+  const effect = (value) => describePerkAtStrength(contribution.perkKey, Math.min(1, value));
+  return `Perk ${findPerk(contribution.perkKey).label} već daje ${seat?.holder?.fullName ?? 'drugi član vlade'} (${postShortLabel(otherPost)}${level}): ${effect(strength)}. `
+    + (contribution.strength > strength ? `Važi samo jači, pa bi ukupno bilo ${effect(contribution.strength)}.` : 'Važi samo jači, pa se od ovog kandidata taj bonus ne povećava.');
+}
+
 // Kandidati za funkciju sa procenom doprinosa (puna snaga, posle prvog poteza), najbolji prvi.
 function rankCandidates(record, post) {
   const holderId = record.posts.find((entry) => entry.post === post)?.holder?.id ?? null;
@@ -82,6 +97,7 @@ function rankCandidates(record, post) {
       const contribution = projection.contribution;
       return {
         candidate,
+        samePerk: samePerkNotice(record, post, projection),
         matching: Boolean(contribution?.matching) && (post === 'premier' || findPerk(candidate.perkKey)?.ministry === post),
         strength: contribution?.strength ?? 0,
         effectText: contribution?.perkKey ? describePerkAtStrength(contribution.perkKey, Math.min(1, contribution.strength)) : '',

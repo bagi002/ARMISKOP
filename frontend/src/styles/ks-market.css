@@ -129,20 +129,3 @@ tr.is-selected .ks-market-stat .bar-fill { fill: var(--ks-tekst); }
 .ks-market-request .procurement-terms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ks-market-request .procurement-army-target select { max-width: none; }
 .ks-market-capacity { margin: 0; color: var(--ks-paznja); }
-
-.ks-market-tender-form {
-  grid-template-columns: minmax(11rem, 1fr) minmax(0, 2.5fr);
-  align-items: start;
-}
-
-.ks-market-tender-form > :is(details, p, .co-actions, .ui-error) { grid-column: 1 / -1; }
-
-.ks-market-tender-form details {
-  padding: 6px 10px;
-  border: 1px solid var(--ks-linija);
-  background: var(--ks-udubljeno);
-}
-
-.ks-market-tender-form summary { cursor: pointer; font-weight: 600; }
-.ks-market-tender-form details .co-fields { margin-top: 8px; }
-.ks-market-tender-form > .ui-muted { margin: 0; }

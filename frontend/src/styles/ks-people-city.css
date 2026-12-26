@@ -19,3 +19,13 @@
 .ks-people-cities .ks-people-subhead { align-items: center; }
 .ks-people-cities input[type='search'] { width: 220px; min-height: 32px; margin-left: auto; padding: 2px 10px; font-size: calc(15px * var(--ks-slovo)); }
 .ks-people-cities .ks-tone-quiet { margin: 0; padding: 10px; }
+/* Usmjeri univerzitete (REQ-SW-1479): spisak lijevo, težine vještina desno. */
+.ks-focus-dialog { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.ks-focus-list-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ks-focus-list-head strong { margin-right: auto; }
+.ks-focus-list ul { max-height: 50vh; margin: 0; padding: 0; list-style: none; border: 1px solid var(--ks-linija); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
+.ks-focus-list li + li { border-top: 1px solid var(--ks-linija); }
+.ks-focus-list label { display: grid; margin: 0; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 10px; }
+.ks-focus-list label > span { font-size: calc(15px * var(--ks-slovo)); }
+.ks-focus-list small { display: block; color: var(--ks-tih); font-size: calc(14px * var(--ks-slovo)); }
+.ks-focus-list [class^='skill-'] { color: var(--skill-color, var(--ks-tih)); }

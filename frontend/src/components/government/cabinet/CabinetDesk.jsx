@@ -16,7 +16,7 @@ const CLOSED = Object.freeze({ cabinetPost: null, ministryView: null, focusPost:
 
 // Vlada kao okrugli sto (REQ-SW-1421): klik na mjesto otvara prozor ministra, odluke su u sredini stola,
 // a zamjena ministara se bira na samom stolu. Adresa čuva otvoreni prozor.
-function CabinetDesk({ government, cabinet, reshuffle, simulationId, stateId, canEdit, canUseGmTools, defenseDesk }) {
+function CabinetDesk({ government, cabinet, reshuffle, simulationId, stateId, canEdit, canUseGmTools }) {
   const [params, setParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -92,7 +92,7 @@ function CabinetDesk({ government, cabinet, reshuffle, simulationId, stateId, ca
       {windowPost ? (
         <MinisterWindow key={windowPost.post} post={windowPost} seat={seats.find(({ key }) => key === windowPost.post)} government={government}
           simulationId={simulationId} stateId={stateId} canEdit={canEdit} historyOpen={params.get('ministryView') === 'history'}
-          onPick={setCandidatePost} onDefense={defenseDesk && windowPost.post === DEFENSE_POST ? openDefense : null} onClose={() => setSearch(CLOSED)} />
+          onPick={setCandidatePost} onDefense={windowPost.post === DEFENSE_POST ? openDefense : null} onClose={() => setSearch(CLOSED)} />
       ) : null}
       <GameModal isOpen={Boolean(canEdit && actingPost)} size="wide" title={actingPost ? `Kandidati · ${actingPost.label}` : 'Kandidati'}
         onClose={government.busy ? undefined : closeCandidate}>

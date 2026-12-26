@@ -42,14 +42,14 @@ function ProgressWorkspace({ simulationId, buyerStateId, buyerBudget, armies, in
   if (isFormOpen) {
     detail = (
       <section id={FORM_ID} className="market-form-section" aria-label="Novi tender">
-        <TenderForm key={desk.formKey} desk armies={armies} buyerStateId={buyerStateId} initialArmyId={initialArmyId}
+        <TenderForm key={desk.formKey} simulationId={simulationId} armies={armies} buyerStateId={buyerStateId} initialArmyId={initialArmyId}
           initialCategory={desk.initialCategory} timeline={timeline} isBusy={busyKey === 'create'}
           error={failedKey === 'create' ? error : ''} onSubmit={desk.submit} onCancel={desk.closeForm} />
       </section>
     );
   } else if (selected?.kind === 'tender') {
     detail = (
-      <TenderCard desk tender={selected.source} timeline={timeline} simulationId={simulationId} busyKey={busyKey} headingRef={desk.detailRef}
+      <TenderCard tender={selected.source} timeline={timeline} simulationId={simulationId} busyKey={busyKey} headingRef={desk.detailRef}
         error={failedKey === 'award' || failedKey === 'cancel' ? error : ''} onAward={desk.award} onCancel={desk.cancel} />
     );
   } else if (selected) {

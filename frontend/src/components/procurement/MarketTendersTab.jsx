@@ -89,7 +89,7 @@ function TenderWorkspace({ simulationId, buyerStateId, armies, initialArmyId, ti
       </div>
       {isFormOpen && buyerStateId ? (
         <section id={FORM_ID} className="market-form-section" aria-label="Novi tender">
-          <TenderForm armies={armies} buyerStateId={buyerStateId} initialArmyId={initialArmyId} timeline={timeline} isBusy={busyKey === 'create'}
+          <TenderForm simulationId={simulationId} armies={armies} buyerStateId={buyerStateId} initialArmyId={initialArmyId} timeline={timeline} isBusy={busyKey === 'create'}
             error={failedKey === 'create' ? error : ''} onSubmit={handleCreate} onCancel={closeForm} />
         </section>
       ) : null}

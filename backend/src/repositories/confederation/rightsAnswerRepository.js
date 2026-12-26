@@ -1,5 +1,5 @@
 import { all } from '../../config/database.js';
-import { RIGHTS_ANSWER_KIND, buildRightsAnswerDetail, describeRightsOutcome } from '../../../../shared/confederation/index.js';
+import { RIGHTS_ANSWER_KIND, buildRightsAnswerDetail } from '../../../../shared/confederation/index.js';
 import { resolvePendingExpiry } from '../../../../shared/government/index.js';
 import { insertPendingDecision } from '../government/pendingDecisionRepository.js';
 import { findMemberRules } from './confederationRulesRepository.js';

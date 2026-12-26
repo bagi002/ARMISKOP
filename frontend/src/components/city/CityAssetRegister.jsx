@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { normalizeSearch } from '../../utils/searchText';
 import { EmptyState, GameButton } from '../ui';
 
-function CityAssetRegister({ desk, items, label, children }) {
+function CityAssetRegister({ items, label, children }) {
   const [query, setQuery] = useState('');
-  const term = desk ? normalizeSearch(query) : '';
+  const term = normalizeSearch(query);
   const visible = term ? items.filter(({ name }) => normalizeSearch(name).includes(term)) : items;
   return (
     <div className="asset-master">
-      {desk && items.length > 0 ? (
+      {items.length > 0 ? (
         <div className="ks-city-register-tools">
           <input type="search" aria-label={label} placeholder={label} value={query} onInput={(event) => setQuery(event.currentTarget.value)} />
           {term ? <small role="status">{visible.length} od {items.length}</small> : null}

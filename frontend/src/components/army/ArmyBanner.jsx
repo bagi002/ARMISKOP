@@ -17,15 +17,15 @@ import { marketReturnPath } from '../../utils/marketDeskUi';
 import { armyBattleLinks } from '../../utils/warDeskUi';
 import { DEFAULT_STATE_COLOR } from '../../utils/stateOverviewUi';
 
-// Zaglavlje vojske u varijanti Štab (REQ-SW-482, REQ-SW-588, REQ-SW-957): putanja "Moje vojske › ime", ime sa
+// Zaglavlje vojske (REQ-SW-482, REQ-SW-588, REQ-SW-957): putanja "Moje vojske › ime", ime sa
 // promjenom (REQ-SW-460), država vlasnik, stanje bitke, popunjenost i bazni grad, povratak na mapu (?from=, #456),
 // glavna radnja "Naruči naoružanje" i sažeti pokazatelji vojske. Partija, datum i budžet države su u HUD-u.
-function ArmyBanner({ army, simulationId, holdingCount, unitCount, commandCenter, onOpenAddWeapon, marketLink, tabs = null }) {
+function ArmyBanner({ army, simulationId, holdingCount, unitCount, commandCenter, onOpenAddWeapon, marketLink, tabs }) {
   const { pathname, search } = useLocation();
   const [searchParams] = useSearchParams();
   const { usesSeats, ownsState } = useMultiplayer();
   const [name, setName] = useState(army.name);
-  const crumb = resolveArmyCrumb(simulationId, { usesSeats: usesSeats && ownsState(army.stateId), searchParams, explicitList: Boolean(tabs) });
+  const crumb = resolveArmyCrumb(simulationId, { usesSeats: usesSeats && ownsState(army.stateId), searchParams });
   const marketBack = marketReturnPath(searchParams, simulationId);
   const mapLink = resolveArmyMapLink(searchParams, simulationId, army.hasMap);
   const formation = buildNodeFormation(commandCenter?.index, commandCenter?.rootNode);
@@ -76,27 +76,7 @@ function ArmyBanner({ army, simulationId, holdingCount, unitCount, commandCenter
     </>
   );
 
-  if (tabs) {
-    return <ArmyDeskHead crumb={crumb} name={name} title={title} relation={relation} tabs={tabs} facts={factList} back={back} actions={actions} color={color} />;
-  }
-
-  return (
-    <header className="army-head" style={{ '--army-state-color': color }}>
-      <nav className="army-crumbs" aria-label="Putanja">
-        <Link to={crumb.to}>{crumb.label}</Link>
-        <span aria-hidden="true">›</span>
-        <span aria-current="page">{name}</span>
-      </nav>
-      <div className="army-head-identity">
-        <div className="army-head-title">
-          {title}
-          <div className="army-head-relation">{relation}</div>
-        </div>
-        <div className="army-head-actions">{back}{actions}</div>
-      </div>
-      {factList}
-    </header>
-  );
+  return <ArmyDeskHead crumb={crumb} name={name} title={title} relation={relation} tabs={tabs} facts={factList} back={back} actions={actions} color={color} />;
 }
 
 export default ArmyBanner;

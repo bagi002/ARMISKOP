@@ -12,16 +12,6 @@
   background: var(--ui-bg-raised);
 }
 
-.gs-hud-menu {
-  display: none;
-  padding: 0.45rem 0.6rem;
-  border: 1px solid var(--ui-control-line);
-  background: none;
-  color: var(--ui-ink);
-  cursor: pointer;
-}
-.gs-hud-menu path { fill: none; stroke: currentColor; stroke-width: 1.8; }
-
 /* Natpis iznad vrijednosti: partija, drzava, potez, budzet. */
 .gs-slot-label {
   display: flex;
@@ -110,10 +100,6 @@
   .gs-turn { min-width: 10.5rem; }
   .gs-turn-button { min-width: 10.5rem; min-height: 2.2rem; }
   .gs-turn-note { width: 10.5rem; }
-}
-
-@media (max-width: 920px) {
-  .gs-hud-menu { display: inline-flex; }
 }
 
 /* Tipke su i dalje u opisu i meniju pauze; mjesto treba imenu partije. */

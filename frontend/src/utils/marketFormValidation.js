@@ -1,3 +1,5 @@
+import { CRITERIA_FIELDS, criteriaMaximumError } from './tenderLimitsUi.js';
+
 // Pragovi formi vojnog marketa (REQ-SW-1051): isti kao na serveru (procurementValidation.js, tenderValidation.js),
 // pa igrač grešku vidi uz polje prije slanja. Validatori vraćaju { polje: poruka }; prazan objekat je ispravna forma.
 const MARKET_FORM_LIMITS = Object.freeze({ maxAdvancePercent: 100, maxDiscountPercent: 20 });
@@ -43,10 +45,7 @@ function validateTenderForm(form, target, { hasArmies = true } = {}) {
     armyId: armyError(target?.armyId, hasArmies),
     quantity: quantityError(form.quantity),
     deadlineInTurns: turnsError(form.deadlineInTurns),
-    minAttack: minimumError(form.minAttack, 'Minimalni napad'),
-    minDefense: minimumError(form.minDefense, 'Minimalna odbrana'),
-    minHealth: minimumError(form.minHealth, 'Minimalno zdravlje'),
-    minPoints: minimumError(form.minPoints, 'Minimum poena po jedinici')
+    ...Object.fromEntries(CRITERIA_FIELDS.map((field) => [field.key, minimumError(form[field.key], field.error) || criteriaMaximumError(form, field)]))
   });
 }
 

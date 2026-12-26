@@ -1,4 +1,3 @@
-import ArmyFillBar from './ArmyFillBar';
 import { resolveChildGroups } from '../../utils/armyCommandCenterUi';
 import { resolveFormationBadge } from '../../utils/armyFormationUi';
 import { resolveArmyGroupDisplayName } from '../../utils/armyGroupNameUi';
@@ -18,7 +17,7 @@ function resolveRowClassName({ isSelected, isMatched, dropState }) {
 
 // Red stabla: strelica za sirenje, NATO oznaka, naziv, traka popunjenosti i broj komada; red je i cilj
 // za prevlacenje naoruzanja iz tabele (REQ-SW-271, REQ-SW-484).
-function ArmyTreeNavItem({ group, depth, commandCenter, stackDrag, desk = false, hideCount = false }) {
+function ArmyTreeNavItem({ group, depth, commandCenter, stackDrag, hideCount = false }) {
   const { expandedGroupIds, index, matchedGroupIds, selectNode, selectedNodeId, toggleGroup } = commandCenter;
   const groupId = Number(group.id);
   const children = resolveChildGroups(index, groupId);
@@ -26,7 +25,6 @@ function ArmyTreeNavItem({ group, depth, commandCenter, stackDrag, desk = false,
   const isSelected = Number(selectedNodeId) === groupId;
   const isMatched = Boolean(matchedGroupIds?.has(groupId));
   const badge = resolveFormationBadge(group);
-  const isHolding = group.type === 'holding';
   const staffingBadge = resolveStaffingBadge(group);
   const symbolSpec = resolveGroupSymbolSpec(group, commandCenter.stateColor);
   const fillRatio = group.fillRatio ?? null;
@@ -44,20 +42,16 @@ function ArmyTreeNavItem({ group, depth, commandCenter, stackDrag, desk = false,
           </button>
         ) : <span className="army-tree-toggle is-leaf" aria-hidden="true" />}
         <button type="button" className="army-tree-select" onClick={() => selectNode(groupId)} title={rowTitle || undefined}>
-          {desk ? null : <i className={`army-tree-type ${isHolding ? 'is-holding' : 'is-unit'}`} aria-hidden="true" />}
           <UnitSymbol spec={symbolSpec} size="sm" title={describeSymbol(symbolSpec)} />
           <span className="army-tree-name" title={resolveArmyGroupDisplayName(group)}>{resolveArmyGroupDisplayName(group)}</span>
           {badge ? <span className={`army-tree-flag ${badge.tone}`} aria-label={badge.label}>R</span> : null}
-          {desk ? <span className={`ks-inventory-fill ${showFill ? resolveFillTone(fillRatio) : ''}`}>{fillLabel}</span> : null}
-          {showFill && !desk ? (
-            <ArmyFillBar ratio={fillRatio} showLabel={false} className="army-tree-fill-indicator" />
-          ) : null}
+          <span className={`ks-inventory-fill ${showFill ? resolveFillTone(fillRatio) : ''}`}>{fillLabel}</span>
           {hideCount ? null : <span className="army-tree-count">{formatRoundedNumber(group.totalWeaponCount ?? 0)}</span>}
         </button>
       </div>
       {children.length > 0 && isExpanded ? (
         <ul role="group">
-          {children.map((child) => <ArmyTreeNavItem key={child.id} group={child} depth={depth + 1} desk={desk} commandCenter={commandCenter} stackDrag={stackDrag} />)}
+          {children.map((child) => <ArmyTreeNavItem key={child.id} group={child} depth={depth + 1} commandCenter={commandCenter} stackDrag={stackDrag} />)}
         </ul>
       ) : null}
     </li>

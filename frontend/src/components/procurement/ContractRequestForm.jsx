@@ -25,7 +25,7 @@ function offerFacts(offer) {
 // Zahtev za ponudu ugovora sa marketa: vojska kupca, kolicina i zeljeni uslovi (REQ-SW-161).
 // REQ-SW-1051: pragovi kao na serveru, greška uz polje, fokus na prvo neispravno polje, busy i greška servera u formi.
 // REQ-SW-1463: prvo količina i vojska, dodatni uslovi su sklopljeni, a desno je samo iznos i ono što je posebno traženo.
-function ContractRequestForm({ offer, buyerStateId, armies, initialArmyId = '', timeline, isBusy, error = '', onSubmit, desk, buyerBudget }) {
+function ContractRequestForm({ offer, buyerStateId, armies, initialArmyId = '', timeline, isBusy, error = '', onSubmit, buyerBudget }) {
   const formRef = useRef(null);
   const [target, setTarget] = useState({ armyId: initialArmyId });
   const [terms, setTerms] = useState(() => createEmptyTerms(1));
@@ -70,7 +70,7 @@ function ContractRequestForm({ offer, buyerStateId, armies, initialArmyId = '', 
   };
 
   return (
-    <form ref={formRef} className={desk ? 'procurement-form ks-market-request' : 'procurement-form'} noValidate onSubmit={handleSubmit}>
+    <form ref={formRef} className="procurement-form ks-market-request" noValidate onSubmit={handleSubmit}>
       <ProcurementDetailHead title={offer.name} meta={`${offer.companyName} · ${categoryLabel(offer.category)}`} facts={offerFacts(offer)}
         media={<ProductArt category={offer.category} productId={offer.id} />} />
       <div className="procurement-stack market-request-work">

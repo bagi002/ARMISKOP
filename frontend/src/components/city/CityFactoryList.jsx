@@ -63,11 +63,11 @@ const COLUMNS = [
   { key: 'engineers', label: 'Inženjeri', render: (factory) => <EngineerStack engineers={factory.engineers ?? []} /> }
 ];
 
-function CityFactoryList({ factories, selectedId, onSelect, desk = false }) {
+function CityFactoryList({ factories, selectedId, onSelect }) {
   return (
     <DataTable
       label="Fabrike grada"
-      stickyHeader={desk}
+      stickyHeader
       columns={COLUMNS}
       rows={factories}
       rowKey={(factory) => String(factory.id)}

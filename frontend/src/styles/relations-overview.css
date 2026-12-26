@@ -1,9 +1,5 @@
 /* Odnosi: stanje i "ceka odgovor" na vrhu (REQ-SW-680). */
-.rel-page { min-width: 0; }
-.rel-page .ui-muted { color: var(--ui-dim); }
 /* Podvlaka taba viri 1px, pa bi overflow-x napravio i uspravnu traku. */
-.rel-page > .ui-tabs { margin-bottom: 0; }
-.rel-overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; gap: var(--ui-space-3); }
 .rel-brief, .rel-attention { min-width: 0; padding: var(--ui-space-3); }
 .rel-brief .ui-panel-head, .rel-attention .ui-panel-head { margin-bottom: var(--ui-space-2); }
 .rel-dim { color: var(--ui-dim); }
@@ -12,7 +8,7 @@
 .rel-brief-row { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: var(--ui-space-2); padding: 5px 0; border-top: 1px solid var(--ui-line); }
 .rel-brief dt { color: var(--ui-dim); font: calc(12px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em; padding-top: 2px; }
 .rel-brief dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; margin: 0; color: var(--ui-ink); font-size: 0.85rem; }
-.rel-brief dd a, .rel-detail a { color: var(--ui-gold); }
+.rel-brief dd a { color: var(--ui-gold); }
 .rel-war { color: var(--ui-red); }
 .rel-peace { color: var(--ui-green); }
 .rel-treaty-group { display: inline-flex; flex-wrap: wrap; gap: 2px 8px; width: 100%; }
@@ -32,11 +28,6 @@
 .rel-task-detail { grid-column: 1 / -1; display: grid; gap: 2px; min-width: 0; }
 .rel-calm { margin: 0; color: var(--ui-green); font: calc(13px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .rel-sent { display: grid; gap: 6px; }
-.rel-sent h4, .rel-detail-section h4 {
+.rel-sent h4 {
   margin: 0; color: var(--ui-dim); font: calc(12px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.06em;
 }
-
-.rel-plain { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.rel-embassy { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.rel-embassy .ui-button { margin-left: auto; }
-.rel-archive-side { align-content: start; }

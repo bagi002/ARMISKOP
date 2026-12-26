@@ -1,0 +1,74 @@
+# Noćna provjera grana dev i main kroz sve korake i sve testove (REQ-SW-1467).
+name: Noćna provjera
+
+on:
+  schedule:
+    - cron: '23 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nocna
+  cancel-in-progress: false
+
+jobs:
+  provjere:
+    name: ${{ matrix.grana }}
+    strategy:
+      fail-fast: false
+      matrix:
+        grana: [dev, main]
+    uses: ./.github/workflows/provjere.yml
+    with:
+      ref: ${{ matrix.grana }}
+      oznaka: noc-${{ matrix.grana }}
+      pokrivenost: true
+
+  # Samo izvještaj: propust u tuđem paketu ne znači da je igra pokvarena, pa ne obara noćnu provjeru.
+  paketi:
+    name: Bezbjednost paketa
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: dev
+          sparse-checkout: |
+            backend/package.json
+            backend/package-lock.json
+            frontend/package.json
+            frontend/package-lock.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Poznati propusti u paketima
+        run: |
+          for dio in backend frontend; do
+            npm audit --prefix "$dio" --json > "$dio-audit.json" || true
+            jq -r --arg dio "$dio" '"### \($dio): \(.metadata.vulnerabilities.total) paketa sa poznatim propustom",
+              (.vulnerabilities[] | select(.severity == "critical" or .severity == "high") | "- **\(.name)**: \(.severity)")' \
+              "$dio-audit.json" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+  ishod:
+    name: Tiket o ishodu
+    needs: provjere
+    if: always() && needs.provjere.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: ci
+      - name: Otvori, dopuni ili zatvori tiket
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISHOD: ${{ needs.provjere.result }}
+        run: ci/nocni-tiket.sh

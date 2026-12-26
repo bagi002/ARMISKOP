@@ -1328,8 +1328,7 @@ note right of CitySeed
 end note
 Backend --> User: Markeri gradova / tabele drzava i gradova (nezaposlenost, procjena prihoda)
 User -> Router: Klik na grad -> /simulations/:id/cities/:cityId
-User -> User: Zaglavlje (REQ-SW-214): boja drzave, oznake, Preimenuj / Glavni grad, traka pokazatelja;
-levo Stanovnistvo (zaposlenost, tok prethodnog poteza) + Nacionalnosti, desno Infrastruktura + Fabrike
+User -> User: Zaglavlje (REQ-SW-214): boja drzave, oznake, Preimenuj / Glavni grad, traka pokazatelja;\nlevo Stanovnistvo (zaposlenost, tok prethodnog poteza) + Nacionalnosti, desno Infrastruktura + Fabrike
 User -> Router: Brzi izbor poena (+1..+50) -> pregled novog nivoa, privlacnosti i cene
 User -> Router: Kartica fabrike: "Do nivoa L+1" (tacan XP i cijena) ili proizvoljan broj XP poena
 User -> Backend: PATCH ime / POST infrastructure {points 1-1000} / POST factories / POST factories/:id/invest {points}
@@ -1915,6 +1914,75 @@ opt izdanje je dio zadatka
   DeliveryAgent724 -> Release724 : tag i objava na spojenom commitu
 end
 
+== REQ-SW-1465: Provjere na PR-u ==
+actor "Autor PR-a" as Author1465
+participant "GitHub Actions: CI" as Ci1465
+participant "ci/plan.mjs" as Plan1465
+participant "Provjere" as Checks1465
+Author1465 -> Ci1465 : push na granu PR-a
+Ci1465 -> Plan1465 : izmjene prema origin/dev ili origin/main
+Plan1465 -> Plan1465 : graf zavisnosti -> testovi, lint, build
+alt izmijenjen ci/, .github/ ili package.json
+  Plan1465 --> Ci1465 : sve provjere
+else ostale izmjene
+  Plan1465 --> Ci1465 : samo ono na šta izmjena utiče
+end
+par
+  Ci1465 -> Checks1465 : statička analiza
+  Ci1465 -> Checks1465 : unit / integration / qa, po dijelovima
+  Ci1465 -> Checks1465 : build i proba glavnog menija u Chrome-u
+end
+Checks1465 --> Ci1465 : ishodi, napomene na linijama
+Ci1465 --> Author1465 : CI ishod
+
+== REQ-SW-1466: Gradnja dokumentacije ==
+participant "izgradi.sh" as Build1466
+participant "conf.py" as Conf1466
+participant "PlantUML" as Uml1466
+participant "sphinx-needs" as Needs1466
+Build1466 -> Conf1466 : sphinx-build -W
+Conf1466 -> Conf1466 : provjeri YAML (ID, status, refines)
+Conf1466 -> Conf1466 : podijeli PUML na cjeline po zahtjevima
+Conf1466 -> Uml1466 : cjeline koje još nisu iscrtane
+Uml1466 --> Conf1466 : SVG ili broj linije sa greškom
+Conf1466 -> Needs1466 : req, sreq, arh i test sa vezama
+Needs1466 --> Build1466 : Docs/build/html
+
+== REQ-SW-1467: Noćna provjera ==
+participant "GitHub Actions: Noćna provjera" as Nightly1467
+participant "provjere.yml" as Shared1467
+participant "GitHub Issues" as NightIssues1467
+par
+  Nightly1467 -> Shared1467 : dev, sve provjere
+  Nightly1467 -> Shared1467 : main, sve provjere
+end
+alt neka provjera je pala
+  Nightly1467 -> NightIssues1467 : otvori ili dopuni „Noćna provjera ne prolazi“
+else sve prolazi
+  Nightly1467 -> NightIssues1467 : zatvori otvoreni tiket
+end
+
+== REQ-SW-1468: Izdanje nove verzije ==
+actor "Vlasnik ili agent isporuke" as Owner1468
+participant "GitHub Actions: Izdanje" as Flow1468
+participant "provjere.yml" as Shared1468
+participant "Git: dev, main, tag" as Git1468
+participant "GitHub Release" as Release1468
+participant "GitHub Pages" as Pages1468
+alt ručno pokretanje
+  Owner1468 -> Flow1468 : minor | patch | major, proba
+else PR dev -> main sa novim VERSION
+  Owner1468 -> Git1468 : spoji PR
+  Git1468 -> Flow1468 : push na main
+end
+Flow1468 -> Flow1468 : verzija, tag ne postoji, pregled izmjena
+Flow1468 -> Shared1468 : sve provjere
+opt nije proba
+  Flow1468 -> Git1468 : verzija + spajanje (samo ručno), tag; sve ili ništa
+  Flow1468 -> Release1468 : bilješke, frontend i dokumentacija
+  Flow1468 -> Pages1468 : zamijeni folder dokumentacija/
+end
+
 == REQ-SW-639: HTML tabla (Issues + legacy MD) ==
 actor "Covek" as Human639
 participant "start.sh" as Start639
@@ -2119,7 +2187,7 @@ EduUi249 -> EduApi244 : GET engineers / engineers/:id (doprinos, projekcija)
 EduApi244 --> EduUi249 : lista + zbir + tokovi / detalj
 note right of EduTurn248 : Hronika cita simulation_engineers, simulation_universities i\nsimulation_education_turns za vesti o obrazovanju (REQ-SW-251)
 ' REQ-SW-252..254: navigacija, stranica grada u karticama, univerziteti sveta
-participant "CommandRail + Breadcrumbs" as Nav252
+participant "DeskNav + Breadcrumbs" as Nav252
 participant "SimulationCityPage" as CityPage253
 participant "useCityPageSelection (URL)" as CitySel253
 participant "SimulationUniversitiesPage" as UniWorld254
@@ -4467,16 +4535,12 @@ C593 --> P593 : :root[data-theme='pink'] mijenja tokene, sve komponente prate
 P593 -> C593 : Kretanje tastaturom po stranici drzave
 C593 --> P593 : Sekundarne oznake ostaju citljive, fokus ima vidljivu ivicu
 
-== REQ-SW-951: varijanta po ruti i lokalni fontovi ==
+== REQ-SW-951, REQ-SW-1472: jedan stil na svakoj ruti i lokalni fontovi ==
 participant "App" as A951
-participant "uiVariant" as U951
 participant "Canvas mapa" as M951
 P593 -> A951 : Otvori Moje vojske
-A951 -> U951 : applyUiVariant(pathname)
-U951 -> C593 : <html data-ui-variant="stab">
-C593 --> P593 : Stranica, modali i fioke u Stabu; Roza tema ostaje izabrana
-P593 -> A951 : Otvori Srediste ili mapu
-U951 -> C593 : <html data-ui-variant="atlas">
+A951 -> C593 : <body data-ui-style="komanda"> iz index.html
+C593 --> P593 : Komandni sto na stranici, u modalima i fiokama; izabrana paleta ostaje
 M951 -> C593 : whenMapFontReady (lokalni Source Sans 3)
 C593 --> M951 : font spreman, natpisi se crtaju ponovo
 
@@ -6077,6 +6141,7 @@ else rat i rezerva > 0
   MoveFight865 -> Security866 : republike sa napetoscu >= 0.5, nisu neprijatelj (najvise 3)
   Security866 --> MoveFight865 : po 1 jedinica u sredisnji grad, najvise pola rezerve
   MoveFight865 -> MoveFight865 : splitReserve(ostatak rezerve -> bazni grad)
+end
 
 ' REQ-SW-860..864: uskladjeno otcjepljenje republika (Issue #338)
 participant "foreign.confederation" as Foreign860
@@ -6102,6 +6167,8 @@ else nema prilike
       Coalition860 -> Coalition860 : samo ponuda secession_pact_offer (bez dogovora, lobiranja i promjene stava)
       Coalition860 -> Coalition860 : igrac prihvata -> secession_pact +5; odbija -> bez posljedica, nema nove ponude 12 poteza
     end
+  end
+end
     Coalition860 -> Coalition860 : secession_foreign_lobby +3 kod 3 strane drzave
 
 ' REQ-SW-896: priprema AI republike za nezavisnost (Issue #378)
@@ -6646,7 +6713,7 @@ participant "MultiplayerProvider" as Prov962
 participant "Backend" as Api962
 participant "GameShell" as Shell962
 P962 -> Gate962 : otvara partiju (i direktan link na vojsku, rat ili market)
-Gate962 -> Gate962 : holdUiVariant(atlas), okvir partije nije montiran
+Gate962 -> Gate962 : ulazni ekran, okvir partije nije montiran
 Prov962 -> Api962 : GET /simulations/:id
 alt podaci nisu stigli
   Gate962 --> P962 : greska + "Pokusaj ponovo"
@@ -6981,37 +7048,21 @@ Act554 --> Ui554 : vlada + appointment { remainingTurns, warning, text }
 Ui554 --> Player554 : poruka o imenovanju; postFilled=true -> u depeši ostaje samo „Pročitano“
 
 newpage Komandni sto u Odnosima (#625, REQ-SW-1284, REQ-SW-1285)
-actor "Igrač ili pregledač modula" as Player625
-participant "/dev/ui" as Preview625
-participant "uiModules" as Modules625
-database "localStorage" as Store625
+actor "Igrač" as Player625
 participant "SimulationStatePage" as State625
 participant "GameShell" as GameShell625
 participant "StateRelationsTab / RelationsWorkspace" as Workspace625
 participant "GameModal / ConfirmProvider" as Modal625
 Player625 -> State625 : otvara tab=relations sa postojećim parametrima
-State625 -> Modules625 : useUiModule(relations)
-Modules625 --> State625 : Komandni sto ili postojeći prikaz
 State625 -> Workspace625 : ista ruta, zapis države i dozvole
-alt Komandni sto
-  State625 -> GameShell625 : usePublishDeskShell(true)
-  GameShell625 --> Player625 : gornja traka sa pet ulaza
-  State625 -> Workspace625 : StyleScope postavlja data-ui-style=komanda
-  Workspace625 --> Player625 : registar, dosije i meni Još
-  opt dijalog ili potvrda
-    Workspace625 -> Modal625 : stil preko UiStyleContext / zahtjeva za potvrdu
-    Modal625 --> Player625 : portal sa data-ui-style=komanda
-  end
-else postojeći prikaz
-  GameShell625 --> Player625 : postojeći okvir
-  Workspace625 --> Player625 : postojeći sadržaj Odnosa
+GameShell625 --> Player625 : gornja traka
+State625 -> Workspace625 : StyleScope (ks-screen)
+Workspace625 --> Player625 : registar, dosije i meni Još
+opt dijalog ili potvrda
+  Workspace625 -> Modal625 : otvara prozor
+  Modal625 --> Player625 : portal, stil nasljeđuje <body data-ui-style=komanda>
 end
-opt povratak po modulu u razvoju
-  Player625 -> Preview625 : mijenja prikaz Odnosa
-  Preview625 -> Modules625 : setModuleView(relations, view)
-  Modules625 -> Store625 : armiskop.uiModules
-  note over State625, Workspace625 : Izbor prikaza ne mijenja adresu ni podatke.
-end
+note over State625, Workspace625 : Nema izbora prikaza (REQ-SW-1471, REQ-SW-1472).
 
 newpage Pet stalnih odredišta SP i običnog MP (#629, #710, REQ-SW-1292)
 actor "Igrač SP ili MP" as Player629
@@ -7032,7 +7083,7 @@ Menu629 --> Player629 : isti okvir i sačuvani kontekst
 alt posmatrač bez države
   Dest629 --> Menu629 : Država prikazuje poruku, Vojska otvara puni registar
 else sačuvani GM
-  Shell629 --> Player629 : lijevi meni i GM alati
+  Shell629 --> Player629 : gornja traka i GM alati
 end
 
 newpage Kompaktan okvir i kontekst ekrana (#860, REQ-SW-1348)
@@ -7727,11 +7778,11 @@ participant "StyleScope" as Scope1354
 participant "EntryLoadingStatus" as Loading1354
 participant "ErrorState / GamePanel" as Fallback1354
 Player1354 -> MapPage1354 : otvara /simulations/:id/map
-MapPage1354 -> Scope1354 : desk = useUiModule('map') + usePublishDeskShell(desk)
-alt !record i desk = true
+MapPage1354 -> Scope1354 : StyleScope bez izbora prikaza
+alt !record
   Scope1354 -> Loading1354 : ks-pending + data-ui-style="komanda" („Učitavanje mape…“)
 else error
-  Scope1354 -> Fallback1354 : ErrorState unutar StyleScope(active=desk, ks-pending)
+  Scope1354 -> Fallback1354 : ErrorState unutar StyleScope (ks-pending)
 else !record.map
   Scope1354 -> Fallback1354 : GamePanel (ks-map-empty) unutar StyleScope(active=desk)
 end
@@ -7816,12 +7867,20 @@ alt ništa nije izabrano
   Task1019 --> Panel1019 : cijela vojska (Stablo, Spisak) ili spisak formacija (Karta)
   Panel1019 --> Player1019 : šta se ovdje može uraditi
 else izabrane jedinice ili formacije
-  Task1019 --> Panel1019 : izbor sa tri glavne radnje i „Još“
-  Player1019 -> Panel1019 : Premjesti, Nova formacija, Zadaj prostor ili Još
+  Task1019 --> Panel1019 : izbor sa brzim radnjama prikaza i „Još“
+  Player1019 -> Panel1019 : Premjesti, Nova formacija ili Još
   Panel1019 -> Task1019 : open(posao)
   Task1019 --> Panel1019 : samo taj posao, sa povratkom na izbor
-  opt Zadaj prostor iz Stabla ili Spiska
-    View1019 -> View1019 : otvori Kartu na izboru i počni crtanje
+  alt Stablo ili Spisak (REQ-SW-1469)
+    Player1019 -> Panel1019 : U rezervni sastav, Aktiviraj, Popuni ili Modernizuj
+    Panel1019 -> Player1019 : potvrda promjene sastava
+    Panel1019 -> Batch1019 : formation | refill | upgrade
+    Player1019 -> Panel1019 : Naređenja na karti
+    Panel1019 -> View1019 : otvori Kartu na izboru
+  else Karta (REQ-SW-1470)
+    Player1019 -> Panel1019 : Kreni, Napadni ili Garnizon
+    Panel1019 --> Player1019 : šta sada treba kliknuti
+    Player1019 -> View1019 : cilj na karti ili grad iz spiska
   end
   Player1019 -> Panel1019 : potvrda
   Panel1019 -> Batch1019 : move | createFormation | area
@@ -8300,6 +8359,7 @@ alt dio učitan
 else greška učitavanja dijela
   Lazy925 --> Rec925 : ChunkLoadError
   Rec925 --> App925 : poruka i dugme „Učitaj ponovo“
+end
 
 newpage Zajednička odluka o zahtjevima republika (#887, REQ-SW-1410)
 actor "Igrač" as Player1410
@@ -8921,4 +8981,147 @@ Author882 -> Editor882 : drugi korak
 Editor882 --> Author882 : ista izabrana država
 Author882 -> Editor882 : Ctrl+S
 Editor882 -> Draft882 : isti zapis mape
+
+newpage Naziv poslije modernizacije (#1097, REQ-SW-1473)
+actor "Igrač" as Player1097
+participant "ArmyWeaponModernizeModal" as Modal1097
+participant "modernizationNames" as Names1097
+participant "Modernizacija (server)" as Server1097
+Player1097 -> Modal1097 : Modernizuj
+Modal1097 -> Names1097 : listModernizedNames(naziv, nivo)
+Names1097 --> Modal1097 : nazivi preostalih nivoa
+Modal1097 --> Player1097 : predefinisan, ranije korišćen, sadašnji ili svoj naziv
+Player1097 -> Server1097 : POST /modernize { quantity, name }
+opt zahtjev bez naziva
+  Server1097 -> Names1097 : resolveModernizedName(naziv, nivo)
+end
+Server1097 --> Player1097 : naoružanje pod novim nazivom
+
+newpage Dotjerivanje teksta novog Issue-a (#1111, REQ-SW-1474)
+actor "Vlasnik" as Owner1474
+participant "GitHub Issues" as Issues1474
+participant "Dotjeraj Issue" as Flow1474
+participant "Copilot CLI" as Copilot1474
+Owner1474 -> Issues1474 : prijava iz igre ili sa GitHub-a
+Issues1474 -> Flow1474 : issues.opened
+alt nema COPILOT_PAT ili se tekst preskače
+  Flow1474 --> Issues1474 : bez izmjene
+else
+  Flow1474 -> Copilot1474 : pravila + tekst prijave
+  Copilot1474 --> Flow1474 : JSON (naslov, problem, predlog, pitanja)
+  Flow1474 -> Flow1474 : provjera odgovora
+  Flow1474 -> Issues1474 : da li je Issue i dalje isti
+  Flow1474 -> Issues1474 : novi naslov i opis, izvorni tekst na dnu
+end
+
+newpage Karta na Središtu poslije kraja poteza (#1108, REQ-SW-1475)
+participant "Kraj poteza" as Turn1475
+participant "simulationSharedCache" as Cache1475
+participant "useMapPreview" as Hook1475
+participant "Središte" as Home1475
+Turn1475 -> Cache1475 : briše zapis mape
+Hook1475 -> Cache1475 : nema zapisa
+Hook1475 --> Home1475 : posljednja karta iste partije i sjedišta
+Hook1475 -> Cache1475 : GET /map, novi zapis
+Hook1475 --> Home1475 : nova karta
+
+newpage Poređenje ministra sa kandidatima (#1094, REQ-SW-1476)
+actor "Igrač" as Player1476
+participant "CandidatePicker" as Pick1476
+participant "governmentCabinetUi" as Ui1476
+Player1476 -> Pick1476 : Promijeni ministra
+Pick1476 -> Ui1476 : buildCandidateRows, buildHolderRow
+Ui1476 --> Pick1476 : kandidati i sadašnji nosilac u istoj skali
+Pick1476 --> Player1476 : nosilac stalno iznad liste
+
+newpage Registar članica konfederacije (#1104, REQ-SW-1477)
+actor "Igrač" as Player1477
+participant "Odnosi" as Desk1477
+participant "Registar članica" as Register1477
+participant "Dosije članice" as Dossier1477
+Player1477 -> Desk1477 : kartica Konfederacija
+Desk1477 -> Register1477 : članice, zahtjevi, boje
+Register1477 --> Player1477 : prvi je zahtjev koji ističe
+Player1477 -> Register1477 : filter, sortiranje ili red
+Register1477 -> Desk1477 : kfFilter, kfSort, kfMember u adresi
+Desk1477 -> Dossier1477 : izabrana članica
+
+newpage Preporuka budžeta republikama (#1093, REQ-SW-1478)
+actor "Igrač KF" as Kf1478
+participant "Budžet republika" as Desk1478
+participant "budget-requests API" as Api1478
+Kf1478 -> Desk1478 : jedna ili sve republike
+alt nema svoj budžet
+  Desk1478 --> Kf1478 : razlog i „Promijeni doprinos“
+else
+  Kf1478 -> Desk1478 : brzi izbor ili procenti
+  Desk1478 --> Kf1478 : razlika i zbir, ili šta nedostaje
+  Kf1478 -> Desk1478 : Pošalji
+  Desk1478 -> Api1478 : procenti, kase, poruka
+  Api1478 --> Desk1478 : poslato i preskočeno
+end
+
+newpage Usmjerenje univerziteta države (#1095, REQ-SW-1479)
+actor "Igrač" as Player1479
+participant "Usmjeri univerzitete" as Dialog1479
+participant "universityFocusService" as Service1479
+database "SQLite" as Db1479
+Player1479 -> Dialog1479 : otvori sa ekrana Narod
+Dialog1479 -> Service1479 : univerziteti, zaključavanje, smjernice KF
+Player1479 -> Dialog1479 : izbor univerziteta i vještina
+Dialog1479 -> Service1479 : universityIds, skillWeights
+alt jedan je zaključan ili nije iz ove države
+  Service1479 --> Dialog1479 : razlog, bez izmjene
+else
+  Service1479 -> Db1479 : težine svih izabranih u jednoj transakciji
+  Service1479 --> Dialog1479 : updatedCount
+end
+
+newpage Važni trenuci na grafikonu razvoja (#1098, REQ-SW-1480)
+actor "Igrač" as Player1480
+participant "StateDevelopmentCard" as Card1480
+participant "stateMilestonesService" as Service1480
+Player1480 -> Card1480 : izabere pokazatelj Infrastruktura
+Card1480 -> Service1480 : događaji države iz Hronike
+Service1480 --> Card1480 : vrsta, natpis, naslov, potez
+Card1480 -> Card1480 : natpisi rata i mira prvi, ostali gdje ima mjesta
+Player1480 -> Card1480 : pokazivač ili strelice
+Card1480 --> Player1480 : vrijednost i svi događaji tog poteza
+
+newpage Prenos između kasa (#1110, REQ-SW-1481)
+actor "Vlasnik države" as Player1481
+participant "StateMoneyDesk" as Desk1481
+participant "StateBudgetTransferForm" as Form1481
+Player1481 -> Desk1481 : Prebaci novac između kasa
+Desk1481 -> Form1481 : otvori sa izabranom kasom
+Player1481 -> Form1481 : iz kase, u kasu, iznos
+Form1481 --> Desk1481 : preneseno, osvježi kase
+
+newpage Isti perk u vladi (#1113, REQ-SW-1482)
+actor "Igrač" as Player1482
+participant "CandidatePicker" as Picker1482
+participant "governmentUi" as Ui1482
+Player1482 -> Picker1482 : otvori kandidate za funkciju
+Picker1482 -> Ui1482 : rangiraj kandidate
+Ui1482 -> Ui1482 : projekcija vlade sa kandidatom, traži isti perk kod ostalih
+Ui1482 --> Picker1482 : ko ga već daje, koliki je, šta se mijenja
+Picker1482 --> Player1482 : napomena uz kandidata
+
+newpage Tender sa posebnim modelom (#1100, REQ-SW-1483..1487)
+actor "Država" as State1485
+participant "TenderCriteria" as Form1485
+participant "tenderService" as Tender1485
+participant "tenderBidService" as Bids1485
+participant "Obračun poteza" as Turn1485
+State1485 -> Form1485 : kategorija i uslovi
+Form1485 --> State1485 : najviše moguće, granica, šta kompanije mogu
+State1485 -> Tender1485 : POST /tenders
+Tender1485 -> Tender1485 : uslov iznad apsolutnog maksimuma se odbija
+Tender1485 -> Bids1485 : ponude svih kompanija
+Bids1485 -> Bids1485 : gotov model, inače poseban model na slobodnim linijama
+Bids1485 --> State1485 : ponude ili razlog odbijanja sa vrijednostima
+State1485 -> Tender1485 : izbor ponude i avans
+Tender1485 -> Turn1485 : projekat razvoja i ugovor sa serijama
+Turn1485 -> Turn1485 : razvoj, linija čeka model, pa nalozi
+Turn1485 --> State1485 : isporuke po serijama
 @enduml

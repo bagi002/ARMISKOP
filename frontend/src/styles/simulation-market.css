@@ -3,18 +3,6 @@
   gap: 1rem;
 }
 
-.market-toolbar {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.9rem;
-  flex-wrap: wrap;
-}
-
-.market-table-wrap {
-  overflow: auto;
-}
-
 .market-table {
   width: 100%;
   border-collapse: collapse;

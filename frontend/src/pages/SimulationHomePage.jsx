@@ -1,12 +1,9 @@
 import { useParams } from 'react-router-dom';
 import EntryLoadingStatus from '../components/home/EntryLoadingStatus';
 import StyleScope from '../components/komanda/StyleScope';
-import useUiModule from '../hooks/useUiModule';
-import { usePublishDeskShell } from '../hooks/useShellStyle';
-import { resolveNavProfile } from '../utils/simulationNavigation';
 import GmHeadquarters from '../components/headquarters/GmHeadquarters';
 import PlayerHeadquarters from '../components/headquarters/PlayerHeadquarters';
-import { ErrorState, GameButton, LoadingState } from '../components/ui';
+import { ErrorState, GameButton } from '../components/ui';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import useSimulationRecord from '../hooks/useSimulationRecord';
 import { TOUR } from '../tutorial/tutorialTargets';
@@ -14,27 +11,24 @@ import { TOUR } from '../tutorial/tutorialTargets';
 // Pocetna partije je "Srediste" (REQ-SW-600, REQ-SW-954): igrac vidi svoju drzavu i zadatke, a GM stanje svijeta.
 function SimulationHomePage() {
   const { simulationId } = useParams();
-  const { usesSeats, player, mode } = useMultiplayer();
-  const desk = useUiModule('headquarters') && resolveNavProfile(mode) === 'play' && Boolean(player);
-  usePublishDeskShell(desk);
+  const { usesSeats, player } = useMultiplayer();
   const { simulation, isLoading, error, reload } = useSimulationRecord(simulationId);
 
   if (!simulation && error) {
     return (
-      <StyleScope active={desk} className={desk ? 'ks-pending' : undefined}>
+      <StyleScope className="ks-pending">
         <ErrorState title="Partija nije učitana" message={error} onRetry={reload} isRetrying={isLoading}
           action={<GameButton variant="ghost" to="/simulations">Učitaj drugu partiju</GameButton>} />
       </StyleScope>
     );
   }
-  if (!simulation) return desk ? (
-    <StyleScope className="ks-pending"><EntryLoadingStatus message="Učitavanje Središta…" /></StyleScope>
-  ) : <LoadingState message="Učitavanje središta…" />;
+  if (!simulation) return <StyleScope className="ks-pending"><EntryLoadingStatus message="Učitavanje Središta…" /></StyleScope>;
 
-  const Headquarters = usesSeats && player ? PlayerHeadquarters : GmHeadquarters;
+  const isPlayer = Boolean(usesSeats && player);
+  const Headquarters = isPlayer ? PlayerHeadquarters : GmHeadquarters;
   return (
-    <StyleScope active={desk} className={desk ? 'ks-hq' : 'hq-root'} data-tour={TOUR.hq}>
-      <Headquarters simulation={simulation} simulationId={simulationId} desk={desk} />
+    <StyleScope className={isPlayer ? 'ks-hq' : 'ks-hq-world'} data-tour={TOUR.hq}>
+      <Headquarters simulation={simulation} simulationId={simulationId} />
     </StyleScope>
   );
 }

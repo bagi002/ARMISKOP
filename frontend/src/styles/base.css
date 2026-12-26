@@ -18,7 +18,7 @@ body {
   font-family: var(--ui-font-body);
   font-variant-numeric: tabular-nums;
   color: var(--ui-ink);
-  background: radial-gradient(circle at top right, var(--ui-panel) 0%, var(--ui-bg-raised) 46%, var(--ui-bg) 100%);
+  background: var(--ks-dno);
   overflow-x: hidden;
 }
 

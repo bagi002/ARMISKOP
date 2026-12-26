@@ -1,5 +1,4 @@
 /* Nabavka: cinjenice, statusi, modal pregovora i kartice varijanti (US-UX-5, samo --ui-* tokeni, ravni uglovi). */
-.procurement-buyer-facts,
 .procurement-variant-facts {
   display: flex;
   flex-wrap: wrap;
@@ -7,7 +6,6 @@
   margin: 0;
 }
 
-.procurement-buyer-facts dt,
 .procurement-variant-facts dt {
   color: var(--ui-dim);
   font: 0.7rem var(--ui-font-mono); font-variant-numeric: tabular-nums;
@@ -15,7 +13,6 @@
   text-transform: uppercase;
 }
 
-.procurement-buyer-facts dd,
 .procurement-variant-facts dd {
   margin: var(--ui-space-1) 0 0;
   font-weight: 600;

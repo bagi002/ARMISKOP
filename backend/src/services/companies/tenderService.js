@@ -1,7 +1,6 @@
 import { all } from '../../config/database.js';
 import { OFFER_VALIDITY_TURNS } from '../../companies/companyConstants.js';
-import { recordLedger } from '../../repositories/simulationCompanyRepository.js';
-import { insertNegotiation, setNegotiationStatus } from '../../repositories/simulationProcurementNegotiationRepository.js';
+import { insertNegotiation } from '../../repositories/simulationProcurementNegotiationRepository.js';
 import {
   findTender,
   insertTender,
@@ -13,13 +12,13 @@ import {
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { conflictError, notFoundError, validationError } from '../warErrors.js';
 import { parsePositiveInteger } from '../simulationWarValidation.js';
-import { enterCategory } from './companyBoardProjects.js';
 import { loadIndustryContext } from './companyContextService.js';
 import { ensureSimulationCompanies } from './companySeedService.js';
 import { validateArmyTarget } from './procurementService.js';
-import { chargeBuyer, ensurePurchaseAllowed, signContractOffer } from './procurementSignService.js';
+import { ensurePurchaseAllowed, signContractOffer } from './procurementSignService.js';
+import { closeOtherBids } from './tenderBidClosing.js';
 import { collectTenderBids } from './tenderBidService.js';
-import { signDevelopmentTender } from './tenderContractService.js';
+import { awardDevelopmentBid } from './tenderDevelopmentService.js';
 import { parseAwardRequest, parseTenderRequest } from './tenderValidation.js';
 
 // Tenderi drzave (REQ-SW-287..289): raspisivanje sa trenutnim ponudama, izbor pobednika i otkaz.
@@ -68,47 +67,11 @@ async function createTender(simulationIdValue, payload) {
   return findTender(simulationId, tenderId);
 }
 
-async function closeOtherBids(tender, winnerId, status = 'lost') {
-  const winnerNegotiationId = tender.bids.find((entry) => entry.id === winnerId)?.negotiationId ?? null;
-  const cancelled = new Set();
-  for (const bid of tender.bids.filter((entry) => entry.id !== winnerId && entry.status === 'offered')) {
-    await updateTenderBid(bid.id, { status });
-    if (!bid.negotiationId || bid.negotiationId === winnerNegotiationId || cancelled.has(bid.negotiationId)) continue;
-    cancelled.add(bid.negotiationId);
-    await setNegotiationStatus(bid.negotiationId, 'cancelled');
-  }
-}
-
 async function awardProductBid(simulationId, tender, bid, autoAwarded) {
   const contract = await signContractOffer(simulationId, bid.negotiationId, { variantId: bid.variantId, offerVersion: 1 }, { viaTender: true });
   await withTransaction(async () => {
     await updateTenderBid(bid.id, { status: 'won' });
     await updateTender(tender.id, { status: 'awarded', awardedBidId: bid.id, contractId: contract.id, autoAwarded });
-    await closeOtherBids(tender, bid.id);
-  });
-}
-
-// Pobednik koji tek razvija model: avans i potpisan ugovor odmah, proizvodnja posle razvoja (REQ-SW-290, REQ-SW-297).
-async function awardDevelopmentBid(simulationId, tender, bid, autoAwarded) {
-  await ensurePurchaseAllowed(simulationId, tender.stateId, tender.category, tender.quantity);
-  const context = await loadIndustryContext(simulationId);
-  const company = context.companies.find((entry) => entry.id === bid.companyId);
-  if (!company) throw notFoundError('Kompanija više ne postoji.', 'company_not_found');
-  const entryCost = Number(bid.details.entryCost ?? 0);
-  if (company.cash + bid.advanceAmount + 1e-6 < entryCost) throw conflictError('Kompanija više nema dovoljno novca za razvoj ni uz avans.', 'bid_unfunded');
-  const busy = context.projects.some((entry) => entry.companyId === company.id && entry.category === tender.category && entry.status === 'active');
-  if (busy) throw conflictError('Kompanija je u međuvremenu već pokrenula ulazak u ovu kategoriju.', 'bid_changed');
-  await withTransaction(async () => {
-    const turn = context.timeline.turn;
-    await chargeBuyer(simulationId, tender.stateId, bid.advanceAmount, tender.armyId);
-    await recordLedger({ simulationId, companyId: company.id, turn, entryType: 'buyer_payment', amount: bid.advanceAmount, referenceType: 'tender', referenceId: tender.id, note: `Uplata kupca: avans za tender #${tender.id}` });
-    const projectId = await enterCategory(context, company, {
-      category: tender.category, cost: entryCost, turns: bid.details.projectTurns, entryLevel: bid.details.entryLevel,
-      sourceCategory: bid.details.sourceCategory ?? null, salvageLines: [], tenderBidId: bid.id
-    });
-    await updateTenderBid(bid.id, { status: 'won', projectId });
-    await updateTender(tender.id, { status: 'development', awardedBidId: bid.id, autoAwarded });
-    await signDevelopmentTender({ context, company, tender, bid, readyTurn: turn + Number(bid.details.projectTurns ?? 0) });
     await closeOtherBids(tender, bid.id);
   });
 }
@@ -157,4 +120,4 @@ async function getTender(simulationIdValue, tenderIdValue) {
   return tender;
 }
 
-export { awardBid, awardTender, cancelTender, closeOtherBids, createTender, currentTurn, getTender, listSimulationTenders };
+export { awardBid, awardTender, cancelTender, createTender, currentTurn, getTender, listSimulationTenders };

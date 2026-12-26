@@ -126,7 +126,7 @@
 }
 
 .map-zoom-controls button:hover {
-  background: var(--ui-green-deep);
+  background: var(--ui-surface-selected);
 }
 
 .map-frame-hint {

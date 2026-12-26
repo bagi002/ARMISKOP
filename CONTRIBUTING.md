@@ -61,7 +61,7 @@ Rules:
 3. Which agent did the work may appear **only in the PR description** — never in the branch name.
 4. Open a PR **into `dev`** (agent **creates** the PR).
 5. Agents open and merge PRs within the assigned work and update linked issues. These steps require no separate owner approval.
-6. For an assigned release, open and merge the `dev` → `main` PR, then publish the GitHub Release from a tag on the merged commit.
+6. For an assigned release, run the **Izdanje** workflow (see “Noćna provjera i izdanje”). It verifies `dev`, merges it into `main`, tags and publishes. Do not tag or publish by hand.
 7. During transition, `master` may still exist; prefer `main` / `dev`.
 
 ## Work model (Issue → PR)
@@ -73,6 +73,50 @@ Rules:
 5. **Every PR must link one or more Issues** in the PR title and/or body using GitHub closing keywords: `Fixes #N` and/or `Closes #N` (at least one). A merge into the default branch can close those issues. After a merge into `dev`, close resolved issues with a link to the merged PR when GitHub leaves them open. Do not open a PR with no linked Issue. PR title/body/commits: **Serbian**.
 6. Record the CI results. When an infrastructure problem prevents GitHub Actions from starting jobs, record the cause and the available local results, then continue. Investigate test or build failures tied to the change.
 7. Merge the validated PR, update and close resolved issues, and publish the release when it is part of the task. Use the review labels in `AGENTS.md` when recording a review.
+
+## Testovi i CI
+
+Testovi stoje po nivoima, a zajednički alati su u `backend/test/helpers`:
+
+| Folder | Šta ide tu | Komanda |
+| --- | --- | --- |
+| `backend/test/unit` | Pravila i funkcije bez baze i bez ekrana | `npm --prefix backend run test:unit` |
+| `backend/test/integration` | Servisi, API i kraj poteza nad pravom SQLite bazom | `npm --prefix backend run test:integration` |
+| `backend/test/qa` | Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst | `npm --prefix backend run test:qa` |
+
+- `npm --prefix backend test` pokreće sve, a `npm --prefix backend run test:izmjene` samo testove na koje utiče tvoja grana.
+- Statička analiza: `npm ci --prefix ci`, pa `node ci/staticka.mjs` za izmjene ili `node ci/staticka.mjs --sve`.
+- Na PR-u `CI` određuje šta izmjena dodiruje (uvozi, pročitani fajlovi, pregledani folderi) i pokreće samo te testove i te fajlove
+  u statičkoj analizi. Izmjena u `ci/`, `.github/` ili `package.json`/`package-lock.json` pokreće sve.
+- `CI ishod` je zbirna provjera. Samo nju treba označiti kao obaveznu u podešavanjima grane.
+
+## Dokumentacija (Sphinx-Needs)
+
+`Docs/sphinx` od `Docs/requirements/*.yaml`, `Docs/architecture/*.puml` i testova pravi povezanu dokumentaciju. Uređuju se samo
+ti izvori; `Docs/sphinx/_gen` i `Docs/build` nastaju pri gradnji.
+
+- Lokalno: `Docs/sphinx/izgradi.sh`, pa otvori `Docs/build/html/index.html`.
+- Test se veže za zahtjev kad u naslovu ili komentaru navede oznaku, npr. `REQ-SW-1465`.
+- Novu cjelinu u PUML fajlu počni sa `== REQ-SW-N: naslov ==` (runtime) ili `' REQ-SW-N: naslov` (block, class).
+- YAML vrijednost koja sadrži `: ` stavi pod navodnike.
+
+## Noćna provjera i izdanje
+
+- **Noćna provjera** svake noći pokreće sve provjere na `dev` i `main`. Pad otvara tiket sa oznakom `nocna-provjera`, a prolaz ga zatvara.
+- **Izdanje:** Actions → **Izdanje** → *Run workflow* → vrsta (minor, patch, major). Uključi **Proba** za sve provjere i pregled
+  izmjena bez objave. Workflow provjerava `dev`, podiže verziju, spaja `dev` u `main`, pravi tag i GitHub Release i objavljuje dokumentaciju.
+- Ako `dev` mijenja `.github/workflows`, izdanje ide kroz PR: `node ci/izdanje.mjs podigni 2.26.0` na radnoj grani, PR u `dev`,
+  pa PR `dev` → `main`. Objava se poslije spajanja pokreće sama. Isto važi kad više voliš izdanje kroz PR.
+- Bilješke nastaju iz naslova commit-a, zato naslov piši kao rečenicu za igrača i završi ga brojem tiketa: `(#123)`.
+
+## Dotjerivanje teksta Issue-a
+
+- **Dotjeraj Issue** (`.github/workflows/tiket.yml`) uz GitHub Copilot sređuje naslov i opis svakog novog Issue-a vlasnika ili saradnika.
+  Ispravlja greške, dopisuje najviše dva pitanja i čuva izvorni tekst na dnu. Kod, oznake i tip ne mijenja.
+- **Uključivanje (jednom):** napravi fine-grained token na https://github.com/settings/personal-access-tokens/new sa dozvolom **Copilot Requests**
+  i sačuvaj ga kao Actions secret `COPILOT_PAT` (Settings → Secrets and variables → Actions). Bez njega posao ne radi ništa.
+- Za stari Issue: Actions → **Dotjeraj Issue** → *Run workflow* → broj. Model se po želji bira varijablom `COPILOT_MODEL`.
+- GitHub pokreće ovaj posao samo sa `main`. Issue koji je pisao agent, predug ili već dotjeran tekst se preskače.
 
 ## PR review (agents)
 

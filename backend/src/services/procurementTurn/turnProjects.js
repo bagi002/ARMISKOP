@@ -1,3 +1,4 @@
+import { ABSOLUTE_SHARE } from '../../../../shared/weapons/weaponLimits.js';
 import { CAPACITY_RULES } from '../../companies/companyConstants.js';
 import { findFamilyEntry, pickFamily, resolvePreferredFamilyIndex, resolveVariantName, resolveVersionName, listFamilies } from '../../companies/names/nameRegistry.js';
 import { resolveDesignStats, resolveProductLevel } from '../../companies/productDesignPolicy.js';
@@ -36,13 +37,26 @@ async function resolveProjectName(context, company, project, base, techLevel) {
 function resolveDesign(project, base, techLevel) {
   if (project.projectType === 'economy') return { position: 'economy', mix: base.mix, level: resolveProductLevel(techLevel, 'economy') };
   if (project.projectType === 'specialized') return { position: base.position, mix: SPECIALIZED_MIX[base.mix] ?? 'defense', level: base.level };
+  if (project.projectType === 'special') return { position: project.details.position ?? 'premium', mix: project.details.mix ?? 'balanced', level: project.details.level };
   const position = project.details.position ?? base?.position ?? 'standard';
-  return { position, mix: base?.mix ?? 'balanced', level: resolveProductLevel(techLevel, position) };
+  return { position, mix: base?.mix ?? 'balanced', level: Math.max(resolveProductLevel(techLevel, position), isReplacement(project) ? Number(base?.level ?? 0) : 0) };
+}
+
+function isReplacement(project) {
+  return project.projectType === 'upgrade' || project.projectType === 'family';
+}
+
+// Nova verzija i porodica nisu slabije od modela koji zamjenjuju, ni kad je on radjen iznad znanja firme (REQ-SW-1486).
+function resolveLaunchStats(project, base, design) {
+  if (project.projectType === 'special') return resolveDesignStats(project.category, design.level, design.mix, { ceiling: ABSOLUTE_SHARE });
+  const stats = resolveDesignStats(project.category, design.level, design.mix);
+  if (!base || !isReplacement(project)) return stats;
+  return Object.fromEntries(Object.entries(stats).map(([key, value]) => [key, Math.max(value, Number(base[key]))]));
 }
 
 async function launchProduct(context, company, project, base, techLevel, linePoints) {
   const design = resolveDesign(project, base, techLevel);
-  const stats = resolveDesignStats(project.category, design.level, design.mix);
+  const stats = resolveLaunchStats(project, base, design);
   const naming = await resolveProjectName(context, company, project, base, techLevel);
   const draft = { category: project.category, ...stats };
   const trialUnits = resolveTrialUnits(draft, linePoints);
@@ -65,7 +79,7 @@ async function completeProject(context, company, project) {
     .reduce((sum, line) => sum + line.capacityPoints, 0);
 
   if (project.projectType === 'upgrade') updated = applyTechGain(competency, resolveUpgradeGain(competency.techLevel), context.timeline.turn);
-  if (project.projectType === 'family') updated = applyTechGain(competency, resolveFamilyGain(competency.techLevel), context.timeline.turn);
+  if (project.projectType === 'family' || project.projectType === 'special') updated = applyTechGain(competency, resolveFamilyGain(competency.techLevel), context.timeline.turn);
   if (project.projectType === 'category') {
     updated = { ...competency, techLevel: Math.max(competency.techLevel, project.details.entryLevel), peakLevel: Math.max(competency.peakLevel, project.details.entryLevel), lastActiveTurn: context.timeline.turn };
     const reference = resolveReferenceProduct(project.category);

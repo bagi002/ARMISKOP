@@ -1,4 +1,4 @@
-import { formatMoney, formatNumber, formatPercent, stateLink } from './chronicleFormat.js';
+import { formatMoney, formatPercent, stateLink } from './chronicleFormat.js';
 
 // Sabloni vesti o kreditima, poklonima, trgovini oruzjem i ulaganjima drzava (REQ-SW-278, REQ-SW-279).
 function creditDetails(p) {

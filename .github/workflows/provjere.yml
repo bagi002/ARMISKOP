@@ -1,0 +1,196 @@
+# Zajedničke provjere: koriste ih PR, noćna provjera i izdanje (REQ-SW-1465).
+name: Provjere
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Grana ili commit koji se provjerava. Prazno znači commit koji je pokrenuo workflow.
+        type: string
+        default: ''
+      osnova:
+        description: Grana ili commit prema kojem se traže izmjene. Prazno znači da se pokreće sve.
+        type: string
+        default: ''
+      oznaka:
+        description: Kratko ime u nazivima priloga, različito za svaki poziv u istom pokretanju.
+        type: string
+        default: izmjene
+      verzija:
+        description: Verzija koju dokumentacija nosi u naslovu. Prazno znači ona iz fajla VERSION.
+        type: string
+        default: ''
+      pokrivenost:
+        description: Izmjeri pokrivenost koda testovima.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  # backend/data nosi stotine MB rezervnih kopija baze koje provjerama ne trebaju.
+  SPISAK: |
+    /*
+    !/backend/data/*
+    /backend/data/.gitkeep
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      dijelovi: ${{ steps.plan.outputs.dijelovi }}
+      testovi: ${{ steps.plan.outputs.testovi }}
+      staticka: ${{ steps.plan.outputs.staticka }}
+      build: ${{ steps.plan.outputs.build }}
+      docs: ${{ steps.plan.outputs.docs }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: ${{ env.SPISAK }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Odredi šta se pokreće
+        id: plan
+        env:
+          OSNOVA: ${{ inputs.osnova }}
+        run: |
+          if [ -n "$OSNOVA" ]; then node ci/plan.mjs --base "$OSNOVA" --izlaz plan.json
+          else node ci/plan.mjs --sve --izlaz plan.json; fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plan-${{ inputs.oznaka }}
+          path: plan.json
+          retention-days: 3
+
+  staticka:
+    name: Statička analiza
+    needs: plan
+    if: needs.plan.outputs.staticka == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: ${{ env.SPISAK }}
+      - uses: ./.github/actions/priprema
+        with:
+          alati: 'true'
+      - uses: actions/download-artifact@v8
+        with:
+          name: plan-${{ inputs.oznaka }}
+      - name: Provjere alata za CI
+        run: npm test --prefix ci
+      - name: ESLint, shellcheck, ruff, actionlint i nivoi testova
+        run: node ci/staticka.mjs --plan plan.json
+
+  testovi:
+    name: Testovi ${{ matrix.dio.level }} ${{ matrix.dio.part }}/${{ matrix.dio.total }}
+    needs: plan
+    if: needs.plan.outputs.testovi == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        dio: ${{ fromJSON(needs.plan.outputs.dijelovi) }}
+    env:
+      NIVO: ${{ matrix.dio.level }}
+      DIO: ${{ matrix.dio.part }}/${{ matrix.dio.total }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: ${{ env.SPISAK }}
+      - uses: ./.github/actions/priprema
+      - uses: actions/download-artifact@v8
+        with:
+          name: plan-${{ inputs.oznaka }}
+      - name: Pokreni testove
+        env:
+          POKRIVENOST: ${{ inputs.pokrivenost }}
+        run: |
+          opcije=(--plan plan.json --dio "$DIO" --izvjestaj junit.xml)
+          if [ "$POKRIVENOST" = "true" ]; then opcije+=(--pokrivenost); fi
+          node ci/testovi.mjs "$NIVO" "${opcije[@]}"
+      - name: Upiši pokrivenost u sažetak
+        if: inputs.pokrivenost
+        run: |
+          { echo "### Pokrivenost: $NIVO $DIO"; echo '```'; cat pokrivenost.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: testovi-${{ inputs.oznaka }}-${{ matrix.dio.level }}-${{ matrix.dio.part }}
+          path: |
+            junit.xml
+            pokrivenost.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+  build:
+    name: Build i proba pokretanja
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: ${{ env.SPISAK }}
+      - uses: ./.github/actions/priprema
+      - name: Izgradi igru
+        run: npm run build --prefix frontend
+      - name: Pokreni izgrađenu igru i otvori glavni meni
+        run: node ci/proba.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: igra-${{ inputs.oznaka }}
+          path: frontend/dist
+          retention-days: 7
+
+  dokumentacija:
+    name: Dokumentacija
+    needs: plan
+    if: needs.plan.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: ${{ env.SPISAK }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: PlantUML i već iscrtani dijagrami
+        uses: actions/cache@v5
+        with:
+          path: |
+            Docs/sphinx/_alati/plantuml.jar
+            Docs/sphinx/_gen/arhitektura/slike
+          key: dijagrami-${{ hashFiles('Docs/sphinx/izgradi.sh', 'Docs/sphinx/izvori/**', 'Docs/architecture/*.puml') }}
+          restore-keys: dijagrami-
+      - name: Graphviz
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq graphviz
+      - name: Izgradi Sphinx-Needs dokumentaciju
+        env:
+          ARMISKOP_VERZIJA: ${{ inputs.verzija }}
+        run: Docs/sphinx/izgradi.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dokumentacija-${{ inputs.oznaka }}
+          path: Docs/build/html
+          retention-days: 7

@@ -58,40 +58,22 @@
   border-color: color-mix(in srgb, var(--ui-red) 45%, transparent);
 }
 
-.state-stats-bar {
-  display: flex;
-  height: 8px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ui-dim) 22%, transparent);
-}
-
-.state-stats-bar-part {
-  height: 100%;
-}
-
-.state-stats-bar-part.employed,
-.state-stats-dot.tax,
-.state-stats-bar-part.tax {
+.state-stats-dot.tax {
   background: var(--ui-green);
 }
 
-.state-stats-bar-part.territory,
 .state-stats-dot.territory {
   background: var(--ui-blue);
 }
 
-.state-stats-bar-part.factory,
 .state-stats-dot.factory {
   background: var(--ui-gold);
 }
 
-.state-stats-bar-part.diaspora,
 .state-stats-dot.diaspora {
   background: var(--ui-red);
 }
 
-.state-stats-bar-part.confederation,
 .state-stats-dot.confederation {
   background: var(--ui-purple);
 }

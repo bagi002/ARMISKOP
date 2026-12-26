@@ -6,27 +6,21 @@ import { requestOpenDispatch } from '../../utils/dispatchUi';
 import { buildStateAlerts } from '../../utils/stateAlertsUi';
 import { buildCommandQueue } from '../../utils/stateCommandUi';
 import { resolveSettlement } from '../../utils/stateEconomyViewUi';
-import { resolveStateColor } from '../../utils/stateOverviewUi';
 import { buildStateStanding } from '../../utils/stateStandingUi';
 import { buildStateTrends } from '../../utils/stateTrendsUi';
 import StateOverviewDesk from './StateOverviewDesk';
 import ConfederationTakeoverPanel from './ConfederationTakeoverPanel';
 import DissolutionChoicePanel from './DissolutionChoicePanel';
-import StateActionQueue from './overview/StateActionQueue';
-import StateSettlementCard from './overview/StateSettlementCard';
-import StateStandingCard from './overview/StateStandingCard';
-import StateTerritoryCard from './overview/StateTerritoryCard';
-import StateTrendTiles from './overview/StateTrendTiles';
 
 // Pregled "Moje države" (REQ-SW-622, REQ-SW-956): odluke koje čekaju i upozorenja, novac ovog obračuna, sažetak
-// države (pet pokazatelja sa trendom), grafikon razvoja (stari prikaz: mini mapa) i ratovi i odnosi; svaka cjelina vodi do svoje sekcije.
-function StateOverviewTab({ simulationId, record, finances, statistics, summary = null, summaryError = '', summaryLoading = false, isMine = false, onOpenSection, desk = false }) {
+// države (pet pokazatelja sa trendom), grafikon razvoja i ratovi i odnosi; svaka cjelina vodi do svoje sekcije.
+function StateOverviewTab({ simulationId, record, finances, statistics, summary = null, summaryError = '', summaryLoading = false, isMine = false, onOpenSection }) {
   const multiplayer = useMultiplayer();
   const navigate = useNavigate();
   const { state, education } = record;
   const overview = useStateOverviewData(simulationId, state.id, state.budget);
   const settlement = finances.record ? resolveSettlement(finances.record) : null;
-  const sharedSummary = desk && summary?.stateIds?.length > 1;
+  const sharedSummary = summary?.stateIds?.length > 1;
   const trends = useMemo(() => buildStateTrends({ statistics, record }), [statistics, record]);
   const alerts = buildStateAlerts(state, education, { populationChange: trends.find(({ key }) => key === 'population')?.delta });
   const queue = buildCommandQueue({ summary: isMine && !sharedSummary ? summary : null, alerts, settlement, simulationId });
@@ -49,7 +43,7 @@ function StateOverviewTab({ simulationId, record, finances, statistics, summary 
   const takeoverRecord = summary?.confederationTakeover;
   const hasTakeoverMembers = Boolean(takeoverRecord?.available && takeoverRecord.members?.length);
   const hasScopedTakeover = hasTakeoverMembers && Number(takeoverRecord.confederationStateId) === Number(state.id);
-  const confederationTakeover = isMine && hasTakeoverMembers && (!desk || hasScopedTakeover)
+  const confederationTakeover = isMine && hasScopedTakeover
     ? <ConfederationTakeoverPanel simulationId={simulationId} takeover={takeoverRecord} onDone={onTakeover} /> : null;
   // Poslije mirnog raspuštanja KF (REQ-SW-1319) izbor je na stranici države koju igrač sada vodi.
   const dissolutionChoice = summary?.dissolutionChoice;
@@ -66,25 +60,13 @@ function StateOverviewTab({ simulationId, record, finances, statistics, summary 
   };
   const moneyProps = { finances, settlement, onOpenSection };
   const standingProps = { standing, isLoading: !standing && (overview.wars === undefined || overview.relations === undefined), onOpenSection };
-  const territoryProps = { simulationId, mapRecord: overview.map, state, stateColor: resolveStateColor(state) };
-  if (desk) return <StateOverviewDesk
+  return <StateOverviewDesk
     queueProps={{
       ...queueProps, loading: isMine && summaryLoading,
       playerItems: sharedSummary ? buildCommandQueue({ summary, simulationId }) : []
     }}
     takeover={dissolutionPanel} footer={confederationTakeover} moneyProps={moneyProps} standingProps={standingProps}
     developmentProps={{ simulationId, record, statistics, mapRecord: overview.map }} trends={trends} onOpenSection={onOpenSection} />;
-
-  return (
-    <div className="so-grid">
-      <StateActionQueue {...queueProps}>{dissolutionPanel}</StateActionQueue>
-      <StateSettlementCard {...moneyProps} />
-      <StateTrendTiles trends={trends} onOpenSection={onOpenSection} />
-      <StateTerritoryCard {...territoryProps} />
-      <StateStandingCard {...standingProps} />
-      {confederationTakeover}
-    </div>
-  );
 }
 
 export default StateOverviewTab;

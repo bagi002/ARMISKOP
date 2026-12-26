@@ -57,7 +57,7 @@ function ArmyContractsDesk({ simulationId, simulation, army, armyContracts, grou
         </section>
         <div className="ks-contracts-side">
           {selected ? (
-            <ArmyProcurementDetail desk contract={selected} timeline={timeline} groupName={groupNameById?.get(selected.groupId)} onClose={() => select(scope)}
+            <ArmyProcurementDetail contract={selected} timeline={timeline} groupName={groupNameById?.get(selected.groupId)} onClose={() => select(scope)}
               actions={actions} allocation={{ simulationId, groups: army.groups, onDone: reload }} />
           ) : (
             <>

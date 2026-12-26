@@ -1,6 +1,6 @@
 /* Indeks znanja na kartici "Obrazovanje" (REQ-SW-261, REQ-SW-630): StatTile + SVG skala. */
 .state-knowledge {
-  --knowledge-tone: var(--ui-green-deep);
+  --knowledge-tone: var(--ui-line-strong);
   display: grid;
   gap: 0.6rem;
   padding: 0.8rem 0.9rem;
@@ -55,7 +55,7 @@
   color: var(--ui-dim);
 }
 
-.knowledge-split .ui-segment-value.university { fill: var(--ui-green-deep); }
+.knowledge-split .ui-segment-value.university { fill: var(--ui-line-strong); }
 .knowledge-split .ui-segment-value.engineer { fill: var(--ui-blue); }
 
 .knowledge-sources {
@@ -75,7 +75,7 @@
   font-size: 0.8rem;
 }
 
-.knowledge-source-dot { width: 0.6rem; height: 0.6rem; background: var(--ui-green-deep); }
+.knowledge-source-dot { width: 0.6rem; height: 0.6rem; background: var(--ui-line-strong); }
 .knowledge-source.engineer .knowledge-source-dot { background: var(--ui-blue); }
 .knowledge-source-name b { color: var(--ui-ink); }
 .knowledge-source-meta { color: var(--ui-dim); font-size: 0.74rem; }

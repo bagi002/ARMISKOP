@@ -6,7 +6,7 @@ import { EmptyState, ErrorState, GameModal, LoadingState } from '../ui';
 import { adjacentEditions } from '../../utils/chronicleArchiveUi';
 
 // Izdanje iz arhive se lista kao i poslije poteza (REQ-SW-1379), u panelu ili preko cijelog ekrana.
-function ChronicleReaderPanel({ archive, simulationId, isFiltered, requestedTurn, desk, onSelect, focusArchive, readerRef }) {
+function ChronicleReaderPanel({ archive, simulationId, isFiltered, requestedTurn, onSelect, focusArchive, readerRef }) {
   const { editions, edition, selectedTurn, editionError } = archive;
   const { newer, older } = adjacentEditions(editions, selectedTurn);
   const [isFullScreen, setFullScreen] = useState(false);
@@ -14,15 +14,14 @@ function ChronicleReaderPanel({ archive, simulationId, isFiltered, requestedTurn
   const closeFullScreen = () => setFullScreen(false);
 
   return (
-    <section className={`chronicle-reader${desk ? ' ks-plate is-fill ks-chronicle-reader' : ''}`} aria-label="Izdanje hronike"
+    <section className="chronicle-reader ks-plate is-fill ks-chronicle-reader" aria-label="Izdanje hronike"
       aria-busy={selectedTurn !== null && !edition && !editionError}>
       {selectedTurn !== null ? (
-        <ChronicleReaderBar edition={edition} selectedTurn={selectedTurn} newer={newer} older={older} onSelect={onSelect}
-          desk={desk} onRead={isReadable ? () => readerRef.current?.focus() : undefined} onFullScreen={isReadable ? () => setFullScreen(true) : undefined}
+        <ChronicleReaderBar edition={edition} selectedTurn={selectedTurn} newer={newer} older={older} onSelect={onSelect} onRead={isReadable ? () => readerRef.current?.focus() : undefined} onFullScreen={isReadable ? () => setFullScreen(true) : undefined}
           onArchive={focusArchive} followFilters={requestedTurn !== null ? () => onSelect(null) : undefined} />
       ) : null}
       {archive.isOutsideFilter ? (
-        <ChronicleOutsideFilterNote desk={desk} turnNumber={selectedTurn} firstTurn={editions[0]?.turnNumber ?? null} onSelect={onSelect} />
+        <ChronicleOutsideFilterNote turnNumber={selectedTurn} firstTurn={editions[0]?.turnNumber ?? null} onSelect={onSelect} />
       ) : null}
       {isReadable ? <NewspaperReader key={edition.turnNumber} edition={edition} simulationId={simulationId} readerRef={readerRef} /> : (
         <div ref={readerRef} className="chronicle-reader-state" role="region" aria-label="Novinski sadržaj" tabIndex={0}>

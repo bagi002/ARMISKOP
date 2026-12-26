@@ -4,9 +4,6 @@ import { useMultiplayer } from '../../context/MultiplayerContext';
 import { DeskContextProvider } from '../../context/DeskContextSlot';
 import { TurnReplayProvider } from '../../context/TurnReplayContext';
 import { TurnReportProvider } from '../../context/TurnReportContext';
-import { UiStyleProvider } from '../../context/UiStyleContext';
-import useUiModule from '../../hooks/useUiModule';
-import { useDeskShell } from '../../hooks/useShellStyle';
 import useShellKeyboard from '../../hooks/useShellKeyboard';
 import useActiveState from '../../hooks/useActiveState';
 import { useQuickSearchToggle, useRememberPlace } from '../../hooks/useQuickSearch';
@@ -23,28 +20,9 @@ import { buildPlayDestinations, resolvePlayDeskLocation, resolvePlayDeskNote } f
 import { resolveNavProfile } from '../../utils/simulationNavigation';
 import { buildUnDispatches } from '../../utils/unDeskUi';
 import QuickSearch from '../search/QuickSearch';
-import CommandRail from './CommandRail';
 import GameHud from './GameHud';
 import PauseMenu from './PauseMenu';
 import TurnFlowLayers from './TurnFlowLayers';
-
-const RAIL_STORAGE_KEY = 'armiskop:rail-collapsed';
-
-function readCollapsed() {
-  try {
-    return globalThis.localStorage?.getItem(RAIL_STORAGE_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function storeCollapsed(value) {
-  try {
-    globalThis.localStorage?.setItem(RAIL_STORAGE_KEY, value ? '1' : '0');
-  } catch {
-    // Traka radi i bez pamcenja.
-  }
-}
 
 function focusContent(event) {
   event.preventDefault();
@@ -64,12 +42,7 @@ function GameShell({ simulationId, children, overlay }) {
   const [pauseContext, setPauseContext] = useState(null);
   const [pauseScreen, setPauseScreen] = useState('main');
   const pauseOpener = useRef(null);
-  const [isRailOpen, setRailOpen] = useState(false);
-  const [isCollapsed, setCollapsed] = useState(readCollapsed);
-  const publishedDesk = useDeskShell();
   const [contextSlot, setContextSlot] = useState(null);
-  const stateDesk = useUiModule('state');
-  const unDesk = useUiModule('un');
   const loadedId = simulation?.id;
   const loadedMode = simulation?.mode;
 
@@ -91,24 +64,10 @@ function GameShell({ simulationId, children, overlay }) {
     setPauseContext(null);
   }, []);
   const turnFlow = useTurnFlow(simulationId, multiplayer, { simulation, replace, isTutorial: tutorial.isActive });
-  const toggleCollapsed = () => setCollapsed((value) => {
-    storeCollapsed(!value);
-    return !value;
-  });
-
-  const ensureRailExpanded = useCallback(() => {
-    setCollapsed(false);
-    storeCollapsed(false);
-    setRailOpen(true);
-  }, []);
-  useEffect(() => {
-    tutorial.registerRailExpand?.(ensureRailExpanded);
-  }, [ensureRailExpanded, tutorial.registerRailExpand]);
 
   const { activeState, orderedStates } = useActiveState(simulationId, pathname, multiplayer.ownedStates);
   const navProfile = resolveNavProfile(multiplayer.mode);
   const play = navProfile === 'play';
-  const desk = play || publishedDesk;
   const { entry: deskEntry, destinationKey: deskDestinationKey } = play
     ? resolvePlayDeskLocation(pathname, search, { ownsState: multiplayer.ownsState, activeStateId: activeState?.id })
     : {};
@@ -117,7 +76,7 @@ function GameShell({ simulationId, children, overlay }) {
   const singleArmyId = play && !multiplayer.isLoading && simulation
     ? resolveSingleArmyId(simulation.armies, { activeStateId: activeState?.id, ownsState: multiplayer.ownsState })
     : null;
-  const stateTab = play && ((stateDesk && deskEntry === 'state') || deskDestinationKey === 'defense')
+  const stateTab = play && (deskEntry === 'state' || deskDestinationKey === 'defense')
     && pathname.startsWith(`/simulations/${simulationId}/states/`) ? new URLSearchParams(search).get('tab') : undefined;
   useShellKeyboard(simulationId, {
     isPaused: isPaused || tutorial.isActive,
@@ -126,31 +85,26 @@ function GameShell({ simulationId, children, overlay }) {
     navProfile
   });
   useEffect(() => {
-    setRailOpen(false);
     setPaused(false);
     setPauseContext(null);
   }, [pathname]);
 
   const resumeIndex = isPaused ? tutorial.resumeIndex() : null;
   const activeKey = resolveActiveNavKey(pathname, search, { navProfile, ownsState: multiplayer.ownsState, ownsArmy: multiplayer.ownsArmy });
-  // Portali okvira koriste stalni meni, a portali sadržaja stil aktivnog modula (REQ-SW-1285, REQ-SW-1292).
   return (
-    <TurnReplayProvider value={turnFlow.replay.controls}><TurnReportProvider value={turnFlow.report.controls}><UiStyleProvider value={desk ? 'komanda' : null}>
-      <div className={`gs-root${isCollapsed ? ' rail-collapsed' : ''}${desk ? ' is-desk' : ''}`} data-tour={TOUR.shell}>
-        <a href="#gs-content" className="gs-skip ui-button variant-primary" onClick={focusContent}>Preskoči na sadržaj</a>
+    <TurnReplayProvider value={turnFlow.replay.controls}><TurnReportProvider value={turnFlow.report.controls}>
+      <div className="gs-root is-desk" data-tour={TOUR.shell}>
+        <a href="#gs-content" className="gs-skip ui-button" onClick={focusContent}>Preskoči na sadržaj</a>
         <GameHud
           summary={summarizeHud(simulation, { ...multiplayer, activeStateId: activeState?.id })}
           loadFailed={loadFailed}
           connectionError={multiplayer.connectionError}
           stateSlot={buildStateSlot({ simulationId, multiplayer, activeState, states: simulation?.states, stateTab })}
           simulationId={simulationId}
-          unDecisions={unDesk && !multiplayer.isLoading && String(loadedId) === String(simulationId)
+          unDecisions={!multiplayer.isLoading && String(loadedId) === String(simulationId)
             ? buildUnDispatches(simulation.unOrganization, multiplayer.ownsState) : []}
           onAdvanced={turnFlow.onAdvanced}
           onPause={openPause}
-          onToggleRail={() => setRailOpen((open) => !open)}
-          isRailOpen={isRailOpen}
-          desk={desk}
           navProfile={navProfile}
           ownedStates={orderedStates}
           activeKey={activeKey}
@@ -164,21 +118,9 @@ function GameShell({ simulationId, children, overlay }) {
           onSearch={quickSearch.open}
         />
         <div className="gs-body">
-          {/* Komandni sto ima meni u gornjoj traci; sva odredišta lijevog menija su u DeskNav (REQ-SW-1285). */}
-          {desk ? null : <CommandRail
-            simulationId={simulationId}
-            navProfile={navProfile}
-            ownedStates={orderedStates}
-            activeKey={activeKey}
-            isCollapsed={isCollapsed}
-            onToggleCollapsed={toggleCollapsed}
-            isOpen={isRailOpen}
-            onPause={openPause}
-          />}
-          {isRailOpen && !desk ? <button type="button" className="gs-rail-scrim" aria-label="Zatvori komandni meni" onClick={() => setRailOpen(false)} /> : null}
           <main id="gs-content" className="gs-content" tabIndex={-1} key={turnFlow.contentKey} data-tour={TOUR.content}>
             <DeskContextProvider value={contextSlot}>
-              <UiStyleProvider value={publishedDesk ? 'komanda' : null}>{children}</UiStyleProvider>
+              {children}
             </DeskContextProvider>
           </main>
         </div>
@@ -189,7 +131,7 @@ function GameShell({ simulationId, children, overlay }) {
           simulation={simulation} activeStateId={activeState?.id} isPlay={play} />
         <TurnFlowLayers simulationId={simulationId} turnNumber={simulation?.turnNumber} flow={turnFlow} />
       </div>
-    </UiStyleProvider></TurnReportProvider></TurnReplayProvider>
+    </TurnReportProvider></TurnReplayProvider>
   );
 }
 

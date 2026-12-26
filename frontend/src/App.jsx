@@ -1,5 +1,5 @@
-import { Suspense, useLayoutEffect } from 'react';
-import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { Suspense } from 'react';
+import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import AppLayout from './layout/AppLayout';
 import HomePage from './pages/HomePage';
 import MyStateRedirect from './components/multiplayer/MyStateRedirect';
@@ -31,7 +31,6 @@ import {
   SimulationWarsPage,
   UiKitPage
 } from './utils/lazyRoutes';
-import { applyUiVariant } from './utils/uiVariant';
 
 function LegacyEconomyRedirect() {
   const { simulationId } = useParams();
@@ -39,10 +38,6 @@ function LegacyEconomyRedirect() {
 }
 
 function App() {
-  const { pathname } = useLocation();
-  // Varijanta Atlas/Stab na korijenu stranice, pa je dijele i portali (modali, fioke, pauza; REQ-SW-951).
-  useLayoutEffect(() => { applyUiVariant(pathname); }, [pathname]);
-
   return (
     <Suspense fallback={<RouteLoadingFallback />}>
       <Routes>

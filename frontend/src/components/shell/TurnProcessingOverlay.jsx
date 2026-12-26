@@ -1,6 +1,5 @@
 import { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useUiStyle } from '../../context/UiStyleContext';
 import useTurnDialogFocus from '../../hooks/useTurnDialogFocus';
 import { playSound } from '../../utils/gameSound';
 import { LONG_TURN_MS, LONG_TURN_TEXT, TURN_PHASES, describeDecisionStep } from '../../utils/turnProcessingUi';
@@ -62,7 +61,7 @@ function TurnProcessingScreen({ turnNumber, phase, step } = {}) {
   const id = useId();
   const activeIndex = TURN_PHASES.findIndex(({ key }) => key === phase);
   return (
-    <div ref={dialogRef} className="gs-turn-processing" data-ui-style={useUiStyle() ?? undefined} role="dialog" aria-modal="true" data-turn-dialog="" tabIndex={-1}
+    <div ref={dialogRef} className="gs-turn-processing" data-ui-style="komanda" role="dialog" aria-modal="true" data-turn-dialog="" tabIndex={-1}
       aria-labelledby={`${id}-title`} aria-describedby={`${id}-text`}>
       <TurnFlyover />
       <div className="gs-turn-processing-scene">

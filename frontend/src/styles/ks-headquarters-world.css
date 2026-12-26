@@ -1,0 +1,34 @@
+/* Središte GM partije na Komandnom stolu (REQ-SW-1472): stanje svijeta gore, vijesti i top liste lijevo, mapa desno. */
+.ks-hq-world {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 16px;
+  overflow: hidden;
+}
+.ks-hq-world .hq-columns { align-items: stretch; gap: 14px; min-height: 0; }
+.ks-hq-world .hq-column { grid-template-rows: minmax(0, 1fr); gap: 14px; min-height: 0; }
+.ks-hq-world .hq-column:first-child { align-content: start; grid-template-rows: auto auto; overflow: auto; }
+.ks-hq-world .hq-head .ui-title,
+.ks-hq-world :is(.hq-panel-head, .ui-panel-head) .ui-title { color: var(--ks-tekst); font-family: var(--ks-naslovi); font-weight: 700; }
+.ks-hq-world .hq-head .ui-title { font-size: calc(39px * var(--ks-slovo)); line-height: 1.05; }
+.ks-hq-world .hq-panel-head .ui-title { font-size: calc(28px * var(--ks-slovo)); line-height: 1.08; }
+.ks-hq-world .ui-panel {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--ks-crna);
+  background: linear-gradient(var(--ks-plocha-vrh), var(--ks-okvir) 120px);
+  box-shadow: var(--ks-dubina-plocha);
+}
+.ks-hq-world .hq-map { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.ks-hq-world .hq-map > .ui-view { display: grid; min-height: 0; }
+.ks-hq-world .hq-map .so-minimap {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  border: 1px solid var(--ks-crna);
+  border-radius: var(--ks-oblina);
+  background: var(--ks-udubljeno);
+  box-shadow: var(--ks-dubina-udubljeno);
+}

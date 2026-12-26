@@ -7,16 +7,12 @@ import useStateFinances from '../hooks/useStateFinances';
 import useStateStatistics from '../hooks/useStateStatistics';
 import useStateSectionKeys from '../hooks/useStateSectionKeys';
 import useStateManageActions from '../hooks/useStateManageActions';
-import useUiModule from '../hooks/useUiModule';
-import { usePublishDeskShell } from '../hooks/useShellStyle';
 import useHeadquarters from '../hooks/useHeadquarters';
 import useActionToasts from '../hooks/useActionToasts';
 import { StyleScope } from '../components/komanda';
 import StateEditorDialog from '../components/StateEditorDialog';
 import ConvertToConfederationModal from '../components/confederation/ConvertToConfederationModal';
-import StateCommandHeader from '../components/state/StateCommandHeader';
 import StateDeskBar from '../components/state/StateDeskBar';
-import StateSectionNav from '../components/state/StateSectionNav';
 import StateSectionView from '../components/state/StateSectionView';
 import DiplomaticStateView from '../components/state/DiplomaticStateView';
 import { useMultiplayer } from '../context/MultiplayerContext';
@@ -33,7 +29,7 @@ import { resolveSettlement } from '../utils/stateEconomyViewUi';
 import { buildCommandTiles, findStateSeries, resolveMetricTrend } from '../utils/stateCommandHeaderUi';
 import { LEGACY_SECTION_ALIASES, buildStateSections, findSection, groupStateSections, resolveActiveSection } from '../utils/stateSectionsUi';
 import { resolveNavProfile } from '../utils/simulationNavigation';
-import { STATE_DESK_TABS, stateDeskSwitchPath, TERRITORY_TABS } from '../utils/stateDeskUi';
+import { stateDeskSwitchPath, TERRITORY_TABS } from '../utils/stateDeskUi';
 import { ErrorState, GameButton, LoadingState } from '../components/ui';
 
 const NO_SECTIONS = Object.freeze([]);
@@ -74,25 +70,15 @@ function SimulationStatePage() {
   const requested = LEGACY_SECTION_ALIASES[requestedTab] ?? requestedTab;
   const activeKey = resolveActiveSection(requested === 'defense' ? 'armies' : requested, sections);
   const deskKey = record ? activeKey : requested ?? 'overview';
-  const stateModule = useUiModule('state');
-  const relationsModule = useUiModule('relations');
-  const economyModule = useUiModule('economy');
-  const defenseModule = useUiModule('defense');
-  const governmentModule = useUiModule('government');
   const isPlay = resolveNavProfile(multiplayer.mode) === 'play';
   const ownPlayState = isMine && isPlay;
-  const stateDesk = stateModule && ownPlayState && STATE_DESK_TABS.includes(deskKey);
-  const economyDesk = economyModule && isPlay && (isMine || isMemberViewer) && deskKey === 'economy';
-  const canOpenDefense = defenseModule && (isMine || multiplayer.canUseGmTools) && !record?.state?.isUnEntity;
+  const canOpenDefense = (isMine || multiplayer.canUseGmTools) && !record?.state?.isUnEntity;
   const defenseDesk = canOpenDefense && requested === 'defense';
-  const governmentDesk = governmentModule && (isMine || multiplayer.canUseGmTools) && deskKey === 'government';
   // Stara kartica Vojska svoje države u SP/MP vodi na Odbranu → Budžeti vojski (REQ-SW-1320, Issue #787); GM je zadržava.
   const legacyArmies = Boolean(record) && canOpenDefense && ownPlayState && requestedTab === 'armies';
   useEffect(() => {
     if (legacyArmies) setSearchParams((current) => legacyArmiesSearch(current), { replace: true });
   }, [legacyArmies, setSearchParams]);
-  const desk = stateDesk || economyDesk || defenseDesk || governmentDesk || (relationsModule && deskKey === 'relations');
-  usePublishDeskShell(desk);
   // params: dodatni parametri sekcije (npr. { view: 'budgets' } za Ekonomija -> Budzeti, REQ-SW-622).
   const selectSection = useCallback((key, params = undefined) => {
     const target = LEGACY_SECTION_ALIASES[key] ?? key;
@@ -111,7 +97,7 @@ function SimulationStatePage() {
   // Greška prvog učitavanja: ponovni pokušaj i povratak odakle je igrač došao (mapa ili spisak država).
   if (loadError && !record) {
     return (
-      <StyleScope active={desk} className="ks-pending">
+      <StyleScope className="ks-pending">
         <ErrorState title="Država nije dostupna" message={loadError} onRetry={reload} isRetrying={isLoading}
           action={<GameButton variant="ghost" to={mapReturnTo ?? directoryReturnTo ?? `/simulations/${simulationId}/states`}>
             {mapReturnTo ? 'Nazad na mapu' : directoryBackLabel}
@@ -119,7 +105,7 @@ function SimulationStatePage() {
       </StyleScope>
     );
   }
-  if (!record) return <StyleScope active={desk} className="ks-pending"><LoadingState message="Učitavanje države…" /></StyleScope>;
+  if (!record) return <StyleScope className="ks-pending"><LoadingState message="Učitavanje države…" /></StyleScope>;
 
   const { state } = record;
   const series = findStateSeries(statistics, stateId);
@@ -130,7 +116,7 @@ function SimulationStatePage() {
   const defenseLink = canOpenDefense
     ? defenseDeskHref(simulationId, stateId, `/simulations/${simulationId}/states/${stateId}?${searchParams}`) : null;
   const ownedLinks = isMine ? buildOwnedStateLinks(multiplayer.ownedStates, stateId, simulationId) : [];
-  const scopedLinks = desk ? ownedLinks.map((link) => ({ ...link, to: stateDeskSwitchPath(link.to, defenseDesk ? 'defense' : deskKey) })) : ownedLinks;
+  const scopedLinks = ownedLinks.map((link) => ({ ...link, to: stateDeskSwitchPath(link.to, defenseDesk ? 'defense' : deskKey) }));
   const header = {
     simulationId, state, isMine, memberViewer: isMemberViewer, mapReturnTo, directoryReturnTo, directoryBackLabel, tiles,
     ownedLinks: scopedLinks,
@@ -141,14 +127,13 @@ function SimulationStatePage() {
 
   return (
     <ConfederationViewProvider confederationId={state.isConfederation ? state.id : null}>
-      <StyleScope active={desk} className={`sc-page state-page state-command${desk ? ' ks-state-desk' : ''}`} style={{ '--state-color': resolveStateColor(state) }} data-tour="page-state">
-        {desk ? <StateDeskBar header={header} sectionsInHud={ownPlayState} tour={ownPlayState ? undefined : 'page-state-rail'} groups={groups} activeKey={activeKey} onSelect={selectSection} /> : <StateCommandHeader {...header} />}
-        {desk && loadError ? <ErrorState compact title="Prikazani su posljednji dostupni podaci" message={loadError} onRetry={reload} isRetrying={isLoading} /> : null}
+      <StyleScope className="sc-page state-page state-command ks-state-desk" style={{ '--state-color': resolveStateColor(state) }} data-tour="page-state">
+        <StateDeskBar header={header} sectionsInHud={ownPlayState} tour={ownPlayState ? undefined : 'page-state-rail'} groups={groups} activeKey={activeKey} onSelect={selectSection} />
+        {loadError ? <ErrorState compact title="Prikazani su posljednji dostupni podaci" message={loadError} onRetry={reload} isRetrying={isLoading} /> : null}
         {editor.openError ? <ErrorState compact title="Uređivanje nije dostupno" message={editor.openError} /> : null}
         {/* Clanica ne gradi ambasadu u KF (REQ-SW-659); EmbassyCard se ne nudi na pregledu roditeljske KF. */}
-        {desk ? null : <StateSectionNav groups={groups} activeKey={activeKey} onSelect={selectSection} data-tour={ownPlayState ? undefined : 'page-state-rail'} />}
         <div className="sc-content">
-          <StateSectionView key={stateDesk && TERRITORY_TABS.includes(section.key) ? 'territory' : section.key} section={section} desk={desk} stateDesk={stateDesk} economyDesk={economyDesk} governmentDesk={governmentDesk} defenseLink={defenseLink} simulationId={simulationId} stateId={stateId} record={record}
+          <StateSectionView key={TERRITORY_TABS.includes(section.key) ? 'territory' : section.key} section={section} defenseLink={defenseLink} simulationId={simulationId} stateId={stateId} record={record}
             finances={finances} statistics={statistics} summary={headquarters.summary} summaryError={headquarters.summaryError} summaryLoading={headquarters.summaryLoading} isMine={isMine}
             manage={manage} canUseGmTools={multiplayer.canUseGmTools} canManage={sections.some((item) => item.key === 'manage')} onOpenSection={selectSection} />
         </div>

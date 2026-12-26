@@ -14,14 +14,14 @@ import { canChangeCityCapital } from '../../utils/stateSectionDetailsUi';
 
 // Kartica "Gradovi": brzi filteri sa brojem, pretraga, sortiranje, kartice ili tabela; grad iz ?city= je istaknut (REQ-SW-259).
 // Filteri i pretraga (?q=) su u URL-u, a otvoreni grad nosi povratnu adresu ove kartice (REQ-SW-511).
-function StateCitiesDirectory({ simulationId, cities, showState, state, onChangeCapital, busyAction, desk = false }) {
+function StateCitiesDirectory({ simulationId, cities, showState, state, onChangeCapital, busyAction }) {
   const { ownsState } = useMultiplayer();
   const [searchParams, setSearchParams] = useSearchParams();
   const { pathname } = useLocation();
   const query = searchParams.get('q') ?? '';
   const { canOpenCity } = useCityLink();
   const returnTo = buildCitiesReturnPath(pathname, searchParams);
-  const defaultView = desk ? 'table' : 'cards';
+  const defaultView = 'table';
   const directory = readCityDirectory(searchParams, defaultView);
   const highlightRef = useRef(null);
   const sectionRef = useRef(null);
@@ -32,9 +32,9 @@ function StateCitiesDirectory({ simulationId, cities, showState, state, onChange
 
   useEffect(() => {
     const target = highlightRef.current ?? sectionRef.current?.querySelector('tr[aria-current]');
-    if (desk) target?.querySelector('a')?.focus({ preventScroll: true });
-    scrollToElement(target, { block: desk ? 'nearest' : 'center' });
-  }, [directory.highlightId, directory.view, desk]);
+    target?.querySelector('a')?.focus({ preventScroll: true });
+    scrollToElement(target, { block: 'nearest' });
+  }, [directory.highlightId, directory.view]);
 
   if (cities.length === 0) {
     return (
@@ -44,7 +44,7 @@ function StateCitiesDirectory({ simulationId, cities, showState, state, onChange
 
   return (
     <CityReturnProvider returnTo={returnTo}>
-    <div ref={sectionRef} className={desk ? "ks-territory-cities" : undefined}><GamePanel chamfered={false} className="state-cities-directory" eyebrow={desk ? undefined : "Izvještaj"} title={desk ? undefined : "Gradovi države"}>
+    <div ref={sectionRef} className="ks-territory-cities"><GamePanel chamfered={false} className="state-cities-directory">
       <div className="education-chips" role="group" aria-label="Brzi filteri gradova">
         {CITY_FILTERS.map((option) => (
           <button
@@ -77,10 +77,10 @@ function StateCitiesDirectory({ simulationId, cities, showState, state, onChange
       </div>
       {rows.length === 0 ? <EmptyState title="Nema rezultata" message="Nijedan grad ne odgovara filterima." /> : null}
       {rows.length > 0 && directory.view === 'table' ? (
-        <SimulationCitiesTable simulationId={simulationId} cities={rows} showState={showState} showUniversities highlightId={directory.highlightId} rememberOrder defaultOrder={null} stickyHeader={desk} />
+        <SimulationCitiesTable simulationId={simulationId} cities={rows} showState={showState} showUniversities highlightId={directory.highlightId} rememberOrder defaultOrder={null} stickyHeader />
       ) : null}
       {rows.length > 0 && directory.view === 'cards' ? (
-        <div className={`state-city-tiles${desk ? " ks-territory-city-cards" : ""}`}>
+        <div className="state-city-tiles ks-territory-city-cards">
           {rows.map((city) => {
             const isHighlighted = String(city.id) === directory.highlightId;
             return (

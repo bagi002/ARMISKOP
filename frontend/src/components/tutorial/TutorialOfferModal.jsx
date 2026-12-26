@@ -1,15 +1,13 @@
 import { GameButton, GameModal } from '../ui';
 
 // Modal ponude tutorijala pri prvom ulasku (REQ-SW-682, REQ-SW-1090).
-function TutorialOfferModal({ isOpen, onAccept, onDecline, uiStyle }) {
-  const desk = uiStyle === 'komanda';
+function TutorialOfferModal({ isOpen, onAccept, onDecline }) {
   return (
     <GameModal
-      uiStyle={uiStyle}
       isOpen={isOpen}
       eyebrow="Brifing"
       title="Želiš li tutorijal?"
-      subtitle={`Obilazak Središta, ${desk ? 'gornjeg komandnog menija' : 'lijeve navigacije'}, mape i kontrole poteza. Kasnije ga otvaraš iz menija pauze, a znak „?“ objašnjava samo otvoreni ekran.`}
+      subtitle="Obilazak Središta, gornjeg komandnog menija, mape i kontrole poteza. Kasnije ga otvaraš iz menija pauze, a znak „?“ objašnjava samo otvoreni ekran."
       onClose={onDecline}
       footer={(
         <>

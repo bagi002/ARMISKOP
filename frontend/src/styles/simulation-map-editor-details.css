@@ -65,9 +65,9 @@
 }
 
 .decor-editor-tool-grid button.active {
-  background: var(--ui-green-deep);
-  color: var(--ui-white);
-  border-color: var(--ui-green-deep);
+  background: var(--ui-surface-selected);
+  color: var(--ui-ink);
+  border-color: var(--ui-primary);
 }
 
 @media (max-width: 900px) {

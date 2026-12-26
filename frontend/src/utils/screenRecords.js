@@ -12,7 +12,7 @@ import { fetchMandate, fetchMinistryDirective, fetchStateGovernment, fetchStateP
 import { fetchStateGuerrilla } from '../api/simulationGuerrillaApi.js';
 import { fetchKinSupport } from '../api/simulationKinSupportApi.js';
 import { fetchSimulationMap } from '../api/simulationMapApi.js';
-import { fetchContracts, fetchMarketOffers, fetchMarketOverview, fetchNegotiations, fetchTenders } from '../api/simulationProcurementApi.js';
+import { fetchContracts, fetchMarketOffers, fetchMarketOverview, fetchNegotiations, fetchTenderLimits, fetchTenders } from '../api/simulationProcurementApi.js';
 import { fetchArmyBudgets, fetchArmyShortages, fetchConfederationRules, fetchStateFinances } from '../api/simulationStateFinanceApi.js';
 import { fetchIndustryStatistics, fetchSimulationStatistics, fetchStateIndicators } from '../api/simulationStatisticsApi.js';
 import { fetchStateUprising } from '../api/simulationUprisingApi.js';
@@ -73,6 +73,7 @@ const screenRecords = Object.freeze({
   stateContracts: define('ugovori-drzave', (simulationId, stateId) => fetchContracts(simulationId, { stateId })),
   market: define('nabavka', loadMarket),
   tenders: define('tenderi', (simulationId, stateId) => fetchTenders(simulationId, stateId ? { stateId } : {})),
+  tenderLimits: define('granice-tendera', fetchTenderLimits),
   wars: define('ratovi', fetchSimulationWars),
   war: define('rat', fetchSimulationWarDetail),
   battle: define('bitka', fetchSimulationBattleDetail),

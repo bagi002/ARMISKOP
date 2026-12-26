@@ -1,4 +1,3 @@
-.war-losses-table,
 .battle-category-table,
 .battle-casualties-table {
   width: 100%;
@@ -6,7 +5,6 @@
   font-size: 0.87rem;
 }
 
-.war-losses-table caption,
 .battle-casualties-table caption {
   text-align: left;
   padding-bottom: 0.4rem;
@@ -14,8 +12,6 @@
   font-size: 0.82rem;
 }
 
-.war-losses-table th,
-.war-losses-table td,
 .battle-category-table th,
 .battle-category-table td,
 .battle-casualties-table th,
@@ -25,14 +21,12 @@
   text-align: right;
 }
 
-.war-losses-table th[scope='row'],
 .battle-category-table th[scope='row'],
 .battle-casualties-table td:first-child,
 .battle-casualties-table th:first-child {
   text-align: left;
 }
 
-.war-losses-table thead th,
 .battle-category-table thead th,
 .battle-casualties-table thead th {
   color: var(--ui-dim);

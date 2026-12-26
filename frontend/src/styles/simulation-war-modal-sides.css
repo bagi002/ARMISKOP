@@ -17,8 +17,8 @@
 }
 
 .war-side-toggle-button.active {
-  border-color: var(--ui-green-mid);
-  background: color-mix(in srgb, var(--ui-green-deep) 22%, transparent);
+  border-color: var(--ui-primary);
+  background: var(--ui-surface-selected);
 }
 
 .war-side-toggle-button.side-b.active {
@@ -51,8 +51,8 @@
 }
 
 .battle-wizard-step.current button {
-  border-color: var(--ui-green-mid);
-  background: color-mix(in srgb, var(--ui-green-deep) 20%, transparent);
+  border-color: var(--ui-primary);
+  background: var(--ui-surface-selected);
   color: var(--ui-ink);
 }
 
@@ -78,7 +78,7 @@
 }
 
 .battle-wizard-step.done .battle-wizard-step-number {
-  background: color-mix(in srgb, var(--ui-green-deep) 50%, transparent);
+  background: color-mix(in srgb, var(--ui-line-strong) 50%, transparent);
 }
 
 .battle-wizard-step-label {

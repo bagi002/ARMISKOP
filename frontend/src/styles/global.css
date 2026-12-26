@@ -2,8 +2,6 @@
 @import './text-size.css';
 @import './ui-fonts.css';
 @import './ui-tokens.css';
-@import './ui-variant-stab.css';
-@import './ui-theme-pink.css';
 @import './ui-kit.css';
 @import './ui-kit-panel.css';
 @import './ui-kit-data.css';
@@ -13,7 +11,6 @@
 @import './game-shell.css';
 @import './game-shell-hud.css';
 @import './game-shell-popover.css';
-@import './game-shell-rail.css';
 @import './game-shell-pause.css';
 @import './game-shell-dispatch.css';
 @import './demand-rules.css';
@@ -47,8 +44,6 @@
 @import './simulation-armies.css';
 @import './simulation-army-tree.css';
 @import './simulation-army-readiness.css';
-@import './simulation-army-orgchart.css';
-@import './simulation-army-drag-drop.css';
 @import './simulation-army-nodes.css';
 @import './simulation-army-detail-head.css';
 @import './simulation-army-distribution.css';
@@ -91,7 +86,6 @@
 @import './simulation-wars.css';
 @import './simulation-war-cards.css';
 @import './simulation-war-card-sides.css';
-@import './simulation-war-detail-sides.css';
 @import './simulation-war-tables.css';
 @import './simulation-war-peace-timeline.css';
 @import './peace-negotiation.css';

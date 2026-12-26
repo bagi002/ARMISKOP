@@ -29,7 +29,7 @@ const COLUMNS = [
 
 // Kartica "Univerziteti": lista lijevo i detalj izabranog univerziteta desno (ili forma za gradnju).
 // Dolazak iz imenika univerziteta nosi ?from= pa "Nazad na univerzitete" vraća iste filtere (REQ-SW-1074).
-function CityUniversitiesTab({ desk = false, simulationId, universities, costs, suggestedName, fund, busyAction, selectedId, onSelect, onBuild, onInvest, onUpdate, stateId, focusLock, managedByConfederation = false }) {
+function CityUniversitiesTab({ simulationId, universities, costs, suggestedName, fund, busyAction, selectedId, onSelect, onBuild, onInvest, onUpdate, stateId, focusLock, managedByConfederation = false }) {
   const [searchParams] = useSearchParams();
   const returnTo = resolveDirectoryReturnPath(searchParams, simulationId, 'universities');
   const names = universities.map((university) => university.name);
@@ -39,7 +39,7 @@ function CityUniversitiesTab({ desk = false, simulationId, universities, costs, 
   return (
     <GamePanel className="asset-workspace">
       <div className="asset-toolbar">
-        {desk ? <h2>Univerziteti grada</h2> : null}
+        <h2>Univerziteti grada</h2>
         <dl className="city-factory-summary">
           <div><dt>Univerziteti</dt><dd>{universities.length}</dd></div>
           <div><dt>Održavanje po potezu</dt><dd className={totalUpkeep > 0 ? 'negative' : ''}>−{formatEur(totalUpkeep)}</dd></div>
@@ -64,11 +64,11 @@ function CityUniversitiesTab({ desk = false, simulationId, universities, costs, 
       ) : null}
 
       <div className="asset-master-detail">
-        <CityAssetRegister desk={desk} items={universities} label="Pretraži univerzitete">
+        <CityAssetRegister items={universities} label="Pretraži univerzitete">
           {(visible) => (
             <DataTable
               label="Univerziteti grada"
-              stickyHeader={desk}
+              stickyHeader
               columns={COLUMNS}
               rows={visible}
               rowKey={(university) => String(university.id)}
@@ -79,8 +79,8 @@ function CityUniversitiesTab({ desk = false, simulationId, universities, costs, 
             />
           )}
         </CityAssetRegister>
-        <div className="asset-detail-slot" key={desk ? selection.item?.id ?? NEW_ITEM : undefined}
-          tabIndex={desk ? 0 : undefined} role={desk ? 'region' : undefined} aria-label={desk ? 'Detalj univerziteta' : undefined}>
+        <div className="asset-detail-slot" key={selection.item?.id ?? NEW_ITEM}
+          tabIndex={0} role="region" aria-label="Detalj univerziteta">
           {selection.isNew ? (
             <GamePanel as="article" className="asset-detail" aria-label="Novi univerzitet" title="Novi univerzitet">
               <GamePanel title="Odluke" chamfered={false} className="asset-decisions">

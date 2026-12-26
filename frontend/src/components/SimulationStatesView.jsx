@@ -1,27 +1,24 @@
 import { useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { createSimulationStateBudgetTransfer } from '../api/simulationsApi';
 import { statePath } from '../utils/cityEconomyUi';
 import { withReturnPath } from '../utils/cityReturnPath';
-import { withParam } from '../utils/engineerFilters';
 import { matchesDirectoryQuery } from '../utils/atlasDirectoryUi';
 import { listPlayerVisibleStates } from '../utils/exileVisibilityUi';
 import StateBudgetTransferModal from './StateBudgetTransferModal';
 import StateBudgetTransfersPanel from './StateBudgetTransfersPanel';
-import SimulationStatesTable from './SimulationStatesTable';
 import StateEditorModal from './StateEditorModal';
 import { buildStateDebtSummaries, findStateDebtSummaryByStateId } from '../utils/stateDebtUi';
 import { validateStateBudgetTransferDraft } from '../utils/stateBudgetTransfersUi';
 import { createEditStateDraft, createEmptyStateDraft } from '../utils/simulationStatesUi';
 import { useMultiplayer } from '../context/MultiplayerContext';
-import { GameButton, GamePanel, LockedAction, SectionHeader, StatTile } from './ui';
+import { GameButton, LockedAction } from './ui';
 import { worldDirectoryReturn } from '../utils/worldDirectoryUi';
 import WorldStatesDesk from './world/WorldStatesDesk';
 import { announceProposal } from '../utils/multiplayerSeat';
 
 function SimulationStatesView({
-  simulation, desk = false,
-  simulationId,
+  simulation, simulationId,
   searchParams,
   setSearchParams,
   isCreateModalOpen,
@@ -39,20 +36,17 @@ function SimulationStatesView({
   onDeleteSubmit,
   onSimulationChange
 }) {
-  const navigate = useNavigate();
-  const { pathname, search } = useLocation();
+  const { pathname } = useLocation();
   const multiplayer = useMultiplayer();
   const { mode, ownsState } = multiplayer;
   const states = useMemo(() => listPlayerVisibleStates(simulation.states, { mode, ownsState }), [simulation.states, mode, ownsState]);
   const query = searchParams.get('q') ?? '';
   const visibleStates = useMemo(() => states.filter((state) => matchesDirectoryQuery(query, state.name, state.confederationName)), [states, query]);
   const detailPath = (state) => withReturnPath(statePath(simulationId, state.id),
-    desk ? worldDirectoryReturn(pathname, searchParams, state.id) : pathname + search);
+    worldDirectoryReturn(pathname, searchParams, state.id));
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
   const [isTransferSubmitting, setIsTransferSubmitting] = useState(false);
   const [transferError, setTransferError] = useState('');
-  const confederationCount = states.filter((state) => state.isConfederation).length;
-  const memberStatesCount = states.filter((state) => !state.isConfederation && Boolean(state.confederationId)).length;
   const transferRows = simulation.stateBudgetTransfers ?? [];
   const allStates = simulation.states ?? [];
   const stateDebtSummaries = useMemo(() => buildStateDebtSummaries(allStates, transferRows), [allStates, transferRows]);
@@ -104,45 +98,11 @@ function SimulationStatesView({
       ) : <LockedAction size="normal">Kreiraj državu</LockedAction>}
     </div>
   );
-  const registry = desk ? (
-    <WorldStatesDesk simulationId={simulationId} states={states} visibleStates={visibleStates} query={query} params={searchParams} setParams={setSearchParams}
-      detailPath={detailPath} actions={actions} ledger={ledger} />
-  ) : (
-    <>
-      <SectionHeader as="h1"
-        title="Države"
-        description={
-          multiplayer.usesSeats
-            ? 'Svoje države otvaraš za upravljanje. Za ostale je dostupan diplomatski pregled.'
-            : 'Pregled država i konfederacija u partiji.'
-        }
-        actions={actions}
-      />
-
-      <div className="dossier-tiles">
-        <StatTile label="Države" value={states.length} />
-        <StatTile label="Konfederacije" value={confederationCount} />
-        <StatTile label="Članice konfederacija" value={memberStatesCount} />
-      </div>
-      <GamePanel chamfered={false}>
-        <div className="dossier-toolbar">
-          <input type="search" className="dossier-search" aria-label="Pretraga država"
-            placeholder="Traži državu ili konfederaciju" value={query}
-            onChange={(event) => setSearchParams((current) => withParam(current, 'q', event.target.value), { replace: true })} />
-          <span className="dossier-count" role="status">{visibleStates.length} od {states.length} država</span>
-        </div>
-        <SimulationStatesTable
-          states={visibleStates} allStates={states} searchParams={searchParams} setSearchParams={setSearchParams}
-          detailPath={detailPath} onStateOpen={(state) => navigate(detailPath(state))}
-        />
-      </GamePanel>
-
-      {ledger}
-    </>
-  );
+  const registry = <WorldStatesDesk simulationId={simulationId} states={states} visibleStates={visibleStates} query={query} params={searchParams} setParams={setSearchParams}
+      detailPath={detailPath} actions={actions} ledger={ledger} />;
 
   return (
-    <div className={desk ? 'ks-world-directory-content' : 'dossier-page'}>
+    <div className="ks-world-directory-content">
       {registry}
 
       <StateEditorModal

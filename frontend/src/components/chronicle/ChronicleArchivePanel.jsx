@@ -3,26 +3,26 @@ import ChronicleArchiveList from './ChronicleArchiveList';
 import { EmptyState, ErrorState, GameButton, GamePanel, LoadingState } from '../ui';
 import { EMPTY_FILTERS, describeArchiveCount } from '../../utils/chronicleArchiveUi';
 
-function ChronicleArchivePanel({ archive, filters, isFiltered, states, onChange, onSelect, desk, searchRef, listRef }) {
+function ChronicleArchivePanel({ archive, filters, isFiltered, states, onChange, onSelect, searchRef, listRef }) {
   const { editions, selectedTurn, isArchiveRefreshing, archiveError, years } = archive;
   return (
-    <GamePanel as="aside" title={desk ? undefined : 'Izdanja'} className={`chronicle-archive${desk ? ' ks-plate ks-chronicle-archive' : ''}`}
+    <GamePanel as="aside" className="chronicle-archive ks-plate ks-chronicle-archive"
       aria-label="Arhiva izdanja" aria-busy={isArchiveRefreshing}>
-      {desk ? <header className="ks-chronicle-register-head">
+      <header className="ks-chronicle-register-head">
         <div>
           <h2>Arhiva izdanja</h2>
           <p aria-live="polite">{archiveError ? 'Arhiva nije učitana' : describeArchiveCount(editions)}
             {editions?.length ? ' · od novijih ka starijim' : ''}
           </p>
         </div>
-      </header> : null}
+      </header>
       <ChronicleArchiveFilters filters={filters} onChange={onChange} states={states} years={years} searchRef={searchRef} />
-      {desk && isFiltered ? (
+      {isFiltered ? (
         <div className="ks-chronicle-filters-active"><span>Filteri su aktivni</span>
           <GameButton size="small" variant="ghost" onClick={() => onChange(EMPTY_FILTERS)}>Očisti filtere</GameButton>
         </div>
       ) : null}
-      <div ref={listRef} className={desk ? 'ks-chronicle-results' : undefined}>
+      <div ref={listRef} className="ks-chronicle-results">
         {archiveError ? <ErrorState compact title="Arhiva nije učitana" message={archiveError} onRetry={archive.retryArchive} /> : null}
         {editions === null && !archiveError ? <LoadingState message="Učitavanje arhive…" /> : null}
         {isArchiveRefreshing ? <LoadingState message="Osvježavanje rezultata za izabrane filtere…" /> : null}
@@ -30,10 +30,10 @@ function ChronicleArchivePanel({ archive, filters, isFiltered, states, onChange,
           <EmptyState
             title={isFiltered ? 'Nema izdanja za izabrane filtere' : 'Još nema izdanja'}
             message={isFiltered ? 'Promijeni pretragu ili filtere.' : 'Prvo izdanje izlazi poslije prvog obračunatog poteza.'}
-            action={isFiltered && !desk ? <GameButton size="small" variant="ghost" onClick={() => onChange(EMPTY_FILTERS)}>Prikaži sva izdanja</GameButton> : null}
+            action={null}
           />
         ) : null}
-        {editions?.length ? <ChronicleArchiveList desk={desk} editions={editions} selectedTurn={selectedTurn} onSelect={onSelect} /> : null}
+        {editions?.length ? <ChronicleArchiveList editions={editions} selectedTurn={selectedTurn} onSelect={onSelect} /> : null}
       </div>
     </GamePanel>
   );

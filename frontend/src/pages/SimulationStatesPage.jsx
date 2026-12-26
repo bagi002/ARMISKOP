@@ -8,11 +8,10 @@ import useRetryableRecord from '../hooks/useRetryableRecord';
 import { validateStateDraft } from '../utils/simulationStatesUi';
 import { GameButton, LoadingState, useConfirm } from '../components/ui';
 import { useMultiplayer } from '../context/MultiplayerContext';
-import useUiModule from '../hooks/useUiModule';
 import WorldDirectoryScope from '../components/world/WorldDirectoryScope';
 import { describeStateDelete } from '../utils/destructiveConfirmUi';
 
-function StatesWorkspace({ simulationId, desk }) {
+function StatesWorkspace({ simulationId }) {
   const { isLoading: seatLoading, loadError, reloadOwnership } = useMultiplayer();
   const { record: simulation, error, isLoading, reload, setRecord: setSimulation } = useRetryableRecord(screenRecords.simulation(simulationId));
   const [searchParams, setSearchParams] = useSearchParams();
@@ -111,7 +110,7 @@ function StatesWorkspace({ simulationId, desk }) {
 
   return (
     <SimulationStatesView
-      simulation={simulation} desk={desk}
+      simulation={simulation}
       simulationId={simulationId}
       searchParams={searchParams}
       setSearchParams={setSearchParams}
@@ -143,8 +142,7 @@ function StatesWorkspace({ simulationId, desk }) {
 
 function SimulationStatesPage() {
   const { simulationId } = useParams();
-  const desk = useUiModule('worldDirectories');
-  return <WorldDirectoryScope desk={desk}><StatesWorkspace key={simulationId} simulationId={simulationId} desk={desk} /></WorldDirectoryScope>;
+  return <WorldDirectoryScope><StatesWorkspace key={simulationId} simulationId={simulationId} /></WorldDirectoryScope>;
 }
 
 export default SimulationStatesPage;

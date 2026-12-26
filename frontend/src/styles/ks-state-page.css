@@ -53,8 +53,7 @@
 .ks-screen .ui-panel { padding: 0; border: 0; background: none; animation: none; }
 .ks-screen .ui-panel .ui-eyebrow { display: none; }
 .ks-screen .ui-panel-head .ui-title { margin: 0; font-size: calc(27px * var(--ks-slovo)); line-height: 1.1; }
-.ks-screen .rel-overview { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
-.ks-screen :is(.rel-brief dt, .rel-sent h4, .rel-turn, .rel-calm, .diplomacy-event-turn) { font-size: calc(16px * var(--ks-slovo)); letter-spacing: 0; text-transform: none; }
+.ks-screen :is(.rel-brief dt, .rel-sent h4, .rel-calm, .diplomacy-event-turn) { font-size: calc(16px * var(--ks-slovo)); letter-spacing: 0; text-transform: none; }
 .ks-screen :is(.rel-brief dd, .rel-task, .diplomacy-events, .diplomacy-item) { font-size: calc(17px * var(--ks-slovo)); }
 [data-ui-style='komanda'].ks-screen .rel-brief dd :is(a, button) { color: var(--ks-tekst); }
 .ks-screen :is(.rel-task, .diplomacy-item) { flex-wrap: wrap; gap: 6px 12px; padding: 9px 12px; border: 1px solid var(--ks-crna); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
@@ -64,8 +63,6 @@
 
 [data-ui-style='komanda'] .diplomacy-form { max-width: none; gap: 12px; }
 [data-ui-style='komanda'] :is(.diplomacy-form label, .form-message) { font-size: calc(16px * var(--ks-slovo)); }
-
-
 
 .ks-relations-layout { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; }
 .ks-relations-bar .form-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 12px; margin: 0; color: var(--ks-tih); font-size: calc(16px * var(--ks-slovo)); white-space: nowrap; }

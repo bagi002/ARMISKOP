@@ -1,6 +1,6 @@
-/* Stil "Komandni sto" (REQ-SW-1284, Docs/stil/komandni-sto.md). Važi samo unutar elementa sa data-ui-style='komanda':
-   okvira modula i njegovih dijaloga iz portala. Imena prate vodič uz prefiks --ks-. Boje modula upisuju se samo ovdje. */
-[data-ui-style='komanda'] {
+/* Stil "Komandni sto" (REQ-SW-1284, REQ-SW-1471, Docs/stil/komandni-sto.md) je jedini stil igre, pa njegove boje važe na
+   cijeloj stranici. Imena prate vodič uz prefiks --ks-. Boje se upisuju samo ovdje i u ui-tokens.css. */
+:root {
   --ks-dno: #0f100d;
   --ks-dno-svjetlo: #3d3c2e;
   --ks-udubljeno: #151612;
@@ -52,7 +52,7 @@
   --ks-prelaz-izlaz: 120ms;
   --ks-prelaz-kriva: cubic-bezier(0.2, 0.7, 0.2, 1);
 
-  /* Most: postojeće komponente unutar modula čitaju --ui-*, pa nijedna stara boja ne ulazi u novi ekran. */
+  /* Zajedničke komponente (ui-kit) čitaju --ui-*; ovdje dobijaju boje Komandnog stola. */
   --ui-bg: var(--ks-udubljeno);
   --ui-bg-rgb: 21 22 18;
   --ui-bg-raised: var(--ks-okvir);
@@ -76,7 +76,6 @@
   --ui-green: var(--ks-dobar);
   --ui-green-soft: color-mix(in srgb, var(--ks-dobar) 14%, transparent);
   --ui-green-mid: var(--ks-dobar);
-  --ui-green-deep: #2f6f62;
   --ui-moss: #6a6950;
   --ui-forest: var(--ks-linija);
   --ui-red: var(--ks-los);
@@ -119,7 +118,7 @@
 }
 
 /* Roza: iste uloge i ista svjetlina slojeva, u tonu tamne ruže. Kase, pažnja, dobro i fokus ostaju isti. */
-:root[data-theme='pink'] [data-ui-style='komanda'] {
+:root[data-theme='pink'] {
   --ks-dno: #120d10;
   --ks-dno-svjetlo: #42303a;
   --ks-udubljeno: #181115;
@@ -141,4 +140,5 @@
   --ks-zastor: rgba(11, 6, 9, 0.74);
   --ui-bg-rgb: 24 17 21;
   --ui-moss: #7a5569;
+  --paper-good: #912c6e;
 }

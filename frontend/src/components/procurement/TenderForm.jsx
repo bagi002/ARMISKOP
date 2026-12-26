@@ -2,26 +2,21 @@ import { useRef, useState } from 'react';
 import useInvalidFocus from '../../hooks/useInvalidFocus';
 import { validateTenderForm, withoutError } from '../../utils/marketFormValidation';
 import { armyCategoryLabels } from '../../utils/simulationArmyDetailsUi';
+import { CRITERIA_FIELDS } from '../../utils/tenderLimitsUi';
 import ArmyTargetFields from './ArmyTargetFields';
+import TenderCriteria from './TenderCriteria';
 import { ErrorState, FormField, GameButton } from '../ui';
 
 // Raspisivanje tendera: kategorija, kolicina, vojska i opcioni kriterijumi (REQ-SW-287, REQ-SW-292).
 // REQ-SW-1051: pragovi kao na serveru, greška uz polje, fokus na prvo neispravno polje, busy dugme i greška servera u formi.
 const EMPTY_FORM = { category: 'aircraft', quantity: '10', deadlineInTurns: '', minAttack: '', minDefense: '', minHealth: '', minPoints: '' };
-const CRITERIA_FIELDS = [
-  { key: 'minAttack', label: 'Min. napad' },
-  { key: 'minDefense', label: 'Min. odbrana' },
-  { key: 'minHealth', label: 'Min. zdravlje' },
-  { key: 'minPoints', label: 'Min. poena po jedinici' }
-];
 
 function optionalNumber(value) {
   return value === '' ? null : Number(value);
 }
 
-function TenderForm({ armies, buyerStateId, initialArmyId = '', initialCategory = '', isBusy, error = '', onSubmit, onCancel, desk }) {
+function TenderForm({ simulationId, armies, buyerStateId, initialArmyId = '', initialCategory = '', isBusy, error = '', onSubmit, onCancel }) {
   const formRef = useRef(null);
-  const criteriaRef = useRef(null);
   const [target, setTarget] = useState({ armyId: initialArmyId });
   const [form, setForm] = useState(() => ({ ...EMPTY_FORM, category: initialCategory || EMPTY_FORM.category }));
   const [errors, setErrors] = useState({});
@@ -31,7 +26,9 @@ function TenderForm({ armies, buyerStateId, initialArmyId = '', initialCategory 
   const update = (key) => (event) => {
     const { value } = event.target;
     setForm((previous) => ({ ...previous, [key]: value }));
-    setErrors((previous) => withoutError(previous, key));
+    // Druga kategorija ima druge granice, pa stare greške uslova više ne važe.
+    const stale = key === 'category' ? CRITERIA_FIELDS.map((field) => field.key) : [key];
+    setErrors((previous) => stale.reduce(withoutError, previous));
   };
   const changeTarget = (next) => {
     setTarget(next);
@@ -44,7 +41,6 @@ function TenderForm({ armies, buyerStateId, initialArmyId = '', initialCategory 
     const found = validateTenderForm(form, target, { hasArmies });
     setErrors(found);
     if (Object.keys(found).length > 0) {
-      if (criteriaRef.current && CRITERIA_FIELDS.some(({ key }) => found[key])) criteriaRef.current.open = true;
       setAttempt((count) => count + 1);
       return;
     }
@@ -55,14 +51,9 @@ function TenderForm({ armies, buyerStateId, initialArmyId = '', initialCategory 
       minPoints: optionalNumber(form.minPoints)
     });
   };
-  const criteria = CRITERIA_FIELDS.map((field) => (
-    <FormField key={field.key} label={field.label} help="Opciono, 0 ili više." error={errors[field.key]}>
-      <input type="number" min="0" step="any" inputMode="decimal" value={form[field.key]} onChange={update(field.key)} />
-    </FormField>
-  ));
 
   return (
-    <form ref={formRef} className={desk ? 'procurement-form ks-market-tender-form' : 'procurement-form'} noValidate onSubmit={handleSubmit}>
+    <form ref={formRef} className="procurement-form ks-market-tender-form" noValidate onSubmit={handleSubmit}>
       <ArmyTargetFields armies={armies} stateId={buyerStateId} value={target} onChange={changeTarget} error={errors.armyId} />
       <div className="co-fields procurement-terms-grid">
         <FormField label="Kategorija">
@@ -76,14 +67,10 @@ function TenderForm({ armies, buyerStateId, initialArmyId = '', initialCategory 
         <FormField label="Isporuka za najviše (poteza)" help="Opciono, najmanje 1 potez." error={errors.deadlineInTurns}>
           <input type="number" min="1" step="1" inputMode="numeric" value={form.deadlineInTurns} placeholder="npr. 8" onChange={update('deadlineInTurns')} />
         </FormField>
-        {!desk ? criteria : null}
       </div>
-      {desk ? <details ref={criteriaRef}>
-        <summary>Tehnički kriterijumi</summary>
-        <div className="co-fields procurement-terms-grid">{criteria}</div>
-      </details> : null}
+      <TenderCriteria simulationId={simulationId} form={form} errors={errors} onChange={update} />
       <p className="ui-muted">
-        Kompanije odmah šalju ponude. Ako nijedna ne proizvodi traženu kategoriju, firma može ponuditi razvoj modela i nove linije uz veću cijenu i veći avans.
+        Kompanije odmah šalju ponude. Kad nijedan gotov model ne ispunjava uslove, kompanija može razviti poseban model ili novu liniju, uz veću cijenu, avans i duži rok.
         Ako ne izabereš ponudu do kraja poteza, automatski se bira najbolje ocijenjena.
       </p>
       {error ? <ErrorState compact title="Tender nije raspisan" message={error} /> : null}

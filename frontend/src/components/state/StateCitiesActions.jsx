@@ -7,7 +7,7 @@ import FoundCityModal from './FoundCityModal';
 import StateDevelopmentActions from './StateDevelopmentActions';
 
 // Kompaktna traka odluka na kartici Gradovi: dugmad otvaraju modal, imenik gradova ostaje odmah vidljiv.
-function StateCitiesActions({ simulationId, record, manage, desk = false }) {
+function StateCitiesActions({ simulationId, record, manage }) {
   const { state } = record;
   const [modal, setModal] = useState('');
   const close = () => setModal('');
@@ -18,10 +18,10 @@ function StateCitiesActions({ simulationId, record, manage, desk = false }) {
 
   return (
     <>
-      {desk ? <h3>Odluke o teritoriji</h3> : null}
+      <h3>Odluke o teritoriji</h3>
       <div className="state-cities-actions" role="group" aria-label="Odluke o gradovima">
         <GameButton size="small" variant="secondary" onClick={() => setModal('infra')}>Uloži u infrastrukturu…</GameButton>
-        {!desk || !state.isExile ? <GameButton size={desk ? undefined : 'small'} variant={desk ? 'primary' : 'secondary'} onClick={() => setModal('found')}>Osnuj grad…</GameButton> : null}
+        {!state.isExile ? <GameButton variant="primary" onClick={() => setModal('found')}>Osnuj grad…</GameButton> : null}
         {state.isConfederation && state.canInvestMembers ? (
           <>
             <GameButton size="small" variant="secondary" onClick={() => setModal('admit')}>Primi članicu...</GameButton>

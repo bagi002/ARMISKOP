@@ -17,7 +17,6 @@ function restoreFocus(opener) {
 // Spotlight cutout + kartica koraka (REQ-SW-683). Kartica dobija fokus na "Dalje" pri svakom koraku, Tab ostaje u
 // kartici, a po zatvaranju fokus se vraća na raniji element; tekst prati izbor prečica (REQ-SW-1090).
 function TutorialSpotlight({
-  uiStyle,
   isScreenHelp = false,
   step,
   index,
@@ -90,7 +89,7 @@ function TutorialSpotlight({
 
   return createPortal(
     <div className="tutorial-root" role="dialog" aria-modal="true" aria-labelledby="tutorial-card-title" aria-describedby="tutorial-card-body"
-      data-tutorial-layer="" data-ui-style={uiStyle ?? undefined}>
+      data-tutorial-layer="" data-ui-style="komanda">
       <div className={`tutorial-dim${hole ? '' : ' is-waiting'}`} aria-hidden="true" />
       <div className={`tutorial-hole${hole ? ' is-visible' : ''}`} style={holeStyle} aria-hidden="true" />
 
