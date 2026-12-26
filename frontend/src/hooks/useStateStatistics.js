@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { screenRecords } from '../utils/screenRecords';
 import useScreenRecord from './useScreenRecord';
 

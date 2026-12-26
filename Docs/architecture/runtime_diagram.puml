@@ -1915,6 +1915,27 @@ opt izdanje je dio zadatka
   DeliveryAgent724 -> Release724 : tag i objava na spojenom commitu
 end
 
+== REQ-SW-1465: Provjere na PR-u ==
+actor "Autor PR-a" as Author1465
+participant "GitHub Actions: CI" as Ci1465
+participant "ci/plan.mjs" as Plan1465
+participant "Provjere" as Checks1465
+Author1465 -> Ci1465 : push na granu PR-a
+Ci1465 -> Plan1465 : izmjene prema origin/dev ili origin/main
+Plan1465 -> Plan1465 : graf zavisnosti -> testovi, lint, build
+alt izmijenjen ci/, .github/ ili package.json
+  Plan1465 --> Ci1465 : sve provjere
+else ostale izmjene
+  Plan1465 --> Ci1465 : samo ono na šta izmjena utiče
+end
+par
+  Ci1465 -> Checks1465 : statička analiza
+  Ci1465 -> Checks1465 : unit / integration / qa, po dijelovima
+  Ci1465 -> Checks1465 : build i proba glavnog menija u Chrome-u
+end
+Checks1465 --> Ci1465 : ishodi, napomene na linijama
+Ci1465 --> Author1465 : CI ishod
+
 == REQ-SW-639: HTML tabla (Issues + legacy MD) ==
 actor "Covek" as Human639
 participant "start.sh" as Start639

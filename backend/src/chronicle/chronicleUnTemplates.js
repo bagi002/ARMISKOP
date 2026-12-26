@@ -1,4 +1,4 @@
-import { countNoun, formatMoney, formatNumber, formatPercent, stateLink, warLink } from './chronicleFormat.js';
+import { countNoun, formatMoney, formatPercent, stateLink, warLink } from './chronicleFormat.js';
 
 // Sabloni UN vesti: clanstvo, rezolucije i MMF krediti (REQ-SW-241, REQ-SW-272).
 function voteDetails(p) {

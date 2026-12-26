@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const suites = [
@@ -58,8 +59,15 @@ const suites = [
   'pauseTutorialDeskWorkflow',
 ];
 
-const run = spawnSync(process.execPath, ['--test', ...suites.map((name) => `test/${name}.test.js`)], {
-  cwd: fileURLToPath(new URL('..', import.meta.url)),
+const backend = new URL('..', import.meta.url);
+const findSuite = (name) => {
+  const file = ['unit', 'integration', 'qa'].map((level) => `test/${level}/${name}.test.js`).find((path) => existsSync(new URL(path, backend)));
+  if (!file) throw new Error(`Nema testa ${name} u backend/test.`);
+  return file;
+};
+
+const run = spawnSync(process.execPath, ['--test', ...suites.map(findSuite)], {
+  cwd: fileURLToPath(backend),
   stdio: 'inherit'
 });
 if (run.error) throw run.error;

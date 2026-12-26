@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { formatEur } from '../../utils/cityEconomyUi';
 import { expectedInflow, resolvePotCoverage, resolvePotMeta } from '../../utils/stateBudgetPotsUi';
 import { GameButton } from '../ui';

@@ -7115,6 +7115,22 @@ class "Zapis isporuke" as DeliveryRecord724 <<record>> {
   +mergeCommit, releaseTag
 }
 DeliveryRecord724 ..> GithubIssueClient724 : riješeni tiketi
+' REQ-SW-1465: plan provjera
+class PlanProvjera1465 <<ci/plan.mjs>> {
+  +all, reason, changed[]
+  +tests {unit[], integration[], qa[]}
+  +shards [{level, part, total}]
+  +lint[], shell[], python[], workflows, build, docs
+}
+class GrafZavisnosti1465 <<ci/alati/graf.mjs>> {
+  +buildGraph() / closureOf() / directImporters()
+  edges: targets, scanned, imports
+}
+class NivoTesta1465 <<ci/nivoi.mjs>> {
+  +findMisplacedTests()
+}
+PlanProvjera1465 --> GrafZavisnosti1465
+NivoTesta1465 --> GrafZavisnosti1465 : samo uvozi
 class FeedbackIssueBody724 <<Util>> {
   buildGithubIssueBody
   parseLegacyFeedbackMarkdown

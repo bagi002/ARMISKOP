@@ -31,7 +31,7 @@ function sumReturnedCells(returned, stateId) {
 
 async function withdrawFromWars(simulationId, plan) {
   const withdrawnStates = new Set();
-  for (const { rule, rows, simulation } of plan) {
+  for (const { rows, simulation } of plan) {
     await markParticipantsExited(rows.map((row) => Number(row.id)), null, simulation, FOREIGN_WITHDRAWAL_REASON);
     rows.forEach((row) => withdrawnStates.add(Number(row.state_id)));
   }

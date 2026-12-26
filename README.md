@@ -147,7 +147,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   u editoru mapa korak Raspored ima cetku (dodijeli drzavi, dodaj kopno, napravi more), a svaka generisana mapa se moze zamrznuti
 - **Tekst sa kvačicama** (REQ-SW-1437, Issue #873): poruke, obračun, Hronika i nazivi na ugrađenim mapama pišu se sa č, ć, š, ž, đ i
   ijekavicom. Započete partije zadržavaju ranije nazive i zapise. Pretraga ne razlikuje kvačice („nis“ nalazi „Niš“).
-  Novi tekst provjerava `backend/test/playerTextKvacice873.test.js`.
+  Novi tekst provjerava `backend/test/qa/playerTextKvacice873.test.js`.
 - Ugradjene mape (REQ-SW-595, REQ-SW-640): Balkanika (start 1945; ranije Balkan 1960 / Balkan 1950), Balkan 1997 (bez Jugoslavije; BiH = RS+FBiH; +Mađarska),
   Srednja Evropa 2000, Zapadna Evropa 2000 i Skandinavija 2000 sa stvarnom geografijom, plus Westeros i Srebrno more.
   U Balkanici AI Srbija, Hrvatska i Albanija vlade u egzilu (RSK, RS, Herceg-Bosna, Kosovo) finansiraju i odobravaju im
@@ -2512,6 +2512,8 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
 - `backend/` - Express API + SQLite sloj
 - `shared/map/` - zajednicki deterministicki engine teritorijalne mape (backend + frontend)
 - `shared/economy/` - zajednicka pravila gradova, stanovnistva, infrastrukture i fabrika (backend + frontend)
+- `backend/test/unit|integration|qa/` - testovi po nivoima; `backend/test/helpers/` su njihovi zajednički alati
+- `ci/` - alati za CI: izbor testova na koje izmjena utiče, statička analiza i proba pokretanja (REQ-SW-1465)
 - `Docs/requirements/` - high-level i softverski requirements
 - `Docs/architecture/` - block, runtime i class dijagrami (PUML)
 - `Docs/stil/komandni-sto.md` - usvojena pravila izgleda igre (Komandni sto)
@@ -2809,10 +2811,12 @@ Konkretan rezultat i backup status dokumentovani su u
 [`Docs/reports/weapon_health_x2_battle12_reset.md`](Docs/reports/weapon_health_x2_battle12_reset.md).
 
 ## Ciljane backend provere
+- Testovi po nivoima: `npm --prefix backend run test:unit`, `test:integration` i `test:qa`. Samo ono na šta utiču izmjene
+  grane: `npm --prefix backend run test:izmjene`. Statička analiza: `npm ci --prefix ci && node ci/staticka.mjs` (REQ-SW-1465)
 - Pravila kompanija, nabavke i ucenja parametara, teritorijalne osnovice, UN sankcijskih procenata i atomskog batch transfera: `cd backend && npm test`
 - Iste komande pokrivaju i borbeni model: AIR/GROUND formule, dozvoljene ciljeve, balans gubitaka
   gubitaka, pomeranje fronta, golden fixture krugove, kompletan zivotni ciklus rata i bitke i logiku wizarda
-- Univerziteti i inzenjeri: `cd backend && node --test test/educationPolicies.test.js test/education.test.js test/educationChronicle.test.js test/universitySkillWeights.test.js test/knowledgeIndex.test.js`
+- Univerziteti i inzenjeri: `cd backend && node --test test/unit/educationPolicies.test.js test/integration/education.test.js test/integration/educationChronicle.test.js test/integration/universitySkillWeights.test.js test/integration/knowledgeIndex.test.js`
 - Integracioni testovi rata i bitke rade nad privremenom bazom preko `ARMISKOP_DB_PATH` i ne diraju `backend/data/armiskop.sqlite`
 
 ## API (inicijalni)
@@ -3412,7 +3416,7 @@ Univerziteti i trziste rada (REQ-SW-522, REQ-SW-553): dok drzava ima nezaposleni
 Narod, Gradovi, Fabrike, Vojska i Odnosi prate raspored pokazatelji → odluke → izvjestaj.
 API, cijene, ogranicenja ulaganja i mehanike su nepromijenjeni. Nisu potrebne izmjene skripti pokretanja.
 Provjere bez pokretanja aplikacije ili builda:
-`node --test backend/test/stateSectionDetailsUi.test.js backend/test/stateSectionDetailsRender.test.js backend/test/stateSectionsUi.test.js backend/test/stylesConsolidation.test.js backend/test/cityReturnPath.test.js backend/test/diplomacyAccessUi.test.js`.
+`node --test backend/test/unit/stateSectionDetailsUi.test.js backend/test/qa/stateSectionDetailsRender.test.js backend/test/unit/stateSectionsUi.test.js backend/test/qa/stylesConsolidation.test.js backend/test/unit/cityReturnPath.test.js backend/test/unit/diplomacyAccessUi.test.js`.
 Za ljudski pregled: pet sekcija u GM/SP/MP, roze tema, promjena glavnog grada, cijena ulaganja i izbor
 primaoca diplomatske ponude. REQ-SW-625, povezani REQ-SW-621 i REQ-003 su u statusu **In Review**.
 

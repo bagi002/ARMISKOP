@@ -7,7 +7,6 @@ import {
   generalPost,
   listMandateOptions
 } from '../../../../shared/government/index.js';
-import { findSimulationTurnNumber } from '../../repositories/simulationArmyReserveRepository.js';
 import { saveMandateOptionRow, savePremierMayTune } from '../../repositories/government/mandateRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 

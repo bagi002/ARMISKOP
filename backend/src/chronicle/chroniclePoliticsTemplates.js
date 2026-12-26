@@ -1,4 +1,4 @@
-import { cityLink, countNoun, formatMoney, formatNumber, listNames, stateLink } from './chronicleFormat.js';
+import { cityLink, countNoun, formatMoney, listNames, stateLink } from './chronicleFormat.js';
 
 // Sabloni politickih vesti: egzil, konfederacije, UN sankcije i trezor, reparacije, vecina u gradu (REQ-SW-283).
 const SANCTION_LABELS = { arms_trade_embargo: 'embargo na trgovinu oružjem', financial_sanctions: 'finansijske sankcije' };
