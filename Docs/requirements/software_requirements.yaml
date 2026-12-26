@@ -21284,3 +21284,16 @@
     naziv drugog modela iz registra. Prozor Modernizuj prikazuje nazive preostalih nivoa i nudi predefinisan naziv, ranije
     korišćene nazive, sadašnji naziv i ručni unos. Popunjava se posljednji naziv koji je igrač sam izabrao, inače predefinisani.
     Zahtjev bez naziva dobija predefinisani naziv na serveru, a isti nazivi važe i kada modernizuje general.
+
+- id: REQ-SW-1474
+  name: Dotjerivanje teksta novog Issue-a uz Copilot
+  status: In Review
+  refines: REQ-001
+  description: >
+    Issue #1111. Dopuna REQ-SW-636. Kad vlasnik ili saradnik otvori Issue, i iz igre, workflow `Dotjeraj Issue` uz GitHub Copilot CLI
+    ispravlja greške u naslovu i opisu, piše kratke rečenice i dopunjava samo ono što se vidi iz podataka prijave. Ako nešto
+    nije jasno, dodaje najviše dva pitanja. Podaci prijave, konzola, slike, oznake i tip ostaju, a izvorni tekst se čuva na dnu.
+    Copilot dobija samo tekst prijave, bez alata, koda i tokena repozitorijuma. Odgovor koji dodaje link, korisnika, broj tiketa
+    ili HTML, izostavlja dio prijave ili je predug se odbija i Issue ostaje isti. Isto važi kad je Issue u međuvremenu
+    izmijenjen. Tekst agenta, predug i već dotjeran tekst se preskaču. Pristup daje secret COPILOT_PAT; bez njega posao samo
+    ispisuje obavještenje. Ručno pokretanje prima broj Issue-a.

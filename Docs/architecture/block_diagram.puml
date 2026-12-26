@@ -5113,4 +5113,13 @@ ModernizationPresetUiUtils --> ModNames1097 : izbor i podrazumijevani naziv
 ArmyModernizeModal --> ModNames1097 : nazivi preostalih nivoa
 ArmyStructureWeaponModernizationRepository --> ModNames1097 : zahtjev bez naziva
 GeneralLogistics1097 --> ModNames1097 : isti nazivi za generala
+
+' REQ-SW-1474: dotjerivanje teksta Issue-a (#1111)
+component "Dotjeraj Issue\n(.github/workflows/tiket.yml)" as IssueText1474
+component "ci/tiket.mjs + ci/alati/tiket.mjs\n(prompt, provjera odgovora, novi tekst)" as IssueTool1474
+component "GitHub Copilot CLI\n(bez alata, prazan folder)" as Copilot1474
+GhIssues724 --> IssueText1474 : issues.opened ili ručno
+IssueText1474 --> IssueTool1474
+IssueTool1474 --> Copilot1474 : samo tekst prijave
+IssueTool1474 --> GhIssues724 : naslov i opis
 @enduml

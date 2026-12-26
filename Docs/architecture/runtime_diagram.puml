@@ -8996,4 +8996,21 @@ opt zahtjev bez naziva
   Server1097 -> Names1097 : resolveModernizedName(naziv, nivo)
 end
 Server1097 --> Player1097 : naoružanje pod novim nazivom
+
+newpage Dotjerivanje teksta novog Issue-a (#1111, REQ-SW-1474)
+actor "Vlasnik" as Owner1474
+participant "GitHub Issues" as Issues1474
+participant "Dotjeraj Issue" as Flow1474
+participant "Copilot CLI" as Copilot1474
+Owner1474 -> Issues1474 : prijava iz igre ili sa GitHub-a
+Issues1474 -> Flow1474 : issues.opened
+alt nema COPILOT_PAT ili se tekst preskače
+  Flow1474 --> Issues1474 : bez izmjene
+else
+  Flow1474 -> Copilot1474 : pravila + tekst prijave
+  Copilot1474 --> Flow1474 : JSON (naslov, problem, predlog, pitanja)
+  Flow1474 -> Flow1474 : provjera odgovora
+  Flow1474 -> Issues1474 : da li je Issue i dalje isti
+  Flow1474 -> Issues1474 : novi naslov i opis, izvorni tekst na dnu
+end
 @enduml

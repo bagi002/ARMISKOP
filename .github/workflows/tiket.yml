@@ -1,0 +1,50 @@
+# Dotjeruje tekst novog Issue-a uz GitHub Copilot (REQ-SW-1474). Traži secret COPILOT_PAT; bez njega ne radi ništa.
+name: Dotjeraj Issue
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      broj:
+        description: Broj Issue-a
+        required: true
+        type: number
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: tiket-${{ github.event.issue.number || inputs.broj }}
+
+jobs:
+  tekst:
+    name: Tekst Issue-a
+    # Repozitorijum je javan: samo prijave vlasnika i saradnika troše Copilot.
+    if: github.event_name == 'workflow_dispatch' || contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      IMA_PRISTUP: ${{ secrets.COPILOT_PAT != '' }}
+    steps:
+      - name: Nema pristupa Copilotu
+        if: env.IMA_PRISTUP != 'true'
+        run: echo "::notice::Secret COPILOT_PAT nije postavljen, pa tekst Issue-a ostaje kakav jeste."
+      - uses: actions/checkout@v7
+        if: env.IMA_PRISTUP == 'true'
+      - uses: actions/setup-node@v7
+        if: env.IMA_PRISTUP == 'true'
+        with:
+          node-version: '24'
+      - name: Copilot CLI
+        if: env.IMA_PRISTUP == 'true'
+        run: npm install --global @github/copilot@1
+      - name: Dotjeraj tekst
+        if: env.IMA_PRISTUP == 'true'
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_PAT }}
+          COPILOT_MODEL: ${{ vars.COPILOT_MODEL }}
+          GITHUB_TOKEN: ${{ github.token }}
+          BROJ: ${{ github.event.issue.number || inputs.broj }}
+        run: node ci/tiket.mjs "$BROJ"

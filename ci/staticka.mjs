@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Statička analiza (REQ-SW-1465): `--sve`, `--plan plan.json` ili, bez opcija, izmjene grane prema origin/dev.
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -42,6 +42,8 @@ runTool(`ESLint (${plan.lint.length} fajlova)`, plan.lint.length, process.execPa
 runTool('shellcheck', plan.shell.length, 'shellcheck', ['--severity=warning', ...plan.shell]);
 runTool('ruff', plan.python.length, 'ruff', ['check', '--select=E9,F', ...plan.python]);
 runTool('actionlint', plan.workflows, 'actionlint', []);
+runTool('Testovi CI alata', plan.all || plan.lint.some((file) => file.startsWith('ci/')), process.execPath,
+  ['--test', ...readdirSync(path.join(ROOT, 'ci/test')).map((file) => `ci/test/${file}`)]);
 
 console.log('\n▶ Nivoi testova');
 const misplaced = findMisplacedTests();

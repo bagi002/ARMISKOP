@@ -16961,4 +16961,17 @@ class modernizationNameTable1097 <<module>> {
 modernizationNames1097 --> modernizationNameTable1097
 WeaponModernizationPresetUiUtils ..> modernizationNames1097 : listModernizationNameOptions
 ArmyWeaponModernizeModal ..> modernizationNames1097 : listModernizedNames
+
+' REQ-SW-1474: dotjerivanje teksta Issue-a (#1111)
+class TekstTiketa1474 <<ci/alati/tiket.mjs>> {
+  +skipReason(issue): razlog | ""
+  +buildPrompt(issue)
+  +parseReply(reply, issue): {title, problem, solution, questions[]}
+  +buildIssue(issue, reply): {title, body}
+}
+class PokretanjeTiketa1474 <<ci/tiket.mjs>> {
+  +GET / PATCH issues/:broj
+  +askCopilot(prompt)
+}
+PokretanjeTiketa1474 --> TekstTiketa1474
 @enduml

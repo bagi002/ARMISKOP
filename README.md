@@ -2534,6 +2534,7 @@ Pri svakom izdanju dokumentacija se objavljuje na https://bagi002.github.io/ARMI
 ## Izdanje nove verzije
 Na GitHub-u: Actions → **Izdanje** → *Run workflow* → vrsta izdanja. Workflow provjeri `dev`, podigne verziju, spoji `dev` u
 `main`, napravi tag i GitHub Release i objavi dokumentaciju (REQ-SW-1468). Sa uključenom **Probom** ništa ne objavljuje.
+Nov Issue sređuje GitHub Copilot, kad je postavljen secret `COPILOT_PAT` (REQ-SW-1474).
 **Noćna provjera** svake noći pokreće sve provjere na `dev` i `main` (REQ-SW-1467). Detalji: `CONTRIBUTING.md`.
 
 ## Mir u ratu za nezavisnost
