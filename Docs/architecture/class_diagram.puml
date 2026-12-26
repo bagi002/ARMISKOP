@@ -17112,4 +17112,22 @@ CompanyProduct1488 --> ModelNaming1488
 CompanyProduct1488 --> ClearanceRules1493
 CoreCategories1490 --> CompanyProduct1488 : cuva posljednji model
 ProjectView1496 --> ModelNaming1488
+
+' REQ-SW-1497: prostor jedinica RV i PVO bez formacije (#1118)
+class zoneDomains1118 <<shared>> {
+  +resolveZoneDomain(node, children) : ground, air, air_defense, split
+  +listZoneMembers(members, domain)
+  +holdsLoneZone(node, domain) : boolean
+}
+class armyTerritoryUi1118 <<util>> {
+  +describeTerritory(...) : domains [{key, label, count}]
+  +resolveSelectionDomain(base, ids) : rod izbora ili null
+}
+class mapResponsibilityZoneUi1118 <<util>> {
+  +canShowResponsibilityZone(node)
+}
+responsibilityZones1020 ..> zoneDomains1118
+armyTerritoryUi1118 ..> zoneDomains1118
+useArmyTerritory1020 ..> armyTerritoryUi1118 : izbor prebacuje rod
+mapResponsibilityZoneUi1118 ..> zoneDomains1118
 @enduml

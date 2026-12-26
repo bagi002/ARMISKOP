@@ -6,7 +6,7 @@ import { buildResponsibilityZone } from '../../../frontend/src/utils/mapResponsi
 
 // Karta vojske pokazuje stvarni prostor brigada, divizija ili armija (REQ-SW-1432, Issue #1020).
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../../frontend/src/${path}`, import.meta.url)));
-const { applyLayoutToNodes, buildTerritoryBase, describeTerritory, resolveFocusDomain } = load('utils/armyTerritoryUi.js');
+const { applyLayoutToNodes, buildTerritoryBase, describeTerritory, resolveSelectionDomain } = load('utils/armyTerritoryUi.js');
 const { hideStateLabels, pickShownUnits, resolveAreaAt, sizeOfArea } = load('utils/armyMapAreasUi.js');
 const { createFormationAreasUnderlay } = load('utils/mapRenderer/formationAreasPainter.js');
 const { createMoveArrowsOverlay } = load('utils/mapRenderer/moveArrowsOverlay.js');
@@ -91,8 +91,8 @@ test('avijacija i PVO se ne miješaju sa kopnom niti međusobno', () => {
   assert.deepEqual(shownIn('air_defense').areas.map((area) => area.id), [6]);
   assert.deepEqual(shownIn('ground').areas.map((area) => area.id), [11, 12, 21, 22]);
   ['ground', 'air', 'air_defense'].forEach((domain) => assertPartition(shownIn(domain)));
-  assert.equal(resolveFocusDomain(base, 6), 'air_defense');
-  assert.equal(resolveFocusDomain(base, 111), null, 'bataljon ne mijenja rod prikaza');
+  assert.equal(resolveSelectionDomain(base, [6]), 'air_defense');
+  assert.equal(resolveSelectionDomain(base, [6, 111]), null, 'miješan izbor ne mijenja rod prikaza');
 });
 
 test('vojska konfederacije drži teritoriju članica', () => {

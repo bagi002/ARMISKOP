@@ -37,7 +37,7 @@ function useArmyFormations({ army, commandCenter, simulationId, canCommand, isMa
   const shownRows = useMemo(() => filterRowsByBranch(rows, activeBranch), [rows, activeBranch]);
   const areaIds = useMemo(() => new Set(shownRows.map((row) => row.id)), [shownRows]);
   const { territory, ...territoryView } = useArmyTerritory({
-    record, nodes: mapUnits.nodes, visibleIds: areaIds, positions, isActive: isMap || isList, focusId: mapUnits.selectedIds.size === 1 ? [...mapUnits.selectedIds][0] : null
+    record, nodes: mapUnits.nodes, visibleIds: areaIds, positions, isActive: isMap || isList, selectedIds: mapUnits.selectedIds
   });
   const colorById = territory?.colorById;
   const branchRows = useMemo(() => (colorById ? shownRows.map((row) => ({ ...row, color: colorById.get(row.id) })) : shownRows), [shownRows, colorById]);

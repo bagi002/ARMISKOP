@@ -118,7 +118,7 @@ body:has(.ks-task) .army-notice { right: 428px; bottom: 78px; }
 .ks-task-list > ul > li + li { border-top: 1px solid var(--ks-linija); }
 .ks-task-list > ul > li.is-drop { outline: 2px dashed var(--ks-akcija-jaca); outline-offset: -2px; }
 .is-nested > .ks-army-map-row { padding-left: 11px; }
-.ks-army-map-row > .ui-button { grid-column: 4 / -1; justify-self: end; }
+.ks-army-map-row > :is(.ui-button, .ks-army-map-place) { grid-column: 4 / -1; justify-self: end; }
 .ks-task .ks-army-map-row > .ui-button.size-small { min-height: 28px; padding: 1px 9px; }
 .ks-army-map-row .ks-formation-pick { font: 700 calc(17px * var(--ks-slovo))/1.2 var(--ks-naslovi); }
 .ks-task-list .ks-formation-toggle { width: 18px; font-size: calc(18px * var(--ks-slovo)); line-height: 1; }

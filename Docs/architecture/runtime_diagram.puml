@@ -9143,4 +9143,22 @@ Naming1488R --> Board1491 : nova porodica ili nova verzija sa nazivom
 Board1491 -> Turn1490 : projekat razvoja
 Player1496 -> Board1491 : GET /companies/:id
 Board1491 --> Player1496 : U razvoju: model, uloga, generacija, datum
+
+newpage Prostor jedinice PVO bez brigade (#1118, REQ-SW-1497)
+actor "Igrač" as Player1118
+participant "FormationMapCanvas" as Canvas1118
+participant "useArmyTerritory" as Hook1118
+participant "armyTerritoryUi" as Terr1118
+participant "responsibilityZones (shared)" as Zones1118
+Player1118 -> Canvas1118 : Raspored → Karta → RV i PVO
+Canvas1118 -> Hook1118 : jedinice vida
+Hook1118 -> Terr1118 : buildTerritoryBase
+Terr1118 -> Zones1118 : buildStateZones
+Zones1118 --> Terr1118 : zone avijacije i PVO, i za jedinice bez formacije
+Terr1118 --> Canvas1118 : prostori, boje, broj po rodu
+Player1118 -> Canvas1118 : izbor PVO bataljona na karti, u stablu ili spisku
+Canvas1118 -> Hook1118 : izabrane jedinice
+Hook1118 -> Terr1118 : resolveSelectionDomain
+Terr1118 --> Hook1118 : PVO
+Hook1118 --> Canvas1118 : podjela PVO, istaknut prostor izabranog
 @enduml
