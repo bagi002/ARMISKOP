@@ -1,7 +1,9 @@
+import { applyBudgetUptake } from '../../../../shared/confederation/index.js';
 import { resolveBudgetLabel } from '../../../../shared/economy/index.js';
 import {
   applyNationBudget, planStateBudget, resolveBudgetTrigger, resolveNextRegularTurn, resolveProfileLabel
 } from '../../../../shared/government/index.js';
+import { saveBudgetRequestUptake } from '../../repositories/confederation/budgetRequestRepository.js';
 import { insertBudgetCycle, loadBudgetCycleState } from '../../repositories/premier/budgetCycleRepository.js';
 import { loadStateStrategy, saveBudgetOverride } from '../../repositories/premier/strategyRepository.js';
 import { saveBudgetShares } from '../../repositories/simulationStateBudgetPotRepository.js';
@@ -43,7 +45,9 @@ async function planPremierBudget(world, params, turnNumber) {
     overrideUntil: strategy.overrideUntil
   });
   // Postepena promjena tek posle prvog budzeta vlade; prvi ciklus polazi od pocetnih procenata (REQ-SW-715).
-  const base = await applyConfederationMilitaryFloor(world.stateId, input, planStateBudget({ ...input, shares: input.baseShares, inertia: Boolean(cycle) }));
+  const own = await applyConfederationMilitaryFloor(world.stateId, input, planStateBudget({ ...input, shares: input.baseShares, inertia: Boolean(cycle) }));
+  // Republika se preporukom KF vodi koliko zeli i moze (REQ-SW-1498).
+  const base = applyBudgetUptake(own, input.confederationRequest, input);
   // Dok svoja nacija nema vecinu, Infrastruktura dobija dio priliva civilnih kasa (REQ-SW-935).
   const nation = input.situation ? await loadNationGrowth(world.simulationId, world.stateId) : null;
   const shifted = applyNationBudget(base, nation, input);
@@ -75,6 +79,9 @@ async function executePremierBudget({ simulationId, stateId, plan, report, turnN
       decision: { shares: plan.budgetPlan.shares, previous: plan.input.shares, notes: plan.budgetPlan.notes, nationShift: plan.budgetPlan.nationShift ?? null },
       signature: plan.signature
     });
+    if (plan.trigger.apply && plan.budgetPlan.uptake) {
+      await saveBudgetRequestUptake(plan.input.confederationRequest.id, { ...plan.budgetPlan.uptake, turn: turnNumber });
+    }
   });
   report.actions.push({ text: plan.trigger.apply ? `Budžet primijenjen (${plan.trigger.trigger}).` : `Predlog budžeta bez primjene (${plan.trigger.trigger}).` });
   plan.actions.forEach((action) => report.actions.push({ text: action.reason }));

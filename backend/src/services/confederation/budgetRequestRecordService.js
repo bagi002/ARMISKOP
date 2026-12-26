@@ -1,5 +1,6 @@
 import {
-  BUDGET_REQUEST, buildRecommendationRows, recommendRequestPots, resolveMemberDelegated
+  BUDGET_REQUEST, buildRecommendationRows, describeComplianceRows, describeUptake, evaluateBudgetCompliance, readCompliancePercent,
+  recommendRequestPots, resolveMemberDelegated
 } from '../../../../shared/confederation/index.js';
 import { all } from '../../config/database.js';
 import { findLatestMemberBudgetRequest, listConfederationBudgetRequests } from '../../repositories/confederation/budgetRequestRepository.js';
@@ -10,8 +11,8 @@ import { notFoundError, validationError } from '../warErrors.js';
 import { loadUniversityStats, resolveMemberEducation } from './budgetRequestPayloadService.js';
 import { loadExpenseSinceTurn, loadMemberActualSpending } from './budgetRequestSpendingService.js';
 
-// Pregled budzetskih preporuka KF (REQ-SW-874, REQ-SW-878, REQ-SW-880, Issue #345/#351): za panel KF po republici
-// preporucene kase, preporuka za obrazovanje, raspodjela, posljednja preporuka i da li je republika slijedi;
+// Pregled budzetskih preporuka KF (REQ-SW-874, REQ-SW-878, REQ-SW-880, REQ-SW-1498, Issue #345/#351/#1120): za panel KF
+// po republici preporucene kase, preporuka za obrazovanje, raspodjela, posljednja preporuka i procenat ispunjenja;
 // za republiku posljednja preporuka njene KF.
 const HISTORY_LIMIT = 12;
 
@@ -24,7 +25,28 @@ async function loadConfederation(simulationIdValue, stateIdValue) {
   return { simulationId, confederation: { id: Number(row.id), name: row.name } };
 }
 
-function summarizeRequest(request) {
+// Konacna ocjena preporuke ili null; stari ishodi "slijedi / ne slijedi" citaju se kao procenat.
+function storedFulfilment({ compliance }) {
+  const percent = readCompliancePercent(compliance);
+  if (percent === null) return null;
+  const sums = compliance.target === undefined ? '' : `udio kasa ${compliance.baseline}% → ${compliance.current}% (preporuka ${compliance.target}%)`;
+  return { percent, detail: compliance.rows ? describeComplianceRows(compliance.rows) : sums, final: true, turn: compliance.turn ?? null };
+}
+
+// Dok preporuka vazi, procenat prati sadasnju raspodjelu republike; poslije isteka ostaje konacna ocjena.
+function resolveFulfilment(request, { turnNumber, shares }) {
+  const { payload } = request;
+  const stored = storedFulfilment(payload);
+  if (!payload.baselineShares || Number(payload.validUntilTurn) < Number(turnNumber)) return stored;
+  const { percent, rows } = evaluateBudgetCompliance(payload, shares);
+  return {
+    percent, detail: describeComplianceRows(rows), final: false,
+    turn: stored || payload.checkTurn === undefined ? null : payload.checkTurn,
+    waiting: !payload.uptake && request.createdTurn >= Number(turnNumber)
+  };
+}
+
+function summarizeRequest(request, live = null) {
   const { payload } = request;
   return {
     id: request.id,
@@ -46,7 +68,9 @@ function summarizeRequest(request) {
     validUntilTurn: payload.validUntilTurn ?? null,
     checkTurn: payload.checkTurn ?? null,
     manual: Boolean(payload.manual),
-    compliance: payload.compliance ?? null
+    superseded: Boolean(payload.compliance?.superseded),
+    fulfilment: live ? resolveFulfilment(request, live) : storedFulfilment(payload),
+    uptake: payload.uptake ? { ...payload.uptake, text: `${describeUptake(payload.uptake, payload.confederationName)}.` } : null
   };
 }
 
@@ -63,6 +87,7 @@ async function describeMember(member, { confederationId, requests, universitySta
   const own = requests.filter((entry) => entry.stateId === member.stateId);
   const memberDelegated = resolveMemberDelegated(member.contributionPercent);
   const education = resolveMemberEducation(member, confederationId, universityStats);
+  const shares = await loadBudgetShares(member.stateId);
   return {
     stateId: member.stateId,
     name: member.name,
@@ -78,10 +103,10 @@ async function describeMember(member, { confederationId, requests, universitySta
     },
     education,
     recommendedPots: recommendRequestPots(education),
-    shares: await loadBudgetShares(member.stateId),
+    shares,
     spending: await loadMemberActualSpending(member.stateId, turnNumber, expenseSinceTurn),
     blockedReason: resolveBlockedReason(own, memberDelegated, turnNumber),
-    latest: own.length ? summarizeRequest(own[own.length - 1]) : null
+    latest: own.length ? summarizeRequest(own[own.length - 1], { turnNumber, shares }) : null
   };
 }
 
@@ -98,12 +123,13 @@ async function getConfederationBudgetRequestsRecord(simulationIdValue, stateIdVa
   };
   const members = [];
   for (const member of await listConfederationRules(simulationId, confederation.id)) members.push(await describeMember(member, context));
-  return {
-    confederation,
-    turnNumber,
-    members,
-    history: requests.slice(-HISTORY_LIMIT).reverse().map(summarizeRequest)
-  };
+  // Posljednja preporuka republici i u istoriji ima procenat prema sadasnjoj raspodjeli, dok ne dobije konacnu ocjenu.
+  const latest = new Map(members.filter((member) => member.latest && !member.latest.superseded).map((member) => [member.latest.id, member.latest]));
+  const history = requests.slice(-HISTORY_LIMIT).reverse().map((request) => {
+    const summary = summarizeRequest(request);
+    return summary.fulfilment ? summary : latest.get(request.id) ?? summary;
+  });
+  return { confederation, turnNumber, members, history };
 }
 
 // Posljednja preporuka KF republici (Ekonomija republike, REQ-SW-880); recommendation = null kad je nema.
@@ -112,8 +138,12 @@ async function getMemberBudgetRecommendationRecord(simulationIdValue, stateIdVal
   const turnNumber = await findSimulationTurnNumber(simulationId);
   const latest = await findLatestMemberBudgetRequest(simulationId, Number(stateIdValue));
   if (!latest) return { turnNumber, recommendation: null };
-  const request = summarizeRequest(latest);
-  return { turnNumber, recommendation: { ...request, active: request.validUntilTurn !== null && request.validUntilTurn >= turnNumber } };
+  const shares = await loadBudgetShares(Number(stateIdValue));
+  const request = summarizeRequest(latest, { turnNumber, shares });
+  const active = request.validUntilTurn !== null && request.validUntilTurn >= turnNumber;
+  // Dok preporuka vazi, kolona "Sada" prati sadasnju raspodjelu, ne onu pri slanju.
+  const rows = active && request.rows.length ? buildRecommendationRows(shares, latest.payload.recommendedShares) : request.rows;
+  return { turnNumber, recommendation: { ...request, rows, active } };
 }
 
 export { getConfederationBudgetRequestsRecord, getMemberBudgetRecommendationRecord, loadConfederation, resolveBlockedReason };

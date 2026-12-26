@@ -3,7 +3,7 @@ import test from 'node:test';
 import { BUDGET_KEYS } from '../../../shared/economy/index.js';
 import { planStateBudget } from '../../../shared/government/index.js';
 import {
-  BUDGET_REQUEST, applyConfederationFunding, applyMemberBudgetRequest, buildBudgetRequest,
+  BUDGET_REQUEST, applyConfederationFunding, buildBudgetRequest,
   resolveConfederationFunding
 } from '../../../shared/confederation/index.js';
 
@@ -82,16 +82,4 @@ test('zahtjev ide samo republici koja zadrzava bar 15% i vazi dva ciklusa', () =
 test('preporuka nema odluke republike ni posljedica na odnos (#351)', () => {
   assert.equal(BUDGET_REQUEST.accept, undefined);
   assert.equal(BUDGET_REQUEST.relation, undefined);
-});
-
-test('vazeca preporuka pomjera tezine republike dok vazi', () => {
-  const payload = buildBudgetRequest({
-    confederationId: 1, confederationName: 'KF', memberId: 2, memberName: 'R', contributionPercent: 50, turnNumber: 10, cycleTurns: 4
-  });
-  const situation = { factors: { military: 1, education: 1, industry: 1.2, infrastructure: 1, foreign: 1 }, reasons: [] };
-  const applied = applyMemberBudgetRequest(situation, payload, 12);
-  assert.equal(applied.factors.industry, 1.68);
-  assert.equal(applied.factors.military, 0.85);
-  assert.equal(applied.reasons.length, 1);
-  assert.equal(applyMemberBudgetRequest(situation, payload, 19), situation, 'istekao zahtjev ne djeluje');
 });

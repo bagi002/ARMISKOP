@@ -1,8 +1,7 @@
 import { formatEur } from '../../utils/cityEconomyUi';
-import {
-  describeCompliance, describeShares, shortBlockedLabel
-} from '../../utils/confederationBudgetRequestUi';
+import { describeShares, shortBlockedLabel } from '../../utils/confederationBudgetRequestUi';
 import { Chip, DataTable } from '../ui';
+import RecommendationFulfilment from './RecommendationFulfilment';
 
 function buildMemberColumns() {
   return [
@@ -25,26 +24,19 @@ function buildMemberColumns() {
       render: (member) => formatEur(member.spending?.total ?? 0)
     },
     {
+      key: 'fulfilment',
+      label: 'Ispunjava',
+      render: (member) => <RecommendationFulfilment request={member.latest} />
+    },
+    {
       key: 'status',
       label: 'Status',
-      render: (member) => {
-        const compliance = describeCompliance(member.latest);
-        const ready = !member.blockedReason;
-        const primaryTone = ready ? 'green' : member.latest ? 'blue' : 'neutral';
-        const primaryLabel = shortBlockedLabel(member);
-        return (
-          <span className="budget-request-compliance">
-            <Chip tone={primaryTone} title={member.blockedReason || 'Republika može primiti preporuku u ovom potezu.'}>
-              {primaryLabel}
-            </Chip>
-            {member.latest ? (
-              <Chip tone={compliance.tone} title={compliance.hint || `Poslata u potezu ${member.latest.createdTurn}`}>
-                {compliance.label !== '—' ? compliance.label : `Potez ${member.latest.createdTurn}`}
-              </Chip>
-            ) : null}
-          </span>
-        );
-      }
+      render: (member) => (
+        <Chip tone={!member.blockedReason ? 'green' : member.latest ? 'blue' : 'neutral'}
+          title={member.blockedReason || 'Republika može primiti preporuku u ovom potezu.'}>
+          {shortBlockedLabel(member)}
+        </Chip>
+      )
     }
   ];
 }

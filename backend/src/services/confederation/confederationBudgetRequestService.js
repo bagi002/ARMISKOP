@@ -9,15 +9,17 @@ import { buildMemberBudgetRequest, loadUniversityStats } from './budgetRequestPa
 
 // Budzetske preporuke KF republikama (REQ-SW-856, REQ-SW-857, REQ-SW-879, Issue #337/#351). Salju se kada premijer
 // KF primijeni budzet ili rucno iz panela KF (REQ-SW-874). Preporuka je samo obavjestenje: upisuje se odmah kao
-// primljena (bez odluke na cekanju, bez prihvatanja/odbijanja i bez posljedica na odnos). AI premijer republike je
-// uvazava dok vazi (REQ-SW-856), a igrac je vidi na Ekonomiji republike (REQ-SW-880).
+// primljena (bez odluke na cekanju i bez posljedica na odnos). AI vlada republike je prati koliko zeli i moze
+// (REQ-SW-1498), a igrac je vidi na Ekonomiji republike (REQ-SW-880).
 const RECEIVED_NOTE = 'Preporuka KF primljena (obavještenje, bez odgovora).';
 
-// Nova preporuka zamjenjuje raniju neprovjerenu preporuku iste KF istoj republici (provjera otpada).
+// Nova preporuka zamjenjuje raniju neprovjerenu preporuku iste KF istoj republici i njena provjera otpada, osim kad je
+// ocjena na redu bas u ovom potezu: tada je upisuje provjera poslije budzeta vlada (REQ-SW-1498).
 async function supersedeEarlier(simulationId, payload, turnNumber, known = null) {
   const requests = known ?? await listConfederationBudgetRequests(simulationId, payload.confederationId);
   for (const entry of requests) {
     if (entry.stateId !== Number(payload.memberId) || entry.payload.compliance) continue;
+    if (Number(entry.payload.checkTurn) <= Number(turnNumber) && entry.createdTurn < Number(turnNumber)) continue;
     await saveBudgetRequestCompliance(entry.id, { result: BUDGET_COMPLIANCE_RESULT.VOID, turn: turnNumber, superseded: true });
   }
 }

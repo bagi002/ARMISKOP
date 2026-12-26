@@ -499,18 +499,19 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       KF vise cuva vojsku, a najvise smanjuje infrastrukturu i fabrike (pri 50%: zelja infrastrukture/fabrika x0.25,
       tezina vojske x2). Uz primijenjen budzet KF salje republikama koje zadrzavaju bar 15% budzetsku preporuku
       (Issue #351, REQ-SW-879/880): koliko KF smanjuje svoja ulaganja po kasi (npr. infrastruktura -75%) i koliko
-      budzeta preporucuje republici po kasama (sada -> preporuka, zbir 100%). Preporuka se ne prihvata niti odbija i
-      nema posljedica na odnos; AI premijer republike je uvazava dok vazi, a igrac je vidi na Ekonomiji republike ->
-      Budzeti (kartica "Preporuka KF")
+      budzeta preporucuje republici po kasama (sada -> preporuka, zbir 100%). Preporuka nema posljedica na odnos;
+      AI vlada republike je prati koliko zeli (stav i odnos prema KF) i koliko moze (obaveze, rat, kase koje vec imaju
+      dovoljno novca), a separatisticka je potpuno preskoci (Issue #1120, REQ-SW-1498). Igrac je vidi na Ekonomiji
+      republike -> Budzeti (kartica "Preporuka KF")
     - KF cuva vojni budzet kada prihod padne (Issue #360, REQ-SW-885): ako je ocekivani priliv manji nego u
       prethodnom primijenjenom ciklusu, premijer KF dize procenat Vojske (najvise 50%) dok vojska ne dobije isti
       iznos po potezu; razliku daju infrastruktura i industrija, pa obrazovanje, pa spoljne obaveze (ne ispod obaveza)
     - igrac koji vodi KF salje preporuku i rucno (Issue #345, REQ-SW-873..878): Ekonomija KF -> Konfederacija ->
       kartica "Budzetske preporuke republikama" (izbor kasa: infrastruktura, fabrike, obrazovanje i univerziteti;
       preporucene su oznacene sa *). Obrazovanje se preporucuje po upravljanju univerzitetima (autonomija x1.3,
-      smjernice KF x1.2 pri doprinosu 50%; bez univerziteta jos vise i savjet za prvi univerzitet). Poslije jednog
-      budzetskog ciklusa republike KF samo biljezi da li republika slijedi preporuku (rast bar 1 poen po kasi ili
-      preporuceni nivo) - u panelu KF i izvjestaju budzeta premijera KF, bez kazni
+      smjernice KF x1.2 pri doprinosu 50%; bez univerziteta jos vise i savjet za prvi univerzitet). KF i republika
+      vide koliko procenata preporuke republika ispunjava (dio puta od ranijih do preporucenih procenata) i zasto; konacna
+      ocjena je poslije jednog budzetskog ciklusa republike, u panelu KF i izvjestaju budzeta premijera KF, bez kazni
     - kad konfederacija ostane sa jednom clanicom, automatski se raspada: novac, vojske, teritorija i UN
       stolica prelaze na tu clanicu, a KF prestaje da postoji (REQ-SW-648)
     - naplacuje po jednu aktivnu kreditnu ratu (duznik -> poverilac) za svaki otvoren kredit

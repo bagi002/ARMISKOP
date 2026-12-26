@@ -3646,13 +3646,12 @@ Prep896 --> DB : secession_preparation (broj poteza)
 
 ' REQ-SW-855..858: budzet KF prema doprinosu (Issue #337)
 component "confederationFundingPolicy\n(shared: udio finansiranja, rez civilnih zelja, tezina vojske)" as Funding855
-component "budgetRequestPolicy\n(shared: preporuka, faktori republike; bez odluke i posljedica, #351)" as RequestPolicy856
+component "budgetRequestPolicy\n(shared: preporuka i preporucena raspodjela; bez odluke i posljedica, #351)" as RequestPolicy856
 component "confederationBudgetAdjust\n(backend premier: KF / republika sa zahtjevom)" as Adjust855
 component "confederationBudgetRequestService\n(slanje preporuke kao primljene, zamjena ranije, izvrsilac starih odluka)" as RequestService856
 component "budgetRequestRepository\n(simulation_pending_decisions kind confederation_budget_request)" as RequestRepo856
 Proposal715 --> Adjust855 : loadBudgetInput -> adjustConfederationBudgetInput
 Adjust855 --> Funding855
-Adjust855 --> RequestPolicy856 : applyMemberBudgetRequest
 Adjust855 --> RequestRepo856 : findActiveBudgetRequest
 RequestService856 --> RequestPolicy856
 RequestService856 --> RequestRepo856
@@ -3667,7 +3666,7 @@ FloorService885 --> DB : simulation_budget_cycles (prethodni ciklus)
 
 ' REQ-SW-873..878: rucne preporuke KF, preporuka obrazovanja, provjera (Issue #345, #351)
 component "budgetRequestPots\n(shared: kase, preporuka obrazovanja i univerziteta)" as Pots873
-component "budgetRequestCompliance\n(shared: da li republika slijedi preporuku, bez kazni)" as Compliance876
+component "budgetRequestCompliance\n(shared: procenat ispunjenja i osnova preporuke, bez kazni)" as Compliance876
 component "budgetRequestPayloadService\n(kase, baselineShares, checkTurn, univerziteti)" as Payload873
 component "budgetRequestComplianceService\n(provjera po potezu, samo informacija)" as ComplianceService876
 component "budgetRequestRecordService / budgetRequestManualService\n(GET/POST confederation-budget-requests)" as Manual874
@@ -5226,4 +5225,15 @@ component "Spisak uz kartu\n(FormationListTask, FormationListRow)" as ZoneList11
 StateZones1020 --> LoneZones1118 : u avijaciji i PVO dijele i jedinice bez formacije
 ArmyTerritory1020 --> LoneZones1118 : ko drži prostor na nivou
 ZoneList1118 --> ArmyTerritory1020 : boja prostora i red za jedinicu bez formacije
+
+' REQ-SW-1498: koliko AI republika prati preporuku KF i procenat ispunjenja (#1120)
+component "budgetUptakePolicy\n(shared: volja iz stava i odnosa, ograničenja, pomak raspodjele)" as Uptake1498
+component "RecommendationFulfilment.jsx\n(procenat, traka, kase, rok ocjene)" as Fulfilment1498
+PremierTurn410 --> Uptake1498 : applyBudgetUptake poslije planStateBudget
+Adjust855 --> Uptake1498 : resolveUptakeWill (stav članice + odnos sa KF)
+PremierTurn410 --> RequestRepo856 : saveBudgetRequestUptake
+Payload873 --> Compliance876 : resolveRecommendationAnchor (ista osnova dok republika prati)
+Manual874 --> Compliance876 : evaluateBudgetCompliance (procenat uživo)
+Card878 --> Fulfilment1498
+RecCard880 --> Fulfilment1498
 @enduml

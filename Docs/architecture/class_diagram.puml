@@ -13346,7 +13346,6 @@ class BudgetRequestPolicy856 <<shared>> {
   +BUDGET_REQUEST {minMemberDelegated 0.15, validCycles 2, memberBoost 0.8, memberMilitaryEase 0.3}
   +buildBudgetRequest(params + funding, currentShares) : payload sa kfCuts i recommendedShares
   +describeBudgetRequest(payload)
-  +applyMemberBudgetRequest(situation, payload, turnNumber)
 }
 class ConfederationBudgetAdjust855 <<service>> {
   +adjustConfederationBudgetInput(world, input, context, turnIncomes)
@@ -13361,6 +13360,8 @@ class BudgetRequestRepository856 <<repository>> {
   +findActiveBudgetRequest(simulationId, memberId, turnNumber)
   +findLatestMemberBudgetRequest(simulationId, memberId)
   +listConfederationBudgetRequests(simulationId, confederationId)
+  +saveBudgetRequestCompliance(requestId, compliance)
+  +saveBudgetRequestUptake(requestId, uptake)
 }
 ConfederationBudgetAdjust855 --> ConfederationFundingPolicy855
 ConfederationBudgetAdjust855 --> BudgetRequestPolicy856
@@ -13400,9 +13401,10 @@ class BudgetRequestPots873 <<shared>> {
   +describeRequestPots(pots)
 }
 class BudgetRequestCompliance876 <<shared>> {
-  +BUDGET_COMPLIANCE {raisePerPot 1}
-  +evaluateBudgetCompliance({pots, factors, baselineShares, currentShares, recommendedShares})
-  +describeBudgetCompliance(memberName, pots, evaluation)
+  +evaluateBudgetCompliance(payload, currentShares) : {percent, rows}
+  +resolveRecommendationAnchor(previousPayload, currentShares)
+  +readCompliancePercent(compliance) : procenat i iz starih ocjena
+  +describeBudgetCompliance(memberName, evaluation)
 }
 class BudgetRequestPayloadService873 <<service>> {
   +buildMemberBudgetRequest(simulationId, params)
@@ -17130,4 +17132,24 @@ responsibilityZones1020 ..> zoneDomains1118
 armyTerritoryUi1118 ..> zoneDomains1118
 useArmyTerritory1020 ..> armyTerritoryUi1118 : izbor prebacuje rod
 mapResponsibilityZoneUi1118 ..> zoneDomains1118
+
+' REQ-SW-1498 (Issue #1120)
+class BudgetUptakePolicy1498 <<shared>> {
+  +BUDGET_UPTAKE {loyaltyWeight 0.7, relationWeight 0.3, refuseBelow 0.25, fullFrom 0.8}
+  +resolveUptakeWill({stance, relation}) : 0..100
+  +applyBudgetUptake(plan, {payload, will, atWar}, input) : plan + uptake {will, moved, wanted, limits}
+  +describeUptake(uptake, confederationName)
+}
+class RecommendationFulfilment1498 <<component>> {
+  request : {fulfilment {percent, detail, final, turn, waiting}, superseded}
+  detailed : kase i rok ocjene ispod procenta
+}
+class confederationBudgetRequestUi1498 <<util>> {
+  +describeFulfilment(request) : {percent, label, tone, note}
+}
+ConfederationBudgetAdjust855 --> BudgetUptakePolicy1498 : confederationRequest {id, payload, will, atWar}
+BudgetUptakePolicy1498 ..> BudgetRequestPolicy856 : recommendedShares
+BudgetRequestPayloadService873 --> BudgetRequestCompliance876 : resolveRecommendationAnchor
+BudgetRequestRecordService878 --> BudgetRequestCompliance876 : procenat uživo
+RecommendationFulfilment1498 ..> confederationBudgetRequestUi1498
 @enduml
