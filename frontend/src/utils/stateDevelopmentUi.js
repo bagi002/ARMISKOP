@@ -7,9 +7,9 @@ import { METRICS, currentValue, formatDeltaAmount, isRoundedZeroDelta, metricSer
 const MAX_POINTS = 40;
 const TICK_COUNT = 4;
 const TAG_ROWS = 3;
-const TAG_WIDTH = 10;
 const EVENT_KINDS = {
-  war: { label: 'Rat', order: 0 }, peace: { label: 'Mir', order: 1 }, territory: { label: 'Teritorija', order: 2 }, government: { label: 'Vlada', order: 3 }
+  war: { label: 'Rat', order: 0 }, peace: { label: 'Mir', order: 1 }, state: { label: 'Država', order: 2 },
+  territory: { label: 'Teritorija', order: 3 }, government: { label: 'Vlada', order: 4 }
 };
 
 function niceStep(span) {
@@ -45,17 +45,25 @@ function yearTicks(points) {
   return starts.filter((_, index) => index % skip === 0).map((point) => ({ key: point.turn, x: point.x, text: String(point.year) }));
 }
 
-// Oznake događaja u najviše tri reda iznad linije; ona koja nema mjesta ostaje samo kao tačka i u opisu poteza.
+// Širina natpisa u procentima grafikona; mjerena na najužoj ploči (475 px, 15 px slova).
+const tagWidth = (text) => text.length * 1.6 + 3;
+
+// Oznake događaja u najviše tri reda iznad linije. Mjesto prvo dobijaju važniji događaji (rat i mir prije vlade, REQ-SW-1480);
+// oznaka koja nema mjesta ostaje samo kao tačka i u opisu poteza.
 function placeTags(points) {
-  const rowEnds = Array(TAG_ROWS).fill(-Infinity);
-  return points.filter((point) => point.events.length).map((point) => {
+  const rows = Array.from({ length: TAG_ROWS }, () => []);
+  const tags = points.filter((point) => point.events.length).map((point) => {
     const [lead] = point.events;
-    const left = Math.min(Math.max(point.x - TAG_WIDTH / 2, 0), 100 - TAG_WIDTH);
-    const row = rowEnds.findIndex((end) => end <= left);
-    if (row >= 0) rowEnds[row] = left + TAG_WIDTH;
-    const extra = new Set(point.events.map((event) => event.kind)).size - 1;
-    return { key: point.turn, x: point.x, y: point.y, left, row, kind: lead.kind, text: `${EVENT_KINDS[lead.kind].label}${extra > 0 ? ` +${extra}` : ''}` };
+    const extra = point.events.length - 1;
+    const text = `${lead.label ?? EVENT_KINDS[lead.kind].label}${extra > 0 ? ` +${extra}` : ''}`;
+    const width = tagWidth(text);
+    return { key: point.turn, x: point.x, y: point.y, left: Math.min(Math.max(point.x - width / 2, 0), 100 - width), width, row: -1, kind: lead.kind, text };
   });
+  [...tags].sort((left, right) => EVENT_KINDS[left.kind].order - EVENT_KINDS[right.kind].order).forEach((tag) => {
+    tag.row = rows.findIndex((row) => row.every((other) => tag.left >= other.left + other.width || other.left >= tag.left + tag.width));
+    if (tag.row >= 0) rows[tag.row].push(tag);
+  });
+  return tags;
 }
 
 function buildDevelopmentChart({ statistics, record, metricKey, milestones = [] }) {

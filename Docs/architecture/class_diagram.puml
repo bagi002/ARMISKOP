@@ -17015,4 +17015,17 @@ class UniversityFocusService1479 <<backend/src/services/education/universityFocu
   +saveStateUniversityFocus(simulationId, stateId, {universityIds, skillWeights}): {..., updatedCount}
   -resolveLock(control, isOwn, confederationName): razlog | ""
 }
+
+' REQ-SW-1480: infrastruktura i važni trenuci (#1098)
+class StateMilestone1480 {
+  +kind: war | peace | state | territory | government
+  +label: kratak natpis
+  +title: naslov iz Hronike
+  +turnNumber
+}
+class DevelopmentTag1480 {
+  +text
+  +left, width, row
+}
+StateMilestone1480 --> DevelopmentTag1480 : placeTags, prvo važniji
 @enduml

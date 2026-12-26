@@ -6,7 +6,7 @@ import { GameButton, GamePanel } from '../../ui';
 import DevelopmentChart from './DevelopmentChart';
 import StateFacts from './StateFacts';
 
-const SECTION_ACTIONS = { people: 'Stanovništvo i obrazovanje', armies: 'Ministarstvo odbrane', economy: 'Ekonomija' };
+const SECTION_ACTIONS = { people: 'Stanovništvo i obrazovanje', armies: 'Ministarstvo odbrane', economy: 'Ekonomija', cities: 'Gradovi' };
 
 function countLosses(mapRecord, state) {
   if (!mapRecord) return null;

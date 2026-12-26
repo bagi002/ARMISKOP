@@ -9076,4 +9076,15 @@ else
   Service1479 -> Db1479 : težine svih izabranih u jednoj transakciji
   Service1479 --> Dialog1479 : updatedCount
 end
+
+newpage Važni trenuci na grafikonu razvoja (#1098, REQ-SW-1480)
+actor "Igrač" as Player1480
+participant "StateDevelopmentCard" as Card1480
+participant "stateMilestonesService" as Service1480
+Player1480 -> Card1480 : izabere pokazatelj Infrastruktura
+Card1480 -> Service1480 : događaji države iz Hronike
+Service1480 --> Card1480 : vrsta, natpis, naslov, potez
+Card1480 -> Card1480 : natpisi rata i mira prvi, ostali gdje ima mjesta
+Player1480 -> Card1480 : pokazivač ili strelice
+Card1480 --> Player1480 : vrijednost i svi događaji tog poteza
 @enduml

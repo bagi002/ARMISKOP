@@ -21349,3 +21349,14 @@
     sve izabrane od sljedećeg poteza i ne košta ništa. Konfederacija vidi i univerzitete članica. Autonomni univerzitet članice i
     univerzitet republike pod upravom konfederacije su zaključani sa razlogom, a pod smjernicama važi dozvoljeni opseg. Upis je
     zajednički: ako jedan nije dozvoljen, ne mijenja se nijedan. Kad ministar obrazovanja sam usmjerava univerzitete, prozor to kaže.
+
+- id: REQ-SW-1480
+  name: Infrastruktura i važni trenuci na grafikonu razvoja
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1098. Dopuna REQ-SW-622 i REQ-SW-1424. Pregled države ima i pokazatelj „Infrastruktura“: prosječan nivo gradova, sa jednom
+    decimalom, trendom i grafikonom. Sadašnja vrijednost se računa isto kao snimak poteza. Grafikon „Razvoj države“ uz vladu, mir i
+    teritoriju imenuje i početak i kraj rata, ulazak i izlazak iz rata, primirje, ustanak, egzil, promjene saveza, glasanje o
+    nezavisnosti, ujedinjenje, novo ime, novu prijestonicu i sankcije UN. Kad nema mjesta za sve natpise, rat i mir imaju prednost,
+    zatim država, teritorija i vlada. Događaj bez natpisa ostaje kao tačka i u opisu poteza.

@@ -43,7 +43,7 @@ function DevelopmentChart({ chart }) {
         {chart.tags.map((tag) => <i key={tag.key} className={`ks-dev-dot is-${tag.kind}`} style={{ left: `${tag.x}%`, top: `${tag.y}%` }} aria-hidden="true" />)}
         <i className="ks-dev-dot is-active" style={{ left: `${(point ?? points.at(-1)).x}%`, top: `${(point ?? points.at(-1)).y}%` }} aria-hidden="true" />
         <div className="ks-dev-tags" aria-hidden="true">
-          {chart.tags.filter((tag) => tag.row >= 0).map((tag) => <span key={tag.key} className={`is-${tag.kind}`} style={{ left: `${tag.left}%`, top: `${tag.row * 24}px` }}>{tag.text}</span>)}
+          {chart.tags.filter((tag) => tag.row >= 0).map((tag) => <span key={tag.key} className={`is-${tag.kind}`} style={{ left: `${tag.left}%`, width: `${tag.width}%`, top: `${tag.row * 24}px` }}>{tag.text}</span>)}
         </div>
         {point ? <PointDetails point={point} /> : null}
       </div>

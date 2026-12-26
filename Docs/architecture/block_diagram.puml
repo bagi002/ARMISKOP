@@ -5163,4 +5163,11 @@ component "universityFocusService.js" as FocusService1479
 FocusDialog1479 --> WeightFields1479
 FocusDialog1479 --> FocusApi1479
 FocusApi1479 --> FocusService1479
+
+' REQ-SW-1480: infrastruktura i važni trenuci (#1098)
+component "stateTrendsUi.js\n(infrastructureAvg)" as Trends1480
+component "stateDevelopmentUi.js\n(raspored natpisa po važnosti)" as Development1480
+component "stateMilestonesService.js\n(natpis po vrsti događaja)" as Milestones1480
+Development1480 --> Trends1480
+Development1480 --> Milestones1480 : GET /chronicle/states/:id/milestones
 @enduml

@@ -19,7 +19,7 @@ function StatePeopleTab({ simulationId, record, statistics }) {
   const selected = cities.find((city) => String(city.id) === cityId) ?? available[0] ?? cities[0];
   const canOpenSelected = Boolean(selected) && canOpenCity(selected.stateId);
   const risk = education?.gdp?.isRisk || education?.knowledge?.isRisk;
-  const trends = buildStateTrends({ statistics, record }).filter((tile) => tile.key !== 'armyPoints');
+  const trends = buildStateTrends({ statistics, record }).filter((tile) => !['armyPoints', 'infrastructureAvg'].includes(tile.key));
   const returnSearch = new URLSearchParams(searchParams);
   returnSearch.set('tab', 'people');
   if (selected) returnSearch.set('universityCity', selected.id);
