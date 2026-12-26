@@ -9096,4 +9096,14 @@ Player1481 -> Desk1481 : Prebaci novac između kasa
 Desk1481 -> Form1481 : otvori sa izabranom kasom
 Player1481 -> Form1481 : iz kase, u kasu, iznos
 Form1481 --> Desk1481 : preneseno, osvježi kase
+
+newpage Isti perk u vladi (#1113, REQ-SW-1482)
+actor "Igrač" as Player1482
+participant "CandidatePicker" as Picker1482
+participant "governmentUi" as Ui1482
+Player1482 -> Picker1482 : otvori kandidate za funkciju
+Picker1482 -> Ui1482 : rangiraj kandidate
+Ui1482 -> Ui1482 : projekcija vlade sa kandidatom, traži isti perk kod ostalih
+Ui1482 --> Picker1482 : ko ga već daje, koliki je, šta se mijenja
+Picker1482 --> Player1482 : napomena uz kandidata
 @enduml

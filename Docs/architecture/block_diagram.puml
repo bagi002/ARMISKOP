@@ -5175,4 +5175,11 @@ Development1480 --> Milestones1480 : GET /chronicle/states/:id/milestones
 component "StateMoneyDesk.jsx\n(Prebaci novac između kasa)" as MoneyDesk1481
 component "StateBudgetTransferForm.jsx" as TransferForm1481
 MoneyDesk1481 --> TransferForm1481
+
+' REQ-SW-1482: isti perk u vladi (#1113)
+component "governmentUi.js\n(samePerkNotice)" as SamePerk1482
+component "governmentProjection.js\n(details svih članova)" as Projection1482
+component "CandidatePicker.jsx" as Picker1482
+Picker1482 --> SamePerk1482
+SamePerk1482 --> Projection1482
 @enduml

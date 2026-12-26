@@ -17034,4 +17034,16 @@ class BudgetFooter1481 <<frontend/src/components/state/economy/StateMoneyDesk.js
   +draft
   +onTransfer()
 }
+
+' REQ-SW-1482: isti perk u vladi (#1113)
+class RankedCandidate1482 {
+  +candidate
+  +samePerk: tekst | ""
+  +strength
+}
+class AppointmentProjection1482 {
+  +contribution
+  +details: {funkcija: doprinos}
+}
+RankedCandidate1482 ..> AppointmentProjection1482
 @enduml

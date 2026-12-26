@@ -36,6 +36,7 @@ function CandidateRow({ row, post, busy, onPick }) {
       </span>
       {describeServedTurns(candidate) ? <small className="gov-candidate-service">{describeServedTurns(candidate)}</small> : null}
       <RetirementNote retirement={candidate.retirement} />
+      {row.samePerk ? <small className="gov-same-perk">{row.samePerk}</small> : null}
       {warning ? <small className="gov-warning">{warning}</small> : null}
     </li>
   );

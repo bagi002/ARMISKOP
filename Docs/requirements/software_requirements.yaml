@@ -21368,3 +21368,12 @@
   description: >
     Issue #1110. Dopuna REQ-SW-307 i REQ-SW-1425. Na kartici Novac, u redu za čuvanje raspodjele, vlasnik države uvijek vidi dugme
     „Prebaci novac između kasa“. Otvara postojeći prenos bez biranja kase, a dugme u detalju kase ostaje. Bez prava izmjene dugmeta nema.
+
+- id: REQ-SW-1482
+  name: Upozorenje da isti perk već postoji u vladi
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1113. Dopuna REQ-SW-624 i REQ-SW-1476. Isti perk dva člana vlade se ne sabira, važi samo jači. Kad kandidat za premijera
+    ili ministra daje bonus koji neko u vladi već daje, uz njega piše ko ga daje, na kojoj funkciji, koliki mu je nivo i bonus, i koliki
+    bi bonus bio poslije imenovanja, ili da se neće povećati.
