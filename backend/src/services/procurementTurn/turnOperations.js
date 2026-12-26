@@ -129,12 +129,25 @@ async function reactivateLine(context, company, line) {
   await updateLine(line.id, { state: 'building', readyTurn: context.timeline.turn + 2, idleTurns: 0 });
 }
 
+// Linije cekaju poseban model u razvoju i ugovorne naloge nastale ovog poteza, umjesto da se konzervisu
+// neposredno prije posla (REQ-SW-1486).
+function listAwaitedCategories(context, company) {
+  const projects = context.projects.filter((project) => project.companyId === company.id && project.status === 'active' && project.projectType === 'special');
+  const orders = context.orders.filter((order) => order.companyId === company.id && order.contractBatchId && order.createdTurn === context.timeline.turn);
+  return new Set([
+    ...projects.map((project) => project.category),
+    ...orders.map((order) => context.productViews.find((product) => product.id === order.productId)?.category)
+  ]);
+}
+
 // newStockCategories: kategorije sa planiranim nalogom za zalihu posle ovog poteza (nezapoceti nalozi su preplanirani).
 async function operateLines(context, company, newStockCategories) {
   const openCategories = new Set(context.orders
     .filter((order) => order.companyId === company.id && (order.contractBatchId || order.completed > 0 || order.carriedWork > 0))
     .map((order) => context.productViews.find((product) => product.id === order.productId)?.category));
   newStockCategories.forEach((category) => openCategories.add(category));
+  const awaitedCategories = listAwaitedCategories(context, company);
+  awaitedCategories.forEach((category) => openCategories.add(category));
   const harvested = resolveCompanyHarvest(context, company.id);
   // Konzervisana linija koja se ne reaktivira i dalje broji poteze bez posla (REQ-SW-186).
   for (const line of context.lines.filter((entry) => entry.companyId === company.id && entry.state === 'mothballed')) {
@@ -145,7 +158,8 @@ async function operateLines(context, company, newStockCategories) {
   for (const line of context.lines.filter((entry) => entry.companyId === company.id && ['active', 'idle'].includes(entry.state))) {
     // Linija koja ovog poteza nije radila ne racuna se kao zauzeta samo zato sto kategorija ima posla (REQ-SW-223).
     const next = resolveLineStateTransition(line, {
-      hasWork: openCategories.has(line.category) && Number(line.idleTurns) === 0, idleTurns: line.idleTurns, harvesting: harvested.has(line.category), inCrisis: company.status === 'crisis'
+      hasWork: openCategories.has(line.category) && Number(line.idleTurns) === 0, idleTurns: line.idleTurns, harvesting: harvested.has(line.category), inCrisis: company.status === 'crisis',
+      isAwaited: awaitedCategories.has(line.category)
     });
     if (next !== line.state) await updateLine(line.id, { state: next });
   }

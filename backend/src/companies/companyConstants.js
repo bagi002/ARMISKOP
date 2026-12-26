@@ -35,6 +35,8 @@ const PROJECT_RULES = Object.freeze({
   family: { turns: 4, costShareOfQ: 0.6 },
   economy: { turns: 1, costShareOfQ: 0.15 },
   specialized: { turns: 1, costShareOfQ: 0.15 },
+  // Poseban model po uslovima tendera (REQ-SW-1485); napor iznad znanja i dio preko granice mnoze trosak.
+  special: { turns: 3, costShareOfQ: 0.4 },
   category: { turns: 4, costShareOfQ: 1.0 }
 });
 

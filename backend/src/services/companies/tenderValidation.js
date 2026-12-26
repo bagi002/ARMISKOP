@@ -1,16 +1,23 @@
+import { WEAPON_CATEGORY_LIMITS, resolveAbsoluteMaximum } from '../../../../shared/weapons/weaponLimits.js';
 import { COMPANY_CATEGORIES } from '../../companies/companyConstants.js';
+import { formatStat } from '../../companies/specialModelPolicy.js';
 import { validationError } from '../warErrors.js';
 import { ensureObjectPayload, parsePositiveInteger } from '../simulationWarValidation.js';
 
-// Validacija tendera (REQ-SW-287): kategorija, kolicina, vojska i opcioni kriterijumi.
+// Validacija tendera (REQ-SW-287, REQ-SW-1483): kategorija, kolicina, vojska i opcioni kriterijumi.
 function isEmpty(value) {
   return value === undefined || value === null || value === '';
 }
 
-function parseOptionalMinimum(value, label) {
+function parseOptionalMinimum(value, label, category, key) {
   if (isEmpty(value)) return null;
   const number = Number(value);
   if (!Number.isFinite(number) || number < 0) throw validationError(`${label} mora biti nenegativan broj.`, 'invalid_criteria');
+  // Uslov iznad apsolutnog maksimuma ne moze ispuniti nijedna firma, pa se tender ni ne raspisuje (REQ-SW-1483).
+  const maximum = resolveAbsoluteMaximum(category)[key];
+  if (number > maximum + 1e-9) {
+    throw validationError(`${label}: ${WEAPON_CATEGORY_LIMITS[category].label.toLowerCase()} mogu imati najviše ${formatStat(Math.floor(maximum * 100 + 1e-6) / 100)}.`, 'criteria_above_maximum');
+  }
   return number;
 }
 
@@ -29,10 +36,10 @@ function parseTenderRequest(payload, currentTurn) {
     category: body.category,
     quantity,
     deadlineTurn,
-    minAttack: parseOptionalMinimum(body.minAttack, 'Minimalni napad'),
-    minDefense: parseOptionalMinimum(body.minDefense, 'Minimalna odbrana'),
-    minHealth: parseOptionalMinimum(body.minHealth, 'Minimalno zdravlje'),
-    minPoints: parseOptionalMinimum(body.minPoints, 'Minimalni poeni po jedinici')
+    minAttack: parseOptionalMinimum(body.minAttack, 'Minimalni napad', body.category, 'attack'),
+    minDefense: parseOptionalMinimum(body.minDefense, 'Minimalna odbrana', body.category, 'defense'),
+    minHealth: parseOptionalMinimum(body.minHealth, 'Minimalno zdravlje', body.category, 'health'),
+    minPoints: parseOptionalMinimum(body.minPoints, 'Minimalni poeni po jedinici', body.category, 'points')
   };
 }
 

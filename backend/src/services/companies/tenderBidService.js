@@ -1,4 +1,8 @@
-import { meetsTenderCriteria, resolveDevelopmentBid, scoreTenderBids } from '../../companies/tenderBidPolicy.js';
+import { MAX_PARALLEL_PROJECTS, TECH } from '../../companies/companyConstants.js';
+import { resolveDevelopmentBid, resolveSpecialModelBid } from '../../companies/developmentBidPolicy.js';
+import { meetsTenderCriteria } from '../../companies/specialModelPolicy.js';
+import { scoreTenderBids } from '../../companies/tenderBidPolicy.js';
+import { listCategoryLines, resolveCompanyFreeTimeline } from './companyCapacityView.js';
 import { buildContractOffer } from './procurementOfferService.js';
 
 // Ponude kompanija na tender (REQ-SW-288, REQ-SW-300): za svaki model u ponudi firma daje iste varijante kao na
@@ -38,18 +42,40 @@ async function buildProductBids(context, company, product, buyer, tender) {
   return variants.map((variant) => toVariantBid(base, variant, offer, negotiation));
 }
 
-function hasCategoryPresence(context, company, category) {
-  const lines = context.lines.some((line) => line.companyId === company.id && line.category === category && line.state !== 'sold');
-  const project = context.projects.some((entry) => entry.companyId === company.id && entry.category === category && entry.status === 'active');
-  return lines || project;
+function declineBid(company, kind, reason) {
+  return { companyId: company.id, kind, status: 'declined', reason };
 }
 
-function buildDevelopmentBid(context, company, tender) {
-  if (company.status === 'crisis') return { companyId: company.id, kind: 'development', status: 'declined', reason: 'firma je u krizi i ne ulazi u novu kategoriju' };
+function toDevelopmentBid(company, result, reason) {
+  return result.ok ? { companyId: company.id, status: 'offered', reason, ...result.bid } : declineBid(company, 'development', result.reason);
+}
+
+function listActiveProjects(context, company) {
+  return context.projects.filter((entry) => entry.companyId === company.id && entry.status === 'active');
+}
+
+// Firma sa linijama, a bez modela po uslovima, nudi poseban model (REQ-SW-1485).
+function buildSpecialModelBid(context, company, tender) {
+  if (company.status === 'crisis') return declineBid(company, 'development', 'firma je u krizi i ne razvija poseban model');
+  if (listActiveProjects(context, company).length >= MAX_PARALLEL_PROJECTS) {
+    return declineBid(company, 'development', 'nema odgovarajući model, a razvojni timovi su zauzeti drugim projektima');
+  }
+  const competency = context.competencies.find((entry) => entry.companyId === company.id && entry.category === tender.category);
+  const result = resolveSpecialModelBid({
+    tender, techLevel: Math.max(TECH.entryFloor, Number(competency?.techLevel ?? 0)), cash: company.cash, turn: context.timeline.turn,
+    freeTimeline: resolveCompanyFreeTimeline(context, company.id, tender.category)
+  });
+  return toDevelopmentBid(company, result, 'razvoj posebnog modela po uslovima tendera');
+}
+
+function buildEntryBid(context, company, tender) {
+  if (company.status === 'crisis') return declineBid(company, 'development', 'firma je u krizi i ne ulazi u novu kategoriju');
+  if (listActiveProjects(context, company).some((entry) => entry.category === tender.category)) {
+    return declineBid(company, 'development', 'firma tek razvija prvi model ove kategorije');
+  }
   const competencies = context.competencies.filter((entry) => entry.companyId === company.id);
   const result = resolveDevelopmentBid({ tender, competencies, cash: company.cash, turn: context.timeline.turn });
-  if (!result.ok) return { companyId: company.id, kind: 'development', status: 'declined', reason: result.reason };
-  return { companyId: company.id, status: 'offered', reason: 'razvoj modela i nove linije za ovaj tender', ...result.bid };
+  return toDevelopmentBid(company, result, 'razvoj modela i nove linije za ovaj tender');
 }
 
 async function buildCompanyBids(context, company, buyer, tender) {
@@ -57,9 +83,8 @@ async function buildCompanyBids(context, company, buyer, tender) {
   const bids = [];
   for (const product of products) bids.push(...await buildProductBids(context, company, product, buyer, tender));
   if (bids.some((bid) => bid.status === 'offered')) return bids;
-  if (!hasCategoryPresence(context, company, tender.category)) return [buildDevelopmentBid(context, company, tender)];
-  if (bids.length > 0) return bids;
-  return [{ companyId: company.id, kind: 'product', status: 'declined', reason: 'nema model koji ispunjava kriterijume tendera' }];
+  if (listCategoryLines(context, company.id, tender.category).length === 0) return [buildEntryBid(context, company, tender)];
+  return bids.length > 0 ? bids : [buildSpecialModelBid(context, company, tender)];
 }
 
 async function collectTenderBids(context, buyer, tender) {
@@ -70,4 +95,4 @@ async function collectTenderBids(context, buyer, tender) {
   return scoreTenderBids(bids, context.timeline.turn, tender.quantity);
 }
 
-export { collectTenderBids };
+export { INACTIVE_COMPANY_STATUSES, collectTenderBids };

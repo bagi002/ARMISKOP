@@ -151,6 +151,13 @@ test('članica može čitati raspodjelu bez komandi za izmjenu', async (t) => {
   const member = await workflow(t, { state: federation });
   assert.match(member.container.textContent, /Raspodjelu i prenose može mijenjati vlasnik konfederacije/);
   assert.ok(!findButton(member.container, 'Prenesi između kasa'));
+  assert.ok(!findButton(member.container, 'Prebaci novac između kasa'));
+});
+
+test('prenos između kasa se otvara odmah, bez biranja kase (#1110)', async (t) => {
+  const owner = await workflow(t, { state: federation, player: 2, query: 'tab=economy' });
+  await click(button(owner.container, 'Prebaci novac između kasa'));
+  assert.match(document.querySelector('[role="dialog"]').textContent, /Prenos između kasa/);
 });
 
 test('vlasnik konfederacije može ponoviti odbijen prenos i potvrditi ga', async (t) => {

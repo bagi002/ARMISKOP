@@ -91,6 +91,7 @@
 .gov-candidate-power b { color: var(--ui-ink); }
 .gov-candidate-gives { grid-column: 1 / -1; color: var(--ui-ink-soft); font-size: 0.84rem; }
 .gov-candidate-gives small { color: var(--ui-dim); }
+.gov-same-perk { grid-column: 1 / -1; padding-left: 8px; border-left: 3px solid var(--ks-paznja); color: var(--ks-paznja); font-size: calc(15px * var(--ks-slovo)); }
 .gov-warning { grid-column: 1 / -1; color: var(--ui-red-bright); font-size: 0.78rem; }
 /* Sadasnji nosilac ostaje iznad liste dok se kandidati pomjeraju (REQ-SW-1476). */
 .gov-current { grid-template-columns: auto minmax(0, 1fr) 150px 74px; position: sticky; top: 0; z-index: 1; border-color: var(--ui-line-strong); background: var(--ui-surface-raised); }

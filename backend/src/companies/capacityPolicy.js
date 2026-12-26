@@ -53,10 +53,11 @@ function buildExpansionOption({ category, addUnitsPerTurn, product, unitMargin, 
 }
 
 // Mirovanje posle poteza bez posla, konzervacija posle 4, prodaja samo iz konzervacije.
-function resolveLineStateTransition(line, { hasWork, idleTurns, harvesting, inCrisis }) {
+function resolveLineStateTransition(line, { hasWork, idleTurns, harvesting, inCrisis, isAwaited = false }) {
   if (line.state === 'building' || line.state === 'sold') return line.state;
   if (hasWork) return 'active';
   if (line.state === 'mothballed') return 'mothballed';
+  if (isAwaited) return 'idle';
   if (Number(idleTurns) >= CAPACITY_RULES.idleToMothballTurns || (inCrisis && Number(idleTurns) >= 1) || harvesting) return 'mothballed';
   return 'idle';
 }

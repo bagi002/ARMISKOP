@@ -14,6 +14,7 @@ function projectAppointment(posts, post, candidate, currentTurn) {
     bonuses: resolved.bonuses,
     coordination: resolved.coordination,
     contribution: resolved.details[post] ?? null,
+    details: resolved.details,
     isPremier: post === PREMIER_POST
   };
 }

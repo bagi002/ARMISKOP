@@ -16,7 +16,7 @@ import {
   prepay,
   signNegotiation
 } from '../controllers/simulationProcurementController.js';
-import { allocateTenderRequest, awardTenderBid, cancelTenderRequest, createTenderRequest, getTenderDetails, listTenders } from '../controllers/simulationTenderController.js';
+import { allocateTenderRequest, awardTenderBid, cancelTenderRequest, createTenderRequest, getTenderDetails, listTenderLimits, listTenders } from '../controllers/simulationTenderController.js';
 
 // /api/simulations/:simulationId/{market,negotiations,contracts,tenders} (REQ-SW-160..164, REQ-SW-171, REQ-SW-205, REQ-SW-287..289).
 const procurementRoutes = Router({ mergeParams: true });
@@ -39,6 +39,7 @@ procurementRoutes.post('/contracts/:contractId/cancel', cancelContract);
 procurementRoutes.post('/contracts/:contractId/allocation', allocate);
 procurementRoutes.get('/tenders', listTenders);
 procurementRoutes.post('/tenders', createTenderRequest);
+procurementRoutes.get('/tenders/limits', listTenderLimits);
 procurementRoutes.get('/tenders/:tenderId', getTenderDetails);
 procurementRoutes.post('/tenders/:tenderId/award', awardTenderBid);
 procurementRoutes.post('/tenders/:tenderId/cancel', cancelTenderRequest);

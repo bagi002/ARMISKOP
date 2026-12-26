@@ -1048,6 +1048,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     - ponuda sa razvojem: firma bez linije u kategoriji (npr. niko ne pravi avione) nudi razvoj modela i nove
       linije; cena je 1,2 x osnovna vrednost + pola troska ulaska po komadu, a trazi veci avans (bar 30% troska
       ulaska, najvise 60% ugovora); prva isporuka je 2 poteza posle zavrsetka razvoja
+    - poseban model (REQ-SW-1483..1487): kad nijedan gotov model ne ispunjava uslove, kompanija koja kategoriju proizvodi
+      moze razviti model bas za taj tender (3-5 poteza). Obrazac za svaku kategoriju pokazuje najvise moguce vrijednosti,
+      granicu bez doplate, sta kompanije sada mogu razviti i najjaci model na trzistu. Preko granice se moze do 20%, ali
+      taj dio kosta 3-6 puta vise. Uslov iznad najviseg moguceg server odbija; granice daje `GET /api/simulations/:id/tenders/limits`,
+      a pravila su u `shared/weapons/weaponLimits.js`
     - ocena: 0,55 cena po komadu + 0,2 brzina + 0,15 kvalitet + 0,1 manji avans, srazmerno ponudjenoj kolicini; drzava bira "Izaberi", a ako ne izabere
       do kraja poteza, posle obracuna se automatski bira najbolja ponuda koja prodje provere (budzet, UN, mir)
     - izbor razvoja (REQ-SW-297): drzava odmah placa avans, firma pokrece ulazak u kategoriju i ugovor je odmah
@@ -1665,8 +1670,8 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   velicini (konfederacija iz clanica, UN iz drzava clanica, drzava bez gradova iz dijaspore). Demobilizacija ih
   vraca kao nezaposlene. Brisanje jedinice ili vojske demobilise ljude. Tabela drzava ima kolonu "U vojsci".
 - **Plate:** 2 EUR po vojniku po potezu (rezervni sastav 20%), rashod "Plate vojnika" iz vojne kase.
-- **Puske** (`small_arms`) su sedma kategorija naoruzanja: jeftine, slabe po komadu (ATK 0.3-1.5, DEF 0.2-1.0,
-  HELTH 0.5-2.0, dvije decimale), u kopnenom fondu borbe i mogu zauzimati teritoriju. Na startu simulacije
+- **Puske** (`small_arms`) su sedma kategorija naoruzanja: jeftine, slabe po komadu (ATK 0.3-1.8, DEF 0.2-1.2,
+  HELTH 0.5-2.4, dvije decimale), u kopnenom fondu borbe i mogu zauzimati teritoriju. Na startu simulacije
   C02 Vektor i C04 Orion proizvode puske (sekundarna kategorija), pa market odmah ima ponudu; ostale firme
   mogu uci u kategoriju kada formacijski manjak vojski pokaze ozbiljnu nestasicu.
 - **Gubici u ljudima:** svaki izgubljen komad ubija posadu (puska 1, tenk 3, oklopno vozilo 2, artiljerija 2,

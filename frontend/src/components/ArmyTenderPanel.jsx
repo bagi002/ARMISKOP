@@ -21,7 +21,7 @@ function ArmyTenderPanel({ simulationId, army, timeline, initialCategory, onChan
     <div className="army-tender-panel tender-tab">
       <section>
         <h3>Raspiši tender za vojsku {army.name}</h3>
-        <TenderForm armies={[army]} buyerStateId={army.stateId} timeline={timeline} initialCategory={initialCategory}
+        <TenderForm simulationId={simulationId} armies={[army]} buyerStateId={army.stateId} timeline={timeline} initialCategory={initialCategory}
           isBusy={busyKey === 'create'} error={failedKey === 'create' ? error : ''} onSubmit={create} />
       </section>
       {loadError ? <ErrorState compact title="Tenderi nisu učitani" message={loadError} onRetry={reload} /> : null}

@@ -6100,7 +6100,8 @@
     kategorija naoruzanja, kolicina (1-5 000) i vojska koja prima opremu su
     obavezni; opciono navodi rok isporuke kao broj poteza od sada
     (deadlineInTurns; API prihvata i apsolutni deadlineTurn) i minimalni
-    napad, odbranu i zdravlje modela. Provere su iste
+    napad, odbranu i zdravlje modela, najvise do apsolutnog maksimuma
+    kategorije (REQ-SW-1483). Provere su iste
     kao kod zahteva za ponudu: vojska pripada drzavi, drzava nema zabranu
     marketa, a UN embargo i mirovni limit na kategoriju odbijaju tender.
     Drzava moze imati najvise jedan otvoren tender po kategoriji. Ponude
@@ -6134,7 +6135,9 @@
     kolicinu; kompanija trazi avans najmanje 30% troska ulaska, odnosno deo
     troska koji ne moze da pokrije iz polovine svog novca, najvise 60%
     vrednosti ponude. Odbija ako ni sa avansom nema novca za ulazak, ako
-    model ne ispunjava statistike ili ne stize do roka.
+    model ne ispunjava statistike ili ne stize do roka. Kompanija koja
+    kategoriju vec proizvodi, a nema odgovarajuci model, nudi poseban model
+    (REQ-SW-1485).
 
 - id: REQ-SW-289
   name: Tender - izbor pobednika i automatski izbor
@@ -6191,7 +6194,7 @@
     Vojni market ima karticu "Tenderi" za izabranu drzavu kupca: forma
     (kategorija, kolicina, vojska, opciono rok "isporuka za najvise N
     poteza" i minimalni napad,
-    odbrana, zdravlje) i lista tendera drzave. Otvoren tender prikazuje
+    odbrana, zdravlje uz granice kategorije, REQ-SW-1487) i lista tendera drzave. Otvoren tender prikazuje
     ponude rangirane po oceni: kompanija, vrsta (iz proizvodnje / razvoj i
     proizvodnja), model ili ocekivane statistike, cena po komadu, ukupna
     vrednost i avans zajedno u jednoj koloni, isporuka kao "za N-M poteza"
@@ -6834,8 +6837,8 @@
   refines: REQ-037
   description: >
     Uvodi se kategorija small_arms ("Puske") sa granicama po komadu ATK
-    0,3-1,5, DEF 0,2-1,0, HELTH 0,5-2,0 (statistike na dvije decimale) i
-    faktorom cijene 0,6 (srednja puska oko 130 EUR). Kategorija je u svim
+    0,3-1,8, DEF 0,2-1,2, HELTH 0,5-2,4 (statistike na dvije decimale,
+    REQ-SW-1483) i faktorom cijene 0,6 (srednja puska oko 150 EUR). Kategorija je u svim
     listama kategorija: market i katalog porodica (M48, M59/66, M70, AK-47,
     AKM, M16, G3, FAL, AK-74, HK416...), kompanije (standardni modul 1.200
     komada, faktor rada 1, srodnost sa oklopnim vozilima i artiljerijom),
@@ -21360,3 +21363,78 @@
     teritoriju imenuje i početak i kraj rata, ulazak i izlazak iz rata, primirje, ustanak, egzil, promjene saveza, glasanje o
     nezavisnosti, ujedinjenje, novo ime, novu prijestonicu i sankcije UN. Kad nema mjesta za sve natpise, rat i mir imaju prednost,
     zatim država, teritorija i vlada. Događaj bez natpisa ostaje kao tačka i u opisu poteza.
+
+- id: REQ-SW-1481
+  name: Prenos između kasa uvijek na vidnom mjestu
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #1110. Dopuna REQ-SW-307 i REQ-SW-1425. Na kartici Novac, u redu za čuvanje raspodjele, vlasnik države uvijek vidi dugme
+    „Prebaci novac između kasa“. Otvara postojeći prenos bez biranja kase, a dugme u detalju kase ostaje. Bez prava izmjene dugmeta nema.
+
+- id: REQ-SW-1482
+  name: Upozorenje da isti perk već postoji u vladi
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1113. Dopuna REQ-SW-624 i REQ-SW-1476. Isti perk dva člana vlade se ne sabira, važi samo jači. Kad kandidat za premijera
+    ili ministra daje bonus koji neko u vladi već daje, uz njega piše ko ga daje, na kojoj funkciji, koliki mu je nivo i bonus, i koliki
+    bi bonus bio poslije imenovanja, ili da se neće povećati.
+
+- id: REQ-SW-1483
+  name: Granica kategorije i apsolutni maksimum snage naoružanja
+  status: In Review
+  refines: REQ-015
+  description: >
+    Issue #1100. Dopuna REQ-SW-287, REQ-SW-296 i REQ-SW-321. Granice snage su na jednom mjestu (shared/weapons/weaponLimits.js) i
+    koriste ih server i obrazac. Puške imaju više granice: napad 0,3-1,8, odbrana 0,2-1,2 i zdravlje 0,5-2,4, pa najjača obična puška
+    vrijedi 1,16 borbenih poena. Svaka kategorija ima i apsolutni maksimum, 20 % iznad granice (puška 2,16 / 1,44 / 2,88 i 1,39
+    poena), koji ne može preći nijedan model. Tender sa uslovom iznad apsolutnog maksimuma se odbija prije raspisivanja, sa najvećom
+    dozvoljenom vrijednošću u poruci (criteria_above_maximum). GET /simulations/:simulationId/tenders/limits za svaku kategoriju
+    daje modele na tržištu, najjači među njima i najjači model koji kompanije sada mogu razviti.
+
+- id: REQ-SW-1484
+  name: Model preko granice je skuplji za izradu
+  status: In Review
+  refines: REQ-022
+  description: >
+    Issue #1100. Dio napada, odbrane ili zdravlja iznad granice kategorije u osnovnoj vrijednosti i radu na liniji
+    vrijedi 3 + 15 x prekoračenje puta više (3 puta tek iznad granice, 6 puta na +20 %). Zato je model na apsolutnom maksimumu oko
+    2,2 puta skuplji od modela na granici, a linija ih pravi manje. Dio u granici se računa kao do sada. Isto važi za trošak izrade,
+    cijenu i vrijednost zaliha. Obični modeli i ručni unos GM-a ostaju u granici kategorije, a vrijednost opreme u vojsci i
+    modernizacija se ne mijenjaju.
+
+- id: REQ-SW-1485
+  name: Poseban model za tender
+  status: In Review
+  refines: REQ-022
+  description: >
+    Issue #1100. Dopuna REQ-SW-288. Kompanija koja kategoriju proizvodi, a nema model po uslovima tendera, nudi razvoj posebnog modela.
+    Bira najjeftiniji profil (uravnotežen, napad, odbrana ili zdravlje) koji ispunjava uslove, najviše 0,3 iznad svog tehnološkog nivoa i
+    najviše do apsolutnog maksimuma. Razvoj traje 3-5 poteza i košta 0,4 tromjesečne proizvodnje standardne linije, do 5 puta više kad je
+    model iznad znanja kompanije ili preko granice. Cijena je osnovna vrijednost uvećana 20 % i polovina razvoja, uz avans kao kod ulaska u
+    kategoriju. Proizvodnja ide na postojeće linije, iza već potpisanih ugovora. Kompanija koja tek ulazi u kategoriju takođe može
+    ciljati uslove uz skuplji razvoj. Odbijanje navodi razlog: kriza, zauzeti razvojni timovi, najviše komada koje linije stižu, rok,
+    novac ili osobina koja ne prolazi sa vrijednostima („napad 1,39 od traženih 1,8“).
+
+- id: REQ-SW-1486
+  name: Ugovor, linije i nasljednik posebnog modela
+  status: In Review
+  refines: REQ-022
+  description: >
+    Issue #1100. Dopuna REQ-SW-297. Izabrana ponuda odmah postaje ugovor sa modelom i serijama iz ponude; rokovi serija računaju se od
+    kraja razvoja. Do tada ugovor zauzima kapacitet, pa ga druge ponude ne obećavaju ponovo. Linija koja čeka poseban model ili ugovorni
+    nalog nastao u istom potezu ne ide u konzervaciju. Probna serija je 10 % narudžbe. Završen razvoj podiže znanje kompanije kao nova
+    porodica, a model zatim ide na tržište kao i drugi. Nova verzija ili porodica nije slabija od modela koji zamjenjuje.
+
+- id: REQ-SW-1487
+  name: UI - granice snage na obrascu tendera
+  status: In Review
+  refines: REQ-015
+  description: >
+    Issue #1100. Dopuna REQ-SW-292 i REQ-SW-1051. Uslovi modela su uvijek vidljivi na obrascu tendera. Iznad polja je tabela za izabranu
+    kategoriju: „Najviše moguće u igri“ (istaknuto), „Granica bez doplate“, „Kompanije sada mogu razviti“ i „Najjači model na tržištu“,
+    sa napadom, odbranom, zdravljem i poenima po jedinici. Prva dva reda se vide odmah, bez servera. Svako polje kaže najveću dozvoljenu
+    vrijednost, a unos iznad nje se ne šalje. Dok igrač kuca, poruka kaže da li je uslov nemoguć, iznad znanja kompanija, preko granice
+    ili traži poseban model. Ponuda nosi vrstu „Poseban model“ i, za model preko granice, koliko je preko nje i koliko je izrada
+    skuplja. Uslovi tendera prikazuju se sa dvije decimale.

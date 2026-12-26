@@ -9087,4 +9087,41 @@ Service1480 --> Card1480 : vrsta, natpis, naslov, potez
 Card1480 -> Card1480 : natpisi rata i mira prvi, ostali gdje ima mjesta
 Player1480 -> Card1480 : pokazivač ili strelice
 Card1480 --> Player1480 : vrijednost i svi događaji tog poteza
+
+newpage Prenos između kasa (#1110, REQ-SW-1481)
+actor "Vlasnik države" as Player1481
+participant "StateMoneyDesk" as Desk1481
+participant "StateBudgetTransferForm" as Form1481
+Player1481 -> Desk1481 : Prebaci novac između kasa
+Desk1481 -> Form1481 : otvori sa izabranom kasom
+Player1481 -> Form1481 : iz kase, u kasu, iznos
+Form1481 --> Desk1481 : preneseno, osvježi kase
+
+newpage Isti perk u vladi (#1113, REQ-SW-1482)
+actor "Igrač" as Player1482
+participant "CandidatePicker" as Picker1482
+participant "governmentUi" as Ui1482
+Player1482 -> Picker1482 : otvori kandidate za funkciju
+Picker1482 -> Ui1482 : rangiraj kandidate
+Ui1482 -> Ui1482 : projekcija vlade sa kandidatom, traži isti perk kod ostalih
+Ui1482 --> Picker1482 : ko ga već daje, koliki je, šta se mijenja
+Picker1482 --> Player1482 : napomena uz kandidata
+
+newpage Tender sa posebnim modelom (#1100, REQ-SW-1483..1487)
+actor "Država" as State1485
+participant "TenderCriteria" as Form1485
+participant "tenderService" as Tender1485
+participant "tenderBidService" as Bids1485
+participant "Obračun poteza" as Turn1485
+State1485 -> Form1485 : kategorija i uslovi
+Form1485 --> State1485 : najviše moguće, granica, šta kompanije mogu
+State1485 -> Tender1485 : POST /tenders
+Tender1485 -> Tender1485 : uslov iznad apsolutnog maksimuma se odbija
+Tender1485 -> Bids1485 : ponude svih kompanija
+Bids1485 -> Bids1485 : gotov model, inače poseban model na slobodnim linijama
+Bids1485 --> State1485 : ponude ili razlog odbijanja sa vrijednostima
+State1485 -> Tender1485 : izbor ponude i avans
+Tender1485 -> Turn1485 : projekat razvoja i ugovor sa serijama
+Turn1485 -> Turn1485 : razvoj, linija čeka model, pa nalozi
+Turn1485 --> State1485 : isporuke po serijama
 @enduml

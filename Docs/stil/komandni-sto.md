@@ -214,7 +214,7 @@ Knjiga, a konfederacija ima i svoju (REQ-SW-1387). Ploče se pomjeraju unutar ek
 trake je stalna boja kase. Procjena ima riječ „procjena“ i isprekidanu, bljeđu traku. Ispod su kase kao kartice: stanje, promjena,
 poslije obračuna, dokle staje za obaveze i udio kao klizač, broj i brava (`ShareSlider`, REQ-SW-1419); ostale kase se same poravnaju.
 Kasa kojoj ne staje ima crveni okvir, „!“ i iznos koji nedostaje. Važeći udio i minimum su u detalju desno. Nacrt preživi
-promjenu kartice i ima oznaku na kartici Novac, a red za čuvanje je uvijek na dnu ploče.
+promjenu kartice i ima oznaku na kartici Novac, a red za čuvanje je uvijek na dnu ploče, zajedno sa dugmetom „Prebaci novac između kasa“ (REQ-SW-1481).
 
 **Obaveze** su registar sa filterom vrste: svaki dug i potraživanje, rate ugovora, održavanje, plate i UN. Spisak ima dijelove
 (REQ-SW-1427): sljedeći obračun, kasnije, nama stiže i završeno. Dio tabele ima naslov na ploči i zbir desno; zbir prvog
@@ -303,6 +303,8 @@ skrola, a svaka kolona se sortira klikom na zaglavlje.
 Slika u redu služi prepoznavanju kategorije, a veća slika pripada izabranom detalju. Siluete (REQ-SW-1464) imaju zagasit ton svoje
 kategorije sa prelivom na trupu; ikonica gubi sitne linije i sjenku. Boje su samo iz tokena.
 Tender, pregovor i ugovor prikazuju stanje, rok i iznos uz naziv. Radnja ostaje uz predmet kojem pripada.
+Obrazac tendera (REQ-SW-1487) uslove modela drži otvorene: tabela granica stoji iznad polja, najviša moguća vrijednost je prvi red i jedina
+je obojena, svako polje ponavlja svoj maksimum, a poruka ispod polja kaže šta uneseni uslov znači prije slanja.
 Ciljna vojska je uz kupca i kasu. Zahtjev za ponudu (REQ-SW-1463) prvo traži količinu, sa prečicama „Sve sa stanja“ i „Najviše“, i
 vojsku; dodatni uslovi su sklopljeni, a orijentacioni iznos stoji desno. Iz ponude se može otvoriti tender za istu kategoriju ili registar iste kompanije.
 Pregovor (REQ-SW-1386, REQ-SW-1463) ima dvije strane u istom prozoru: lijevo varijante kompanije, desno moja kontraponuda sa razlikom
