@@ -16985,4 +16985,11 @@ class UseMapPreview1475 <<frontend/src/hooks/useMapPreview.js>> {
 class HolderRow1476 <<frontend/src/utils/governmentCabinetUi.js>> {
   +buildHolderRow(ranked, post): {holder, level, strengthPercent, barPercent, effectText, coordinationText, matching, isNew} | null
 }
+
+' REQ-SW-1477: kartica Konfederacija u Odnosima (#1104)
+class ConfederationRegister1477 <<frontend/src/utils/confederationRegisterUi.js>> {
+  +buildMemberRows(members, {pending, turnNumber, colors})
+  +selectMemberRows(rows, {filter, sort})
+  +buildMemberFilters(rows, activeKey, {canAct})
+}
 @enduml

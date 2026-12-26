@@ -9033,4 +9033,16 @@ Player1476 -> Pick1476 : Promijeni ministra
 Pick1476 -> Ui1476 : buildCandidateRows, buildHolderRow
 Ui1476 --> Pick1476 : kandidati i sadašnji nosilac u istoj skali
 Pick1476 --> Player1476 : nosilac stalno iznad liste
+
+newpage Registar članica konfederacije (#1104, REQ-SW-1477)
+actor "Igrač" as Player1477
+participant "Odnosi" as Desk1477
+participant "Registar članica" as Register1477
+participant "Dosije članice" as Dossier1477
+Player1477 -> Desk1477 : kartica Konfederacija
+Desk1477 -> Register1477 : članice, zahtjevi, boje
+Register1477 --> Player1477 : prvi je zahtjev koji ističe
+Player1477 -> Register1477 : filter, sortiranje ili red
+Register1477 -> Desk1477 : kfFilter, kfSort, kfMember u adresi
+Desk1477 -> Dossier1477 : izabrana članica
 @enduml

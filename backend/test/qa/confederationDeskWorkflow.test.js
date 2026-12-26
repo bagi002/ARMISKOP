@@ -47,13 +47,13 @@ test('KF iz registra otvara zahtjev po roku i bilježi stvarni ishod za istu čl
     return { turnNumber: 10, pending: answered ? [] : [demand, foreignDemand],
       recent: answered ? [{ ...demand, status: 'confirmed', resolvedTurn: 10, resultNote: 'Doprinos je 60%.' }] : [] };
   });
-  const view = await mount(React.createElement(Members, { ...common, members, summary: { count: 2, separatists: 1 }, canAct: true }),
+  const view = await mount(React.createElement(Members, { ...common, members, canAct: true }),
     { path: '/simulations/12/states/30?tab=relations&panel=confederation' });
   t.after(() => view.unmount());
   const dossier = view.container.querySelector('.ks-dossier');
   assert.match(dossier.querySelector('h2').textContent, /Republika B/);
   assert.match(dossier.textContent, /Važi sadaČlanica traži/);
-  assert.match(view.container.textContent, /Zahtjevi na čekanju: 1/);
+  assert.match(findButton(view.container.querySelector('.ks-registry'), 'Traže odgovor').textContent, /1/);
   await click(findButton(dossier, 'Prihvati'));
   assert.equal(new URLSearchParams(view.location.search).get('kfMember'), '5');
   assert.match(view.container.querySelector('.ks-dossier').textContent, /Zahtjev prihvaćen.*Doprinos je 60%/);
@@ -63,9 +63,24 @@ test('KF iz registra otvara zahtjev po roku i bilježi stvarni ishod za istu čl
   });
 });
 
+test('registar članica: filter i sortiranje su u adresi, a otvoreni dosije ostaje (REQ-SW-1477)', async (t) => {
+  mockApi(t, () => ({ turnNumber: 10, pending: [demand], recent: [] }));
+  const view = await mount(React.createElement(Members, { ...common, members, canAct: true }), { path: '/?panel=confederation&kfMember=4' });
+  t.after(() => view.unmount());
+  const names = () => view.container.querySelector('.ks-registry').querySelectorAll('.ks-name').map((node) => node.textContent);
+  assert.deepEqual(names(), ['Republika B', 'Republika A'], 'zahtjev sa rokom je prvi');
+  await click(findButton(view.container.querySelector('.ks-registry').querySelector('thead'), 'Članica'));
+  assert.deepEqual(names(), ['Republika A', 'Republika B']);
+  await click(findButton(view.container.querySelector('.ks-registry-filters'), 'Separatističke'));
+  assert.deepEqual(names(), ['Republika B']);
+  const search = new URLSearchParams(view.location.search);
+  assert.deepEqual([search.get('kfFilter'), search.get('kfSort'), search.get('kfMember')], ['separatist', 'name', '4']);
+  assert.match(view.container.querySelector('.ks-dossier').querySelector('h2').textContent, /Republika A/);
+});
+
 test('javni prikaz zadržava važeća prava i ne učitava privatne zahtjeve', async (t) => {
   const calls = mockApi(t, () => ({}));
-  const view = await mount(React.createElement(Members, { ...common, members, summary: { count: 2, separatists: 1 }, canAct: false }));
+  const view = await mount(React.createElement(Members, { ...common, members, canAct: false }));
   t.after(() => view.unmount());
   assert.match(view.container.textContent, /Važeći uslovi/);
   assert.doesNotMatch(view.container.textContent, /Prihvati/);

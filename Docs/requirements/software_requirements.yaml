@@ -21315,3 +21315,14 @@
     Issue #1094. Dopuna REQ-SW-624. Kad se mijenja ministar ili premijer, iznad kandidata stoji sadašnji nosilac: ime, perk i nivo,
     snaga na funkciji, šta daje državi, od kog poteza je na funkciji i kada ide u penziju. Raspored i skala trake snage su isti kao kod
     kandidata. Red ostaje vidljiv dok se lista pomjera. Prazno mjesto nema ovaj red.
+
+- id: REQ-SW-1477
+  name: Konfederacija kao kartica Odnosa
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1104. Dopuna REQ-SW-1364 i REQ-SW-673. Konfederacija i njene članice u Odnosima imaju stalnu karticu Konfederacija umjesto
+    dugmeta koje mijenja sadržaj kartice Države. Na konfederaciji je lijevo isti registar kao na kartici Države: članica sa bojom,
+    zahtjev i rok, želja za nezavisnošću, odnos prema KF i doprinos. Registar se sortira zaglavljem i filtrira na članice koje
+    traže odgovor, separatističke i lojalne; izbor, filter i sortiranje su u adresi. Zahtjev koji prvi ističe je prvi. Filter ne
+    zatvara dosije izabrane članice. Stare adrese `panel=confederation` rade.

@@ -11,7 +11,10 @@ function RelationsPanel({ panel, simulationId, stateId, record, names, cityNames
         membership={record.confederationMembership} members={record.confederationMembers} canAct={canAct} onChanged={onChanged} />
     );
   }
-  if (panel === 'confederation') return <ConfederationOverviewPanel simulationId={simulationId} stateId={stateId} record={record.confederationMembers} canAct={canAct} />;
+  if (panel === 'confederation') {
+    const colors = new Map((record.relations ?? []).map((entry) => [String(entry.stateId), entry.color]));
+    return <ConfederationOverviewPanel simulationId={simulationId} stateId={stateId} record={record.confederationMembers} colors={colors} canAct={canAct} />;
+  }
   if (panel === 'archive') return <RelationsArchive record={record} names={names} cityNames={cityNames} access={access} />;
   return null;
 }

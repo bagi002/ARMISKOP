@@ -1,15 +1,6 @@
 /* Konfederacija (#786): registar članica, zahtjevi i zasebna finansijska odredišta. */
-.ks-kf-register {
-  display: grid;
-  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
-  gap: 8px;
-  overflow: hidden;
-}
-.ks-kf-register > header { padding: 10px 12px 0; }
-.ks-kf-register h2 { margin: 0 0 4px; font: 700 calc(30px * var(--ks-slovo))/1.1 var(--ks-naslovi); }
-.ks-kf-register p { margin: 0 0 6px; color: var(--ks-tih); }
-.ks-kf-register .ui-table-wrap.is-sticky { max-height: 100%; }
-.ks-kf-register .ui-table thead th { white-space: normal; }
+.ks-kf-desire { display: flex; gap: 10px; justify-content: space-between; }
+.ks-kf-desire b { font-weight: 500; font-variant-numeric: tabular-nums; }
 .ks-kf-members .ks-kin-detail { gap: 12px; }
 .ks-kf-members .ks-kf-no-demand { margin: 0; color: var(--ks-tih); }
 .ks-kf-members .conf-weapon-limits { overflow-wrap: anywhere; }

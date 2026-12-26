@@ -5134,4 +5134,13 @@ component "CurrentHolderRow.jsx" as Holder1476
 component "governmentCabinetUi.js\n(buildCandidateRows, buildHolderRow)" as Rows1476
 Rows1476 --> Picker1476
 Picker1476 --> Holder1476 : sadašnji nosilac
+
+' REQ-SW-1477: kartica Konfederacija u Odnosima (#1104)
+component "RelationsDesk.jsx\n(Države, Konfederacija, Pregovori, Arhiva)" as RelDesk1477
+component "ConfederationMembersDesk.jsx" as KfDesk1477
+component "ConfederationMembersRegister.jsx\n(komanda/Registry)" as KfRegister1477
+component "confederationRegisterUi.js" as KfRows1477
+RelDesk1477 --> KfDesk1477 : panel=confederation
+KfDesk1477 --> KfRegister1477
+KfRegister1477 --> KfRows1477 : redovi, filter, sortiranje
 @enduml

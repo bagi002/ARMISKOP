@@ -114,16 +114,6 @@ function describeKfAttitude(view) {
 }
 
 // Pregled svih clanica za KF: broj separatistickih, prosjecna zelja, najveci rizik.
-function summarizeMembers(members) {
-  const list = members ?? [];
-  if (!list.length) return null;
-  const separatists = list.filter((member) => Number(member.independenceDesire) >= SEPARATIST_MIN).length;
-  const loyal = list.filter((member) => Number(member.independenceDesire) <= LOYAL_MAX).length;
-  const avgDesire = Math.round(list.reduce((sum, member) => sum + Number(member.independenceDesire || 0), 0) / list.length);
-  const riskiest = [...list].sort((left, right) => Number(right.separatism) - Number(left.separatism))[0];
-  return { count: list.length, separatists, loyal, avgDesire, riskiest };
-}
-
 // Kako nastaje stav clanice: stalan (scenario) ili pomjeranje kroz odnose sa KF (REQ-SW-675).
 function describeStanceOrigin(view) {
   if (view?.stanceLocked) {
@@ -163,6 +153,5 @@ export {
   describeStrengthFactors,
   desirePosition,
   formatBias,
-  signed,
-  summarizeMembers
+  signed
 };
