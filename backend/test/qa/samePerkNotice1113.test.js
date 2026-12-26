@@ -1,18 +1,18 @@
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { rankCandidates } from '../../../frontend/src/utils/governmentUi.js';
-import { describePerkAtStrength, resolveGovernmentBonuses, resolvePerkStrength } from '../../../shared/government/index.js';
+import { describePerkAtStrength, resolveGovernmentBonuses, resolvePerkLevelThreshold, resolvePerkStrength } from '../../../shared/government/index.js';
 
 // REQ-SW-1482 (Issue #1113): pri imenovanju piše da neko u vladi već daje isti perk i koliki je.
 await import('../helpers/frontendFakeDom.js');
 document.oninput = null;
 const { React, loadFrontendModule, mount } = await import('../helpers/frontendDomHarness.js');
+const { rankCandidates } = loadFrontendModule(fileURLToPath(new URL('../../../frontend/src/utils/governmentUi.js', import.meta.url)));
 const CandidatePicker = loadFrontendModule(fileURLToPath(new URL('../../../frontend/src/components/government/CandidatePicker.jsx', import.meta.url))).default;
-const person = (id, fullName, perkKey, perkMinistry, perkLevel) => ({ id, fullName, perkKey, perkLabel: perkKey, perkMinistry, perkLevel, level: 9, retirement: null });
+const person = (id, fullName, perkKey, perkMinistry, perkLevel) => ({ id, fullName, perkKey, perkLabel: perkKey, perkMinistry, perkLevel, perkXp: resolvePerkLevelThreshold(perkLevel), level: 9, retirement: null });
 const premier = person(1, 'Ana Premijer', 'logistician', 'defense', 8);
 const minister = person(2, 'Ivo Ministar', 'industrialist', 'industry', 6);
-const raw = ({ perkKey, perkLevel, id }) => ({ id, perkKey, perkLevel, level: 9 });
+const raw = ({ perkKey, perkXp, id }) => ({ id, perkKey, perkXp, level: 9 });
 const recordFor = (candidates) => ({
   state: { id: 2 }, turnNumber: 9, candidates,
   posts: [{ post: 'premier', holder: premier, isPremier: true }, { post: 'industry', holder: minister }, { post: 'defense', label: 'Odbrana', holder: null }],
