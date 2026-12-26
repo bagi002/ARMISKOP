@@ -3,7 +3,8 @@ import { useId, useEffect, useMemo, useState } from 'react';
 import ArmyWeaponModernizeNameField from './ArmyWeaponModernizeNameField';
 import { resolveModernizationCost } from '../utils/weaponModernizationCostUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
-import { resolveDefaultModernizedName, resolveModernizationSuggestions } from '../utils/weaponModernizationPresetUi';
+import { listModernizedNames } from '../../../shared/weapons/modernizationNames.js';
+import { listModernizationNameOptions, resolveDefaultModernizedName, resolveModernizationSuggestions } from '../utils/weaponModernizationPresetUi';
 import { resolveArmyBudgetOwner } from '../utils/armyBudgetOwnerUi';
 import GameModal from './ui/GameModal';
 
@@ -63,7 +64,9 @@ function ArmyWeaponModernizeModal({
   const isMaxModernized = modernizationLevel >= MAX_MODERNIZATION_LEVEL;
   const remainingBudget = availableBudget - modernizationCost;
   const hasEnoughBudget = remainingBudget >= 0;
-  const normalizedName = name.trim();
+  const namePlan = listModernizedNames(stack.name, modernizationLevel);
+  // Prazno polje znači predefinisani naziv.
+  const normalizedName = name.trim() || (namePlan[0]?.name ?? '');
   const canSubmit =
     !isMaxModernized &&
     normalizedQuantity > 0 &&
@@ -96,7 +99,8 @@ function ArmyWeaponModernizeModal({
 
           <div className="form-grid army-modal-grid">
             <ArmyWeaponModernizeNameField
-              suggestions={modernizationSuggestions}
+              options={listModernizationNameOptions(modernizationSuggestions, stack)}
+              plan={namePlan}
               value={name}
               isDisabled={isMaxModernized}
               onChange={setName}

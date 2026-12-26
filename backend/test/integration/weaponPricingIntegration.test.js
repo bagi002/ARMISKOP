@@ -7,6 +7,7 @@ import {
 } from '../helpers/warBattleTestHarness.js';
 import { previewMarketWeaponPrice } from '../../src/services/simulationMarketService.js';
 import { resolveStackMergeSignature, upsertWeaponStackInGroup } from '../../src/repositories/simulationArmyStructureWriteHelpers.js';
+import { modernizeSimulationArmyWeaponStackRecord } from '../../src/services/simulationArmyStructureService.js';
 import { modernizeSimulationArmyWeaponStack } from '../../src/repositories/simulationArmyStructureWeaponModernizationRepository.js';
 import { applyTurnDegradationMutations } from '../../src/repositories/simulationTurnDegradationRepository.js';
 import { resolveModernizationQuote, resolveWeaponPrice } from '../../src/models/weaponPricingPolicy.js';
@@ -66,6 +67,10 @@ test('derived price ignores supplied price; preview contains only price; deliver
   const merged = await all('SELECT * FROM simulation_army_weapon_stacks WHERE army_id = ?;', [armyId]);
   assert.equal(merged.length, 1);
   assert.equal(merged[0].quantity, 3);
+  // Bez naziva server upisuje predefinisani naziv sljedećeg nivoa (REQ-SW-1473).
+  await modernizeSimulationArmyWeaponStackRecord(simulationId, armyId, merged[0].id, { quantity: 1 });
+  const named = await all('SELECT name FROM simulation_army_weapon_stacks WHERE army_id = ? AND modernization_level = 2;', [armyId]);
+  assert.deepEqual(named.map((row) => row.name), ['Test MOD M2']);
 });
 
 test('market obsolescence is computed from age, never compounded; withdrawn listings retain their stats', async () => {

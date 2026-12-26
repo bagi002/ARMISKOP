@@ -333,8 +333,8 @@
     endpoint POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/modernize
     i modalnu UI akciju "Modernizuj" na stranici detalja vojske, gde korisnik
     unosi novi naziv naoruzanja koji je podrazumevano popunjen po pravilima
-    REQ-SW-037 (poslednja zapamcena modernizacija istog naoruzanja, a ako je
-    nema onda stari naziv).
+    REQ-SW-1473 (poslednji naziv koji je igrac sam izabrao, inace
+    predefinisani naziv).
     Svaka
     modernizacija mora podici bazne ATK/DEF/HELTH za 20% i podmladiti stack
     po REQ-SW-105, povecati nivo modernizacije
@@ -21272,3 +21272,15 @@
     baze i legende na mapi, mirovni sporazumi i prozori vojske koriste Komandni sto. GM na svakoj stranici ima istu gornju
     traku kao u REQ-SW-1285, a lijevi meni ne postoji. Podaci, adrese, dozvole i radnje ostaju isti. Test provjerava da u
     kodu nema imena starih varijanti, izbora prikaza ni grananja po stilu.
+
+- id: REQ-SW-1473
+  name: Predefinisani nazivi za sva tri nivoa modernizacije
+  status: In Review
+  refines: REQ-017
+  description: >
+    Issue #1097. Dopuna REQ-SW-022 i REQ-SW-037. Svaki model naoružanja ima predefinisan naziv za nivoe 1, 2 i 3. Poznati modeli
+    iz registra kompanija imaju svoj niz u shared/weapons/modernizationNameTable.js (T-55 → T-55M → T-55AM2 → T-55AMV), a svi
+    ostali naziv sa oznakom nivoa (Leclerc M1; kad model već ima oznaku kao M113, M113 Mod 1). Predefinisan naziv nikad nije
+    naziv drugog modela iz registra. Prozor Modernizuj prikazuje nazive preostalih nivoa i nudi predefinisan naziv, ranije
+    korišćene nazive, sadašnji naziv i ručni unos. Popunjava se posljednji naziv koji je igrač sam izabrao, inače predefinisani.
+    Zahtjev bez naziva dobija predefinisani naziv na serveru, a isti nazivi važe i kada modernizuje general.

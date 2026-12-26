@@ -8981,4 +8981,19 @@ Author882 -> Editor882 : drugi korak
 Editor882 --> Author882 : ista izabrana država
 Author882 -> Editor882 : Ctrl+S
 Editor882 -> Draft882 : isti zapis mape
+
+newpage Naziv poslije modernizacije (#1097, REQ-SW-1473)
+actor "Igrač" as Player1097
+participant "ArmyWeaponModernizeModal" as Modal1097
+participant "modernizationNames" as Names1097
+participant "Modernizacija (server)" as Server1097
+Player1097 -> Modal1097 : Modernizuj
+Modal1097 -> Names1097 : listModernizedNames(naziv, nivo)
+Names1097 --> Modal1097 : nazivi preostalih nivoa
+Modal1097 --> Player1097 : predefinisan, ranije korišćen, sadašnji ili svoj naziv
+Player1097 -> Server1097 : POST /modernize { quantity, name }
+opt zahtjev bez naziva
+  Server1097 -> Names1097 : resolveModernizedName(naziv, nivo)
+end
+Server1097 --> Player1097 : naoružanje pod novim nazivom
 @enduml

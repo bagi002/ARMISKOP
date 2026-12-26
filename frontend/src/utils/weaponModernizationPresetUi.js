@@ -1,3 +1,5 @@
+import { resolveModernizedName } from '../../../shared/weapons/modernizationNames.js';
+
 const MAX_MODERNIZATION_SUGGESTIONS = 10;
 
 function normalizeModernizationNameKey(name) {
@@ -53,8 +55,19 @@ function resolveModernizationSuggestions(presets, stack) {
   return suggestions;
 }
 
-function resolveDefaultModernizedName(suggestions, stack) {
-  return suggestions[0] ?? stack?.name ?? '';
+// Izbor naziva (REQ-SW-1473): ranije korišćeni nazivi, predefinisani naziv sljedećeg nivoa i sadašnji naziv.
+function listModernizationNameOptions(suggestions, stack) {
+  if (!stack) return [];
+  const predefined = resolveModernizedName(stack.name, stack.modernizationLevel);
+  const options = suggestions.filter((name) => name !== predefined && name !== stack.name).map((name) => ({ name, note: 'ranije korišćen' }));
+  if (predefined) options.push({ name: predefined, note: 'predefinisan' });
+  options.push({ name: stack.name, note: 'zadrži sadašnji naziv' });
+  return options;
 }
 
-export { normalizeModernizationNameKey, resolveDefaultModernizedName, resolveModernizationSuggestions };
+// Popunjava se posljednji naziv koji je igrač sam izabrao, inače predefinisani.
+function resolveDefaultModernizedName(suggestions, stack) {
+  return listModernizationNameOptions(suggestions, stack)[0]?.name ?? '';
+}
+
+export { listModernizationNameOptions, normalizeModernizationNameKey, resolveDefaultModernizedName, resolveModernizationSuggestions };

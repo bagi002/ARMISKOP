@@ -16949,4 +16949,16 @@ class useDraftStateRemoval882 <<hook>> {
 }
 mapEditorDeskUi882 ..> StatePick882
 MapEditorStatePicker882 --> StatePick882
+
+' REQ-SW-1473: predefinisani nazivi modernizacije (#1097)
+class modernizationNames1097 <<module>> {
+  +resolveModernizedName(name, level): string | null
+  +listModernizedNames(name, level): {level, name}[]
+}
+class modernizationNameTable1097 <<module>> {
+  +MODERNIZATION_NAMES: naziv modela -> tri naziva
+}
+modernizationNames1097 --> modernizationNameTable1097
+WeaponModernizationPresetUiUtils ..> modernizationNames1097 : listModernizationNameOptions
+ArmyWeaponModernizeModal ..> modernizationNames1097 : listModernizedNames
 @enduml
