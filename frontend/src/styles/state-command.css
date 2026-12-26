@@ -19,7 +19,7 @@
 }
 
 .state-vital.clickable { cursor: pointer; transition: border-color 0.12s ease, transform 0.12s ease; }
-.state-vital.clickable:hover { border-color: var(--ui-green-deep); transform: translateY(-1px); }
+.state-vital.clickable:hover { border-color: var(--ui-line-strong); transform: translateY(-1px); }
 .state-vital.clickable:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 .state-vital.warn { border-color: color-mix(in srgb, var(--ui-red) 50%, var(--ui-forest)); }
 
@@ -29,7 +29,7 @@
   width: 2.3rem;
   height: 2.3rem;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--ui-green-deep) 16%, transparent);
+  background: color-mix(in srgb, var(--ui-line-strong) 16%, transparent);
   color: var(--ui-green-mid);
 }
 
@@ -44,7 +44,7 @@
 .vital-ring { width: 2.4rem; height: 2.4rem; transform: rotate(-90deg); }
 .vital-ring circle { fill: none; stroke-width: 4; }
 .vital-ring-track { stroke: var(--ui-surface-raised); }
-.vital-ring-arc { stroke: var(--ui-green-deep); stroke-linecap: round; }
+.vital-ring-arc { stroke: var(--ui-line-strong); stroke-linecap: round; }
 .vital-ring.good .vital-ring-arc { stroke: var(--ui-green); }
 .vital-ring.warn .vital-ring-arc { stroke: var(--ui-gold); }
 .vital-ring.bad .vital-ring-arc { stroke: var(--ui-red); }
@@ -119,7 +119,7 @@
   cursor: pointer;
 }
 
-.state-action-tile:hover { border-color: var(--ui-green-deep); background: color-mix(in srgb, var(--ui-green-deep) 10%, transparent); }
+.state-action-tile:hover { border-color: var(--ui-line-strong); background: color-mix(in srgb, var(--ui-line-strong) 10%, transparent); }
 .state-action-icon { display: grid; place-items: center; color: var(--ui-green-mid); }
 .state-action-text { display: grid; }
 .state-action-text strong { font-size: 0.9rem; }

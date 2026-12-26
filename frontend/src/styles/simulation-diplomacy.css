@@ -1,6 +1,4 @@
 /* Diplomatija: Ministarstvo spoljnih poslova (REQ-SW-591), javni odnosi, sporazumi, ponude i kartica Odnosi (REQ-SW-371). */
-.diplomacy-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 1rem; }
-.diplomacy-columns h2, .diplomacy-columns h3 { margin-top: 0; }
 
 /* Spisak javnih odnosa u razvojnom prikazu. */
 .world-relations-list { display: grid; gap: 12px; }
@@ -71,26 +69,3 @@
 .ministry-card-meter span { position: absolute; top: 0; bottom: 0; background: var(--tone); }
 .ministry-card-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .ministry-card-rep { color: var(--ui-dim); font: calc(12px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; margin-right: auto; }
-
-/* Diplomatski pregled tudje drzave (REQ-SW-615): UI kit (GamePanel/StatTile), bez GM tabova. */
-.diplomatic-state-page { gap: var(--ui-space-4); }
-.diplomatic-state-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); justify-content: flex-end; }
-.diplomatic-state-hero {
-  border-left: 4px solid var(--state-color, var(--ui-line-strong));
-  background: linear-gradient(100deg, color-mix(in srgb, var(--state-color, var(--ui-line)) 14%, transparent), transparent 55%);
-}
-.diplomatic-state-identity { display: flex; align-items: center; gap: var(--ui-space-3); flex-wrap: wrap; }
-.diplomatic-state-emblem {
-  width: 3rem; height: 3rem; display: grid; place-items: center;
-  background: color-mix(in srgb, var(--state-color, var(--ui-line)) 28%, transparent);
-  color: var(--ui-ink); font: 700 1rem var(--ui-font-body); letter-spacing: 0.02em;
-}
-.diplomatic-state-meta { display: grid; gap: var(--ui-space-1); min-width: 0; }
-.diplomatic-state-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.diplomatic-state-rep { color: var(--ui-dim); font: calc(12px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; }
-.diplomatic-state-relation.is-green { --tone: var(--ui-green); }
-.diplomatic-state-relation.is-gold { --tone: var(--ui-gold); }
-.diplomatic-state-relation.is-red { --tone: var(--ui-red); }
-.diplomatic-state-relation-row { display: flex; align-items: baseline; gap: var(--ui-space-2); margin-top: var(--ui-space-2); }
-.diplomatic-state-relation-value { font: 600 2rem var(--ui-font-mono); font-variant-numeric: tabular-nums; color: var(--tone, var(--ui-ink)); }
-.diplomatic-state-treaties { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--ui-space-2); }

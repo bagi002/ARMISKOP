@@ -1,5 +1,4 @@
 /* Ratna soba (REQ-SW-590): lista ratova i bitaka; tabovi su GameTabs, pokazatelji StatTile. */
-.wars-list,
 .battles-list {
   display: grid;
   gap: 1rem;

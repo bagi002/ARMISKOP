@@ -5,7 +5,6 @@
 .map-screen { flex: 1; min-height: 0; }
 .map-screen-view { position: relative; height: 100%; }
 .map-screen-view .simulation-map-frame { height: 100%; min-height: 0; border: 0; border-radius: 0; }
-.map-page-state { display: grid; place-items: center; min-height: 60vh; }
 .map-empty-panel { max-width: 760px; }
 .map-empty-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); margin-top: var(--ui-space-3); }
 

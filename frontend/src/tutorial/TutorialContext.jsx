@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import { resolveNavProfile } from '../utils/simulationNavigation';
@@ -12,17 +12,6 @@ function TutorialProvider({ simulationId, children }) {
   const { pathname, search } = useLocation();
   const enabled = resolveEntryPhase(multiplayer) === 'game';
   const navProfile = resolveNavProfile(multiplayer.mode);
-  const railExpandRef = useRef(null);
-  const [railEpoch, setRailEpoch] = useState(0);
-
-  const registerRailExpand = useCallback((fn) => {
-    railExpandRef.current = fn;
-    setRailEpoch((value) => value + 1);
-  }, []);
-
-  const onEnsureRail = useCallback(() => {
-    railExpandRef.current?.();
-  }, [railEpoch]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const controller = useTutorialController({
     simulationId,
@@ -30,15 +19,13 @@ function TutorialProvider({ simulationId, children }) {
     ownedStates: multiplayer.ownedStates ?? [],
     pathname,
     search,
-    enabled,
-    onEnsureRail
+    enabled
   });
 
   const value = useMemo(() => ({
     ...controller,
-    enabled,
-    registerRailExpand
-  }), [controller, enabled, registerRailExpand]);
+    enabled
+  }), [controller, enabled]);
 
   return <TutorialContext.Provider value={value}>{children}</TutorialContext.Provider>;
 }
@@ -53,8 +40,7 @@ function useTutorial() {
       hasScreenHelp: false,
       restart: () => {},
       resume: () => {},
-      resumeIndex: () => null,
-      registerRailExpand: () => {}
+      resumeIndex: () => null
     };
   }
   return value;

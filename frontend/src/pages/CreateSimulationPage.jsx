@@ -1,8 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { StyleScope } from '../components/komanda';
-import useUiModule from '../hooks/useUiModule';
-import MenuBackdrop from '../components/home/MenuBackdrop';
 import WizardBriefingStep from '../components/newgame/WizardBriefingStep';
 import WizardMapStep from '../components/newgame/WizardMapStep';
 import WizardStateDesk from '../components/newgame/WizardStateDesk';
@@ -13,7 +11,7 @@ import useFieldFocus from '../hooks/useFieldFocus';
 import useNewGameWizard from '../hooks/useNewGameWizard';
 import { GameButton, LoadingState } from '../components/ui';
 import { describeQueryModeNotice, resolveCreationModeFromQuery } from '../utils/gameModeUi';
-import { WIZARD_STEPS, formatStepLabel } from '../utils/newGameWizardUi';
+import { WIZARD_STEPS } from '../utils/newGameWizardUi';
 import { isInlineField } from '../utils/newGameWizardState';
 import { resolveModeCapabilities } from '../../../shared/game/gameModes.js';
 
@@ -37,7 +35,6 @@ function CreateSimulationPage() {
 }
 
 function CreationWizard({ queryMode, mapId }) {
-  const desk = useUiModule('entry');
   const initialMode = resolveCreationModeFromQuery(queryMode);
   const actions = useNewGameWizard(initialMode, { mapId });
   const { wizard } = actions;
@@ -45,7 +42,7 @@ function CreationWizard({ queryMode, mapId }) {
   const usesMenuKeys = step.key === 'mode' || step.key === 'map';
   const queryNotice = step.key === 'mode' && !wizard.mode ? describeQueryModeNotice(queryMode) : '';
   const onlyChoiceRef = useRef(true);
-  const leadsOneState = desk && step.key === 'states' && resolveModeCapabilities(wizard.mode).maxPlayers === 1;
+  const leadsOneState = step.key === 'states' && resolveModeCapabilities(wizard.mode).maxPlayers === 1;
   useFieldFocus(wizard.focusRequest);
 
   useEffect(() => {
@@ -65,14 +62,12 @@ function CreationWizard({ queryMode, mapId }) {
   }, [actions, usesMenuKeys]);
 
   return (
-    <StyleScope active={desk} className={`mm-root ng-root${desk ? ' ks-entry-wizard' : ''}`}>
-      {!desk ? <MenuBackdrop /> : null}
+    <StyleScope className="mm-root ng-root ks-entry-wizard">
       <div className="ng-layout">
         <header className="mm-screen-head ng-head">
           <button type="button" className="mm-back" onClick={actions.back} disabled={wizard.isSaving}
             title={wizard.isSaving ? 'Partija se kreira; povratak nije moguć dok se ne završi.' : undefined}>‹ {wizard.stepIndex === 0 ? 'Glavni meni' : 'Nazad'}</button>
-          {!desk ? <span className="ng-step-label">{formatStepLabel(wizard.stepIndex)}</span> : null}
-          {desk ? <h1>{resolveStepTitle(step.key, wizard.mode)}</h1> : <h2>{resolveStepTitle(step.key, wizard.mode)}</h2>}
+          <h1>{resolveStepTitle(step.key, wizard.mode)}</h1>
           <ol className="ng-step-track" aria-label="Koraci">
             {WIZARD_STEPS.map((entry, index) => {
               const isDone = index < wizard.stepIndex || (wizard.mapLocked && entry.key === 'map' && wizard.template);
@@ -88,9 +83,7 @@ function CreationWizard({ queryMode, mapId }) {
         {wizard.mode === 'multiplayer' ? <LobbyJoinPanel /> : null}
         {wizard.error && !isInlineField(wizard.errorField) ? <p className="form-message error ng-error" role="alert">{wizard.error}</p> : null}
         {queryNotice ? <p className="ng-notice" role="status">{queryNotice}</p> : null}
-        {desk ? (
-          <div className={`ks-wizard-work is-${step.key}`}><WizardStep step={step} wizard={wizard} actions={actions} onlyChoiceRef={onlyChoiceRef} leadsOneState={leadsOneState} /></div>
-        ) : <WizardStep step={step} wizard={wizard} actions={actions} onlyChoiceRef={onlyChoiceRef} />}
+        <div className={`ks-wizard-work is-${step.key}`}><WizardStep step={step} wizard={wizard} actions={actions} onlyChoiceRef={onlyChoiceRef} leadsOneState={leadsOneState} /></div>
         {step.key === 'states' && wizard.template && !leadsOneState ? <div className="ng-actions"><GameButton variant="primary" shortcut="Enter" onClick={actions.next}>Dalje</GameButton></div> : null}
       </div>
       <footer className="mm-footer">

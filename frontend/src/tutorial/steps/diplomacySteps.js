@@ -10,7 +10,6 @@ const DIPLOMACY = Object.freeze([
     routeSuffix: '/diplomacy',
     placement: 'right',
     profiles: 'any',
-    ensureRail: true
   },
   {
     id: 'page-diplomacy',
@@ -29,7 +28,6 @@ const DIPLOMACY = Object.freeze([
     routeSuffix: '/un',
     placement: 'right',
     profiles: 'any',
-    ensureRail: true
   },
   {
     id: 'page-un',

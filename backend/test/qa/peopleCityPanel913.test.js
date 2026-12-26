@@ -15,7 +15,7 @@ const record = {
   state: { id: 1, name: 'Alfa', population: 6000, employed: 10, unemployed: 10, budget: 0, budgetPots: { education: 200000 } },
   factories: [], cities: [city(1, 'Niš'), city(2, 'Čačak', { universityCount: 2, universityLevelTotal: 5 }), city(3, 'Pirot', { isOccupied: true })]
 };
-const open = (path = '/simulations/1/states/1?tab=people') => mount(React.createElement(StatePeopleTab, { simulationId: 1, record, desk: true }), { path });
+const open = (path = '/simulations/1/states/1?tab=people') => mount(React.createElement(StatePeopleTab, { simulationId: 1, record }), { path });
 const rows = (view) => view.container.querySelector('tbody').querySelectorAll('tr');
 const names = (view) => rows(view).map((row) => row.querySelector('td').textContent.replace(/Okupiran|Glavni/, ''));
 const panel = (view) => view.container.querySelector('.ks-people-city');

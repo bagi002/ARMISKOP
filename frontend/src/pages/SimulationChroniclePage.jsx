@@ -3,32 +3,31 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import ChronicleArchivePanel from '../components/chronicle/ChronicleArchivePanel';
 import ChronicleReaderPanel from '../components/chronicle/ChronicleReaderPanel';
 import { StyleScope } from '../components/komanda';
-import { SectionHeader } from '../components/ui';
 import useChronicleArchive from '../hooks/useChronicleArchive';
-import { usePublishDeskShell } from '../hooks/useShellStyle';
-import useUiModule from '../hooks/useUiModule';
 import {
-  archiveFilterSearch, autoEditionSearch, describeArchiveCount, editionSearch, readArchiveFilters, resolveEditionTurn
+  archiveFilterSearch,
+  autoEditionSearch,
+  editionSearch,
+  readArchiveFilters,
+  resolveEditionTurn
 } from '../utils/chronicleArchiveUi';
 
 function SimulationChroniclePage() {
   const { simulationId } = useParams();
-  const desk = useUiModule('chronicle');
-  usePublishDeskShell(desk);
-  return <StyleScope active={desk} className={desk ? 'ks-chronicle-screen' : ''}>
-    <ChronicleWorkspace key={simulationId} simulationId={simulationId} desk={desk} />
+  return <StyleScope className="ks-chronicle-screen">
+    <ChronicleWorkspace key={simulationId} simulationId={simulationId} />
   </StyleScope>;
 }
 
 // Hronika čita iste adrese iz arhive, Središta i prozora poslije poteza.
-function ChronicleWorkspace({ simulationId, desk }) {
+function ChronicleWorkspace({ simulationId }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const readerRef = useRef(null);
   const searchRef = useRef(null);
   const listRef = useRef(null);
   const filters = readArchiveFilters(searchParams);
   const requestedTurn = resolveEditionTurn(searchParams);
-  const rememberedTurn = desk ? resolveEditionTurn(searchParams, 'autoTurn') : null;
+  const rememberedTurn = resolveEditionTurn(searchParams, 'autoTurn');
   const archive = useChronicleArchive(simulationId, filters, requestedTurn, rememberedTurn);
   const { editions, selectedTurn } = archive;
   const sortedStates = useMemo(() => [...archive.states].sort((a, b) => a.name.localeCompare(b.name)), [archive.states]);
@@ -41,20 +40,17 @@ function ChronicleWorkspace({ simulationId, desk }) {
   };
 
   useEffect(() => {
-    if (!desk || !editions || archive.isArchiveRefreshing || archive.archiveError || requestedTurn !== null || selectedTurn === rememberedTurn) return;
+    if (!editions || archive.isArchiveRefreshing || archive.archiveError || requestedTurn !== null || selectedTurn === rememberedTurn) return;
     setSearchParams((current) => autoEditionSearch(current, selectedTurn), { replace: true });
-  }, [desk, editions, archive.isArchiveRefreshing, archive.archiveError, requestedTurn, selectedTurn, rememberedTurn, setSearchParams]);
+  }, [true, editions, archive.isArchiveRefreshing, archive.archiveError, requestedTurn, selectedTurn, rememberedTurn, setSearchParams]);
 
   return (
-    <div className={`dossier-page chronicle-page${desk ? ' ks-chronicle-page' : ''}`} data-tour="page-chronicle">
-      {desk ? <h1 className="visually-hidden">Hronika</h1> : (
-        <SectionHeader as="h1" eyebrow={`Arhiva · ${describeArchiveCount(editions)}`} title="Hronika"
-          description="Novine poslije svakog poteza. Izaberi izdanje iz arhive ili pretraži vijesti." />
-      )}
+    <div className="dossier-page chronicle-page ks-chronicle-page" data-tour="page-chronicle">
+      <h1 className="visually-hidden">Hronika</h1>
       <div className="chronicle-archive-layout">
-        <ChronicleArchivePanel desk={desk} archive={archive} filters={filters} isFiltered={isFiltered} states={sortedStates}
+        <ChronicleArchivePanel archive={archive} filters={filters} isFiltered={isFiltered} states={sortedStates}
           onChange={changeFilters} onSelect={selectEdition} listRef={listRef} searchRef={searchRef} />
-        <ChronicleReaderPanel desk={desk} archive={archive} simulationId={simulationId} isFiltered={isFiltered} requestedTurn={requestedTurn}
+        <ChronicleReaderPanel archive={archive} simulationId={simulationId} isFiltered={isFiltered} requestedTurn={requestedTurn}
           onSelect={selectEdition} focusArchive={focusArchive} readerRef={readerRef} />
       </div>
     </div>

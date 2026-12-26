@@ -18,27 +18,27 @@
   padding: 0.8rem 0.9rem;
   border: 1px solid var(--ui-line);
   border-radius: 2px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-green-deep) 5%, var(--ui-surface)), var(--ui-surface));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-line-strong) 5%, var(--ui-surface)), var(--ui-surface));
   cursor: default;
   transition: border-color 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
 }
 
 .state-city-tile.openable { cursor: pointer; }
 .state-city-tile.openable:hover,
-.state-city-tile.openable:focus-visible { border-color: var(--ui-green-deep); box-shadow: 0 8px 20px var(--ui-shadow); transform: translateY(-2px); }
+.state-city-tile.openable:focus-visible { border-color: var(--ui-line-strong); box-shadow: 0 8px 20px var(--ui-shadow); transform: translateY(-2px); }
 .state-city-tile.locked { cursor: default; }
 .state-city-tile.locked:hover { border-color: var(--ui-line); box-shadow: none; transform: none; }
-.state-city-tile.capital { border-top: 3px solid var(--ui-green-deep); }
+.state-city-tile.capital { border-top: 3px solid var(--ui-line-strong); }
 .state-city-tile.occupied { border-color: color-mix(in srgb, var(--ui-red) 55%, var(--ui-line)); }
 
 .state-city-tile.highlighted {
-  border-color: var(--ui-green-deep);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-green-deep) 45%, transparent);
+  border-color: var(--ui-line-strong);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-line-strong) 45%, transparent);
   animation: state-city-pulse 1.4s ease-out 2;
 }
 
 @keyframes state-city-pulse {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ui-green-deep) 60%, transparent); }
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ui-line-strong) 60%, transparent); }
   100% { box-shadow: 0 0 0 12px transparent; }
 }
 
@@ -50,7 +50,7 @@
 .state-city-flag {
   flex: none;
   padding: 0.05rem 0.45rem;
-  border: 1px solid color-mix(in srgb, var(--ui-green-deep) 60%, var(--ui-line));
+  border: 1px solid color-mix(in srgb, var(--ui-line-strong) 60%, var(--ui-line));
   border-radius: 999px;
   color: var(--ui-ink);
   font-size: 0.66rem;
@@ -67,7 +67,7 @@
 .state-city-tile-change.negative { color: var(--ui-red); }
 
 .state-city-tile-size { height: 5px; overflow: hidden; border-radius: 999px; background: var(--ui-surface-raised); }
-.state-city-tile-size > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ui-green-deep), var(--ui-green-mid)); }
+.state-city-tile-size > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ui-line-strong), var(--ui-green-mid)); }
 
 .state-city-tile-bars {
   display: grid;
@@ -91,7 +91,7 @@
 .state-city-tile-facts dd.positive { color: var(--ui-green); }
 .state-city-tile-facts dd.negative { color: var(--ui-red); }
 
-.economy-city-row.highlighted { background: color-mix(in srgb, var(--ui-green-deep) 16%, transparent); box-shadow: inset 3px 0 0 var(--ui-green-deep); }
+.economy-city-row.highlighted { background: color-mix(in srgb, var(--ui-line-strong) 16%, transparent); box-shadow: inset 3px 0 0 var(--ui-line-strong); }
 
 .state-city-tile-name a { color: inherit; text-decoration: none; }
 .state-city-tile-name a:hover { color: var(--ui-gold); }

@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { React, click, findButton, loadFrontendModule, mount } from '../helpers/frontendDomHarness.js';
 import { renderInRouter } from '../helpers/frontendRenderHarness.js';
 import { nextRegistryIndex } from '../../../frontend/src/utils/registryKeysUi.js';
 
-// REQ-SW-1284: Komandni sto važi samo unutar modula, ima obje teme, čitljive boje i zajednička stanja.
+// REQ-SW-1284: Komandni sto ima obje teme, čitljive boje i zajednička stanja.
 const SRC = new URL('../../../frontend/src/', import.meta.url);
 const styles = (name) => readFileSync(new URL(`styles/${name}`, SRC), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(path, SRC)));
@@ -45,43 +45,18 @@ for (const [theme, tokens] of Object.entries(THEMES)) {
   });
 }
 
-test('modul preuzima svaku boju igre, pa stara paleta ne ulazi u njega', () => {
-  const colors = [...styles('ui-tokens.css').matchAll(/^\s*--(ui-[a-z0-9-]+):\s*(?:#|rgba|var\(--ui-|transparent|\d+ \d+ \d+)/gm)].map((match) => match[1]);
-  const shared = new Set(['ui-black', 'ui-white', 'ui-font-mono', 'ui-violet', 'ui-purple', 'ui-magenta']);
-  assert.ok(colors.length > 40);
-  assert.deepEqual(colors.filter((name) => !shared.has(name) && !(name in base)), []);
-});
-
-test('svako pravilo stila je ograničeno na modul', () => {
-  const files = readdirSync(new URL('styles/', SRC)).filter((name) => name.startsWith('ks-'));
-  assert.ok(files.includes('ks-headquarters.css'));
-  const scoped = /\[data-ui-style='komanda'\]|\.ks-|\.rel-desk-|\.ui-showcase-komanda|\.gs-root\.is-desk/;
-  for (const file of files) {
-    const selectors = [...styles(file).matchAll(/([^{};]+)\{/g)].map((match) => match[1].trim()).filter((text) => text && !text.startsWith('@'));
-    const loose = selectors.filter((text) => !scoped.test(text));
-    // Unutar @container ks-screen nadređeni okvir je uvijek modul.
-    const inContainer = [...styles(file).matchAll(/@container ks-screen[^{]*\{([\s\S]*?)\n\}/g)].map((match) => match[1]).join();
-    assert.deepEqual(loose.filter((text) => !inContainer.includes(text)), [], file);
-  }
-});
-
-test('dijalog i potvrda iz modula nose njegov stil, a izvan modula ostaju kakvi jesu', async () => {
+test('okvir, dijalog i potvrda uvijek nose stil Komandnog stola', async () => {
   function Ask() {
     const confirm = ui.useConfirm();
     return h('button', { type: 'button', onClick: () => { confirm('Sigurno?'); } }, 'Pitaj');
   }
-  const open = async (active) => {
-    const view = await mount(h(ui.ConfirmProvider, null, h(ks.StyleScope, { active }, h(Ask), h(ui.GameModal, { isOpen: true, title: 'Ponuda' }, 'x'))));
+  for (const wrap of [(...inside) => h(ks.StyleScope, null, ...inside), (...inside) => h('div', { 'data-ui-style': 'komanda' }, ...inside)]) {
+    const view = await mount(h(ui.ConfirmProvider, null, wrap(h(Ask), h(ui.GameModal, { isOpen: true, title: 'Ponuda' }, 'x'))));
     await click(findButton(view.container, 'Pitaj'));
-    const found = globalThis.document.body.querySelectorAll('.ui-modal-backdrop').map((node) => node.getAttribute('data-ui-style'));
-    const root = view.container.querySelectorAll('div')[0].getAttribute('data-ui-style');
+    assert.deepEqual(document.body.querySelectorAll('.ui-modal-backdrop').map((node) => node.getAttribute('data-ui-style')), ['komanda', 'komanda']);
+    assert.equal(view.container.querySelectorAll('div')[0].getAttribute('data-ui-style'), 'komanda');
     await view.unmount();
-    return { found, root };
-  };
-  assert.deepEqual(await open(true), { found: ['komanda', 'komanda'], root: 'komanda' });
-  const outside = await open(false);
-  assert.equal(outside.found.length, 2);
-  assert.ok([...outside.found, outside.root].every((value) => value === null || value === undefined));
+  }
 });
 
 test('registar: strelice ostaju u granicama, a Tab ulazi samo na izabrani red', async () => {

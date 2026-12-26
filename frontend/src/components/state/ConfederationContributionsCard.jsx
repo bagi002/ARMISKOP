@@ -8,20 +8,18 @@ import { formatEur } from '../../utils/cityEconomyUi';
 import DashCard from './DashCard';
 import { DataTable, EmptyState, GameButton } from '../ui';
 
-function buildContributionColumns({ simulationId, stateId, desk, canEdit, busy, onPercentChange }) {
+function buildContributionColumns({ simulationId, stateId, canEdit, busy, onPercentChange }) {
   return [
     {
       key: 'name',
       label: 'Republika',
-      render: (row) => <Link className="state-link" to={desk
-        ? confederationDeskPath(simulationId, stateId, 'members', row.stateId)
-        : `/simulations/${simulationId}/states/${row.stateId}`}>{row.name}</Link>
+      render: (row) => <Link className="state-link" to={confederationDeskPath(simulationId, stateId, 'members', row.stateId)}>{row.name}</Link>
     },
     { key: 'estimatedGrossIncome', label: 'Bruto prihod', cellClassName: () => 'is-in', render: (row) => formatEur(row.estimatedGrossIncome) },
-    ...(desk && canEdit ? [{ key: 'savedPercent', label: 'Važeća stopa', numeric: true, render: (row) => `${row.savedPercent}%` }] : []),
+    ...(canEdit ? [{ key: 'savedPercent', label: 'Važeća stopa', numeric: true, render: (row) => `${row.savedPercent}%` }] : []),
     {
       key: 'contributionPercent',
-      label: desk && canEdit ? 'Stopa u nacrtu' : CONTRIBUTION_BASIS_LABEL,
+      label: canEdit ? 'Stopa u nacrtu' : CONTRIBUTION_BASIS_LABEL,
       render: (row) => (canEdit ? (
         <label className="confederation-contribution-input">
           <input
@@ -38,7 +36,7 @@ function buildContributionColumns({ simulationId, stateId, desk, canEdit, busy, 
         </label>
       ) : <span>{row.contributionPercent}%</span>)
     },
-    { key: 'estimatedContribution', label: desk && canEdit ? 'Priliv po nacrtu' : 'Daje konfederaciji',
+    { key: 'estimatedContribution', label: canEdit ? 'Priliv po nacrtu' : 'Daje konfederaciji',
       cellClassName: () => 'is-in', render: (row) => <strong>{row.valid ? formatEur(row.estimatedContribution) : '—'}</strong> }
   ];
 }
@@ -68,9 +66,7 @@ function ConfederationContributionsCard({
   simulationId,
   stateId,
   members = EMPTY_MEMBERS,
-  contributionsTotal = 0,
   onChanged,
-  desk = false,
   selectedMemberId = null,
   rulesCard = null
 }) {
@@ -143,16 +139,6 @@ function ConfederationContributionsCard({
 
   return (
     <div className="state-economy-view">
-      {desk ? null : <div className="state-loan-tiles confederation-contribution-tiles">
-        <div className="state-loan-tile is-credit">
-          <span>Očekivani priliv od članica</span>
-          <strong>{validDraft ? formatEur(rows.length ? draftTotal : contributionsTotal) : '—'}</strong>
-        </div>
-        <div className="state-loan-tile">
-          <span>Broj članica</span>
-          <strong>{rows.length}</strong>
-        </div>
-      </div>}
 
       <DashCard
         title="Doprinosi članica"
@@ -166,13 +152,13 @@ function ConfederationContributionsCard({
         <DataTable
           className="state-econ-table confederation-contributions-table"
           label="Doprinosi članica"
-          columns={buildContributionColumns({ simulationId, stateId, desk, canEdit, busy, onPercentChange: changePercent })}
+          columns={buildContributionColumns({ simulationId, stateId, canEdit, busy, onPercentChange: changePercent })}
           rows={rows}
           rowKey="stateId"
           selectedKey={selectedMemberId == null ? undefined : Number(selectedMemberId)}
           footer={(
             <tr>
-              <th colSpan={desk && canEdit ? 4 : 3}>{desk && canEdit ? 'Ukupno po nacrtu' : 'Ukupno od članica'}</th>
+              <th colSpan={canEdit ? 4 : 3}>{canEdit ? 'Ukupno po nacrtu' : 'Ukupno od članica'}</th>
               <th className="is-in">{formattedDraft}</th>
             </tr>
           )}

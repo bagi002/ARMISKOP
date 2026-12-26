@@ -18,7 +18,6 @@ const { getSimulationUnSnapshot } = await import('../../src/repositories/simulat
 const { loadUnMemberMetricsForState } = await import('../../src/repositories/simulationUnMemberMetricsRepository.js');
 
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../../frontend/src/${path}`, import.meta.url)));
-const StateTerritoryCard = load('components/state/overview/StateTerritoryCard.jsx').default;
 const StateFacts = load('components/state/development/StateFacts.jsx').default;
 const StateTerritoryDesk = load('components/state/StateTerritoryDesk.jsx').default;
 const UnMemberCard = load('components/UnMemberCard.jsx').default;
@@ -115,7 +114,7 @@ test('backend vraća isti zbir teritorija članica na registru, stranici države
   assert.equal((await loadUnMemberMetricsForState(scenario.simulationId, scenario.ordinaryId)).territory, 75000);
 });
 
-test('StateTerritoryCard, StateTerritoryDesk i UnMemberCard prikazuju tačnu površinu konfederacije i obične države', async (t) => {
+test('StateTerritoryDesk i UnMemberCard prikazuju tačnu površinu konfederacije i obične države', async (t) => {
   const scenario = await buildScenario();
   const confedRecord = await getSimulationStateRecord(scenario.simulationId, scenario.confedId);
   const ordinaryRecord = await getSimulationStateRecord(scenario.simulationId, scenario.ordinaryId);
@@ -123,31 +122,6 @@ test('StateTerritoryCard, StateTerritoryDesk i UnMemberCard prikazuju tačnu pov
   const unConfed = unSnapshot.memberStates.find((item) => item.stateId === scenario.confedId);
   const unOrdinary = unSnapshot.memberStates.find((item) => item.stateId === scenario.ordinaryId);
   const manage = { busyAction: '', onRefresh() {}, onChangeCapital() {}, onInvestInfrastructure() {}, onInvestFactories() {} };
-
-  const overviewView = await mountWithMultiplayer(
-    t,
-    scenario.simulationId,
-    [scenario.confedId, scenario.ordinaryId],
-    h(
-      'div',
-      null,
-      h(StateTerritoryCard, {
-        simulationId: scenario.simulationId,
-        mapRecord: null,
-        state: confedRecord.state,
-        stateColor: '#247BB4'
-      }),
-      h(StateTerritoryCard, {
-        simulationId: scenario.simulationId,
-        mapRecord: null,
-        state: ordinaryRecord.state,
-        stateColor: '#558833'
-      })
-    ),
-    `/simulations/${scenario.simulationId}/states/${scenario.confedId}`
-  );
-  assert.match(overviewView.container.textContent, /250\.200 km²/);
-  assert.match(overviewView.container.textContent, /75\.000 km²/);
 
   const factsView = await mountWithMultiplayer(
     t,

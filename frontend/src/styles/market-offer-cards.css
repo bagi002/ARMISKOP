@@ -1,69 +1,11 @@
 /* Vojni market: filteri kategorija i kartice ponuda (REQ-SW-256); zaglavlje kupca je u market-command.css (REQ-SW-1050). */
-.market-category-chips { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
-.market-category-chip {
-  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.75rem 0.35rem 0.5rem;
-  border: 1px solid var(--ui-line); border-radius: 0; background: var(--ui-panel);
-  color: var(--ui-ink); cursor: pointer; font: inherit; font-size: 0.9rem;
-  transition: border-color 0.15s, background-color 0.15s;
-}
-.market-category-chip:hover:not(:disabled) { border-color: var(--weapon-tone, var(--ui-green-deep)); }
-.market-category-chip.active { border-color: var(--weapon-tone, var(--ui-green-deep)); background: color-mix(in srgb, var(--weapon-tone, var(--ui-green-deep)) 20%, var(--ui-panel)); }
-.market-category-chip:disabled { opacity: 0.45; cursor: default; }
-.market-chip-count { min-width: 1.5rem; padding: 0 0.4rem; border-radius: 0; background: var(--ui-surface-raised); font-size: 0.75rem; font-weight: 700; text-align: center; }
-
-.market-offers-toolbar { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
-.market-offers-search { flex: 1 1 260px; min-width: 200px; }
-.market-offers-toggle { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.9rem; white-space: nowrap; }
-.market-offers-count { color: var(--ui-dim); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
-.market-view-switch { display: inline-flex; margin-left: auto; border: 1px solid var(--ui-line); border-radius: 0; overflow: hidden; }
-.market-view-switch button { padding: 0.4rem 0.8rem; border: 0; background: var(--ui-panel); color: var(--ui-dim); font: inherit; font-size: 0.85rem; cursor: pointer; }
-.market-view-switch button.active { background: var(--ui-gold-soft); color: var(--ui-gold); }
-
-.weapon-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
 /* Kartice oruzja u stilu igre (REQ-SW-589): tamni panel, boja kategorije kao linija gore. */
-.weapon-card {
-  display: flex; flex-direction: column; overflow: hidden;
-  border: 1px solid var(--ui-line); border-top: 3px solid var(--weapon-tone); border-radius: 0; background: var(--ui-surface-raised);
-  transition: border-color var(--ui-dur-fast) ease;
-}
-.weapon-card:hover { border-color: var(--weapon-tone); }
-.weapon-card.is-blocked { opacity: 0.72; }
 .weapon-card-art {
   position: relative; height: 118px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 0.4rem;
   background: color-mix(in srgb, var(--weapon-tone) 12%, var(--ui-bg));
   border-bottom: 1px solid var(--ui-line);
 }
-.weapon-card-category {
-  position: absolute; top: 0.55rem; left: 0.6rem; padding: 0.1rem 0.5rem; border-radius: 0;
-  background: color-mix(in srgb, var(--weapon-tone) 28%, var(--ui-surface)); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.05em;
-}
-.weapon-card-badges { position: absolute; top: 0.55rem; right: 0.6rem; display: flex; gap: 0.3rem; }
 .weapon-badge { padding: 0.1rem 0.45rem; border-radius: 0; font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; background: var(--ui-surface); }
 .weapon-badge.new { background: var(--ui-primary); color: var(--ui-on-primary); }
 .weapon-badge.discount { color: var(--ui-green); }
 .weapon-badge.surcharge { color: var(--ui-red); }
-.weapon-card-body { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.75rem 0.9rem 0.9rem; flex: 1; }
-.weapon-card-body header h3 { margin: 0; font: 600 1.05rem var(--ui-font-display); letter-spacing: var(--ui-title-tracking); text-transform: var(--ui-title-case); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.weapon-card-body header p { margin: 0.1rem 0 0; color: var(--ui-dim); font-size: 0.85rem; }
-.weapon-card-tags { display: flex; gap: 0.3rem; flex-wrap: wrap; }
-.weapon-card-tags span { padding: 0.05rem 0.45rem; border: 1px solid var(--ui-line); background: transparent; color: var(--ui-dim); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; }
-.weapon-card-tags span.held { color: var(--ui-red); }
-
-.weapon-stat-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
-.weapon-stat-bars li { display: grid; grid-template-columns: 2.2rem 1fr 2rem; align-items: center; gap: 0.5rem; font-size: 0.78rem; }
-.weapon-stat-label { color: var(--ui-dim); font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; }
-.weapon-stat-bars strong { text-align: right; font-variant-numeric: tabular-nums; }
-.weapon-stat-track { height: 6px; border-radius: 0; background: var(--ui-bg); overflow: hidden; }
-.weapon-stat-track span { display: block; height: 100%; border-radius: 0; background: var(--weapon-tone); transition: width 0.5s ease; }
-.stat-defense .weapon-stat-track span { background: color-mix(in srgb, var(--weapon-tone) 70%, var(--ui-ink)); }
-.stat-health .weapon-stat-track span { background: color-mix(in srgb, var(--weapon-tone) 45%, var(--ui-dim)); }
-
-.weapon-supply { display: grid; gap: 0.3rem; margin-top: auto; }
-.weapon-supply-row { display: grid; grid-template-columns: 5.6rem 1fr; column-gap: 0.5rem; padding: 0.35rem 0.55rem; border-radius: 0; background: var(--ui-surface-raised); font-size: 0.8rem; }
-.weapon-supply-row > span { color: var(--ui-dim); grid-row: span 2; align-self: center; }
-.weapon-supply-row strong { font-variant-numeric: tabular-nums; }
-.weapon-supply-row small { color: var(--ui-dim); }
-.weapon-supply-row.off { opacity: 0.55; }
-.weapon-supply-row em { font-style: normal; color: var(--ui-dim); }
-.weapon-order-button { width: 100%; padding: 0.55rem; font-weight: 700; letter-spacing: 0.03em; }
-.weapon-card-blocked { margin: 0; padding: 0.45rem 0.55rem; border-radius: 0; font-size: 0.8rem; color: var(--ui-red); background: color-mix(in srgb, var(--ui-red) 10%, transparent); }

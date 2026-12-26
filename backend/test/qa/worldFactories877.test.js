@@ -8,7 +8,6 @@ import { buildPlayDestinations, resolvePlayDeskLocation } from '../../../fronten
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../../frontend/src/${path}`, import.meta.url)));
 const Factories = load('pages/SimulationFactoriesPage.jsx').default;
 const { MultiplayerProvider } = load('context/MultiplayerContext.jsx');
-const { getModuleView, setModuleView } = load('utils/uiModules.js');
 const { Routes, Route } = requireFrontend('react-router-dom');
 const h = React.createElement;
 const root = '/simulations/7';
@@ -85,16 +84,8 @@ test('prazan opseg i prazan filter nude izlaz', async (t) => {
   assert.deepEqual(filtered.ids(), ['2', '1']);
 });
 
-test('Fabrike imaju svoju stavku u Svijetu, a postojeći prikaz ostaje dostupan', async (t) => {
+test('Fabrike imaju svoju stavku u Svijetu', () => {
   const item = buildPlayDestinations(7, 1).world.find(({ key }) => key === 'factories');
   assert.deepEqual([item.label, item.to], ['Fabrike', `${root}/factories`]);
   assert.deepEqual(resolvePlayDeskLocation(`${root}/factories`), { entry: 'world', destinationKey: 'factories' });
-  const previous = getModuleView('worldDirectories');
-  setModuleView('worldDirectories', 'postojeci');
-  try {
-    const { container } = await open(t);
-    assert.match(container.textContent, /Sve fabrike svih država.*Željezara/);
-  } finally {
-    await React.act(() => setModuleView('worldDirectories', previous));
-  }
 });

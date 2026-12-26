@@ -17,7 +17,7 @@ import { resolveMapSelection } from '../../utils/mapScreenUi';
 import MapHudLayer from './MapHudLayer';
 import MapAirBasePanel from './MapAirBasePanel';
 import MapSelectionPanel from './MapSelectionPanel';
-import MapToolbar from './MapToolbar';
+import MapDeskToolbar from './MapDeskToolbar';
 import MapUnitPanel from './MapUnitPanel';
 import LiveMapCanvas from './LiveMapCanvas';
 import { buildContextMenuItems, resolveMenuStateIds } from '../../utils/mapContextMenuUi';
@@ -35,13 +35,13 @@ function resolveFocus(nodes, unitId) {
 // Mapa je glavni ekran (REQ-SW-586): zauzima cijeli prostor ljuske, a preko nje su tri cjeline (REQ-SW-955): alati gore,
 // legenda lijevo i jedan desni detalj (pretraga, baza, jedinica ili drzava/grad). Esc zatvara samo najgornji sloj.
 function SimulationMapView({
-  record, onBattleSelect = null, simulationId = null, onUnitsChange = null, focusUnitId = null, onAirBasesChange = null, onMobilized = null, desk = false
+  record, onBattleSelect = null, simulationId = null, onUnitsChange = null, focusUnitId = null, onAirBasesChange = null, onMobilized = null
 }) {
   const { ownsState, player, usesSeats } = useMultiplayer();
   const [params, setParams] = useSearchParams();
   const context = readMapContext(params);
-  const view = useMapViewPreferences(context, { defaultLegend: !desk });
-  const mapFocus = useMapDeskFocus(desk);
+  const view = useMapViewPreferences(context, { defaultLegend: false });
+  const mapFocus = useMapDeskFocus();
   const { areUnitsVisible, setUnitsVisible } = view;
   const ownStateIds = useMemo(() => new Set(record.states.filter((state) => ownsState(state.id)).map((state) => Number(state.id))), [record.states, ownsState]);
   // "Moja drzava" i moje drzave u legendi (REQ-SW-616) imaju smisla kada igrac vodi svoje drzave (SP/MP);
@@ -79,10 +79,9 @@ function SimulationMapView({
   // Zona odgovornosti izabrane formacije iznad bataljona (REQ-SW-1246).
   const zone = useResponsibilityZone({ map: record.map, holderKeys: model.holderKeys, nodes: mapUnits.allNodes, selectedNodes: mapUnits.selectedNodes, isVisible: areUnitsVisible, states: record.states });
   const selection = restoreMapSelection(context.selection, scene, view.areCitiesVisible);
-  const [panelFocus, setPanelFocus] = useState(() => desk && context.selection ? 1 : 0);
+  const [panelFocus, setPanelFocus] = useState(() => context.selection ? 1 : 0);
   const finderRef = useRef(null);
   const setSelection = (nextSelection) => {
-    if (!nextSelection && !desk) finderRef.current?.restoreFocus();
     const next = writeMapContext(params, { selection: nextSelection, view, camera: cameraRef.current });
     if (params.toString() !== next.toString()) setParams(next, { replace: true });
   };
@@ -102,7 +101,6 @@ function SimulationMapView({
   };
   const closeUnit = () => {
     mapUnits.clearSelection();
-    if (!desk) return;
     if (returnedUnitId || focusUnitId) {
       const next = writeMapContext(params, { selection: null, view, camera: cameraRef.current, keepView: true });
       setParams(next, { replace: true });
@@ -142,7 +140,7 @@ function SimulationMapView({
     setMenu(null);
     if (airBaseBuilder.handleMapClick(target)) return;
     if (areUnitsVisible && mapUnits.handleMapClick(target, meta)) return setSelection(null);
-    if (target?.kind === 'battle') return onBattleSelect?.(target.battle, desk ? returnToMap(selection, true) : null);
+    if (target?.kind === 'battle') return onBattleSelect?.(target.battle, returnToMap(selection, true));
     return setSelection(resolveMapSelection(target));
   };
   // Klik na mapu zatvara pretragu: desni detalj uvijek pokazuje posljednji izbor.
@@ -150,7 +148,7 @@ function SimulationMapView({
   const selectInBox = (rect) => {
     finder.forgetOpener();
     finder.close();
-    if (desk) setSelection(null);
+    setSelection(null);
     mapUnits.selectInBox(rect);
   };
   const airBaseTools = { ...airBaseBuilder, toggle: () => { finder.forgetOpener(); finder.close(); airBaseBuilder.toggle(); } };
@@ -175,19 +173,19 @@ function SimulationMapView({
   const modeHint = airBaseBuilder.hint ?? (areUnitsVisible ? mapUnits.hint : null);
 
   const toolbar = (
-    <MapToolbar desk={desk} record={record} view={view} cityCount={cityMarkers.length}
+    <MapDeskToolbar record={record} view={view} cityCount={cityMarkers.length}
       hasConfederations={record.states.some((state) => state.isConfederation)}
       onToggleUnits={toggleUnits} onBranchChange={changeBranch} airBaseBuilder={airBaseTools} canBuildAirBase={airBaseBuilder.canBuild && Boolean(simulationId)}
       fogLabel={describeFog(record.map, record.fog)} onGoHome={isPlayerView ? goHome : null} onShowAll={() => setHomeFocus(wholeMap())} finder={finder} />
   );
   return (
     <div className="map-screen-view" ref={mapFocus.mapRoot}>
-      {desk ? toolbar : null}
+      {toolbar}
       <LiveMapCanvas simulationId={simulationId} record={record} scene={scene} view={view} selection={selection} highlightKey={highlightKey}
         selectedForRenderer={selectedForRenderer} setHighlightKey={setHighlightKey} mapUnits={mapUnits}
         handleMapClick={handleMapClick} selectInBox={selectInBox} handleContextMenu={handleContextMenu} focus={focus}
         camera={startCamera} saveCamera={saveCamera} zone={zone} menu={menu} menuStateIds={menuStateIds} closeMenu={closeMenu}>
-        <MapHudLayer desk={desk} toolbar={desk ? null : toolbar} view={view} record={record} legend={legend} model={model}
+        <MapHudLayer toolbar={null} view={view} record={record} legend={legend} model={model}
           areUnitsVisible={areUnitsVisible} nodes={mapUnits.nodes} highlightKey={highlightKey} onHover={setHighlightKey}
           onCloseLegend={() => { view.toggleLegend(); mapFocus.focusControl('legend'); }}
           modeHint={modeHint} finder={finder} detail={detail} inspector={mapFocus.inspector} />

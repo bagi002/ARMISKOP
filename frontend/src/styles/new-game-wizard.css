@@ -1,9 +1,8 @@
-/* Nova igra kao ekrani glavnog menija (REQ-SW-579), čarobnjak u Atlasu (REQ-SW-961). Boje samo kroz --ui-* tokene. */
+/* Nova igra kao ekrani glavnog menija (REQ-SW-579) i čarobnjak (REQ-SW-961). Boje samo kroz --ui-* tokene. */
 .ng-layout { position: relative; z-index: 2; flex: 1; width: min(1360px, 100%); margin: 0 auto; padding: 24px 24px 88px; display: grid; align-content: start; gap: 18px; }
 .ng-head { display: grid; gap: 6px; }
 .ng-head h2 { margin: 0; }
 .ng-head .mm-back { justify-self: start; }
-.ng-step-label { color: var(--ui-gold); font: calc(13px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.07em; }
 .ng-step-track { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .ng-step-track li { padding: 3px 10px; border: 1px solid var(--ui-line); color: var(--ui-dim); font: 600 calc(12px * var(--ks-slovo)) var(--ui-font-body); letter-spacing: 0.05em; text-transform: uppercase; }
 .ng-step-track li.is-done { color: var(--ui-ink-soft); border-color: var(--ui-line-strong); }

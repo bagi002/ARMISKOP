@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -81,17 +81,6 @@ test('pregovori: filter Otvoreni / Zatvoreni i link ugovora na nabavke vojske', 
   assert.equal(filterNegotiations(negotiations, 'closed').length, 2);
   assert.equal(contractArmyLink(4, 9), '/simulations/4/armies/9?view=procurement');
   assert.equal(contractArmyLink(4, null), null);
-});
-
-test('market: zaglavlje sa kupcem i jedan glavni panel vezan za tab', () => {
-  const view = read('frontend/src/components/SimulationMarketView.jsx');
-  assert.match(view, /<MarketCommandHead/);
-  assert.match(view, /<GameTabPanels tabs=\{gameTabs\} groupId=\{TAB_GROUP\}[^>]*>\s*<GamePanel main/);
-  assert.match(view, /groupId=\{TAB_GROUP\}/);
-  assert.match(view, /onRetry=\{market\.reload\}/);
-  assert.equal(existsSync(join(root, PROC, 'MarketBuyerBar.jsx')), false);
-  assert.match(read('frontend/src/styles/global.css'), /@import '\.\/market-command\.css'/);
-  assert.ok(existsSync(join(root, 'frontend/src/styles/market-command.css')));
 });
 
 test('ponuda, tender i pregovor dijele zaglavlje detalja', () => {

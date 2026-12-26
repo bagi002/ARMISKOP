@@ -12,8 +12,6 @@ import { installHistoryExitGuard } from './utils/historyExitGuard';
 import { installMultiplayerFetch } from './utils/multiplayerSeat';
 import { installScreenPreferences } from './utils/screenPreferences';
 import { installShortcutPreference } from './utils/shortcutPreference';
-import { installUiModules } from './utils/uiModules';
-import { applyUiVariant } from './utils/uiVariant';
 import { installVisualTheme } from './utils/visualTheme';
 
 installConsoleRingBuffer();
@@ -25,8 +23,6 @@ installScreenPreferences();
 installShortcutPreference();
 installGameSound();
 installGameMusic();
-installUiModules();
-applyUiVariant(window.location.pathname);
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

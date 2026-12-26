@@ -16,10 +16,3 @@ test('procurementUi izvozi formatTurnDate i formatTurnDistance', () => {
   assert.match(source, /formatTurnDistance,/);
 });
 
-test('ObligationsCalendar dijeli datum i udaljenost; prazni potezi bez SVG trake', () => {
-  const source = readFileSync(join(root, 'frontend/src/components/procurement/ObligationsCalendar.jsx'), 'utf8');
-  assert.match(source, /formatTurnDate/);
-  assert.match(source, /formatTurnDistance/);
-  assert.match(source, /entry\.isEmpty \? null/);
-  assert.doesNotMatch(source, /\{formatTurn\(/);
-});

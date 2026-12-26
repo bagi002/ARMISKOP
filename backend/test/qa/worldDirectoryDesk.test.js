@@ -12,7 +12,6 @@ const City = load('pages/SimulationCityPage.jsx').default;
 const Universities = load('pages/SimulationUniversitiesPage.jsx').default;
 const Engineers = load('pages/SimulationEngineersPage.jsx').default;
 const { MultiplayerProvider } = load('context/MultiplayerContext.jsx');
-const { getModuleView, setModuleView } = load('utils/uiModules.js');
 const { Routes, Route } = requireFrontend('react-router-dom');
 const h = React.createElement;
 const states = [
@@ -99,19 +98,6 @@ test('države skrivaju tuđi egzil, a javni pregled vraća isti označeni red', 
   const row = container.querySelector('[data-world-entry="2"]');
   assert.equal(row.getAttribute('aria-current'), 'true');
   assertSameNode(document.activeElement, row, 'povratak iz diplomatskog pregleda');
-});
-
-test('postojeći prikaz registra otvara javni dosije i čuva adresu spiska', async (t) => {
-  const module = 'worldDirectories';
-  const previous = getModuleView(module);
-  setModuleView(module, 'postojeci');
-  try {
-    const { container, location } = await open(t, `${root}/states?q=Kraljevina&order=name:asc`);
-    await click(findButton(container, 'Kraljevina'));
-    assert.equal(findButton(container, 'Nazad na države').getAttribute('href'), location.pathname + location.search);
-  } finally {
-    await React.act(() => setModuleView(module, previous));
-  }
 });
 
 test('veliki registar gradova čuva filter, sortiranje i tačan red pri povratku', async (t) => {

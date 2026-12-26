@@ -1,4 +1,4 @@
-/* Statistika u Atlasu (REQ-SW-1080): jedinica uz osu, stalna legenda, izbor poteza tastaturom i tabela po potezima.
+/* Statistika (REQ-SW-1080): jedinica uz osu, stalna legenda, izbor poteza tastaturom i tabela po potezima.
    Samo --ui-* tokeni, pa Standardna i Roza tema mijenjaju iste vrijednosti; boje serija dolaze iz podataka. */
 .stats-tab-panel { display: grid; gap: var(--ui-space-4); }
 .stats-tab-panel:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
@@ -8,7 +8,6 @@
 .stats-chart-view-bar { display: flex; justify-content: flex-end; }
 
 .stats-chart-figure { display: grid; gap: var(--ui-space-2); margin: 0; min-width: 0; }
-.stats-chart-unit { margin: 0; color: var(--ui-dim); font-size: 0.82rem; }
 .stats-chart:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 
 .stats-legend {

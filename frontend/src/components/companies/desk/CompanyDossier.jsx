@@ -25,7 +25,7 @@ function CompanyFacts({ company }) {
   );
 }
 
-// Dosije kompanije (REQ-SW-1389). Igrač ima Pregled i Proizvode, a GM iste sekcije kao u postojećem prikazu.
+// Dosije kompanije (REQ-SW-1389). Igrač ima Pregled i Proizvode, a GM i sve ostale sekcije.
 function CompanyDossier({ simulationId, section, summary, data, onSectionChange, empty }) {
   const { canUseGmTools } = useMultiplayer();
   const groupId = useId();

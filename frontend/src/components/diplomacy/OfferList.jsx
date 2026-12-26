@@ -1,13 +1,11 @@
 import { OFFER_KIND_LABELS, OFFER_STATUS_LABELS, describeOffer } from '../../utils/diplomacyUi';
 import { resolveOfferActions, resolveOfferTone } from '../../utils/diplomacyAccessUi';
-import { useUiStyle } from '../../context/UiStyleContext';
 import { Chip, GameButton } from '../ui';
 
 // Ponude, ultimatumi i pozivi u rat kao depese (REQ-SW-371, REQ-SW-576): primalac bira Prihvati ili Odbij,
 // posiljalac Povuci; GM moze sve. Status je cip (ceka / prihvacena / odbijena).
 function OfferList({ offers, names, cityNames = null, access, busy, selectedId = null, onAnswer, emptyText = 'Nema ponuda na čekanju.' }) {
   // U Komandnom stolu je na jednoj ploči samo jedna glavna radnja (REQ-SW-1284).
-  const desk = useUiStyle() === 'komanda';
   if (!offers?.length) return <p className="ui-muted">{emptyText}</p>;
   return (
     <ul className="diplomacy-list">
@@ -28,7 +26,7 @@ function OfferList({ offers, names, cityNames = null, access, busy, selectedId =
             </div>
             <div className="diplomacy-item-side">
               <Chip tone={resolveOfferTone(offer.status)}>{OFFER_STATUS_LABELS[offer.status] ?? offer.status}</Chip>
-              {actions.accept ? <GameButton size="small" variant={desk && index ? 'secondary' : 'primary'} disabled={busy} onClick={() => onAnswer(offer, 'accept')}>Prihvati</GameButton> : null}
+              {actions.accept ? <GameButton size="small" variant={index ? 'secondary' : 'primary'} disabled={busy} onClick={() => onAnswer(offer, 'accept')}>Prihvati</GameButton> : null}
               {actions.reject ? <GameButton size="small" disabled={busy} onClick={() => onAnswer(offer, 'reject')}>Odbij</GameButton> : null}
               {actions.withdraw ? <GameButton size="small" variant="ghost" disabled={busy} onClick={() => onAnswer(offer, 'withdraw')}>Povuci</GameButton> : null}
             </div>

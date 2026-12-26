@@ -7,7 +7,6 @@ const src = (name) => fileURLToPath(new URL(`../../../frontend/src/${name}`, imp
 const load = (name) => loadFrontendModule(src(name));
 const { Routes, Route, useLocation } = requireFrontend('react-router-dom');
 const { MultiplayerProvider, useMultiplayer } = load('context/MultiplayerContext.jsx');
-const { setModuleView, CLASSIC_VIEW, KOMANDA_VIEW } = load('utils/uiModules.js');
 const { PROPOSAL_EVENT } = load('utils/multiplayerSeat.js');
 const { OPEN_ITEMS_CHANGED_EVENT } = load('utils/dispatchUi.js');
 const { SIMULATION_CHANGED_EVENT } = load('utils/simulationChangeEvents.js');
@@ -66,7 +65,7 @@ function Talks() {
     offers: [{ ...mail, id: mail.offerId, status: 'pending' }], awaiting: { decisions: [], negotiations: [] },
     unificationOptions: [], casusBelli: [], wars: [], confederationWars: [], pairEvents: [], events: [], hostedEmbassies: []
   };
-  return h(StyleScope, null, h(Workspace, { simulationId: '7', stateId: 5, record, access, desk: true, canAct: true, handlers: {} }));
+  return h(StyleScope, null, h(Workspace, { simulationId: '7', stateId: 5, record, access, canAct: true, handlers: {} }));
 }
 
 const indicators = {
@@ -115,7 +114,6 @@ async function openHeadquarters(t, model, search = '') {
     globalThis.fetch = oldFetch;
     globalThis.localStorage.removeItem('armiskop.multiplayer.seat.7');
     globalThis.sessionStorage = oldSession;
-    setModuleView('headquarters', KOMANDA_VIEW);
   });
   return { ...view, methodCalls };
 }
@@ -180,10 +178,6 @@ test('MP zadržava podatke pri prekidu, potvrđuje i povlači spremnost te vrać
   assert.match(container.textContent, /Zastarjelo stanje/);
   assert.match(container.textContent, /Šta se promijenilo kod mene[\s\S]*Primirje na granici/);
   assert.ok(find(container, '.so-minimap'));
-  await React.act(async () => setModuleView('headquarters', CLASSIC_VIEW));
-  assert.ok(!container.querySelector('.ks-hq'));
-  assert.ok(find(container, '.hq-tasks'));
-  assert.ok(findButton(container, 'Otvori hroniku'));
 });
 
 test('riješena stavka nestaje bez učitavanja, sakriven savjet se vraća, a neučitan izvor se vidi', async (t) => {

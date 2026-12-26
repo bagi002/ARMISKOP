@@ -2,7 +2,7 @@ import { resolveMapReturnPath } from './mapReturnContext.js';
 import { resolveDirectoryReturnPath } from './cityReturnPath.js';
 import { withArmyRegistryList } from './armyRegistryDeskUi.js';
 
-// Ekrani vojski u varijanti Štab (REQ-SW-957): naslov spiska, filter Moje/Sve, putanja detalja i povratak na mapu.
+// Ekrani vojski (REQ-SW-957): naslov spiska, filter Moje/Sve, putanja detalja i povratak na mapu.
 // Ovlašćenja ostaju ista: SP/MP otvara samo svoje vojske (REQ-SW-599, REQ-SW-615), GM sve.
 
 function resolveArmyListHeading({ mineOnly = false, usesSeats = false } = {}) {
@@ -25,16 +25,16 @@ function buildArmyFilterTabs(armies = [], ownsState = () => false) {
 }
 
 // Prva karika putanje detalja vodi na spisak odakle igrač otvara svoje vojske.
-function resolveArmyCrumb(simulationId, { usesSeats = false, searchParams, explicitList = false } = {}) {
+function resolveArmyCrumb(simulationId, { usesSeats = false, searchParams } = {}) {
   const origin = searchParams && resolveDirectoryReturnPath(searchParams, simulationId, 'armies');
   if (origin) {
     const mine = new URLSearchParams(origin.split('?')[1]).get('mine') === '1';
-    return { label: mine ? 'Moje vojske' : 'Vojske', to: explicitList ? withArmyRegistryList(origin) : origin };
+    return { label: mine ? 'Moje vojske' : 'Vojske', to: withArmyRegistryList(origin) };
   }
   const base = usesSeats
     ? { label: 'Moje vojske', to: `/simulations/${simulationId}/armies?mine=1` }
     : { label: 'Vojske', to: `/simulations/${simulationId}/armies` };
-  return explicitList ? { ...base, to: withArmyRegistryList(base.to) } : base;
+  return { ...base, to: withArmyRegistryList(base.to) };
 }
 
 // Povratak na mapu (REQ-SW-956/#456): ?from= sa sačuvanim izborom ima prednost; inače obična mapa ako je partija ima.

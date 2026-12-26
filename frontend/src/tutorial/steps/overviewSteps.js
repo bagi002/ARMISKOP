@@ -13,7 +13,6 @@ const OVERVIEW_NAV = Object.freeze([
     ...MAP,
     placement: 'right',
     profiles: 'any',
-    ensureRail: true
   },
   {
     id: 'page-map',
@@ -52,7 +51,6 @@ const OVERVIEW_NAV = Object.freeze([
     routeSuffix: '/chronicle',
     placement: 'right',
     profiles: 'any',
-    ensureRail: true
   },
   {
     id: 'page-chronicle',
@@ -71,7 +69,6 @@ const OVERVIEW_NAV = Object.freeze([
     routeSuffix: '/statistics',
     placement: 'right',
     profiles: 'any',
-    ensureRail: true
   },
   {
     id: 'page-statistics',

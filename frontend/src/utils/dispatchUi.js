@@ -2,9 +2,9 @@ import { MINISTER_RETIRED_KIND } from '../../../shared/government/ministerRetire
 
 // Ladica depesa u HUD-u: odluke na cekanju mojih drzava (REQ-SW-575).
 const AUTO_OPEN_KEY = (simulationId) => `armiskop:dispatch-opened:${simulationId}`;
-// Stab (REQ-SW-584) otvara ladicu depesa iz panela "Moja drzava".
+// Središte (REQ-SW-584) otvara ladicu depesa iz panela "Moja drzava".
 const OPEN_DISPATCH_EVENT = 'armiskop:open-dispatch';
-// Stab / Pregled osvjezavaju broj otvorenih stavki posle odgovora na depesu.
+// Središte i Pregled osvjezavaju broj otvorenih stavki posle odgovora na depesu.
 const OPEN_ITEMS_CHANGED_EVENT = 'armiskop:open-items-changed';
 
 function requestOpenDispatch() {

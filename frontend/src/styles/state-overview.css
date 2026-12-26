@@ -1,15 +1,8 @@
 /* Pregled "Moje drzave" kao komandni pult poteza (REQ-SW-622). Boje kategorija i drzava dolaze iz podataka. */
-.so-grid {
-  display: grid; gap: var(--ui-space-4);
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  grid-template-areas: 'queue money' 'trends trends' 'territory standing';
-}
 .so-queue { grid-area: queue; }
 .so-money { grid-area: money; }
 .so-trends { grid-area: trends; }
-.so-territory { grid-area: territory; }
 .so-standing { grid-area: standing; }
-.so-grid > .ui-panel { display: grid; align-content: start; gap: var(--ui-space-3); min-width: 0; }
 .so-note { margin: 0; color: var(--ui-dim); font-size: 0.9rem; }
 .so-note.is-error { color: var(--ui-red); }
 .so-link {
@@ -39,7 +32,6 @@
   background: var(--ui-green-soft); color: var(--ui-green); font-weight: 700;
 }
 .so-queue .player-state-takeover { border-width: 1px 0 0; background: transparent; clip-path: none; padding-left: 0; padding-right: 0; }
-.so-grid > .ks-takeover-row { grid-column: 1 / -1; margin-top: 0; padding: var(--ui-space-3); border: 1px solid var(--ui-line); background: var(--ui-surface); }
 
 /* Novac ovog obracuna */
 .so-equation { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px; min-width: 0; }
@@ -96,7 +88,6 @@
 .so-minimap-fog { fill: var(--ui-bg); fill-opacity: 0.42; pointer-events: none; }
 .so-minimap-city circle { fill: var(--ui-ink); stroke: var(--ui-bg); stroke-width: 0.4; }
 .so-minimap-capital circle { fill: var(--ui-gold-bright); stroke-width: 0.6; }
-.so-territory-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-2); color: var(--ui-dim); font-size: 0.85rem; }
 
 /* Ratovi i odnosi */
 .so-wars { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -120,7 +111,6 @@
 .so-relation strong { text-align: right; font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; font-weight: 600; }
 
 @media (max-width: 1280px) {
-  .so-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'queue' 'money' 'trends' 'territory' 'standing'; }
   .so-trends { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .so-trend { transition: none; } }

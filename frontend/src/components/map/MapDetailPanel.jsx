@@ -1,9 +1,7 @@
 // Okvir desnog detalja mape (REQ-SW-955): isto zaglavlje, sadrzaj i zatvaranje za drzavu, grad, jedinicu i bazu.
-// `military` daje tokene Staba samo ovom panelu, dok osnovna mapa ostaje u Atlasu.
-function MapDetailPanel({ panelRef, label, eyebrow, title, mark = null, military = false, className = '', onClose, children }) {
+function MapDetailPanel({ panelRef, label, eyebrow, title, mark = null, className = '', onClose, children }) {
   return (
-    <aside ref={panelRef} tabIndex={-1} className={`map-detail ui-panel ${className}`.trim()} aria-label={label}
-      data-ui-variant={military ? 'stab' : undefined}>
+    <aside ref={panelRef} tabIndex={-1} className={`map-detail ui-panel ${className}`.trim()} aria-label={label}>
       <header className="map-float-head">
         {mark}
         <div>

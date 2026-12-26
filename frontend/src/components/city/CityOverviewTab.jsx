@@ -5,24 +5,6 @@ import CityPopulationCard from '../CityPopulationCard';
 import CityBirthSummary from './CityBirthSummary';
 import CityDeskOverview from './CityDeskOverview';
 import NationalityCard from '../NationalityCard';
-import { Chip, GameButton, GamePanel } from '../ui';
-
-function AssetSummaryCard({ title, count, facts, warning, actionLabel, onOpen }) {
-  return (
-    <GamePanel as="article" className="asset-summary-card">
-      <header>
-        <h3 className="ui-title">{title} {count === null ? null : <Chip>{count}</Chip>}</h3>
-        <GameButton onClick={onOpen}>{actionLabel}</GameButton>
-      </header>
-      <dl>
-        {facts.map((fact) => (
-          <div key={fact.label}><dt>{fact.label}</dt><dd className={fact.tone ?? ''}>{fact.value}</dd></div>
-        ))}
-      </dl>
-      {warning ? <p className="asset-summary-warning">{warning}</p> : null}
-    </GamePanel>
-  );
-}
 
 function cityServices(city, universities) {
   const factories = summarizeCityFactories(city);
@@ -66,32 +48,17 @@ function cityServices(city, universities) {
   ];
 }
 
-function CityOverviewTab({ city, nationalities, birthScheme, universities, populationFootnote, onOpenTab, desk = false }) {
+function CityOverviewTab({ city, nationalities, birthScheme, universities, populationFootnote, onOpenTab }) {
   const services = cityServices(city, universities);
   const population = (
     <>
-      <CityPopulationCard city={city} desk={desk} />
-      <NationalityCard variant={desk ? 'embedded' : 'compact'} nationalities={nationalities} homeLabel="domaći" footnote={populationFootnote} />
+      <CityPopulationCard city={city} />
+      <NationalityCard variant="embedded" nationalities={nationalities} homeLabel="domaći" footnote={populationFootnote} />
       <CityBirthSummary scheme={birthScheme} onOpen={() => onOpenTab('infrastructure')} />
     </>
   );
 
-  if (desk) {
-    return <CityDeskOverview city={city} population={population} services={services} onOpenTab={onOpenTab} />;
-  }
-
-  return (
-    <div className="city-layout">
-      <aside className="city-layout-aside">{population}</aside>
-      <div className="city-layout-main">
-        <div className="asset-summary-grid">
-          {[services[2], services[0], services[1]].map((service) => (
-            <AssetSummaryCard key={service.key} {...service} onOpen={() => onOpenTab(service.key)} />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
+  return <CityDeskOverview city={city} population={population} services={services} onOpenTab={onOpenTab} />;
 }
 
 export default CityOverviewTab;

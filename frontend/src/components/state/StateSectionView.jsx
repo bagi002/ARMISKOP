@@ -7,8 +7,6 @@ import StateGovernmentTab from '../government/StateGovernmentTab';
 import StateRelationsTab from '../diplomacy/StateRelationsTab';
 import ConfederationDissolutionCard from '../confederation/ConfederationDissolutionCard';
 import AlliedDeploymentsCard from './AlliedDeploymentsCard';
-import StateCitiesTab from './StateCitiesTab';
-import StateFactoriesTab from './StateFactoriesTab';
 import PeacekeepingContributeCard from './PeacekeepingContributeCard';
 import StateEconomyTab from './StateEconomyTab';
 import StateManageTab from './StateManageTab';
@@ -16,20 +14,11 @@ import StateOverviewTab from './StateOverviewTab';
 import StatePeopleTab from './StatePeopleTab';
 import StateTerritoryDesk from './StateTerritoryDesk';
 
-const SECTION_DESCRIPTIONS = Object.freeze({
-  uprising: 'Država nema teritoriju; gerila se sprema, a ustankom vraća gradove.',
-  economy: 'Novac države: obračun, budžeti, krediti i obaveze.',
-  government: 'Premijer, ministri i odluke vlade.',
-  people: 'Stanovništvo, zaposlenost, nacionalnosti i obrazovanje.',
-  cities: 'Gradovi države, njihova infrastruktura i okupacija.',
-  factories: 'Fabrike, nivoi i iskustvo.',
-  manage: 'Grupna ulaganja, glavni grad i odluke o teritoriji.',
-  armies: 'Ministarstvo odbrane: vojske, snaga i budžeti.',
-  relations: 'Odnosi sa drugim državama i sporazumi.'
-});
+// Izvještaji bez svog rasporeda ploča dobijaju zajedničku ploču sa listanjem.
+const REPORT_SECTIONS = Object.freeze(['uprising', 'manage', 'armies']);
 
 function renderContent(sectionKey, props) {
-  const { simulationId, stateId, record, finances, statistics, summary, summaryError, summaryLoading, isMine, manage, stateDesk } = props;
+  const { simulationId, stateId, record, finances, statistics, summary, summaryError, summaryLoading, isMine, manage } = props;
   const { state, armies, armyCategories, armyPoints, armySoldiers, armyFormationSoldiers } = record;
   const showMembers = state.isConfederation;
   switch (sectionKey) {
@@ -40,7 +29,7 @@ function renderContent(sectionKey, props) {
           <StateGuerrillaPanel simulationId={simulationId} state={state} />
         </>
       );
-    case 'economy': return <StateEconomyTab simulationId={simulationId} stateId={stateId} finances={finances} statistics={statistics} desk={props.economyDesk} state={state} simulation={record.simulation} />;
+    case 'economy': return <StateEconomyTab simulationId={simulationId} stateId={stateId} finances={finances} statistics={statistics} state={state} simulation={record.simulation} />;
     case 'defense':
       return (
         <StateDefenseDesk simulationId={simulationId} stateId={stateId} finances={finances} abroad={!state.isUnEntity && state.canManage ? (
@@ -50,10 +39,8 @@ function renderContent(sectionKey, props) {
           </>
         ) : null} />
       );
-    case 'government': return <StateGovernmentTab simulationId={simulationId} stateId={stateId} desk={props.governmentDesk} />;
-    case 'people': return <StatePeopleTab simulationId={simulationId} record={record} statistics={statistics} desk={stateDesk} />;
-    case 'cities': return <StateCitiesTab simulationId={simulationId} record={record} manage={manage} />;
-    case 'factories': return <StateFactoriesTab simulationId={simulationId} record={record} manage={manage} />;
+    case 'government': return <StateGovernmentTab simulationId={simulationId} stateId={stateId} />;
+    case 'people': return <StatePeopleTab simulationId={simulationId} record={record} statistics={statistics} />;
     case 'manage': return props.canManage ? <StateManageTab simulationId={simulationId} record={record} {...manage} /> : null;
     case 'armies':
       return (
@@ -77,28 +64,23 @@ function renderContent(sectionKey, props) {
     default:
       return (
         <StateOverviewTab simulationId={simulationId} record={record} finances={finances} statistics={statistics}
-          desk={stateDesk} summary={summary} summaryError={summaryError} summaryLoading={summaryLoading} isMine={isMine} onOpenSection={props.onOpenSection} />
+          summary={summary} summaryError={summaryError} summaryLoading={summaryLoading} isMine={isMine} onOpenSection={props.onOpenSection} />
       );
   }
 }
 
-// Sadržaj izabrane sekcije u zajedničkom okviru (REQ-SW-621, REQ-SW-956): opis ili upozorenje sekcije; Pregled ga
-// nema, jer odmah počinje listom odluka. Naslov sekcije je aktivna stavka navigacije, pa je h2 samo za čitač ekrana.
-// U Komandnom stolu (`desk`) opis ne zauzima prostor, a upozorenje sekcije ostaje (REQ-SW-1285).
-function StateSectionView({ section, desk = false, stateDesk = false, economyDesk = false, ...props }) {
-  const territory = stateDesk && ['cities', 'factories'].includes(section.key);
+// Sadržaj izabrane sekcije u zajedničkom okviru (REQ-SW-621, REQ-SW-956). Naslov sekcije je aktivna stavka navigacije,
+// pa je h2 samo za čitač ekrana; iznad sadržaja stoji samo upozorenje sekcije (REQ-SW-1285).
+function StateSectionView({ section, ...props }) {
+  const content = ['cities', 'factories'].includes(section.key)
+    ? <StateTerritoryDesk {...props} activeKey={section.key} /> : renderContent(section.key, props);
   return (
     <section className="sc-section" aria-labelledby={`sc-section-${section.key}`}>
       <div className="sc-section-head">
         <h2 id={`sc-section-${section.key}`} className="visually-hidden">{section.label}</h2>
-        {stateDesk || economyDesk || section.key === 'overview' || (desk && !section.alert) ? null : (
-          <p className={section.alert ? 'is-alert' : undefined}>{section.alert ? `! ${section.alert}` : SECTION_DESCRIPTIONS[section.key]}</p>
-        )}
+        {section.alert && section.key !== 'overview' ? <p className="is-alert">! {section.alert}</p> : null}
       </div>
-      {territory ? <StateTerritoryDesk {...props} activeKey={section.key} />
-        : stateDesk && !['overview', 'people'].includes(section.key)
-          ? <div className="ks-plate ks-state-report ks-scroll">{renderContent(section.key, props)}</div>
-          : renderContent(section.key, { ...props, stateDesk, economyDesk })}
+      {REPORT_SECTIONS.includes(section.key) ? <div className="ks-plate ks-state-report ks-scroll">{content}</div> : content}
     </section>
   );
 }

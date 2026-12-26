@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { embassyPath, resolveEmbassySenders, resolveSelectedSender } from '../../../frontend/src/utils/embassyUi.js';
+import { resolveEmbassySenders, resolveSelectedSender } from '../../../frontend/src/utils/embassyUi.js';
 import { React, loadFrontendModule, renderInRouter } from '../helpers/frontendRenderHarness.js';
 
 const component = (path) => loadFrontendModule(fileURLToPath(new URL(`../../../frontend/src/components/${path}.jsx`, import.meta.url))).default;
@@ -16,16 +16,6 @@ test('ambasada: gradnja, mjesta i razlog promjene odnosa', () => {
   assert.match(html, /Pošalji diplomatu/);
   assert.match(html, /napušta fabriku/);
   assert.match(render('embassy/RelationForecast', { forecast }), /blijedi ka nuli.*-2/);
-});
-
-test('kartica Odnosi vodi na ambasadu kod domaćina', () => {
-  const html = render('diplomacy/StateRelationsDirectory', {
-    simulationId: 1, stateId: 2, treaties: [], canAct: true, busy: false,
-    relations: [{ stateId: 3, name: 'Srbija', value: 40, forecast, embassy: { level: 2, diplomats: 1 } }]
-  });
-  assert.match(html, /Ambasada nv\. 2/);
-  assert.match(html, /states\/3\?tab=relations&amp;from=2/);
-  assert.equal(embassyPath(1, { hostId: 3, senderId: 2, hasFullPage: false }), '/simulations/1/states/3?from=2');
 });
 
 test('pošiljalac je moja država, nikad domaćin', () => {

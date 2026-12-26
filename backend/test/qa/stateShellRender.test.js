@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { mount } from '../helpers/frontendDomHarness.js';
 import { React, loadFrontendModule, renderInRouter } from '../helpers/frontendRenderHarness.js';
 
 // "Moja drzava": zaglavlje, navigacija sekcija i sve sekcije se renderuju sa stvarnim podacima API-ja (REQ-SW-621).
@@ -87,21 +88,14 @@ test('zaglavlje, navigacija i svaka sekcija se renderuju bez greške', async () 
 test('Pregled (REQ-SW-622): odluke, novac, trendovi, mini mapa i ratovi/odnosi sa stvarnim podacima', async () => {
   const { simulationId, stateId, record, finances } = await loadState();
   const Overview = loadFrontendModule(fromFrontend('components/state/StateOverviewTab.jsx')).default;
-  const Territory = loadFrontendModule(fromFrontend('components/state/overview/StateTerritoryCard.jsx')).default;
   const Standing = loadFrontendModule(fromFrontend('components/state/overview/StateStandingCard.jsx')).default;
   const standingUi = loadFrontendModule(fromFrontend('utils/stateStandingUi.js'));
   const overview = renderInRouter(React.createElement(Overview, {
     simulationId, record, finances: { record: finances, error: '', reload() {} }, statistics: null, onOpenSection() {}
   }));
-  for (const text of ['Odluke i upozorenja', 'Novac ovog obračuna', 'Budžet poslije obračuna', 'Stanovnici', 'Indeks znanja', 'BDP po stanovniku', 'Moja teritorija', 'Ratovi i odnosi']) {
+  for (const text of ['Razvoj države', 'Odluke i upozorenja', 'Obračun', 'Ratovi i odnosi', 'Stanovnici', 'Indeks znanja', 'BDP po stanovniku', 'Glavni grad']) {
     assert.match(overview, new RegExp(text), text);
   }
-
-  const mapRecord = await get(`/simulations/${simulationId}/map`);
-  const territory = renderInRouter(React.createElement(Territory, { simulationId, mapRecord, state: record.state, stateColor: '#336699' }));
-  assert.match(territory, /class="so-minimap"/);
-  assert.match(territory, /so-minimap-mine/);
-  assert.match(territory, /so-minimap-capital/);
 
   const relations = await get(`/simulations/${simulationId}/diplomacy/states/${stateId}`);
   const standing = standingUi.buildStateStanding({ wars: [], relations: relations.relations, treaties: relations.treaties, state: record.state, simulationId });
@@ -116,11 +110,11 @@ test('Ekonomija (REQ-SW-623): svaka tema se renderuje sa stvarnim finansijama, s
   const render = (search) => renderInRouter(React.createElement(Economy, { simulationId, stateId, finances: { record: finances, error: '', reload() {} } }),
     `/simulations/${simulationId}/states/${stateId}?tab=economy${search}`);
   const expectations = {
-    '': /Stiže pri obračunu[\s\S]*Prihodi i rashodi[\s\S]*Na šta država troši/,
-    '&view=income': /Od čega država zarađuje/,
-    '&view=budgets': /Raspodjela priliva/,
-    '&view=loans': /Šta država otplaćuje/,
-    '&view=obligations': /Plaćanja UN/
+    '': /Novac po kasama[\s\S]*Očekivani prilivi[\s\S]*Dospjela plaćanja/,
+    '&view=income': /Knjiga/,
+    '&view=budgets': /Novac po kasama[\s\S]*Udio u prilivu/,
+    '&view=loans': /Obaveze/,
+    '&view=obligations': /Obaveze/
   };
   for (const [search, pattern] of Object.entries(expectations)) {
     const html = render(search);
@@ -129,23 +123,21 @@ test('Ekonomija (REQ-SW-623): svaka tema se renderuje sa stvarnim finansijama, s
   }
 });
 
-test('Vlada (REQ-SW-624): odluke kao kartice sa akcijama, kabinet, smjernice resora, istorija i kandidati sa stvarnim podacima', async () => {
+test('Vlada (REQ-SW-624): odluke sa akcijama, sto kabineta, istorija resora i kandidati sa stvarnim podacima', async () => {
   const { simulationId, stateId } = await loadState();
   const government = await get(`/simulations/${simulationId}/states/${stateId}/government`);
   assert.ok(Array.isArray(government.recentDecisions), 'zapis vlade nosi riješene odluke za istoriju resora');
   const cabinetUi = loadFrontendModule(fromFrontend('utils/governmentCabinetUi.js'));
-  const Board = loadFrontendModule(fromFrontend('components/government/cabinet/CabinetBoard.jsx')).default;
+  const Cabinet = loadFrontendModule(fromFrontend('components/government/cabinet/CabinetDesk.jsx')).default;
   const Decisions = loadFrontendModule(fromFrontend('components/government/PendingDecisionsBar.jsx')).default;
   const Picker = loadFrontendModule(fromFrontend('components/government/CandidatePicker.jsx')).default;
-  const Option = loadFrontendModule(fromFrontend('components/government/mandate/MandateOptionCard.jsx')).default;
   const Timeline = loadFrontendModule(fromFrontend('components/government/mandate/MinistryTimeline.jsx')).default;
 
-  const board = renderInRouter(React.createElement(Board, { cabinet: cabinetUi.buildCabinet(government, { showControl: true }), bonusTexts: government.bonusTexts, canEdit: true, onOpen() {} }));
-  assert.equal((board.match(/class="gov-seat[ "]/g) ?? []).length, government.posts.length);
-  assert.match(board, /is-premier/);
-  assert.match(board, /gov-chart-branch/);
-  assert.match(board, />Imenuj</);
-  assert.match(board, /Igrač/);
+  const cabinet = cabinetUi.buildCabinet(government, { showControl: true });
+  const board = renderInRouter(React.createElement(Cabinet, {
+    government: { record: government, notice: null }, cabinet, reshuffle: { active: false, draft: {}, entries: [] }, simulationId, stateId, canEdit: true, canUseGmTools: true
+  }));
+  assert.equal(new Set([...board.matchAll(/data-post="([^"]+)"/g)].map((match) => match[1])).size, government.posts.length);
 
   const calm = renderInRouter(React.createElement(Decisions, { simulationId, stateId, record: government, canEdit: true }));
   assert.match(calm, /Nijedna odluka ne čeka premijera/);
@@ -154,8 +146,6 @@ test('Vlada (REQ-SW-624): odluke kao kartice sa akcijama, kabinet, smjernice res
   for (const text of ['Odluke koje čekaju premijera', 'Republika traži prava', 'Rok: ovaj potez', 'Prihvati', 'Kontra', 'Odbij']) assert.match(withDecision, new RegExp(text), text);
 
   const mandate = await get(`/simulations/${simulationId}/states/${stateId}/government/mandates/industry`);
-  const option = renderInRouter(React.createElement('ul', null, React.createElement(Option, { option: mandate.options[0], canEdit: true, busy: false, expanded: false, onToggle() {}, onExpand() {} })));
-  assert.match(option, /Ulaganje u fabrike[\s\S]*Isključeno[\s\S]*Uključi i podesi/);
   const timeline = renderInRouter(React.createElement(Timeline, { changes: mandate.changes, decisions: government.recentDecisions, post: 'industry' }));
   assert.match(timeline, /Resor još nema istoriju/);
 
@@ -170,11 +160,25 @@ test('vlasnik članice pristupa pregovorima kroz Odnose bez GM alata', async () 
   assert.equal(sectionsUi.findSection(sections, 'manage'), null);
 
   const section = sectionsUi.findSection(sections, 'relations');
-  const render = (isMine, canUseGmTools = false) => renderInRouter(React.createElement(SectionView, {
-    section, simulationId, stateId, record, isMine, canUseGmTools, manage: { onRefresh() {} }
-  }), `/simulations/${simulationId}/states/${stateId}?tab=relations`);
-
-  assert.match(render(true), /Mirno raspuštanje konfederacije/);
-  assert.match(render(false, true), /Mirno raspuštanje konfederacije/);
-  assert.doesNotMatch(render(false), /Mirno raspuštanje konfederacije/);
+  const real = globalThis.fetch;
+  globalThis.fetch = (url, options) => real(String(url).replace(/^.*?\/api\//, `${apiUrl}/`), options);
+  const text = async (isMine, canUseGmTools = false) => {
+    const view = await mount(React.createElement(SectionView, { section, simulationId, stateId, record, isMine, canUseGmTools, manage: { onRefresh() {} } }),
+      { path: `/simulations/${simulationId}/states/${stateId}?tab=relations` });
+    try {
+      for (let attempt = 0; attempt < 100 && !view.container.querySelector('.ks-relations-bar'); attempt += 1) {
+        await React.act(() => new Promise((resolve) => { setTimeout(resolve, 20); }));
+      }
+      return view.container.querySelector('.ks-relations-bar').textContent;
+    } finally {
+      await view.unmount();
+    }
+  };
+  try {
+    assert.match(await text(true), /Mirno raspuštanje/);
+    assert.match(await text(false, true), /Mirno raspuštanje/);
+    assert.doesNotMatch(await text(false), /Mirno raspuštanje/);
+  } finally {
+    globalThis.fetch = real;
+  }
 });

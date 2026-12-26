@@ -5,7 +5,6 @@ import { describePotTransfer, formatTransferAmount } from '../../utils/stateBudg
 import { resolvePotMeta } from '../../utils/stateBudgetPotsUi';
 import { GameButton } from '../ui';
 
-
 const QUICK_SHARES = [0.25, 0.5, 1];
 
 function PotSelect({ label, value, categories, disabled, onChange }) {
@@ -39,7 +38,7 @@ function TransferPreview({ transfer }) {
 }
 
 // Rucni prenos sredstava izmedju budzeta iste drzave (ukupan budzet ostaje isti).
-function StateBudgetTransferForm({ simulationId, stateId, categories, onChanged, onDone = null, initialPot, desk = false, onBusyChange }) {
+function StateBudgetTransferForm({ simulationId, stateId, categories, onChanged, onDone = null, initialPot, onBusyChange }) {
   const [from, setFrom] = useState(initialPot ?? 'industry');
   const [to, setTo] = useState(initialPot === 'military' ? 'industry' : 'military');
   const [amount, setAmount] = useState('');
@@ -59,7 +58,7 @@ function StateBudgetTransferForm({ simulationId, stateId, categories, onChanged,
       const result = await transferStateBudgetPot(simulationId, stateId, { from, to, amount: transfer.amount });
       setMessage({ tone: 'success', text: `Prebačeno ${formatEur(transfer.amount)}.` });
       setAmount('');
-      onChanged(desk ? result.budgets : undefined);
+      onChanged(result.budgets);
       onDone?.(transfer.amount);
     } catch (error) {
       setMessage({ tone: 'error', text: error.message });
@@ -88,8 +87,8 @@ function StateBudgetTransferForm({ simulationId, stateId, categories, onChanged,
             ))}
           </div>
         </label>
-        {desk ? <TransferPreview transfer={transfer} /> : null}
-        <GameButton type="submit" variant={desk ? 'primary' : 'secondary'} busy={busy} disabled={!transfer.valid}>{desk ? 'Potvrdi prenos' : 'Prebaci'}</GameButton>
+        <TransferPreview transfer={transfer} />
+        <GameButton type="submit" variant="primary" busy={busy} disabled={!transfer.valid}>Potvrdi prenos</GameButton>
       </form>
       {from === to ? <p className="form-message error">Izaberi dva različita budžeta.</p> : null}
       {tooMuch ? <p className="form-message error">U izvornom budžetu je dostupno najviše {formatEur(available)}.</p> : null}

@@ -39,7 +39,7 @@ function RelationsDesk({ simulationId, stateId, view, canAct, handlers, dissolut
       <GameTabPanels tabs={tabs} activeKey={active} groupId={groupId} className="ks-relations-content">
         {isConfederationOpen || active === 'archive' ? (
           <div className="ks-relations-sheet">
-            <RelationsPanel desk panel={panel} simulationId={simulationId} stateId={stateId} record={record}
+            <RelationsPanel panel={panel} simulationId={simulationId} stateId={stateId} record={record}
               names={names} cityNames={context.cityNames} access={context.access} canAct={canAct} onChanged={handlers.reload} />
           </div>
         ) : active === 'talks' ? (

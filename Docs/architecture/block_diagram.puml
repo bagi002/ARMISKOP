@@ -1210,7 +1210,7 @@ ChronSources238 --> ChronEdu251
 ChronEdu251 --> DB : simulation_engineers, simulation_universities, simulation_education_turns
 ' REQ-SW-252..254: navigacija, stranica grada u karticama, univerziteti sveta
 component "simulationNavigation\n(grupe menija, putanje, buildSimulationCrumbs,\nprofil menija: full GM/GM-MP, play SP/MP - REQ-SW-598/632;\nMoja drzava / Moji gradovi / Moje vojske - REQ-SW-599/632;\nSrediste umjesto Stab - REQ-SW-600)" as Nav252
-component "CommandRail ljuske partije (REQ-SW-572)\n+ Breadcrumbs (PageHero, CityHeader, StateBanner)" as NavUi252
+component "Gornja traka ljuske partije (REQ-SW-572)\n+ Breadcrumbs (PageHero, CityHeader, StateBanner)" as NavUi252
 component "SimulationCityPage\n(kartice Pregled / Fabrike / Univerziteti, izbor u URL-u,\nlista levo + detalj desno, pravila u '?' oblacicu)" as CityTabs253
 component "SimulationUniversitiesPage\n(zbir, filteri drzava/profil, sortirana tabela)" as UniWorld254
 component "universityWorldService\n(svi univerziteti, drzave, zbir; zatvoren = bez odrzavanja)" as UniWorldSvc254
@@ -2601,18 +2601,16 @@ component "GameModal i nemodalne fioke (useDrawerFocus), useConfirm umjesto potv
 Overlays592 --> Dossier587
 
 ' REQ-SW-593: konsolidacija stilova
-component "ui-tokens.css (Atlas) + ui-variant-stab.css + ui-theme-pink.css\n(jedine boje; Roza za obje varijante; REQ-SW-593, REQ-SW-951)" as Tokens593
+component "ks-tokens.css + ui-tokens.css\n(jedine boje: Komandni sto, palete Standardna i Roza; REQ-SW-593, REQ-SW-1472)" as Tokens593
 component "global.css -> ~125 CSS fajlova po oblastima,\nsvi na tokenima, <= 200 linija (REQ-SW-593)" as Styles593
 Styles593 --> Tokens593
 Overlays592 --> Tokens593
 MyStateHub601 --> Tokens593 : informativne oznake i fokus u obje teme
-' REQ-SW-951: varijante Atlas i Stab, lokalni fontovi
-component "uiVariant\n(putanja -> html[data-ui-variant])" as Variant951
+' REQ-SW-951: lokalni fontovi (varijante Atlas i Stab uklonjene, REQ-SW-1472)
 component "Lokalni fontovi\n(ui-fonts.css + assets/fonts, OFL)" as Fonts951
-Variant951 --> Tokens593 : bira skup vrijednosti
-MapHud955 --> Tokens593 : data-ui-variant="stab" na vojnim dijelovima
+MapHud955 --> Tokens593 : isti tokeni kao ostatak igre
 ' REQ-SW-952: zajednicke kontrole i stanja
-component "ui-kit*.css\n(kontrole, tabela, stanja, forma, glavni panel;\nrazlike varijanti samo kroz tokene; REQ-SW-952)" as KitStyles952
+component "ui-kit*.css\n(kontrole, tabela, stanja, forma, glavni panel;\nboje samo kroz tokene; REQ-SW-952)" as KitStyles952
 Styles593 --> KitStyles952
 KitStyles952 --> Tokens593 : --ui-chamfer, --ui-map-grid
 UiKit571 --> KitStyles952
@@ -4124,35 +4122,31 @@ OfferUi681 --> RetireAppoint927 : Imenuj novog -> candidate=1 (ne oznacava proci
 RetireAppoint927 --> CabinetDesk635 : 7 resora (cabinetPost + candidate=1)
 RetireAppoint927 --> DefenseDesk633 : Odbrana (defenseDeskHref pick=true)
 
-' REQ-SW-1283..1285: osnove Komandnog stola (#625)
-component "Izbor modula\nUI_MODULES / useUiModule" as DeskModules625
+' REQ-SW-1283..1285: osnove Komandnog stola (#625); jedini stil, bez izbora prikaza (REQ-SW-1471, REQ-SW-1472)
 component "Odnosi\nSimulationStatePage / StateRelationsTab" as DeskState625
-component "StyleScope / UiStyleContext\n[data-ui-style=komanda]" as DeskScope625
+component "index.html <body> i StyleScope\n[data-ui-style=komanda]" as DeskScope625
 component "Okvir partije\nGameShell / DeskNav" as DeskShell625
 component "Portali\nGameModal, potvrde, Depeše, pauza i obračun" as DeskPortals625
 component "Registar, dosije i radni obrazac" as DeskParts625
 component "ks-*.css / ui-fonts.css\nStandardne, Roza i lokalni fontovi" as DeskAssets625
-database "localStorage\narmiskop.uiModules" as DeskStorage625
-UiKitPage571 --> DeskModules625 : razvojni izbor prikaza
-DeskModules625 --> DeskStorage625 : pamti izbor po modulu
-DeskState625 --> DeskModules625 : čita izbor za Odnose
-DeskState625 --> DeskShell625 : usePublishDeskShell
+UiKitPage571 --> DeskParts625 : stanja komponenti Komandnog stola
+DeskState625 --> DeskShell625 : isti okvir na svakoj stranici
 DeskState625 --> DeskScope625
 DeskState625 --> DeskParts625
 DeskShell625 --> DeskScope625 : stil okvira
-DeskScope625 --> DeskPortals625 : kontekst ili zahtjev za potvrdu
-DeskScope625 --> DeskAssets625 : tokeni unutar opsega
+DeskScope625 --> DeskPortals625 : stil sa <body>
+DeskScope625 --> DeskAssets625 : tokeni na :root
 
 ' REQ-SW-1292: pet stalnih odredišta SP i običnog MP (#629), Narod u drugoj traci Države (#710)
 component "Profil play\nresolveNavProfile" as PlayProfile629
 component "Mapa odredišta\nplayDeskNav" as PlayDest629
 component "Druga traka\nDeskDestinations" as PlayBar629
 component "Opseg registra\nScopeSwitch" as Scope629
-component "GM lijevi meni\nCommandRail" as GmRail629
+component "GM gornja traka\nDeskNav sa svim odredištima" as GmRail629
 PlayProfile629 --> DeskShell625 : SP/MP uvijek pet ulaza
 PlayDest629 --> PlayBar629 : odredišta izabranog ulaza
 DeskShell625 --> PlayBar629 : odredišta ispod stalnih komandi
-DeskShell625 --> DeskScope625 : sadržaj zadržava stil aktivnog modula
+DeskShell625 --> DeskScope625 : sadržaj i okvir imaju isti stil
 PlayBar629 --> Scope629 : Moji/Svi u registru
 PlayProfile629 --> GmRail629 : GM zadržava svoj profil
 
@@ -4177,7 +4171,7 @@ UiChecks641 --> ReleaseUiHarness738 : testovi ponašanja migriranih cjelina
 UiChecks641 --> UiEvidence641 : rezultati i commit
 UiTrial641 --> UiEvidence641 : izgled, režimi, veza i mjerenja
 UiTrial641 --> UiKitPage571 : demonstracija povratka u razvoju
-UiEvidence641 ..> DeskModules625 : izdanje za povratak izostavlja pogođeni modul
+note right of UiEvidence641 : Za povratak se koristi prethodno izdanje (REQ-SW-1471).
 
 ' Issue #627: sažetak raspuštanja i izvještaj (REQ-SW-1287)
 component "Izvještaj raspuštanja\nGameModal / DissolutionRoundReport" as DissolutionReport627
@@ -5094,7 +5088,6 @@ Wizard922 --> Name922
 
 ' REQ-SW-1461: Editor mapa na Komandnom stolu (#882)
 component "Editor mapa\n(MapEditorWorkspace)" as Editor882
-component "Izbor prikaza\n(uiModules: mapEditor)" as Module882
 component "Koraci i svojstva mape\n(ToolRail, Properties)" as Rail882
 component "Platno koraka\n(MapEditorStepView)" as Step882
 component "Države\n(MapEditorStatesDesk)" as States882
@@ -5102,7 +5095,6 @@ component "Nacionalnosti\n(MapEditorNationalitiesDesk)" as Nations882
 component "Scenario\n(MapEditorScenarioDesk)" as Scenario882
 component "Izbor države\n(MapEditorStatePicker)" as Picker882
 component "Nacrt mape\n(useMapDraft)" as Draft882
-Module882 --> Editor882 : stil ekrana
 Editor882 --> Rail882
 Editor882 --> Step882
 Step882 --> States882

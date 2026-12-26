@@ -30,7 +30,7 @@ function WarReports({ detail, completedBattles, activeTab }) {
         <WarBattlesPanel battles={completedBattles} simulationId={simulation.id} warId={war.id}
           emptyTitle="Nema završenih bitaka" emptyHint="Izvještaj se pojavljuje kada se bitka završi." />
       ) : null}
-      {report === 'agreements' ? <WarPeacePanel desk simulationId={simulation.id} peaceAgreements={peaceAgreements}
+      {report === 'agreements' ? <WarPeacePanel simulationId={simulation.id} peaceAgreements={peaceAgreements}
         secessionOutcome={war.independenceCrisis?.warOutcome} /> : null}
       {report === 'timeline' ? <WarTimelinePanel timeline={timeline} /> : null}
     </div>

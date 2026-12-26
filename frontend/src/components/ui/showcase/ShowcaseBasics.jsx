@@ -18,7 +18,7 @@ function ShowcaseBasics() {
   return (
     <>
       <GamePanel main eyebrow="GamePanel main" title="Glavni panel">
-        <p>U Štabu ima mrežu karte i zasječen ugao, u Atlasu je miran. Ekran ima najviše jedan glavni panel.</p>
+        <p>Ekran ima najviše jedan glavni panel.</p>
         <div className="ui-showcase-row">
           <GameButton variant="primary" shortcut="Enter">Završi potez</GameButton>
           <GameButton variant="primary" busy={isSaving} busyLabel="Čuvanje..." onClick={save}>Sačuvaj (probaj)</GameButton>

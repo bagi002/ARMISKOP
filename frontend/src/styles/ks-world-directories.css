@@ -34,7 +34,6 @@
 .ks-world-directory-list { flex: 1; min-height: 0; min-width: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--ks-ivica) transparent; }
 .ks-world-directory-list .ui-table-wrap.is-sticky { max-height: 100%; }
 .ks-world-directory-list .ui-table :is(th, td) { padding: 5px 7px; }
-.ks-world-directory-list .state-name-main { row-gap: 3px; }
 .ks-world-directory-register .education-filters { margin: 0; min-width: 0; }
 .ks-world-directory-register :is(.education-filters, .education-toolbar) { gap: 5px; }
 .ks-world-directory-register .education-toolbar select { max-width: 13.5rem; }
@@ -69,7 +68,6 @@
   padding: 0 var(--ks-rub) var(--ks-rub);
   scrollbar-color: var(--ks-ivica) transparent;
 }
-.ks-world-record-screen .simulation-home-layout { min-width: 0; }
 .ks-world-record-screen .city-page-navigation { z-index: 2; }
 
 /* Kompanije (REQ-SW-1389): registar i signali tržišta lijevo, dosije desno. */

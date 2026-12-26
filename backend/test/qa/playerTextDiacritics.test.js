@@ -32,7 +32,7 @@ test('UN filteri i tuđa država sa dijakriticima', () => {
 test('nijedan od popravljenih fajlova nema stari tekst bez dijakritika', () => {
   const stale = /Stize pri|Placa se pri|obracuna|Nas dug|Tudja drzava|odavde ste dosli|najveceg grada|'Clanstvo'|prekrsaj|ogranicenjima|Uskladjene|Pretrazi clanicu|Zamenjene|uplacen|Sledeca|pomerene|vraca placeno|nepredate vrednosti/;
   for (const path of [
-    'utils/stateMoneyFlowUi.js', 'components/state/economy/StateMoneyFlowView.jsx', 'components/multiplayer/OwnedLink.jsx',
+    'utils/stateMoneyFlowUi.js', 'components/multiplayer/OwnedLink.jsx',
     'components/state/StateCityTile.jsx', 'utils/unTimelineUi.js', 'utils/unComplianceUi.js', 'utils/unResolutionArchiveUi.js',
     'utils/unMembersUi.js', 'components/UnComplianceTab.jsx', 'components/UnMembersGrid.jsx', 'hooks/useContractActions.js'
   ]) {
@@ -45,7 +45,7 @@ test('nijedan od popravljenih fajlova nema stari tekst bez dijakritika', () => {
 test('preostali fajlovi nemaju stari tekst bez dijakritika', () => {
   const stale = /Budzet|budzet|sljedeceg|obracun|odrzavanj|Sta drzava|Sta drugi|otplacen|otplacuje|placamo|Tudja|Tudje|otvaras|vidis|Prekrsaj|prekrsaja|Clanstvo|trazi clanstvo|Uskladjena|Najvise|Cim stigne|trosi|Ukljuci|Prosli potez|ne potrosi|Sacuvaj|Ponisti/;
   for (const path of [
-    'components/state/StateBudgetPotsCard.jsx', 'components/state/StateLoansCard.jsx', 'components/multiplayer/OwnedEntityRoute.jsx',
+    'components/multiplayer/OwnedEntityRoute.jsx',
     'components/UnMemberCard.jsx', 'components/companies/CompanyOverviewSection.jsx', 'components/ArmyWeaponModernizeModal.jsx',
     'components/ArmyPurchaseDetailsPreview.jsx', 'utils/diplomaticStateUi.js', 'utils/turnTransitionUi.js', 'utils/unOverviewUi.js',
     'utils/memberRightsUi.js', 'utils/ministryDirectiveUi.js', 'components/government/directive/MinistryManagementSection.jsx',
@@ -60,11 +60,11 @@ test('preostali fajlovi nemaju stari tekst bez dijakritika', () => {
 test('ispravljeni fajlovi nemaju stari tekst bez dijakritika ni ekavicu', () => {
   const stale = /Od cega|Na sta drzava|Prosli potez|prosli potez|Potroseno|potroseno|Raspolozivo|Sta bih uradio|Nista - stanje|cim UN|rodjene|iskljucena|Placanja UN|odrzavanje univerziteta|Nesacuvane|Ne ulaze gde|\.replace\('Budzet'/;
   for (const path of [
-    'components/state/StateLedgerView.jsx', 'components/state/economy/StateLastTurnSpendCard.jsx', 'components/state/economy/StateLastTurnSpendDetail.jsx',
-    'components/army/general/GeneralOptionDetail.jsx', 'components/army/general/GeneralOptionList.jsx', 'components/government/mandate/MandateOptionDetails.jsx',
+    'components/state/economy/StateLastTurnSpendCard.jsx', 'components/state/economy/StateLastTurnSpendDetail.jsx',
+    'components/army/general/GeneralOptionDetail.jsx', 'components/army/general/GeneralOptionList.jsx',
     '../../shared/military/generalOptions.js', '../../shared/military/generalStyles.js', 'utils/armyGeneralUi.js',
     'components/state/armyBudget/ArmyBudgetCard.jsx', 'components/state/armyBudget/ArmyBudgetsPanel.jsx', 'components/UnComplianceTab.jsx',
-    'components/state/StateUnPaymentsCard.jsx', 'utils/ministryDirectiveText.js', 'utils/ministryDirectiveUi.js', 'utils/stateBudgetPotsUi.js',
+    'utils/ministryDirectiveText.js', 'utils/ministryDirectiveUi.js', 'utils/stateBudgetPotsUi.js',
     'utils/armyBudgetOwnerUi.js', 'utils/stateBudgetSpendUi.js', 'utils/marketScreenUi.js'
   ]) {
     const visible = readFileSync(source(path), 'utf8').split('\n').filter((line) => !line.trim().startsWith('//')).join('\n');

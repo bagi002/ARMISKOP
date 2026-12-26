@@ -1,30 +1,9 @@
-/* Ratovi, bitke i pregovori u varijanti Štab (REQ-SW-958, uzor army-command.css iz REQ-SW-957).
+/* Ratovi, bitke i pregovori (REQ-SW-958, uzor army-command.css iz REQ-SW-957).
    Boje samo kroz --ui-* tokene; jedina vrijednost iz podataka je politička boja strane (--war-head-color,
    --side-color). Prostor sadržaja na 1366 px je oko 1130 x 704 px, pa zaglavlje stane u oko 150 px. */
 
-/* Spisak ratova */
-.war-list-page { display: grid; gap: var(--ui-space-3); }
-.war-list-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ui-space-3) var(--ui-space-4); }
-.war-list-title { display: grid; gap: 4px; min-width: 0; }
-.war-list-title .ui-title { margin: 0; font-size: clamp(1.6rem, 2.4vw, 2.2rem); }
-.war-list-title p { margin: 0; max-width: 70ch; }
-.war-list-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); }
-.war-list-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--ui-space-3); }
-.war-list-panel { display: grid; gap: var(--ui-space-3); padding: var(--ui-space-3); }
-.war-list-filters { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ui-space-2) var(--ui-space-4); }
-.war-list-filters .ui-tabs { border-bottom: 0; }
-.war-list-toolbar { display: flex; gap: var(--ui-space-2); }
-.war-list-toolbar .dossier-search { flex: 1 1 auto; min-width: 0; }
-.war-list-panel .wars-list { gap: var(--ui-space-3); }
-
 /* Kartica rata: zbijena, status i radnja u redu imena */
-.war-list-panel .war-card { padding: var(--ui-space-3); gap: var(--ui-space-2); }
-.war-list-panel .war-card:hover { transform: none; }
-.war-card-identity { display: grid; gap: 2px; min-width: 0; }
 .war-card-header-actions { flex-wrap: wrap; justify-content: flex-end; }
-.war-list-panel .war-card-meta { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 4px var(--ui-space-3); }
-.war-list-panel .war-card-side { padding: var(--ui-space-2) var(--ui-space-3); gap: var(--ui-space-2); }
-.war-card-footnote { margin: 0; color: var(--ui-dim); font-size: 0.85rem; }
 
 /* Detalj rata i bitke */
 .war-command-page { display: grid; gap: var(--ui-space-3); }
@@ -33,15 +12,11 @@
 .war-command-tabpanel { display: grid; gap: var(--ui-space-3); }
 
 /* Zajedničko zaglavlje rata i bitke */
-.war-head { display: grid; gap: var(--ui-space-2); padding-left: var(--ui-space-3); border-left: 4px solid var(--war-head-color, var(--ui-red)); }
 .war-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ui-dim); font-size: 0.85rem; }
 .war-crumb { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .war-crumbs a { color: var(--ui-ink-soft); }
 .war-crumbs a:hover { color: var(--ui-ink); }
 .war-crumbs [aria-current='page'] { color: var(--ui-ink); }
-.war-head-identity { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--ui-space-2) var(--ui-space-4); }
-.war-head-title { display: grid; gap: 6px; min-width: 0; }
-.war-head-title .ui-title { margin: 0; font-size: clamp(1.5rem, 2.4vw, 2.1rem); overflow-wrap: anywhere; }
 .war-head-relation { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: var(--ui-dim); font-size: 0.9rem; }
 .war-head-side { display: inline-flex; align-items: center; gap: 6px; }
 .war-head-side small { color: var(--ui-dim); font: calc(10px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.06em; }
@@ -49,14 +24,6 @@
 .war-head-side em { color: var(--ui-dim); font-size: 0.78rem; font-style: normal; }
 .war-head-versus { color: var(--ui-gold); font: 600 0.8rem var(--ui-font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.08em; }
 .war-head-status-hint { color: var(--ui-dim); font-size: 0.82rem; }
-.war-head-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--ui-space-2); }
-.war-head-facts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 0; }
-.war-head-facts > div { display: grid; gap: 1px; }
-.war-head-facts dt { color: var(--ui-dim); font: calc(11px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em; }
-.war-head-facts dd { margin: 0; color: var(--ui-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-.war-head-facts dd small { margin-left: 8px; color: var(--ui-dim); font-weight: 400; }
-.war-head-facts .is-alert dd { color: var(--ui-status-bad); }
-.war-head-actions .battle-rename-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ui-space-2); }
 
 /* Bitka: zbijeniji raspored ispod zaglavlja */
 .war-command-page.br-page .br-grid { gap: var(--ui-space-3); }

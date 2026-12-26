@@ -2,11 +2,9 @@ import { useMemo } from 'react';
 import UnitSymbol from '../../units/UnitSymbol';
 import ArmyNodeTrail from '../ArmyNodeTrail';
 import ArmyNodeActions from './ArmyNodeActions';
-import ArmyNodeCategoryTiles from './ArmyNodeCategoryTiles';
 import ArmyNodeFormationStrip from './ArmyNodeFormationStrip';
 import WeaponBrief from '../weapons/WeaponBrief';
 import { resolveFormationBadge } from '../../../utils/armyFormationUi';
-import { resolveArmyGroupDisplayName } from '../../../utils/armyGroupNameUi';
 import { buildNodeFormation } from '../../../utils/armyNodeFormationUi';
 import { formatRoundedNumber } from '../../../utils/displayNumber';
 import { formatWeaponStat } from '../../../utils/procurementUi';
@@ -34,17 +32,16 @@ function resolveFacts(node, childCount) {
 
 // Sazeto zaglavlje izabranog cvora: putanja, naslov sa akcijama, cinjenice u jednoj liniji, traka
 // formacije i plocice kategorija (REQ-SW-483). Na Komandnom stolu prvo ide nalaz sa radnjom i tabela kategorija (REQ-SW-1435).
-function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCategory = null, onSelectCategory, extraAction = null, desk, missingNode, openFormation, incomingByNode, ledger = null, army, resolveOrderLink }) {
-  const { breadcrumb, childGroups, index, selectNode, selectedNode } = commandCenter;
+function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCategory = null, onSelectCategory, extraAction = null, missingNode, openFormation, incomingByNode, ledger = null, army, resolveOrderLink }) {
+  const { childGroups, index, selectedNode } = commandCenter;
   const formation = useMemo(() => buildNodeFormation(index, selectedNode), [index, selectedNode]);
   const formationBadge = resolveFormationBadge(selectedNode);
   const symbolSpec = selectedNode.isArmyRoot ? null : resolveGroupSymbolSpec(selectedNode, commandCenter.stateColor);
-  const isGrouping = selectedNode.isArmyRoot || selectedNode.type === 'holding';
   const hasUnitControls = selectedNode.type === 'unit' && !selectedNode.isDefault
     && (nodeActions.onSetGroupPersonnel || nodeActions.onSetGroupElite);
   const formationStrip = (
     <ArmyNodeFormationStrip
-      compact={desk}
+      compact
       node={selectedNode}
       index={index}
       formation={formation}
@@ -60,32 +57,19 @@ function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCa
 
   return (
     <header className="army-node-head">
-      {!desk && breadcrumb.length > 1 ? (
-        <nav className="armyv3-breadcrumb" aria-label="Putanja izabranog čvora">
-          {breadcrumb.map((crumb, crumbIndex) => (
-            <span key={crumb.id} className="armyv3-breadcrumb-item">
-              {crumbIndex > 0 ? <span aria-hidden="true">›</span> : null}
-              <button type="button" className="armyv3-breadcrumb-link" disabled={crumb.id === selectedNode.id} onClick={() => selectNode(crumb.id)}>
-                {crumb.name}
-              </button>
-            </span>
-          ))}
-        </nav>
-      ) : null}
 
       <div className="army-node-title-row">
         <div className="army-node-title">
-          {symbolSpec ? <UnitSymbol spec={symbolSpec} size={desk ? 'sm' : 'lg'} title={describeSymbol(symbolSpec)} /> : null}
-          {desk ? <ArmyNodeTrail commandCenter={commandCenter} missingNode={missingNode} /> : <h2>{resolveArmyGroupDisplayName(selectedNode)}</h2>}
-          {desk ? null : <span className={`state-badge ${isGrouping ? 'confederation' : 'member'}`}>{resolveNodeTypeLabel(selectedNode)}</span>}
+          {symbolSpec ? <UnitSymbol spec={symbolSpec} size="sm" title={describeSymbol(symbolSpec)} /> : null}
+          <ArmyNodeTrail commandCenter={commandCenter} missingNode={missingNode} />
           {selectedNode.isDefault ? <span className="state-badge member">Glavna rezerva</span> : null}
           {formationBadge ? <span className={`army-readiness-badge ${formationBadge.tone}`}>{formationBadge.label}</span> : null}
         </div>
-        <ArmyNodeActions commandCenter={commandCenter} isSaving={isSaving} extraAction={extraAction} hasMainAction={desk} {...nodeActions} />
+        <ArmyNodeActions commandCenter={commandCenter} isSaving={isSaving} extraAction={extraAction} hasMainAction {...nodeActions} />
       </div>
 
       <dl className="army-node-facts">
-        {desk ? <div><dt>Vrsta</dt><dd>{resolveNodeTypeLabel(selectedNode)}</dd></div> : null}
+        <div><dt>Vrsta</dt><dd>{resolveNodeTypeLabel(selectedNode)}</dd></div>
         {resolveFacts(selectedNode, childGroups.length).map((fact) => (
           <div key={fact.key}>
             <dt>{fact.label}</dt>
@@ -94,8 +78,7 @@ function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCa
         ))}
       </dl>
 
-      {desk ? (
-        <>
+      <>
           <WeaponBrief key={`nalaz-${selectedNode.id}`} army={army} commandCenter={commandCenter} formation={formation} incomingByNode={incomingByNode} isSaving={isSaving} nodeActions={nodeActions}
             resolveOrderLink={resolveOrderLink} activeCategory={activeCategory} onSelectCategory={onSelectCategory} />
           {formation || hasUnitControls ? (
@@ -111,12 +94,6 @@ function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCa
             </details>
           ) : null}
         </>
-      ) : (
-        <>
-          {formationStrip}
-          <ArmyNodeCategoryTiles node={selectedNode} groups={index.groups} incomingByNode={incomingByNode} formation={formation} activeCategory={activeCategory} onSelectCategory={onSelectCategory} />
-        </>
-      )}
     </header>
   );
 }

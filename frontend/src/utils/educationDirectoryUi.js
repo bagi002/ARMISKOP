@@ -1,6 +1,6 @@
 import { withReturnPath } from './cityReturnPath.js';
 
-// Atlas imenik univerziteta i inženjera (REQ-SW-1070, REQ-SW-1071): filteri, pretraga i sortiranje žive u URL-u.
+// Imenik univerziteta i inženjera (REQ-SW-1070, REQ-SW-1071): filteri, pretraga i sortiranje žive u URL-u.
 const EDUCATION_FILTER_KEYS = Object.freeze({
   universities: Object.freeze(['q', 'state', 'profile']),
   engineers: Object.freeze(['q', 'state', 'place', 'skill', 'perk', 'status']),

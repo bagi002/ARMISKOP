@@ -4,7 +4,6 @@ import useMapDraft from '../../hooks/useMapDraft';
 import useMapEditorKeys from '../../hooks/useMapEditorKeys';
 import useMapEditorSave from '../../hooks/useMapEditorSave';
 import useMapExitGuard from '../../hooks/useMapExitGuard';
-import useUiModule from '../../hooks/useUiModule';
 import { MAP_EDITOR_STEPS } from '../../utils/mapDraftUi';
 import { describeExitRisk, describeStartYearProblem, resolveSaveStatus } from '../../utils/mapEditorUi';
 import { StyleScope } from '../komanda';
@@ -15,12 +14,11 @@ import MapEditorStepView from './MapEditorStepView';
 import MapEditorToolRail from './MapEditorToolRail';
 import MapEditorTopBar from './MapEditorTopBar';
 
-// Editor mapa preko cijelog ekrana u Atlasu (REQ-SW-585, REQ-SW-1060): gore naslov, status i čuvanje, lijevo
+// Editor mapa preko cijelog ekrana (REQ-SW-585, REQ-SW-1060): gore naslov, status i čuvanje, lijevo
 // alatna traka koraka, u sredini platno sa naslovom koraka, desno svojstva. Izlaz sa nesačuvanim izmjenama traži potvrdu,
 // i kad ga pokrene Nazad ili Naprijed pregledača (REQ-SW-1201).
 function MapEditorWorkspace({ mapId, sessionKey, initial, basedOn = null }) {
   const navigate = useNavigate();
-  const desk = useUiModule('mapEditor');
   const [stepKey, setStepKey] = useState('states');
   const draft = useMapDraft(initial, { stepKey });
   const fieldRefs = useRef({});
@@ -56,7 +54,7 @@ function MapEditorWorkspace({ mapId, sessionKey, initial, basedOn = null }) {
   const step = MAP_EDITOR_STEPS.find((entry) => entry.key === visibleStep);
 
   return (
-    <StyleScope active={desk} className={desk ? 'me-root ks-map-editor' : 'me-root'}>
+    <StyleScope className="me-root ks-map-editor">
       <MapEditorTopBar title={draft.name.trim() || 'Nova mapa'} status={status} isSaving={saving.isSaving}
         onSave={saving.save} onSaveAsNew={mapId ? saving.saveAsNew : null} onExit={requestExit} basedOn={basedOn} />
       <MapEditorNotice notice={saving.notice} onAction={onNoticeAction} onDismiss={saving.clearNotice} />

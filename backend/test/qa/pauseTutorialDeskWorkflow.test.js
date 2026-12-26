@@ -11,7 +11,7 @@ const { MultiplayerProvider } = load('context/MultiplayerContext.jsx');
 const { ConfirmProvider } = load('components/ui/ConfirmProvider.jsx');
 const { markLobbyEntered, clearLobbyEntered } = load('utils/lobbyEntryUi.js');
 const { declineTutorial, readProgress } = load('tutorial/tutorialProgressUi.js');
-const { resolveTutorialPresentation, findTutorialTarget } = load('tutorial/tutorialPresentation.js');
+const { resolveTutorialPresentation } = load('tutorial/tutorialPresentation.js');
 const { resolveTutorialSteps } = load('tutorial/tutorialSteps.js');
 const useMapEscape = load('hooks/useMapEscape.js').default;
 const { Route, Routes } = requireFrontend('react-router-dom');
@@ -154,16 +154,9 @@ test('prvi MP ulaz nudi obilazak, a na nastavku se otvara iz pauze', async (t) =
   assert.equal(readProgress(649).status, 'skipped');
 });
 
-test('migrirani i postojeći prikaz biraju stvarne kontrole i odgovarajući tekst', async (t) => {
-  const { view } = await open(t, { id: 650, page: '/map', dismiss: true });
-  const step = resolveTutorialSteps('play').find(({ id }) => id === 'map-tools');
-  const legacy = resolveTutorialPresentation(step, { shellDesk: true, moduleDesk: false });
-  const current = resolveTutorialPresentation(step, { shellDesk: true, moduleDesk: true });
-  assert.match(current.body, /Meni „Sloj“/);
-  assert.notEqual(current.body, legacy.body);
-  assert.equal(findTutorialTarget(legacy), findButton(view.container, 'Otvori detalj mape'));
-  assert.equal(findTutorialTarget(current), null);
-  const statistics = resolveTutorialSteps('play').find(({ id }) => id === 'page-statistics');
-  assert.equal(resolveTutorialPresentation(statistics, { moduleDesk: true }).routeSuffix, '/statistics?tab=states');
-  assert.equal(resolveTutorialPresentation(statistics).routeSuffix, '/statistics');
+test('korak tutorijala pokazuje na kontrolu Komandnog stola i opisuje je', () => {
+  const step = (id) => resolveTutorialPresentation(resolveTutorialSteps('play').find((entry) => entry.id === id));
+  assert.match(step('map-tools').body, /Meni „Sloj“/);
+  assert.equal(step('map-tools').selector, '.ks-map-toolbar');
+  assert.equal(step('page-statistics').routeSuffix, '/statistics?tab=states');
 });

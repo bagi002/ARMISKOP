@@ -34,7 +34,7 @@ function useRelationsParams() {
   };
 }
 
-// Isti parametri za Komandni sto (REQ-SW-1364): stare adrese kartica daju filter i odjeljak dosijea, a prva izmjena ih zamjenjuje.
+// Adresa radne površine (REQ-SW-1364): stare adrese kartica daju filter i odjeljak dosijea, a prva izmjena ih zamjenjuje.
 function useRelationsDeskParams(canAct) {
   const params = useRelationsParams();
   const { canonical, ...address } = resolveDeskAddress(params, canAct);

@@ -1,9 +1,9 @@
 import { UNIT_DEPTH_OPTIONS } from '../../utils/mapRenderer/mapZoomLevels.js';
 
-// Izbor dubine jedinica sa strane mape (REQ-SW-490, Stab REQ-SW-955): koji nivo formacije se crta, nezavisno od zuma.
+// Izbor dubine jedinica sa strane mape (REQ-SW-490, REQ-SW-955): koji nivo formacije se crta, nezavisno od zuma.
 function MapUnitDepthControl({ title = 'Nivo', value, onChange }) {
   return (
-    <div className="map-unit-depth" data-ui-variant="stab" role="group" aria-label="Nivo jedinica na mapi">
+    <div className="map-unit-depth" role="group" aria-label="Nivo jedinica na mapi">
       <span className="map-unit-depth-title">{title}</span>
       {UNIT_DEPTH_OPTIONS.map((option) => (
         <button

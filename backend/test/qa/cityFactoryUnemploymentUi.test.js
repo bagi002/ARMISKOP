@@ -23,7 +23,7 @@ const costs = { factoryBuildCost: 50000, factoryInvestCost: 10000, factoryXpPerI
 
 async function renderTab(selectedId) {
   const tab = h(CityFactoriesTab, {
-    desk: true, city, costs, fund: { label: 'Budžet: Industrija', amount: 900000, href: null }, isPayerOwner: true, busyAction: '', suggestedName: 'Fabrika 2', selectedId,
+    city, costs, fund: { label: 'Budžet: Industrija', amount: 900000, href: null }, isPayerOwner: true, busyAction: '', suggestedName: 'Fabrika 2', selectedId,
     onSelect() {}, onBuild() {}, onInvest() {}, onRename() {}
   });
   return mount(h(Routes, null, h(Route, { path: '/simulations/:simulationId/cities/:cityId', element: tab })),
@@ -56,7 +56,7 @@ for (const [label, selectedId] of [['uz ulaganje u fabriku', '5'], ['uz gradnju 
 test('zaglavlje grada na Komandnom stolu drži nezaposlenost uz kasu na svakoj kartici', async (t) => {
   const CityHeader = load('components/CityHeader.jsx').default;
   const view = await mount(h(CityHeader, {
-    simulationId: '4', simulationName: 'Proba', desk: true, budget: { label: 'Kasa', amount: 900000 },
+    simulationId: '4', simulationName: 'Proba', budget: { label: 'Kasa', amount: 900000 },
     city: { id: 9, name: 'Novi Grad', stateId: 1, stateName: 'Srbija', unemploymentPercent: 80, unemployed: 2400, population: 3000, factories: [] }
   }), { path: '/simulations/4/cities/9?tab=factories' });
   t.after(() => view.unmount());

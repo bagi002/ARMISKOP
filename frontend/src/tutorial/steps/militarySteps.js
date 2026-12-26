@@ -9,7 +9,6 @@ const MILITARY_PLAY = Object.freeze([
     routeSuffix: '/armies?mine=1',
     placement: 'right',
     profiles: 'play',
-    ensureRail: true
   },
   {
     id: 'page-armies',
@@ -31,7 +30,6 @@ const MILITARY_FULL = Object.freeze([
     routeSuffix: '/armies',
     placement: 'right',
     profiles: 'full',
-    ensureRail: true
   },
   {
     id: 'page-armies-gm',
@@ -53,7 +51,6 @@ const MILITARY_SHARED = Object.freeze([
     routeSuffix: '/market',
     placement: 'right',
     profiles: 'any',
-    ensureRail: true
   },
   {
     id: 'page-market',
@@ -72,7 +69,6 @@ const MILITARY_SHARED = Object.freeze([
     routeSuffix: '/wars',
     placement: 'right',
     profiles: 'any',
-    ensureRail: true
   },
   {
     id: 'page-wars',

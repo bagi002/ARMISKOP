@@ -40,13 +40,13 @@ for (const [name, motion, behavior] of CASES) {
     const city = { id: 5, stateId: 1, name: 'Niš', stateName: 'Srbija', population: 1000, unemploymentPercent: 0, infrastructure: 50, factoryCount: 0 };
     const view = await mount(
       React.createElement(StateCitiesDirectory, { simulationId: '4', cities: [city], state: { id: 1 }, showState: false }),
-      { path: '/simulations/4/states/1?tab=cities&city=5' }
+      { path: '/simulations/4/states/1?tab=cities&view=cards&city=5' }
     );
     t.after(async () => {
       prototype.scrollIntoView = original;
       await view.unmount();
     });
-    assert.deepEqual(calls, [{ block: 'center', behavior }]);
+    assert.deepEqual(calls, [{ block: 'nearest', behavior }]);
   });
 }
 

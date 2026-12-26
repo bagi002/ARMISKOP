@@ -6,7 +6,6 @@ import {
   buildJoinAddress, describeEntryError, describeLobby, describeLostSeat, describePresenceCount, describeSeat, formatElapsed,
   resolveEntryFocus, resolveEntryPhase
 } from '../../../frontend/src/utils/partyEntryUi.js';
-import { applyUiVariant, holdUiVariant } from '../../../frontend/src/utils/uiVariant.js';
 import { React, loadFrontendModule, renderInRouter } from '../helpers/frontendRenderHarness.js';
 
 // REQ-SW-962 (Issue #480): izbor igrača i čekaonica prije okvira partije.
@@ -82,22 +81,6 @@ test('poruke: izgubljeno mjesto, veza i adresa za ostale igrače', () => {
   assert.equal(buildJoinAddress(local, '192.168.1.5', 42).url, 'http://192.168.1.5:5173/simulations/42');
   assert.equal(buildJoinAddress({ protocol: 'https:', hostname: 'host.test' }, null, 8).url, 'https://host.test/simulations/8');
   assert.equal(buildJoinAddress(undefined), null);
-});
-
-test('ulaz drži Atlas i na linku ka vojsci, ratu i marketu, a partija dobija varijantu putanje', () => {
-  const root = { dataset: {} };
-  const previous = Object.getOwnPropertyDescriptor(globalThis, 'location');
-  Object.defineProperty(globalThis, 'location', { configurable: true, value: { pathname: '/simulations/7/wars' } });
-  try {
-    const release = holdUiVariant('atlas', root);
-    for (const path of ['armies/3', 'wars', 'market']) assert.equal(applyUiVariant(`/simulations/7/${path}`, root), 'atlas', path);
-    release();
-    assert.equal(root.dataset.uiVariant, 'stab');
-    assert.equal(applyUiVariant('/simulations/7', root), 'atlas');
-  } finally {
-    if (previous) Object.defineProperty(globalThis, 'location', previous);
-    else delete globalThis.location;
-  }
 });
 
 test('red mjesta i okvir ulaza se iscrtavaju bez HUD-a', () => {

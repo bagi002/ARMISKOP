@@ -8,7 +8,6 @@ import { React, click, findButton, holdFetch, loadFrontendModule, mount, require
 const src = (path) => fileURLToPath(new URL(`../../../frontend/src/${path}`, import.meta.url));
 const load = (path) => loadFrontendModule(src(path));
 const Workspace = load('components/diplomacy/relations/RelationsWorkspace.jsx').default;
-const { UiStyleProvider } = load('context/UiStyleContext.jsx');
 const { describeUnificationOutcome } = load('utils/relationsDeskUi.js');
 const h = React.createElement;
 
@@ -32,9 +31,9 @@ const ACCESS = { usesSeats: true, player: { id: 5 }, ownsState: (id) => id === 1
 const HANDLERS = { openForm() {}, reload() {}, answerOffer() {}, answerUnification() {}, cancelAlliance() {} };
 
 function renderTalks(query, canAct = true) {
-  return renderInRouter(h(UiStyleProvider, { value: 'komanda' }, h(Workspace, {
-    simulationId: '1', stateId: 1, record: RECORD, access: ACCESS, canAct, busy: false, handlers: HANDLERS, desk: true
-  })), `/simulations/1/states/1?tab=relations&panel=talks${query}`);
+  return renderInRouter(h(Workspace, {
+    simulationId: '1', stateId: 1, record: RECORD, access: ACCESS, canAct, busy: false, handlers: HANDLERS
+  }), `/simulations/1/states/1?tab=relations&panel=talks${query}`);
 }
 
 test('pošta otvara isti dosije i čuva povratak na izabranu poruku', async () => {
@@ -93,10 +92,10 @@ test('red pošte više ne šalje odgovor iz zasebnog dijaloga', () => {
 
 test('iz registra se otvara isti dosije i zadržava izabrana država, pretraga i filter', () => {
   const source = '/simulations/1/states/1?tab=relations&with=2&q=Država&filter=war';
-  const html = renderInRouter(h(UiStyleProvider, { value: 'komanda' }, h(Workspace, {
+  const html = renderInRouter(h(Workspace, {
     simulationId: '1', stateId: 1, record: { ...RECORD, relations: [{ ...RECORD.relations[0], warIds: [7] }, RECORD.relations[1]] },
-    access: ACCESS, canAct: true, handlers: HANDLERS, desk: true
-  })), source);
+    access: ACCESS, canAct: true, handlers: HANDLERS
+  }), source);
   const link = [...html.matchAll(/href="([^"]+)"[^>]*>Otvori dosije ponude<\/a>/g)][0]?.[1];
   assert.ok(link);
   const params = new URLSearchParams(link.split('?')[1].replaceAll('&amp;', '&'));
@@ -129,31 +128,6 @@ test('odabrana poruka po povratku ostaje u adresi i kada igrač odabere drugu po
   assert.equal(params.get('ministryFrom'), '/simulations/1?posta=offer-2');
 });
 
-test('pošta dijeli stil reda s Pregovorima i prati povratak na postojeći prikaz', async (t) => {
-  const Queue = load('components/headquarters/InboundMailQueue.jsx').default;
-  const { setModuleView, CLASSIC_VIEW, KOMANDA_VIEW } = load('utils/uiModules.js');
-  const item = {
-    id: 'unification-4', title: 'Ujedinjenje', type: 'unification', unificationId: 4, toStateId: 1,
-    fromName: 'Država 2', toName: 'Država 1', deadlineTurn: 12, summary: 'Država 2 nudi ujedinjenje sa Država 1'
-  };
-  t.after(() => setModuleView('relations', KOMANDA_VIEW));
-
-  for (const [style, expected] of [[KOMANDA_VIEW, 'komanda'], [CLASSIC_VIEW, null]]) {
-    setModuleView('relations', style);
-    const view = await mount(h(Queue, { simulationId: 1, summary: { incomingMail: [item] }, turnNumber: 10 }),
-      { path: '/simulations/1?posta=unification-4' });
-    try {
-      const modal = document.body.querySelector('.ui-modal-backdrop');
-      assert.equal(modal.getAttribute('data-ui-style'), expected);
-      assert.equal(Boolean(modal.querySelector('.ks-talk-rows')), style === KOMANDA_VIEW);
-      assert.match(modal.textContent, /Država koja se pripaja prestaje da postoji/);
-      assert.doesNotMatch(modal.textContent, /nudi ujedinjenje sa/);
-    } finally {
-      await view.unmount();
-    }
-  }
-});
-
 test('potvrđeno ujedinjenje zadržava isti predmet i povratak u poštu na državi nasljednici', async (t) => {
   const Tab = load('components/diplomacy/StateRelationsTab.jsx').default;
   const { ConfirmProvider } = load('components/ui/ConfirmProvider.jsx');
@@ -167,7 +141,7 @@ test('potvrđeno ujedinjenje zadržava isti predmet i povratak u poštu na drža
     h(Route, { path: '/simulations/:simulationId/states/:stateId', element: h(State) })
   );
   const from = '/simulations/1?posta=unification-4';
-  const view = await mount(h(UiStyleProvider, { value: 'komanda' }, h(ConfirmProvider, null, routes)),
+  const view = await mount(h(ConfirmProvider, null, routes),
     { path: '/simulations/1/states/1?tab=relations&panel=talks&unification=4&ministryFrom=' + encodeURIComponent(from) });
   t.after(async () => { await view.unmount(); globalThis.fetch = originalFetch; });
   await answer('GET', '/diplomacy/states/1', { data: RECORD });

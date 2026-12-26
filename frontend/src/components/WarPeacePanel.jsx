@@ -7,7 +7,6 @@ import PeaceAgreementMapDialog from './PeaceAgreementMapDialog';
 import PeaceClauseList from './PeaceClauseList';
 import { Chip, EmptyState, GameButton } from './ui';
 
-
 function PeacePartyList({ label, parties, emptyLabel }) {
   return (
     <div className="peace-party-list">
@@ -47,11 +46,11 @@ function PeaceZoneSummary({ agreement }) {
   );
 }
 
-function WarPeacePanel({ simulationId, peaceAgreements, secessionOutcome, desk = false }) {
+function WarPeacePanel({ simulationId, peaceAgreements, secessionOutcome }) {
   const [params, setParams] = useSearchParams();
   const requested = params.get('agreement');
   const selected = peaceAgreements.find((entry) => String(entry.id) === requested) ?? peaceAgreements[0];
-  const shown = desk && selected ? [selected] : peaceAgreements;
+  const shown = selected ? [selected] : peaceAgreements;
   const select = (id) => {
     setMapAgreement(null);
     setParams((current) => {
@@ -73,12 +72,12 @@ function WarPeacePanel({ simulationId, peaceAgreements, secessionOutcome, desk =
 
   return (
     <div className="peace-agreement-list">
-      {desk ? <label className="ks-war-agreement-select">Potpisani sporazum
+      <label className="ks-war-agreement-select">Potpisani sporazum
         <select value={selected.id} onChange={(event) => select(event.target.value)}>
           {peaceAgreements.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
         </select>
-      </label> : null}
-      {desk && requested && String(selected.id) !== requested ? <p role="status">Traženi sporazum više nije dostupan.</p> : null}
+      </label>
+      {requested && String(selected.id) !== requested ? <p role="status">Traženi sporazum više nije dostupan.</p> : null}
       {mapAgreement ? (
         <PeaceAgreementMapDialog simulationId={simulationId} agreement={mapAgreement} onClose={() => setMapAgreement(null)} />
       ) : null}

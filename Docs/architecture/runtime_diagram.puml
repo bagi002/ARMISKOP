@@ -2187,7 +2187,7 @@ EduUi249 -> EduApi244 : GET engineers / engineers/:id (doprinos, projekcija)
 EduApi244 --> EduUi249 : lista + zbir + tokovi / detalj
 note right of EduTurn248 : Hronika cita simulation_engineers, simulation_universities i\nsimulation_education_turns za vesti o obrazovanju (REQ-SW-251)
 ' REQ-SW-252..254: navigacija, stranica grada u karticama, univerziteti sveta
-participant "CommandRail + Breadcrumbs" as Nav252
+participant "DeskNav + Breadcrumbs" as Nav252
 participant "SimulationCityPage" as CityPage253
 participant "useCityPageSelection (URL)" as CitySel253
 participant "SimulationUniversitiesPage" as UniWorld254
@@ -4535,16 +4535,12 @@ C593 --> P593 : :root[data-theme='pink'] mijenja tokene, sve komponente prate
 P593 -> C593 : Kretanje tastaturom po stranici drzave
 C593 --> P593 : Sekundarne oznake ostaju citljive, fokus ima vidljivu ivicu
 
-== REQ-SW-951: varijanta po ruti i lokalni fontovi ==
+== REQ-SW-951, REQ-SW-1472: jedan stil na svakoj ruti i lokalni fontovi ==
 participant "App" as A951
-participant "uiVariant" as U951
 participant "Canvas mapa" as M951
 P593 -> A951 : Otvori Moje vojske
-A951 -> U951 : applyUiVariant(pathname)
-U951 -> C593 : <html data-ui-variant="stab">
-C593 --> P593 : Stranica, modali i fioke u Stabu; Roza tema ostaje izabrana
-P593 -> A951 : Otvori Srediste ili mapu
-U951 -> C593 : <html data-ui-variant="atlas">
+A951 -> C593 : <body data-ui-style="komanda"> iz index.html
+C593 --> P593 : Komandni sto na stranici, u modalima i fiokama; izabrana paleta ostaje
 M951 -> C593 : whenMapFontReady (lokalni Source Sans 3)
 C593 --> M951 : font spreman, natpisi se crtaju ponovo
 
@@ -6717,7 +6713,7 @@ participant "MultiplayerProvider" as Prov962
 participant "Backend" as Api962
 participant "GameShell" as Shell962
 P962 -> Gate962 : otvara partiju (i direktan link na vojsku, rat ili market)
-Gate962 -> Gate962 : holdUiVariant(atlas), okvir partije nije montiran
+Gate962 -> Gate962 : ulazni ekran, okvir partije nije montiran
 Prov962 -> Api962 : GET /simulations/:id
 alt podaci nisu stigli
   Gate962 --> P962 : greska + "Pokusaj ponovo"
@@ -7052,37 +7048,21 @@ Act554 --> Ui554 : vlada + appointment { remainingTurns, warning, text }
 Ui554 --> Player554 : poruka o imenovanju; postFilled=true -> u depeši ostaje samo „Pročitano“
 
 newpage Komandni sto u Odnosima (#625, REQ-SW-1284, REQ-SW-1285)
-actor "Igrač ili pregledač modula" as Player625
-participant "/dev/ui" as Preview625
-participant "uiModules" as Modules625
-database "localStorage" as Store625
+actor "Igrač" as Player625
 participant "SimulationStatePage" as State625
 participant "GameShell" as GameShell625
 participant "StateRelationsTab / RelationsWorkspace" as Workspace625
 participant "GameModal / ConfirmProvider" as Modal625
 Player625 -> State625 : otvara tab=relations sa postojećim parametrima
-State625 -> Modules625 : useUiModule(relations)
-Modules625 --> State625 : Komandni sto ili postojeći prikaz
 State625 -> Workspace625 : ista ruta, zapis države i dozvole
-alt Komandni sto
-  State625 -> GameShell625 : usePublishDeskShell(true)
-  GameShell625 --> Player625 : gornja traka sa pet ulaza
-  State625 -> Workspace625 : StyleScope postavlja data-ui-style=komanda
-  Workspace625 --> Player625 : registar, dosije i meni Još
-  opt dijalog ili potvrda
-    Workspace625 -> Modal625 : stil preko UiStyleContext / zahtjeva za potvrdu
-    Modal625 --> Player625 : portal sa data-ui-style=komanda
-  end
-else postojeći prikaz
-  GameShell625 --> Player625 : postojeći okvir
-  Workspace625 --> Player625 : postojeći sadržaj Odnosa
+GameShell625 --> Player625 : gornja traka
+State625 -> Workspace625 : StyleScope (ks-screen)
+Workspace625 --> Player625 : registar, dosije i meni Još
+opt dijalog ili potvrda
+  Workspace625 -> Modal625 : otvara prozor
+  Modal625 --> Player625 : portal, stil nasljeđuje <body data-ui-style=komanda>
 end
-opt povratak po modulu u razvoju
-  Player625 -> Preview625 : mijenja prikaz Odnosa
-  Preview625 -> Modules625 : setModuleView(relations, view)
-  Modules625 -> Store625 : armiskop.uiModules
-  note over State625, Workspace625 : Izbor prikaza ne mijenja adresu ni podatke.
-end
+note over State625, Workspace625 : Nema izbora prikaza (REQ-SW-1471, REQ-SW-1472).
 
 newpage Pet stalnih odredišta SP i običnog MP (#629, #710, REQ-SW-1292)
 actor "Igrač SP ili MP" as Player629
@@ -7103,7 +7083,7 @@ Menu629 --> Player629 : isti okvir i sačuvani kontekst
 alt posmatrač bez države
   Dest629 --> Menu629 : Država prikazuje poruku, Vojska otvara puni registar
 else sačuvani GM
-  Shell629 --> Player629 : lijevi meni i GM alati
+  Shell629 --> Player629 : gornja traka i GM alati
 end
 
 newpage Kompaktan okvir i kontekst ekrana (#860, REQ-SW-1348)
@@ -7798,11 +7778,11 @@ participant "StyleScope" as Scope1354
 participant "EntryLoadingStatus" as Loading1354
 participant "ErrorState / GamePanel" as Fallback1354
 Player1354 -> MapPage1354 : otvara /simulations/:id/map
-MapPage1354 -> Scope1354 : desk = useUiModule('map') + usePublishDeskShell(desk)
-alt !record i desk = true
+MapPage1354 -> Scope1354 : StyleScope bez izbora prikaza
+alt !record
   Scope1354 -> Loading1354 : ks-pending + data-ui-style="komanda" („Učitavanje mape…“)
 else error
-  Scope1354 -> Fallback1354 : ErrorState unutar StyleScope(active=desk, ks-pending)
+  Scope1354 -> Fallback1354 : ErrorState unutar StyleScope (ks-pending)
 else !record.map
   Scope1354 -> Fallback1354 : GamePanel (ks-map-empty) unutar StyleScope(active=desk)
 end

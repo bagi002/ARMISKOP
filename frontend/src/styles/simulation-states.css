@@ -107,40 +107,7 @@
   font-size: 0.75rem;
 }
 
-.state-row {
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.state-row:hover {
-  background: color-mix(in srgb, var(--ui-forest) 30%, transparent);
-}
-
-.state-name-cell {
-  display: grid;
-  gap: 0.34rem;
-}
-
-.state-name-main {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  flex-wrap: wrap;
-}
-
 /* Pripadnost konfederaciji i ko vodi državu, umjesto oznaka pored imena (REQ-SW-1317). */
-.state-name-meta {
-  color: var(--ui-dim);
-  font-size: 0.78rem;
-  overflow-wrap: anywhere;
-}
-
-.state-name-main a {
-  color: var(--ui-ink);
-  font-weight: 700;
-  overflow-wrap: anywhere;
-  text-underline-offset: 0.18em;
-}
 
 .modal-form-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));

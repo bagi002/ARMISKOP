@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { economyViewSearch, resolveEconomyView, resolveEconomyViews, resolveLedgerKind } from '../../../frontend/src/utils/stateEconomyViewUi.js';
 import { buildEconomyKpis, buildYearChartRows, describeShareChanges, resolveShortage } from '../../../frontend/src/utils/stateMoneyFlowUi.js';
 
-// Ekonomija "Moje drzave": cetiri teme, stari linkovi, pokazatelji, manjak, grafik po godinama, izmjene procenata (REQ-SW-623).
+// Ekonomija "Moje drzave": teme, stari linkovi, pokazatelji, manjak, grafik po godinama, izmjene procenata (REQ-SW-623).
 const LEDGER = (year, total, extra = {}) => ({ year, total, hasData: true, isInProgress: false, turnCount: 12, turnsInYear: 12, firstTurn: 1, lastTurn: 12, ...extra });
 const RECORD = {
   state: { budget: 100 },
@@ -16,11 +16,9 @@ const RECORD = {
   }
 };
 
-test('teme: cetiri (+ Konfederacija), stari ?view= vodi na novu temu, knjiga po vrsti', () => {
-  assert.deepEqual(resolveEconomyViews(false).map((view) => view.key), ['flow', 'budgets', 'debts', 'obligations']);
+test('teme: tri (+ Konfederacija), stari ?view= vodi na novu temu, knjiga po vrsti', () => {
+  assert.deepEqual(resolveEconomyViews(false).map((view) => view.key), ['flow', 'obligations', 'ledger']);
   assert.deepEqual(resolveEconomyViews(true).map((view) => view.key).at(-1), 'confederation');
-  assert.deepEqual(['overview', 'income', 'expense', 'loans', 'upkeep', 'un', 'budgets', 'x', null].map((value) => resolveEconomyView(value)),
-    ['flow', 'flow', 'flow', 'debts', 'obligations', 'obligations', 'budgets', 'flow', 'flow']);
   assert.equal(resolveEconomyView('contributions', false), 'flow', 'samo konfederacija ima Konfederaciju');
   assert.equal(resolveEconomyView('contributions', true), 'confederation');
   assert.equal(resolveLedgerKind(null, 'income'), 'income');

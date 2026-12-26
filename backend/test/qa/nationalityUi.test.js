@@ -8,7 +8,6 @@ import { React, loadFrontendModule, renderInRouter } from '../helpers/frontendRe
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../frontend/src');
 const load = (file) => loadFrontendModule(path.join(SRC, file));
 const render = (file, props, location) => renderInRouter(React.createElement(load(file).default, props), location);
-const gm = { canUseGmTools: true, ownsState: () => true };
 const entries = [{ nationalityId: 11, name: 'Srbi', color: '#c8553d', percent: 70 }, { nationalityId: 12, name: 'Hrvati', color: '#2c5aa0', percent: 30 }];
 const scheme = {
   entries, maxPointsPerAction: 100,
@@ -29,18 +28,7 @@ test('grad: kartica nacionalnosti, traka rođenih i ulaganje platioca', () => {
   assert.match(render('components/city/CityBirthSummary.jsx', { scheme, onOpen() {} }), /Uloži u udio rođenih/);
 });
 
-test('editor: katalog, titularna, gradovi i razlog zabrane starta', () => {
-  const html = render('components/mapeditor/MapEditorNationalitiesStep.jsx', {
-    draft: {
-      scenario: { nationalities: [{ id: 'srb', name: 'Srbi' }], stateNationalities: { Srbija: 'srb' } },
-      setScenario() {}, setCityNationalities() {}, cityNationalities: {}, startProblem: 'Države bez titularne: Crna Gora',
-      statesForSubmit: [{ name: 'Srbija' }, { name: 'Crna Gora' }],
-      cityPlans: [{ key: 's0', name: 'Srbija', cities: [{ index: 0, name: 'Beograd' }] }]
-    }
-  });
-  assert.match(html, /value="Srbi"/);
-  assert.match(html, /Beograd/);
-  assert.match(html, /bez titularne/);
+test('editor: udjeli pokazuju zbir', () => {
   assert.match(render('components/mapeditor/MapEditorShareEditor.jsx', {
     title: 'Rođeni', shares: { srb: 60 }, catalog: [{ id: 'srb', name: 'Srbi' }], onChange() {}
   }), /Zbir 60%/);
@@ -55,25 +43,6 @@ test('editor: procenti prate grad kroz preimenovanje, a titularna državu', () =
   const renamed = renameScenarioStateKey({ nationalities: [{ id: 'cg', name: 'Crnogorci' }], stateNationalities: { CG: 'cg' }, cities: {} }, 'CG', 'Crna Gora');
   assert.deepEqual(renamed.stateNationalities, { 'Crna Gora': 'cg' });
   assert.equal(renamed.nationalities.length, 1);
-});
-
-test('odnosi: akcija ujedinjenja, razlog zabrane i odgovor na ponudu', () => {
-  const props = {
-    simulationId: 1, stateId: 1, canAct: true, treaties: [], onAction() {},
-    relations: [{ stateId: 2, name: 'RS', value: 80 }, { stateId: 3, name: 'Hrvatska', value: 80 }],
-    unificationOptions: [{ stateId: 2, blocker: null }, { stateId: 3, blocker: 'Države nemaju istu titularnu nacionalnost.' }]
-  };
-  // Radnje su u detalju izabrane drzave (?with=, REQ-SW-680).
-  const detail = (id) => render('components/diplomacy/StateRelationsDirectory.jsx', props, `/?with=${id}`);
-  assert.match(detail(2), /Ponudi ujedinjenje/);
-  assert.doesNotMatch(detail(2), /istu titularnu/);
-  assert.match(detail(3), /istu titularnu/);
-  const offers = render('components/diplomacy/UnificationOfferList.jsx', {
-    access: gm, onAnswer() {},
-    offers: [{ id: 1, status: 'pending', hostStateId: 1, absorbedStateId: 2, hostName: 'Srbija', absorbedName: 'RS', deadlineTurn: 4 }]
-  });
-  assert.match(offers, /Prihvati/);
-  assert.match(offers, /RS/);
 });
 
 test('forme novih država nude samo postojeće nacionalnosti', () => {

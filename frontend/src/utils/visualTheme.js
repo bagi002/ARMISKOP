@@ -1,5 +1,5 @@
-// Vizuelna tema aplikacije (REQ-SW-234, REQ-SW-593): "standard" ili "pink". Tema je skup tokena u
-// ui-theme-pink.css pod :root[data-theme='pink'], pa je dovoljno postaviti data-theme i zapamtiti izbor.
+// Vizuelna tema aplikacije (REQ-SW-234, REQ-SW-593): "standard" ili "pink". Tema su druge vrijednosti istih tokena u
+// ks-tokens.css pod :root[data-theme='pink'], pa je dovoljno postaviti data-theme i zapamtiti izbor.
 const THEME_STORAGE_KEY = 'armiskop.visualTheme';
 const THEMES = ['standard', 'pink'];
 

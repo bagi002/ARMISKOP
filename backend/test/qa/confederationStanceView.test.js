@@ -121,6 +121,6 @@ test('UI: panel članice bez klizaca i pregled KF', () => {
   assert.match(html, /Najviše 500 vojnika/);
 
   const overview = renderInRouter(React.createElement(Overview, { simulationId: 1, stateId: 1, record: members }));
-  assert.match(overview, /Najveći rizik/);
+  assert.match(overview, /separatizam/i);
   assert.match(overview, /Republika Srpska/);
 });

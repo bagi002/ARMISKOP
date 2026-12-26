@@ -2,8 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { StyleScope } from '../components/komanda';
 import { useMultiplayer } from '../context/MultiplayerContext';
-import useUiModule from '../hooks/useUiModule';
-import { usePublishDeskShell } from '../hooks/useShellStyle';
 import { ViewState } from '../components/ui';
 import { createSimulationArmy } from '../api/simulationsApi';
 import SimulationArmiesView from '../components/SimulationArmiesView';
@@ -19,8 +17,6 @@ function ArmyRegistryPage({ simulationId }) {
   const { pathname, search } = useLocation();
   const [searchParams] = useSearchParams();
   const { isLoading: isLoadingOwnership, loadError, isReloading, reloadOwnership, ownsState, usesSeats } = useMultiplayer();
-  const desk = useUiModule('armies');
-  usePublishDeskShell(desk);
   const { simulation, setSimulation, isLoading, error, reload } = useSimulationArmies(simulationId);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -36,7 +32,7 @@ function ArmyRegistryPage({ simulationId }) {
     const filtered = filterVisibleArmies(armies, simulation.states, { usesSeats, ownsState });
     return searchParams.get('mine') === '1' ? filtered.filter((army) => ownsState(army.stateId)) : filtered;
   }, [armies, ownsState, searchParams, simulation, usesSeats]);
-  const autoOpenArmy = desk && simulation && !isLoadingOwnership && shouldAutoOpenSingleArmy(visibleArmies, { ownsState, searchParams })
+  const autoOpenArmy = simulation && !isLoadingOwnership && shouldAutoOpenSingleArmy(visibleArmies, { ownsState, searchParams })
     ? visibleArmies[0] : null;
 
   useEffect(() => {
@@ -81,13 +77,13 @@ function ArmyRegistryPage({ simulationId }) {
   };
 
   return (
-    <StyleScope active={desk} className={desk ? 'ks-army-screen' : ''}>
+    <StyleScope className="ks-army-screen">
       <ViewState isLoading={isLoading || (isLoadingOwnership && !loadError) || isReloading} error={error || loadError} hasData={Boolean(simulation && !isLoadingOwnership)}
         isEmpty={!simulation} onRetry={retry} loadingMessage="Učitavanje vojski…" errorTitle="Vojske nisu dostupne">
         {() => (autoOpenArmy ? null : (
           <SimulationArmiesView
             simulation={simulation}
-            armies={armies} desk={desk}
+            armies={armies}
             isCreateModalOpen={isCreateModalOpen}
             isSaving={isSaving}
             modalError={modalError}

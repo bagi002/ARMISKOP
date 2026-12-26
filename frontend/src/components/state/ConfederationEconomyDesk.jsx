@@ -35,9 +35,9 @@ function ConfederationEconomyDesk({ simulationId, stateId, record, onChanged, re
         <ConfederationRulesCard simulationId={simulationId} stateId={stateId} selectedMemberId={memberId} />
       </>
     );
-    if (key === 'recommendations') return <ConfederationBudgetRequestsCard desk simulationId={simulationId} stateId={stateId} selectedMemberId={memberId} />;
-    return <ConfederationContributionsCard desk simulationId={simulationId} stateId={stateId} members={members}
-      contributionsTotal={record.confederationContributionsTotal ?? 0} selectedMemberId={memberId} onChanged={onChanged} />;
+    if (key === 'recommendations') return <ConfederationBudgetRequestsCard simulationId={simulationId} stateId={stateId} selectedMemberId={memberId} />;
+    return <ConfederationContributionsCard simulationId={simulationId} stateId={stateId} members={members}
+      selectedMemberId={memberId} onChanged={onChanged} />;
   };
 
   return (

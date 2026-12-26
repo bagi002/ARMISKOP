@@ -51,21 +51,6 @@
 .weapon-art .wa-radar { animation: wa-radar 3s ease-in-out infinite; }
 .weapon-art.chip .wa-rotor, .weapon-art.chip .wa-tail-rotor, .weapon-art.chip .wa-radar { animation: none; }
 
-.weapon-card.tone-tanks:hover .wa-body, .weapon-card.tone-armored:hover .wa-body { transform: translateX(8px); }
-.weapon-card.tone-tanks:hover .wa-gun, .weapon-card.tone-armored:hover .wa-gun { animation: wa-recoil 1.4s ease-out infinite; }
-.weapon-card.tone-tanks:hover .wa-wheels, .weapon-card.tone-armored:hover .wa-wheels { animation: wa-rumble 0.25s linear infinite; }
-.weapon-card.tone-small-arms:hover .wa-gun { animation: wa-recoil 0.3s ease-out infinite; }
-.weapon-card.tone-artillery:hover .wa-gun { animation: wa-recoil 1.2s ease-out infinite; }
-.weapon-card.tone-artillery:hover .wa-flash { animation: wa-flash 1.2s ease-out infinite; }
-.weapon-card.tone-pvo:hover .wa-radar { animation-duration: 0.9s; }
-.weapon-card.tone-pvo:hover .wa-body { transform: translateY(-2px); }
-.weapon-card.tone-helicopters .wa-body { animation: wa-hover 3.2s ease-in-out infinite; }
-.weapon-card.tone-helicopters:hover .wa-rotor { animation-duration: 0.2s; }
-.weapon-card.tone-helicopters:hover .wa-body { animation-duration: 1.4s; }
-.weapon-card.tone-aircraft:hover .wa-body { transform: translate(12px, -8px) rotate(-6deg); }
-.weapon-card.tone-aircraft:hover .wa-flame { animation: wa-flame 0.15s linear infinite alternate; }
-.market-category-chip:hover .weapon-art.chip .wa-body { transform: translateX(2px); }
-
 @keyframes wa-rotor { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.12); } }
 @keyframes wa-spin { to { transform: rotate(360deg); } }
 @keyframes wa-radar { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
@@ -76,5 +61,5 @@
 @keyframes wa-flame { from { opacity: 0.55; } to { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .weapon-art *, .weapon-card, .weapon-card .wa-body { animation: none !important; transition: none !important; }
+  .weapon-art * { animation: none !important; transition: none !important; }
 }

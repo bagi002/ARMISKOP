@@ -12,13 +12,13 @@ import StatisticsSummaryTable from './StatisticsSummaryTable';
 const DEFAULT_SELECTION = 8;
 const readPoints = (point) => point.points;
 
-function StatisticsArmiesPanel({ turns, armies, categories, desk = false, viewState, compareIds = null, onCompareChange }) {
+function StatisticsArmiesPanel({ turns, armies, categories, viewState, compareIds = null, onCompareChange }) {
   const colored = armies.map((army, index) => ({ ...army, color: paletteColor(index), label: `${army.name} (${army.stateName})` }));
   // Najjace vojske su podrazumijevani izbor (REQ-SW-500, REQ-SW-631), a ne prve po redu.
-  const [localSelection, setLocalSelection] = useState(() => topIds(armies, readPoints, DEFAULT_SELECTION));
+  const [localSelection] = useState(() => topIds(armies, readPoints, DEFAULT_SELECTION));
   const [focusedId, setFocusedId] = useState(() => topIds(armies, readPoints, 1)[0] ?? armies[0]?.id ?? null);
   const selectedIds = compareIds ?? localSelection;
-  const changeSelection = desk ? onCompareChange : setLocalSelection;
+  const changeSelection = onCompareChange;
   const selected = colored.filter((army) => selectedIds.includes(army.id));
   const focused = colored.find((army) => army.id === Number(focusedId)) ?? null;
 
@@ -49,15 +49,12 @@ function StatisticsArmiesPanel({ turns, armies, categories, desk = false, viewSt
       <GamePanel className="economy-card stats-card stats-workspace" title="Poeni vojski kroz vrijeme">
         <p className="so-note stats-metric-note">Zbir poena naoružanja svake vojske na kraju poteza.</p>
         <div className="stats-controls">
-          {desk ? (
-            <details className="ks-statistics-picker"><summary>Vojske za poređenje · {selectedIds.length} od {armies.length}</summary>
+          <details className="ks-statistics-picker"><summary>Vojske za poređenje · {selectedIds.length} od {armies.length}</summary>
               {picker}
             </details>
-          ) : picker}
         </div>
         <StatisticsChartView
           turns={turns}
-          desk={desk}
           viewState={viewState}
           lines={lines}
           formatValue={formatRoundedNumber}
@@ -70,7 +67,7 @@ function StatisticsArmiesPanel({ turns, armies, categories, desk = false, viewSt
             <StatisticsSummaryTable
               nameLabel="Vojska"
               format={formatRoundedNumber}
-              rows={selected.map((army, index) => statisticsSummaryRow(army.series, lines[index], readPoints, desk))}
+              rows={selected.map((army, index) => statisticsSummaryRow(army.series, lines[index], readPoints))}
             />
           </div>
         ) : null}
@@ -84,7 +81,7 @@ function StatisticsArmiesPanel({ turns, armies, categories, desk = false, viewSt
             </select>
           </label>
         </header>
-        <StatisticsCategoryChart desk={desk} turns={turns} series={focused?.series} subject={focused?.label} categories={categories} emptyText="Vojska nema snimaka." />
+        <StatisticsCategoryChart turns={turns} series={focused?.series} subject={focused?.label} categories={categories} emptyText="Vojska nema snimaka." />
       </GamePanel>
     </>
   );

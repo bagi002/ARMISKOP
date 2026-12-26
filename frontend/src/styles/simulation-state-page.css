@@ -37,20 +37,6 @@
 .dash-subhead .muted-text { font-weight: 400; letter-spacing: 0; text-transform: none; }
 .nationality-card.is-embedded { display: grid; gap: 0.6rem; padding-top: 0.7rem; border-top: 1px solid color-mix(in srgb, var(--ui-forest) 50%, transparent); }
 
-.dash-facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
-  gap: 0.6rem 1rem;
-  margin: 0;
-}
-
-.dash-facts dt { color: var(--ui-dim); font-size: 0.75rem; }
-.dash-facts dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-.dash-facts dd.negative { color: var(--ui-red); }
-.dash-facts a { color: var(--ui-ink); }
-
-.state-stats-bar.tall { height: 12px; }
-
 .state-income-legend {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));

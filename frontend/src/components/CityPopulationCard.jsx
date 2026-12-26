@@ -3,16 +3,16 @@ import { buildEmployment, buildPopulationFlow } from '../utils/cityPageUi';
 import { GamePanel, SegmentFillBar } from './ui';
 
 // Kartica "Stanovnistvo" na stranici grada: zaposlenost, privlacnost i tok prethodnog poteza (REQ-SW-214).
-function CityPopulationCard({ city, desk = false }) {
+function CityPopulationCard({ city }) {
   const employment = buildEmployment(city);
   const flow = buildPopulationFlow(city);
   const attraction = Number(city.infrastructureAttraction ?? 0) * Number(city.employmentAttraction ?? 0);
 
   return (
-    <GamePanel className="city-panel city-population-card" eyebrow={desk ? undefined : "Stanovništvo"} title={desk ? "Radna mjesta i kretanje stanovništva" : formatPopulation(city.population)}>
+    <GamePanel className="city-panel city-population-card" title="Radna mjesta i kretanje stanovništva">
 
       <div className="city-employment">
-        {desk ? <strong className="city-flow-title">Radna mjesta</strong> : null}
+        <strong className="city-flow-title">Radna mjesta</strong>
         <SegmentFillBar
           className="city-employment-bar"
           label={`Zaposleno ${formatPercent(employment.employedPercent)}`}

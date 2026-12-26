@@ -1,7 +1,7 @@
 import { formatEur } from './cityEconomyUi.js';
 import { describeGraduateRate, formatShare } from './educationUi.js';
 
-// Inženjeri i univerziteti u Atlasu (REQ-SW-589, REQ-SW-1072): kolone za DataTable sa jedinicama u zaglavlju i pločice sažetka.
+// Inženjeri i univerziteti (REQ-SW-589, REQ-SW-1072): kolone za DataTable sa jedinicama u zaglavlju i pločice sažetka.
 // `sortKey` povezuje kolonu sa ?sort= iz URL-a, pa tabela, kartice i padajuća lista dijele isto sortiranje.
 
 const ENGINEER_TABLE_COLUMNS = Object.freeze([

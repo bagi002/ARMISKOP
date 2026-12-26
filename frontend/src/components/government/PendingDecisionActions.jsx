@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { INDEPENDENCE_VOTE_KIND, JOIN_VOTE_KIND, PASSAGE_TURNS, RIGHTS_ANSWER_KIND, SECESSION_SPLIT_BONUS_PERCENT, SPLIT_PERCENT } from '../../../../shared/confederation/index.js';
 import { OFFER_ANSWER_KIND } from '../../../../shared/diplomacy/index.js';
 import { MINISTER_RETIRED_KIND } from '../../../../shared/government/ministerRetirementPolicy.js';
-import useUiModule from '../../hooks/useUiModule';
 import { ministryAppointHref } from '../../utils/governmentDeskUi';
 import { GameButton } from '../ui';
 import DemandRuleOffer from './DemandRuleOffer';
@@ -13,11 +12,10 @@ import RightsProposeActions from './RightsProposeActions';
 const READ_ONLY_KINDS = new Set([RIGHTS_ANSWER_KIND, OFFER_ANSWER_KIND]);
 
 function MinisterRetiredActions({ decision, simulationId, postFilled, busy, onAnswer, onNavigate, deferButton }) {
-  const defenseDesk = useUiModule('defense');
   const resolvedPostFilled = postFilled ?? Boolean(decision.postFilled);
   const postKey = decision.payload?.post ?? decision.post;
   const appointTo = !resolvedPostFilled
-    ? ministryAppointHref(simulationId ?? decision.simulationId, decision.stateId, postKey, { defenseDesk })
+    ? ministryAppointHref(simulationId ?? decision.simulationId, decision.stateId, postKey, { defenseDesk: true })
     : null;
   if (appointTo) {
     return (

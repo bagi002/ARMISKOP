@@ -11,7 +11,6 @@ const { Routes, Route } = requireFrontend('react-router-dom');
 const load = (name) => loadFrontendModule(fileURLToPath(new URL(`../../../frontend/src/${name}`, import.meta.url)));
 const Page = load('pages/SimulationDiplomacyPage.jsx').default;
 const { MultiplayerProvider } = load('context/MultiplayerContext.jsx');
-const { setModuleView, CLASSIC_VIEW, KOMANDA_VIEW } = load('utils/uiModules.js');
 
 test('stara adresa matrice otvara kartu s istom državom, a sporazumi imaju svoju karticu', async (t) => {
   const originalFetch = globalThis.fetch;
@@ -133,22 +132,6 @@ test('karta počinje državom iz HUD-a i zadržava javne ocjene prema drugim dr�
   assert.equal(url.searchParams.get('tab'), 'relations');
   await click(findButton(container, 'Važeći sporazumi'));
   assert.match(container.textContent, /Nema važećih javnih sporazuma između drugih država/);
-});
-
-test('razvojni prikaz koristi spisak javnih odnosa umjesto matrice', async (t) => {
-  const originalFetch = globalThis.fetch;
-  const answer = holdFetch();
-  const h = React.createElement;
-  setModuleView('worldDiplomacy', CLASSIC_VIEW);
-  const view = await mount(h(Routes, null, h(Route, { path: '/simulations/:simulationId/diplomacy', element: h(Page) })),
-    { path: '/simulations/17/diplomacy?tab=matrix&state=2' });
-  t.after(async () => { await view.unmount(); globalThis.fetch = originalFetch; setModuleView('worldDiplomacy', KOMANDA_VIEW); });
-  await answer('GET', '/simulations/17/diplomacy?view=public', { data: {
-    states: [{ id: 1, name: 'Alfa' }, { id: 2, name: 'Beta' }],
-    relations: [{ stateAId: 1, stateBId: 2, value: -15 }], treaties: []
-  } });
-  assert.doesNotMatch(view.container.textContent, /Matrica odnosa/);
-  assert.match(view.container.querySelector('.world-relations-list').textContent, /AlfaNeutralni-15/);
 });
 
 test('intenzitet nijanse raste od slabe do jake vrijednosti za oba znaka', () => {

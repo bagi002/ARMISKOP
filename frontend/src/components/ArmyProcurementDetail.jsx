@@ -10,7 +10,7 @@ import { GameButton, GamePanel } from './ui';
 
 // Detalj otvorenog ugovora vojske: novac, serije, rate i akcije korekcije (REQ-SW-180);
 // ugovor bez jedinice nudi raspored u jedinice (REQ-SW-205).
-function ArmyProcurementDetail({ contract, timeline, groupName, actions, allocation, onClose = null, desk = false }) {
+function ArmyProcurementDetail({ contract, timeline, groupName, actions, allocation, onClose = null }) {
   const isOpen = isOpenContract(contract);
   const needsAllocation = isOpen && contract.allocationPending;
 
@@ -28,19 +28,17 @@ function ArmyProcurementDetail({ contract, timeline, groupName, actions, allocat
   ) : null;
 
   return (
-    <GamePanel className="army-procurement-detail" accent={desk ? undefined : 'gold'} title={desk ? undefined : title}>
+    <GamePanel className="army-procurement-detail">
       <div className="army-procurement-detail-body">
-        {desk ? <ProcurementDetailHead as="h2" title={title} meta={meta} facts={facts}
+        <ProcurementDetailHead as="h2" title={title} meta={meta} facts={facts}
           actions={onClose ? <GameButton size="small" variant="ghost" onClick={onClose}>Zatvori</GameButton> : null}
           status={{ label: CONTRACT_STATUS_LABELS[contract.status] ?? contract.status, tone: statusTone(contract.status) }} />
-          : <p className="ui-muted">{meta}</p>}
-        {desk ? contractActions : null}
+        {contractActions}
         {needsAllocation && allocation ? (
           <ArmyContractAllocation simulationId={allocation.simulationId} contract={contract} groups={allocation.groups} onDone={allocation.onDone} />
         ) : null}
         <ContractMoneyFacts contract={contract} />
         <ContractScheduleTables contract={contract} timeline={timeline} />
-        {desk ? null : contractActions}
       </div>
     </GamePanel>
   );

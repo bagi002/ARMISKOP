@@ -33,12 +33,12 @@ function NegotiationActions({ negotiation, isBusy, onAction, onCounter }) {
 
 // Jedan pregovor kao kartica odluke (REQ-SW-609, REQ-SW-629, REQ-SW-958): Prihvati / Odbij / Kontra kao u Vladi;
 // status i rok (runda N od najviše MAX_PEACE_ROUNDS) su tekst uz boju.
-function NegotiationCard({ negotiation, participantName, participants, players, isBusy, onAction, onCounter, desk = false }) {
+function NegotiationCard({ negotiation, participantName, participants, players, isBusy, onAction, onCounter }) {
   const steps = buildRoundSteps(negotiation, participantName);
   const round = currentRound(negotiation);
   const terms = negotiation.status === 'open' && round ? (
-    <div className={desk ? 'ks-negotiation-terms' : undefined}>
-      {desk ? <p className="ks-negotiation-summary">{describeRoundTerms(round.body, participantName)}</p> : null}
+    <div className="ks-negotiation-terms">
+      <p className="ks-negotiation-summary">{describeRoundTerms(round.body, participantName)}</p>
       <WaitingNote round={round} players={players} />
       <NegotiationActions negotiation={negotiation} isBusy={isBusy} onAction={onAction} onCounter={onCounter} />
       <PeaceClauseList clauses={round.body.clauses ?? []} participants={participants} />
@@ -47,14 +47,14 @@ function NegotiationCard({ negotiation, participantName, participants, players, 
   return (
     <GamePanel className={`peace-negotiation status-${negotiation.status}`}
       eyebrow={negotiation.actions?.awaitingMe && negotiation.status === 'open' ? 'Čeka tvoj odgovor' : 'Pregovor'}
-      title={(desk && round?.body?.name) || `Pregovor #${negotiation.id}`}
+      title={round?.body?.name || `Pregovor #${negotiation.id}`}
     >
       <div className="peace-negotiation-head">
         <Chip tone={negotiationTone(negotiation.status)}>{negotiationStatusLabel(negotiation.status)}</Chip>
         {negotiation.status === 'open' && round ? <Chip tone="neutral">{describeRoundDeadline(round)}</Chip> : null}
       </div>
-      {desk ? terms : null}
-      {desk ? <h4 className="ks-negotiation-history">Tok pregovora</h4> : null}
+      {terms}
+      <h4 className="ks-negotiation-history">Tok pregovora</h4>
       <ol className="peace-negotiation-steps">
         {steps.map((step) => (
           <li key={step.key} className={`peace-negotiation-step status-${step.status}${step.isCurrent ? ' is-current' : ''}`}>
@@ -64,14 +64,13 @@ function NegotiationCard({ negotiation, participantName, participants, players, 
           </li>
         ))}
       </ol>
-      {desk ? null : terms}
       {negotiation.status !== 'open' && negotiation.resultMessage ? <p className="so-note">{negotiation.resultMessage}</p> : null}
     </GamePanel>
   );
 }
 
 // Tab "Pregovori" na stranici rata (REQ-SW-609): ponuda -> prihvati / odbij / kontra -> ... -> zatvaranje.
-function PeaceNegotiationPanel({ negotiations, error, participants, players, busyId, onAction, onCounter, onRetry, desk = false }) {
+function PeaceNegotiationPanel({ negotiations, error, participants, players, busyId, onAction, onCounter, onRetry }) {
   const [params, setParams] = useSearchParams();
   const names = new Map(participants.map((participant) => [Number(participant.id), participant.stateName]));
   const participantName = (id) => names.get(Number(id)) ?? `#${id}`;
@@ -100,10 +99,9 @@ function PeaceNegotiationPanel({ negotiations, error, participants, players, bus
 
   const renderCard = (negotiation) => (
     <NegotiationCard key={negotiation.id} negotiation={negotiation} participantName={participantName} participants={participants}
-      players={players} isBusy={busyId === negotiation.id} onAction={onAction} onCounter={onCounter} desk={desk} />
+      players={players} isBusy={busyId === negotiation.id} onAction={onAction} onCounter={onCounter} />
   );
 
-  if (!desk) return <div className="peace-negotiation-list">{sortNegotiations(negotiations).map(renderCard)}</div>;
   return (
     <div className="ks-negotiation-work">
       <div className="ks-negotiation-register">

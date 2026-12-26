@@ -54,13 +54,6 @@ test('pregled vodi na infrastrukturu umjesto da je ugradjuje', () => {
   assert.match(read(`${CITY_DIR}/CityInfrastructureTab.jsx`), /CityInfrastructurePanel/);
 });
 
-test('CityHeader je DossierHeader sa StatTile pokazateljima i Chip oznakama', () => {
-  const header = read(`${COMPONENTS}/CityHeader.jsx`);
-  assert.match(header, /DossierHeader/);
-  assert.match(header, /toStatTiles/);
-  assert.match(header, /Chip/);
-});
-
 test('liste su DataTable sa izborom reda', () => {
   for (const name of ['CityFactoryList', 'CityUniversitiesTab']) {
     const source = read(`${CITY_DIR}/${name}.jsx`);
@@ -77,10 +70,9 @@ test('trake zaposlenosti i XP-a su SVG (SegmentFillBar / FillBar)', () => {
 });
 
 test('paneli grada su GamePanel, a gradnja i ulaganje su u panelu Odluke', () => {
-  for (const name of ['CityFactoriesTab', 'CityUniversitiesTab', 'CityFactoryDetail', 'CityOverviewTab']) {
+  for (const name of ['CityFactoriesTab', 'CityUniversitiesTab', 'CityFactoryDetail']) {
     assert.match(read(`${CITY_DIR}/${name}.jsx`), /GamePanel/, name);
   }
-  assert.match(read(`${COMPONENTS}/CityPopulationCard.jsx`), /GamePanel/);
   for (const rel of [`${CITY_DIR}/CityFactoryDecisions.jsx`, `${CITY_DIR}/CityFactoriesTab.jsx`, `${CITY_DIR}/CityUniversitiesTab.jsx`, `${COMPONENTS}/CityInfrastructurePanel.jsx`]) {
     assert.match(read(rel), /title="Odluke"/, rel);
   }

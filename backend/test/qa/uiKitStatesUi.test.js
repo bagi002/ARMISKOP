@@ -92,20 +92,18 @@ test('ViewState: uloge za čitač ekrana, ponovni pokušaj i odloženo računanj
   assert.match(render(kit.ViewState, { hasData: true, isEmpty: true, empty: { title: 'Nema depeša' } }, never), /Nema depeša/);
 });
 
-test('glavni panel: ugao i mreža dolaze iz Štaba i ne sijeku sam element', () => {
+test('glavni panel: ugao i mreža ne sijeku sam element', () => {
   assert.match(render(kit.GamePanel, { main: true }, 'x'), /class="ui-panel ui-main-panel"/);
   assert.equal(render(kit.GamePanel, { chamfered: true }, 'x'), '<section class="ui-panel">x</section>');
-  assert.match(styles('ui-tokens.css'), /--ui-chamfer: 0px;\s*--ui-map-grid: transparent;/);
-  assert.match(styles('ui-variant-stab.css'), /--ui-chamfer: 14px;/);
+  assert.match(styles('ks-tokens.css'), /--ui-chamfer: 0px;/);
   const users = readdirSync(new URL('styles/', SRC)).filter((name) => /var\(--ui-(chamfer|map-grid)\)/.test(styles(name)));
   assert.deepEqual(users, ['ui-kit-panel.css']);
   const clipped = [...styles('ui-kit-panel.css').matchAll(/([^{}]+)\{[^}]*clip-path/g)].map((match) => match[1].replace(/\/\*[\s\S]*?\*\//g, '').trim());
   assert.deepEqual(clipped, ['.ui-main-panel::before,\n.ui-main-panel::after']);
 });
 
-test('pregled komponenti prikazuje sva stanja i izbor varijante', () => {
+test('pregled komponenti prikazuje sva stanja', () => {
   const showcase = (name) => loadFrontendModule(fileURLToPath(new URL(`components/ui/showcase/${name}.jsx`, SRC))).default;
   const html = ['ShowcaseBasics', 'ShowcaseData', 'ShowcaseForms', 'ShowcaseStates', 'ShowcaseOverlays', 'ShowcaseKomanda'].map((name) => render(showcase(name))).join('');
   for (const part of ['ui-main-panel', 'aria-busy="true"', 'disabled=""', 'is-sticky', 'aria-invalid="true"', 'ui-loading']) assert.ok(html.includes(part), part);
-  assert.match(readFileSync(new URL('pages/UiKitPage.jsx', SRC), 'utf8'), /Varijanta: \{variant === 'stab' \? 'Štab' : 'Atlas'\}/);
 });

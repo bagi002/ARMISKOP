@@ -8,14 +8,9 @@ import useTurnTasks from '../../hooks/useTurnTasks';
 import { buildTaskRows } from '../../utils/headquartersDecisionUi';
 import { headquartersReturnHref } from '../../utils/headquartersReturnUi';
 import { buildOtherStates, buildTaskRegisters } from '../../utils/headquartersTasksUi';
-import ConfederationSpend from './ConfederationSpend';
 import HeadquartersDesk from './HeadquartersDesk';
 import InboundMailQueue from './InboundMailQueue';
-import MapPreview from './MapPreview';
-import ModeGuide from './ModeGuide';
-import StateChanges from './StateChanges';
 import StateHeading from './StateHeading';
-import TaskQueue from './TaskQueue';
 
 // Konfederacija na karti obuhvata i teritoriju svojih clanica.
 function findMapState(states, stateId) {
@@ -25,7 +20,7 @@ function findMapState(states, stateId) {
 
 // Srediste igraca u SP i MP (REQ-SW-602, REQ-SW-954): drzava kao naslov, lijevo zadaci i promjene, desno karta.
 // Red zadataka se ucitava prvi; karta i budzet poslije obracuna su veci zahtjevi i cekaju njega.
-function PlayerHeadquarters({ simulation, simulationId, desk = false }) {
+function PlayerHeadquarters({ simulation, simulationId }) {
   const { pathname, search } = useLocation();
   const multiplayer = useMultiplayer();
   const { player, ownedStates, status } = multiplayer;
@@ -57,25 +52,8 @@ function PlayerHeadquarters({ simulation, simulationId, desk = false }) {
 
   return (
     <>
-      {desk ? (
-        <HeadquartersDesk {...queue} heading={heading} simulationId={simulationId} mode={simulation.mode}
+      <HeadquartersDesk {...queue} heading={heading} simulationId={simulationId} mode={simulation.mode}
           stale={stale} state={state} preview={preview} />
-      ) : (
-        <>
-          {heading}
-          <div className="hq-columns">
-            <div className="hq-column">
-              <TaskQueue {...queue} />
-              <StateChanges simulationId={simulationId} stateId={state?.id ?? null} />
-            </div>
-            <div className="hq-column">
-              <MapPreview simulationId={simulationId} state={state} preview={preview} />
-              <ConfederationSpend notices={summary?.parentConfederations} simulationId={simulationId} />
-            </div>
-          </div>
-          <ModeGuide mode={simulation.mode} />
-        </>
-      )}
       <InboundMailQueue simulationId={simulationId} summary={summary} turnNumber={turnNumber} />
     </>
   );

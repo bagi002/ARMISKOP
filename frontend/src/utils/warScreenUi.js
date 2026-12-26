@@ -4,7 +4,7 @@ import { resolveDirectoryReturnPath, RETURN_PARAM, withReturnPath } from './city
 import { resolveArmyBattleReturn } from './warDeskUi.js';
 import { formatPoints, formatTerritory, formatWarDate, formatWarDuration } from './simulationWarsUi.js';
 
-// Ratovi, bitke i pregovori u varijanti Štab (REQ-SW-958): naslov spiska, putanja "Ratovi i bitke › rat › bitka",
+// Ratovi, bitke i pregovori (REQ-SW-958): naslov spiska, putanja "Ratovi i bitke › rat › bitka",
 // povratak na mapu (?from=, #456), status rata i bitke kao tekst uz boju i sažete činjenice zaglavlja.
 // Pravila obračuna, mira i bitaka su na serveru; ovdje je samo prikaz.
 
@@ -53,13 +53,13 @@ function resolveWarMapLink(searchParams, simulationId) {
 }
 
 // Putanja: spisak ratova › rat › bitka; zadnja karika je trenutni ekran (bez linka).
-function buildWarCrumbs(simulationId, war, battle = null, searchParams = null, desk = false) {
+function buildWarCrumbs(simulationId, war, battle = null, searchParams = null) {
   const from = searchParams && resolveDirectoryReturnPath(searchParams, simulationId, 'wars');
   const home = resolveHeadquartersReturn(searchParams, simulationId);
   const crumbs = [{ key: 'wars', label: home ? 'Središte' : 'Ratovi i bitke', to: home ?? from ?? `/simulations/${simulationId}/wars` }];
   if (!war) return crumbs;
   const warPath = `/simulations/${simulationId}/wars/${war.id}`;
-  const warHref = !desk ? warPath : battle?.status === 'completed'
+  const warHref = battle?.status === 'completed'
     ? `${warPath}?tab=reports&report=battles` : `${warPath}?tab=battles`;
   crumbs.push({ key: 'war', label: war.name, to: battle ? carryMapReturn(warHref, searchParams) : null });
   if (battle) crumbs.push({ key: 'battle', label: battle.name, to: null });

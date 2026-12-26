@@ -10,7 +10,6 @@ const { buildKinTasks, kinForState, summarizeKin } = load('utils/kinDossierUi.js
 const { buildRelationRows, selectRelationRows } = load('utils/relationsUi.js');
 const { describeFilteredStatus } = load('utils/relationsDeskUi.js');
 const Workspace = load('components/diplomacy/relations/RelationsWorkspace.jsx').default;
-const { UiStyleProvider } = load('context/UiStyleContext.jsx');
 const { ConfirmProvider, ToastProvider } = load('components/ui/index.js');
 const h = React.createElement;
 
@@ -97,9 +96,9 @@ async function open(t, query, record = RECORD) {
   let reloads = 0;
   const access = { usesSeats: true, ownsState: (id) => id === 1, ownedStates: [{ id: 1 }], canUseGmTools: false, status: { proposals: [] } };
   const handlers = { openForm: (...args) => forms.push(args), reload: async () => { reloads += 1; }, answerOffer() {}, answerUnification() {}, cancelAlliance() {} };
-  const view = await mount(h(ToastProvider, null, h(ConfirmProvider, null, h(UiStyleProvider, { value: 'komanda' }, h(Workspace, {
-    simulationId: 1, stateId: 1, record, access, canAct: true, busy: false, handlers, desk: true
-  })))), { path: `/simulations/1/states/1?tab=relations${query}` });
+  const view = await mount(h(ToastProvider, null, h(ConfirmProvider, null, h(Workspace, {
+    simulationId: 1, stateId: 1, record, access, canAct: true, busy: false, handlers
+  }))), { path: `/simulations/1/states/1?tab=relations${query}` });
   t.after(() => view.unmount());
   return { view, answer, forms, reloads: () => reloads, params: () => new URLSearchParams(view.location.search), text: () => view.container.querySelector('.ks-dossier').textContent };
 }

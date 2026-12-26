@@ -32,18 +32,14 @@
 .dossier-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .dossier-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--ui-space-3); }
 .dossier-tabs { position: sticky; top: var(--gs-hud-height, 64px); z-index: 5; padding: 6px 0; background: var(--ui-bg); overflow-x: auto; }
-
-.dossier-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: var(--ui-space-3); }
 .dossier-search, .dossier-select {
   padding: 7px 10px; background: var(--ui-bg); color: var(--ui-ink); border: 1px solid var(--ui-line); font: calc(14px * var(--ks-slovo)) var(--ui-font-body);
 }
 .dossier-search { flex: 1 1 240px; min-width: 0; }
 .dossier-search:focus, .dossier-select:focus { border-color: var(--ui-focus); }
-.dossier-count { margin-left: auto; color: var(--ui-dim); font: calc(12px * var(--ks-slovo)) var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .dossier-cell-name { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ui-ink); }
 /* Znak glavnog grada pored imena (REQ-SW-1316). */
 .city-capital-mark { color: var(--ui-gold); font-size: 0.85em; line-height: 1; }
-.dossier-table-panel .ui-table small { color: var(--ui-dim); }
 .is-positive { color: var(--ui-green); }
 .is-negative { color: var(--ui-red); }
 
@@ -51,5 +47,4 @@
   .dossier-identity { grid-template-columns: auto minmax(0, 1fr); }
   .dossier-actions { grid-column: 1 / -1; justify-content: flex-start; }
   .dossier-emblem { width: 48px; height: 48px; font-size: 1.1rem; }
-  .dossier-count { margin-left: 0; width: 100%; }
 }

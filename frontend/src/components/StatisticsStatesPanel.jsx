@@ -11,7 +11,6 @@ import {
 import { statisticsSummaryRow } from '../utils/statisticsDeskUi';
 import { GamePanel } from './ui';
 import StatisticsChartView from './StatisticsChartView';
-import StatisticsMetricTabs from './StatisticsMetricTabs';
 import StatisticsNationalityView from './StatisticsNationalityView';
 import StatisticsSegmented from './StatisticsSegmented';
 import StatisticsStateSelection from './StatisticsStateSelection';
@@ -35,7 +34,7 @@ function automaticIds(states, metricKey, stateId, owner) {
 // simulationId: cuva izbor i imenovane konfiguracije (REQ-SW-714, REQ-SW-716). owner: { ownState, ownedIds } za početni izbor.
 function StatisticsStatesPanel({
   simulationId, turns, states, nationalities, stateId = null, metric: requestedMetric = null,
-  onMetricChange, desk = false, compareIds = null, onCompareChange, viewState, populationOptions,
+  onMetricChange, compareIds = null, onCompareChange, viewState, populationOptions,
   events, owner
 }) {
   const metricKey = resolveStatisticsMetric(requestedMetric);
@@ -52,22 +51,15 @@ function StatisticsStatesPanel({
   const setPopulationOption = (key, value, fallback, setLocal) =>
     populationOptions ? populationOptions.setChoice(key, value, fallback) : setLocal(value);
   const metric = STATE_METRICS.find((item) => item.key === metricKey);
-  const [groupKey, setGroupKey] = useState('all');
-  const groupMetrics = metricsOfGroup(STATE_METRICS, groupKey);
-  const changeGroup = (key) => {
-    setGroupKey(key);
-    const visible = metricsOfGroup(STATE_METRICS, key);
-    if (!visible.some((item) => item.key === metricKey)) onMetricChange(visible[0].key);
-  };
   const changeSelection = (ids) => {
     setChosenIds(ids);
     writeSavedStateIds(simulationId, ids);
-    if (desk) onCompareChange(ids);
+    onCompareChange(ids);
   };
   const forgetSavedSelection = () => {
     clearSavedStateIds(simulationId);
     setChosenIds(null);
-    if (desk) onCompareChange(null);
+    onCompareChange(null);
   };
   const isPopulation = metricKey === 'population';
   const byNationality = isPopulation && breakdown === 'nationality';
@@ -80,9 +72,8 @@ function StatisticsStatesPanel({
   const presets = [{ key: 'top5', label: 'Top 5', ids: topIds(states, readValue, 5) }];
 
   return (
-    <GamePanel className="economy-card stats-card stats-workspace" title={desk ? undefined : 'Države kroz vrijeme'} aria-label={desk ? 'Države kroz vrijeme' : undefined}>
-      {desk ? (
-        <label className="stats-select ks-statistics-question">
+    <GamePanel className="economy-card stats-card stats-workspace" aria-label="Države kroz vrijeme">
+      <label className="stats-select ks-statistics-question">
           <span className="stats-control-label">Pokazatelj</span>
           <select value={metricKey} onChange={(event) => onMetricChange(event.target.value)}>
             {METRIC_GROUPS.filter((group) => group.key !== 'all').map((group) => (
@@ -92,13 +83,6 @@ function StatisticsStatesPanel({
             ))}
           </select>
         </label>
-      ) : (
-        <header className="stats-workspace-head">
-          <StatisticsSegmented options={METRIC_GROUPS} activeKey={groupKey} onChange={changeGroup} label="Grupa pokazatelja" />
-          <StatisticsMetricTabs metrics={groupMetrics} activeKey={metricKey} onChange={onMetricChange} />
-          {metric.note ? <p className="so-note stats-metric-note">{metric.note}</p> : null}
-        </header>
-      )}
       <div className="stats-controls">
         {isPopulation ? <StatisticsSegmented options={BREAKDOWNS} activeKey={breakdown} onChange={(key) => setPopulationOption('breakdown', key, 'states', setLocalBreakdown)} label="Raspodjela stanovništva" /> : null}
         {byNationality ? (
@@ -115,17 +99,16 @@ function StatisticsStatesPanel({
             <StatisticsSegmented options={NATIONALITY_MODES} activeKey={shareMode} onChange={(key) => setPopulationOption('share', key, 'count', setLocalShareMode)} label="Broj ili udio" />
           </>
         ) : (
-          <StatisticsStateSelection desk={desk} simulationId={simulationId} states={states} selectedIds={selectedIds}
+          <StatisticsStateSelection simulationId={simulationId} states={states} selectedIds={selectedIds}
             onChange={changeSelection} presets={presets} hasSavedSelection={Boolean(chosenIds?.length)} onForget={forgetSavedSelection} />
         )}
       </div>
       {byNationality ? (
-        <StatisticsNationalityView desk={desk} viewState={viewState} turns={turns} states={states} nationalities={nationalities} scope={scope} modeKey={shareMode} />
+        <StatisticsNationalityView viewState={viewState} turns={turns} states={states} nationalities={nationalities} scope={scope} modeKey={shareMode} />
       ) : (
         <>
           <StatisticsChartView
             turns={turns}
-            desk={desk}
             viewState={viewState}
             lines={lines}
             formatValue={metric.format}
@@ -139,13 +122,13 @@ function StatisticsStatesPanel({
               <StatisticsSummaryTable
                 nameLabel="Država"
                 format={metric.format}
-                rows={selected.map((state, index) => statisticsSummaryRow(state.series, lines[index], readValue, desk))}
+                rows={selected.map((state, index) => statisticsSummaryRow(state.series, lines[index], readValue))}
               />
             </div>
           ) : null}
         </>
       )}
-      {desk && metric.note ? <p className="so-note stats-metric-note">{metric.note}</p> : null}
+      {metric.note ? <p className="so-note stats-metric-note">{metric.note}</p> : null}
     </GamePanel>
   );
 }

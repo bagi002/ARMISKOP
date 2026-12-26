@@ -26,10 +26,10 @@ function frontFootnote(battle) {
     : 'Kontrola je privremena i prenosi se na države tek kada se bitka završi.';
 }
 
-// Detalj bitke kao ratna soba u varijanti Štab (REQ-SW-627, REQ-SW-958: sažeto zaglavlje sa putanjom i povratkom na mapu; ranije REQ-SW-353, REQ-SW-360, REQ-SW-590): zaglavlje sa stranama u bojama
+// Detalj bitke kao ratna soba (REQ-SW-627, REQ-SW-958: sažeto zaglavlje sa putanjom i povratkom na mapu; ranije REQ-SW-353, REQ-SW-360, REQ-SW-590): zaglavlje sa stranama u bojama
 // drzava, front i odnos snaga u jednoj traci, panel odluka, runde kao vremenska linija, gubici i mala mapa okoline;
 // tab Jedinice nosi naoruzanje i angazovane jedinice obje strane.
-function SimulationBattleDetailView({ detail, activeTab, withdrawalSide, actionError, isSaving, actions, desk = false }) {
+function SimulationBattleDetailView({ detail, activeTab, withdrawalSide, actionError, isSaving, actions }) {
   const groupId = useId();
   const [searchParams] = useSearchParams();
   const multiplayer = useMultiplayer();
@@ -40,7 +40,7 @@ function SimulationBattleDetailView({ detail, activeTab, withdrawalSide, actionE
   const engagedGroupIds = [...attacker.engagements, ...defender.engagements].filter((entry) => entry.status === 'active' && entry.groupId !== null).map((entry) => entry.groupId);
   const tab = activeTab === 'forces' ? 'forces' : 'overview';
   const tabs = [
-    { key: 'overview', label: desk && !isActive ? 'Izvještaj' : 'Ratna soba', badge: null, alert: null },
+    { key: 'overview', label: !isActive ? 'Izvještaj' : 'Ratna soba', badge: null, alert: null },
     { key: 'forces', label: 'Jedinice', badge: engagedGroupIds.length || null, alert: null }
   ];
 
@@ -59,13 +59,12 @@ function SimulationBattleDetailView({ detail, activeTab, withdrawalSide, actionE
   const navigation = <GameTabs tabs={tabs} groupId={groupId} activeKey={tab} onChange={actions.setActiveTab} label="Prikaz bitke" />;
 
   return (
-    <div className={desk ? 'war-command-page br-page ks-war-command ks-battle-work' : 'war-command-page br-page'}>
-      <BattleRoomHeader desk={desk} simulation={simulation} war={war} battle={battle} colors={colors} tiles={buildBattleTiles(battle, rounds)}
-        canRename={canAct('attacker') || canAct('defender')} isBusy={isSaving} onRename={actions.renameBattle} tabs={desk ? navigation : null} />
+    <div className="war-command-page br-page ks-war-command ks-battle-work">
+      <BattleRoomHeader simulation={simulation} war={war} battle={battle} colors={colors} tiles={buildBattleTiles(battle, rounds)}
+        canRename={canAct('attacker') || canAct('defender')} isBusy={isSaving} onRename={actions.renameBattle} tabs={navigation} />
       {actionError ? <p role="alert" className="so-note is-error">{actionError}</p> : null}
-      {desk ? null : navigation}
 
-      <GameTabPanels tabs={tabs} groupId={groupId} activeKey={tab} className={desk ? 'ks-battle-content' : undefined}>
+      <GameTabPanels tabs={tabs} groupId={groupId} activeKey={tab} className="ks-battle-content">
         {tab === 'overview' ? (
           <div className="br-grid">
             <BattleFrontBand scale={contact ? null : buildFrontScale(battle)} contactSides={buildContactSides(contact)}

@@ -1,44 +1,9 @@
-/* Osnovne boje starog UN prikaza. Komandni sto ih preuzima iz ks-un.css. */
+/* Boje UN stranice (REQ-SW-591); vrijednosti Komandnog stola su u ks-un.css. */
 .un-page {
-  --un-accent-color: var(--un-legacy-accent);
-  --un-accent-deep-color: var(--un-legacy-accent-deep);
-  --un-tint-color: var(--un-legacy-tint);
-  --un-line-color: var(--un-accent-color);
-  --un-surface-color: var(--ui-bg);
-  --un-neutral-color: var(--un-legacy-neutral);
-
-  --un-accent: var(--ui-blue);
   --un-accent-deep: var(--un-accent-deep-color);
-  --un-accent-text: var(--ui-ink);
-  --un-muted: var(--ui-dim);
   --un-surface: var(--ui-surface);
-  --un-surface-raised: var(--ui-blue-soft);
-  --un-line: color-mix(in srgb, var(--un-line-color) 24%, transparent);
-  --un-line-strong: color-mix(in srgb, var(--un-line-color) 55%, transparent);
   --un-warning: var(--ui-gold);
 }
-
-.un-page:not(.ks-un-page) {
-  /* Globalne promenljive samo unutar UN stranice: stara dugmad, polja i poruke dobijaju plavi akcent tokena. */
-  --ui-green-deep: var(--ui-blue);
-  --ui-green-mid: color-mix(in srgb, var(--ui-blue) 80%, var(--ui-white));
-  --ui-green: var(--ui-blue);
-  --ui-forest: color-mix(in srgb, var(--un-line-color) 30%, transparent);
-}
-
-.un-page:not(.ks-un-page) .panel-card {
-  border-color: var(--un-line);
-  border-radius: 0;
-  background: var(--ui-surface);
-}
-
-.un-page:not(.ks-un-page) .ui-button.variant-primary { color: var(--ui-on-primary); }
-.un-page:not(.ks-un-page) .ui-button.variant-secondary { background-color: var(--un-accent-deep); }
-.un-page:not(.ks-un-page) .ui-button.variant-secondary:hover:not(:disabled) { background-color: color-mix(in srgb, var(--un-accent-color) 60%, transparent); }
-.un-page:not(.ks-un-page) .ui-button.variant-ghost:hover:not(:disabled) { background-color: color-mix(in srgb, var(--un-tint-color) 35%, transparent); }
-
-.un-page:not(.ks-un-page) :is(input, select, textarea) { border-color: color-mix(in srgb, var(--un-line-color) 45%, transparent); }
-.un-page:not(.ks-un-page) :is(input, select, textarea):focus { outline-color: color-mix(in srgb, var(--un-accent-color) 55%, transparent); }
 
 .un-page .form-message.success {
   border-color: color-mix(in srgb, var(--un-accent-color) 45%, transparent);
@@ -46,7 +11,7 @@
   color: var(--un-accent-text);
 }
 
-/* Okvir UN stranice (REQ-SW-208): zaglavlje, metrike, glavni tabovi, poruke i filteri. Boje dolaze iz simulation-un-theme.css. */
+/* Okvir UN stranice (REQ-SW-208): zaglavlje, metrike, glavni tabovi, poruke i filteri. */
 .un-page {
   display: grid;
   align-content: start;

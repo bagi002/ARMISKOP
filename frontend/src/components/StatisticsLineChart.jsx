@@ -32,7 +32,7 @@ function resolveRange(lines, turns) {
 // Visesserijski linijski grafikon po potezima; lines: [{ key, label, color, values: Map(turn -> vrednost) }].
 // REQ-SW-1080: jedinica uz osu, stalna legenda sa vrijednostima i izbor poteza strelicama (fokus na grafikonu).
 // events: oznake velikih događaja u traci iznad linija (REQ-SW-1459).
-function StatisticsLineChart({ turns, lines, formatValue, unit, label = 'Grafikon kroz vrijeme', emptyText = 'Nema podataka za prikaz.', desk = false, events = NO_EVENTS }) {
+function StatisticsLineChart({ turns, lines, formatValue, unit, label = 'Grafikon kroz vrijeme', emptyText = 'Nema podataka za prikaz.', events = NO_EVENTS }) {
   const legendId = useId();
   const [hoverTurnNumber, setHoverTurn] = useState(null);
   const [highlight, setHighlight] = useState(null);
@@ -67,7 +67,6 @@ function StatisticsLineChart({ turns, lines, formatValue, unit, label = 'Grafiko
 
   return (
     <figure className="stats-chart-figure">
-      {unit && !desk ? <p className="stats-chart-unit" aria-hidden="true">{unit}</p> : null}
       <div
         className="stats-chart"
         tabIndex={0}
@@ -97,13 +96,13 @@ function StatisticsLineChart({ turns, lines, formatValue, unit, label = 'Grafiko
                 const value = line.values.get(turn.turnNumber);
                 return Number.isFinite(value) ? [xOf(idx), yOf(value)] : null;
               });
-              const runs = desk ? statisticsPointsRuns(points) : [points.filter(Boolean)];
+              const runs = statisticsPointsRuns(points);
               const dim = selectedKey !== null && line.key !== selectedKey;
               return (
                 <g key={line.key} className={dim ? 'ks-series-dim' : undefined}>
                   {runs.map((run, idx) => (
                     <polyline key={idx} className="stats-line" points={run.map((point) => point.join(',')).join(' ')} stroke={line.color}
-                      strokeDasharray={desk ? statisticsLineDash(lines.indexOf(line)) : undefined} />
+                      strokeDasharray={statisticsLineDash(lines.indexOf(line))} />
                   ))}
                   {points.filter(Boolean).map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={turns.length > 30 ? 1.5 : 3} fill={line.color} />)}
                 </g>
@@ -133,7 +132,7 @@ function StatisticsLineChart({ turns, lines, formatValue, unit, label = 'Grafiko
           </div>
         ) : null}
       </div>
-      <StatisticsChartLegend id={legendId} turns={turns} lines={lines} formatValue={formatValue} turnIndex={activeIndex} desk={desk}
+      <StatisticsChartLegend id={legendId} turns={turns} lines={lines} formatValue={formatValue} turnIndex={activeIndex}
         selectedKey={selectedKey} onSelect={(key) => setHighlight((current) => current === key ? null : key)} />
     </figure>
   );

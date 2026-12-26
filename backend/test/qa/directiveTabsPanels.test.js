@@ -2,12 +2,10 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { React, assertSameNode, click, holdFetch, loadFrontendModule, mount, press } from '../helpers/frontendDomHarness.js';
-import { renderInRouter } from '../helpers/frontendRenderHarness.js';
 
 // REQ-SW-1220 (Issue #593): kartice direktive ministra i marketa imaju panele, a direktiva strelice i sačuvan unos.
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../../frontend/src/${path}`, import.meta.url)));
 const MinistryManagementSection = load('components/government/directive/MinistryManagementSection.jsx').default;
-const SimulationMarketView = load('components/SimulationMarketView.jsx').default;
 const { normalizeMinistryDirective } = load('utils/governmentEngine.js');
 
 const tabsOf = (container) => container.querySelectorAll('[role="tab"]');
@@ -41,13 +39,3 @@ test('direktiva: svaka kartica ima panel, strelica mijenja karticu, a paneli ost
   assertSameNode(panels[3].firstChild, citiesPanel, 'panel Gradovi nije ponovo napravljen');
 });
 
-test('market: aria-controls svake kartice pokazuje na postojeći panel', () => {
-  const market = { offersData: null, overview: null, timeline: [], companies: [], negotiations: [], isLoading: true, error: '', reload() {} };
-  const html = renderInRouter(React.createElement(SimulationMarketView, {
-    simulationId: '4', simulation: { armies: [] }, market, buyers: [], buyerStateId: '', activeTab: 'offers', modal: {},
-    onBuyerChange() {}, onTabChange() {}, onRequestOffer() {}, onOpenNegotiation() {}, onCloseModal() {}, onChanged() {}
-  }));
-  const controls = [...html.matchAll(/aria-controls="([^"]+)"/g)].map((match) => match[1]);
-  assert.equal(controls.length, 6);
-  for (const id of controls) assert.ok(html.includes(`id="${id}" role="tabpanel"`), `panel ${id} postoji`);
-});

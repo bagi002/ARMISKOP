@@ -37,8 +37,6 @@
   margin-left: 0.4rem;
 }
 
-.armyv3-node .army-readiness-badge { white-space: normal; line-height: 1.2; font-size: 0.6rem; }
-
 .army-reserve-move-note {
   color: var(--ui-gold-bright);
   border: 1px solid color-mix(in srgb, var(--ui-amber) 45%, transparent);

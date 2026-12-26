@@ -17,7 +17,6 @@
 .ks-statistics-page .stats-workspace-head { gap: 5px; }
 .ks-statistics-page .stats-segmented { flex-wrap: wrap; width: fit-content; }
 .ks-statistics-page .stats-segment { text-transform: none; letter-spacing: normal; }
-.ks-statistics-page .stats-metric-tab { padding: 4px 8px; }
 .ks-statistics-page .stats-controls { padding: 4px 7px; gap: 5px; }
 .ks-statistics-page .stats-select select { min-width: 0; max-width: 100%; }
 .ks-statistics-question select { flex: 0 1 25rem; }

@@ -4,7 +4,7 @@ import {
   filterNegotiations, filterTenders, isActiveTender, resolveSelectedTender
 } from './tenderScreenUi.js';
 
-// Logika prikaza vojnog marketa u varijanti Štab (REQ-SW-1050): činjenice kupca i tendera i naslov tendera.
+// Logika prikaza vojnog marketa (REQ-SW-1050): činjenice kupca i tendera i naslov tendera.
 // Statusi, filteri i izbor su u tenderScreenUi.js. Pravila kupovine i vidljivosti ostaju na serveru.
 const hasValue = (value) => value !== null && value !== undefined;
 

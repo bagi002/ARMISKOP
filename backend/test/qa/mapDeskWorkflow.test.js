@@ -44,7 +44,7 @@ async function openMap(t, { mode, path }) {
   globalThis.fetch = async (url) => new Response(JSON.stringify({ data: new URL(url).pathname.endsWith('/simulations/7')
     ? simulation : { players: simulation.players, proposals: [] } }));
   const view = await mount(h(MultiplayerProvider, { simulationId: 7 }, h('div', { className: 'map-screen ks-map-screen' },
-    h(MapView, { desk: true, record, simulationId: 7 }))), { path });
+    h(MapView, { record, simulationId: 7 }))), { path });
   t.after(async () => {
     await view.unmount();
     cleanup();
