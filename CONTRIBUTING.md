@@ -90,6 +90,16 @@ Testovi stoje po nivoima, a zajednički alati su u `backend/test/helpers`:
   u statičkoj analizi. Izmjena u `ci/`, `.github/` ili `package.json`/`package-lock.json` pokreće sve.
 - `CI ishod` je zbirna provjera. Samo nju treba označiti kao obaveznu u podešavanjima grane.
 
+## Dokumentacija (Sphinx-Needs)
+
+`Docs/sphinx` od `Docs/requirements/*.yaml`, `Docs/architecture/*.puml` i testova pravi povezanu dokumentaciju. Uređuju se samo
+ti izvori; `Docs/sphinx/_gen` i `Docs/build` nastaju pri gradnji.
+
+- Lokalno: `Docs/sphinx/izgradi.sh`, pa otvori `Docs/build/html/index.html`.
+- Test se veže za zahtjev kad u naslovu ili komentaru navede oznaku, npr. `REQ-SW-1465`.
+- Novu cjelinu u PUML fajlu počni sa `== REQ-SW-N: naslov ==` (runtime) ili `' REQ-SW-N: naslov` (block, class).
+- YAML vrijednost koja sadrži `: ` stavi pod navodnike.
+
 ## PR review (agents)
 
 When reviewing a PR (Bugbot-style or human-requested review):

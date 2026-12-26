@@ -1328,8 +1328,7 @@ note right of CitySeed
 end note
 Backend --> User: Markeri gradova / tabele drzava i gradova (nezaposlenost, procjena prihoda)
 User -> Router: Klik na grad -> /simulations/:id/cities/:cityId
-User -> User: Zaglavlje (REQ-SW-214): boja drzave, oznake, Preimenuj / Glavni grad, traka pokazatelja;
-levo Stanovnistvo (zaposlenost, tok prethodnog poteza) + Nacionalnosti, desno Infrastruktura + Fabrike
+User -> User: Zaglavlje (REQ-SW-214): boja drzave, oznake, Preimenuj / Glavni grad, traka pokazatelja;\nlevo Stanovnistvo (zaposlenost, tok prethodnog poteza) + Nacionalnosti, desno Infrastruktura + Fabrike
 User -> Router: Brzi izbor poena (+1..+50) -> pregled novog nivoa, privlacnosti i cene
 User -> Router: Kartica fabrike: "Do nivoa L+1" (tacan XP i cijena) ili proizvoljan broj XP poena
 User -> Backend: PATCH ime / POST infrastructure {points 1-1000} / POST factories / POST factories/:id/invest {points}
@@ -1935,6 +1934,19 @@ par
 end
 Checks1465 --> Ci1465 : ishodi, napomene na linijama
 Ci1465 --> Author1465 : CI ishod
+
+== REQ-SW-1466: Gradnja dokumentacije ==
+participant "izgradi.sh" as Build1466
+participant "conf.py" as Conf1466
+participant "PlantUML" as Uml1466
+participant "sphinx-needs" as Needs1466
+Build1466 -> Conf1466 : sphinx-build -W
+Conf1466 -> Conf1466 : provjeri YAML (ID, status, refines)
+Conf1466 -> Conf1466 : podijeli PUML na cjeline po zahtjevima
+Conf1466 -> Uml1466 : cjeline koje još nisu iscrtane
+Uml1466 --> Conf1466 : SVG ili broj linije sa greškom
+Conf1466 -> Needs1466 : req, sreq, arh i test sa vezama
+Needs1466 --> Build1466 : Docs/build/html
 
 == REQ-SW-639: HTML tabla (Issues + legacy MD) ==
 actor "Covek" as Human639
@@ -6098,6 +6110,7 @@ else rat i rezerva > 0
   MoveFight865 -> Security866 : republike sa napetoscu >= 0.5, nisu neprijatelj (najvise 3)
   Security866 --> MoveFight865 : po 1 jedinica u sredisnji grad, najvise pola rezerve
   MoveFight865 -> MoveFight865 : splitReserve(ostatak rezerve -> bazni grad)
+end
 
 ' REQ-SW-860..864: uskladjeno otcjepljenje republika (Issue #338)
 participant "foreign.confederation" as Foreign860
@@ -6123,6 +6136,8 @@ else nema prilike
       Coalition860 -> Coalition860 : samo ponuda secession_pact_offer (bez dogovora, lobiranja i promjene stava)
       Coalition860 -> Coalition860 : igrac prihvata -> secession_pact +5; odbija -> bez posljedica, nema nove ponude 12 poteza
     end
+  end
+end
     Coalition860 -> Coalition860 : secession_foreign_lobby +3 kod 3 strane drzave
 
 ' REQ-SW-896: priprema AI republike za nezavisnost (Issue #378)
@@ -8321,6 +8336,7 @@ alt dio učitan
 else greška učitavanja dijela
   Lazy925 --> Rec925 : ChunkLoadError
   Rec925 --> App925 : poruka i dugme „Učitaj ponovo“
+end
 
 newpage Zajednička odluka o zahtjevima republika (#887, REQ-SW-1410)
 actor "Igrač" as Player1410

@@ -20798,7 +20798,7 @@
     bez njih, kao i kada se pojavi ekavski oblik.
 
 - id: REQ-SW-1438
-  name: Nova igra: izbor države na karti, težina početka i kratak uvod
+  name: 'Nova igra: izbor države na karti, težina početka i kratak uvod'
   status: In Review
   refines: REQ-002
   description: >
@@ -20992,7 +20992,7 @@
     rat i republika koja je izabrana vide se i kad je red sklopljen. Mala traka u registru ostaje.
 
 - id: REQ-SW-1451
-  name: Dosije rata: jedna tabela i tok rata
+  name: 'Dosije rata: jedna tabela i tok rata'
   status: In Review
   refines: REQ-002
   description: >
@@ -21071,7 +21071,7 @@
     na računaru; oštećen zapis vraća normalna slova i samostalno otvaranje. Izbor za kretanje se ne vraća.
 
 - id: REQ-SW-1457
-  name: Narod: panel izabranog grada umjesto dugmeta u redu
+  name: 'Narod: panel izabranog grada umjesto dugmeta u redu'
   status: In Review
   refines: REQ-003
   description: >
@@ -21083,7 +21083,7 @@
     koliko nedostaje. Tabela ima pretragu po imenu, a izbor ostaje pri sortiranju i pretrazi (adresa universityCity).
 
 - id: REQ-SW-1458
-  name: Nabavka: pregovori i tenderi u spisku „U toku“
+  name: 'Nabavka: pregovori i tenderi u spisku „U toku“'
   status: In Review
   refines: REQ-003
   description: >
@@ -21097,7 +21097,7 @@
     Pokazatelj na Statistici tržišta bira se padajućim izborom.
 
 - id: REQ-SW-1459
-  name: Statistika: početni izbor suparnika i oznake velikih događaja
+  name: 'Statistika: početni izbor suparnika i oznake velikih događaja'
   status: In Review
   refines: REQ-003
   description: >
@@ -21111,7 +21111,7 @@
     koje nisu vijest ne šalju se, a događaj nosi samo države koje igrač vidi.
 
 - id: REQ-SW-1460
-  name: Biblioteka partija: moja država, kasa i sadašnja karta
+  name: 'Biblioteka partija: moja država, kasa i sadašnja karta'
   status: In Review
   refines: REQ-002
   description: >
@@ -21193,3 +21193,17 @@
     `.github/` ili u `package.json`/`package-lock.json` pokreće sve. Statička analiza gleda izmijenjene fajlove i one koji ih
     direktno uvoze (ESLint), te izmijenjene shell, Python i workflow fajlove. `CI ishod` pada ako bilo koja provjera padne ili bude
     prekinuta. Iste provjere se lokalno pokreću preko `ci/testovi.mjs` i `ci/staticka.mjs`.
+
+- id: REQ-SW-1466
+  name: Sphinx-Needs dokumentacija iz postojećih izvora
+  status: In Review
+  refines: REQ-001
+  description: >
+    Issue #1090. `Docs/sphinx/izgradi.sh` gradi sajt u `Docs/build/html`. Izvori ostaju YAML zahtjevi, PUML dijagrami i testovi;
+    stranice nastaju pri gradnji i ne upisuju se u repozitorijum. Objekti su high-level zahtjev, softverski zahtjev, cjelina
+    arhitekture i fajl sa testovima, a veze među njima vide se u oba smjera. Cjelina arhitekture je dio velikog PUML dijagrama od
+    jednog zaglavlja `==` ili komentara sa oznakom zahtjeva do sljedećeg. Test je vezan za svaki zahtjev čiju oznaku navodi.
+    Strana Sljedivost pokazuje pokrivenost po high-level zahtjevu, zahtjeve bez testa i zahtjeve bez dijagrama. Gradnju
+    obaraju neispravan YAML, ponovljen ID, nepoznat status, nepostojeći `refines`, sintaksna greška u PUML-u i svako Sphinx
+    upozorenje. PR gradi dokumentaciju kad se promijeni neki njen izvor. Pri izdanju ide na GitHub Pages, u folder
+    `dokumentacija/`, a ostale objavljene stranice ostaju na svojim adresama.
