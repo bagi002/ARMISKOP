@@ -914,8 +914,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - jedinica koja salje naoruzanje inicijalno dobija 0 ako se nalazi unutar ciljnog holdinga, ali korisnik tu vrednost moze rucno promeniti uz obavezno poklapanje ukupnog zbira
   - klik na akciju "Prebaci" u redu konkretnog naoruzanja otvara modal za prebacivanje u drugu grupu iste vojske
   - klik na akciju "Modernizuj" u redu konkretnog naoruzanja otvara modal za modernizaciju stack-a
-  - u modalu modernizacije korisnik bira naziv modernizovanog naoruzanja iz padajuce liste vec koriscenih modernizacija istog naoruzanja (npr. T-44 -> T-44 M) ili bira opciju "Novi naziv (rucni unos)"
-  - polje naziva je default popunjeno poslednje koriscenom modernizacijom za taj naziv i nivo, a ako je nema onda starim nazivom; naziv se uvek moze rucno izmeniti
+  - svaki model ima predefinisan naziv za sva tri nivoa modernizacije (REQ-SW-1473), npr. T-55 → T-55M → T-55AM2 → T-55AMV; prozor prikazuje nazive preostalih nivoa
+  - u prozoru se bira predefinisan, ranije korišćen, sadašnji ili svoj naziv; popunjen je posljednji naziv koji je igrač sam izabrao, inače predefinisani
   - predlozi se pamte po simulaciji nakon svake modernizacije, a dodatno se izvode iz vec postojecih stackova (isto market naoruzanje na nivou modernizacije +1), pa rade i za modernizacije uradjene ranije
   - modernizacija je moguca do 3 nivoa po stack-u, svaki nivo daje +20% ATK/DEF/HELTH
   - modernizacija naplacuje razliku izvedene vrednosti posle i pre poboljsanja po jedinici i skida se sa budzeta drzave vlasnika vojske
@@ -2534,6 +2534,7 @@ Pri svakom izdanju dokumentacija se objavljuje na https://bagi002.github.io/ARMI
 ## Izdanje nove verzije
 Na GitHub-u: Actions → **Izdanje** → *Run workflow* → vrsta izdanja. Workflow provjeri `dev`, podigne verziju, spoji `dev` u
 `main`, napravi tag i GitHub Release i objavi dokumentaciju (REQ-SW-1468). Sa uključenom **Probom** ništa ne objavljuje.
+Nov Issue sređuje GitHub Copilot, kad je postavljen secret `COPILOT_PAT` (REQ-SW-1474).
 **Noćna provjera** svake noći pokreće sve provjere na `dev` i `main` (REQ-SW-1467). Detalji: `CONTRIBUTING.md`.
 
 ## Mir u ratu za nezavisnost

@@ -128,15 +128,10 @@ function normalizeModernizeWeaponStackPayload(payload) {
     throw new Error('Podaci za modernizaciju naoružanja su neispravni.');
   }
 
-  const name = payload.name?.trim();
-
-  if (!name) {
-    throw new Error('Novi naziv modernizovanog naoružanja je obavezan.');
-  }
-
+  // Bez naziva važi predefinisani naziv sljedećeg nivoa (REQ-SW-1473).
   return {
     quantity: parsePositiveInteger(payload.quantity, 'Količina za modernizaciju'),
-    name
+    name: String(payload.name ?? '').trim() || null
   };
 }
 

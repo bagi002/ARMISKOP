@@ -109,6 +109,15 @@ ti izvori; `Docs/sphinx/_gen` i `Docs/build` nastaju pri gradnji.
   pa PR `dev` → `main`. Objava se poslije spajanja pokreće sama. Isto važi kad više voliš izdanje kroz PR.
 - Bilješke nastaju iz naslova commit-a, zato naslov piši kao rečenicu za igrača i završi ga brojem tiketa: `(#123)`.
 
+## Dotjerivanje teksta Issue-a
+
+- **Dotjeraj Issue** (`.github/workflows/tiket.yml`) uz GitHub Copilot sređuje naslov i opis svakog novog Issue-a vlasnika ili saradnika.
+  Ispravlja greške, dopisuje najviše dva pitanja i čuva izvorni tekst na dnu. Kod, oznake i tip ne mijenja.
+- **Uključivanje (jednom):** napravi fine-grained token na https://github.com/settings/personal-access-tokens/new sa dozvolom **Copilot Requests**
+  i sačuvaj ga kao Actions secret `COPILOT_PAT` (Settings → Secrets and variables → Actions). Bez njega posao ne radi ništa.
+- Za stari Issue: Actions → **Dotjeraj Issue** → *Run workflow* → broj. Model se po želji bira varijablom `COPILOT_MODEL`.
+- GitHub pokreće ovaj posao samo sa `main`. Issue koji je pisao agent, predug ili već dotjeran tekst se preskače.
+
 ## PR review (agents)
 
 When reviewing a PR (Bugbot-style or human-requested review):

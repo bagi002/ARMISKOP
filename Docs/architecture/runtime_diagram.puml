@@ -8981,4 +8981,36 @@ Author882 -> Editor882 : drugi korak
 Editor882 --> Author882 : ista izabrana država
 Author882 -> Editor882 : Ctrl+S
 Editor882 -> Draft882 : isti zapis mape
+
+newpage Naziv poslije modernizacije (#1097, REQ-SW-1473)
+actor "Igrač" as Player1097
+participant "ArmyWeaponModernizeModal" as Modal1097
+participant "modernizationNames" as Names1097
+participant "Modernizacija (server)" as Server1097
+Player1097 -> Modal1097 : Modernizuj
+Modal1097 -> Names1097 : listModernizedNames(naziv, nivo)
+Names1097 --> Modal1097 : nazivi preostalih nivoa
+Modal1097 --> Player1097 : predefinisan, ranije korišćen, sadašnji ili svoj naziv
+Player1097 -> Server1097 : POST /modernize { quantity, name }
+opt zahtjev bez naziva
+  Server1097 -> Names1097 : resolveModernizedName(naziv, nivo)
+end
+Server1097 --> Player1097 : naoružanje pod novim nazivom
+
+newpage Dotjerivanje teksta novog Issue-a (#1111, REQ-SW-1474)
+actor "Vlasnik" as Owner1474
+participant "GitHub Issues" as Issues1474
+participant "Dotjeraj Issue" as Flow1474
+participant "Copilot CLI" as Copilot1474
+Owner1474 -> Issues1474 : prijava iz igre ili sa GitHub-a
+Issues1474 -> Flow1474 : issues.opened
+alt nema COPILOT_PAT ili se tekst preskače
+  Flow1474 --> Issues1474 : bez izmjene
+else
+  Flow1474 -> Copilot1474 : pravila + tekst prijave
+  Copilot1474 --> Flow1474 : JSON (naslov, problem, predlog, pitanja)
+  Flow1474 -> Flow1474 : provjera odgovora
+  Flow1474 -> Issues1474 : da li je Issue i dalje isti
+  Flow1474 -> Issues1474 : novi naslov i opis, izvorni tekst na dnu
+end
 @enduml

@@ -7,6 +7,7 @@ import {
 } from '../models/weaponAgingPolicy.js';
 import { run } from '../config/database.js';
 import { STATE_EXPENSE } from '../../../shared/economy/stateExpensePolicy.js';
+import { resolveModernizedName } from '../../../shared/weapons/modernizationNames.js';
 import { recordStateExpense } from './simulationStateExpenseRepository.js';
 import { presentChangedArmy } from './simulationArmyViewScope.js';
 import {
@@ -85,7 +86,8 @@ async function modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId,
   });
 
   const currentDate = await findSimulationCurrentDate(simulationId);
-  const modernizedSignature = resolveModernizedStackSignature(sourceStack, payload.name, currentDate);
+  const modernizedName = payload.name ?? resolveModernizedName(sourceStack.name, sourceModernizationLevel);
+  const modernizedSignature = resolveModernizedStackSignature(sourceStack, modernizedName, currentDate);
 
   await run('BEGIN TRANSACTION;');
 
@@ -135,7 +137,7 @@ async function modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId,
     await rememberWeaponModernizationPreset(simulationId, {
       sourceName: sourceStack.name,
       sourceModernizationLevel,
-      modernizedName: payload.name
+      modernizedName
     });
 
     await run('COMMIT;');
