@@ -42,7 +42,7 @@ function JointDemandDossier({ simulationId, decisions, position, total, onResolv
           </dl>
           {hasOpen ? (
             <GameButton variant="primary" busy={isSending} busyLabel="Slanje odgovora…" disabled={!summary.ready || summary.invalid > 0}
-              title={summary.invalid ? 'Upiši doprinos od 0 do 100 za svaku kontraponudu' : undefined} onClick={send}>
+              title={summary.invalid ? 'Dopuni kontraponude označene greškom' : undefined} onClick={send}>
               {summary.ready ? `Pošalji odgovore (${summary.ready})` : 'Izaberi odgovore'}
             </GameButton>
           ) : <GameButton variant="primary" onClick={close}>Zatvori</GameButton>}

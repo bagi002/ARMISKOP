@@ -13,6 +13,7 @@ const { createSimulationFromTemplate } = await import('../../src/services/maps/t
 const { applyCabinetTurns } = await import('../../src/services/cabinet/cabinetTurnService.js');
 const { getOpenPendingDecisionsForSimulation } = await import('../../src/services/government/pendingDecisionService.js');
 const { answerRightsDemands, getRightsDemandsRecord } = await import('../../src/services/confederation/rightsDemandGroupService.js');
+const { findMemberRules } = await import('../../src/repositories/confederation/confederationRulesRepository.js');
 const { getCommandSummary } = await import('../../src/services/multiplayer/commandSummaryService.js');
 const { default: app } = await import('../../src/app.js');
 await initializeDatabase();
@@ -86,6 +87,24 @@ test('jedno slanje: prihvat, kontraponuda i odbijanje, a greška jedne republike
   assert.equal(await memberOf(game, countered), 77);
   assert.equal(await memberOf(game, rejected), before.rejected);
   assert.equal(await relationTo(game, rejected), before.relation - 6);
+});
+
+test('kontraponuda mijenja tražena prava, a ne dira stav ni netražena prava (REQ-SW-1501, #1125)', async () => {
+  const game = await createDemands();
+  const [first] = game.demands;
+  const memberId = Number(first.payload.memberId);
+  const rules = { unAllowed: false, armyAllowed: true, armyLimit: null, universityControl: 'autonomous' };
+  await run('UPDATE simulation_confederation_members SET un_allowed = 0, army_allowed = 0, army_limit = NULL, weapon_limits = NULL, university_control = ? WHERE simulation_id = ? AND member_state_id = ?;', ['federal', game.id, memberId]);
+  await run('UPDATE simulation_pending_decisions SET payload_json = ? WHERE id = ?;', [JSON.stringify({ ...first.payload, rules }), first.id]);
+  const before = await findMemberRules(game.id, memberId);
+  await assert.rejects(answerRightsDemands(game.id, game.stateId, { answers: [{ decisionId: first.id, answer: 'confirm', rules: { armyLimit: -5 } }] }));
+  const { results } = await answerRightsDemands(game.id, game.stateId, { answers: [
+    { decisionId: first.id, answer: 'confirm', contributionPercent: before.contributionPercent, rules: { armyAllowed: true, armyLimit: 2500, universityControl: 'guided', powerBias: 99 } }
+  ] });
+  assert.equal(results[0].status, 'answered', results[0].message);
+  const after = await findMemberRules(game.id, memberId);
+  assert.deepEqual([after.armyAllowed, after.armyLimit, after.universityControl, after.unAllowed, after.contributionPercent], [true, 2500, 'guided', false, before.contributionPercent]);
+  assert.notEqual(after.powerBias, 99);
 });
 
 test('ponovljeno slanje ne mijenja ništa, a odlaganje ostavlja zahtjev otvorenim', async () => {

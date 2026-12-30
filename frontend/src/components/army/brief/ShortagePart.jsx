@@ -63,7 +63,7 @@ function CategoryLine({ label, rows, onOpenCategory }) {
 }
 
 // Šta mi fali (REQ-SW-1431): po kategoriji ima, treba i stvarno fali sa jednim dugmetom, a kategorije bez manjka u jednom redu.
-function ShortagePart({ brief, unitCount, wornStacks, isSaving, resolveOrderLink, onRefill, onOpenCategory, onOpenWorn }) {
+function ShortagePart({ brief, unitCount, wornStacks, deadEndStacks = 0, isSaving, resolveOrderLink, onRefill, onOpenCategory, onOpenWorn }) {
   const finding = describeShortage(brief, unitCount);
   const riflesShort = brief.short.some(({ value }) => value === 'small_arms');
   return (
@@ -96,7 +96,8 @@ function ShortagePart({ brief, unitCount, wornStacks, isSaving, resolveOrderLink
       {riflesShort ? <p className="ks-army-line is-note">Jedinica dobija mjesto za ostalo naoružanje tek kad njeni ljudi imaju puške, pa se „Treba“ poveća kada puške stignu.</p> : null}
       {wornStacks > 0 ? (
         <footer>
-          <p><strong className="is-warn">{formatRoundedNumber(wornStacks)}</strong> {pickPlural(wornStacks, ['serija opreme traži', 'serije opreme traže', 'serija opreme traži'])} obnovu ili povlačenje.</p>
+          <p><strong className="is-warn">{formatRoundedNumber(wornStacks)}</strong> {pickPlural(wornStacks, ['serija opreme traži', 'serije opreme traže', 'serija opreme traži'])} obnovu ili povlačenje.
+            {deadEndStacks > 0 ? <> <strong className="is-short">{formatRoundedNumber(deadEndStacks)}</strong> se više ne može modernizovati.</> : null}</p>
           <GameButton size="small" onClick={onOpenWorn}>Pokaži za obnovu</GameButton>
         </footer>
       ) : null}

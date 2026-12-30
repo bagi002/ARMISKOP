@@ -4,13 +4,15 @@ import { buildHierarchy, collectUnits, resolveDepths, resolveEffectiveType, reso
 // rednog broja na broj nadredjene, poseban brojac po nivou na vrhu vojske.
 const LEVEL_NOUNS = Object.freeze(['bataljon', 'brigada', 'divizija', 'armija']);
 
-// Avijacija i helikopteri (REQ-SW-513): eskadrila, puk, divizija, korpus; rod odredjuje oblik pridjeva.
+// Avijacija i helikopteri (REQ-SW-513): eskadrila, puk, divizija, armija; rod odredjuje oblik pridjeva.
 const AIR_LEVELS = Object.freeze([
   { noun: 'eskadrila', feminine: true },
   { noun: 'puk', feminine: false },
   { noun: 'divizija', feminine: true },
-  { noun: 'korpus', feminine: false }
+  { noun: 'armija', feminine: true }
 ]);
+// Od divizije navise naziv ne navodi rod: i helikopterska i mjesovita su vazduhoplovne (REQ-SW-1499).
+const GENERIC_AIR_LEVEL = 2;
 // air_mixed: samo za naziv mjesovite formacije aviona i helikoptera (REQ-SW-816).
 const AIR_UNIT_TYPES = new Set(['aviation', 'helicopter', 'air_mixed']);
 
@@ -45,11 +47,12 @@ function resolveLevelNoun(level, unitType = null) {
 function formatTemplateName(number, level, unitType) {
   const { noun, feminine } = resolveLevelForm(level, unitType);
   if (unitType === 'air_defense') return `${number}. ${noun} PVO`;
-  const adjective = TYPE_ADJECTIVES[unitType]?.[feminine ? 1 : 0] ?? null;
+  const namedType = AIR_UNIT_TYPES.has(unitType) && clampLevel(level) >= GENERIC_AIR_LEVEL ? 'aviation' : unitType;
+  const adjective = TYPE_ADJECTIVES[namedType]?.[feminine ? 1 : 0] ?? null;
   return [`${number}.`, adjective, noun].filter(Boolean).join(' ');
 }
 
-// Mjesovita formacija samo od aviona i helikoptera nosi vazduhoplovne nivoe (puk, divizija, korpus).
+// Mjesovita formacija samo od aviona i helikoptera nosi vazduhoplovne nivoe (puk, divizija, armija).
 function namingType(hierarchy, node, unitType) {
   if (unitType !== 'mixed') return unitType;
   const types = collectUnits(hierarchy, node).filter((unit) => Number(unit.personnel ?? 0) > 0).map((unit) => unit.unitType);

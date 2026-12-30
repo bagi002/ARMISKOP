@@ -1,7 +1,7 @@
 import { distanceKm } from './generalGeometry.js';
 
 // Stablo vojske za rast hijerarhije (REQ-SW-517). Nivo cvora: jedinica 0, brigada (puk) 1, divizija 2,
-// armija (korpus) 3; vid vojske i "Rezerva" nisu nivoi. Cvor: { id, parentId, type, unitType, branchKind,
+// armija 3; vid vojske i "Rezerva" nisu nivoi. Cvor: { id, parentId, type, unitType, branchKind,
 // formationStatus, children, level, units, cells, zoneClass, movable, statusHeld, baseBound }.
 // Promjena strukture ne dira naredjenja, pa je blokira samo bitka i faza ulaska/izlaska iz rezervnog sastava.
 const MANEUVER_TYPES = new Set(['infantry', 'motorized', 'mechanized', 'armored', 'special']);

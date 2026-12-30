@@ -119,7 +119,7 @@ test('prazna i popunjena vojska nemaju tabelu manjka', async (t) => {
 
 test('slaba popuna i oprema za obnovu se broje; tri klika na kolonu vraćaju formacije', () => {
   const weak = { ...groups[2], capacity: [row('small_arms', 1, 10)] };
-  assert.deepEqual(countAttention({ ...army, groups: [weak, groups[3]] }, 1951), { weakUnits: 1, wornStacks: 1 });
+  assert.deepEqual(countAttention({ ...army, groups: [weak, groups[3]] }, 1951), { weakUnits: 1, wornStacks: 1, deadEndStacks: 0 });
   const rows = [
     { id: 2, kind: 'formation', name: '1. brigada', parentId: null, depth: 0, fill: 0.5, supply: new Map() },
     ...[[3, 0.9], [4, null], [5, 0.2]].map(([id, fill]) => ({ id, kind: 'unit', name: `${id}. bataljon`, parentId: 2, depth: 1, fill, supply: new Map([['tanks', { missing: id }]]) }))
