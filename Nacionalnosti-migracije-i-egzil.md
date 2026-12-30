@@ -1,72 +1,80 @@
 # Nacionalnosti, migracije i egzil
 
-Svaki grad prati tačan demografski sastav po nacionalnostima, a on direktno utiče na **okupacione kazne**, **porez dijaspore**, **diplomatske sporove**, **ujedinjenje država** i **ustanke**.
+**Važno za igrača**
+- Svaki grad ima svoj nacionalni sastav. On odlučuje o kazni okupacije, ustanku i ujedinjenju.
+- Grad u kojem jedna tuđa nacija pređe **35%** može podići ustanak ako ta nacija ima vladu u egzilu.
+- Ljudi se sele zbog nezaposlenosti, okupacije i rata. Posao i infrastruktura ih zadržavaju.
+- Država bez teritorije ne nestaje: postaje **vlada u egzilu** i može se vratiti.
+
+**Gdje je u igri:** Država → Narod i stranica grada. Prikaz Nacionalnosti na Mapi. Pomoć sunarodnicima je u Država → Odnosi → dosije države → **Sunarodnici**.
 
 ---
 
-## 1. Demografski obračun i udio rođenih
+## 1. Kako se mijenja sastav grada
 
-Svakog poteza u gradu se dešavaju sljedeći koraci:
-1. **Smrtnost** (srazmjerno nacionalnom sastavu).
-2. **Svi kanali migracija** (odlasci se računaju prije dolazaka).
-3. **Rođeni** prema gradskoj šemi udjela rođenih (zbir procenata = `100%`).
-4. **Asimilacija:** ako država ima perk `Integrator`, u neokupiranim gradovima dio manjina prelazi u titularnu nacionalnost.
+Svaki potez redom: umiranje, selidbe, rođeni, pa asimilacija.
 
-- **Dizanje udjela rođenih** za `delta` procentnih poena (ostale nacije se proporcionalno smanjuju):
-  $$\text{cijena} = 0.2 \cdot \max(\text{pop}, 1000) \cdot \Delta \cdot \left(1 + \frac{\text{trenutno} + \Delta/2}{100}\right)$$
-  Max **`100`** poena po akciji. U tuđoj državi cijena je **`3×`** veća (plaća se iz kase `Spoljne obaveze`).
+- **Udio rođenih** kaže koje će nacionalnosti biti nova djeca. Možeš ga podići za svoju naciju, najviše 100 poena odjednom. U tuđoj državi je **tri puta skuplje** i plaća se iz Spoljnih obaveza.
+- **Asimilacija** postoji samo uz ministra sa perkom **Integrator**: do 1% manjina po potezu, u neokupiranim gradovima.
 
----
+```
+cijena = 0,2 × max(stanovnici, 1.000) × poeni × (1 + (sadašnji udio + poeni / 2) / 100)
+```
 
-## 2. Pet kanala migracija
+## 2. Zašto se ljudi sele
 
-| Kanal | Okidač | Stopa po potezu | Odredište |
+| Selidba | Kada | Koliko po potezu | Kuda |
 | --- | --- | --- | --- |
-| **Unutar države** | Neokupiran grad sa nezaposlenošću **`+5 p.p.`** iznad prosjeka države | **`2%`** nezaposlenih | Domaći gradovi ispod prosjeka nezaposlenosti |
-| **Egzodus iz okupacije** | Okupiran grad (isključeno za gradove u aktivnom ustanku) | **`2%`** stanovništva (modifikuje `Red i mir`) | Neokupirani gradovi matične države |
-| **Svjetska selidba** | Grad iznad svjetskog prosjeka nezaposlenosti `A` | Do **`0.5% × (u - A) / (100 - A)`** | Svi gradovi ispod `A` |
-| **Ratna selidba** | Država u ratu | **`1%`** (gubitnik) / **`0.5%`** (pobjednik/neriješeno) | Neokupirani gradovi tuđih država u miru ili pobjednika |
-| **Selidba u ustanku** | Aktivan rat iz ustanka | **`3%`** naroda ustanika / **`3%`** ostalih naroda | Između ciljne države i gradova ustanika |
+| **Unutar države** | Nezaposlenost 5 poena iznad prosjeka države | 2% nezaposlenih | Domaći gradovi ispod prosjeka |
+| **Iz okupacije** | Grad je okupiran | 2% stanovnika | Neokupirani gradovi matične države |
+| **Po svijetu** | Nezaposlenost iznad svjetskog prosjeka | Do 0,5% | Gradovi ispod prosjeka |
+| **Zbog rata** | Država je u ratu | 1% ako gubi, inače 0,5% | Države u miru ili one koje pobjeđuju |
+| **Zbog ustanka** | Traje rat iz ustanka | 3% naroda ustanika i 3% ostalih | Svako ka svojoj strani |
 
 ---
 
-## 3. Podrška sunarodnicima i ujedinjenje
+## 3. Pomoć sunarodnicima
 
-- **Podrška sunarodnicima (`kin support`):**
-  - Povećanje udjela rođenih u tuđoj državi (**`3×`** skuplje).
-  - Osnivanje **vlade u egzilu** (min početni fond **`10.000 EUR`**, bira se država domaćin/jurisdikcija i kontrola `ai` ili `player`).
-  - **Sponzorisani ustanak:** traži da narod čini **`> 35%`** grada (`Red i mir` diže prag do `47%`). Cijena: **`max(20.000 EUR, ceil(stanovništvoUstaničkihGradova × 0.5))`**.
-- **Ujedinjenje država:**
-  - Uslovi: obje su regularne države (ne UN, ne KF, ne članica KF), **ista titularna nacionalnost**, nisu u međusobnom ratu, pripajana nije ni u kakvom ratu, domaćin ima teritoriju > 0 i **odnos ≥ `+60`**.
-  - Rok ponude: **`2` poteza**. AI prihvata ako domaćin nije slabiji (ili uz cilj `unify_with` pri `80%` snage).
+- **Podigni udio rođenih** u tuđoj državi.
+- **Osnuj vladu u egzilu:** najmanje 10.000 EUR početnog novca. Biraš državu u kojoj djeluje.
+- **Finansiraj ustanak:** sunarodnici moraju činiti **više od 35%** grada. Ministar sa perkom **Red i mir** kod protivnika diže taj prag do 47%. Cijena je pola EUR po stanovniku ustaničkih gradova, a najmanje 20.000 EUR.
 
----
-
-## 4. Država u egzilu (gerila, ustanak i obnova)
-
-Svaka regularna država bez ijedne ćelije teritorije na mapi (ne KF, ne UN) jeste **vlada u egzilu**.
-
-- **Jurisdikcija:** jedna ciljna država iz koje vlada u egzilu prima **`20%` poreza dijaspore** (srazmjerno udjelu svoje nacije) i na čijoj teritoriji može pokrenuti ustanak.
-- **Vidljivost i Hronika:** u SP/MP (`fogOfWar`) tuđe vlade u egzilu su skrivene u Tabeli država i Statistici. Hronika piše neutralne vijesti o „naoružanim grupama“ bez imenovanja vlade u egzilu dok se naoružava.
-- **Budžet:** višak iz `education`, `industry` i `foreign` (preko rezerve za `4` poteza obaveza) preusmjerava se **`75%`** u `military` i **`25%`** u `infrastructure`. Tokom aktivnog rata iz ustanka **`100%`** viška iz sve 4 ostale kase ide u `military`.
-- **Gerilsko ratovanje:**
-  - Blokirano svih 6 teških kategorija — kupuje samo **puške (`small_arms`)**.
-  - Prva jedinica nastaje već od **`100` pušaka**.
-  - Bataljoni egzila i ustanika u ratu su **upola manji** (`0.5×`). Gerilska pravila traju dok rat traje i dok ima **`< 6` jedinica**.
-  - **Magla rata za gerilu:** vidi se samo na istom ili susjednom heksagonu (`domet = 1`) od neprijateljske jedinice ili u bici (osnivač/sponzor svoju gerilu vidi uvijek).
-  - **Okršaj bez objave rata:** država jurisdikcije može napasti uočenu gerilu na istoj ćeliji — gerila ima faktor zasjede **`1.5×`**, skala gubitaka je `0.4`, kazna odnosa `-10`.
-- **Ustanak i širenje teritorije:**
-  - Prag nacionalnosti u gradu: **`> 35%`** (do `47%` uz perk `Red i mir`).
-  - Radijus zauzetih heksagona oko grada: `≤ 20.000` stan. → **`1`** prsten, `≤ 60.000` → **`2`**, preko `60.000` → **`3`**.
-- **Scenarijska ograničenja za AI u Balkanici (`balkan-1950`):** *(igrač nema ova ograničenja)*
-  - `NR Srbija → [NR Hrvatska, NR BiH]` i `NR Hrvatska → [NR BiH]`: finansiranje poslije izlaska iz FNRJ; jedinice kad domaćin proglasi nezavisnost; ustanak kad nema jedinica JNA na toj teritoriji.
-  - `NR Albanija → [NR Srbija, FNR Jugoslavija]`: finansiranje kad počne raspad; jedinice **`3` godine** poslije formiranja SRJ; ustanak **`5` godina** poslije formiranja SRJ.
-- **Obnova države:** mirovna klauzula `state_restoration` može obnoviti državu bez teritorije prenosom povezane cjeline ćelija davaoca.
+### Ujedinjenje dvije države
+Moguće je kad obje imaju istu titularnu nacionalnost, nisu u konfederaciji, odnos je **bar 60**, nisu u međusobnom ratu, a ona koja se pripaja nije ni u kakvom ratu. Ponuda važi 2 poteza. AI pristaje ako je druga strana bar jednako jaka.
 
 ---
 
-## Povezane stranice
-- [[Ekonomija-gradovi-i-pet-kasa|Ekonomija, gradovi i pet kasa]]
-- [[Konfederacija-i-otcjepljenje|Konfederacija i otcjepljenje]]
-- [[Diplomatija-i-mirovni-sporazumi|Diplomatija i mirovni sporazumi]]
-- [[Kretanje-magla-rata-i-bitke|Kretanje, magla rata i bitke]]
+## 4. Vlada u egzilu
+
+Obična država koja ostane bez ijednog polja postaje vlada u egzilu.
+
+- **Prihod:** 20% poreza svojih sunarodnika u državi koju je izabrala.
+- **Novac:** višak iz ostalih kasa sam se preliva u Vojsku (75%) i Infrastrukturu (25%). Dok traje rat iz ustanka, sve ide u Vojsku.
+- **Tajnost:** u Samostalnoj i Mrežnoj igri tuđe vlade u egzilu nisu u Registru država ni u Statistici. Hronika piše samo o „naoružanim grupama“.
+
+### Gerila
+- Kupuje samo **puške**. Prva jedinica nastaje već od 100 pušaka, a bataljoni su upola manji.
+- Otkriva se samo sa istog ili susjednog polja.
+- Država domaćin je može napasti i bez rata. Gerila tada ima prednost zasjede od **1,5 puta**, a odnos pada za 10.
+- Pravila gerile važe u ratu iz ustanka dok ne skupi 6 jedinica; poslije toga gradi običnu vojsku.
+
+### Ustanak
+Oko svakog ustaničkog grada odmah se zauzima teritorija, zavisno od broja sunarodnika u njemu:
+
+| Sunarodnika u gradu | Prstenova polja oko grada |
+| --- | --- |
+| do 20.000 | 1 |
+| do 60.000 | 2 |
+| više od 60.000 | 3 |
+
+Država se može vratiti i mirovnim sporazumom, odredbom **Obnova države bez teritorije**.
+
+### Balkanika: ograničenja za AI
+Kad ove države vodi igra, ustanak ne mogu pokrenuti prerano. Igrač nema ova ograničenja.
+
+- **Srbija** u Hrvatskoj i Bosni i Hercegovini, i **Hrvatska** u Bosni i Hercegovini: novac tek kad i same izađu iz Jugoslavije, jedinice kad domaćin proglasi nezavisnost, a ustanak kad je domaćin nezavisan i na njegovoj teritoriji nema savezne vojske.
+- **Albanija** u Srbiji ili Jugoslaviji: novac kad počne raspad, jedinice 3 godine, a ustanak 5 godina poslije nastanka krnje federacije.
+
+---
+
+**Povezano:** [Ekonomija](https://github.com/bagi002/ARMISKOP/wiki/Ekonomija-gradovi-i-pet-kasa) · [Konfederacija](https://github.com/bagi002/ARMISKOP/wiki/Konfederacija-i-otcjepljenje) · [Diplomatija i mir](https://github.com/bagi002/ARMISKOP/wiki/Diplomatija-i-mirovni-sporazumi) · [Kretanje i bitke](https://github.com/bagi002/ARMISKOP/wiki/Kretanje-magla-rata-i-bitke)

@@ -1,72 +1,113 @@
 # Hronika, statistika, kontrole i prečice
 
-Pregled alata za praćenje svijeta, novinskih izvještaja, grafikona, tutorijala i kompletnog upravljanja tastaturom.
+**Važno za igrača**
+- **Ctrl+K** otvara brzu pretragu svega: države, gradovi, vojske, fabrike, ekrani i radnje.
+- **1 do 9** vode na glavne ekrane, a **Alt + broj** na sekcije tvoje države.
+- **Enter** završava potez, a **Esc** zatvara ono što je posljednje otvoreno.
+- Znak **?** uz naslov ekrana kratko objašnjava čemu taj ekran služi.
+- Hronika poslije svakog poteza sažima šta se desilo u svijetu.
+
+**Gdje je u igri:** Hronika i Statistika su u glavnom meniju, a **Podešavanja** u meniju pauze (Esc).
 
 ---
 
-## 1. Hronika (novinsko izdanje poslije svakog poteza)
+## 1. Hronika
 
-- Poslije svakog obračuna generiše se izdanje sa do **`8` glavnih vijesti** (max `3` iz iste rubrike), **`16` kratkih vijesti**, udarnim člankom (`lead`), uvodnikom, izvještajima sa fronta (`frontline`) i **5 svjetskih pokazatelja** (stanovništvo, nezaposlenost, aktivni ratovi, vojni poeni, UN trezor).
-- **UI kartice:** `Ratovi`, `Ekonomija`, `Industrija`, `Politika i UN`, `Rekordi` i `Moje` (`mine`).
-- **Tajnost egzila:** kada se vlada u egzilu naoružava, Hronika piše neutralne vijesti o „naoružanim grupama“ bez otkrivanja imena države.
-- **Rangiranja:** `budget`, `territory`, `armyPoints`, `population`, `income`, `gdpPerCapita`, `knowledge`. Pragovi stanovništva: `100k` do `100M`.
+Novine koje izlaze poslije svakog poteza. Imaju najviše **8 glavnih** vijesti, do 3 iz iste rubrike, i **16 kratkih**.
+
+- **Rubrike:** Ratovi, Ekonomija, Industrija, Politika i UN, Rekordi i Moje.
+- Listaš ih kao pravi list: `→` ili `PgDn` naprijed, `←` ili `PgUp` nazad, `Home` početak, `End` kraj.
+- Tuđu vladu u egzilu Hronika ne imenuje. Piše samo o „naoružanim grupama“.
+- U Podešavanjima biraš da li se otvara sama ili samo obavijesti da je izašla.
 
 ---
 
-## 2. Statistika (16 pokazatelja)
+## 2. Statistika
 
-- **Kartice:** `Države` (default), `Kategorije oružja` (po poenima ili broju komada) i `Vojske`.
-- **Periodi:** `6 poteza`, `12 poteza`, `Svi potezi` (default).
+Poredi tvoju državu sa drugima kroz vrijeme. Na početku su izabrani tvoja država i 5 suparnika.
 
 | Grupa | Pokazatelji |
 | --- | --- |
-| **Država i društvo** | `territory` (km²), `population`, `knowledgeIndex`, `universityCount`, `infrastructureAvg` |
-| **Ekonomija** | `budget` (EUR), `income`, `gdpPerCapita`, `expenses`, `balance`, `unemploymentPercent`, `factoryCount` |
-| **Vojska** | `armyPoints`, `soldiers`, `militaryGdpShare` (% BDP-a, 12 mj.), `militarySpendingYear` (EUR, 12 mj.) |
+| **Društvo** | Teritorija, stanovništvo, indeks znanja, univerziteti, infrastruktura |
+| **Ekonomija** | Stanje kase, prihod, BDP po stanovniku, rashodi, saldo, nezaposlenost, fabrike |
+| **Vojska** | Poeni vojske, vojnici, izdvajanja za vojsku (kao dio BDP-a i ukupno za 12 mjeseci) |
 
-*(Tuđe vlade u egzilu su skrivene u Tabeli država i Statistici u modovima sa maglom rata.)*
-
----
-
-## 3. Tutorijal i vizuelne teme
-
-- **Vođeni tutorijal:** spotlight obilazak pri prvom ulasku u partiju (prilagođen `play` ili `full` profilu; posmatrači bez države preskaču državne i vojne korake). Može se ponovo pokrenuti iz **Meni pauze → Tutorijal**.
-- **Stil i palete:** igra koristi jedan stil (**Komandni sto**), uz izbor palete boja: **Standardna** (tamno-maslinasta sa narandžastom akcijom) ili **Roza** (tamna ruža). Animacije poštuju sistemsko `prefers-reduced-motion`.
-- **Podrška (in-game tiketi):** `Esc → Podrška` otvara formu koja direktno kreira GitHub Issue sa tipom i prioritetom.
+- Period može biti 6 poteza, 12 poteza ili svi potezi.
+- Oznake na grafiku pokazuju važne događaje, pa vidiš zašto se linija promijenila.
+- Posebno se porede vrste oružja i pojedine vojske.
+- `←` i `→` mijenjaju potez, `Home` i `End` vode na početak i kraj, a `Esc` briše izbor.
 
 ---
 
-## 4. Sve prečice tastature
+## 3. Prečice
 
-Režim jednokarakternih prečica bira se u **Podešavanjima** (`single` [bez modifikatora, default] · `shift` [uz `Shift`] · `off` [isključeno]). Nikad se ne aktiviraju dok kucaš u polju ili unutar otvorenog dijaloga.
+Prečice sa jednim tasterom rade kad ne kucaš u polje i kad nije otvoren prozor. U Podešavanjima biraš **Jednim tasterom**, **Uz Shift** ili **Isključene**.
 
-### Globalna navigacija (`1–9` i `M`)
-| Taster | Odredište |
+### Ekrani
+
+| Taster | Ekran |
 | --- | --- |
-| **`1`** | Središte |
-| **`2`** ili **`M`** | Mapa |
-| **`3`** | Države / Moja država |
-| **`4`** | Vojske / Moje vojske |
-| **`5`** | Ratovi i bitke |
-| **`6`** | Odnosi i sporazumi (Diplomatija) |
-| **`7`** | UN |
-| **`8`** | Hronika |
-| **`9`** | Statistika |
-| **`Enter`** / **`Space`** | Završi potez u Samostalnoj igri (van kontrola i dijaloga) |
+| `1` | Središte |
+| `2` ili `M` | Mapa |
+| `3` | Moja država |
+| `4` | Moje vojske |
+| `5` | Ratovi i bitke |
+| `6` | Odnosi i sporazumi |
+| `7` | UN |
+| `8` | Hronika |
+| `9` | Statistika |
 
-### Sekcije „Moje države“ (rade uvijek)
-- **`Alt + 1..9`** — direktan skok na sekciju države (`Pregled`, `Ekonomija`, `Vlada`, `Narod`, `Gradovi`, `Fabrike`, `MO`, `Odnosi`…)
-- **`[`** / **`]`** — prethodna / sljedeća sekcija (kružno)
+### Sekcije moje države
 
-### Hijerarhija tastera `Esc`
-1. **Na mapi:** `Pretraga` → `Kontekstni meni` → `Izbor cilja naređenja` → `Gradnja baze` → `Izabrane jedinice` → `Panel detalja države/grada` → dalje ka ljusci.
-2. **U ljusci igre:** zatvara najviši dijalog/fioku → inače otvara **Meni pauze**.
-3. **Glavni meni / Biblioteka:** `↑` / `↓` (ili `W` / `S`) izbor · `Enter` potvrda · `Del` brisanje partije/mape (uz potvrdu) · `Esc` nazad.
-4. **Statistika:** strelice mijenjaju potez · `Home` / `End` početak/kraj · `Esc` briše izbor.
+| Taster | Sekcija |
+| --- | --- |
+| `Alt+1` | Pregled |
+| `Alt+2` | Ekonomija |
+| `Alt+3` | Vlada |
+| `Alt+4` | Narod |
+| `Alt+5` | Gradovi |
+| `Alt+6` | Fabrike |
+| `Alt+7` | Ministarstvo odbrane |
+| `Alt+8` | Odnosi |
+| `[` i `]` | Prethodna i sljedeća sekcija |
+
+Brojevi prate redoslijed sekcija koje država ima. Vlada u egzilu ima i sekciju Ustanak, pa se ostale pomjeraju za jedan.
+
+### Igra i mapa
+
+| Taster | Radnja |
+| --- | --- |
+| `Enter` ili razmak | Završi potez u Samostalnoj igri |
+| `Ctrl+K` | Brza pretraga |
+| `K`, `N`, `G` | Kreni, Napadni, Garnizon za izabranu jedinicu |
+| `Esc` | Zatvara posljednje otvoreno; ako ništa nije otvoreno, otvara meni pauze |
+| `Ctrl+S` | Čuvanje u editoru mape |
+
+- Razmak završava potez samo u režimu Jednim tasterom, a Enter uvijek. `Alt` i broj rade u svakom režimu.
+- Brza pretraga nalazi i nazive ukucane bez kvačica i pamti posljednja mjesta.
+
+### Glavni meni
+Strelice ili `W` i `S` biraju, `Enter` potvrđuje, `Esc` vraća. U biblioteci `Del` briše izabranu partiju ili mapu, uz potvrdu.
 
 ---
 
-## Povezane stranice
-- [[Home|Početna]]
-- [[Modovi-igre-i-ciklus-poteza|Modovi igre i ciklus poteza]]
-- [[Mape-scenariji-i-editor|Mape, scenariji i editor]]
+## 4. Meni pauze i Podešavanja
+
+`Esc` otvara meni pauze: Nastavi, Tutorijal, Podrška, Podešavanja, Promijeni igrača, Učitaj partiju i Glavni meni.
+
+| Podešavanje | Izbor |
+| --- | --- |
+| **Boje** | Standardne ili Roza |
+| **Veličina teksta** | Normalna ili Veća |
+| **Hronika poslije poteza** | Otvori sama ili Samo obavijesti |
+| **Prečice** | Jednim tasterom, Uz Shift ili Isključene |
+| **Zvuk i Muzika** | Jačina; nula isključuje. Uz muziku možeš pustiti sljedeću numeru |
+
+- **Tutorijal** vodi kroz ekrane korak po korak i može se pokrenuti ispočetka.
+- **Podrška** šalje prijavu greške ili ideju pravo iz igre.
+- Uz naziv ekrana u meniju pauze je dugme **Kopiraj**, da u prijavi navedeš gdje si bio.
+- Igra je pravljena za ekran 1920 × 1080.
+
+---
+
+**Povezano:** [Prva partija](https://github.com/bagi002/ARMISKOP/wiki/Prva-partija-korak-po-korak) · [Modovi igre i ciklus poteza](https://github.com/bagi002/ARMISKOP/wiki/Modovi-igre-i-ciklus-poteza) · [Česta pitanja](https://github.com/bagi002/ARMISKOP/wiki/Cesta-pitanja)

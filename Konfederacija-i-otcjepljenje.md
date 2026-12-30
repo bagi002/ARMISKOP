@@ -1,81 +1,127 @@
 # Konfederacija i otcjepljenje
 
-Konfederacija / Federacija (KF) okuplja više republika pod jednim savezom sa sopstvenim budžetom, vojskom, pravilima, poslaničkim glasanjem, vetom i dinamikom decentralizacije ili raspada.
+**Važno za igrača**
+- Konfederacija (KF) je država iznad republika. Ima svoj budžet i vojsku, a živi od **doprinosa** članica.
+- Republike sa više snage imaju više poslanika i teže ih je odbiti.
+- Odbijen zahtjev kvari odnos dvostruko više nego što ga prihvaćen popravlja: −6 prema +3.
+- Zahtjeve možeš rješavati ručno, zajednički za više republika ili **trajnim pravilom**.
+- Kad republika želi nezavisnost, odlučuju glasanje, veto i snaga vojske.
+
+**Gdje je u igri:** Država → Odnosi → **Konfederacija** (članice, zahtjevi, glasanja) i Država → Ekonomija → **Konfederacija** (doprinosi, pravila i budžet republika).
 
 ---
 
-## 1. Politika ustupaka kroz vrijeme
+## 1. Doprinosi
 
-Scenarij (npr. *Balkanika*) može mijenjati stav KF po godinama:
+- Svaka članica uplaćuje procenat bruto prihoda. Plaća ga iz svojih Spoljnih obaveza.
+- Kad prosječan doprinos padne ispod **95%**, KF manje ulaže u civilne kase, jer su ti poslovi prešli na republike.
+- Kad KF prima manje nego u prošlom budžetskom ciklusu, udio za Vojsku raste, najviše do **50%** budžeta.
 
-| Režim | Otpor | Maksimalan nivo univerziteta | Teritorijalna odbrana | Samoinicijativni ustupci |
-| --- | --- | --- | --- | --- |
-| **Centralizam** (`central`) | `+0.05` | `federal` | Ne | Ne |
-| **Balans** (`balanced`, default) | `0` | `autonomous` | Da | Ne |
-| **Selektivna** (`selective`) | `-0.05` | `guided` | Da | Jakim članicama (doprinos `-4 p.p.` do poda `85%`) |
-| **Široka** (`broad`) | `-0.15` | `autonomous` | Da | Svim članicama (doprinos `-5 p.p.` do poda `70%`) |
+### Preporuka budžeta republici
+KF može republikama preporučiti kako da podijele svoj novac, jednoj ili svima odjednom.
 
-- Godišnji puls zahtjeva republika dešava se u **januaru** svake godine poslije startne.
-- Samoinicijativni ustupci KF dešavaju se u **januaru svake druge godine**.
-
----
-
-## 2. Snaga članice, poslanici i veto
-
-- **Snaga članice (`0–100`, prosjek `50`)** računa se ponderisano prema ostalim članicama (maks. 2× prosjek):
-  - Stanovništvo: **`25%`** · Vojnici: **`20%`** · Prihod po potezu: **`20%`** · Teritorija: **`15%`** · BDP/stan: **`10%`** · Univerziteti: **`10%`**
-- **Poslanici (seats):** `max(1, round(snaga / 10))` (`1–10` poslanika po republici).
-- **Veto:** svaka članica jednom u **`24` mjeseca** (`8` poteza) može vetom oboriti:
-  - prijem nove članice (`join`),
-  - odgovor na zahtjev za nezavisnost (`independence`),
-  - mirno raspuštanje (`dissolution`, samo ako ima `≥ 3` članice).
-- **Prijem nove članice:** zahtijeva **`2/3`** svih poslanika (`ceil(ukupno × 2 / 3)`).
+- Republika mora zadržavati bar **15%** prihoda, dakle doprinos do 85%.
+- Preporuka važi **2 budžetska ciklusa**.
+- Republika je prati onoliko koliko **želi** i koliko **može**. Želja zavisi 70% od odanosti i 30% od odnosa. Vrlo nelojalna republika je može potpuno odbiti.
+- Republika ne ide ispod svojih obaveza, a u ratu ne smanjuje Vojsku.
+- Ispunjenje se vidi u procentima. Nema kazne ako preporuka nije ispunjena.
 
 ---
 
-## 3. Pravila članica i ograničenja naoružanja
+## 2. Zahtjevi republika
 
-- Svaka republika ima: `unAllowed`, `armyAllowed`, `armyLimit` (`0–100.000` ili bez limita), kontrolu univerziteta (`federal` / `guided` ±3 težine / `autonomous`) i spoljnu autonomiju (`none` / `limited` [trgovina + nenapadanje] / `full` [sve uklj. savez i ultimatum]).
-- **Limiti teškog naoružanja** (`0–10.000` po kategoriji; `armyAllowed: false` daje `0`):
+Svake godine u januaru republike mogu tražiti manji doprinos ili veća prava: članstvo u UN-u, vojsku i njen limit, teško naoružanje, univerzitete ili spoljne poslove.
 
-| Kategorija | Prag spremnosti KF | Gornja granica udjela | Potreba po 1.000 vojnika |
+| Odgovor | Šta se dešava |
+| --- | --- |
+| **Prihvati** | Važi sve što je traženo, odnos **+3** |
+| **Kontraponuda** | Mijenjaš doprinos i pojedina prava, pa republika odlučuje |
+| **Odbij** | Ništa se ne mijenja, odnos **−6** |
+
+- **Zajednička odluka:** zahtjeve koji stignu istog poteza možeš riješiti na jednom ekranu. Svakoj republici biraš poseban odgovor.
+- **Trajno pravilo:** zadaš najniži doprinos koji prihvataš. Zahtjev do te granice igra prihvati ili ti ga pokaže. Zahtjev ispod nje odbije, ponudi tvoju granicu ili ti ga pokaže.
+- Pravilo može važiti za sve ili za jednu republiku. Posebno pravilo ima prednost. Može tražiti i da te pita kad je odnos negativan.
+- Pravilo važi samo za doprinos. Prava, nezavisnost, rat, mir i pristup uvijek čekaju tebe.
+
+### Stav savezne vlasti po godinama
+Scenarij može mijenjati koliko KF popušta:
+
+| Stav | Univerziteti republika | Teritorijalna odbrana | Sama nudi ustupke |
 | --- | --- | --- | --- |
-| `armored_vehicles` | `25%` | `15%` | `25` |
-| `artillery` | `30%` | `12%` | `8` |
-| `pvo` | `35%` | `8%` | `6` |
-| `tanks` | `42%` | `6%` | `5` |
-| `helicopters` | `50%` | `5%` | `3` |
-| `aircraft` | `65%` | `4%` | `2` |
+| **Centralizam** | Upravlja KF | Ne | Ne |
+| **Balans** | Do autonomije | Da | Ne |
+| **Selektivna decentralizacija** | Do smjernica KF | Da | Jakim republikama, −4 poena doprinosa do 85% |
+| **Široka decentralizacija** | Do autonomije | Da | Svima, −5 poena doprinosa do 70% |
 
-- **Stav članice:** `powerBias` (`-50..+50`, `≥ 1` = pro-KF) i `independenceDesire` (`0–100%`, default `40%`: `≤ 15%` lojalna, `16–69%` otvorena, `≥ 70%` separatistička).
+Vlastite ustupke KF nudi u januaru svake druge godine.
 
 ---
 
-## 4. Doprinosi, vojni pod i budžetske preporuke
+## 3. Snaga, poslanici i veto
 
-- Svaka članica uplaćuje `contributionPercent` svog bruto prihoda iz kase `Spoljne obaveze`.
-- **Skaliranje potrošnje KF:** kad ponderisani doprinos padne ispod `95%`, KF smanjuje civilne težine i pojačava vojnu kasu.
-- **Vojni pod KF:** ako priliv padne u odnosu na prethodni ciklus, procenat za `Vojsku` automatski raste do **`50%`** (uzimajući redom iz infrastrukture/industrije, obrazovanja pa spoljnih obaveza).
-- **Budžetske preporuke republikama:** šalju se republikama koje zadržavaju bar **`15%`** sopstvenog prihoda (pojedinačno ili **„Svima isto“**). Važe `2` ciklusa i nemaju kaznu na odnos ako se ne primijene.
+**Snaga članice** je od 0 do 100, a prosjek je 50:
 
----
+| Stanovništvo | Vojnici | Prihod | Teritorija | BDP po stanovniku | Univerziteti |
+| --- | --- | --- | --- | --- | --- |
+| 25% | 20% | 20% | 15% | 10% | 10% |
 
-## 5. Rat, otcjepljenje, raspad i raspuštanje
-
-- **Ulazak članica u rat KF:**
-  - *Građanski rat (otcjepljenje):* ulaze samo članice sa `powerBias ≥ 1` **i** `independenceDesire < 60%`.
-  - *Vanjski rat:* `≥ 85%` želje → proglašavaju nezavisnost; `60–84%` → ostaju van rata; `< 60%` → ulaze uz KF.
-- **Glasanje o nezavisnosti:** preostale članice glasaju poslanicima (podložno vetu). AI procjenjuje ratno zaustavljanje otcjepljenja ako KF ima ≥ **`1.2×`** jaču snagu (osim pri odnosu `≥ +30`).
-- **Podjela jedinica pri razdruživanju:** prolaz `4–12` poteza, podjela `10–50%` (+ `10 p.p.` bonusa za republiku).
-- **Koalicija otcjepljenja:** potencijalni saveznik od `55%` želje (puni od `70%` ili uz pakt `secession_pact_offer`); talas traje `6` poteza.
-- **Mir u ratu za nezavisnost:** pregovaraju **samo** KF i otcijepljena republika; ishodi su `reintegration` (povratak) ili `independence`.
-- **Automatski raspad (1 članica):** kad u miru ostane samo jedna članica, raspad se zakazuje za **`5` poteza** i sve prelazi na nju.
-- **Mirno raspuštanje (`≥ 2` članice):** većina poslanika (`floor(ukupno / 2) + 1`, veto moguć ako ima `≥ 3` članice). Poslije raspuštanja igrač KF jednom bira republiku koju želi da nastavi da vodi (rok `4` poteza).
+- **Poslanici:** snaga podijeljena sa 10, od 1 do 10 po republici.
+- **Prijem nove članice** traži dvije trećine poslanika.
+- **Veto:** svaka članica jednom u **8 poteza** (2 godine) može oboriti prijem, zahtjev za nezavisnost ili mirno raspuštanje. Raspuštanje se vetom može oboriti samo ako ima bar 3 članice.
 
 ---
 
-## Povezane stranice
-- [[Ekonomija-gradovi-i-pet-kasa|Ekonomija, gradovi i pet kasa]]
-- [[Diplomatija-i-mirovni-sporazumi|Diplomatija i mirovni sporazumi]]
-- [[Nacionalnosti-migracije-i-egzil|Nacionalnosti, migracije i egzil]]
-- [[Ujedinjene-nacije|Ujedinjene nacije (UN)]]
+## 4. Prava republike
+
+- Članstvo u UN-u, svoja vojska i najveći broj vojnika.
+- Univerziteti: upravlja KF, smjernice KF ili autonomija.
+- Spoljni poslovi: nikakvi, ograničeni (trgovina i nenapadanje) ili puni (i savez i ultimatum).
+- **Teško naoružanje** se odobrava po vrsti. Oklopna vozila KF daje najlakše, a avione najteže. Procenat spremnosti kaže koliko KF mora biti voljna da popusti.
+
+| Vrsta | Potrebna spremnost KF | Najveći udio u odnosu na KF |
+| --- | --- | --- |
+| Oklopna vozila | 25% | 15% |
+| Artiljerija | 30% | 12% |
+| PVO | 35% | 8% |
+| Tenkovi | 42% | 6% |
+| Helikopteri | 50% | 5% |
+| Avioni | 65% | 4% |
+
+Kad se limit smanji, postojeće oružje ostaje, ali nova nabavka ne može preko limita.
+
+---
+
+## 5. Želja za nezavisnošću
+
+Svaka republika ima želju za nezavisnošću od 0 do 100%. Do 15% je lojalna, a od 70% separatistička.
+
+- **Rat protiv druge države:** republika sa željom ispod 60% ulazi uz KF, od 60 do 84% ostaje van rata, a od 85% proglašava nezavisnost.
+- **Rat zbog otcjepljenja:** uz KF ulaze samo republike naklonjene KF, sa željom ispod 60%.
+
+### Kad republika traži nezavisnost
+1. Ostale članice glasaju svojim poslanicima, a neka može uložiti veto.
+2. KF pušta republiku ili ulazi u rat. Kad KF vodi igra, rat bira ako je bar **1,2 puta** jača, osim kad je odnos +30 ili bolji.
+3. Ako se razilaze mirno, dogovaraju podjelu savezne vojske (10 do 50%) i rok za prolaz jedinica (4 do 12 poteza).
+4. Republike sa željom od 55% mogu se udružiti i otići u istom talasu, koji traje 6 poteza.
+
+**Mir u ratu za nezavisnost** pregovaraju samo KF i ta republika. Ishod je povratak u konfederaciju ili nezavisnost.
+
+---
+
+## 6. Kraj konfederacije
+
+- **Jedna članica:** ako u miru ostane sama, konfederacija se gasi za **5 poteza** i sve prelazi na nju.
+- **Mirno raspuštanje:** traži većinu poslanika. Igrač koji je vodio KF zatim ima 4 poteza da izabere jednu republiku i nastavi sa njom.
+
+---
+
+## 7. Još mogućnosti
+
+- Obična država se može pretvoriti u konfederaciju. Izdvajaš polja za bar jednu republiku.
+- Kao KF možeš jednokratno preuzeti vođenje jedne republike.
+- KF može uzeti inženjera iz vlade republike za svoju vladu.
+- KF u nemirnim republikama drži dio vojske, da ustanak ne zatekne prazan prostor.
+
+---
+
+**Povezano:** [Ekonomija](https://github.com/bagi002/ARMISKOP/wiki/Ekonomija-gradovi-i-pet-kasa) · [Diplomatija i mir](https://github.com/bagi002/ARMISKOP/wiki/Diplomatija-i-mirovni-sporazumi) · [Nacionalnosti](https://github.com/bagi002/ARMISKOP/wiki/Nacionalnosti-migracije-i-egzil)

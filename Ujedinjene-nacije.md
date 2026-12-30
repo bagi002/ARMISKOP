@@ -1,75 +1,98 @@
 # Ujedinjene nacije (UN)
 
-Ujedinjene nacije (UN) u ARMISKOP-u predstavljaju supranacionalni entitet (`is_un_entity = 1`, numeracija rezolucija od **`1000`**) sa sopstvenim trezorom, vojskom (`UN Force`), taksama, MMF kreditima, sankcijama, embargom, ratnim mandatima i mirovnim misijama.
+**Važno za igrača**
+- UN donosi rezolucije većinom glasova svih članica. **Veta nema.**
+- Prije glasanja pogledaj Pregled: piše šta bi usvajanje donijelo tvojoj državi.
+- Novčana kazna se plaća **svakog poteza** dok prekršaj traje, pa ga otkloni što prije.
+- UN može dati kredit, pomoć i vojsku. Za veću ulogu u svijetu isplati se redovno glasati.
+
+**Gdje je u igri:** ekran **UN** (tipka 7).
+
+| Kartica | Šta nalaziš |
+| --- | --- |
+| **Pregled** | Šta čeka tvoj glas i najnovije odluke |
+| **Skupština** | Članice, zahtjevi za prijem i hronologija |
+| **Rezolucije** | Glasanja, one na snazi, arhiva i novi predlog |
+| **Nadzor** | Ko krši koju obavezu |
+| **Trezor** | Prilivi, MMF krediti i UN vojska |
 
 ---
 
-## 1. Članstvo, egzil i glasanje
+## 1. Članstvo
 
-- **Automatski prijem:** ako UN ima **`≤ 2`** aktivne članice, zahtjev za prijem odobrava se odmah bez glasanja.
-- **Prestanak članstva:** dobrovoljni izlazak (`withdrawal`) ili izbacivanje (`expulsion` na osnovu usvojene `policy` rezolucije).
-- **Vlade u egzilu i ustanici:** blokirani su za članstvo i glasanje dok ne postignu **mir** **i** ne steknu **priznatu teritoriju** (`officials[i] === holders[i]`). Gubitak teritorije automatski povlači izbacivanje iz UN.
-- **Prag glasanja:** **`floor(brojČlanica / 2) + 1`** (prosta apsolutna većina aktivnih članica; glasovi `'yes'`, `'no'`, `'none'`). Predlagač automatski glasa `'yes'`.
-- **Nema veta:** UN **nema veto mehanizam** (veto postoji samo unutar konfederacije).
+- Zahtjev za prijem odobravaju članice glasanjem. Dok UN ima najviše 2 članice, prijem je automatski.
+- Članica može istupiti sama. Isključena može biti samo na osnovu važeće rezolucije.
+- Vlada u egzilu i ustanici ne mogu biti članovi dok nemaju mir i priznatu teritoriju. Članica koja izgubi svu teritoriju gubi i članstvo.
 
----
+## 2. Glasanje
 
-## 2. Životni ciklus rezolucija
-
-- **Vrste:** `new` (nova rezolucija), `amendment` (izmjena), `repeal` (ukidanje — bez odredbi; max `5` rezolucija koje mijenja/ukida).
-- **Statusi:** `pending`, `adopted`, `rejected` (+ flag `is_revoked`).
-- Rezolucija je aktivna (`isEnforced`) dok je usvojena, nije povučena i ima važeće pravilo, mjeru, mandat za aktivan rat ili mirovnu misiju.
+- Potrebna je većina **svih** članica: polovina, zaokružena naniže, plus jedan. Uz 10 članica to je 6 glasova.
+- Predlagač automatski glasa **za**.
+- Rok ne postoji. Glasanje se završava kad je većina postignuta, kad je više nije moguće postići ili kad svi glasaju.
+- Isti glas približava dvije države: +2 odnosa.
+- AI država glasa prema svom interesu, savezima i odnosu sa predlagačem. Globalnu taksu do 1% uglavnom podržava.
 
 ---
 
-## 3. Sedam trajnih pravila i sankcija
+## 3. Šta rezolucija može sadržati
 
-Vrste: **`restriction`** (odmah), **`limit`** (obaveza članice), **`sanction`** (aktivira se kad članica prekrši bilo koji `limit` te iste rezolucije).
+Rezolucija može biti **nova**, **izmjena** ranije ili **ukidanje**. Jedna može mijenjati do 5 ranijih.
 
-| Tip (`type`) | Vrsta | Opis |
+### Trajna pravila
+
+| Pravilo | Kako djeluje |
+| --- | --- |
+| **Embargo na market** | Zabrana svake kupovine naoružanja |
+| **Zabrana kategorija** | Zabrana kupovine izabranih vrsta |
+| **UN taksa** | Dio bruto prihoda svakog poteza; takse se sabiraju |
+| **Novčana kazna** | Fiksan iznos svakog poteza dok traje prekršaj |
+| **Najviše poena vojske** | Obaveza |
+| **Najviše teritorija** | Obaveza |
+| **Najviše komada po kategoriji** | Obaveza |
+
+- **Ograničenje** važi odmah, a **obaveza** je prag koji članica mora poštovati.
+- **Sankcija** se uključuje sama dok članica krši bilo koju obavezu iz iste rezolucije. Zato sankcija traži bar jednu obavezu.
+- Novčana kazna postoji samo kao sankcija.
+
+### Mjere
+
+| Mjera | Šta radi |
+| --- | --- |
+| **Obaveza ulaska u rat** | Države ulaze u rat na izabranoj strani; nije moguće u ustanku |
+| **Zabrana ulaska u rat** | Država ne smije ući u taj rat |
+| **Ekonomska pomoć** | Novac iz trezora u 1 do 40 rata |
+| **Embargo na trgovinu oružjem** | Nema prodaje ni kupovine oružja među državama |
+| **Finansijske sankcije** | Nema slanja ni primanja transfera i kredita |
+
+Rezolucija ima najviše 8 mjera, a jedna mjera obuhvata do 20 država.
+
+---
+
+## 4. Trezor i krediti
+
+- Trezor pune takse, kazne, dobrovoljne uplate i otplate kredita.
+- **MMF kredit** mogu dobiti samo članice, i to rezolucijom. Ako u trezoru nema dovoljno novca, kredit se ne isplaćuje.
+
+---
+
+## 5. UN vojska
+
+- Čine je 70% pješadijske i 30% mehanizovane jedinice. Uvijek postoje 3, uz još 2 po žarištu, najviše 12.
+- Kupuje, regrutuje i modernizuje iz trezora i čuva rezervu za 20 poteza.
+
+### Mandat u ratu
+
+| Mandat | Šta smije | Uslov |
 | --- | --- | --- |
-| `market_embargo` | `restriction` / `sanction` | Zabrana kupovine na vojnom marketu |
-| `category_embargo` | `restriction` / `sanction` | Zabrana kupovine konkretne kategorije naoružanja |
-| `un_tax` | `restriction` / `sanction` | Procenat (`0–100%`) na bruto prihod poteza (sabiraju se redovne i sankcijske takse) |
-| `budget_fine` | `sanction` | Jednokratna novčana kazna (naplaćuje se do raspoloživog budžeta) |
-| `army_points_limit` | `limit` | Maksimalan broj vojnih poena |
-| `territory_limit` | `limit` | Maksimalna teritorija |
-| `category_quantity_limit` | `limit` | Maksimalna količina oružja po kategoriji |
+| **Samo odbrana** | Drži liniju, bez napada | Jedini dozvoljen u ustanku |
+| **Samo povrat teritorije** | Oslobađa zvanične gradove strane koju podržava | Teška povreda protivnika |
+| **Puna podrška** | Napada protivnika | Teška povreda protivnika |
+
+Teška povreda je prekršen pakt ili savez, ili prekoračen limit iz rezolucije. UN nikad ne podržava matičnu državu u ratu za nezavisnost.
+
+### Mirovna misija
+Članice šalju bataljone na **1 do 60 poteza** (uobičajeno 12). Po isteku se vraćaju kući. Ako njihove vojske više nema, vode se kao izgubljeni.
 
 ---
 
-## 4. Mjere, embargo, trezor i MMF krediti
-
-- **5 tipova mjera** (max `8` po rezoluciji, `20` država):
-  1. `war_entry` — obaveza ulaska u rat (strana `A` / `B`; zabranjeno u ustancima)
-  2. `economic_aid` — rate pomoći iz UN trezora (`1–40` rata)
-  3. `war_neutrality` — zabrana ulaska u rat (`un_war_entry_banned`)
-  4. `arms_trade_embargo` — blokira prodaju oružja (3. strani ili državi) i vojnu pomoć u ratu za nezavisnost
-  5. `financial_sanctions` — zabrana transfera budžeta
-- **UN trezor i UN vojska (`UN Force`):** puni se taksama, kaznama, dobrovoljnim uplatama i otplatama MMF kredita. AI general UN vojske troši `15%` na kupovinu (uz rezervu za `20` poteza), `10%` regrutacija i `10%` modernizacija.
-- **MMF krediti:** samo za aktivne članice UN; odobravaju se rezolucijom. Ako trezor nema dovoljno glavnice, kredit postaje `unfunded`.
-
----
-
-## 5. Ratni mandati i mirovne misije
-
-- **3 režima ratnog mandata:**
-  1. **`defend_only`** (Samo odbrana — tampon zona; jedini dozvoljen u ustancima!)
-  2. **`restore_territory`** (Samo povrat zvanične teritorije; traži tešku povredu protivnika)
-  3. **`full_support`** (Puna podrška i napad; traži tešku povredu protivnika)
-- **Zabrana:** UN **nikada** ne staje na stranu matične države u ratu za nezavisnost.
-- **Mirovne misije:** trajanje **`1–60` poteza** (default **`12`**). Članice šalju bataljon (`unit`) u UN vojsku na zadati rok; po isteku ili ukidanju rezolucije kontingent se automatski vraća (ili dobija status `lost` ako je matična vojska nestala).
-
----
-
-## 6. AI ponašanje u UN
-
-- AI ministar spoljnih poslova glasa na osnovu pravila: kršenje pravila UN (`no`), sopstvena rezolucija (`yes`), ukidanje nelegalnog mandata (`yes`), udar na nas/saveznika (`no`), pomoć nama (`yes`), pomoć neprijatelju (`no`), globalna taksa `≤ 1%` (`yes`), odnos sa predlagačem (default prag `+20` za / `-20` protiv).
-- Redoslijed predloga (max `1` pending po državi): `repeal` → `warMandate` → `sanctions` → `embargo` → `peacekeeping` → `neutralWarMandate` → `imfBundle` → `unTax` (`0.5–2%`).
-
----
-
-## Povezane stranice
-- [[Diplomatija-i-mirovni-sporazumi|Diplomatija i mirovni sporazumi]]
-- [[Ekonomija-gradovi-i-pet-kasa|Ekonomija, gradovi i pet kasa]]
-- [[Vojni-market-i-kompanije|Vojni market i kompanije]]
+**Povezano:** [Diplomatija i mir](https://github.com/bagi002/ARMISKOP/wiki/Diplomatija-i-mirovni-sporazumi) · [Vojni market](https://github.com/bagi002/ARMISKOP/wiki/Vojni-market-i-kompanije) · [Ekonomija](https://github.com/bagi002/ARMISKOP/wiki/Ekonomija-gradovi-i-pet-kasa)

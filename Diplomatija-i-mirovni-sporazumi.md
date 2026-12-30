@@ -1,69 +1,121 @@
 # Diplomatija i mirovni sporazumi
 
-Diplomatija upravlja **odnosima**, **javnom reputacijom**, **sporazumima**, **ultimatumima**, **ambasadama** i **ujedinjenjem država**, dok mirovni sistem omogućava pregovore u rundama i **12 vrsta mirovnih klauzula**.
+**Važno za igrača**
+- Odnos sam blijedi ka nuli, 5% po potezu. Sporazum ga drži visokim.
+- Prekršen pakt ne ljuti samo tu državu: gubiš odnos sa **svim** državama i 25 reputacije.
+- Niska reputacija poskupljuje i kupovinu oružja, jer kompanije vide rizičnog kupca.
+- Najsigurnija odbrana malog budžeta je savez sa jačim susjedom.
+- Za mir ne moraš izgubiti: prekid vatre i razmjena teritorije dogovaraju se u pregovorima.
+
+**Gdje je u igri:** Država → **Odnosi** za tvoje odnose. Svijet → **Odnosi i sporazumi** pokazuje javne odnose među drugim državama.
 
 ---
 
-## 1. Odnosi i javna reputacija
+## 1. Ekran Odnosi
 
-- **Skala odnosa:** **`-100` do `+100`** (susjedi kreću od **`-10`**). Svakog poteza odnos blijedi **`5%`** ka nuli (ispod `0.5` vraća se na `0`).
-- **5 nivoa:** `≥ 50` **Prijateljski** · `≥ 15` **Dobri** · `-15..14` **Neutralni** · `-50..-16` **Hladni** · `< -50` **Neprijateljski**.
+Kartice su **Države**, **Konfederacija** (ako postoji), **Pregovori** i **Arhiva**. Klik na državu otvara njen dosije:
 
-| Događaj | Promjena odnosa |
+| Dio dosijea | Šta nalaziš |
 | --- | --- |
-| Otplaćen kredit / bankrot kredita | **`+5`** / **`-20`** |
-| Isto glasanje u UN / UN sankcija | **`+2`** / **`-15`** |
-| Objava rata / potpisan mir | **`-60`** / **`+20`** |
-| Ultimatum odbijen (povod za rat `12` pot.) / prihvaćen | **`-25`** / **`-10`** |
-| Okupiran grad po potezu | **`-2`** |
-| Odbijen poziv saveznika u rat | **`-40`** |
-| Kršenje pakta/saveza (sa SVIM državama!) | **`-5`** |
-| Nepovratni grant | **`+5` do `+15`** (pun na `20%` budžeta) |
-| Sporni gradovi ustaničkih država | **`-2`** po gradu (max `-4`/potez) |
-
-- **Javna reputacija (`0–100`, start `70`):** kršenje sporazuma **`-25`**, odbijen poziv saveznika **`-15`**, ispunjen ugovor **`+2`**. Niska reputacija povećava rizik kupca na vojnom marketu.
+| **Odnos** | Vrijednost, iz čega nastaje i procjena kuda ide |
+| **Sporazumi** | Važeći sporazumi i oni koje možeš ponuditi |
+| **Ambasada** | Tvoja kod njih i njihova kod tebe |
+| **Sunarodnici** | Tvoja nacija u toj državi |
+| **Istorija** | Prošli događaji i završeni pregovori |
 
 ---
 
-## 2. Sporazumi, ultimatumi i ambasade
+## 2. Odnosi
 
-| Sporazum | Trajanje | Efekat po potezu / posebnost |
+Skala je od **−100 do +100**. Susjedi kreću od −10.
+
+| Odnos | Naziv |
+| --- | --- |
+| 50 i više | Prijateljski |
+| 15 do 49 | Dobri |
+| −15 do 14 | Neutralni |
+| −50 do −16 | Hladni |
+| ispod −50 | Neprijateljski |
+
+| Događaj | Promjena |
+| --- | --- |
+| Potpisan mir | +20 |
+| Bespovratna pomoć | +5 do +15 (najviše za iznos od 20% njihovog budžeta) |
+| Otplaćen kredit | +5 |
+| Isti glas u UN-u | +2 |
+| Tvoja okupacija njihovog grada, po potezu | −2 |
+| Prekršen pakt ili savez, sa svim državama | −5 |
+| Prihvaćen ultimatum | −10 |
+| UN sankcija | −15 |
+| Neplaćen kredit | −20 |
+| Odbijen ultimatum | −25 |
+| Odbijen poziv saveznika u rat | −40 |
+| Objava rata | −60 |
+
+**Reputacija** je javna, od 0 do 100, a počinje od 70. Prekršen sporazum je smanjuje za 25, odbijen poziv saveznika za 15, a ispunjen ugovor podiže za 2.
+
+---
+
+## 3. Sporazumi
+
+| Sporazum | Trajanje | Šta donosi |
 | --- | --- | --- |
-| **Pakt o nenapadanju** (`non_aggression`) | `8–40` poteza | **`+1`** odnos/potez; blokira objavu rata i bitke |
-| **Pravo prolaza** (`passage`) | `4–40` poteza | **`+1`** odnos/potez (`mutual`, `to_sender`, `to_receiver`) |
-| **Savez** (`alliance`) | bez roka | **`+2`** odnos/potez; obostrano pravo prolaza; najava raskida **`2` poteza** |
-| **Trgovinski sporazum** (`trade`) | `8–40` poteza | **`+1`** odnos/potez; **`5%` popusta** na nabavku i trgovinu |
+| **Pakt o nenapadanju** | 8–40 poteza | +1 odnosa po potezu, nema objave rata |
+| **Pravo prolaza** | 4–40 poteza | +1 odnosa po potezu, u jednom ili oba smjera |
+| **Trgovinski sporazum** | 8–40 poteza | +1 odnosa po potezu i 5% popusta na nabavku i trgovinu |
+| **Savez** | bez roka | +2 odnosa po potezu, prolaz u oba smjera, zajednička odbrana |
 
-- **Rokovi ponuda:** diplomatska ponuda traje **`2` poteza**; poziv saveznika u rat traje **`1` potez**.
-- **Ultimatumi:** rok **`1–2` poteza** (max `400` znakova). Zahtjevi: `cells` (`1–40` graničnih ćelija), `city` (ne može glavni grad), `money` (iznos iz budžeta), `leave_alliance`.
-- **Ambasade i diplomate:** nivo **`1–5`**, cijena nivoa `L` je **`15.000 × L EUR`** (`15k / 30k / 45k / 60k / 75k`). Kapacitet diplomata = nivo ambasade; efekat diplomate je `1.5` do `3.0` (`50%` u prvom potezu uhodavanja).
+- Ponuda važi **2 poteza**, a poziv saveznika u rat **1 potez**.
+- Raskid saveza se najavljuje 2 poteza unaprijed.
+
+### Ultimatum
+Tražiš do 40 graničnih polja, grad koji nije glavni, novac ili izlazak iz saveza. Rok je 1 ili 2 poteza. Ako ga odbiju, **12 poteza** imaš povod za rat.
+
+### Ambasade
+- Imaju 5 nivoa. Sljedeći nivo košta 15.000 EUR puta taj nivo, na primjer 45.000 EUR za treći.
+- Svaki nivo daje mjesto za jednog diplomatu. Diplomata popravlja odnos za 1,5 do 3 poena po potezu, zavisno od nivoa i perka.
+- Veća ambasada pojačava svakog diplomatu, na petom nivou dvostruko. Prvog poteza diplomata radi upola snage.
 
 ---
 
-## 3. Mirovni pregovori i čarobnjak mira
+## 4. Mir
 
-- **Pregovori u rundama:** do **`6` rundi** (`open`, `accepted`, `rejected`, `withdrawn`, `failed`, `stale`). Odgovaraju svi ostali potpisnici i države koje izlaze iz rata (uklj. AI). AI kontra-ponuda često nudi **prekid vatre na `12` mjeseci**.
-- **Čarobnjak mira (5 koraka):** `Osnovno` → `Strane` → `Teritorija` → `Odredbe` → `Pregled`.
-- **Teritorijalni principi:** `exchange` (razmjena), `uti_possidetis` (zadrži okupirano), `status_quo_ante` (vrati sve), `manual` (ručno).
-- **Četka na mapi mira:** veličine `0` (`1` ćelija), `1` (`7`), `2` (`19`), `3` (`37` ćelija); maksimum prenosa **`2.000` ćelija** bez enklava.
+Predlog mira ima pet koraka: **Osnovno → Strane → Teritorija → Odredbe → Pregled**. Pregovori imaju najviše **6 krugova**. Moraju odgovoriti svi potpisnici i sve države koje izlaze iz rata. AI često kontrira prekidom vatre na 12 mjeseci.
 
-### Katalog od 12 mirovnih klauzula
-| Grupa | Klauzule | Limiti |
+### Teritorija
+
+| Izbor | Rezultat |
+| --- | --- |
+| **Razgraničenje razmjenom** | Strane vraćaju isti broj km²; ona koja je zauzela više zadržava razliku |
+| **Zadržavanje osvojenog** | Svako dobija ono što drži |
+| **Povratak okupiranog** | Sve se vraća zvaničnoj državi, zajedno sa gradovima |
+| **Ručno razgraničenje** | Sam dijeliš zone na mapi, četkom od 1 do 37 polja |
+
+Jednim mirom se prenosi najviše **2.000 polja**, i to bez odsječenih dijelova.
+
+### Odredbe
+
+| Odredba | Šta znači | Granice |
 | --- | --- | --- |
-| **Teritorija** | `territory_transfer`, `territory_restoration` (max 1), `state_restoration` (obnova države), `demilitarized_zone` (DMZ) | `1–2.000` ćelija; `3–240` mj. |
-| **Finansije** | `reparation` (rate), `lump_sum_payment` (odmah), `income_tribute` (danak iz prihoda) | `1–120` rata; danak `1–50%` |
-| **Vojska** | `disarmament` (jednokratno oduzimanje %), `arms_limitation` (limit kupovine) | `1–100%`; limit do `1.000.000` |
-| **Bezbjednost** | `non_aggression` (pakt) | `3–240` mj. |
-| **Politika** | `confederation_withdrawal` (istupanje iz KF), `confederation_territory_assign` (raspodjela federalne teritorije) | — |
+| **Korekcija teritorije** | Prenos izabranih polja | do 2.000 polja |
+| **Poništi sve teritorijalne promjene** | Vraćanje na stanje prije rata | jednom u sporazumu |
+| **Obnova države bez teritorije** | Vlada u egzilu dobija zemlju | – |
+| **Demilitarizovana zona** | Pojas bez vojske | 3–240 mjeseci |
+| **Reparacija u ratama** | Plaćanje na rate | 1–120 rata |
+| **Jednokratna isplata** | Novac odmah | – |
+| **Danak iz prihoda** | Dio prihoda svakog poteza | 1–50% |
+| **Razoružanje** | Jednokratno oduzimanje oružja | 1–100% |
+| **Ograničenje naoružanja** | Najveća količina po vrsti | 3–240 mjeseci |
+| **Pakt o nenapadanju** | Rat nije moguć do isteka | 3–240 mjeseci |
+| **Istupanje iz konfederacije** | Republika postaje nezavisna | – |
+| **Raspodjela federalne teritorije** | Dijeli zemlju konfederacije | – |
 
-### Specijalni mirovni režimi
-- **Rat za nezavisnost:** pregovaraju **samo** KF i otcijepljena republika; ishodi su `reintegration` ili `independence`.
-- **Rješenje ustanka:** AI KF nudi posredovanje (`uti_possidetis`) svakih **`4` poteza**. Ako je ustanak legitiman (drži grad, postoji `≥ 12` mj., ne gubi rat) i rat traje **`≥ 36` mj.**, KF nudi mir + prijem ustanika u KF.
+> **Savjet.** AI lakše prihvata mir kad gubi teritoriju ili ne može nastaviti rat. Ako odbije, probaj blaži predlog u sljedećem krugu, umjesto da odustaneš.
+
+### Posebni slučajevi
+- **Rat za nezavisnost:** pregovaraju samo konfederacija i republika. Ishod je povratak ili nezavisnost.
+- **Ustanak u konfederaciji:** ako rat traje bar 3 godine, a ustanici drže grad, postoje bar godinu dana i ne gube, KF im može ponuditi mir i ulazak u konfederaciju.
 
 ---
 
-## Povezane stranice
-- [[Ujedinjene-nacije|Ujedinjene nacije (UN)]]
-- [[Konfederacija-i-otcjepljenje|Konfederacija i otcjepljenje]]
-- [[Nacionalnosti-migracije-i-egzil|Nacionalnosti, migracije i egzil]]
-- [[Kretanje-magla-rata-i-bitke|Kretanje, magla rata i bitke]]
+**Povezano:** [Ujedinjene nacije](https://github.com/bagi002/ARMISKOP/wiki/Ujedinjene-nacije) · [Konfederacija](https://github.com/bagi002/ARMISKOP/wiki/Konfederacija-i-otcjepljenje) · [Kretanje i bitke](https://github.com/bagi002/ARMISKOP/wiki/Kretanje-magla-rata-i-bitke)

@@ -1,70 +1,111 @@
 # Vojni market i kompanije
 
-Tržište naoružanja pokreće **7 autonomnih odbrambenih AI kompanija** sa sopstvenim budžetima, kapacitetima, tehnološkim nivoom, životnim ciklusom proizvoda, cjenovnom politikom, pregovorima i tenderima.
+**Važno za igrača**
+- Oružje prave **sedam kompanija**. Svaka ima svoju glavnu i sporednu vrstu.
+- Ako roba postoji na stanju, kupi odmah. Ako ne, pregovaraj o ugovoru ili raspiši tender.
+- Redovno plaćanje podiže klasu rizika, pa dobijaš manji avans, više rata i duži rok.
+- Tender sa previsokim uslovima ostaje bez ponuda. Uporedi ih sa tabelom granica u igri.
+- Rasprodaja starih modela je dobar način da jeftino naoružaš veliku vojsku.
+
+**Gdje je u igri:** **Vojni market** (Ponude, U toku, Pregled, Statistika, Arhiva). O samim kompanijama čitaš u Svijet → **Kompanije**.
 
 ---
 
-## 1. Sedam stalnih kompanija
+## 1. Kako kupiti
 
-| Kod | Naziv | Blok | Primarna / sekundarna kategorija | Profil |
+1. Izaberi model i upiši **količinu**. **Sve sa stanja** uzima sve slobodne komade, a **Najviše** dodaje i ono što kompanija još može proizvesti.
+2. Izaberi vojsku koja plaća i prima oružje.
+3. Pogledaj varijante. Razlikuju se po cijeni, avansu, roku i broju rata.
+4. Prihvati ili pošalji kontraponudu. Pregovor ima najviše **3 kruga**, a u jednom krugu mijenjaš jedan uslov.
+
+Ponude važe 1 potez. Sve što traje stoji na kartici **U toku**.
+
+- Otkazan ugovor košta **10%** vrijednosti, a raskinut zbog neplaćanja **20%**.
+- Država u ratu sa manje od 1.000 pušaka ima prednost u proizvodnji dok ne dođe do te količine.
+
+### Klasa rizika
+Kompanije ocjenjuju kupca po pouzdanosti i po tome koliko obaveza ima u odnosu na novac.
+
+| Klasa | Pouzdanost | Avans | Najviše rata | Najduži rok |
 | --- | --- | --- | --- | --- |
-| `C01` | **Atlas** | `eastern` | `tanks` / `armored_vehicles` | `tank_leader` |
-| `C02` | **Vektor** | `european` | `armored_vehicles` / `small_arms` | `value_leader` |
-| `C03` | **Meridian** | `western` | `artillery` / `pvo` | `reliable_partner` |
-| `C04` | **Orion** | `eastern` | `artillery` / `small_arms` | `fast_growth` |
-| `C05` | **Polaris** | `western` | `aircraft` / `helicopters` | `aircraft_leader` |
-| `C06` | **Titan** | `european` | `helicopters` / `aircraft` | `air_value` |
-| `C07` | **Zenith** | `eastern` | `pvo` / `artillery` | `air_defense_leader` |
+| **A** | bar 90% | 30% | 4 | 12 poteza |
+| **B** | bar 80% | +10 poena | 3 | 8 poteza |
+| **C** | bar 65% | +20 poena | 2 | 4 poteza |
+| **D** | ispod 65% | 100% | – | 2 poteza |
 
-*(Na početku simulacije `C02 Vektor` i `C04 Orion` proizvode puške `small_arms`.)*
+UN uvijek ima klasu A.
 
 ---
 
-## 2. Proizvodnja, tehnologija i životni ciklus
+## 2. Tender
 
-- **Standardni moduli:** `small_arms: 1200`, `armored_vehicles: 24`, `artillery: 16`, `tanks: 12`, `pvo: 8`, `helicopters: 6`, `aircraft: 4`.
-- **Troškovi:** materijal `45%` + rad `25%` referentne osnovice; održavanje aktivne linije `2%` (neaktivna `0.5%`, konzervirana `0.2%`), skladištenje `0.5%`.
-- **Kriva učenja:** `+3%` po udvostručenju proizvodnje (zadržava `70%` pri prelazu na novu verziju).
-- **Životni ciklus proizvoda:** `development` → `trial` → `growth` → `maturity` → `decline` → `clearance` → `archived`.
-- **Tehnološki projekti** (max `2` paralelno): `upgrade` (`2` pot.), `family` (`4` pot.), `economy/specialized` (`1` pot.), `category` (`4` pot.). Portfolio limit: `8` aktivnih proizvoda.
-- **Tehnologija opada** za `0.01`/potez poslije `8` poteza mirovanja.
+Zadaješ vrstu, količinu i najmanje osobine, a kompanije šalju ponude. Redoslijed ponuda zavisi od:
 
----
+| Cijena | Brzina | Kvalitet | Avans |
+| --- | --- | --- | --- |
+| 55% | 20% | 15% | 10% |
 
-## 3. Cijene, pregovori i klase rizika kupca
+Ocjena se množi dijelom tražene količine koju ponuda pokriva.
 
-- **Granice korekcije cijene:** tržište `±10%`, ugovor `±10%`, ukupno `−15%` do `+15%` (tvrdi pod `−19%`, plafon `+30%`, korak `0.02`/potez). AI kompanija samostalno učenjem ne prelazi **`15%`** marže.
-- **Signali cijene:** rasprodaja (`-10%`), uspavana likvidacija (`-12%`), višak zalihe (`-3%` do `-10%`), trajna rasprodatost (`+10%`), konkurencija, trošak i zastarjelost.
-- **Pregovori o ugovoru:** do **`3` runde**; kontraponuda mijenja tačno 1 parametar (`quantity`, `advanceShare`, `deliveryByTurn`, `requestedDiscount`, `scheduleKind`). Otkazivanje ugovora: penal kupca `10%` (neplaćanje `20%`).
-- **Hitno naoružavanje (`warSupply`):** država u ratu sa `< 1.000` pušaka dobija prioritet proizvodnje do te količine.
-- **Klase rizika kupca (UN uvijek garantovano klasa `A`):**
+### Koliko smiješ tražiti
+Uz uslove stoji tabela granica:
+- **Najviše moguće u igri:** preko toga uslov se odbija.
+- **Granica bez doplate:** preko nje cijena brzo raste.
+- **Kompanije sada mogu razviti:** šta je dostižno današnjom tehnologijom.
+- **Najjači model na tržištu:** šta već postoji.
 
-| Klasa | Min. pouzdanost | Max pokriće | Dodatni avans | Max rata | Max rok |
-| --- | --- | --- | --- | --- | --- |
-| **`A`** | `≥ 0.90` | `≤ 0.50` | standard (`30%`) | `4` | `12` poteza |
-| **`B`** | `≥ 0.80` | `≤ 0.80` | `+10 p.p.` | `3` | `8` poteza |
-| **`C`** | `≥ 0.65` | `≤ 1.00` | `+20 p.p.` | `2` | `4` poteza |
-| **`D`** | `< 0.65` | — | **`100%` avans** | `0` | `2` poteza |
+### Poseban model
+Ako nijedan model ne ispunjava uslove, kompanija može ponuditi razvoj posebnog.
 
----
-
-## 4. Tenderi
-
-- Bodovanje ponuda: **Cijena `55%`** · **Brzina `20%`** · **Kvalitet `15%`** · **Avans `10%`**, pomnoženo sa pokrićem tražene količine (`min(1, ponuđeno / traženo)`).
-- Moguće je zadati minimalne uslove (`minAttack`, `minDefense`, `minHealth`, `minPoints`).
-- Kompanija bez linije u kategoriji može poslati **razvojnu ponudu** (`+20%` premije, minimalni avans `30%` troška ulaza).
+- Razvoj traje **3 do 5 poteza**, a prvo stiže probna serija od 10% količine.
+- Cijena je osnovna cijena uvećana za 20% i za polovinu troška razvoja.
+- Avans pokriva bar 30% troška razvoja, a najviše 60% vrijednosti ugovora.
+- Ako ponude nema, igra piše koja kompanija je odbila i zašto.
 
 ---
 
-## 5. Tri izvora ograničenja nabavke
+## 3. Kompanije
 
-1. **Konfederacija:** limiti količine po tipu naoružanja za republiku (postojeće oružje ostaje, novi priliv je blokiran).
-2. **Mirovni sporazum:** gornji limit (`arms_limitation`) po kategoriji do isteka roka.
-3. **UN embargo i rezolucije:** `market_embargo`, `category_embargo`, `arms_trade_embargo` (blokira i prodaju oružja i pomoć) te `category_quantity_limit` (važi najstrožiji limit).
+| Kompanija | Glavna vrsta | Sporedna vrsta | Po čemu je poznata |
+| --- | --- | --- | --- |
+| **Atlas** | Tenkovi | Oklopna vozila | Vodeći tenkovi |
+| **Vektor** | Oklopna vozila | Puške | Dobra vrijednost za novac |
+| **Meridian** | Artiljerija | PVO, a razvija i tenkove | Pouzdan partner |
+| **Orion** | Artiljerija | Puške | Brz rast |
+| **Polaris** | Avioni | Helikopteri | Vodeći avioni |
+| **Titan** | Helikopteri | Avioni | Povoljna avijacija |
+| **Zenith** | PVO | Artiljerija | Vodeća PVO |
+
+- Svaka vrsta ima bar dva proizvođača, pa jedna kompanija ne može sama držati cijenu.
+- Kompanija ne napušta glavnu vrstu. Kad joj loše ide, zarađuje kroz **Izvoz i remont**.
+- Stranica kompanije pokazuje ponudu, poslovanje i šta je **U razvoju**, pa možeš sačekati novi model.
+
+### Modeli kroz vrijeme
+- Vodeći proizvođač tenkova, aviona ili PVO predstavlja novi model otprilike na 8 poteza, a ostali na 12.
+- Modeli prate istorijsku godinu pojave. Kompanija sa vrlo visokim znanjem može je preteći za najviše 5 godina.
+- Kompanija istovremeno vodi najviše 2 projekta i ima do 8 aktivnih proizvoda.
+- **Premijum model** prelazi uobičajene granice, ali traži visoko znanje i mnogo košta.
 
 ---
 
-## Povezane stranice
-- [[Vojska-hijerarhija-i-naoruzanje|Vojska, hijerarhija i naoružanje]]
-- [[Konfederacija-i-otcjepljenje|Konfederacija i otcjepljenje]]
-- [[Ujedinjene-nacije|Ujedinjene nacije (UN)]]
+## 4. Cijene
+
+- Cijena se mijenja prema tržištu i ugovoru, za svako najviše 10%, a ukupno od **−15% do +15%**. U posebnim slučajevima može ići od −19% do +30%.
+- Snižavaju je višak zalihe i starost modela, a podižu trajna rasprodatost i trošak izrade.
+- Kompanija uči: veća proizvodnja jedne linije pojeftinjuje izradu.
+- **Rasprodaja** povučenog modela počinje sa 10% popusta i raste 4 poena po potezu, do 40%. Neprodat ostatak poslije 8 poteza ide u izvoz, pa ne čekaj predugo.
+
+---
+
+## 5. Šta može ograničiti kupovinu
+
+1. **Konfederacija:** limiti republike po vrsti oružja.
+2. **Mirovni sporazum:** Ograničenje naoružanja do isteka roka.
+3. **UN:** embargo na sve ili na jednu vrstu, i najveća dozvoljena količina. Važi najstroži limit.
+4. **Novac:** budžet vojske mora pokriti cijenu i sljedeći obračun.
+
+Uz zaključanu kupovinu uvijek piše koji razlog važi.
+
+---
+
+**Povezano:** [Vojska i naoružanje](https://github.com/bagi002/ARMISKOP/wiki/Vojska-hijerarhija-i-naoruzanje) · [Ujedinjene nacije](https://github.com/bagi002/ARMISKOP/wiki/Ujedinjene-nacije) · [Konfederacija](https://github.com/bagi002/ARMISKOP/wiki/Konfederacija-i-otcjepljenje)

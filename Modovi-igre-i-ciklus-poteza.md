@@ -1,78 +1,88 @@
 # Modovi igre i ciklus poteza
 
-ARMISKOP podržava četiri režima rada, pri čemu su dva aktivna za nove partije, a dva pauzirana (postojeće sačuvane partije ostaju igrive).
+**Važno za igrača**
+- Nova partija može biti **Samostalna** ili **Mrežna**. GM modovi su pauzirani, a stare GM partije se i dalje otvaraju.
+- Jedan potez je **3 mjeseca**; četiri poteza su godina.
+- Sve što zadaš izvršava se tek u obračunu: prvo bitke i kretanje, pa novac, pa odluke ostalih država.
+- Naredba koju general izda poslije obračuna izvršava se u **sljedećem** potezu.
 
-## 1. Pregled modova igre
-
-| Mod (`key`) | Naziv u UI | Igrači | Sjedišta | AI bez igrača | Magla rata | Profil menija | Status za nove partije |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `single_player` | **Samostalna igra** | 1 | Da (max 1 država) | Da | Da | `play` | **Aktivan (Beta)** |
-| `multiplayer` | **Mrežna igra** | 2–8 | Da | Da | Da | `play` | **Aktivan (Beta)** |
-| `gm` | **GM** | 1 (0 sjedišta) | Ne (`gmTools: all`) | Ne | Ne | `full` | Pauziran („Uskoro“) |
-| `gm_multiplayer` | **GM multiplayer** | 2–8 | Da (svaka država ima igrača) | Ne | Ne | `full` | Pauziran („Uskoro“) |
-
-- **Legacy aliasi:** stari `single` automatski se mapira na `gm`, a stara `multiplayer` partija je migrirana na `gm_multiplayer`.
-- **Dodjela država i konfederacija:** u SP/MP isti igrač ne može istovremeno voditi i konfederaciju (KF) i neku njenu republiku. Ako igrač vodi KF, republikama upravlja AI (igrač može jednom preuzeti AI republiku, pri čemu KF prelazi pod AI kontrolu).
-- **Profil menija:** `play` koristi pet stalnih ulaza gornje trake (`Središte`, `Mapa`, `Država`, `Vojska`, `Svijet`); `full` (GM) otvara puni skup registara uključujući `Fabrike` i `Kompanije`.
+**Gdje je u igri:** Glavni meni → Nova igra ili Učitaj partiju. Dugme poteza je krajnje desno u gornjoj traci.
 
 ---
 
-## 2. Multiplayer sjedišta, čekaonica i predlozi
+## 1. Modovi igre
 
-- **Sjedišta bez naloga:** svaki pregledač dobija nasumični `clientId`, šalje heartbeat svakih **4 s**, a sjedište ističe poslije **30 s** neaktivnosti (`free` / `mine` / `busy`).
-- **Čekaonica:** aktivira se kada partija koristi sjedišta i ima više od 1 igrača (`players.length > 1`). Partija kreće tek kada su sva sjedišta zauzeta od strane različitih klijenata.
-- **Spremnost za potez:** obračun se pokreće kada svi aktivni igrači kliknu **„Spreman za potez“** (posmatrači bez države automatski se računaju kao spremni). Parametar `expectedTurnNumber` štiti od duplog obračuna.
-- **Zajednički predlozi za saglasnost:**
-  - `budget_transfer` (transfer budžeta),
-  - `war_participants` (ulazak/izmjena učesnika u ratu),
-  - `peace_agreement` (potpisivanje mirovnog sporazuma).
-  - Izvršavaju se tek kada pristanu svi obavezni igrači i obavezne AI države (AI odgovara u obračunu poteza).
+| Mod | Igrači | Ko vodi ostale države | Magla rata | Nove partije |
+| --- | --- | --- | --- | --- |
+| **Samostalna igra** | 1 | Njihove vlade (AI) | Da | Da (Beta) |
+| **Mrežna igra** | 2–8 na istoj mreži | Njihove vlade (AI) | Da | Da (Beta) |
+| **GM** | 1, vodi sve države | Niko | Ne | Uskoro |
+| **GM multiplayer** | 2–8, dijele sve države | Niko | Ne | Uskoro |
 
----
+- Možeš voditi običnu državu, republiku ili cijelu konfederaciju, ali ne konfederaciju i njenu republiku istovremeno. Kad vodiš konfederaciju, republike vode njihove vlade.
+- Igrač konfederacije može **jednom u partiji** preuzeti republiku koju vodi AI. Konfederaciju tada preuzima AI. Radnja je na Pregledu države, u sklopljenom redu **Preuzmi republiku**, i traži potvrdu.
+- Ako konfederacija ostane na jednoj članici, nastavljaš kao ta članica. Poslije mirnog raspuštanja vodiš pravnog nasljednika i imaš 4 poteza da jednom izabereš drugu bivšu republiku.
 
-## 3. Kalendar i vrijeme u igri
+## 2. Mrežna igra
 
-- **Početna godina:** cijeli broj između `1` i `2500` (zavisi od scenarija).
-- **Početno stanje partije:** `turn_number = 0`, `current_month = 1`, `current_year = startYear`.
-- **Trajanje poteza:** **3 mjeseca** po potezu (**4 poteza = 1 godina**).
+1. Jedan računar pokreće igru, a ostali otvaraju njegovu adresu na istoj mreži.
+2. Svako bira svog igrača. Izbor se pamti na tom računaru; mijenja se u **Pauza → Promijeni igrača**. Lozinke nema.
+3. Partija kreće kad su sva mjesta zauzeta. Mjesto se oslobađa poslije **30 sekundi** bez veze.
+4. Potez se obračunava kad svi označe **Spreman za potez**. Dok se čeka, spremnost možeš povući.
 
----
+Radnja koja obavezuje drugog igrača postaje **predlog** i izvršava se tek kad on pristane: kredit, mirovni sporazum i dodavanje njegove države kao saveznika u rat. Predlozi su na Središtu.
 
-## 4. Redoslijed obračuna poteza
+## 3. Ekrani igre
 
-Kada se pokrene sljedeći potez, server zaključava simulaciju i izvršava obradu u dva velika dijela:
+| Ulaz | Šta je unutra |
+| --- | --- |
+| **Središte** | Za ovaj potez, Šta se promijenilo kod mene, Stanje države, mala karta |
+| **Mapa** | Teritorija, jedinice, naredbe i prikaz poteza |
+| **Država** | Pregled, Narod, Ekonomija, Vlada, Odnosi, Teritorija |
+| **Vojska** | Vojske, Ratovi i bitke, Nabavka, Odbrana |
+| **Svijet** | Države, Gradovi, Fabrike, Kompanije, Univerziteti, Inženjeri, Odnosi i sporazumi, UN, Statistika, Hronika |
 
-### A. Osnovna transakcija baze (deterministički obračun)
-1. Istek starih odluka na čekanju (`expirePendingDecisions`), odgovori na zahtjeve za prava republika, snimci statistike i industrije.
-2. **Bitke** (`resolveSimulationBattleTurn`) — rješavanje aktivnih rundi (u GM modu traži ručno odobrenje modalom; u SP/MP primjenjuju se podrazumijevani predlozi).
-3. **Kretanje jedinica** (`applyMovementTurn`) — **12 koraka** po potezu, zona kontrole, pad gradova, bitke susreta i gašenje džepova.
-4. **Predaja federalne teritorije** (`applyFederalHandover`), obrada teritorijalnih poraza i ažuriranje UN statusa vlada u egzilu.
-5. **Diplomatija** (`applyDiplomacyTurn`) — istek sporazuma, ultimatuma, poziva u rat, blijeđenje i promjene odnosa.
-6. **Sinkronizacija kasa i minimuma** (`syncSimulationPots` → `correctSimulationBudgetShares`).
-7. **Budžeti i obaveze** — sinhronizacija gradova → bruto prihod → prihod od teritorije → doprinosi KF → rate kredita → ratne reparacije → danak → UN taksa → otplata MMF kredita → UN ekonomska pomoć.
-8. **Ekonomija i ministri razvoja** — ministri industrije, infrastrukture i obrazovanja ulažu poslije priliva, a prije pada XP-a i održavanja univerziteta.
-9. **Obrazovanje** — diplomci, zapošljavanje, promjene posla i migracije inženjera.
-10. **Spremnost vojski, plate, održavanje i baze** — naplata plata, održavanja naoružanja i vazduhoplovnih baza + degradacija (starenje oružja, pad infrastrukture/XP-a).
-11. **Pomjeranje kalendara** (`+3` mjeseca, `turn_number + 1`) i krug nabavke AI kompanija.
+### Spisak „Za ovaj potez“
+- **Ističe sada:** propada na kraju ovog poteza. Igra te na to upozori prije obračuna, sa najviše 5 stavki.
+- **Čeka odluku:** ima rok kasnije ili ga nema.
+- **Može bolje:** najviše 3 savjeta, na primjer novac koji stoji, nezaposlenost od 15% ili bar 5 slobodnih inženjera. Sakriven savjet se vraća poslije 5 poteza ili ako se stanje pogorša.
 
-### B. AI faze poslije commit-a
-Svaka faza je izolovana kako greška jedne ne bi zaustavila cijeli potez (ako se potez prekine, `catchUpAiTurnPhases` dovršava ostatak pri sljedećem potezu):
-1. Tenderi i odluke uprava AI kompanija.
-2. Popravka i dopuna AI vlada (`repairAiGovernance`).
-3. Povlačenje trećih država iz ratova za nezavisnost, provjera savezničkih jedinica i sinhronizacija ratova članica KF.
-4. **Unutrašnja politika:** nasljednik premijera (`interior.successor`).
-5. **Premijer (`before`):** imenovanja, strateški profil, podešavanje ministara, godišnji budžet.
-6. **Ministar finansija** i budžet vlada u egzilu.
-7. **Ministar odbrane** → **AI Generali**.
-8. **Premijer (`after`):** odluke o ratu i miru.
-9. **Ministar spoljnih i unutrašnjih poslova** (okupirani gradovi, ustanci).
-10. Odgovori AI država na predloge igrača, pomoć u ratovima za nezavisnost, posredovanje i prijem ustanika u KF, mirovni pregovori, ujedinjenja.
-11. Generisanje novinskog izdanja **Hronike**.
+## 4. Šta vidiš poslije „Završi potez“
+
+1. Ekran obrade sa koracima.
+2. Kretanje, promjena teritorije i bitke **na mapi**. Kasnije ih vraća **Ponovi potez**.
+3. **Veliki trenutak**, ako se desio: objava rata, pad glavnog grada, nezavisnost, mir ili savez.
+4. **Hronika**, ili samo obavještenje ako si tako podesio.
+5. **Izvještaj poteza:** kasa, propale stavke i stanje države.
 
 ---
 
-## Povezane stranice
-- [[Ekonomija-gradovi-i-pet-kasa|Ekonomija, gradovi i pet kasa]]
-- [[Vlada-kabinet-i-mandati|Vlada, kabinet i mandati]]
-- [[Kretanje-magla-rata-i-bitke|Kretanje, magla rata i bitke]]
-- [[Hronika-statistika-kontrole-i-precice|Hronika, statistika i prečice]]
+## 5. Tačan redoslijed obračuna
+
+**Prvi dio: pravila**
+1. Istek odluka na čekanju i odgovori na zahtjeve republika.
+2. **Bitke:** igra se jedna runda svake aktivne bitke.
+3. **Kretanje** u 12 koraka: zona kontrole, pad gradova, nove bitke i džepovi.
+4. Vraćanje federalne teritorije, porazi bez teritorije i status u UN-u.
+5. **Diplomatija:** istek sporazuma i ultimatuma, promjena odnosa.
+6. Podizanje procenata kasa koje ne pokrivaju obaveze.
+7. **Prihodi i obaveze:** porez, teritorija, doprinos konfederaciji, krediti, reparacije, danak, UN taksa, MMF i pomoć.
+8. **Fabrike:** profit, pa ulaganja ministara, pa pad XP-a.
+9. **Obrazovanje:** diplomci, zapošljavanje i selidbe inženjera.
+10. **Vojska:** spremnost, plate, održavanje, baze i starenje.
+11. Kalendar ide 3 mjeseca naprijed, a kompanije proizvode i isporučuju.
+
+**Drugi dio: odluke ostalih država**
+1. Tenderi i uprave kompanija.
+2. Popuna AI vlada, izlazak trećih država iz ratova za nezavisnost, ulazak republika u rat.
+3. Izbor premijera, imenovanja, profil i budžet.
+4. Ministar finansija, ministar odbrane, pa **generali**.
+5. Odluke o ratu i miru, pa spoljni i unutrašnji poslovi.
+6. Odgovori na tvoje ponude, posredovanje u ustancima, pregovori o miru i ujedinjenja.
+7. Hronika i izvještaj poteza.
+
+Ako se igra prekine usred drugog dijela, ostatak se dovrši prije sljedećeg poteza.
+
+---
+
+**Povezano:** [Prva partija](https://github.com/bagi002/ARMISKOP/wiki/Prva-partija-korak-po-korak) · [Ekonomija](https://github.com/bagi002/ARMISKOP/wiki/Ekonomija-gradovi-i-pet-kasa) · [Vlada](https://github.com/bagi002/ARMISKOP/wiki/Vlada-kabinet-i-mandati) · [Kretanje i bitke](https://github.com/bagi002/ARMISKOP/wiki/Kretanje-magla-rata-i-bitke)

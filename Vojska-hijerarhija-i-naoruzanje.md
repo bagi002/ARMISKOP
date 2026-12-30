@@ -1,88 +1,144 @@
 # Vojska, hijerarhija i naoružanje
 
-Vojni sistem ARMISKOP-a spaja hijerarhijsko stablo formacija, **formacijsku tablicu po tipu jedinice**, pravilo **„vojnik = čovjek sa puškom“**, starenje i modernizaciju naoružanja, NATO APP-6 oznake i nezavisne budžete vojski.
+**Važno za igrača**
+- **Vojnik je čovjek sa puškom.** Bez pušaka jedinica nema borbenu vrijednost, pa prvo kupi njih.
+- Tip jedinice određuje koliko teškog naoružanja može nositi. Višak ide u Rezervu.
+- Rezerva se ne bori i ne ulazi u poene vojske, a oružje u njoj brže stari.
+- Vojska se plaća svakog poteza: plate, održavanje i obaveze po ugovorima.
+- Modernizacija je često jeftinija od novog oružja, ali je moguća najviše tri puta.
+
+**Gdje je u igri:** Država → **Ministarstvo odbrane** → izabrana vojska.
 
 ---
 
-## 1. Vidovi vojske i hijerarhija
+## 1. Stranica vojske
 
-- **Tri vida (`ARMY_BRANCHES`):** `Kopnena vojska` (**KoV**), `Ratno vazduhoplovstvo i PVO` (**RV i PVO**) i `Ratna mornarica` (**RM**). General obavezno drži **KoV** i **RV i PVO** u svakoj vojsci.
-- **Maksimalna dubina hijerarhije:** **`4` nivoa** (5. nivo daje `409 army_depth_exceeded`). Grupa **`Rezerva`** i vidovski holdinzi ne troše nivoe i ne prikazuju se na mapi.
-- **Nazivi po nivou (automatsko imenovanje):**
-  - Kopneni: `bataljon` (`II`) → `brigada` (`X`) → `divizija` (`XX`) → `armija` (`XXX`)
-  - Vazduhoplovni: `eskadrila` → `puk` → `divizija` → `korpus`
-  - PVO: `${broj}. ${imenica} PVO` (ostali: `${broj}. ${pridjev} ${imenica}`). Ručni naziv ostaje sačuvan.
-- **Tip holdinga:** dobija tip jedinice sa **`> 50%`** ljudstva, inače **`Mješovita`** (`mixed`).
+| Kartica | Čemu služi |
+| --- | --- |
+| **Pregled** | Koga imam, šta mi fali, koliko vrijedi i koliko košta |
+| **Raspored** | Sastav vojske kao Stablo, Karta ili Spisak |
+| **Naoružanje** | Sve oružje, šta je zastarjelo i šta čeka obnovu |
+| **Nabavke** | Naručeno i šta stiže |
+| **General** | Ciljevi i ovlaštenja AI Generala |
 
----
-
-## 2. Tipovi jedinica i formacijska tablica
-
-Granice ljudstva po jedinici: **`50` do `1.500`** ljudi. Vrijednosti u tabeli su **maksimum komada na 100 ljudi** (`floor(ljudiIliNaoružani × tabela[kat] / 100)`):
-
-| Tip jedinice | Skr. | Podraz. ljudi | Puške | Oklopna | Tenkovi | Artiljerija | PVO | Helikopteri | Avioni |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Pješadijska** (`infantry`) | PJ | `600` | `100` | `2` | `0` | `1` | `0.5` | `0` | `0` |
-| **Motorizovana** (`motorized`) | MOT | `600` | `100` | `5` | `0` | `1` | `0.5` | `0` | `0` |
-| **Mehanizovana** (`mechanized`) | MEH | `550` | `100` | `8` | `2` | `1` | `1` | `0` | `0` |
-| **Oklopna** (`armored`) | OK | `450` | `100` | `3` | `10` | `0.5` | `0.5` | `0` | `0` |
-| **Artiljerijska** (`artillery`) | ART | `400` | `100` | `2` | `0` | `6` | `1` | `0` | `0` |
-| **PVO** (`air_defense`) | PVO | `300` | `100` | `1` | `0` | `0` | `5` | `0` | `0` |
-| **Vazduhoplovna** (`aviation`) | VAZ | `300` | `100` | `0` | `0` | `0` | `1` | `0` | `5` |
-| **Helikopterska** (`helicopter`) | HEL | `300` | `100` | `0` | `0` | `0` | `1` | `5` | `0` |
-| **Specijalna** (`special`) | SPEC | `200` | `100` | `3` | `0` | `0.5` | `1` | `1` | `0` |
-
-- **Poginula posada po izgubljenom komadu:** puška `1`, oklopno `2`, artiljerija `2`, PVO `2`, helikopter `2`, tenk `3`, avion `1`.
+Najkorisnije radnje:
+- **Popuni iz Rezerve** i **Zamijeni jačim** besplatno koriste ono što već imaš.
+- **Naruči** otvara Vojni market sa popunjenim zahtjevom.
+- **Modernizuj** plaća nadogradnju postojećih komada.
+- **Presortiraj po elitnosti** i **Uzmi jače** daju najbolje oružje najboljim jedinicama.
+- U Rasporedu možeš označiti više jedinica i zadati im istu radnju, najviše 200 odjednom.
 
 ---
 
-## 3. Ljudstvo, zone spremnosti, elitnost i NATO oznake
+## 2. Hijerarhija
 
-- **„Vojnik = čovjek sa puškom“:** `naoružaniVojnici = min(ljudi, puške)`. Ostale kategorije ograničene su brojem **naoružanih** vojnika. Kada broj vojnika padne, višak tehnike automatski odlazi u **Rezervu**.
-- **Regrutacija** uzima stanovnike iz neokupiranih gradova srazmjerno veličini; demobilizacija ih vraća u nezaposlene.
-- **Zone spremnosti (8 stanja) i tranzicije:**
-  - `active` (Aktivno), `reserve` (Rezerva), `formation` (Rezervni sastav)
-  - Prelazi: `to_reserve` (**`1` potez**), `to_active` (**`2` poteza**), `to_formation` (**`2` poteza**), `formation_entering`/`leaving` (**`2` poteza**).
-- **Elitnost (4 nivoa):** `1 Redovna` · `2 Veteranska` · `3 Elitna` · `4 Gardijska`. Novo naoružanje bez ručne raspodjele puni se **od Gardijske ka Redovnoj**. Akcije: *„Uzmi jače iz manje elitnih“* i *„Presortiraj vojsku po elitnosti“*.
-- **NATO APP-6 oznake na mapi:** okvir `60×40` u boji države, simbol vida/tipa, ešalon (`II`, `X`, `XX`, `XXX`). Stanja: rezerva (providno `0.5` + katanac), bitka (crvene ukrštene sablje), povlačenje (strelica unazad), `AI` oznaka. Traka popunjenosti: zelena (`≥ 75%`), narandžasta (`≥ 40%`), crvena (`< 40%`).
+Vojska može imati najviše **4 nivoa** formacija.
 
----
+| Vid | Nivo 1 | Nivo 2 | Nivo 3 | Nivo 4 |
+| --- | --- | --- | --- | --- |
+| **Kopnena vojska** | bataljon | brigada | divizija | armija |
+| **RV i PVO, avijacija** | eskadrila | puk | divizija | vazduhoplovna armija |
 
-## 4. Plate, održavanje i budžeti vojski
-
-- **Plate po potezu:** aktivni vojnik **`2 EUR`**, rezervni sastav **`0.4 EUR`** (`20%`).
-- **Održavanje naoružanja:** **`2,5%`** tekuće cijene komada po potezu za aktivno stanje (`0,5%` u rezervi, `~0,83%` u rezervnom sastavu).
-- **Dodatno habanje po mjesecu:** rezerva **`+50%`**, rezervni sastav **`+10%`**.
-- **Budžeti vojski:** svaka vojska dobija `0–100%` kase `Vojska` (zbir `≤ 100%`). Kupovina, modernizacija i avansi blokirani su ako budžet vojske ne pokriva iznos + obaveze sljedećeg obračuna.
+- Igra sama daje broj i naziv formaciji. Ručno upisan naziv ostaje.
+- Formacija nosi tip jedinica koje čine više od polovine ljudstva. Inače je **Mješovita**.
+- **Reorganizacija** nudi male izmjene, novi sastav ili samo premještanje jedinica.
+- **Zadaj prostor** određuje dio države za koji formacija odgovara. Granicu pomjeraš mišem na karti, a **Rasporedi ponovo** dijeli prostor iznova.
 
 ---
 
-## 5. Kategorije naoružanja, starenje, modernizacija i poeni
+## 3. Tipovi jedinica
 
-| Kategorija | Naziv | ATK opseg | DEF opseg | HELTH opseg | Faktor cijene |
-| --- | --- | --- | --- | --- | --- |
-| `small_arms` | Puške | `0.3–1.5` | `0.2–1.0` | `0.5–2.0` | `0.6` |
-| `armored_vehicles` | Oklopna vozila | `10–40` | `12–50` | `16–62` | `1.0` |
-| `artillery` | Artiljerija | `25–95` | `7–30` | `25–80` | `1.0` |
-| `tanks` | Tenkovi | `35–110` | `45–120` | `62–180` | `1.0` |
-| `pvo` | PVO | `20–85` | `35–115` | `34–84` | `1.5` |
-| `helicopters` | Helikopteri | `40–125` | `20–72` | `50–150` | `1.5` |
-| `aircraft` | Avioni | `65–210` | `30–98` | `126–261` | `1.5` |
+Bataljon ima od **50 do 1.500** ljudi. U tabeli je najveći broj komada na **100 naoružanih vojnika**. Pušaka uvijek može biti koliko i ljudi.
 
-- **Formula osnovne cijene:** `(ATK × 120 + DEF × 90 + HELTH × 45) × faktorKategorije`.
-- **Starenje (`weapon-aging-v2`):**
-  - U vojsci (pod `0.25`): `0–10 god` → **`1,5%/god`**, `10–20 god` → **`3%/god`**, `20+ god` → **`5%/god`**.
-  - Na marketu (pod `0.40`): `0–10 god` → **`1%/god`**, `10–20 god` → **`2%/god`**, `20+ god` → **`4%/god`**.
-- **Modernizacija (max nivo `3`):** množi bazne statistike sa **`1.2×`**, vraća do **`48` mjeseci** habanja (`refitMonths`), cijena je razlika nove i stare cijene.
-- **„Modernizuj iz Rezerve“:** nije plaćena nadogradnja, već besplatna zamjena komad-za-komad najslabijih komada iz jedinice najjačim iz Rezerve.
-- **Prodaja oružja:** trećoj strani fiksnih **`80%`** tržišne cijene; drugoj državi **`80–110%`** (`-5%` uz trgovinski sporazum).
-- **Poeni jedinice i države:**
-  - Poeni komada = **`(ATK × 1 + DEF × 0.8 + HELTH × 0.3) / 3`**
-  - Težine u poenima države: aktivno **`1.0`**, rezervni sastav **`0.6`**, Rezerva **`0`**.
+| Tip | Uobičajeno ljudi | Oklopna vozila | Tenkovi | Artiljerija | PVO | Helikopteri | Avioni |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Pješadijska** | 600 | 2 | – | 1 | 0,5 | – | – |
+| **Motorizovana** | 600 | 5 | – | 1 | 0,5 | – | – |
+| **Mehanizovana** | 550 | 8 | 2 | 1 | 1 | – | – |
+| **Oklopna** | 450 | 3 | 10 | 0,5 | 0,5 | – | – |
+| **Artiljerijska** | 400 | 2 | – | 6 | 1 | – | – |
+| **PVO** | 300 | 1 | – | – | 5 | – | – |
+| **Vazduhoplovna** | 300 | – | – | – | 1 | – | 5 |
+| **Helikopterska** | 300 | – | – | – | 1 | 5 | – |
+| **Specijalna** | 200 | 3 | – | 0,5 | 1 | 1 | – |
+
+> **Primjer.** Oklopni bataljon sa 450 ljudi i 450 pušaka nosi do 45 tenkova. Ako ima samo 300 pušaka, nosi do 30.
+
+Uz uništeno oružje gine i posada: 3 čovjeka po tenku, 2 po oklopnom vozilu, artiljeriji, PVO sistemu i helikopteru, a 1 po avionu i pušci.
 
 ---
 
-## Povezane stranice
-- [[Vojni-market-i-kompanije|Vojni market i kompanije]]
-- [[Kretanje-magla-rata-i-bitke|Kretanje, magla rata i bitke]]
-- [[Ekonomija-gradovi-i-pet-kasa|Ekonomija, gradovi i pet kasa]]
+## 4. Ljudstvo i spremnost
+
+- **Mobilizacija** uzima stanovnike iz gradova. Moguća je samo u svom gradu koji država i drži. Konfederacija mobiliše u gradovima članica.
+- Demobilisani vojnici se vraćaju u gradove kao nezaposleni.
+- **Elitnost** ima četiri stepena: Redovna, Veteranska, Elitna i Gardijska. Novo oružje prvo dobijaju najelitnije jedinice.
+
+| Stanje | Plata po vojniku | Održavanje oružja | Dodatno habanje | U poenima vojske |
+| --- | --- | --- | --- | --- |
+| **Aktivno** | 2 EUR | 2,5% cijene | – | 100% |
+| **Rezervni sastav** | 0,4 EUR | oko 0,83% cijene | +10% | 60% |
+| **Rezerva** (samo oružje) | – | 0,5% cijene | +50% | 0% |
+
+- Iz aktivnog sastava u Rezervu oružje ide **1 potez**. Iz Rezerve se vraća **2 poteza**.
+- Prelazak jedinice u rezervni sastav ili iz njega traje **2 poteza**.
+- **Budžet vojske:** svaka vojska dobija dio kase Vojska. Kupovina i modernizacija su moguće samo ako ostaje dovoljno za sljedeći obračun.
+
+---
+
+## 5. Naoružanje
+
+Svaki model ima napad (ATK), odbranu (DEF) i izdržljivost (HELTH).
+
+| Vrsta | ATK | DEF | HELTH |
+| --- | --- | --- | --- |
+| **Puške** | 0,3–1,8 | 0,2–1,2 | 0,5–2,4 |
+| **Oklopna vozila** | 10–40 | 12–50 | 16–62 |
+| **Artiljerija** | 25–95 | 7–30 | 25–80 |
+| **Tenkovi** | 35–110 | 45–120 | 62–180 |
+| **PVO** | 20–85 | 35–115 | 34–84 |
+| **Helikopteri** | 40–125 | 20–72 | 50–150 |
+| **Avioni** | 65–210 | 30–98 | 126–261 |
+
+- Ovo su granice običnih modela. Poseban ili premijum model može ih preći najviše za **20%**, ali se svaki dio preko granice plaća više puta skuplje.
+- **Poeni komada** služe za poređenje oružja i vojski:
+
+```
+poeni = (ATK + 0,8 × DEF + 0,3 × HELTH) / 3
+osnovna cijena = (120 × ATK + 90 × DEF + 45 × HELTH) × faktor vrste
+```
+
+Faktor vrste je 0,6 za puške, 1,5 za PVO, helikoptere i avione, a 1 za ostalo.
+
+### Starenje
+
+| Starost | U vojsci, godišnje | Na marketu, godišnje |
+| --- | --- | --- |
+| do 10 godina | 1,5% | 1% |
+| 10 do 20 godina | 3% | 2% |
+| preko 20 godina | 5% | 4% |
+
+- Oružje u vojsci ne pada ispod 25% svoje vrijednosti, a na marketu ispod 40%.
+- **Zastarjelo** je staro bar 20 godina bez modernizacije. **Pohabano** ima manje od 70% početne vrijednosti.
+- **Pokaži za obnovu** izdvaja oružje koje vrijedi zamijeniti ili modernizovati.
+
+### Modernizacija
+- Podiže osobine za **20%** po nivou i skida do 4 godine habanja. Cijena je razlika nove i stare cijene.
+- Najviše su **3 nivoa**. Nije moguća kad je oružje već na apsolutnom maksimumu; tada nosi oznaku „za zamjenu“.
+- Poznati modeli dobijaju prave nazive, na primjer T-55 → T-55M → T-55AM2 → T-55AMV.
+- **Modernizuj iz Rezerve** je drugačije: besplatno mijenja slabije komade jačim koje već imaš u Rezervi.
+
+### Prodaja
+Trećoj strani se prodaje za **80%** tržišne cijene, a drugoj državi za **80 do 110%**. Trgovinski sporazum snižava cijenu za 5%.
+
+---
+
+## 6. Oznake na mapi
+
+- Simbol u okviru je tip jedinice, a oznaka iznad njega veličina: **II** bataljon, **X** brigada, **XX** divizija, **XXX** armija.
+- Traka popunjenosti je zelena od 75%, narandžasta od 40%, a crvena ispod toga.
+- Prozirna jedinica sa katancem je rezervni sastav. Ukrštene sablje su bitka, a strelica unazad povlačenje.
+
+---
+
+**Povezano:** [Vojni market](https://github.com/bagi002/ARMISKOP/wiki/Vojni-market-i-kompanije) · [Kretanje i bitke](https://github.com/bagi002/ARMISKOP/wiki/Kretanje-magla-rata-i-bitke) · [Ekonomija](https://github.com/bagi002/ARMISKOP/wiki/Ekonomija-gradovi-i-pet-kasa)

@@ -1,97 +1,111 @@
 # Ekonomija, gradovi i pet kasa
 
-Državna ekonomija u ARMISKOP-u povezuje gradove, stanovništvo, infrastrukturu, fabrike, teritoriju, dugove i **pet namjenskih državnih kasa**.
+**Važno za igrača**
+- Novac dolazi od stanovnika, zaposlenih, fabrika i teritorije.
+- Prihod se odmah dijeli na pet kasa i svaka plaća samo svoje.
+- Prva fabrika u gradu je najjeftinija. Bolje je imati po jednu u više gradova nego tri u istom.
+- Fabrike i infrastruktura propadaju ako u njih ne ulažeš.
+- Okupiran grad daje samo 30% prihoda dok tvoja nacionalnost u njemu nema većinu.
+
+**Gdje je u igri:** Država → **Ekonomija** (kartice Novac, Obaveze, Knjiga i, za konfederaciju, Konfederacija). Gradovi su u Država → **Teritorija**.
 
 ---
 
-## 1. Gradovi i stanovništvo
+## 1. Kartice Ekonomije
 
-- **Početni raspored** (ako scenario ne definiše ručno): `3` stanovnika po km², do `12` generisanih gradova po državi (scenariji mogu imenovati do `40` gradova). Početna infrastruktura: glavni grad `60`, ostali `max(30, 48 - 3 × (i - 1))` (ugrađene mape kao *Balkanika* i *Balkan 1997* najčešće zadaju ravnih `50`).
-- **Smrtnost:** **`0,6%`** stanovništva po potezu (`round(pop × 0.006)`).
-- **Ukupni rođeni u svijetu:** `umrli + max(1, round(svjetskoStanovništvo × 0.001))`.
-- **Raspodjela rođenih po gradovima** (težina grada, metoda najvećeg ostatka):
-  $$\text{težina} = \left(\frac{\text{infra}}{100}\right)^2 \cdot \left(1 - 0.75 \cdot \frac{\text{nezaposlenost\%}}{100}\right) \cdot \sqrt{\max(100, \text{pop})}$$
-  Viša infrastruktura i niža nezaposlenost direktno privlače veći natalitet.
+| Kartica | Čemu služi |
+| --- | --- |
+| **Novac** | Tok novca, raspodjela na kase, stanje kroz posljednjih 12 poteza i do tri izračunata predloga |
+| **Obaveze** | Šta se plaća u sljedećem obračunu, a šta kasnije; svaka stavka ima dokument sa detaljima |
+| **Knjiga** | Sve stavke prihoda i rashoda |
+| **Konfederacija** | Doprinosi, pravila i budžet republika |
 
----
-
-## 2. Nezaposlenost, porezi i prihod grada
-
-- **Porez po stanovniku po potezu:**
-  - Nezaposleni: **`1 EUR`**
-  - Zaposleni: **`2 EUR`**
-- **Radna mjesta i profit fabrika:**
-  - Potražnja radnika: `round(kapacitet(nivo) × (1 - racionalizacija))`.
-  - Ako potražnja premaši broj stanovnika grada, radnici se skaliraju proporcionalno (`residents / demand`).
-  - Profit fabrike: `min(kapacitet, radnici / (1 - racionalizacija)) × 1.5 EUR × (1 + produktivnost)`.
-- **Kazna okupacije:** u okupiranom gradu gdje udio nacionalnosti okupatora nije strogo **`> 50%`**, porez i profit fabrika se umanjuju za **`70%`** (ostaje samo `30%`).
-- **Porez dijaspore:** od preostalog poreza grada, **`20%`** (srazmjerno učešću manjine) ide vladi u egzilu nadležnoj za tu državu.
-- **Prihod od teritorije:** **`2 EUR`** po priznatom km² koji država drži (vlade u egzilu i konfederacije nemaju ovaj prihod).
-- **Bruto prihod poteza:**
-  - Obična država: `teritorija + porez gradova + profit fabrika + porez dijaspore`.
-  - Konfederacija: zbir doprinosa članica (`brutoPrihodČlanice × procenatDoprinosa / 100`).
-- **BDP po stanovniku:** `brutoPrihodPoteza / stanovništvo` (za KF uključuje stanovnike svih članica).
+- Kad pomjeriš jedan klizač raspodjele, ostali se poravnaju do 100%. **Brava** čuva procenat koji ne želiš mijenjati.
+- **Prebaci novac između kasa** odmah premješta novac koji već imaš.
+- Najavljeni saldo uključuje i ulaganja koja ministri planiraju.
 
 ---
 
-## 3. Infrastruktura
+## 2. Odakle dolazi prihod
 
-- Nema gornje granice nivoa.
-- **Pad po potezu:** **`2%`** trenutnog nivoa.
-- **Cijena ulaganja** za `count` poena od nivoa `L`:
-  $$0.1 \cdot \max(\text{pop}, 1000) \cdot \left(\text{count} + \frac{\text{count}\cdot L + \text{count}\cdot(\text{count}-1)/2}{100}\right)$$
-- Maksimum po jednoj akciji: **`1.000`** poena.
+| Izvor | Iznos po potezu |
+| --- | --- |
+| Nezaposlen stanovnik | **1 EUR** poreza |
+| Zaposlen stanovnik | **2 EUR** poreza |
+| Radnik u fabrici | **1,5 EUR** profita, uvećano za produktivnost inženjera |
+| Teritorija | **2 EUR** po priznatom km² |
+| Dijaspora | 20% poreza sunarodnika, samo za vladu u egzilu |
+
+- Konfederacija nema prihod od teritorije: živi od doprinosa članica.
+- **Okupacija:** ako nacionalnost okupatora nema više od 50% stanovnika, porez i profit grada su manji za **70%**.
+- **BDP po stanovniku** je bruto prihod poteza podijeljen brojem stanovnika.
+
+> **Primjer.** Puna fabrika nivoa 1 zapošljava 1.500 ljudi. Donosi 2.250 EUR profita i još 1.500 EUR poreza, jer zaposleni plaćaju dvostruko. To je 3.750 EUR po potezu za fabriku od 60.000 EUR, pa se isplati za oko 16 poteza, ne računajući pad XP-a.
+
+---
+
+## 3. Gradovi
+
+- **Umrli:** 0,6% stanovnika po potezu.
+- **Rođeni u svijetu:** onoliko koliko je umrlo, plus 0,1% stanovništva.
+- Rođeni se dijele gradovima prema infrastrukturi, zaposlenosti i veličini. Infrastruktura najviše utiče, jer ulazi na kvadrat:
+
+```
+težina grada = (infrastruktura / 100)² × (1 − 0,75 × nezaposlenost) × √stanovništvo
+```
+
+- **Osnuj grad** (Država → Teritorija) pravi nov grad na polju koje držiš. Besplatan je, ali počinje bez stanovnika i infrastrukture.
+
+### Infrastruktura
+- Nema gornju granicu i pada **2%** po potezu.
+- Cijena raste sa brojem stanovnika i sa već dostignutim nivoom. Klizač u gradu pokazuje cijenu i učinak prije potvrde. Najviše 1.000 poena odjednom.
+
+```
+cijena = 0,1 × max(stanovnici, 1.000) × (poeni + (poeni × nivo + poeni × (poeni − 1) / 2) / 100)
+```
 
 ---
 
 ## 4. Fabrike
 
-- **Izgradnja nove fabrike:** baza **`60.000 EUR`**, svaka postojeća fabrika u istom gradu poskupljuje sljedeću za `+50%` baze (`60.000 × (1 + 0.5 × brojPostojećih)`).
-- **XP i nivoi** (bez gornje granice): prag za nivo `L` je `100 × L × (L - 1) / 2` (prelazak `L → L+1` traži `100 × L` XP).
-- **Cijena XP poena:** **`300 EUR`** (umanjuju inženjeri vještine `Razvoj` i perk `Tehnolog`). Max po akciji: `100.000` XP.
-- **Pad XP po potezu:** **`1,5%`** (umanjuju inženjeri vještine `Održavanje` i perk `Čuvar pogona`).
-- **Kapacitet radnih mjesta:** `1.500 + 7.5 × prag(L)`.
+- **Nova fabrika:** 60.000 EUR. Svaka postojeća u istom gradu poskupljuje sljedeću za 30.000 EUR.
+- **XP:** 300 EUR po poenu; pada **1,5%** po potezu. Prelazak sa nivoa L na sljedeći traži 100 × L poena.
+- Kad je u gradu više radnih mjesta nego ljudi, radnici se dijele srazmjerno.
+- Inženjeri smanjuju potreban broj radnika, cijenu XP-a i pad, a povećavaju profit. Vidi [Univerziteti i inženjeri](https://github.com/bagi002/ARMISKOP/wiki/Univerziteti-i-inzenjeri).
 
-| Nivo fabrike | Potreban XP | Kapacitet radnih mjesta | Bazni profit (100% popunjeno) |
+| Nivo | Potreban XP | Radna mjesta | Profit kad je puna |
 | --- | --- | --- | --- |
-| L1 | `0` | `1.500` | `2.250 EUR` |
-| L2 | `100` | `2.250` | `3.375 EUR` |
-| L3 | `300` | `3.750` | `5.625 EUR` |
-| L4 | `600` | `6.000` | `9.000 EUR` |
-| L5 | `1.000` | `9.000` | `13.500 EUR` |
+| 1 | 0 | 1.500 | 2.250 EUR |
+| 2 | 100 | 2.250 | 3.375 EUR |
+| 3 | 300 | 3.750 | 5.625 EUR |
+| 4 | 600 | 6.000 | 9.000 EUR |
+| 5 | 1.000 | 9.000 | 13.500 EUR |
 
 ---
 
-## 5. Pet državnih kasa
+## 5. Pet kasa
 
-Svaki priliv države raspoređuje se u pet odvojenih kasa. Procenti su cijeli brojevi `0–100`, a zbir mora biti tačno **`100%`**.
+| Kasa | Početni udio | Šta plaća |
+| --- | --- | --- |
+| **Vojska** | 35% | Oružje, modernizacija, održavanje, plate i vazduhoplovne baze |
+| **Obrazovanje** | 15% | Gradnja, razvoj i održavanje univerziteta |
+| **Industrija** | 20% | Fabrike i njihov XP |
+| **Infrastruktura** | 15% | Ulaganja u gradove i rast sopstvene nacije kod kuće |
+| **Spoljne obaveze, UN i krediti** | 15% | Doprinos konfederaciji, UN, ambasade, krediti, reparacije, danak i pomoć sunarodnicima |
 
-| Ključ | Naziv | Podrazumijevani udio | Rashodi koji se plaćaju iz ove kase |
-| --- | --- | --- | --- |
-| `military` | **Vojska** | **`35%`** | Nabavka, kupovina i modernizacija oružja, održavanje vojski, plate vojnika, gradnja i održavanje vazduhoplovnih baza |
-| `education` | **Obrazovanje** | **`15%`** | Ulaganja u univerzitete i održavanje univerziteta |
-| `industry` | **Industrija** | **`20%`** | Izgradnja fabrika i ulaganje u njihov XP |
-| `infrastructure` | **Infrastruktura** | **`15%`** | Ulaganja u infrastrukturu gradova |
-| `foreign` | **Spoljne obaveze, UN i krediti** | **`15%`** | UN takse, kazne, doprinosi, transferi, ambasade, podrška sunarodnicima, doprinos KF, ratne reparacije, danak, otplate MMF i državnih kredita |
-
-### Pravilo obaveznih minimuma
-Prije priliva i odliva u potezu, sistem računa da li neka kasa ima manjak za obavezne troškove (`missing = max(0, obaveze - max(0, stanje))`). Ako ima, njen procenat se automatski podiže da pokrije manjak (skalirano na 100% ako zbir pređe 100), a razlika se skida kasama sa viškom. Doprinos konfederaciji naplaćuje se u cijelosti iz `foreign` i može je odvesti u minus.
-
-- **Pod-budžeti vojski:** kasa `military` dodatno se dijeli na pojedinačne vojske (`0–100%`, zbir `≤ 100%`). Neraspoređeni dio služi npr. za gradnju vazduhoplovnih baza i ugovore bez dodijeljene vojske.
+- **Minimum kase:** ako kasa ne pokriva obavezne troškove, igra joj prije obračuna podigne procenat, a skine ga kasama sa viškom.
+- Doprinos konfederaciji naplaćuje se u cijelosti i može odvesti Spoljne obaveze u minus.
+- **Budžeti vojski:** kasa Vojska se dalje dijeli pojedinačnim vojskama, najviše 100% ukupno. Neraspoređeni dio plaća, na primjer, vazduhoplovne baze.
 
 ---
 
-## 6. Krediti i dugovi
+## 6. Krediti i pomoć
 
-- **Međudržavni transferi:** nepovratni grant (`grant`) ili kredit (`credit`) sa kamatom `0–1000%` i `1–240` rata (1 rata po potezu).
-- **AI ponude kredita:** pauza `4` poteza po primaocu; nakon odbijanja ili isteka zajmodavac čeka `12` poteza.
-- **MMF kredit (preko UN):** dostupan samo aktivnim članicama UN; odobrava se UN rezolucijom (ako UN trezor nema dovoljno novca, kredit dobija status `unfunded`). AI premijer/finansije podrazumijevano traži MMF sa kamatom `5%` na `12` rata.
+- **Pomoć** je bez povrata i popravlja odnos. **Kredit** ima kamatu 0–1000% i 1–240 rata, jednu po potezu.
+- Otplaćen kredit popravlja odnos za 5, a bankrot ga kvari za 20.
+- AI država ne nudi kredit istom primaocu češće od jednom u 4 poteza, a poslije odbijanja čeka 12.
+- **MMF kredit** mogu tražiti samo članice UN-a, a odobrava ga rezolucija. Ako UN nema novca, kredit se ne isplati.
 
 ---
 
-## Povezane stranice
-- [[Univerziteti-i-inzenjeri|Univerziteti i inženjeri]]
-- [[Nacionalnosti-migracije-i-egzil|Nacionalnosti, migracije i egzil]]
-- [[Vlada-kabinet-i-mandati|Vlada, kabinet i mandati]]
-- [[Konfederacija-i-otcjepljenje|Konfederacija i otcjepljenje]]
-- [[Ujedinjene-nacije|Ujedinjene nacije (UN)]]
+**Povezano:** [Univerziteti](https://github.com/bagi002/ARMISKOP/wiki/Univerziteti-i-inzenjeri) · [Vlada](https://github.com/bagi002/ARMISKOP/wiki/Vlada-kabinet-i-mandati) · [Konfederacija](https://github.com/bagi002/ARMISKOP/wiki/Konfederacija-i-otcjepljenje) · [UN](https://github.com/bagi002/ARMISKOP/wiki/Ujedinjene-nacije)
