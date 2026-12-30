@@ -1,3 +1,4 @@
+import { UNIT_ELITE_LEVELS, normalizeEliteLevel } from '../../../shared/weapons/unitElitePolicy.js';
 import { resolveGroupDeleteError } from './armyCommandCenterUi.js';
 import { resolveGroupTransferBlockReason } from './armyCrossTransferUi.js';
 import { resolveFormationAction } from './armyFormationUi.js';
@@ -21,6 +22,11 @@ function listNodeMenuActions({ node, childCount, groups, handlers }) {
     formation ? {
       key: 'formation', icon: 'R', label: formation.label, description: formation.title, disabledReason: formation.disabledReason,
       onClick: () => handlers.onSetGroupFormation(node, formation.action)
+    } : null,
+    handlers.onPullFromLessElite && !node.isDefault ? {
+      key: 'pull', icon: '★', label: 'Uzmi od manje elitnih', description: 'Jače naoružanje dolazi iz manje elitnih jedinica, a slabije ide njima',
+      disabledReason: isUnit && normalizeEliteLevel(node.eliteLevel) === UNIT_ELITE_LEVELS[0].level ? 'Redovna jedinica nema manje elitnih od sebe; podigni elitnost u Rasporedu' : '',
+      onClick: () => handlers.onPullFromLessElite(node)
     } : null,
     isUnit ? {
       key: 'disband', icon: '⚑', label: 'Raspusti jedinicu', description: 'Ljudstvo se demobiliše, naoružanje ide u Rezervu', tone: 'is-danger',
@@ -57,7 +63,7 @@ function listTaskActions({ node, childCount, groups, simulationId, isSaving = fa
       items: [
         supplyItem(onOpenSupply),
         wait({ key: 'upgrade', icon: '▲', label: 'Modernizuj iz Rezerve', description: 'Slabije naoružanje se mijenja jačim iz Rezerve', onClick: onUpgrade }),
-        handlers.onPullFromLessElite ? wait({ key: 'pull', icon: '★', label: 'Uzmi od manje elitnih', description: 'Jače naoružanje dolazi iz manje elitnih jedinica, a slabije ide njima', onClick: () => handlers.onPullFromLessElite(node) }) : null,
+        wait(menu.pull),
         transfer ? { key: 'transfer', icon: '+', label: 'Prebaci iz Rezerve', description: 'Izaberi vrstu i količinu za ovu jedinicu', disabledReason: transfer.hasStacks ? '' : 'Rezerva je prazna', onClick: transfer.open } : null,
         handlers.onConsolidateWeapons ? wait({ key: 'consolidate', icon: '≡', label: 'Grupiši naoružanje po tipu', description: 'Manje različitih tipova po jedinici, komad za komad', onClick: () => handlers.onConsolidateWeapons(node) }) : null,
         { key: 'weapons', icon: '›', label: 'Cijelo naoružanje', description: 'Otvara karticu Naoružanje za ovaj izbor', onClick: () => onOpenWeapons() },

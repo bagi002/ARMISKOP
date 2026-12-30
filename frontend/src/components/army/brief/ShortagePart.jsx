@@ -2,6 +2,7 @@ import { describeShortage } from '../../../utils/armyBriefUi';
 import { formatRoundedNumber } from '../../../utils/displayNumber';
 import { pickPlural } from '../../../utils/pluralUi';
 import { GameButton, SegmentFillBar } from '../../ui';
+import WearBrief from './WearBrief';
 
 // Jedno dugme po kategoriji: dok Rezerva ima šta da da, popuna; poslije toga narudžba. Kad je sve na putu, dugmeta nema.
 function ShortageAction({ row, isFirst, isSaving, resolveOrderLink, onRefill, onOpenCategory }) {
@@ -62,8 +63,8 @@ function CategoryLine({ label, rows, onOpenCategory }) {
   );
 }
 
-// Šta mi fali (REQ-SW-1431): po kategoriji ima, treba i stvarno fali sa jednim dugmetom, a kategorije bez manjka u jednom redu.
-function ShortagePart({ brief, unitCount, wornStacks, deadEndStacks = 0, isSaving, resolveOrderLink, onRefill, onOpenCategory, onOpenWorn }) {
+// Šta mi fali (REQ-SW-1431): po kategoriji ima, treba i stvarno fali sa jednim dugmetom, kategorije bez manjka u jednom redu, a na dnu pohabana oprema (REQ-SW-1502).
+function ShortagePart({ brief, unitCount, wear, isSaving, resolveOrderLink, onRefill, onOpenCategory, onOpenWorn, onOpenWornCategory }) {
   const finding = describeShortage(brief, unitCount);
   const riflesShort = brief.short.some(({ value }) => value === 'small_arms');
   return (
@@ -94,13 +95,7 @@ function ShortagePart({ brief, unitCount, wornStacks, deadEndStacks = 0, isSavin
       <CategoryLine label="Bez manjka:" rows={brief.full} onOpenCategory={onOpenCategory} />
       <CategoryLine label="Jedinice ne traže:" rows={unitCount > 0 ? brief.unused : []} onOpenCategory={onOpenCategory} />
       {riflesShort ? <p className="ks-army-line is-note">Jedinica dobija mjesto za ostalo naoružanje tek kad njeni ljudi imaju puške, pa se „Treba“ poveća kada puške stignu.</p> : null}
-      {wornStacks > 0 ? (
-        <footer>
-          <p><strong className="is-warn">{formatRoundedNumber(wornStacks)}</strong> {pickPlural(wornStacks, ['serija opreme traži', 'serije opreme traže', 'serija opreme traži'])} obnovu ili povlačenje.
-            {deadEndStacks > 0 ? <> <strong className="is-short">{formatRoundedNumber(deadEndStacks)}</strong> se više ne može modernizovati.</> : null}</p>
-          <GameButton size="small" onClick={onOpenWorn}>Pokaži za obnovu</GameButton>
-        </footer>
-      ) : null}
+      <WearBrief wear={wear} onOpenWorn={onOpenWorn} onOpenWornCategory={onOpenWornCategory} />
     </section>
   );
 }

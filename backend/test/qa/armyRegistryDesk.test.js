@@ -192,7 +192,8 @@ test('Pregled otvara kategoriju iz registra, a inventar nudi tehničke podatke i
   assert.equal(params.get('cat'), category);
   assert.equal(params.get('from'), back);
   const weapons = container.querySelector('.ks-army-inventory-record');
-  assert.match(weapons.querySelector('.ks-army-category-ledger').textContent, /Udio.*Tipova/, 'udjeli i broj tipova su prešli iz Pregleda');
+  assertSameNode(weapons.querySelector('details'), null, 'Naoružanje nema sklopljenih odjeljaka (REQ-SW-1503)');
+  assert.match(weapons.querySelector('.army-node-facts').textContent, /VrstaCijela vojska.*Poeni.*Ljudstvo/);
   const inventory = weapons.querySelector('.ks-inventory-rows');
   assert.match(inventory.querySelector('tbody').textContent, /Testna puška/);
   assert.doesNotMatch(inventory.querySelector('thead').textContent, /ATK/);
@@ -205,6 +206,30 @@ test('Pregled otvara kategoriju iz registra, a inventar nudi tehničke podatke i
   assert.match(inventory.querySelector('[aria-sort="descending"]').textContent, /Ukupno poena/);
   await click(inventory.querySelector('tbody').querySelector('tr'));
   assert.match(globalThis.document.querySelector('[role="dialog"]').textContent, /Testna puška/);
+});
+
+// Issue #1131 (REQ-SW-1502): klik na kategoriju sa pohabanom opremom otvara samo tu opremu, u cijeloj vojsci.
+test('pohabana kategorija sa Pregleda otvara samo svoju opremu za obnovu', async (t) => {
+  const stack = (id, category, name, conditionPercent) => ({ id, groupId: 22, name, quantity: 12, category, attack: 4, defense: 3, health: 8, conditionPercent });
+  const record = { ...army, totalWeaponCount: 36, tankCount: 24, pvoCount: 12, weaponStacks: [stack(40, 'tanks', 'Stari tenk', 40), stack(41, 'tanks', 'Novi tenk', 95), stack(42, 'pvo', 'Stari top', 30)] };
+  const view = await open(t, '/simulations/7/armies/1?node=22', 'single_player', record);
+  await click(findButton(view.container.querySelector('.ks-army-wear'), 'Tenkovi'));
+  const params = new URLSearchParams(view.location.search);
+  assert.deepEqual([params.get('view'), params.get('worn'), params.get('node')], ['weapons', 'tanks', null]);
+  const rows = () => view.container.querySelector('.ks-inventory-rows').textContent;
+  assert.match(rows(), /Stari tenk/);
+  assert.doesNotMatch(rows(), /Novi tenk|Stari top/);
+  const cell = (label) => [...view.container.querySelector('.ks-weapon-categories').querySelector('tbody').querySelectorAll('tr')].find((row) => row.textContent.startsWith(label)).querySelector('.is-wear').querySelector('button');
+  assert.equal(cell('Tenkovi').textContent, '50% 12 kom');
+  assert.equal(cell('Tenkovi').getAttribute('aria-pressed'), 'true');
+  await click(cell('PVO'));
+  assert.match(rows(), /Stari top/);
+  assert.doesNotMatch(rows(), /tenk/);
+  await click(cell('Sve naoružanje'));
+  assert.match(rows(), /Stari top.*Stari tenk/, 'red „Sve naoružanje“ pokazuje sve kategorije za obnovu');
+  await click(cell('Tenkovi'));
+  await click(findButton(view.container, 'Za obnovu: Tenkovi (1)'));
+  assert.equal(new URLSearchParams(view.location.search).get('worn'), null);
 });
 
 // Issue #1018 (REQ-SW-1431): slaba popuna sa Pregleda vodi na Spisak poredan od najslabije jedinice.

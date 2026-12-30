@@ -521,7 +521,6 @@ class ArmyNodeHeader {
   +renderBreadcrumb()
   +renderTitleWithActions() : ArmyNodeActions
   +renderFacts() : naoruzanje, poeni, ljudstvo, podcvorovi, lokacija
-  +renderFormationStrip() : ArmyNodeFormationStrip
   +renderCategoryTiles() : ArmyNodeCategoryTiles
 }
 
@@ -8084,7 +8083,7 @@ class StateArmyStatsModel317 {
   +enrichStatesWithArmyStats(states, armies)
 }
 class ArmyUnitStaffingFields325 <<frontend>>
-class ArmyNodeFormationStrip325 <<frontend>>
+class SelectionSupply325 <<frontend>>
 class ArmyUnitStaffingUi325 <<frontend>> {
   +createUnitStaffingDraft(group)
   +resolveUnitStaffingPayload(staffing, isReserveZone)
@@ -8108,7 +8107,7 @@ SimulationArmyUnitChildRepair541 ..> SimulationArmyStructureGroupConversionHelpe
 SimulationArmyStructureReadRepository --> SimulationArmyUnitChildRepair541 : pri ucitavanju rasporeda
 ArmyUnitStaffingFields325 ..> UnitFormationPolicy317
 ArmyUnitStaffingFields325 ..> ArmyUnitStaffingUi325
-ArmyNodeFormationStrip325 ..> ArmyUnitStaffingUi325 : formatPersonnel
+SelectionSupply325 ..> ArmyUnitStaffingUi325 : formatPersonnel
 ' REQ-SW-326..330: Sabloni imenovanja jedinica (paket K)
 class ArmyHierarchyPolicy326 <<shared>> {
   +MAX_ARMY_DEPTH = 4
@@ -9471,10 +9470,10 @@ class ArmyUnitPersonnelEditor467 <<component>> {
   +onSave(unit, personnel)
   -shift(delta)
 }
-class ArmyNodeFormationStrip467 <<component>> {
+class SelectionSupply467 <<component>> {
   +onSetPersonnel(unit, personnel)
 }
-ArmyNodeFormationStrip467 *-- ArmyUnitPersonnelEditor467
+SelectionSupply467 *-- ArmyUnitPersonnelEditor467
 
 ' REQ-SW-468: Hronika - konfederacija kao jedna vojna sila
 class ChronicleMilitaryPowers468 <<module>> {
@@ -9633,24 +9632,16 @@ DefenseTurnService403 ..> PhaseCache476 : withPhaseCache
 ' REQ-SW-477/478: Manjak ispod holdinga i modernizacija iz Rezerve
 class ArmyUnitShortageUi477 <<frontend util>> {
   +buildUnitShortage(army, incoming)
-  +buildHoldingShortage(index, holdingId) : [{label, missing, unitCount, inReserve}]
 }
-class ArmyHoldingShortage477 <<component>> {
-  +index
-  +holdingId
-}
-class ArmyNodeFormationStrip478 <<component>> {
-  +onRefillGroup(node)
-  +onUpgradeGroup(node)
+class WeaponBrief478 <<component>> {
+  +popuna i zamjena jačim iz Rezerve (REQ-SW-1435)
 }
 class SimulationArmyReserveUpgradeRepository478 <<repository>> {
   +upgradeGroupFromReserve(simulationId, armyId, groupId) : swappedCount
   +upgradeSimulationArmyGroupFromReserve(simulationId, armyId, groupId) : army
   -swapStacks(weakest, best, quantity)
 }
-ArmyHoldingShortage477 ..> ArmyUnitShortageUi477
-ArmyNodeFormationStrip478 --> ArmyHoldingShortage477
-ArmyNodeFormationStrip478 ..> SimulationArmyReserveUpgradeRepository478 : upgrade-from-reserve
+WeaponBrief478 ..> SimulationArmyReserveUpgradeRepository478 : upgrade-from-reserve
 
 ' REQ-SW-479: Konfederacija u filterima lista po drzavi
 class SimulationConfederationFilterRepository479 <<repository>> {
@@ -9690,10 +9681,6 @@ class ArmyVitals482 <<React>> {
 class ArmyNodeActions483 <<React>> {
   Izmeni, + Podgrupa, rezervni sastav, Jos (ArmyActionMenu), Na mapi, Prebaci iz Rezerve (ArmyNodeReserveTransfer, samo jedinica; bez narucivanja za cvor, REQ-SW-887)
   cela vojska: Nova grupa/jedinica
-}
-class ArmyNodeFormationStrip483 <<React>> {
-  +props: node, index, formation, isSaving
-  prsten popunjenosti, Popuni / Modernizuj iz Rezerve, ArmyUnitPersonnelEditor, ArmyHoldingShortage
 }
 class ArmyNodeFormationUi483 <<frontend util>> {
   +buildNodeFormation(index, node) : {rows, fillRatio, missing, excess, unitsShort, unitCount} | null
@@ -9747,7 +9734,7 @@ SimulationArmyDetailsView --> ArmyNoticeToast485
 ArmyOverviewView271 --> ArmyVitals482
 ArmyVitals482 ..> ArmyNodeFormationUi483
 ArmyNodeHeader --> ArmyNodeActions483
-ArmyNodeHeader --> ArmyNodeFormationStrip483
+ArmyNodeHeader ..> ArmyNodeFormationUi483 : popuna u redu činjenica (REQ-SW-1503)
 ArmyNodeHeader ..> ArmyNodeFormationUi483
 ArmyNodeActions483 --> ArmyCrossTransferUi
 ArmyStructureView271 --> ArmyNodeHeader
@@ -9813,9 +9800,9 @@ class ArmyEliteSwapRepository489 <<repository>> {
 class ArmyCapacityRepository489 <<repository>> {
   +planCapacityAwareDistribution(): po nivoima elitnosti
 }
-class ArmyUnitEliteControl489 <<React>> {
-  +izbor elitnosti + "Uzmi jace iz manje elitnih"
-  +(holding/cijela vojska: dugme u traci formacije; vojska -> resort-by-elite)
+class SelectionSupply489 <<React>> {
+  +izbor elitnosti u Rasporedu; "Uzmi od manje elitnih" je u meniju Još
+  +(cijela vojska: "Presortiraj po elitnosti" -> resort-by-elite)
 }
 class ArmyFormationRepository488 <<repository>> {
   +ensureSubtreeReadyForFormation(): bez provjere prebacivanja
@@ -9830,7 +9817,7 @@ class ArmyUnitRankField364 <<React>> {
 GeneralRankPolicy364 --> UnitElitePolicy489
 ArmyUnitRankField364 --> UnitElitePolicy489
 ArmyCapacityRepository489 --> UnitElitePolicy489
-ArmyUnitEliteControl489 --> UnitElitePolicy489
+SelectionSupply489 --> UnitElitePolicy489
 
 ' REQ-SW-490: nivo jedinica na mapi
 class MapZoomLevels490 <<frontend util>> {
@@ -15024,6 +15011,11 @@ class ForcePart1018 <<React>> {
 class ShortagePart1018 <<React>> {
   +ima, treba, stvarno fali i jedno dugme po kategoriji
 }
+class WearBrief1131 <<React>> {
+  +wear (buildWeaponWear): traka, procenat i komadi, REQ-SW-1502
+  +onOpenWorn(), onOpenWornCategory(value)
+}
+ShortagePart1018 *-- WearBrief1131
 class WorthPart1018 <<React>> {
   +poeni, odnos vidova, trošak sa razradom
 }
@@ -15036,10 +15028,7 @@ class armyBriefUi1018 <<util>> {
   +summarizeForce(groups)
   +buildShortageBrief(army, shortage, formation)
   +resolveRefillable(groups, category)
-  +describeShortage(brief, unitCount), countAttention(army, year)
-}
-class ArmyCategoryLedger826 <<React>> {
-  +ima, fali, iz Rezerve, naručeno, stvarno fali, poeni, udjeli, tipovi
+  +describeShortage(brief, unitCount), countWeakUnits(army)
 }
 class armyBoardSortUi1018 <<util>> {
   +createSort(key), nextSort(sort, key), sortBoardUnits(rows, sort)
@@ -15049,14 +15038,12 @@ ArmyOverviewDesk794 *-- ForcePart1018
 ArmyOverviewDesk794 *-- ShortagePart1018
 ArmyOverviewDesk794 *-- WorthPart1018
 ArmyOverviewDesk794 ..> armyBriefUi1018
-ArmyWeaponsView1018 --> ArmyCategoryLedger826 : cijela vojska (REQ-SW-1335, REQ-SW-1339)
 class ArmyWeaponsView1018 <<React>> {
-  +stablo, inventar, „Za obnovu“ i udjeli
+  +stablo, inventar i filter „Za obnovu“
 }
 FormationBoard863 ..> armyBoardSortUi1018 : jedinice po koloni
 WeaponCategoryTable1023 --> ArmyShortageNote826
 ArmyShortageNote826 ..> ArmyUnitShortageUi465 : resolveShortageCover()
-ArmyCategoryLedger826 ..> ArmyUnitShortageUi465 : buildCategoryLedger()
 ArmyOverviewView271 --> ArmyOverviewDesk794 : Komandni sto
 ArmyNodeDetailPanel --> WeaponBrief1023 : Komandni sto (REQ-SW-1435)
 ArmyNodeDetailPanel --> ArmyWeaponStackTable : sažete kolone uključuju Poeni / kom (REQ-SW-1329)
@@ -15379,7 +15366,7 @@ class ArmyTree951 <<React>> {
 }
 class ArmyTreeBranch951 <<React>>
 class ArmyTreeCard951 <<React>> {
-  +simbol, naziv, popuna, najviše jedna oznaka
+  +simbol, naziv (riječi se ne lome, #1130), popuna, najviše jedna oznaka
 }
 class ArmyTreeHover951 <<React>> {
   +svi brojevi kartice; resolvePlace(box, screen)
@@ -17162,10 +17149,17 @@ class ArmyWearUi1500 <<util>> {
 class ModernizationEnd1500 <<util>> {
   +isAtModernizationEnd(stack) : nivo 3/3 ili maksimum kategorije
 }
-class WeaponWearLedger1500 <<component>> {
-  wear, onOpenCategory
+' REQ-SW-1503 (Issue #1132)
+class UseNodeWear1503 <<hook>> {
+  +useNodeWear(nodeStacks, currentYear, filter) : {wear, ids, category, isActive}
 }
-WeaponWearLedger1500 ..> ArmyWearUi1500
+class WearCell1503 <<component>> {
+  procenat, komadi, za zamjenu; klik filtrira spisak
+}
+WearCell1503 ..> ArmyWearUi1500 : describeWear()
+UseNodeWear1503 ..> ArmyWearUi1500 : buildWeaponWear()
+WeaponCategoryTable1023 *-- WearCell1503
+ArmyNodeDetailPanel ..> UseNodeWear1503
 ArmyWearUi1500 ..> ModernizationEnd1500
 
 ' REQ-SW-1501 (Issue #1125)

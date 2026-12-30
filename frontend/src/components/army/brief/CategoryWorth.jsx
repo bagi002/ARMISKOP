@@ -9,7 +9,7 @@ function formatShare(share) {
 }
 
 function CategoryRow({ category, onOpenCategory }) {
-  const { value, label, points, share, incomingPoints } = category;
+  const { value, label, points, share, incomingPoints, plannedShare } = category;
   const isEmpty = points <= 0;
   return (
     <tr className={isEmpty ? 'is-empty' : undefined}>
@@ -25,7 +25,7 @@ function CategoryRow({ category, onOpenCategory }) {
       <td>{isEmpty ? '—' : formatShare(share)}</td>
       <td>
         <strong>{isEmpty ? '—' : formatRoundedNumber(points)}</strong>
-        {incomingPoints > 0 ? <small title="Poeni naručenog naoružanja koje još nije stiglo">+{formatRoundedNumber(incomingPoints)} nar.</small> : null}
+        {incomingPoints > 0 ? <small title={`Poeni naručenog naoružanja koje još nije stiglo; sa njim je udio ${formatShare(plannedShare)}`}>+{formatRoundedNumber(incomingPoints)} nar.</small> : null}
       </td>
     </tr>
   );

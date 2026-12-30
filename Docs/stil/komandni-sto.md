@@ -155,7 +155,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Grad | stalno zaglavlje sa identitetom, nezaposlenošću i kasom kartice; pregled stanovništva lijevo, gradske radnje desno; u registrima se lista i detalj pomjeraju odvojeno |
 | Država → Teritorija | registar gradova ili fabrika lijevo, pokazatelji i dostupne odluke desno; povratak iz dosijea zadržava registar, filter, sortiranje i fokus na stavci |
 | Odnosi | kartice Države, Konfederacija (samo konfederacija i njene članice), Pregovori i Arhiva; registar država lijevo (republike su jedan red koji se otvara), desno dosije sa skalom odnosa (REQ-SW-1450) i odjeljcima Odnos, Sporazumi, Ambasada, Sunarodnici i Istorija |
-| Vojska → Pregled | tri ploče: koga imam (jedinice po vrsti, ljudi po sastavu), šta mi fali (ima, treba, stvarno fali i jedno dugme), koliko vrijedi (poeni po vidu i po vrsti naoružanja) i košta |
+| Vojska → Pregled | tri ploče: koga imam (jedinice po vrsti, ljudi po sastavu), šta mi fali (ima, treba, stvarno fali i jedno dugme, a u dnu traka pohabane i zastarjele opreme po kategoriji), koliko vrijedi (poeni po vidu i po vrsti naoružanja) i košta |
 | Vojska → Raspored | zaglavlje sa prikazom i vidom vojske, desno jedna ploča posla od 400 px, sa brzim radnjama prema prikazu (REQ-SW-1469). Stablo: organizacija lijevo, jednim klikom preko cijelog ekrana. Karta: preko cijele površine, a zaglavlje, ploča i alatke su na njoj. Spisak: jedinice po formacijama, pa mala karta |
 | Bitka | odnos snaga i odluke lijevo, mapa fronta desno; ispod tok bitke i gubici |
 | Tuđa država | odnos, radnja prema odnosu, grafikon i ambasada lijevo (za republiku iz konfederacije njeni uslovi); desno „Mi i oni“ i nacionalnosti; javni podaci u traci |
@@ -436,9 +436,9 @@ Glavni broj ploče je 54 px. Manjak ima jedno dugme po kategoriji, a ono bez man
 otvara klikom na iznos. Ploče su visoke koliko sadržaj i ne pomjeraju jedna drugu. U Naoružanju (REQ-SW-1435) iznad tabela
 stoji nalaz: jedna rečenica o tome šta fali ili šta može bolje i jedna glavna radnja koja to rješava. Boja uz lijevu ivicu nalaza prati
 rečenicu, nikad je ne zamjenjuje. Tabela kategorija ima ima / treba, manjak, najslabije i najjače, Rezervu i sljedeći korak, a naziv
-kategorije je filter. Broj na dugmetu su komadi za koje sada ima mjesta, a ne ukupan manjak. Radnja koja mijenja naoružanje za jače prvo
+kategorije je filter. Kolona „Za obnovu“ je takođe filter: klik ostavlja u spisku samo pohabano i zastarjelo (REQ-SW-1503). Broj na dugmetu su komadi za koje sada ima mjesta, a ne ukupan manjak. Radnja koja mijenja naoružanje za jače prvo
 na mjestu nalaza pokaže šta izlazi, šta ulazi i koliko poena donosi. Pretraga i preklopnik tehničkih podataka ostaju uz tabelu.
-Formacija i ljudstvo se otvaraju ispod kategorija. Putanja do čvora je naslov ploče, a stablo ima kolone Popuna i Komada
+Naoružanje nema sklopljene odjeljke: popuna je u redu činjenica ispod naziva, a ljudstvo i elitnost se mijenjaju u Rasporedu. Putanja do čvora je naslov ploče, a stablo ima kolone Popuna i Komada
 (REQ-SW-1371), odnosno Popuna i Fali kad je poredak „Najslabije prve“.
 
 Nabavke (REQ-SW-1372): registar ugovora lijevo, desno naredni potezi; izabrani ugovor zauzima mjesto pregleda, bez nove
