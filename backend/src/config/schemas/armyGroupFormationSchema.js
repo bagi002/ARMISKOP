@@ -28,14 +28,19 @@ async function markExistingBranches(run) {
     WHERE group_type = 'holding' AND parent_group_id IS NULL AND is_default = 0 AND UPPER(TRIM(name)) IN ('RM', 'RATNA MORNARICA');`);
 }
 
-// Automatski nazivi avijacije i helikoptera po starom sablonu dobijaju vazduhoplovne nivoe (REQ-SW-513).
+// Automatski nazivi avijacije i helikoptera po starom sablonu dobijaju vazduhoplovne nivoe (REQ-SW-513),
+// a divizije i armije opsti naziv bez roda (REQ-SW-1499).
 const AIR_NAME_RENAMES = [
   ['vazduhoplovni bataljon', 'vazduhoplovna eskadrila'],
   ['helikopterski bataljon', 'helikopterska eskadrila'],
   ['vazduhoplovna brigada', 'vazduhoplovni puk'],
   ['helikopterska brigada', 'helikopterski puk'],
-  ['vazduhoplovna armija', 'vazduhoplovni korpus'],
-  ['helikopterska armija', 'helikopterski korpus']
+  ['helikopterska divizija', 'vazduhoplovna divizija'],
+  ['mješovita vazduhoplovna divizija', 'vazduhoplovna divizija'],
+  ['helikopterska armija', 'vazduhoplovna armija'],
+  ['vazduhoplovni korpus', 'vazduhoplovna armija'],
+  ['helikopterski korpus', 'vazduhoplovna armija'],
+  ['mješoviti vazduhoplovni korpus', 'vazduhoplovna armija']
 ];
 
 async function renameAutoAirFormations(run) {

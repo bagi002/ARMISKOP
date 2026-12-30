@@ -3683,7 +3683,7 @@ end
 ' REQ-SW-513: vazduhoplovni nazivi nivoa
 group REQ-SW-513 nazivi avijacije
   Backend -> Backend : start: renameAutoAirFormations (samo name_is_auto = 1)
-  Backend -> Backend : applyArmyGroupNaming -> formatTemplateName(broj, nivo, tip): avijacija/helikopteri -> eskadrila/puk/divizija/korpus
+  Backend -> Backend : applyArmyGroupNaming -> formatTemplateName(broj, nivo, tip): avijacija/helikopteri -> eskadrila/puk (po rodu), vazduhoplovna divizija/armija (REQ-SW-1499)
 end
 
 ' REQ-SW-514: slobodan broj ljudi pri pretvaranju u holding

@@ -2264,7 +2264,7 @@ GovCandidates512 --> CabinetSvc725
 Appoint725 --> Membership512
 
 ' REQ-SW-513: vazduhoplovni nazivi nivoa
-component "Unit Naming Policy\n(AIR_LEVELS eskadrila/puk/divizija/korpus; REQ-SW-513)" as AirNaming513
+component "Unit Naming Policy\n(AIR_LEVELS eskadrila/puk/divizija/armija; REQ-SW-513, REQ-SW-1499)" as AirNaming513
 component "Army Group Formation Schema\n(preimenovanje automatskih naziva avijacije; REQ-SW-513)" as AirRename513
 component "Unit Symbol UI\n(naziv nivoa po tipu; REQ-SW-513)" as SymbolUi513
 SymbolUi513 --> AirNaming513

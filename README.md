@@ -1755,7 +1755,7 @@ Na stranici vojske klikni olovku ✎ pored naslova, upiši novo ime i potvrdi sa
   avijacija tu ima Premjesti u bazu (**G**) i Ukljuci u bitku. Naredba koja sada nije moguca je zakljucana i pise zasto.
   Dok biras cilj, uz pokazivac stoje trajanje puta (isti obracun kao kod izdavanja naredjenja) i odnos snaga vidljivih
   jedinica. API: `GET /api/simulations/:id/armies/:armyId/groups/:groupId/order-preview`.
-- **Zona odgovornosti** (REQ-SW-1246, Issue #648): klik na brigadu, diviziju ili armiju/korpus iscrtava njenu zonu
+- **Zona odgovornosti** (REQ-SW-1246, Issue #648): klik na brigadu, diviziju ili armiju iscrtava njenu zonu
   (blago zasjencena i sa obrisom), a panel pise "Zona odgovornosti: <naziv>". Najvise formacije drzave dijele svu
   teritoriju koju drzava drzi; svaka formacija dijeli svoju zonu medju podredjenima bez preklapanja, srazmjerno
   snazi i prema njihovom polozaju na mapi. Bataljon nema zonu, a samostalni bataljon pored formacija ne pokriva
@@ -3425,7 +3425,7 @@ Inzenjeri u konfederaciji (REQ-SW-512): diplomci i inzenjeri koji traze ili mije
 
 Povratak inzenjera pri izlasku iz konfederacije (REQ-SW-819, #266): kada drzava proglasi nezavisnost ili je mirovni ugovor oslobodi clanstva, zajednicko trziste rada prestaje. Inzenjeri preostalih clanica (i same konfederacije) koji rade u njoj vracaju se u svoje matice, a njeni inzenjeri iz preostalih clanica vracaju se u nju. Vraceni inzenjeri ostaju bez posla dok ih trziste rada ne zaposli, a u karijeri dobijaju zapis o povratku. Migranti iz trecih drzava i inzenjeri koji rade van konfederacije ostaju; ministar koji je otisao gubi funkciju na sledecem potezu.
 
-Nazivi avijacije (REQ-SW-513): formacije aviona i helikoptera se po sablonu zovu eskadrila, puk, divizija i korpus (npr. "11. vazduhoplovna eskadrila", "1. helikopterski puk"); kopnene jedinice i PVO zadrzavaju bataljon, brigadu, diviziju i armiju. Postojeci automatski nazivi se preimenuju pri pokretanju backenda.
+Nazivi avijacije (REQ-SW-513): formacije aviona i helikoptera se po sablonu zovu eskadrila, puk, divizija i armija (npr. "11. vazduhoplovna eskadrila", "1. helikopterski puk"); divizija i armija su uvijek vazduhoplovne, i kad su sastavljene od helikoptera (REQ-SW-1499, #1123); kopnene jedinice i PVO zadrzavaju bataljon, brigadu, diviziju i armiju. Postojeci automatski nazivi se preimenuju pri pokretanju backenda.
 
 Pretvaranje jedinice u holding (REQ-SW-514): broj ljudi svake nove jedinice je slobodan, samo zbir ne smije biti manji od broja ljudi izvorne jedinice; visak se regrutuje iz stanovnistva. Naoruzanje se dijeli kao i ranije, a ostatak ide u Rezervu.
 

@@ -9,7 +9,7 @@ import { FORMATION_COLORS, resolveFormationColor } from './armyLayoutUi.js';
 const AREA_LEVELS = Object.freeze([
   { key: 1, label: 'Brigade', airLabel: 'Pukovi i brigade', loose: 'Van brigada' },
   { key: 2, label: 'Divizije', airLabel: 'Divizije', loose: 'Van divizija' },
-  { key: 3, label: 'Armije', airLabel: 'Korpusi', loose: 'Van armija' }
+  { key: 3, label: 'Armije', airLabel: 'Armije', loose: 'Van armija' }
 ]);
 const AREA_DOMAINS = Object.freeze([
   { key: 'ground', label: 'Kopnene' }, { key: 'air', label: 'Avijacija' }, { key: 'air_defense', label: 'PVO' }

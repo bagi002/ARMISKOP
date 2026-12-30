@@ -7346,7 +7346,7 @@
   status: In Review
   refines: REQ-041
   description: >
-    Klik na formaciju iznad bataljona (brigada, divizija, armija/korpus;
+    Klik na formaciju iznad bataljona (brigada, divizija, armija;
     group_type holding sa nivoom naziva >= 1) na mapi simulacije iscrtava njenu
     zonu odgovornosti: poluprozirna ispuna u boji drzave i obris, ispod oznaka
     jedinica; panel izabrane jedinice pokazuje "Zona odgovornosti: <naziv>".
@@ -9760,9 +9760,9 @@
   refines: REQ-038
   description: >
     Sablon naziva formacija (REQ-SW-326) za cvor tipa avijacija ili helikopteri koristi vazduhoplovne
-    nivoe: 0 eskadrila, 1 puk, 2 divizija, 3 korpus, sa pridjevom u rodu naziva nivoa (npr.
+    nivoe: 0 eskadrila, 1 puk, 2 divizija, 3 armija, sa pridjevom u rodu naziva nivoa (npr.
     "11. vazduhoplovna eskadrila", "1. vazduhoplovni puk", "12. helikopterska eskadrila",
-    "1. helikopterski korpus"). Kopnene jedinice, PVO i mjesoviti holdinzi zadrzavaju bataljon, brigadu,
+    "1. helikopterski puk"; divizija i armija po REQ-SW-1499). Kopnene jedinice, PVO i mjesoviti holdinzi zadrzavaju bataljon, brigadu,
     diviziju i armiju. Opis simbola jedinice koristi isti naziv nivoa. Pri pokretanju backenda postojeci
     automatski nazivi avijacije i helikoptera po starom sablonu se preimenuju; rucni nazivi ostaju.
 
@@ -9809,7 +9809,7 @@
   refines: REQ-046
   description: >
     general.reorganize u svakom vidu vojske (KoV, RV i PVO) gradi hijerarhiju koja raste sa brojem jedinica:
-    bataljon (eskadrila) -> brigada (puk) -> divizija -> armija (korpus), najvise 4 nivoa. Svaki potez, nivo po
+    bataljon (eskadrila) -> brigada (puk) -> divizija -> armija, najvise 4 nivoa. Svaki potez, nivo po
     nivo i najvise 6 izmjena strukture: (1) formacija sa najvise jednom podjedinicom (koja nije u rezervnom
     sastavu kao cjelina) se rasformira, podjedinica ide nadredjenom; (2) slobodan cvor na vrhu vida se pripaja
     najblizoj formaciji jednog nivoa vise sa manje od 4 podjedinice u radijusu; (3) od ostatka nastaju nove
@@ -21557,3 +21557,13 @@
     kase „od → sada (preporuka)“ sa rokom ocjene; ispod stoji koliko vlada želi da prati preporuku i šta je ograničava. Republika
     isto vidi na kartici preporuke. Ocjene iz ranijih partija prikazuju se kao procenat iz sačuvanih brojeva. Nema prihvatanja,
     kazni ni posljedica na odnos.
+
+- id: REQ-SW-1499
+  name: Vazduhoplovne divizije i armije bez navođenja roda
+  status: In Review
+  refines: REQ-038
+  description: >
+    Issue #1123. Dopuna REQ-SW-513 i REQ-SW-816. Formacija aviona i helikoptera od divizije naviše u nazivu ne navodi rod: zove se
+    „vazduhoplovna divizija“ i „vazduhoplovna armija“ i kad u njoj preovlađuju helikopteri ili je mješovita. Najviši nivo je armija,
+    a ne korpus. Eskadrila i puk i dalje navode rod (vazduhoplovni, helikopterski, mješoviti vazduhoplovni), a kopnene formacije i PVO
+    zadržavaju svoje nazive. Pri pokretanju backenda automatski nazivi iz ranijih partija se preimenuju; ručno upisani ostaju.
