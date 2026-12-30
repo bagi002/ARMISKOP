@@ -17153,4 +17153,18 @@ BudgetUptakePolicy1498 ..> BudgetRequestPolicy856 : recommendedShares
 BudgetRequestPayloadService873 --> BudgetRequestCompliance876 : resolveRecommendationAnchor
 BudgetRequestRecordService878 --> BudgetRequestCompliance876 : procenat uživo
 RecommendationFulfilment1498 ..> confederationBudgetRequestUi1498
+
+' REQ-SW-1500 (Issue #1124)
+class ArmyWearUi1500 <<util>> {
+  +buildWeaponWear(stacks, currentYear) : {rows, total, deadEndIds}
+  +formatWearShare(share)
+}
+class ModernizationEnd1500 <<util>> {
+  +isAtModernizationEnd(stack) : nivo 3/3 ili maksimum kategorije
+}
+class WeaponWearLedger1500 <<component>> {
+  wear, onOpenCategory
+}
+WeaponWearLedger1500 ..> ArmyWearUi1500
+ArmyWearUi1500 ..> ModernizationEnd1500
 @enduml

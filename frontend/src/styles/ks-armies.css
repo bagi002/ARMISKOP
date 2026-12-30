@@ -174,6 +174,7 @@
 .ks-army-inventory-record .armyv3-category-head { display: flex; align-items: baseline; gap: 12px; margin: 0; padding: 9px 8px 4px; font-size: calc(15px * var(--ks-slovo)); }
 .ks-army-inventory-record .armyv3-category-head h3 { margin: 0; color: var(--ks-tekst); font: 700 calc(19px * var(--ks-slovo))/1.1 var(--ks-naslovi); letter-spacing: 0; text-transform: none; }
 .ks-army-detail .army-readiness-badge { border-radius: var(--ks-oblina); font-size: calc(13px * var(--ks-slovo)); }
+.ks-army-detail .army-readiness-badge.is-replace { border-color: var(--ks-los); background: none; color: var(--ks-los); }
 .ks-army-inventory-record .armyv3-stack-name strong { white-space: normal; overflow-wrap: anywhere; }
 .ks-inventory-rows .armyv3-stack-table thead th { top: 0; padding: 6px 8px; background: var(--ks-plocha); color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); }
 .ks-inventory-rows .armyv3-stack-table td { height: 34px; padding: 2px 8px; font-size: calc(15px * var(--ks-slovo)); }
@@ -193,7 +194,7 @@
 
 /* Fali / naručeno / stvarno fali uz zbirni broj (REQ-SW-1335). */
 .ks-army-detail .army-shortage-note { color: var(--ks-tih); }
-.ks-army-detail :is(.army-shortage-note, .ks-army-category-ledger) .is-short { color: var(--ks-los); }
+.ks-army-detail :is(.army-shortage-note, .ks-army-category-ledger, .ks-army-wear-ledger) .is-short { color: var(--ks-los); }
 .ks-army-detail :is(.army-shortage-note, .ks-army-category-ledger) .is-covered { color: var(--ks-dobar); }
 
 .ks-army-panel:is(.ks-army-panel-overview, .ks-army-panel-structure, .ks-army-panel-procurement, .ks-army-panel-general) { overflow: hidden; }

@@ -9188,4 +9188,13 @@ Player1498 -> View1498 : Ekonomija KF → Budžet republika
 View1498 -> Record1498 : GET confederation-budget-requests
 Record1498 --> View1498 : fulfilment {percent, detail, final, turn}, uptake.text
 View1498 --> Player1498 : „Ispunjava 62%“, kase i razlog vlade
+
+== REQ-SW-1500: zastarjelo i pohabano naoružanje ==
+actor "Igrač" as Player1500
+participant "ArmyWeaponsView" as Weapons1500
+participant "armyWearUi" as Wear1500
+Player1500 -> Weapons1500 : Pregled → „Pokaži za obnovu“
+Weapons1500 -> Wear1500 : buildWeaponWear(weaponStacks, godina)
+Wear1500 --> Weapons1500 : udjeli po kategoriji i tipovi bez modernizacije
+Weapons1500 --> Player1500 : otvorena tabela i oznaka „za zamjenu“ u spisku
 @enduml

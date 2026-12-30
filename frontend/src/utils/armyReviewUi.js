@@ -1,3 +1,5 @@
+import { isAtModernizationEnd } from './weaponModernizationCostUi.js';
+
 // Pregled koristi postojece kapacitete, stanje i godinu kupovine (REQ-SW-626).
 const LOW_FILL = 0.7;
 const LOW_CONDITION = 70;
@@ -32,8 +34,8 @@ function buildArmyAttention(army, currentYear) {
       title: group.name, description: `Popuna ${Math.round(fill * 100)}% · ispod 70% formacije`, action: 'Popuni jedinicu' }));
   const equipment = listRenewalStacks(army.weaponStacks, currentYear).map((stack) => ({ key: `stack-${stack.id}`, kind: 'weapon', stack,
     title: stack.name, description: isWorn(stack) ? `Stanje ${Math.round(stack.conditionPercent)}% · potrebno obnavljanje` : 'Najmanje 20 godina od kupovine · bez modernizacije',
-    action: Number(stack.modernizationLevel ?? 0) < 3 ? 'Modernizuj' : 'Povuci / prodaj' }));
+    action: isAtModernizationEnd(stack) ? 'Povuci / prodaj' : 'Modernizuj' }));
   return [...shortages, ...equipment];
 }
 
-export { LOW_CONDITION, LOW_FILL, buildArmyAttention, listRenewalStacks, resolveArmyEngagements, resolveUnitFill };
+export { LOW_CONDITION, LOW_FILL, buildArmyAttention, isOutdated, isWorn, listRenewalStacks, resolveArmyEngagements, resolveUnitFill };

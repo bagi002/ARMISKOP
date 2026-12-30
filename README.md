@@ -204,6 +204,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   i rezervnom sastavu. „Šta mi fali“ za svaku kategoriju kaže ima, treba i stvarno fali, sa jednim dugmetom: „Popuni iz Rezerve“
   ili „Naruči“. „Koliko vrijedi i košta“ daje poene, odnos KoV prema RV i PVO, poene i udio svake vrste naoružanja
   (REQ-SW-1462) i trošak; klik na trošak otvara razradu i spremnost. Sve jedinice su u Raspored → Spisak, gdje ih klik na zaglavlje kolone reda.
+- **Zastarjelo i pohabano naoružanje** (REQ-SW-1500, #1124): Naoružanje cijele vojske po kategoriji pokazuje procenat zastarjelog i
+  pohabanog, a posebno ističe ono što se više ne može modernizovati. U spisku takav tip nosi oznaku „za zamjenu“.
 - **Dosije vojske na Komandnom stolu** (REQ-SW-1302): Pregled vodi od manjka do registra kategorija.
   Sažeta tabela naoružanja već pokazuje poene po komadu (REQ-SW-1329).
   „Tehnički podaci“ širi tabelu napadom, odbranom i zdravljem, klik na red otvara dosije tipa,

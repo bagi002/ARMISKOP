@@ -15,7 +15,7 @@ import { formatWeaponStat } from '../utils/procurementUi';
 
 // Naoruzanje izabranog cvora: sazeto zaglavlje sa plocicama kategorija, pretraga i tabela; klik na red
 // otvara bocni panel, a brze akcije su u samom redu (REQ-SW-036, REQ-SW-271, REQ-SW-483, REQ-SW-484).
-function ArmyNodeDetailPanel({ army, resolveOrderLink, renewal = null, ledger = null, missingNode, openFormation, commandCenter, groupNameById, requestedCategory, reserveGroupId, isSaving = false, stackDrag = null, onCategoryChange, nodeActions, stackActions, incomingByNode }) {
+function ArmyNodeDetailPanel({ army, resolveOrderLink, renewal = null, ledger = null, wearLedger = null, missingNode, openFormation, commandCenter, groupNameById, requestedCategory, reserveGroupId, isSaving = false, stackDrag = null, onCategoryChange, nodeActions, stackActions, incomingByNode }) {
   const { detailStacks, selectedNode } = commandCenter;
   const tableView = useArmyStackTableView(detailStacks, selectedNode.id, requestedCategory, renewal?.isActive ? renewal.ids : null);
   const renewalCount = renewal ? filterRenewalStacks(detailStacks, renewal.ids).length : 0;
@@ -48,6 +48,8 @@ function ArmyNodeDetailPanel({ army, resolveOrderLink, renewal = null, ledger = 
         commandCenter={commandCenter}
         incomingByNode={incomingByNode}
         ledger={ledger}
+        wearLedger={wearLedger}
+        openWear={Boolean(renewal?.isActive)}
         nodeActions={nodeActions}
         isSaving={isSaving}
         activeCategory={tableView.isSearching || renewal?.isActive ? null : tableView.activeCategory}
@@ -98,6 +100,7 @@ function ArmyNodeDetailPanel({ army, resolveOrderLink, renewal = null, ledger = 
               categoryStacks={categoryStacks}
               groupNameById={groupNameById}
               isSaving={isSaving}
+              deadEndIds={renewal?.deadEndIds}
               reserveGroupId={reserveGroupId}
               selectedStackId={selectedStackId}
               sortConfig={tableView.sortConfig}

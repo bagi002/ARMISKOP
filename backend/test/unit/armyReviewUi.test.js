@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildArmyAttention, resolveArmyEngagements, resolveUnitFill } from '../../../frontend/src/utils/armyReviewUi.js';
 import { buildWeaponActions } from '../../../frontend/src/utils/armyWeaponActionUi.js';
+import { resolveAbsoluteMaximum } from '../../../shared/weapons/weaponLimits.js';
 
 // Task 37 / REQ-SW-626: Sta fali i meni Akcije na redu oruzja.
 
@@ -30,6 +31,14 @@ test('Šta fali: jedinice ispod 70% i oprema (stanje / stara bez MOD)', () => {
   assert.equal(items[0].action, 'Popuni jedinicu');
   assert.equal(items[1].action, 'Modernizuj');
   assert.match(items[2].description, /20 godina/);
+});
+
+test('oprema na maksimumu kategorije se povlači, a ne modernizuje (REQ-SW-1500, Issue #1124)', () => {
+  const ceiling = resolveAbsoluteMaximum('tanks');
+  const maxed = { id: 20, name: 'Na granici', category: 'tanks', quantity: 3, conditionPercent: 50, modernizationLevel: 1, baseAttack: ceiling.attack, baseDefense: ceiling.defense, baseHealth: ceiling.health };
+  const [item] = buildArmyAttention({ weaponStacks: [maxed] }, 2020);
+  assert.equal(item.action, 'Povuci / prodaj');
+  assert.match(buildWeaponActions(maxed, { onModernize: () => {} }).find(({ key }) => key === 'modernize').disabledReason, /maksimumu svoje kategorije/);
 });
 
 test('meni Akcije: jedan spisak sa transfer/rezerva/vojska/MOD/povuci; busy blokira sve', () => {

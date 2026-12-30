@@ -5236,4 +5236,9 @@ Payload873 --> Compliance876 : resolveRecommendationAnchor (ista osnova dok repu
 Manual874 --> Compliance876 : evaluateBudgetCompliance (procenat uživo)
 Card878 --> Fulfilment1498
 RecCard880 --> Fulfilment1498
+
+' REQ-SW-1500: zastarjelo i pohabano naoružanje po kategorijama (#1124)
+component "armyWearUi\n(udjeli po kategoriji, dio bez modernizacije)" as Wear1500
+component "WeaponWearLedger.jsx\n(tabela u Naoružanju cijele vojske)" as WearLedger1500
+WearLedger1500 --> Wear1500
 @enduml

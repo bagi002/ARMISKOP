@@ -16,7 +16,7 @@ function ArmyOverviewDesk({ army, simulation, commandCenter, categories, branchB
     <div className="ks-army-brief">
       <ForcePart force={force} stateColor={stateColor} weakUnits={attention.weakUnits} onOpenStructure={() => onOpenView('structure')}
         onOpenWeakest={() => onOpenView('structure', { layout: 'list', sort: 'fill' })} />
-      <ShortagePart brief={brief} unitCount={force.unitCount} wornStacks={attention.wornStacks} isSaving={isSaving} resolveOrderLink={resolveOrderLink}
+      <ShortagePart brief={brief} unitCount={force.unitCount} wornStacks={attention.wornStacks} deadEndStacks={attention.deadEndStacks} isSaving={isSaving} resolveOrderLink={resolveOrderLink}
         onRefill={onRefillNode ? (category) => onRefillNode(rootNode, category) : null} onOpenCategory={onOpenCategory} onOpenWorn={() => onOpenView('weapons', { node: rootNode.id, worn: true })} />
       <WorthPart army={army} balance={branchBalance} categories={categories} onOpenCategory={onOpenCategory} />
     </div>

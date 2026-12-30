@@ -21567,3 +21567,16 @@
     „vazduhoplovna divizija“ i „vazduhoplovna armija“ i kad u njoj preovlađuju helikopteri ili je mješovita. Najviši nivo je armija,
     a ne korpus. Eskadrila i puk i dalje navode rod (vazduhoplovni, helikopterski, mješoviti vazduhoplovni), a kopnene formacije i PVO
     zadržavaju svoje nazive. Pri pokretanju backenda automatski nazivi iz ranijih partija se preimenuju; ručno upisani ostaju.
+
+- id: REQ-SW-1500
+  name: Zastarjelo i pohabano naoružanje po kategorijama
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1124. Dopuna REQ-SW-626, REQ-SW-1431 i REQ-SW-1495. Naoružanje cijele vojske ima tabelu „Zastarjelo i pohabano po
+    kategoriji“: za svaku kategoriju procenat i broj komada koji su zastarjeli (najmanje 20 godina od kupovine, bez modernizacije),
+    pohabani (stanje ispod 70%) i ukupno za obnovu, gdje se komad koji je oboje broji jednom. Dio za obnovu dijeli se na ono što se
+    još može modernizovati i ono što ne može, jer je na nivou 3/3 ili na maksimumu kategorije. Taj drugi dio je istaknut u tabeli i
+    u rečenici iznad nje, a u spisku naoružanja takav tip nosi oznaku „za zamjenu“. Klik na red otvara kategoriju.
+    „Pokaži za obnovu“ na Pregledu otvara tabelu zajedno sa spiskom, a napomena na Pregledu kaže koliko se serija više ne može
+    modernizovati. Radnja „Modernizuj“ se ne nudi za naoružanje na maksimumu kategorije.

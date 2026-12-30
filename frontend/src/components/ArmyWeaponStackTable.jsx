@@ -11,12 +11,12 @@ function resolveRowClass(stack) {
 
 // Tabela tipova naoruzanja jedne kategorije; klik na red bira tip za bocni panel akcija (REQ-SW-271),
 // a red ima brze akcije i moze se prevuci na stablo (REQ-SW-484). Sortiranje radi roditelj (sortConfig).
-function ArmyWeaponStackTable({ compact, categoryStacks, groupNameById, hideReadiness = false, isSaving = false, reserveGroupId = null, selectedStackId, sortConfig, stackDrag = null, onSortChange, onSelectStack, stackActions }) {
+function ArmyWeaponStackTable({ compact, categoryStacks, groupNameById, hideReadiness = false, isSaving = false, deadEndIds = null, reserveGroupId = null, selectedStackId, sortConfig, stackDrag = null, onSortChange, onSelectStack, stackActions }) {
   const maxQuantity = resolveMaxStackQuantity(categoryStacks);
   const columns = useMemo(() => {
-    const all = buildStackColumns({ groupNameById, hideReadiness, isSaving, maxQuantity, reserveGroupId, stackActions });
+    const all = buildStackColumns({ deadEndIds, groupNameById, hideReadiness, isSaving, maxQuantity, reserveGroupId, stackActions });
     return compact ? all.filter(({ key }) => SUMMARY_COLUMNS.has(key)) : all;
-  }, [compact, groupNameById, hideReadiness, isSaving, maxQuantity, reserveGroupId, stackActions]);
+  }, [compact, deadEndIds, groupNameById, hideReadiness, isSaving, maxQuantity, reserveGroupId, stackActions]);
 
   const resolveRowProps = (stack) => {
     const isActive = (stack.readiness ?? 'active') === 'active';
