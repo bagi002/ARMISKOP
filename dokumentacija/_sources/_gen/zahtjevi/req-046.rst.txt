@@ -168,8 +168,9 @@ Softverski zahtjevi
    :id: REQ-SW-467
    :status: In Review
    :refines: REQ-046
+   :pominje: REQ-SW-1503
 
-   Formacijska tablica izabrane jedinice (van Rezerve) na stranicama Raspored i Naoruzanje ima red "Ljudstvo": polje za broj ljudi (50-1.500), dugmad -50/+50, precice "Formacija" (podrazumijevana velicina tipa) i "Po puskama" (broj pusaka u jedinici, kada ih ima bar 50) i dugme Sacuvaj (i Enter). Cuvanje salje samo novo ljudstvo postojecom izmjenom grupe, bez modala; tip jedinice ostaje isti, a backend validira granice i zonu Rezerve.
+   Popuna izabrane jedinice (van Rezerve) u Rasporedu ima red (REQ-SW-1503) "Ljudstvo": polje za broj ljudi (50-1.500), dugmad -50/+50, precice "Formacija" (podrazumijevana velicina tipa) i "Po puskama" (broj pusaka u jedinici, kada ih ima bar 50) i dugme Sacuvaj (i Enter). Cuvanje salje samo novo ljudstvo postojecom izmjenom grupe, bez modala; tip jedinice ostaje isti, a backend validira granice i zonu Rezerve.
 
 .. sreq:: Mirnodopski raspored jedinica generala
    :id: REQ-SW-469

@@ -393,10 +393,10 @@ Blok dijagram · 11. dio od 12
 
 .. arh:: REQ-SW-1500: zastarjelo i pohabano naoružanje po kategorijama (#1124)
    :id: ARH-BLOK-45AE1029
-   :prikazuje: REQ-SW-1500
+   :prikazuje: REQ-SW-1500, REQ-SW-1503, REQ-SW-1502
 
    ``block_diagram.puml``, od linije 5240.
 
-   .. image:: slike/blok-1959c2a7b85f.svg
+   .. image:: slike/blok-97897dd781d9.svg
       :alt: Blok dijagram: dio od linije 5240
       :loading: lazy

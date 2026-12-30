@@ -197,7 +197,7 @@ Blok dijagram · 9. dio od 12
 
    ``block_diagram.puml``, od linije 4327.
 
-   .. image:: slike/blok-04ea27f379d9.svg
+   .. image:: slike/blok-6e46a41314d2.svg
       :alt: Blok dijagram: dio od linije 4327
       :loading: lazy
 

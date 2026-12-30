@@ -257,7 +257,7 @@ Blok dijagram · 2. dio od 12
 
    ``block_diagram.puml``, od linije 1449.
 
-   .. image:: slike/blok-d367e2628eae.svg
+   .. image:: slike/blok-3fbdc842752d.svg
       :alt: Blok dijagram: dio od linije 1449
       :loading: lazy
 
@@ -307,7 +307,7 @@ Blok dijagram · 2. dio od 12
 
    ``block_diagram.puml``, od linije 1523.
 
-   .. image:: slike/blok-ef29fec35469.svg
+   .. image:: slike/blok-67bc8391c418.svg
       :alt: Blok dijagram: dio od linije 1523
       :loading: lazy
 

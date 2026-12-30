@@ -33,7 +33,7 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
 .. test:: armyBrief1018
    :id: TEST-armyBrief1018
    :nivo: qa
-   :provjerava: REQ-SW-1431
+   :provjerava: REQ-SW-1431, REQ-SW-1502
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyBrief1018.test.js>`__
 
@@ -41,9 +41,11 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
    - stvarno fali je isti broj kao u Naoružanju i Nabavci, najveći prvi
    - popuna se nudi samo za ono što se odmah može prebaciti
    - tri ploče, jedno dugme po kategoriji, a trošak otvara razradu i spremnost
+   - pohabana oprema: ukupno, pa po kategoriji traka, procenat i komadi, najgora prva
+   - ispravna oprema ima jednu rečenicu, a vojska bez opreme nema ništa o stanju
    - snaga po naoružanju: poeni i procenat svih sedam kategorija, zbir kao odnos vidova (#1081)
    - prazna i popunjena vojska nemaju tabelu manjka
-   - slaba popuna i oprema za obnovu se broje; tri klika na kolonu vraćaju formacije
+   - slaba popuna se broji; tri klika na kolonu vraćaju formacije
 
 .. test:: armyCategoryCoverage
    :id: TEST-armyCategoryCoverage
@@ -54,9 +56,9 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
 
    - kategorija se prepoznaje po ključu, pa puške imaju poene, udio i tip
    - red ponude u nabavci pokazuje poene puške sa decimalama, ne 0
-   - manjak cijele vojske i holdinga odbija Rezervu i narudžbe koje stižu u Rezervu
+   - manjak cijele vojske odbija Rezervu i narudžbe koje stižu u Rezervu
    - popunjena jedinica ne preuzima narudžbe cijele vojske
-   - zbirni broj čvora i tabela kategorija pokazuju fali, naručeno i stvarno fali
+   - tabela kategorija pokazuje fali, naručeno i stvarno fali
    - udio sa naručenim i odnos snage KoV i RV i PVO računaju otvorene ugovore
 
 .. test:: armyFormationsDesk863
@@ -113,7 +115,7 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
 .. test:: armyRegistryDesk
    :id: TEST-armyRegistryDesk
    :nivo: qa
-   :provjerava: REQ-SW-1431
+   :provjerava: REQ-SW-1503, REQ-SW-1502, REQ-SW-1431
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyRegistryDesk.test.js>`__
 
@@ -127,6 +129,7 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
    - nestala jedinica daje cijelu vojsku i čuva povratak na mapu
    - stare adrese tuđe i nestale vojske imaju razlog i povratak bez komandi
    - Pregled otvara kategoriju iz registra, a inventar nudi tehničke podatke i dosije reda
+   - pohabana kategorija sa Pregleda otvara samo svoju opremu za obnovu
    - jedinice ispod 70% otvaraju spisak sa najslabijom na vrhu
 
 .. test:: armyScreensRender
@@ -179,12 +182,13 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
 .. test:: armyTaskPanel1019
    :id: TEST-armyTaskPanel1019
    :nivo: qa
-   :provjerava: REQ-SW-1417
+   :provjerava: REQ-SW-1417, REQ-SW-1503
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyTaskPanel1019.test.js>`__
 
    - prikaz, vid vojske i filteri su tri odvojena izbora, a filteri stoje iznad spiska na koji se odnose
    - bez izbora ploča kaže šta se može, a svaka radnja ima svoju ploču i put nazad
+   - broj ljudi se mijenja uz popunu jedne jedinice, a uzimanje od manje elitnih je u „Još“ (REQ-SW-1503)
    - izbor jedinica, pretraga, filter i vid vojske ostaju pri prelasku Stablo, Karta, Spisak
    - nova formacija od izbora vraća na izbor sa novom formacijom
    - posao ploče: jedan u svakom trenutku, a prekinuto crtanje i drugi prikaz vode na izbor
@@ -2661,6 +2665,17 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
    - zaglavlje grada na svakoj kartici vraća na isti filtrirani imenik
    - greška učitavanja grada vraća na imenik iz kojeg je grad otvoren
 
+.. test:: universityGuidanceUi1133
+   :id: TEST-universityGuidanceUi1133
+   :nivo: qa
+   :provjerava: REQ-SW-1505
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/universityGuidanceUi1133.test.js>`__
+
+   - konfederacija dobija objašnjenje smjernice, a republika ograničen editor
+   - zajednički opseg postoji samo kad izabrani univerziteti imaju istu smjernicu
+   - KF uz klizače vidi važeću smjernicu, ali nije ograničena
+
 .. test:: warDeclaration886
    :id: TEST-warDeclaration886
    :nivo: qa
@@ -2755,7 +2770,7 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/weaponWear1124.test.js>`__
 
    - udjeli po kategoriji: preklop se broji jednom, a zamjena je samo ono za obnovu bez modernizacije
-   - tabela ističe ono što se ne može modernizovati, a red otvara kategoriju
+   - kolona „Za obnovu“ daje procenat, komade i dio samo za zamjenu; kategorija bez takve opreme ima crticu
    - u spisku oznaku „za zamjenu“ nosi samo tip kojem modernizacija ne pomaže, i u objedinjenom redu
 
 .. test:: worldDiplomacyUi

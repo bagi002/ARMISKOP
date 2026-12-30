@@ -5,8 +5,18 @@ Blok dijagram · 12. dio od 12
    :id: ARH-BLOK-8D216F57
    :prikazuje: REQ-SW-1501
 
-   ``block_diagram.puml``, od linije 5245.
+   ``block_diagram.puml``, od linije 5246.
 
    .. image:: slike/blok-0e24c72e5b0f.svg
-      :alt: Blok dijagram: dio od linije 5245
+      :alt: Blok dijagram: dio od linije 5246
+      :loading: lazy
+
+.. arh:: REQ-SW-1505: članice ostaju u granici smjernica KF za univerzitete (#1133)
+   :id: ARH-BLOK-5FC19F29
+   :prikazuje: REQ-SW-1505
+
+   ``block_diagram.puml``, od linije 5253.
+
+   .. image:: slike/blok-593376420418.svg
+      :alt: Blok dijagram: dio od linije 5253
       :loading: lazy

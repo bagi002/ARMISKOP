@@ -87,7 +87,7 @@ Dijagram toka · 6. dio od 14
 
    ``runtime_diagram.puml``, od linije 4304.
 
-   .. image:: slike/tok-3dab3e6363ac.svg
+   .. image:: slike/tok-f2b51ca6ee03.svg
       :alt: Dijagram toka: dio od linije 4304
       :loading: lazy
 

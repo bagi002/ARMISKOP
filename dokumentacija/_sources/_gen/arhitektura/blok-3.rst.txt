@@ -263,11 +263,11 @@ Blok dijagram · 3. dio od 12
 
 .. arh:: REQ-SW-477/478: Manjak ispod holdinga i modernizacija iz Rezerve
    :id: ARH-BLOK-A7897DA3
-   :prikazuje: REQ-SW-477, REQ-SW-478
+   :prikazuje: REQ-SW-477, REQ-SW-478, REQ-SW-1435
 
    ``block_diagram.puml``, od linije 2061.
 
-   .. image:: slike/blok-ac9b3ba80120.svg
+   .. image:: slike/blok-10396ce95491.svg
       :alt: Blok dijagram: dio od linije 2061
       :loading: lazy
 
@@ -303,11 +303,11 @@ Blok dijagram · 3. dio od 12
 
 .. arh:: REQ-SW-482..485: novi izgled stranice vojske (samo frontend, bez promjene API-ja)
    :id: ARH-BLOK-7FE7159E
-   :prikazuje: REQ-SW-482, REQ-SW-483, REQ-SW-484, REQ-SW-485, REQ-SW-620, REQ-SW-1328
+   :prikazuje: REQ-SW-482, REQ-SW-483, REQ-SW-484, REQ-SW-485, REQ-SW-620, REQ-SW-1328, REQ-SW-1503
 
    ``block_diagram.puml``, od linije 2095.
 
-   .. image:: slike/blok-1d9f9ce72b96.svg
+   .. image:: slike/blok-06f8a13e62b4.svg
       :alt: Blok dijagram: dio od linije 2095
       :loading: lazy
 

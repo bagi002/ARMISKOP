@@ -5,398 +5,398 @@ Dijagram toka · 13. dio od 14
    :id: ARH-TOK-01E7B46C
    :prikazuje: REQ-SW-1419
 
-   ``runtime_diagram.puml``, od linije 8517.
+   ``runtime_diagram.puml``, od linije 8518.
 
    .. image:: slike/tok-ee62d070ae8c.svg
-      :alt: Dijagram toka: dio od linije 8517
+      :alt: Dijagram toka: dio od linije 8518
       :loading: lazy
 
 .. arh:: Otvaranje ekrana bez poruke učitavanja (#1007, REQ-SW-1420)
    :id: ARH-TOK-92111CDB
    :prikazuje: REQ-SW-1420
 
-   ``runtime_diagram.puml``, od linije 8535.
+   ``runtime_diagram.puml``, od linije 8536.
 
    .. image:: slike/tok-03545a31d5e4.svg
-      :alt: Dijagram toka: dio od linije 8535
+      :alt: Dijagram toka: dio od linije 8536
       :loading: lazy
 
 .. arh:: Glavne naredbe jedinice i pregled puta (#910, REQ-SW-1436)
    :id: ARH-TOK-992815E2
    :prikazuje: REQ-SW-1436
 
-   ``runtime_diagram.puml``, od linije 8561.
+   ``runtime_diagram.puml``, od linije 8562.
 
    .. image:: slike/tok-b2957dfd24c5.svg
-      :alt: Dijagram toka: dio od linije 8561
+      :alt: Dijagram toka: dio od linije 8562
       :loading: lazy
 
 .. arh:: Tekst sa kvačicama i pretraga bez njih (#873, REQ-SW-1437)
    :id: ARH-TOK-2BD8B54B
    :prikazuje: REQ-SW-1437
 
-   ``runtime_diagram.puml``, od linije 8581.
+   ``runtime_diagram.puml``, od linije 8582.
 
    .. image:: slike/tok-1e6942021db8.svg
-      :alt: Dijagram toka: dio od linije 8581
+      :alt: Dijagram toka: dio od linije 8582
       :loading: lazy
 
 .. arh:: Izbor države u novoj igri (#884, REQ-SW-1438)
    :id: ARH-TOK-57181908
    :prikazuje: REQ-SW-1438
 
-   ``runtime_diagram.puml``, od linije 8591.
+   ``runtime_diagram.puml``, od linije 8592.
 
    .. image:: slike/tok-85dfc9c5e8ca.svg
-      :alt: Dijagram toka: dio od linije 8591
+      :alt: Dijagram toka: dio od linije 8592
       :loading: lazy
 
 .. arh:: Veliki trenuci partije (#890, REQ-SW-1439)
    :id: ARH-TOK-9ABE2411
    :prikazuje: REQ-SW-1439
 
-   ``runtime_diagram.puml``, od linije 8615.
+   ``runtime_diagram.puml``, od linije 8616.
 
    .. image:: slike/tok-b523b759ba5a.svg
-      :alt: Dijagram toka: dio od linije 8615
+      :alt: Dijagram toka: dio od linije 8616
       :loading: lazy
 
 .. arh:: Brza pretraga cijele igre (#891, REQ-SW-1440)
    :id: ARH-TOK-E89AEEEE
    :prikazuje: REQ-SW-1440
 
-   ``runtime_diagram.puml``, od linije 8635.
+   ``runtime_diagram.puml``, od linije 8636.
 
    .. image:: slike/tok-a53f7c84a625.svg
-      :alt: Dijagram toka: dio od linije 8635
+      :alt: Dijagram toka: dio od linije 8636
       :loading: lazy
 
 .. arh:: Prijetnje i saveznici u miru (#893, REQ-SW-1441)
    :id: ARH-TOK-A18EC014
    :prikazuje: REQ-SW-1441
 
-   ``runtime_diagram.puml``, od linije 8652.
+   ``runtime_diagram.puml``, od linije 8653.
 
    .. image:: slike/tok-bf8505ba71f4.svg
-      :alt: Dijagram toka: dio od linije 8652
+      :alt: Dijagram toka: dio od linije 8653
       :loading: lazy
 
 .. arh:: Registar država (#897, REQ-SW-1442)
    :id: ARH-TOK-6C594ABF
    :prikazuje: REQ-SW-1442
 
-   ``runtime_diagram.puml``, od linije 8666.
+   ``runtime_diagram.puml``, od linije 8667.
 
    .. image:: slike/tok-f110ea1dc41f.svg
-      :alt: Dijagram toka: dio od linije 8666
+      :alt: Dijagram toka: dio od linije 8667
       :loading: lazy
 
 .. arh:: Visina ploče (#898, REQ-SW-1443)
    :id: ARH-TOK-8FB78BFD
    :prikazuje: REQ-SW-1443
 
-   ``runtime_diagram.puml``, od linije 8684.
+   ``runtime_diagram.puml``, od linije 8685.
 
    .. image:: slike/tok-34b71265d0fb.svg
-      :alt: Dijagram toka: dio od linije 8684
+      :alt: Dijagram toka: dio od linije 8685
       :loading: lazy
 
 .. arh:: Trajna pravila za zahtjeve (#899, REQ-SW-1444)
    :id: ARH-TOK-EA96FC31
    :prikazuje: REQ-SW-1444
 
-   ``runtime_diagram.puml``, od linije 8698.
+   ``runtime_diagram.puml``, od linije 8699.
 
    .. image:: slike/tok-161746a28ae9.svg
-      :alt: Dijagram toka: dio od linije 8698
+      :alt: Dijagram toka: dio od linije 8699
       :loading: lazy
 
 .. arh:: Stanje države na Središtu (#905, REQ-SW-1445)
    :id: ARH-TOK-2AA03C62
    :prikazuje: REQ-SW-1445
 
-   ``runtime_diagram.puml``, od linije 8718.
+   ``runtime_diagram.puml``, od linije 8719.
 
    .. image:: slike/tok-12d8e81b933f.svg
-      :alt: Dijagram toka: dio od linije 8718
+      :alt: Dijagram toka: dio od linije 8719
       :loading: lazy
 
 .. arh:: Znak „?“ i nastavak tutorijala (#908, REQ-SW-1446)
    :id: ARH-TOK-928CE8C0
    :prikazuje: REQ-SW-1446
 
-   ``runtime_diagram.puml``, od linije 8732.
+   ``runtime_diagram.puml``, od linije 8733.
 
    .. image:: slike/tok-cd9d8e914164.svg
-      :alt: Dijagram toka: dio od linije 8732
+      :alt: Dijagram toka: dio od linije 8733
       :loading: lazy
 
 .. arh:: Početni kadar mape (#911, REQ-SW-1447)
    :id: ARH-TOK-5D97EB9B
    :prikazuje: REQ-SW-1447
 
-   ``runtime_diagram.puml``, od linije 8749.
+   ``runtime_diagram.puml``, od linije 8750.
 
    .. image:: slike/tok-51f40a1b13b3.svg
-      :alt: Dijagram toka: dio od linije 8749
+      :alt: Dijagram toka: dio od linije 8750
       :loading: lazy
 
 .. arh:: Raspored inženjera države (#912, REQ-SW-1448)
    :id: ARH-TOK-4B2D6DE4
    :prikazuje: REQ-SW-1448
 
-   ``runtime_diagram.puml``, od linije 8766.
+   ``runtime_diagram.puml``, od linije 8767.
 
    .. image:: slike/tok-d9d9b533c2b2.svg
-      :alt: Dijagram toka: dio od linije 8766
+      :alt: Dijagram toka: dio od linije 8767
       :loading: lazy
 
 .. arh:: Kasa kroz vrijeme i predlozi (#914, REQ-SW-1449)
    :id: ARH-TOK-AD637E91
    :prikazuje: REQ-SW-1449
 
-   ``runtime_diagram.puml``, od linije 8780.
+   ``runtime_diagram.puml``, od linije 8781.
 
    .. image:: slike/tok-9ea7772032d5.svg
-      :alt: Dijagram toka: dio od linije 8780
+      :alt: Dijagram toka: dio od linije 8781
       :loading: lazy
 
 .. arh:: Skala odnosa i republike u jednom redu (#915, REQ-SW-1450)
    :id: ARH-TOK-A400A3AB
    :prikazuje: REQ-SW-1450
 
-   ``runtime_diagram.puml``, od linije 8794.
+   ``runtime_diagram.puml``, od linije 8795.
 
    .. image:: slike/tok-2ac4ae5db86b.svg
-      :alt: Dijagram toka: dio od linije 8794
+      :alt: Dijagram toka: dio od linije 8795
       :loading: lazy
 
 .. arh:: Dosije rata: jedna tabela i tok rata (#917, REQ-SW-1451)
    :id: ARH-TOK-CC28DD98
    :prikazuje: REQ-SW-1451
 
-   ``runtime_diagram.puml``, od linije 8807.
+   ``runtime_diagram.puml``, od linije 8808.
 
    .. image:: slike/tok-7bc71dd88f4f.svg
-      :alt: Dijagram toka: dio od linije 8807
+      :alt: Dijagram toka: dio od linije 8808
       :loading: lazy
 
 .. arh:: Karta bitke na radijusu borbe (#918, REQ-SW-1452)
    :id: ARH-TOK-BE956768
    :prikazuje: REQ-SW-1452
 
-   ``runtime_diagram.puml``, od linije 8821.
+   ``runtime_diagram.puml``, od linije 8822.
 
    .. image:: slike/tok-1fc41818024f.svg
-      :alt: Dijagram toka: dio od linije 8821
+      :alt: Dijagram toka: dio od linije 8822
       :loading: lazy
 
 .. arh:: Klizač ulaganja (#920, REQ-SW-1453)
    :id: ARH-TOK-5E09C67F
    :prikazuje: REQ-SW-1453
 
-   ``runtime_diagram.puml``, od linije 8834.
+   ``runtime_diagram.puml``, od linije 8835.
 
    .. image:: slike/tok-0674121b0fc0.svg
-      :alt: Dijagram toka: dio od linije 8834
+      :alt: Dijagram toka: dio od linije 8835
       :loading: lazy
 
 .. arh:: Koraci obrade poteza (#904, REQ-SW-1454)
    :id: ARH-TOK-3AD3B82A
    :prikazuje: REQ-SW-1454
 
-   ``runtime_diagram.puml``, od linije 8852.
+   ``runtime_diagram.puml``, od linije 8853.
 
    .. image:: slike/tok-08187f0d365f.svg
-      :alt: Dijagram toka: dio od linije 8852
+      :alt: Dijagram toka: dio od linije 8853
       :loading: lazy
 
 .. arh:: Naslovna priča prema igraču (#907, REQ-SW-1455)
    :id: ARH-TOK-C6A39B32
    :prikazuje: REQ-SW-1455
 
-   ``runtime_diagram.puml``, od linije 8866.
+   ``runtime_diagram.puml``, od linije 8867.
 
    .. image:: slike/tok-be2c734a6189.svg
-      :alt: Dijagram toka: dio od linije 8866
+      :alt: Dijagram toka: dio od linije 8867
       :loading: lazy
 
 .. arh:: Veličina teksta i otvaranje Hronike (#909, REQ-SW-1456)
    :id: ARH-TOK-C859BC77
    :prikazuje: REQ-SW-1456
 
-   ``runtime_diagram.puml``, od linije 8882.
+   ``runtime_diagram.puml``, od linije 8883.
 
    .. image:: slike/tok-eb4d2f5c5c1b.svg
-      :alt: Dijagram toka: dio od linije 8882
+      :alt: Dijagram toka: dio od linije 8883
       :loading: lazy
 
 .. arh:: Panel izabranog grada (#913, REQ-SW-1457)
    :id: ARH-TOK-13131ED5
    :prikazuje: REQ-SW-1457
 
-   ``runtime_diagram.puml``, od linije 8902.
+   ``runtime_diagram.puml``, od linije 8903.
 
    .. image:: slike/tok-d0ae67aae570.svg
-      :alt: Dijagram toka: dio od linije 8902
+      :alt: Dijagram toka: dio od linije 8903
       :loading: lazy
 
 .. arh:: Spisak nabavke U toku (#919, REQ-SW-1458)
    :id: ARH-TOK-64F9D49D
    :prikazuje: REQ-SW-1458
 
-   ``runtime_diagram.puml``, od linije 8920.
+   ``runtime_diagram.puml``, od linije 8921.
 
    .. image:: slike/tok-c06e9cb09fe6.svg
-      :alt: Dijagram toka: dio od linije 8920
+      :alt: Dijagram toka: dio od linije 8921
       :loading: lazy
 
 .. arh:: Suparnici i događaji na grafikonu (#921, REQ-SW-1459)
    :id: ARH-TOK-48B8CE74
    :prikazuje: REQ-SW-1459
 
-   ``runtime_diagram.puml``, od linije 8935.
+   ``runtime_diagram.puml``, od linije 8936.
 
    .. image:: slike/tok-08ff6cd97bb0.svg
-      :alt: Dijagram toka: dio od linije 8935
+      :alt: Dijagram toka: dio od linije 8936
       :loading: lazy
 
 .. arh:: Biblioteka partija i predlog imena (#922, REQ-SW-1460)
    :id: ARH-TOK-455A10B8
    :prikazuje: REQ-SW-1460
 
-   ``runtime_diagram.puml``, od linije 8951.
+   ``runtime_diagram.puml``, od linije 8952.
 
    .. image:: slike/tok-0749428b093c.svg
-      :alt: Dijagram toka: dio od linije 8951
+      :alt: Dijagram toka: dio od linije 8952
       :loading: lazy
 
 .. arh:: Editor mapa na Komandnom stolu (#882, REQ-SW-1461)
    :id: ARH-TOK-1C40AA10
    :prikazuje: REQ-SW-1461
 
-   ``runtime_diagram.puml``, od linije 8968.
+   ``runtime_diagram.puml``, od linije 8969.
 
    .. image:: slike/tok-ca15fde2345d.svg
-      :alt: Dijagram toka: dio od linije 8968
+      :alt: Dijagram toka: dio od linije 8969
       :loading: lazy
 
 .. arh:: Naziv poslije modernizacije (#1097, REQ-SW-1473)
    :id: ARH-TOK-57260747
    :prikazuje: REQ-SW-1473
 
-   ``runtime_diagram.puml``, od linije 8986.
+   ``runtime_diagram.puml``, od linije 8987.
 
    .. image:: slike/tok-5ba78f673519.svg
-      :alt: Dijagram toka: dio od linije 8986
+      :alt: Dijagram toka: dio od linije 8987
       :loading: lazy
 
 .. arh:: Dotjerivanje teksta novog Issue-a (#1111, REQ-SW-1474)
    :id: ARH-TOK-006B93E1
    :prikazuje: REQ-SW-1474
 
-   ``runtime_diagram.puml``, od linije 9001.
+   ``runtime_diagram.puml``, od linije 9002.
 
    .. image:: slike/tok-7e725e827717.svg
-      :alt: Dijagram toka: dio od linije 9001
+      :alt: Dijagram toka: dio od linije 9002
       :loading: lazy
 
 .. arh:: Karta na Središtu poslije kraja poteza (#1108, REQ-SW-1475)
    :id: ARH-TOK-468740A6
    :prikazuje: REQ-SW-1475
 
-   ``runtime_diagram.puml``, od linije 9018.
+   ``runtime_diagram.puml``, od linije 9019.
 
    .. image:: slike/tok-d24dcfdda62d.svg
-      :alt: Dijagram toka: dio od linije 9018
+      :alt: Dijagram toka: dio od linije 9019
       :loading: lazy
 
 .. arh:: Poređenje ministra sa kandidatima (#1094, REQ-SW-1476)
    :id: ARH-TOK-5E11396C
    :prikazuje: REQ-SW-1476
 
-   ``runtime_diagram.puml``, od linije 9029.
+   ``runtime_diagram.puml``, od linije 9030.
 
    .. image:: slike/tok-01283605eae5.svg
-      :alt: Dijagram toka: dio od linije 9029
+      :alt: Dijagram toka: dio od linije 9030
       :loading: lazy
 
 .. arh:: Registar članica konfederacije (#1104, REQ-SW-1477)
    :id: ARH-TOK-C5C5C4B1
    :prikazuje: REQ-SW-1477
 
-   ``runtime_diagram.puml``, od linije 9038.
+   ``runtime_diagram.puml``, od linije 9039.
 
    .. image:: slike/tok-31be7d71efad.svg
-      :alt: Dijagram toka: dio od linije 9038
+      :alt: Dijagram toka: dio od linije 9039
       :loading: lazy
 
 .. arh:: Preporuka budžeta republikama (#1093, REQ-SW-1478)
    :id: ARH-TOK-13C3A0DC
    :prikazuje: REQ-SW-1478
 
-   ``runtime_diagram.puml``, od linije 9050.
+   ``runtime_diagram.puml``, od linije 9051.
 
    .. image:: slike/tok-5e78c4d269c2.svg
-      :alt: Dijagram toka: dio od linije 9050
+      :alt: Dijagram toka: dio od linije 9051
       :loading: lazy
 
 .. arh:: Usmjerenje univerziteta države (#1095, REQ-SW-1479)
    :id: ARH-TOK-4555C674
    :prikazuje: REQ-SW-1479
 
-   ``runtime_diagram.puml``, od linije 9065.
+   ``runtime_diagram.puml``, od linije 9066.
 
    .. image:: slike/tok-b7f029bae4f6.svg
-      :alt: Dijagram toka: dio od linije 9065
+      :alt: Dijagram toka: dio od linije 9066
       :loading: lazy
 
 .. arh:: Važni trenuci na grafikonu razvoja (#1098, REQ-SW-1480)
    :id: ARH-TOK-FBEAFF94
    :prikazuje: REQ-SW-1480
 
-   ``runtime_diagram.puml``, od linije 9081.
+   ``runtime_diagram.puml``, od linije 9082.
 
    .. image:: slike/tok-182d4a51d34d.svg
-      :alt: Dijagram toka: dio od linije 9081
+      :alt: Dijagram toka: dio od linije 9082
       :loading: lazy
 
 .. arh:: Prenos između kasa (#1110, REQ-SW-1481)
    :id: ARH-TOK-F21391BC
    :prikazuje: REQ-SW-1481
 
-   ``runtime_diagram.puml``, od linije 9092.
+   ``runtime_diagram.puml``, od linije 9093.
 
    .. image:: slike/tok-66f37b9f0b79.svg
-      :alt: Dijagram toka: dio od linije 9092
+      :alt: Dijagram toka: dio od linije 9093
       :loading: lazy
 
 .. arh:: Isti perk u vladi (#1113, REQ-SW-1482)
    :id: ARH-TOK-F3556146
    :prikazuje: REQ-SW-1482
 
-   ``runtime_diagram.puml``, od linije 9101.
+   ``runtime_diagram.puml``, od linije 9102.
 
    .. image:: slike/tok-f9035f7cbec6.svg
-      :alt: Dijagram toka: dio od linije 9101
+      :alt: Dijagram toka: dio od linije 9102
       :loading: lazy
 
 .. arh:: Tender sa posebnim modelom (#1100, REQ-SW-1483..1487)
    :id: ARH-TOK-D8E6D96F
    :prikazuje: REQ-SW-1483, REQ-SW-1484, REQ-SW-1485, REQ-SW-1486, REQ-SW-1487
 
-   ``runtime_diagram.puml``, od linije 9111.
+   ``runtime_diagram.puml``, od linije 9112.
 
    .. image:: slike/tok-dec42b0f3009.svg
-      :alt: Dijagram toka: dio od linije 9111
+      :alt: Dijagram toka: dio od linije 9112
       :loading: lazy
 
 .. arh:: Potez kompanije bez narudzbi (#1115, REQ-SW-1488..1496)
    :id: ARH-TOK-CCC7CF5F
    :prikazuje: REQ-SW-1488, REQ-SW-1489, REQ-SW-1490, REQ-SW-1491, REQ-SW-1492, REQ-SW-1493, REQ-SW-1494, REQ-SW-1495, REQ-SW-1496
 
-   ``runtime_diagram.puml``, od linije 9129.
+   ``runtime_diagram.puml``, od linije 9130.
 
    .. image:: slike/tok-5354aa31aecf.svg
-      :alt: Dijagram toka: dio od linije 9129
+      :alt: Dijagram toka: dio od linije 9130
       :loading: lazy

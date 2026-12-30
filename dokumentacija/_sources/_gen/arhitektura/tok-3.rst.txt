@@ -387,7 +387,7 @@ Dijagram toka · 3. dio od 14
 
    ``runtime_diagram.puml``, od linije 3102.
 
-   .. image:: slike/tok-141b5b53239e.svg
+   .. image:: slike/tok-e550859478a8.svg
       :alt: Dijagram toka: dio od linije 3102
       :loading: lazy
 

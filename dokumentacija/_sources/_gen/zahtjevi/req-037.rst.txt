@@ -97,8 +97,9 @@ Softverski zahtjevi
    :id: REQ-SW-477
    :status: In Review
    :refines: REQ-037
+   :pominje: REQ-SW-1435, REQ-SW-1503
 
-   Kada je na stranici vojske izabran holding bilo kog nivoa (i vid vojske), panel formacijske tablice prikazuje po tipu naoruzanja zbir onoga sto nedostaje svim jedinicama u podstablu tog holdinga (po njihovim formacijskim tablicama), broj jedinica sa manjkom, koliko od toga trenutno ima u Rezervi vojske i koliko jos treba nabaviti. Prikazuju se samo tipovi kojima nesto fali; bez manjka panel javlja da jedinicama ispod cvora nista ne nedostaje.
+   Kada je na stranici vojske izabran holding bilo kog nivoa (i vid vojske), panel formacijske tablice prikazuje po tipu naoruzanja zbir onoga sto nedostaje svim jedinicama u podstablu tog holdinga (po njihovim formacijskim tablicama), broj jedinica sa manjkom, koliko od toga trenutno ima u Rezervi vojske i koliko jos treba nabaviti. Prikazuju se samo tipovi kojima nesto fali; bez manjka panel javlja da jedinicama ispod cvora nista ne nedostaje. Na Komandnom stolu je to kolona „Fali“ u tabeli kategorija (REQ-SW-1435), a broj nepopunjenih jedinica je uz popunu (REQ-SW-1503).
 
 .. sreq:: Modernizacija jedinice ili holdinga iz Rezerve
    :id: REQ-SW-478

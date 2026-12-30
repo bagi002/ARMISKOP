@@ -5,398 +5,398 @@ Dijagram klasa · 9. dio od 11
    :id: ARH-KLASE-55C65426
    :prikazuje: REQ-SW-1170, REQ-SW-1171, REQ-SW-1172, REQ-SW-1173
 
-   ``class_diagram.puml``, od linije 14430.
+   ``class_diagram.puml``, od linije 14417.
 
    .. image:: slike/klase-2b3253787f30.svg
-      :alt: Dijagram klasa: dio od linije 14430
+      :alt: Dijagram klasa: dio od linije 14417
       :loading: lazy
 
 .. arh:: REQ-SW-1130 / REQ-SW-1131: podjela API-ja vojske i normalizacija sacuvanog stanja (#491)
    :id: ARH-KLASE-0CCC8827
    :prikazuje: REQ-SW-1130, REQ-SW-1131
 
-   ``class_diagram.puml``, od linije 14457.
+   ``class_diagram.puml``, od linije 14444.
 
    .. image:: slike/klase-c2e41d3c1c71.svg
-      :alt: Dijagram klasa: dio od linije 14457
+      :alt: Dijagram klasa: dio od linije 14444
       :loading: lazy
 
 .. arh:: REQ-SW-1160 / REQ-SW-1161: neutralne vijesti o naoruzavanju vlade u egzilu (#546)
    :id: ARH-KLASE-9A4AC542
    :prikazuje: REQ-SW-1160, REQ-SW-1161
 
-   ``class_diagram.puml``, od linije 14483.
+   ``class_diagram.puml``, od linije 14470.
 
    .. image:: slike/klase-83383b1a0ed7.svg
-      :alt: Dijagram klasa: dio od linije 14483
+      :alt: Dijagram klasa: dio od linije 14470
       :loading: lazy
 
 .. arh:: REQ-SW-1180..1183: depesa o penziji ministra i upozorenje pri imenovanju (#554)
    :id: ARH-KLASE-588D7F18
    :prikazuje: REQ-SW-1180, REQ-SW-1181, REQ-SW-1182, REQ-SW-1183, REQ-SW-1368
 
-   ``class_diagram.puml``, od linije 14494.
+   ``class_diagram.puml``, od linije 14481.
 
    .. image:: slike/klase-a039ee621fab.svg
-      :alt: Dijagram klasa: dio od linije 14494
+      :alt: Dijagram klasa: dio od linije 14481
       :loading: lazy
 
 .. arh:: REQ-SW-1284 / REQ-SW-1285: opseg Komandnog stola (#625); izbor prikaza uklonjen (REQ-SW-1471)
    :id: ARH-KLASE-44BB8287
    :prikazuje: REQ-SW-1284, REQ-SW-1285, REQ-SW-1471
 
-   ``class_diagram.puml``, od linije 14526.
+   ``class_diagram.puml``, od linije 14513.
 
    .. image:: slike/klase-447313e21a6f.svg
-      :alt: Dijagram klasa: dio od linije 14526
+      :alt: Dijagram klasa: dio od linije 14513
       :loading: lazy
 
 .. arh:: REQ-SW-1292: pet stalnih odredišta (#629) i Narod u drugoj traci Države (#710)
    :id: ARH-KLASE-0BC22AF5
    :prikazuje: REQ-SW-1292, REQ-SW-1348
 
-   ``class_diagram.puml``, od linije 14550.
+   ``class_diagram.puml``, od linije 14537.
 
    .. image:: slike/klase-26233ef3b34c.svg
-      :alt: Dijagram klasa: dio od linije 14550
+      :alt: Dijagram klasa: dio od linije 14537
       :loading: lazy
 
 .. arh:: REQ-SW-1348: kompaktan okvir i jedna traka modula (#860)
    :id: ARH-KLASE-ECDEAD34
    :prikazuje: REQ-SW-1348
 
-   ``class_diagram.puml``, od linije 14573.
+   ``class_diagram.puml``, od linije 14560.
 
    .. image:: slike/klase-80ad775e2cf4.svg
-      :alt: Dijagram klasa: dio od linije 14573
+      :alt: Dijagram klasa: dio od linije 14560
       :loading: lazy
 
 .. arh:: REQ-SW-1286: struktura zapisa na GitHub tiketu (#641)
    :id: ARH-KLASE-0770668F
    :prikazuje: REQ-SW-1286, REQ-SW-1471
 
-   ``class_diagram.puml``, od linije 14598.
+   ``class_diagram.puml``, od linije 14585.
 
    .. image:: slike/klase-cfe867959411.svg
-      :alt: Dijagram klasa: dio od linije 14598
+      :alt: Dijagram klasa: dio od linije 14585
       :loading: lazy
 
 .. arh:: Issue #627: prikaz raspuštanja (REQ-SW-1287)
    :id: ARH-KLASE-EEB0B2B7
    :prikazuje: REQ-SW-1287
 
-   ``class_diagram.puml``, od linije 14630.
+   ``class_diagram.puml``, od linije 14617.
 
    .. image:: slike/klase-939bb04487fc.svg
-      :alt: Dijagram klasa: dio od linije 14630
+      :alt: Dijagram klasa: dio od linije 14617
       :loading: lazy
 
 .. arh:: REQ-SW-1288: Odnosi u Komandnom stolu (#626)
    :id: ARH-KLASE-7067B34E
    :prikazuje: REQ-SW-1288
 
-   ``class_diagram.puml``, od linije 14639.
+   ``class_diagram.puml``, od linije 14626.
 
    .. image:: slike/klase-787163c3a611.svg
-      :alt: Dijagram klasa: dio od linije 14639
+      :alt: Dijagram klasa: dio od linije 14626
       :loading: lazy
 
 .. arh:: REQ-SW-1364: tri kartice i odjeljci dosijea (#883)
    :id: ARH-KLASE-D82EA82A
    :prikazuje: REQ-SW-1364
 
-   ``class_diagram.puml``, od linije 14646.
+   ``class_diagram.puml``, od linije 14633.
 
    .. image:: slike/klase-48b229c3ae67.svg
-      :alt: Dijagram klasa: dio od linije 14646
+      :alt: Dijagram klasa: dio od linije 14633
       :loading: lazy
 
 .. arh:: REQ-SW-1289: javni model Svijeta (#688)
    :id: ARH-KLASE-69AD4996
    :prikazuje: REQ-SW-1289, REQ-SW-1365
 
-   ``class_diagram.puml``, od linije 14681.
+   ``class_diagram.puml``, od linije 14668.
 
    .. image:: slike/klase-6624747fac2a.svg
-      :alt: Dijagram klasa: dio od linije 14681
+      :alt: Dijagram klasa: dio od linije 14668
       :loading: lazy
 
 .. arh:: REQ-SW-1291: isti dosije ponude iz pošte i Odnosa (#628)
    :id: ARH-KLASE-38EBD687
    :prikazuje: REQ-SW-1291
 
-   ``class_diagram.puml``, od linije 14701.
+   ``class_diagram.puml``, od linije 14688.
 
    .. image:: slike/klase-c3579fee2693.svg
-      :alt: Dijagram klasa: dio od linije 14701
+      :alt: Dijagram klasa: dio od linije 14688
       :loading: lazy
 
 .. arh:: REQ-SW-1290: teritorijalni raspored formacija AI generala (Issue #690)
    :id: ARH-KLASE-6BB2C064
    :prikazuje: REQ-SW-1290
 
-   ``class_diagram.puml``, od linije 14711.
+   ``class_diagram.puml``, od linije 14698.
 
    .. image:: slike/klase-0a3153a24e43.svg
-      :alt: Dijagram klasa: dio od linije 14711
+      :alt: Dijagram klasa: dio od linije 14698
       :loading: lazy
 
 .. arh:: REQ-SW-1293: Središte Komandnog stola (#630)
    :id: ARH-KLASE-56AED608
    :prikazuje: REQ-SW-1293, REQ-SW-1423, REQ-SW-1353, REQ-SW-1424
 
-   ``class_diagram.puml``, od linije 14735.
+   ``class_diagram.puml``, od linije 14722.
 
    .. image:: slike/klase-ba764fc2d707.svg
-      :alt: Dijagram klasa: dio od linije 14735
+      :alt: Dijagram klasa: dio od linije 14722
       :loading: lazy
 
 .. arh:: REQ-SW-1295, REQ-SW-1367: Pregled i Teritorija izabrane države (#653, #928)
    :id: ARH-KLASE-E6EE4CE5
    :prikazuje: REQ-SW-1295, REQ-SW-1367
 
-   ``class_diagram.puml``, od linije 14816.
+   ``class_diagram.puml``, od linije 14803.
 
    .. image:: slike/klase-13443f15d4c3.svg
-      :alt: Dijagram klasa: dio od linije 14816
+      :alt: Dijagram klasa: dio od linije 14803
       :loading: lazy
 
 .. arh:: REQ-SW-1296: sljedeći obračun izabrane države (#631)
    :id: ARH-KLASE-C0DC772F
    :prikazuje: REQ-SW-1296
 
-   ``class_diagram.puml``, od linije 14837.
+   ``class_diagram.puml``, od linije 14824.
 
    .. image:: slike/klase-a60212ae0f3d.svg
-      :alt: Dijagram klasa: dio od linije 14837
+      :alt: Dijagram klasa: dio od linije 14824
       :loading: lazy
 
 .. arh:: REQ-SW-1297: raspodjela, prenos i Knjiga (#632)
    :id: ARH-KLASE-2521B146
    :prikazuje: REQ-SW-1297
 
-   ``class_diagram.puml``, od linije 14858.
+   ``class_diagram.puml``, od linije 14845.
 
    .. image:: slike/klase-f091f0e6dc58.svg
-      :alt: Dijagram klasa: dio od linije 14858
+      :alt: Dijagram klasa: dio od linije 14845
       :loading: lazy
 
 .. arh:: REQ-SW-1298: puna radna stranica Odbrane (#633)
    :id: ARH-KLASE-5C4DE8AF
    :prikazuje: REQ-SW-1298, REQ-SW-1325, REQ-SW-1320
 
-   ``class_diagram.puml``, od linije 14876.
+   ``class_diagram.puml``, od linije 14863.
 
    .. image:: slike/klase-f47a8d7f9be1.svg
-      :alt: Dijagram klasa: dio od linije 14876
+      :alt: Dijagram klasa: dio od linije 14863
       :loading: lazy
 
 .. arh:: REQ-SW-1299: uređivanje smjernica (#634)
    :id: ARH-KLASE-7BB219A3
    :prikazuje: REQ-SW-1299
 
-   ``class_diagram.puml``, od linije 14910.
+   ``class_diagram.puml``, od linije 14897.
 
    .. image:: slike/klase-a6fe404785e4.svg
-      :alt: Dijagram klasa: dio od linije 14910
+      :alt: Dijagram klasa: dio od linije 14897
       :loading: lazy
 
 .. arh:: REQ-SW-1421 i REQ-SW-1422: okrugli sto i prozor ministra (#1016, #1017)
    :id: ARH-KLASE-205F2591
    :prikazuje: REQ-SW-1421, REQ-SW-1422
 
-   ``class_diagram.puml``, od linije 14924.
+   ``class_diagram.puml``, od linije 14911.
 
    .. image:: slike/klase-c5f5a0f66ee1.svg
-      :alt: Dijagram klasa: dio od linije 14924
+      :alt: Dijagram klasa: dio od linije 14911
       :loading: lazy
 
 .. arh:: REQ-SW-1301: radna mapa Komandnog stola (#636)
    :id: ARH-KLASE-E06D5D6C
    :prikazuje: REQ-SW-1301
 
-   ``class_diagram.puml``, od linije 14973.
+   ``class_diagram.puml``, od linije 14960.
 
    .. image:: slike/klase-5abd469bf514.svg
-      :alt: Dijagram klasa: dio od linije 14973
+      :alt: Dijagram klasa: dio od linije 14960
       :loading: lazy
 
 .. arh:: REQ-SW-1418: prikaz jednog vida vojske na mapi (#1010)
    :id: ARH-KLASE-F5A85528
    :prikazuje: REQ-SW-1418
 
-   ``class_diagram.puml``, od linije 14989.
+   ``class_diagram.puml``, od linije 14976.
 
    .. image:: slike/klase-0904d557540d.svg
-      :alt: Dijagram klasa: dio od linije 14989
+      :alt: Dijagram klasa: dio od linije 14976
       :loading: lazy
 
 .. arh:: REQ-SW-1302: Vojske na Komandnom stolu (#637)
    :id: ARH-KLASE-275F8D81
    :prikazuje: REQ-SW-1302
 
-   ``class_diagram.puml``, od linije 15006.
+   ``class_diagram.puml``, od linije 14993.
 
    .. image:: slike/klase-9b23fa30e0ae.svg
-      :alt: Dijagram klasa: dio od linije 15006
+      :alt: Dijagram klasa: dio od linije 14993
       :loading: lazy
 
 .. arh:: REQ-SW-1431: tri ploče Pregleda (#1018)
    :id: ARH-KLASE-DD5B77DD
-   :prikazuje: REQ-SW-1431, REQ-SW-1462, REQ-SW-1335, REQ-SW-1339, REQ-SW-1435, REQ-SW-1329, REQ-SW-1328, REQ-SW-1326, REQ-SW-1340, REQ-SW-1464, REQ-SW-1331, REQ-SW-1342
+   :prikazuje: REQ-SW-1431, REQ-SW-1502, REQ-SW-1462, REQ-SW-1435, REQ-SW-1329, REQ-SW-1328, REQ-SW-1326, REQ-SW-1340, REQ-SW-1464, REQ-SW-1331, REQ-SW-1342
 
-   ``class_diagram.puml``, od linije 15017.
+   ``class_diagram.puml``, od linije 15004.
 
-   .. image:: slike/klase-6baf2d214076.svg
-      :alt: Dijagram klasa: dio od linije 15017
+   .. image:: slike/klase-e7bfaf3d22ae.svg
+      :alt: Dijagram klasa: dio od linije 15004
       :loading: lazy
 
 .. arh:: REQ-SW-1308: odvojeno pomjeranje i fokus arhive i čitača
    :id: ARH-KLASE-FFE7EC89
    :prikazuje: REQ-SW-1308
 
-   ``class_diagram.puml``, od linije 15174.
+   ``class_diagram.puml``, od linije 15161.
 
    .. image:: slike/klase-490efe8dc0fd.svg
-      :alt: Dijagram klasa: dio od linije 15174
+      :alt: Dijagram klasa: dio od linije 15161
       :loading: lazy
 
 .. arh:: REQ-SW-1309: prikazi ulaza u partiju
    :id: ARH-KLASE-E3F92365
    :prikazuje: REQ-SW-1309
 
-   ``class_diagram.puml``, od linije 15193.
+   ``class_diagram.puml``, od linije 15180.
 
    .. image:: slike/klase-01b0d9e57ade.svg
-      :alt: Dijagram klasa: dio od linije 15193
+      :alt: Dijagram klasa: dio od linije 15180
       :loading: lazy
 
 .. arh:: REQ-SW-1310: odabir prikaza koraka i fokus pauze
    :id: ARH-KLASE-B53A0722
    :prikazuje: REQ-SW-1310
 
-   ``class_diagram.puml``, od linije 15212.
+   ``class_diagram.puml``, od linije 15199.
 
    .. image:: slike/klase-7207aa2c9c73.svg
-      :alt: Dijagram klasa: dio od linije 15212
+      :alt: Dijagram klasa: dio od linije 15199
       :loading: lazy
 
 .. arh:: REQ-SW-1344: zadati udjeli, smjernice KF i stvarna potrošnja republika (#851)
    :id: ARH-KLASE-225DFDC8
    :prikazuje: REQ-SW-1344
 
-   ``class_diagram.puml``, od linije 15221.
+   ``class_diagram.puml``, od linije 15208.
 
    .. image:: slike/klase-1d394698fef0.svg
-      :alt: Dijagram klasa: dio od linije 15221
+      :alt: Dijagram klasa: dio od linije 15208
       :loading: lazy
 
 .. arh:: REQ-SW-1345: kolona Univerzitet i filteri u imeniku gradova države (#848)
    :id: ARH-KLASE-965397B1
    :prikazuje: REQ-SW-1345
 
-   ``class_diagram.puml``, od linije 15237.
+   ``class_diagram.puml``, od linije 15224.
 
    .. image:: slike/klase-fecb5414040e.svg
-      :alt: Dijagram klasa: dio od linije 15237
+      :alt: Dijagram klasa: dio od linije 15224
       :loading: lazy
 
 .. arh:: REQ-SW-1346: masovno slanje istovjetne preporuke KF (#856)
    :id: ARH-KLASE-0B8853FB
    :prikazuje: REQ-SW-1346
 
-   ``class_diagram.puml``, od linije 15248.
+   ``class_diagram.puml``, od linije 15235.
 
    .. image:: slike/klase-7c7b7137d2f9.svg
-      :alt: Dijagram klasa: dio od linije 15248
+      :alt: Dijagram klasa: dio od linije 15235
       :loading: lazy
 
 .. arh:: REQ-SW-1347: modularni Komandni sto panel budžetskih preporuka (#857)
    :id: ARH-KLASE-8DB2CA1B
    :prikazuje: REQ-SW-1347
 
-   ``class_diagram.puml``, od linije 15256.
+   ``class_diagram.puml``, od linije 15243.
 
    .. image:: slike/klase-4c7a50e20cbe.svg
-      :alt: Dijagram klasa: dio od linije 15256
+      :alt: Dijagram klasa: dio od linije 15243
       :loading: lazy
 
 .. arh:: REQ-SW-1352: okrugle vrijednosti na Y-osi grafikona statistike (#935)
    :id: ARH-KLASE-486D6C84
    :prikazuje: REQ-SW-1352
 
-   ``class_diagram.puml``, od linije 15265.
+   ``class_diagram.puml``, od linije 15252.
 
    .. image:: slike/klase-b43f80163155.svg
-      :alt: Dijagram klasa: dio od linije 15265
+      :alt: Dijagram klasa: dio od linije 15252
       :loading: lazy
 
 .. arh:: REQ-SW-1349: vojna terminologija na karticama i izborima vojske (#932)
    :id: ARH-KLASE-143222D9
    :prikazuje: REQ-SW-1349
 
-   ``class_diagram.puml``, od linije 15273.
+   ``class_diagram.puml``, od linije 15260.
 
    .. image:: slike/klase-5ce5d87a28b6.svg
-      :alt: Dijagram klasa: dio od linije 15273
+      :alt: Dijagram klasa: dio od linije 15260
       :loading: lazy
 
 .. arh:: REQ-SW-1360: jedna radnja nad više grupa vojske (#863)
    :id: ARH-KLASE-421FDE8B
    :prikazuje: REQ-SW-1360
 
-   ``class_diagram.puml``, od linije 15284.
+   ``class_diagram.puml``, od linije 15271.
 
    .. image:: slike/klase-5cdb4f950df3.svg
-      :alt: Dijagram klasa: dio od linije 15284
+      :alt: Dijagram klasa: dio od linije 15271
       :loading: lazy
 
 .. arh:: REQ-SW-1361, REQ-SW-1362: Spisak, karta i prostorna provjera (#863)
    :id: ARH-KLASE-E2AFCC6E
    :prikazuje: REQ-SW-1361, REQ-SW-1362
 
-   ``class_diagram.puml``, od linije 15295.
+   ``class_diagram.puml``, od linije 15282.
 
    .. image:: slike/klase-075e242183df.svg
-      :alt: Dijagram klasa: dio od linije 15295
+      :alt: Dijagram klasa: dio od linije 15282
       :loading: lazy
 
 .. arh:: REQ-SW-1363: promjena sastava sa glavne mape (#863)
    :id: ARH-KLASE-588A885E
    :prikazuje: REQ-SW-1363
 
-   ``class_diagram.puml``, od linije 15319.
+   ``class_diagram.puml``, od linije 15306.
 
    .. image:: slike/klase-400d4415d761.svg
-      :alt: Dijagram klasa: dio od linije 15319
+      :alt: Dijagram klasa: dio od linije 15306
       :loading: lazy
 
 .. arh:: REQ-SW-1354: učitavanje, greška i prazno stanje stranice mape u stilu Komandnog stola (#864)
    :id: ARH-KLASE-B1A7FB9D
    :prikazuje: REQ-SW-1354
 
-   ``class_diagram.puml``, od linije 15328.
+   ``class_diagram.puml``, od linije 15315.
 
    .. image:: slike/klase-0c87b5119714.svg
-      :alt: Dijagram klasa: dio od linije 15328
+      :alt: Dijagram klasa: dio od linije 15315
       :loading: lazy
 
 .. arh:: REQ-SW-1355: efektivna površina konfederacije (#870)
    :id: ARH-KLASE-BE4B5A65
    :prikazuje: REQ-SW-1355
 
-   ``class_diagram.puml``, od linije 15332.
+   ``class_diagram.puml``, od linije 15319.
 
    .. image:: slike/klase-3135e98d72d3.svg
-      :alt: Dijagram klasa: dio od linije 15332
+      :alt: Dijagram klasa: dio od linije 15319
       :loading: lazy
 
 .. arh:: REQ-SW-1356: sitne ispravke prikaza (#876)
    :id: ARH-KLASE-C7F20630
    :prikazuje: REQ-SW-1356
 
-   ``class_diagram.puml``, od linije 15348.
+   ``class_diagram.puml``, od linije 15335.
 
    .. image:: slike/klase-e7d4f9777c67.svg
-      :alt: Dijagram klasa: dio od linije 15348
+      :alt: Dijagram klasa: dio od linije 15335
       :loading: lazy

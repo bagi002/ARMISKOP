@@ -2471,6 +2471,18 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
    - Ministri obrazovanja KF i republike postuju pravilo univerziteta (#248)
    - Stranica grada republike dobija smjernice KF samo pod "guided" (#252)
 
+.. test:: universityGuidanceAi1133
+   :id: TEST-universityGuidanceAi1133
+   :nivo: integration
+   :provjerava: REQ-SW-1505
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/universityGuidanceAi1133.test.js>`__
+
+   - AI ministar republike ostaje u granici smjernice koju je igrač KF zadao univerzitetu
+   - odstupanje van opsega se ispravlja i kad je manje od praga izmjene
+   - smjernica sa ekrana Narod važi za članicu, a uključen ministar KF je zamjenjuje svojom
+   - autonomna republika i republika van KF usmjeravaju bez ograničenja
+
 .. test:: universitySkillWeights
    :id: TEST-universitySkillWeights
    :nivo: integration

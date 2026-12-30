@@ -574,9 +574,9 @@ Softverski zahtjevi
    :id: REQ-SW-1302
    :status: In Review
    :refines: REQ-002
-   :pominje: REQ-SW-493, REQ-SW-957
+   :pominje: REQ-SW-493, REQ-SW-957, REQ-SW-1503
 
-   Issue #637. Registar razlikuje opseg Moje i Sve, izabranu vojsku, stanje sastava i pravo pristupa. Tuđa vojska je samo za pregled u SP-u i običnom MP-u; vojske tuđih vlada u egzilu ne pojavljuju se u tim režimima kao ni same tuđe vlade u egzilu (Issue #621). Vlasnik i GM zadržavaju postojeći opseg rada. Filter, sortiranje i izbor registra ostaju u adresi i vraćaju se po povratku, uz fokus na izabranoj vojsci kada nema aktivne kontrole. Detalj otvorive vojske pokazuje pripadnost, stanje, postojeće radnje i razlog kada radnja ili odabrani čvor nije dostupan. Raspored i inventar dijele putanju izabrane jedinice, a prikaz se može proširiti za širok dijagram. Važeći čvor, filter inventara i put povratka ostaju pri prelasku kartica. Stari URL-ovi, odabir s mape, dozvole i radnje zadržavaju ponašanje po REQ-SW-493 i REQ-SW-957. Issue #794. Pregled stavlja pokazatelje, potrebne odluke i manjak uz registar naoružanja po kategorijama, sa direktnim otvaranjem inventara izabranog čvora ili kategorije. Spremnost, sastav, troškovi i nabavke ostaju u pregledu. Inventar prikazuje registar čvorova, traku kategorija i pretragu, sa sažetim kolonama i preklopnikom za pune karakteristike. Formacija i popuna dostupne su iz zaglavlja istog čvora. Izbor, sortiranje, premještanje, akcije iz reda i bočni dosije zadržavaju postojeći tok.
+   Issue #637. Registar razlikuje opseg Moje i Sve, izabranu vojsku, stanje sastava i pravo pristupa. Tuđa vojska je samo za pregled u SP-u i običnom MP-u; vojske tuđih vlada u egzilu ne pojavljuju se u tim režimima kao ni same tuđe vlade u egzilu (Issue #621). Vlasnik i GM zadržavaju postojeći opseg rada. Filter, sortiranje i izbor registra ostaju u adresi i vraćaju se po povratku, uz fokus na izabranoj vojsci kada nema aktivne kontrole. Detalj otvorive vojske pokazuje pripadnost, stanje, postojeće radnje i razlog kada radnja ili odabrani čvor nije dostupan. Raspored i inventar dijele putanju izabrane jedinice, a prikaz se može proširiti za širok dijagram. Važeći čvor, filter inventara i put povratka ostaju pri prelasku kartica. Stari URL-ovi, odabir s mape, dozvole i radnje zadržavaju ponašanje po REQ-SW-493 i REQ-SW-957. Issue #794. Pregled stavlja pokazatelje, potrebne odluke i manjak uz registar naoružanja po kategorijama, sa direktnim otvaranjem inventara izabranog čvora ili kategorije. Spremnost, sastav, troškovi i nabavke ostaju u pregledu. Inventar prikazuje registar čvorova, traku kategorija i pretragu, sa sažetim kolonama i preklopnikom za pune karakteristike. Popuna je u zaglavlju istog čvora (REQ-SW-1503). Izbor, sortiranje, premještanje, akcije iz reda i bočni dosije zadržavaju postojeći tok.
 
 .. sreq:: Ratovi, bitke, mirovni pregovori i arhiva na Komandnom stolu
    :id: REQ-SW-1303
@@ -768,7 +768,7 @@ Softverski zahtjevi
    :refines: REQ-002
    :pominje: REQ-SW-465, REQ-SW-477, REQ-SW-1431
 
-   Issue #826. Dopuna REQ-SW-465 i REQ-SW-477. Uz zbirni broj svake kategorije stoji koliko fali po formaciji, koliko je naručeno a još nije stiglo i koliko stvarno fali. Stvarni manjak je manjak umanjen za komade u Rezervi i za naručeno, najmanje 0; tada piše "pokriveno". Prikaz važi za ploču "Šta mi fali" na Pregledu (REQ-SW-1431), za tabelu kategorija cijele vojske u Naoružanju, za kategorije izabranog čvora u Naoružanju i Rasporedu i za manjak po tipu ispod čvora. Narudžbe stižu u Rezervu, pa se kod grupe i jedinice sa manjkom računaju narudžbe cijele vojske; popunjena jedinica ih ne prikazuje.
+   Issue #826. Dopuna REQ-SW-465 i REQ-SW-477. Uz zbirni broj svake kategorije stoji koliko fali po formaciji, koliko je naručeno a još nije stiglo i koliko stvarno fali. Stvarni manjak je manjak umanjen za komade u Rezervi i za naručeno, najmanje 0; tada piše "pokriveno". Prikaz važi za ploču "Šta mi fali" na Pregledu (REQ-SW-1431) i za kategorije izabranog čvora, grupe ili cijele vojske u Naoružanju i Rasporedu. Narudžbe stižu u Rezervu, pa se kod grupe i jedinice sa manjkom računaju narudžbe cijele vojske; popunjena jedinica ih ne prikazuje.
 
 .. sreq:: Pregled vojske na jednom ekranu
    :id: REQ-SW-1336
@@ -798,11 +798,11 @@ Softverski zahtjevi
    :id: REQ-SW-1339
    :status: In Review
    :refines: REQ-002
-   :pominje: REQ-SW-1335, REQ-SW-1336
+   :pominje: REQ-SW-1335, REQ-SW-1336, REQ-SW-1462, REQ-SW-1503
 
    Issue-i #834 i #1018. Dopuna REQ-SW-1335 i REQ-SW-1336.
 
-   - Tabela kategorija cijele vojske u Naoružanju („Poeni, udjeli i broj tipova po kategoriji“) ima kolonu \ ``Udio``\  (procenat trenutnih poena) i dodatno prikazuje kolonu \ ``Udio (sa nar.)``\  — procenat po kategoriji računat sa borbenim poenima otvorenih (nepredatih) ugovora vojske.
+   - Snaga po naoružanju na Pregledu (REQ-SW-1462) uz poene naručenog naoružanja u oblačiću kaže i udio kategorije računat sa borbenim poenima otvorenih (nepredatih) ugovora vojske. Posebne tabele udjela u Naoružanju više nema (REQ-SW-1503).
 
    - Na Pregledu, na ploči „Koliko vrijedi i košta“, stoji pregled snage vidova: \*\*KoV\*\* (kopnene kategorije) i \*\*RV i PVO\*\* (\ ``pvo``\ , \ ``helicopters``\ , \ ``aircraft``\ ) sa tačnim borbenim poenima, udjelima, vizuelnom trakom i odnosom \ ``KoV : RV i PVO``\  (uz vrijednosti sa naručenim kada postoje otvorene narudžbe).
 

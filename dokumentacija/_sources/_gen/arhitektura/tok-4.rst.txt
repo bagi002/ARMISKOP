@@ -37,7 +37,7 @@ Dijagram toka · 4. dio od 14
 
    ``runtime_diagram.puml``, od linije 3193.
 
-   .. image:: slike/tok-288e3164bf02.svg
+   .. image:: slike/tok-f9522f5d15a3.svg
       :alt: Dijagram toka: dio od linije 3193
       :loading: lazy
 
@@ -103,11 +103,11 @@ Dijagram toka · 4. dio od 14
 
 .. arh:: REQ-SW-486: troskovi vojske po potezu
    :id: ARH-TOK-1011706F
-   :prikazuje: REQ-SW-486, REQ-SW-541
+   :prikazuje: REQ-SW-486, REQ-SW-541, REQ-SW-1503
 
    ``runtime_diagram.puml``, od linije 3305.
 
-   .. image:: slike/tok-81c2f975a4f6.svg
+   .. image:: slike/tok-b3c928025208.svg
       :alt: Dijagram toka: dio od linije 3305
       :loading: lazy
 
