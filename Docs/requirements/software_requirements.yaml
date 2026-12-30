@@ -9064,7 +9064,7 @@
   status: In Review
   refines: REQ-046
   description: >
-    Formacijska tablica izabrane jedinice (van Rezerve) na stranicama Raspored i Naoruzanje ima red
+    Popuna izabrane jedinice (van Rezerve) u Rasporedu ima red (REQ-SW-1503)
     "Ljudstvo": polje za broj ljudi (50-1.500), dugmad -50/+50, precice "Formacija" (podrazumijevana
     velicina tipa) i "Po puskama" (broj pusaka u jedinici, kada ih ima bar 50) i dugme Sacuvaj (i
     Enter). Cuvanje salje samo novo ljudstvo postojecom izmjenom grupe, bez modala; tip jedinice
@@ -9212,7 +9212,8 @@
     tablice prikazuje po tipu naoruzanja zbir onoga sto nedostaje svim jedinicama u podstablu
     tog holdinga (po njihovim formacijskim tablicama), broj jedinica sa manjkom, koliko od toga
     trenutno ima u Rezervi vojske i koliko jos treba nabaviti. Prikazuju se samo tipovi kojima
-    nesto fali; bez manjka panel javlja da jedinicama ispod cvora nista ne nedostaje.
+    nesto fali; bez manjka panel javlja da jedinicama ispod cvora nista ne nedostaje. Na Komandnom stolu
+    je to kolona „Fali“ u tabeli kategorija (REQ-SW-1435), a broj nepopunjenih jedinica je uz popunu (REQ-SW-1503).
 
 - id: REQ-SW-478
   name: Modernizacija jedinice ili holdinga iz Rezerve
@@ -9306,7 +9307,8 @@
     kategorija: plocica prikazuje naziv, komade (uz maksimum po formaciji kada postoji), traku
     popunjenosti ili udjela u poenima, poene i oznaku manjka ili viska. Klik na plocicu bira
     kategoriju tabele naoruzanja (na Rasporedu otvara Naoruzanje za tu kategoriju); plocica "Sve"
-    prikazuje sve kategorije.
+    prikazuje sve kategorije. Na Komandnom stolu traku formacije zamjenjuju popuna u redu cinjenica i
+    raspored radnji iz REQ-SW-1503.
 
 - id: REQ-SW-484
   name: UI - brze akcije nad naoruzanjem i prevlacenje na stablo
@@ -9391,7 +9393,7 @@
   refines: REQ-013
   description: >
     (1) Svaka jedinica van Rezerve ima elitnost 1-4 (Redovna, Veteranska, Elitna, Gardijska;
-    kolona elite_level, podrazumijevano 1); postavlja se na traci formacije izabrane jedinice
+    kolona elite_level, podrazumijevano 1); postavlja se u Rasporedu uz popunu izabrane jedinice
     (PUT .../groups/:groupId/elite { eliteLevel }), a na kartici borbenog rasporeda se prikazuju
     zvjezdice za nivo iznad 1. U multiplayer/play modu PUT na /armies/:armyId/* ima pravilo
     autorizacije (vlasnik vojske, paramArmy), pa igrac moze mijenjati elitnost svojih jedinica.
@@ -9410,8 +9412,8 @@
     eliteLevel (izostavljen = 1, neispravan se odbija). General pri formiranju novih jedinica
     dodjeljuje rang po rodu (specijalna/oklopna/mehanizovana/zrakoplovna visi, pjesadija i PVO
     redovni) uz ogranicen udio elitnih nivoa (shared/military/generalRankPolicy.js).
-    (5) Isto dugme "Uzmi jace iz manje elitnih" postoji i na traci formacije holdinga (obradjuje
-    sve njegove jedinice od najelitnije). Na cvoru "Cijela vojska" dugme "Presortiraj vojsku po
+    (5) Ista radnja „Uzmi od manje elitnih“ postoji i za holding, u meniju „Još“ (REQ-SW-1503; obradjuje
+    sve njegove jedinice od najelitnije). Na cvoru "Cijela vojska" dugme "Presortiraj po
     elitnosti" poziva POST .../armies/:armyId/resort-by-elite: sve jedinice vojske van Rezerve se
     obradjuju jednim globalnim redom od najelitnije (ne grupa po grupa), pa je poredak potpun —
     elitnija jedinica nikad nema slabiju kategoriju od manje elitne iste zone. Jedinice istog nivoa
@@ -18928,7 +18930,7 @@
     Issue #794. Pregled stavlja pokazatelje, potrebne odluke i manjak uz registar naoružanja po kategorijama,
     sa direktnim otvaranjem inventara izabranog čvora ili kategorije. Spremnost, sastav, troškovi i nabavke
     ostaju u pregledu. Inventar prikazuje registar čvorova, traku kategorija i pretragu, sa sažetim kolonama
-    i preklopnikom za pune karakteristike. Formacija i popuna dostupne su iz zaglavlja istog čvora.
+    i preklopnikom za pune karakteristike. Popuna je u zaglavlju istog čvora (REQ-SW-1503).
     Izbor, sortiranje, premještanje, akcije iz reda i bočni dosije zadržavaju postojeći tok.
 
 - id: REQ-SW-1303
@@ -19368,8 +19370,8 @@
     Issue #826. Dopuna REQ-SW-465 i REQ-SW-477. Uz zbirni broj svake kategorije stoji koliko fali po
     formaciji, koliko je naručeno a još nije stiglo i koliko stvarno fali. Stvarni manjak je manjak
     umanjen za komade u Rezervi i za naručeno, najmanje 0; tada piše "pokriveno". Prikaz važi za ploču
-    "Šta mi fali" na Pregledu (REQ-SW-1431), za tabelu kategorija cijele vojske u Naoružanju, za kategorije izabranog
-    čvora u Naoružanju i Rasporedu i za manjak po tipu ispod čvora. Narudžbe stižu u Rezervu, pa se kod
+    "Šta mi fali" na Pregledu (REQ-SW-1431) i za kategorije izabranog čvora, grupe ili cijele vojske
+    u Naoružanju i Rasporedu. Narudžbe stižu u Rezervu, pa se kod
     grupe i jedinice sa manjkom računaju narudžbe cijele vojske; popunjena jedinica ih ne prikazuje.
 
 - id: REQ-SW-1336
@@ -19413,9 +19415,8 @@
   refines: REQ-002
   description: >
     Issue-i #834 i #1018. Dopuna REQ-SW-1335 i REQ-SW-1336.
-    - Tabela kategorija cijele vojske u Naoružanju („Poeni, udjeli i broj tipova po kategoriji“) ima kolonu `Udio`
-      (procenat trenutnih poena) i dodatno prikazuje kolonu `Udio (sa nar.)` — procenat po kategoriji računat sa borbenim poenima
-      otvorenih (nepredatih) ugovora vojske.
+    - Snaga po naoružanju na Pregledu (REQ-SW-1462) uz poene naručenog naoružanja u oblačiću kaže i udio kategorije računat sa
+      borbenim poenima otvorenih (nepredatih) ugovora vojske. Posebne tabele udjela u Naoružanju više nema (REQ-SW-1503).
     - Na Pregledu, na ploči „Koliko vrijedi i košta“, stoji pregled snage vidova: **KoV** (kopnene kategorije) i **RV i PVO**
       (`pvo`, `helicopters`, `aircraft`) sa tačnim borbenim poenima, udjelima, vizuelnom trakom i
       odnosom `KoV : RV i PVO` (uz vrijednosti sa naručenim kada postoje otvorene narudžbe).
@@ -19844,12 +19845,13 @@
   status: In Review
   refines: REQ-013
   description: >
-    Issue-i #951, #892 i #1019. Dopuna REQ-SW-1361. Raspored prvo otvara Stablo: vojska i Rezerva na vrhu, ispod njih vidovi,
+    Issue-i #951, #892, #1019 i #1130. Dopuna REQ-SW-1361. Raspored prvo otvara Stablo: vojska i Rezerva na vrhu, ispod njih vidovi,
     formacije i jedinice, složene ispod svoje formacije. Stara adresa šeme (`?layout=chart`) vodi na Stablo. Prekidač
     vida prikazuje cijelu vojsku, samo Kopnenu vojsku ili samo RV i PVO; pretraga i filteri iznad stabla ističu pogotke.
     Kartica nosi samo simbol, naziv, popunu, broj jedinica formacije i oznaku kada nešto traži pažnju (u bici, slaba
     popuna, prazna formacija, istrošena oprema, na putu, 120 km ili više od formacije). Rezervni sastav pokazuje katanac
-    na simbolu. Svi ostali brojevi (naoružanje, manjak, poeni, ljudi, grad, udaljenost, raspon, elitnost i kategorije sa
+    na simbolu. Riječ iz naziva po šablonu ostaje cijela i u najužoj kartici, i sa uvećanim slovima.
+    Svi ostali brojevi (naoružanje, manjak, poeni, ljudi, grad, udaljenost, raspon, elitnost i kategorije sa
     naručenim) su u okviru koji se otvara kada pokazivač zastane na kartici, a pritisak na karticu ga zatvara.
     Hijerarhija se mijenja u samom stablu. Prevlačenje kartice, ili cijelog izbora, na formaciju ga premješta; cijeli
     stupac formacije je cilj. Kartica vojske prima na vrh vojske, a mjesto „+“ pravi novu formaciju od prevučenih ili
@@ -19869,7 +19871,7 @@
     Issue #951. Dopuna REQ-SW-1302. Putanja do izabranog čvora je naslov ploče: nadređene grupe su veze, a izabrani čvor
     je naslov. Stablo jedinica ima kolone Popuna i Komada umjesto tačaka i legende. Tabela naoružanja se pomjera
     unutar ploče, pa filteri i zaglavlje ostaju vidljivi. Popuna sa manjkom se ni ovdje ne zaokružuje na 100%, u stablu
-    i u traci formacije, pa je broj isti kao u Rasporedu i Pregledu. Nalaz, tabelu kategorija i redoslijed jedinica određuje REQ-SW-1435.
+    i u redu činjenica, pa je broj isti kao u Rasporedu i Pregledu. Nalaz, tabelu kategorija i redoslijed jedinica određuje REQ-SW-1435.
 
 - id: REQ-SW-1372
   name: Ugovori i naredni potezi na kartici Nabavke
@@ -20491,11 +20493,10 @@
     je napisan uz naslov, a kategorije bez manjka i one koje jedinice ne traže stoje u po jednom redu.
     „Koliko vrijedi i košta“ pokazuje borbene poene, odnos KoV prema RV i PVO i trošak po potezu. Klik na trošak otvara od čega
     se sastoji i spremnost sa pravilima održavanja.
-    Broj jedinica ispod 70% popune i broj serija opreme za obnovu (stanje ispod 70% ili 20 godina bez modernizacije) stoje u dnu
-    svoje ploče samo kada postoje. Prvi otvara Raspored → Spisak poredan od najslabije jedinice, a drugi Naoružanje sa
-    uključenim izborom „Za obnovu“. Klik na zaglavlje kolone Spiska reda jedinice, drugi klik okreće redoslijed, a treći vraća
-    formacije; Spisak ima i kolone Komada i Poeni. Poeni i udio po kategoriji su na trećoj ploči (REQ-SW-1462), broj tipova i udio
-    sa naručenim u Naoružanju cijele vojske, a ugovori na kartici Nabavke.
+    Broj jedinica ispod 70% popune stoji u dnu svoje ploče samo kada postoji i otvara Raspored → Spisak poredan od najslabije
+    jedinice. Pohabana i zastarjela oprema je u dnu ploče „Šta mi fali“ (REQ-SW-1502). Klik na zaglavlje kolone Spiska reda jedinice, drugi klik okreće redoslijed, a treći vraća
+    formacije; Spisak ima i kolone Komada i Poeni. Poeni i udio po kategoriji su na trećoj ploči (REQ-SW-1462), a ugovori
+    na kartici Nabavke.
 
 - id: REQ-SW-1432
   name: Karta vojske pokazuje stvarni prostor brigada, divizija ili armija
@@ -20587,7 +20588,7 @@
     Lijeva kolona ima redoslijed „Po sastavu“ i „Najslabije prve“. Drugi prikazuje samo jedinice, od najslabije popunjene, sa
     nadređenom grupom i brojem komada koji fale; jedinice bez propisane popune su na kraju. Izbor se pamti, a pretraga,
     Rezerva i prevlačenje naoružanja rade u oba. Poređenje dvije jedinice nije dio ekrana, po odluci vlasnika.
-    Sve ranije radnje nad naoružanjem i jedinicom ostaju; formacija, ljudstvo i elitnost su u istom sklopivom dijelu.
+    Sve ranije radnje nad naoružanjem i jedinicom ostaju; mjesto popune, ljudstva i elitnosti određuje REQ-SW-1503.
 
 - id: REQ-SW-1418
   name: Prikaz jednog vida vojske na mapi
@@ -21574,13 +21575,11 @@
   status: In Review
   refines: REQ-013
   description: >
-    Issue #1124. Dopuna REQ-SW-626, REQ-SW-1431 i REQ-SW-1495. Naoružanje cijele vojske ima tabelu „Zastarjelo i pohabano po
-    kategoriji“: za svaku kategoriju procenat i broj komada koji su zastarjeli (najmanje 20 godina od kupovine, bez modernizacije),
-    pohabani (stanje ispod 70%) i ukupno za obnovu, gdje se komad koji je oboje broji jednom. Dio za obnovu dijeli se na ono što se
-    još može modernizovati i ono što ne može, jer je na nivou 3/3 ili na maksimumu kategorije. Taj drugi dio je istaknut u tabeli i
-    u rečenici iznad nje, a u spisku naoružanja takav tip nosi oznaku „za zamjenu“. Klik na red otvara kategoriju.
-    „Pokaži za obnovu“ na Pregledu otvara tabelu zajedno sa spiskom, a napomena na Pregledu kaže koliko se serija više ne može
-    modernizovati. Radnja „Modernizuj“ se ne nudi za naoružanje na maksimumu kategorije.
+    Issue #1124. Dopuna REQ-SW-626, REQ-SW-1431 i REQ-SW-1495. Za svaku kategoriju naoružanja računa se koliko je komada zastarjelo
+    (najmanje 20 godina od kupovine, bez modernizacije), koliko pohabano (stanje ispod 70%) i koliko je ukupno za obnovu, gdje se
+    komad koji je oboje broji jednom. Dio za obnovu koji se ne može modernizovati, jer je na nivou 3/3 ili na maksimumu kategorije,
+    ide samo u zamjenu i posebno je istaknut, a u spisku naoružanja takav tip nosi oznaku „za zamjenu“. Gdje se to vidi određuju
+    REQ-SW-1502 (Pregled) i REQ-SW-1503 (Naoružanje). Radnja „Modernizuj“ se ne nudi za naoružanje na maksimumu kategorije.
 
 - id: REQ-SW-1501
   name: Kontraponuda na zahtjev republike mijenja sve tražene uslove
@@ -21594,6 +21593,36 @@
     ponuditi manji doprinos. Uz ponudu stoji promjena odnosa i prihoda. Ponuda koja republici ne daje ništa i neispravan broj
     ne mogu da se pošalju, uz napisan razlog. `POST government/rights-demands/answers` prima `rules` po odgovoru; stav članice
     se tim putem ne mijenja.
+
+- id: REQ-SW-1502
+  name: Pohabana i zastarjela oprema na Pregledu vojske
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1131. Dopuna REQ-SW-1431 i REQ-SW-1500. Ploča „Šta mi fali“ na Pregledu vojske u dnu ima dio „Pohabano i zastarjelo“:
+    koliko je komada za obnovu i koliko od toga može samo u zamjenu, pa po kategoriji traku, procenat i broj komada. Računa se
+    cijela vojska sa Rezervom, istim računom kao u Naoružanju. Prva je kategorija sa najvećim procentom, a kategorije bez opreme za
+    obnovu se ne navode. Crveni dio trake je ono što se više ne može modernizovati. Koliko je pohabano, a koliko zastarjelo piše u
+    oblačiću reda. Vojska kojoj je sva oprema u redu ima jednu rečenicu o tome, a vojska bez opreme nema ovaj dio. „Pokaži za
+    obnovu“ otvara Naoružanje samo sa opremom za obnovu, a klik na kategoriju samo opremu za obnovu iz te kategorije.
+
+- id: REQ-SW-1503
+  name: Naoružanje vojske bez sklopljenih odjeljaka
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1132. Dopuna REQ-SW-1435, REQ-SW-1500 i REQ-SW-1502. Kartica Naoružanje nema sklopljene odjeljke „Formacija, popuna i
+    ljudstvo“, „Zastarjelo i pohabano po kategoriji“ i „Poeni, udjeli i broj tipova po kategoriji“. Njihov sadržaj je tamo gdje se koristi.
+    Tabela kategorija ima kolonu „Za obnovu“ za svaki izbor (jedinica, grupa, Rezerva ili cijela vojska): procenat, broj komada i
+    crveno koliko od toga može samo u zamjenu. Koliko je pohabano, a koliko zastarjelo piše u oblačiću. Klik na polje pokazuje u
+    spisku samo opremu za obnovu iz te kategorije, u zbirnom redu iz svih, a drugi klik vraća cijeli spisak. Broje se
+    pojedinačne serije, pa prosječno stanje objedinjenog reda ne krije pohabani dio.
+    Popuna je u redu činjenica ispod naziva: za grupu i cijelu vojsku sa brojem nepopunjenih jedinica, a za jedinicu sa oznakom da
+    je automatska. Uz vrstu jedinice piše i njen tip.
+    Broj ljudi jedinice (REQ-SW-467) mijenja se u Rasporedu, u istom dijelu sa popunom, elitnošću i automatskom popunom. „Uzmi od
+    manje elitnih“ je u meniju „Još“, a „Presortiraj po elitnosti“ među radnjama cijele vojske (REQ-SW-489).
+    Poeni i udio po kategoriji su na Pregledu (REQ-SW-1462).
+    Tabela kategorija staje u ploču i na ekranu širine 1366 px, i sa uvećanim slovima.
 
 - id: REQ-SW-1505
   name: Članice ostaju u granici smjernica KF za univerzitete

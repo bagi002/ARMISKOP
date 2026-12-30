@@ -1,0 +1,37 @@
+/* Nalaz sa radnjom i tabela kategorija izabranog čvora u Naoružanju (REQ-SW-1435, REQ-SW-1503). Devet kolona staje i na 1366 px:
+   razmaci i nazivi naoružanja se skupljaju sa širinom, a zaglavlja i dugme zamjene se tada lome u dva reda. */
+.ks-weapon-finding { display: flex; align-items: center; justify-content: space-between; gap: 8px 18px; padding: 9px 12px; border: 1px solid var(--ks-linija); border-left: 4px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
+.ks-weapon-finding.is-short { border-left-color: var(--ks-los); }
+.ks-weapon-finding.is-warn { border-left-color: var(--ks-paznja); }
+.ks-weapon-finding.is-good { border-left-color: var(--ks-dobar); }
+.ks-weapon-finding :is(p, h3, ul) { margin: 0; padding: 0; }
+.ks-weapon-finding > div { display: grid; gap: 3px; min-width: 0; }
+.ks-weapon-finding p[role] { font: 700 calc(21px * var(--ks-slovo))/1.25 var(--ks-naslovi); }
+.ks-weapon-finding :is(small, .is-plan p) { color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); }
+.ks-weapon-finding footer { display: flex; flex: none; gap: 8px; }
+.ks-weapon-finding.is-plan { align-items: flex-end; border-left-color: var(--ks-akcija); outline: none; }
+.ks-weapon-finding.is-plan > div { flex: 1; gap: 6px; }
+.ks-weapon-finding.is-plan :is(p, li) { font-size: calc(16px * var(--ks-slovo)); }
+.ks-weapon-finding.is-plan p { color: var(--ks-tih); }
+.ks-weapon-finding h3 { font: 700 calc(21px * var(--ks-slovo))/1.2 var(--ks-naslovi); }
+.ks-weapon-finding ul { max-height: 156px; overflow: auto; list-style: none; scrollbar-width: thin; }
+.ks-weapon-finding li { display: grid; grid-template-columns: 6rem minmax(0, 1fr) 8rem 9rem; gap: 12px; padding: 3px 0; font-variant-numeric: tabular-nums; }
+.ks-weapon-finding li b { text-align: right; }
+.ks-army-detail :is(.ks-weapon-finding, .ks-weapon-categories) .is-covered { color: var(--ks-dobar); }
+.ks-weapon-categories { width: 100%; border-collapse: collapse; font-size: calc(16px * var(--ks-slovo)); font-variant-numeric: tabular-nums; }
+.ks-weapon-categories :is(th, td) { height: 36px; padding: 2px clamp(5px, 100vw - 1700px, 8px); border-bottom: 1px solid var(--ks-linija); text-align: right; white-space: nowrap; }
+.ks-weapon-categories thead th { height: 26px; color: var(--ks-tih); font-size: calc(14px * var(--ks-slovo)); font-weight: 600; letter-spacing: 0; text-transform: none; vertical-align: bottom; white-space: normal; }
+.ks-weapon-categories :is(th:first-child, .is-weapon, .is-short-cell) { text-align: left; }
+.ks-weapon-categories tbody th button { width: 100%; padding: 4px 0; border: 0; background: none; color: inherit; font: 700 calc(17px * var(--ks-slovo))/1.2 var(--ks-naslovi); text-align: left; cursor: pointer; }
+.ks-weapon-categories tbody th button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ks-weapon-categories tr.is-selected { background: var(--ks-uzdignuto); box-shadow: inset 3px 0 var(--ks-akcija); }
+.ks-weapon-categories .is-weapon { max-width: min(12rem, 88px + max(0px, 100vw - 1366px) / 4); overflow: hidden; text-overflow: ellipsis; }
+.ks-weapon-categories :is(small, .is-total td > span) { color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); }
+/* Za obnovu (REQ-SW-1503): procenat i komadi, a crveno je samo za zamjenu. */
+.ks-weapon-categories :is(th, td).is-wear { text-align: left; }
+.ks-weapon-categories .is-wear button { display: flex; flex-wrap: wrap; gap: 0 7px; padding: 2px 6px; border: 0; border-radius: var(--ks-oblina); background: none; color: inherit; font: inherit; line-height: 1.2; text-align: left; cursor: pointer; }
+.ks-weapon-categories .is-wear b { color: var(--ks-paznja); }
+.ks-weapon-categories .is-wear button:hover { background: var(--ks-udubljeno); }
+.ks-weapon-categories .is-wear button[aria-pressed='true'] { background: var(--ks-udubljeno); box-shadow: inset 0 -2px var(--ks-akcija); }
+.ks-weapon-categories .ui-button { min-height: 28px; padding: 1px 9px; font-size: calc(15px * var(--ks-slovo)); }
+.ks-weapon-categories .is-swap .ui-button { max-width: max(8rem, 100vw - 1640px); padding-inline: 5px; line-height: 1.15; white-space: normal; }

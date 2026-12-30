@@ -5,6 +5,7 @@ import { formatWeaponStat } from '../../../utils/procurementUi';
 import { armyCategoryLabels } from '../../../utils/simulationArmyDetailsUi';
 import { GameButton } from '../../ui';
 import ArmyShortageNote from '../node/ArmyShortageNote';
+import WearCell from './WearCell';
 
 function WeaponCell({ weapon }) {
   return <td className="is-weapon" title={weapon ? describeWeapon(weapon) : undefined}>{weapon ? <><span>{weapon.name}</span> <small>{formatWeaponStat(weapon.points)}</small></> : '—'}</td>;
@@ -20,14 +21,16 @@ function NextStep({ row, isSaving, onRefill, resolveOrderLink }) {
   return row.maximum > 0 ? <span className="is-covered">popunjeno</span> : '—';
 }
 
-// Po kategoriji: ima i treba, manjak, najslabije i najjače naoružanje, šta Rezerva ima i šta slijedi (REQ-SW-1435).
+// Po kategoriji: ima i treba, manjak, koliko je za obnovu (REQ-SW-1503), najslabije i najjače naoružanje, šta Rezerva ima i šta slijedi (REQ-SW-1435).
 // Naziv kategorije je filter za tabelu naoružanja ispod.
-function WeaponCategoryTable({ brief, isReserve, isSaving, activeCategory, onSelectCategory, onRefill, onUpgrade, resolveOrderLink }) {
+function WeaponCategoryTable({ brief, isReserve, isSaving, activeCategory, onSelectCategory, onRefill, onUpgrade, resolveOrderLink, renewal = null, onWornChange }) {
   const { rows, total } = brief;
   const chosen = armyCategoryLabels.find(({ label }) => label === activeCategory);
   const shown = chosen && !rows.some(({ label }) => label === activeCategory) ? [...rows, { ...chosen, count: 0, maximum: 0, missing: 0 }] : rows;
-  const columns = isReserve ? [['Komada'], ['Najslabije', 'is-weapon'], ['Najjače', 'is-weapon']]
-    : [['Ima / treba'], ['Fali', 'is-short-cell'], ['Najslabije', 'is-weapon'], ['Najjače', 'is-weapon'], ['U Rezervi'], ['Jače u Rezervi'], ['Sljedeći korak']];
+  const columns = isReserve ? [['Komada'], ['Za obnovu', 'is-wear'], ['Najslabije', 'is-weapon'], ['Najjače', 'is-weapon']]
+    : [['Ima / treba'], ['Fali', 'is-short-cell'], ['Za obnovu', 'is-wear'], ['Najslabije', 'is-weapon'], ['Najjače', 'is-weapon'], ['U Rezervi'], ['Jače u Rezervi'], ['Sljedeći korak']];
+  const wearByCategory = new Map(renewal?.wear.rows.map((row) => [row.value, row]));
+  const wornKey = renewal?.isActive ? renewal.category?.value ?? 'all' : null;
   const pick = (key, label) => (
     <th scope="row"><button type="button" aria-pressed={activeCategory === key} title={key === ALL_CATEGORIES ? 'Pokaži sve naoružanje u tabeli ispod' : `Pokaži u tabeli ispod: ${label}`} onClick={() => onSelectCategory(key)}>{label}</button></th>
   );
@@ -40,12 +43,13 @@ function WeaponCategoryTable({ brief, isReserve, isSaving, activeCategory, onSel
             {pick(row.label, row.label)}
             <td><strong>{formatRoundedNumber(row.count)}</strong>{row.maximum > 0 ? ` / ${formatRoundedNumber(row.maximum)}` : ''}</td>
             {isReserve ? null : <td className="is-short-cell">{row.missing > 0 || row.arriving > 0 ? <ArmyShortageNote row={row} /> : '—'}</td>}
+            <WearCell row={wearByCategory.get(row.value)} isActive={wornKey === row.value} onToggle={() => onWornChange(wornKey === row.value ? false : row.value)} />
             <WeaponCell weapon={row.weakest} />
             <WeaponCell weapon={row.strongest} />
             {isReserve ? null : (
               <>
                 <td>{row.inReserve > 0 ? formatRoundedNumber(row.inReserve) : '—'}</td>
-                <td>{row.upgrade ? <GameButton size="small" disabled={isSaving} title="Vidi šta se mijenja prije potvrde" aria-label={`Zamijeni jačim: ${row.label}, ${formatRoundedNumber(row.upgrade.quantity)} kom, ${describeGain(row.upgrade.gain)}`} onClick={() => onUpgrade(row)}>Zamijeni {formatRoundedNumber(row.upgrade.quantity)} · {describeGain(row.upgrade.gain)}</GameButton> : '—'}</td>
+                <td className="is-swap">{row.upgrade ? <GameButton size="small" disabled={isSaving} title="Vidi šta se mijenja prije potvrde" aria-label={`Zamijeni jačim: ${row.label}, ${formatRoundedNumber(row.upgrade.quantity)} kom, ${describeGain(row.upgrade.gain)}`} onClick={() => onUpgrade(row)}>Zamijeni {formatRoundedNumber(row.upgrade.quantity)} · {describeGain(row.upgrade.gain)}</GameButton> : '—'}</td>
                 <td><NextStep row={row} isSaving={isSaving} onRefill={onRefill} resolveOrderLink={resolveOrderLink} /></td>
               </>
             )}
@@ -55,7 +59,8 @@ function WeaponCategoryTable({ brief, isReserve, isSaving, activeCategory, onSel
           {pick(ALL_CATEGORIES, 'Sve naoružanje')}
           <td><strong>{formatRoundedNumber(total.count)}</strong>{total.maximum > 0 ? ` / ${formatRoundedNumber(total.maximum)}` : ''}</td>
           {isReserve ? null : <td className="is-short-cell">{total.missing > 0 ? <ArmyShortageNote row={total} /> : '—'}</td>}
-          <td colSpan={columns.length - (isReserve ? 1 : 2)} />
+          <WearCell row={renewal && { ...renewal.wear.total, label: 'Sve naoružanje' }} isActive={wornKey === 'all'} onToggle={() => onWornChange(wornKey !== 'all')} />
+          <td colSpan={columns.length - (isReserve ? 2 : 3)} />
         </tr>
       </tbody>
     </table>

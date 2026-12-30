@@ -102,7 +102,10 @@ body:has(.ks-tree-actions) .army-notice { bottom: 84px; }
 .ks-tree-card.is-branch { width: auto; min-width: var(--tree-column); }
 .ks-tree-card:hover { border-color: var(--ks-ivica); }
 .ks-tree-card > svg { justify-self: center; }
-.ks-tree-card > :is(.ks-tree-name, .ks-tree-toggle) { grid-row: 1 / span 2; }
+.ks-tree-card > .ks-tree-name { grid-area: 1 / 2 / span 2 / -1; }
+/* Strelica stoji u gornjem uglu, a naziv ide do ivice: najduža riječ („VAZDUHOPLOVNA“) staje u najužu karticu bez lomljenja (REQ-SW-1370, #1130). */
+.ks-tree-card > .ks-tree-toggle { z-index: 1; grid-area: 1 / 3; align-self: start; }
+.ks-tree-card:has(> .ks-tree-toggle) > .ks-tree-name::before { content: ''; float: right; width: 16px; height: 1.2em; }
 .ks-tree-name { min-width: 0; padding: 0; border: 0; background: none; color: var(--ks-tekst); font: 600 calc(14.5px * var(--ks-slovo))/1.2 var(--ks-naslovi); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
 .is-formation > .ks-tree-name { font-size: calc(16px * var(--ks-slovo)); font-weight: 700; }
 .is-branch > .ks-tree-name { font-size: calc(22px * var(--ks-slovo)); font-weight: 700; }

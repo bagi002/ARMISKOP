@@ -6,7 +6,7 @@ import { React, assertSameNode, click, findButton, loadFrontendModule, mount } f
 // Pregled vojske u tri pitanja (REQ-SW-1431, Issue #1018).
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../../frontend/src/${path}`, import.meta.url)));
 const Desk = load('components/army/ArmyOverviewDesk.jsx').default;
-const { buildShortageBrief, countAttention, describeShortage, resolveRefillable, summarizeForce } = load('utils/armyBriefUi.js');
+const { buildShortageBrief, countWeakUnits, describeShortage, resolveRefillable, summarizeForce } = load('utils/armyBriefUi.js');
 const { buildArmyStructureIndex, resolveArmyRootNode } = load('utils/armyCommandCenterUi.js');
 const { buildNodeFormation } = load('utils/armyNodeFormationUi.js');
 const { buildBranchBalance, buildCategorySummary } = load('utils/armyPageViewsUi.js');
@@ -88,6 +88,33 @@ test('tri ploče, jedno dugme po kategoriji, a trošak otvara razradu i spremnos
   assert.match(container.querySelector('.ks-army-cost-details').textContent, /Plate vojnika.*Održavanje naoružanja.*Rate ugovora.*Spremnost i održavanje/);
 });
 
+// Issue #1131 (REQ-SW-1502): pohabano i zastarjelo u kratkom obliku na dnu ploče „Šta mi fali“.
+test('pohabana oprema: ukupno, pa po kategoriji traka, procenat i komadi, najgora prva', async (t) => {
+  const calls = [];
+  const wornOut = [stack(1, 'tanks', 60), stack(2, 'tanks', 30, { conditionPercent: 40 }), stack(3, 'tanks', 10, { conditionPercent: 40, modernizationLevel: 3 }),
+    stack(4, 'artillery', 5, { purchaseYear: 1920 }), stack(5, 'pvo', 9)];
+  const view = await mount(h(Desk, makeProps({ ...army, weaponStacks: wornOut }, { onOpenView: (...args) => calls.push(args) })));
+  t.after(() => view.unmount());
+  const wear = view.container.querySelector('.ks-army-wear');
+  assert.match(wear.querySelector('header').textContent, /45 kom za obnovu, od toga 10 samo za zamjenu/);
+  const lines = [...wear.querySelectorAll('li')];
+  assert.deepEqual(lines.map(({ textContent }) => textContent), ['Artiljerija100%5 kom', 'Tenkovi40%40 kom'], 'PVO je u redu, pa ga nema');
+  assert.deepEqual([...lines[1].querySelectorAll('.ui-segment-value')].map((bar) => Number(bar.getAttribute('width'))), [10, 30], 'crveni dio je samo za zamjenu');
+  assert.equal(lines[1].getAttribute('title'), 'Tenkovi: pohabano 40, zastarjelo 0 od 100 kom, samo za zamjenu 10');
+  await click(findButton(wear, 'Tenkovi'));
+  assert.deepEqual(calls, [['weapons', { node: 'army-root', worn: 'tanks' }]]);
+});
+
+test('ispravna oprema ima jednu rečenicu, a vojska bez opreme nema ništa o stanju', async (t) => {
+  const good = await mount(h(Desk, makeProps({ ...army, weaponStacks: [stack(1, 'tanks', 5)] })));
+  t.after(() => good.unmount());
+  assert.match(good.container.textContent, /Nema pohabane ni zastarjele opreme\./);
+  assertSameNode(good.container.querySelector('.ks-army-wear'), null);
+  const bare = await mount(h(Desk, makeProps({ ...army, weaponStacks: [] })));
+  t.after(() => bare.unmount());
+  assert.doesNotMatch(bare.container.textContent, /pohaban/i);
+});
+
 test('snaga po naoružanju: poeni i procenat svih sedam kategorija, zbir kao odnos vidova (#1081)', async (t) => {
   const strong = [stack(1, 'tanks', 10, { attack: 60, defense: 50, health: 30 }), stack(2, 'aircraft', 10, { attack: 60, defense: 50, health: 30 }), stack(3, 'small_arms', 1, { attack: 3, defense: 2, health: 1 })];
   const opened = [];
@@ -117,9 +144,9 @@ test('prazna i popunjena vojska nemaju tabelu manjka', async (t) => {
   assert.equal(describeShortage(full, 1).text, 'Sve jedinice su popunjene.');
 });
 
-test('slaba popuna i oprema za obnovu se broje; tri klika na kolonu vraćaju formacije', () => {
+test('slaba popuna se broji; tri klika na kolonu vraćaju formacije', () => {
   const weak = { ...groups[2], capacity: [row('small_arms', 1, 10)] };
-  assert.deepEqual(countAttention({ ...army, groups: [weak, groups[3]] }, 1951), { weakUnits: 1, wornStacks: 1, deadEndStacks: 0 });
+  assert.equal(countWeakUnits({ ...army, groups: [weak, groups[3]] }), 1);
   const rows = [
     { id: 2, kind: 'formation', name: '1. brigada', parentId: null, depth: 0, fill: 0.5, supply: new Map() },
     ...[[3, 0.9], [4, null], [5, 0.2]].map(([id, fill]) => ({ id, kind: 'unit', name: `${id}. bataljon`, parentId: 2, depth: 1, fill, supply: new Map([['tanks', { missing: id }]]) }))

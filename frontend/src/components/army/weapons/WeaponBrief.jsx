@@ -8,7 +8,7 @@ import WeaponSwapPlan from './WeaponSwapPlan';
 
 // Vrh kartice Naoružanje (REQ-SW-1435): jedna rečenica nalaza sa glavnom radnjom, pa kategorije sa svojim radnjama.
 // Zamjena jačim prvo pokaže šta se mijenja i koliko poena donosi, a tek onda traži potvrdu.
-function WeaponBrief({ army, commandCenter, formation, incomingByNode, isSaving, nodeActions, resolveOrderLink, activeCategory, onSelectCategory }) {
+function WeaponBrief({ army, commandCenter, formation, incomingByNode, isSaving, nodeActions, resolveOrderLink, activeCategory, onSelectCategory, renewal = null, onWornChange }) {
   const { index, rootNode, selectedNode } = commandCenter;
   const [asked, setAsked] = useState(null);
   const brief = useMemo(() => buildWeaponBrief({ army, index, node: selectedNode, rootNode, formation, incomingByNode }), [army, index, selectedNode, rootNode, formation, incomingByNode]);
@@ -38,7 +38,7 @@ function WeaponBrief({ army, commandCenter, formation, incomingByNode, isSaving,
           </footer>
         </section>
       )}
-      <WeaponCategoryTable brief={brief} isReserve={Boolean(selectedNode.isDefault)} isSaving={isSaving} activeCategory={activeCategory} onSelectCategory={onSelectCategory} resolveOrderLink={resolveOrderLink}
+      <WeaponCategoryTable brief={brief} isReserve={Boolean(selectedNode.isDefault)} isSaving={isSaving} activeCategory={activeCategory} onSelectCategory={onSelectCategory} resolveOrderLink={resolveOrderLink} renewal={renewal} onWornChange={onWornChange}
         onRefill={(category) => nodeActions.onRefillNode(selectedNode, category)} onUpgrade={(row) => setAsked({ category: row.value })} />
     </>
   );

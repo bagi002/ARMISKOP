@@ -122,6 +122,7 @@ function useArmyCommandCenter(army, requestedNodeId = null, onSelectNode = () =>
     expandedGroupIds,
     index,
     matchedGroupIds: searchResult ? searchResult.matchedIds : null,
+    nodeStacks,
     reserveStacks,
     revealNode,
     rootNode,

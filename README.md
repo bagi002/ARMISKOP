@@ -202,19 +202,22 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   povlacenja i konverzije imaju pregled posljedice. Kupovina/tenderi nisu dirani. Potvrde idu kroz ConfirmDialog.
 - **Pregled vojske** (REQ-SW-1431): tri ploče odgovaraju na tri pitanja. „Koga imam“ broji jedinice po vrsti i ljude u aktivnom
   i rezervnom sastavu. „Šta mi fali“ za svaku kategoriju kaže ima, treba i stvarno fali, sa jednim dugmetom: „Popuni iz Rezerve“
-  ili „Naruči“. „Koliko vrijedi i košta“ daje poene, odnos KoV prema RV i PVO, poene i udio svake vrste naoružanja
+  ili „Naruči“. U dnu te ploče je pohabana i zastarjela
+  oprema: traka, procenat i broj komada po kategoriji, a crveno je ono što se više ne može modernizovati (REQ-SW-1502).
+  „Koliko vrijedi i košta“ daje poene, odnos KoV prema RV i PVO, poene i udio svake vrste naoružanja
   (REQ-SW-1462) i trošak; klik na trošak otvara razradu i spremnost. Sve jedinice su u Raspored → Spisak, gdje ih klik na zaglavlje kolone reda.
-- **Zastarjelo i pohabano naoružanje** (REQ-SW-1500, #1124): Naoružanje cijele vojske po kategoriji pokazuje procenat zastarjelog i
-  pohabanog, a posebno ističe ono što se više ne može modernizovati. U spisku takav tip nosi oznaku „za zamjenu“.
+- **Zastarjelo i pohabano naoružanje** (REQ-SW-1500, REQ-SW-1503): tabela kategorija u Naoružanju ima kolonu „Za obnovu“ sa procentom i
+  brojem komada, a crveno je ono što se više ne može modernizovati. Klik na polje pokazuje samo tu opremu, a u spisku takav tip nosi
+  oznaku „za zamjenu“.
 - **Dosije vojske na Komandnom stolu** (REQ-SW-1302): Pregled vodi od manjka do registra kategorija.
   Sažeta tabela naoružanja već pokazuje poene po komadu (REQ-SW-1329).
   „Tehnički podaci“ širi tabelu napadom, odbranom i zdravljem, klik na red otvara dosije tipa,
-  a „Formacija, popuna i ljudstvo“ otvara radnje izabranog čvora. Poeni pušaka (ispod 1 po komadu) i male
+  a popuna piše ispod naziva. Broj ljudi, elitnost i automatska popuna mijenjaju se u Rasporedu (REQ-SW-1503). Poeni pušaka (ispod 1 po komadu) i male
   karakteristike ostaju sa decimalama, pa puška ne izgleda kao da vrijedi nula poena (REQ-SW-1328).
 - **Stablo vojske** (REQ-SW-1370): Vojska → Raspored otvara organizaciju cijele vojske, ili samo Kopnene vojske odnosno
   RV i PVO. Karticu prevuci na drugu formaciju da je premjestiš, na karticu vojske za vrh, ili na „+“ za novu formaciju.
   Klik bira, Ctrl dodaje, Shift bira niz, dvoklik otvara naoružanje, a svi brojevi se vide kada pokazivač zastane na
-  kartici. „Cijeli ekran“ otvara stablo preko cijele igre, sa radnjama za izbor na dnu; Esc ga vraća.
+  kartici. Riječi u nazivu se ne lome ni u najužoj kartici. „Cijeli ekran“ otvara stablo preko cijele igre, sa radnjama za izbor na dnu; Esc ga vraća.
 - **Ploča rasporeda** (REQ-SW-1417): Stablo, Karta i Spisak imaju isti izbor, pretragu i vid vojske. Desno je uvijek jedna
   ploča: bez izbora kaže šta se može, a uz izbor nudi brze radnje. Uz Stablo i Spisak (REQ-SW-1469) to su
   Premjesti, Nova formacija, U rezervni sastav ili Aktiviraj, Popuni, Modernizuj i Izmijeni. Na Karti (REQ-SW-1470) prvo stoje
@@ -244,7 +247,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Naoružanje vojske** (REQ-SW-1435): iznad izabrane jedinice piše šta fali i jedno dugme za to: „Popuni iz Rezerve“,
   „Zamijeni jačim“ ili „Naruči“. Tabela po kategoriji pokazuje ima / treba, najslabije i najjače naoružanje i šta ima u
   Rezervi. Zamjena prvo pokaže koliko poena donosi, pa traži potvrdu. „Najslabije prve“ lijevo reda jedinice po popuni.
-- **Kartice vojske** (REQ-SW-1371 do REQ-SW-1374): Naoružanje cijele vojske ima udjele po kategoriji i izbor „Za obnovu“. Nabavke
+- **Kartice vojske** (REQ-SW-1371 do REQ-SW-1374): Naoružanje cijele vojske ima izbor „Za obnovu“. Nabavke
   pokazuju ugovore i šta stiže i dospijeva u narednim potezima. General se uključuje jednim od tri stila (Štedljivo,
   Uravnoteženo, Borbeno), uz pregled izmjena prije primjene; svaka opcija se i dalje podešava zasebno.
 - **Vojske** (REQ-SW-957): spisak „Moje vojske“ / „Sve vojske“ sa filterom Moje/Sve i brojem,
