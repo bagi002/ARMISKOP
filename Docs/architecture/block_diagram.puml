@@ -5249,4 +5249,11 @@ component "DemandCounterFields.jsx\n(doprinos i tražena prava)" as CounterField
 component "rightsExpansionPolicy\n(shared: da li ponuda daje više prava)" as Expansion1501
 CounterFields1501 --> Counter1501
 Counter1501 --> Expansion1501
+
+' REQ-SW-1505: članice ostaju u granici smjernica KF za univerzitete (#1133)
+component "educationFocusHandler\n(ministar republike svodi cilj u opseg KF)" as Focus1505
+component "simulation_universities\n(guidance_weights, guidance_state_id)" as Guidance1505
+Focus1505 --> UniPlanner813
+Focus1505 --> Target814 : loadUniversityGuidance
+Target814 --> Guidance1505 : smjernica igrača KF po univerzitetu
 @enduml

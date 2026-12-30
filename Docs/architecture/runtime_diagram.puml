@@ -9212,4 +9212,22 @@ Group1501 -> Group1501 : readCounterRules (samo prava, bez stava)
 Group1501 -> Decision1501 : answerPendingDecision(confirm, extras)
 Decision1501 -> Decision1501 : applyRightsDemandCounter → pravila članice i odnos
 Decision1501 --> Player1501 : ishod uz republiku
+
+== REQ-SW-1505: članice u granici smjernica KF za univerzitete ==
+actor "Igrač KF" as Player1505
+participant "universityActionService /\nuniversityFocusService" as Save1505
+participant "educationFocusRepository" as Repo1505
+participant "educationFocusHandler\n(ministar republike)" as Focus1505
+participant "educationTargetService" as Target1505
+participant "universityControlPlanner" as Planner1505
+Player1505 -> Save1505 : usmjerenje univerziteta članice ("guided")
+Save1505 -> Repo1505 : saveUniversityGuidance (težine, KF)
+Focus1505 -> Target1505 : loadUniversityGuidance(republika)
+alt ministar KF ne usmjerava sam
+  Target1505 -> Repo1505 : loadUniversityGuidanceTargets
+end
+Target1505 --> Focus1505 : { target, targets, tolerance: 3, isMinisterSteering }
+Focus1505 -> Planner1505 : planUniversityWeights(univerziteti, cilj republike, controlOf, guidance)
+Planner1505 --> Focus1505 : težine svedene u opseg, isOutside
+Focus1505 -> Save1505 : updateCityUniversity (van opsega ili iznad praga)
 @enduml

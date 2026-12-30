@@ -3,6 +3,7 @@ import { resolveDirectoryReturnPath } from '../../utils/cityReturnPath';
 import { formatEur } from '../../utils/cityEconomyUi';
 import { describeGraduateRate, profileLabel } from '../../utils/educationUi';
 import { NEW_ITEM, resolveSelection } from '../../hooks/useCityPageSelection';
+import { guidanceForUniversity } from '../../utils/universityControlUi';
 import CityAssetRegister from './CityAssetRegister';
 import UniversityBuildRow from '../education/UniversityBuildRow';
 import UniversityCard from '../education/UniversityCard';
@@ -106,7 +107,8 @@ function CityUniversitiesTab({ simulationId, universities, costs, suggestedName,
               onUpdate={onUpdate}
               stateId={stateId ?? selection.item.stateId}
               focusLocked={Boolean(focusLock?.locked)}
-              guidance={focusLock?.guidance ?? null}
+              guidanceReference={guidanceForUniversity(focusLock?.reference, selection.item?.id)}
+              guidance={guidanceForUniversity(focusLock?.guidance, selection.item?.id)}
               managedByConfederation={managedByConfederation}
             />
           )}

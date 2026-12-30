@@ -17175,4 +17175,21 @@ class DemandCounterFields1501 <<component>>
 RightsDemandActions1501 --> DemandCounterFields1501
 RightsDemandActions1501 ..> DemandCounterUi1501
 DemandCounterUi1501 ..> RightsExpansionPolicy1501
+
+' REQ-SW-1505 (Issue #1133)
+class UniversityGuidance1505 <<module>> {
+  +guidanceForUniversity(guidance, universityId) : { target, tolerance } | null
+  +isWithinGuidance(current, target, tolerance)
+}
+class EducationFocusRepository1505 <<module>> {
+  +saveUniversityGuidance(universityId, confederationStateId, skillWeights)
+  +loadUniversityGuidanceTargets(simulationId, memberStateId, confederationStateId)
+}
+class UniversityGuidanceUi1505 <<module>> {
+  +sharedGuidance(guidance, universityIds) : { guidance, isMixed }
+  +describeOwnGuidance(isMinisterSteering)
+}
+UniversityControlPlanner813 --> UniversityGuidance1505
+EducationTargetService814 --> EducationFocusRepository1505
+UniversityGuidanceUi1505 --> UniversityGuidance1505
 @enduml

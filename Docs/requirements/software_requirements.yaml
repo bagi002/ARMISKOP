@@ -11852,7 +11852,8 @@
     "guided" samo vraca svaku tezinu u granicu +-3 od cilja (tezine u granici
     ostaju kako ih je republika postavila), a "autonomous" univerzitete ne dira.
     (2) Vlada republike pod "federal" ne usmjerava svoje univerzitete; pod
-    "guided" i "autonomous" usmjerava ih sama. (3) Premijer KF mijenja nivo u
+    "guided" ih usmjerava sama u granici smjernica (REQ-SW-1505), a pod
+    "autonomous" bez ograničenja. (3) Premijer KF mijenja nivo u
     kartici "Pravila republika"; cuvanje pravila bez polja ne mijenja nivo.
     (4) Republika trazi nivo u predlogu uslova KF (REQ-SW-662); AI premijer
     KF pri prihvatu ustupa najvise jedan stepen autonomije po pregovoru, a
@@ -21622,3 +21623,17 @@
     manje elitnih“ je u meniju „Još“, a „Presortiraj po elitnosti“ među radnjama cijele vojske (REQ-SW-489).
     Poeni i udio po kategoriji su na Pregledu (REQ-SW-1462).
     Tabela kategorija staje u ploču i na ekranu širine 1366 px, i sa uvećanim slovima.
+
+- id: REQ-SW-1505
+  name: Članice ostaju u granici smjernica KF za univerzitete
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #1133. Dopuna REQ-SW-813, REQ-SW-814 i REQ-SW-1479. Pod nivoom "guided" ministar obrazovanja republike i dalje sam bira
+    usmjerenje, ali svaku težinu svodi u opseg smjernice KF ±3, isto kao klizači igrača. Univerzitet koji je van opsega ispravlja se u
+    sljedećem potezu i kad je razlika manja od praga izmjene. Usmjerenje koje igrač KF sačuva univerzitetu članice pod smjernicama, na
+    ekranu grada ili kroz „Usmjeri univerzitete“, postaje smjernica za taj univerzitet (kolone guidance_weights i guidance_state_id).
+    Univerzitet bez zadate smjernice prati cilj izračunat iz potreba fabrika. Dok je ministru obrazovanja KF uključeno usmjerenje
+    univerziteta, smjernice određuje on, a ručno zadate miruju. Smjernica druge KF ne važi. KF na ekranu grada uz svaku vještinu vidi
+    važeću smjernicu i opseg članice, a napomena kaže ko smjernice određuje. Kad izabrani univerziteti nemaju istu smjernicu, svaki
+    dobija najbliže usmjerenje u svom opsegu.

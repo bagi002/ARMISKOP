@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { defaultSkillWeights } from '../../../../shared/education/index.js';
 import { fetchStateUniversityFocus, saveStateUniversityFocus } from '../../api/simulationEducationApi';
 import { profileIcon, profileLabel } from '../../utils/educationUi';
-import { fitToGuidance } from '../../utils/universityControlUi';
+import { describeOwnGuidance, fitToGuidance, sharedGuidance } from '../../utils/universityControlUi';
 import { universityCountLabel } from '../../utils/universityFocusUi';
 import { EmptyState, ErrorState, GameButton, GameModal, LoadingState, useToast } from '../ui';
 import SkillWeightFields, { sameWeights, totalWeight } from './SkillWeightFields';
@@ -57,16 +57,21 @@ function StateUniversityFocusDialog({ simulationId, stateId, onClose }) {
       const shared = open.length && open.every((entry) => sameWeights(entry.skillWeights, open[0].skillWeights)) ? open[0].skillWeights : EVEN;
       setRecord(next);
       setChosen(open.map(({ id }) => id));
-      setWeights(fitToGuidance(shared, next.guidance));
+      setWeights(shared);
     }).catch((loadError) => isActive && setError(loadError.message));
     return () => { isActive = false; };
   }, [simulationId, stateId, version]);
+
+  // Opseg klizača prati izabrane univerzitete: KF može svakom zadati drugu smjernicu (REQ-SW-1505).
+  const { guidance, isMixed } = sharedGuidance(record?.guidance, chosen);
+  const fitted = fitToGuidance(weights, guidance);
+  const guidesMembers = Boolean(record?.universities.some(({ id, isGuided }) => isGuided && chosen.includes(id)));
 
   const save = async () => {
     setBusy(true);
     setError('');
     try {
-      const next = await saveStateUniversityFocus(simulationId, stateId, { universityIds: chosen, skillWeights: weights });
+      const next = await saveStateUniversityFocus(simulationId, stateId, { universityIds: chosen, skillWeights: fitted });
       notify({ tone: 'green', title: 'Usmjerenje je sačuvano', message: `${universityCountLabel(next.updatedCount)}, važi od sljedećeg poteza.` });
       onClose();
     } catch (saveError) {
@@ -78,7 +83,7 @@ function StateUniversityFocusDialog({ simulationId, stateId, onClose }) {
   return (
     <GameModal isOpen size="wide" title="Usmjeri univerzitete" subtitle="Isto usmjerenje diplomaca za izabrane univerzitete, bez troška." onClose={isBusy ? undefined : onClose}
       footer={record?.universities.length ? (
-        <GameButton variant="primary" disabled={isBusy || !chosen.length || totalWeight(weights) === 0} onClick={save}>
+        <GameButton variant="primary" disabled={isBusy || !chosen.length || totalWeight(fitted) === 0} onClick={save}>
           {isBusy ? 'Čuvanje…' : chosen.length ? `Primijeni na ${universityCountLabel(chosen.length)}` : 'Izaberi univerzitet'}
         </GameButton>
       ) : null}>
@@ -89,7 +94,9 @@ function StateUniversityFocusDialog({ simulationId, stateId, onClose }) {
             <UniversityPicker universities={record.universities} chosen={chosen} disabled={isBusy} onChange={setChosen} />
             <section className="university-focus" aria-label="Usmjerenje diplomaca">
               {record.isMinisterSteering ? <p className="so-note">Ministar obrazovanja sam usmjerava univerzitete i može promijeniti ovaj izbor. Isključi mu smjernicu u Vladi ako želiš da ostane.</p> : null}
-              <SkillWeightFields weights={weights} disabled={isBusy} guidance={record.guidance} onChange={setWeights} />
+              {guidesMembers && !record.isMinisterSteering ? <p className="so-note"><strong>Smjernice članicama:</strong> {describeOwnGuidance(false)}</p> : null}
+              {isMixed ? <p className="so-note">Izabrani univerziteti nemaju istu smjernicu KF. Svaki će dobiti najbliže usmjerenje u svom dozvoljenom opsegu.</p> : null}
+              <SkillWeightFields weights={fitted} disabled={isBusy} guidance={guidance} onChange={setWeights} />
             </section>
           </div>
         )}

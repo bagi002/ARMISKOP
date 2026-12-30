@@ -1,6 +1,7 @@
-import { UNIVERSITY_CONTROL, clampToGuidance, resolveUniversityControl } from '../../../../shared/confederation/universityControlPolicy.js';
+import { UNIVERSITY_CONTROL, clampToGuidance, guidanceForUniversity, resolveUniversityControl } from '../../../../shared/confederation/universityControlPolicy.js';
 import { findMemberRules } from '../../repositories/confederation/confederationRulesRepository.js';
 import { loadGovernmentWorkStateIds } from '../../repositories/confederationMembershipRepository.js';
+import { saveUniversityGuidance } from '../../repositories/education/educationFocusRepository.js';
 import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
 import { listStateLabels } from '../../repositories/simulationEducationStatsRepository.js';
 import { listSimulationUniversities, updateUniversityDetails } from '../../repositories/simulationUniversityRepository.js';
@@ -32,8 +33,10 @@ async function loadContext(simulationIdValue, stateIdValue) {
   const universities = (await listSimulationUniversities(simulation.id)).filter((university) => covered.has(university.stateId))
     .map((university) => {
       const memberRules = rules.get(university.stateId);
-      const lock = memberRules ? resolveLock(resolveUniversityControl(memberRules), university.stateId === stateId, memberRules.confederationName) : '';
-      return { ...university, stateName: names.get(university.stateId) ?? '', lock };
+      const isOwn = university.stateId === stateId;
+      const control = memberRules ? resolveUniversityControl(memberRules) : null;
+      const lock = control ? resolveLock(control, isOwn, memberRules.confederationName) : '';
+      return { ...university, stateName: names.get(university.stateId) ?? '', lock, isGuided: !isOwn && control === UNIVERSITY_CONTROL.GUIDED };
     });
   return { simulation, stateId, universities, guidance: await loadUniversityGuidance(simulation.id, stateId) };
 }
@@ -43,8 +46,8 @@ async function presentFocus({ stateId, universities, guidance }) {
   return {
     guidance,
     isMinisterSteering: Boolean(enabled),
-    universities: universities.map(({ id, name, cityId, cityName, stateId: ownerId, stateName, level, profile, skillWeights, lock }) => ({
-      id, name, cityId, cityName, stateId: ownerId, stateName, level, profile, skillWeights, lock
+    universities: universities.map(({ id, name, cityId, cityName, stateId: ownerId, stateName, level, profile, skillWeights, lock, isGuided }) => ({
+      id, name, cityId, cityName, stateId: ownerId, stateName, level, profile, skillWeights, lock, isGuided
     }))
   };
 }
@@ -64,14 +67,18 @@ function selectUniversities(universities, universityIds) {
 }
 
 // Isto usmjerenje za izabrane univerzitete države (REQ-SW-1479, Issue #1095). Sve se upiše ili ništa.
+// Pod smjernicama KF svaki univerzitet dobija najbliže u svom opsegu, a izbor KF za članicu pod smjernicama postaje smjernica (REQ-SW-1505).
 async function saveStateUniversityFocus(simulationIdValue, stateIdValue, body) {
   const requested = requireSkillWeights(body?.skillWeights);
   const context = await loadContext(simulationIdValue, stateIdValue);
   const selected = selectUniversities(context.universities, body?.universityIds);
-  const { guidance } = context;
-  const skillWeights = guidance ? clampToGuidance(requested, guidance.target, guidance.tolerance) : requested;
   await withTransaction(async () => {
-    for (const university of selected) await updateUniversityDetails(university.id, { name: university.name, skillWeights });
+    for (const university of selected) {
+      const own = guidanceForUniversity(context.guidance, university.id);
+      const skillWeights = own ? clampToGuidance(requested, own.target, own.tolerance) : requested;
+      await updateUniversityDetails(university.id, { name: university.name, skillWeights });
+      if (university.isGuided) await saveUniversityGuidance(university.id, context.stateId, requested);
+    }
   });
   return { ...(await getStateUniversityFocus(simulationIdValue, stateIdValue)), updatedCount: selected.length };
 }
