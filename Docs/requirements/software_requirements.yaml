@@ -20491,9 +20491,8 @@
     je napisan uz naslov, a kategorije bez manjka i one koje jedinice ne traže stoje u po jednom redu.
     „Koliko vrijedi i košta“ pokazuje borbene poene, odnos KoV prema RV i PVO i trošak po potezu. Klik na trošak otvara od čega
     se sastoji i spremnost sa pravilima održavanja.
-    Broj jedinica ispod 70% popune i broj serija opreme za obnovu (stanje ispod 70% ili 20 godina bez modernizacije) stoje u dnu
-    svoje ploče samo kada postoje. Prvi otvara Raspored → Spisak poredan od najslabije jedinice, a drugi Naoružanje sa
-    uključenim izborom „Za obnovu“. Klik na zaglavlje kolone Spiska reda jedinice, drugi klik okreće redoslijed, a treći vraća
+    Broj jedinica ispod 70% popune stoji u dnu svoje ploče samo kada postoji i otvara Raspored → Spisak poredan od najslabije
+    jedinice. Pohabana i zastarjela oprema je u dnu ploče „Šta mi fali“ (REQ-SW-1502). Klik na zaglavlje kolone Spiska reda jedinice, drugi klik okreće redoslijed, a treći vraća
     formacije; Spisak ima i kolone Komada i Poeni. Poeni i udio po kategoriji su na trećoj ploči (REQ-SW-1462), broj tipova i udio
     sa naručenim u Naoružanju cijele vojske, a ugovori na kartici Nabavke.
 
@@ -21579,8 +21578,7 @@
     pohabani (stanje ispod 70%) i ukupno za obnovu, gdje se komad koji je oboje broji jednom. Dio za obnovu dijeli se na ono što se
     još može modernizovati i ono što ne može, jer je na nivou 3/3 ili na maksimumu kategorije. Taj drugi dio je istaknut u tabeli i
     u rečenici iznad nje, a u spisku naoružanja takav tip nosi oznaku „za zamjenu“. Klik na red otvara kategoriju.
-    „Pokaži za obnovu“ na Pregledu otvara tabelu zajedno sa spiskom, a napomena na Pregledu kaže koliko se serija više ne može
-    modernizovati. Radnja „Modernizuj“ se ne nudi za naoružanje na maksimumu kategorije.
+    „Pokaži za obnovu“ na Pregledu otvara tabelu zajedno sa spiskom, a kratak prikaz na Pregledu opisuje REQ-SW-1502. Radnja „Modernizuj“ se ne nudi za naoružanje na maksimumu kategorije.
 
 - id: REQ-SW-1501
   name: Kontraponuda na zahtjev republike mijenja sve tražene uslove
@@ -21594,3 +21592,15 @@
     ponuditi manji doprinos. Uz ponudu stoji promjena odnosa i prihoda. Ponuda koja republici ne daje ništa i neispravan broj
     ne mogu da se pošalju, uz napisan razlog. `POST government/rights-demands/answers` prima `rules` po odgovoru; stav članice
     se tim putem ne mijenja.
+
+- id: REQ-SW-1502
+  name: Pohabana i zastarjela oprema na Pregledu vojske
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1131. Dopuna REQ-SW-1431 i REQ-SW-1500. Ploča „Šta mi fali“ na Pregledu vojske u dnu ima dio „Pohabano i zastarjelo“:
+    koliko je komada za obnovu i koliko od toga može samo u zamjenu, pa po kategoriji traku, procenat i broj komada. Računa se
+    cijela vojska sa Rezervom, istim računom kao u Naoružanju. Prva je kategorija sa najvećim procentom, a kategorije bez opreme za
+    obnovu se ne navode. Crveni dio trake je ono što se više ne može modernizovati. Koliko je pohabano, a koliko zastarjelo piše u
+    oblačiću reda. Vojska kojoj je sva oprema u redu ima jednu rečenicu o tome, a vojska bez opreme nema ovaj dio. „Pokaži za
+    obnovu“ otvara Naoružanje samo sa opremom za obnovu, a klik na kategoriju samo opremu za obnovu iz te kategorije.

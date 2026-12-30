@@ -75,6 +75,19 @@
 .ks-army-line .ks-army-link { margin-inline-start: 12px; }
 .ks-army-line > span, .ks-army-line.is-note { color: var(--ks-tih); }
 
+/* Pohabano i zastarjelo (REQ-SW-1502): traka po kategoriji u dva stupca; crveno je dio samo za zamjenu. */
+.ks-army-wear { padding-top: 14px; border-top: 1px solid var(--ks-linija); }
+.ks-army-wear > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.ks-army-wear h3 { margin: 0; font: 700 calc(23px * var(--ks-slovo))/1.15 var(--ks-naslovi); }
+.ks-army-wear > header p { flex: 1; margin: 0; color: var(--ks-tih); font-size: calc(17px * var(--ks-slovo)); }
+.ks-army-wear .is-short { color: var(--ks-los); }
+.ks-army-wear ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 0 28px; margin: 8px 0 0; padding: 0; list-style: none; }
+.ks-army-wear li { display: grid; grid-template-columns: 8.2em minmax(40px, 1fr) 3em 5.6em; align-items: center; gap: 8px; min-height: 34px; border-top: 1px solid var(--ks-linija); font-size: calc(16px * var(--ks-slovo)); font-variant-numeric: tabular-nums; }
+.ks-army-wear li > :is(strong, small) { text-align: end; white-space: nowrap; }
+.ks-army-wear li > strong { font: 700 calc(20px * var(--ks-slovo))/1 var(--ks-naslovi); }
+.ks-army-wear li > small { color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); }
+.ks-army-part .ui-segment-value.is-dead-end { fill: var(--ks-los); }
+
 /* Snaga po naoružanju (REQ-SW-1462): boja trake je vid kojem kategorija pripada, kao na odnosu iznad. */
 .ks-army-worth tbody :is(th, td) { height: 37px; white-space: nowrap; }
 .ks-army-worth-art { display: inline-grid; width: 44px; margin-inline-end: 9px; vertical-align: middle; }

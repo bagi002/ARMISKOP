@@ -4325,7 +4325,7 @@ ArmyWorkspace794 --> ArmyCover826 : fali, naručeno, stvarno fali
 component "Odnos vidova\nArmyBranchBalanceBar" as ArmyBranch834
 ArmyWorkspace794 --> ArmyBranch834 : poeni KoV i RV i PVO (trenutno i sa naručenim)
 ' REQ-SW-1431: Pregled u tri pitanja (#1018)
-component "Pregled u tri pitanja\n(armyBriefUi; ForcePart, ShortagePart, WorthPart, CategoryWorth)" as ArmyBrief1018
+component "Pregled u tri pitanja\n(armyBriefUi; ForcePart, ShortagePart, WearBrief, WorthPart, CategoryWorth)" as ArmyBrief1018
 ArmyWorkspace794 --> ArmyBrief1018 : jedinice, manjak, poeni i trošak
 ArmyBrief1018 --> ArmyCover826 : isti račun kao Naoružanje i Nabavka
 ArmyBrief1018 --> ArmyBranch834 : odnos vidova i snaga po naoružanju (REQ-SW-1462)
@@ -5241,6 +5241,7 @@ RecCard880 --> Fulfilment1498
 component "armyWearUi\n(udjeli po kategoriji, dio bez modernizacije)" as Wear1500
 component "WeaponWearLedger.jsx\n(tabela u Naoružanju cijele vojske)" as WearLedger1500
 WearLedger1500 --> Wear1500
+ArmyBrief1018 --> Wear1500 : pohabano i zastarjelo po kategoriji (REQ-SW-1502)
 
 ' REQ-SW-1501: kontraponuda sa svim traženim uslovima (#1125)
 component "demandCounterUi\n(polja, provjera i tijelo kontraponude)" as Counter1501

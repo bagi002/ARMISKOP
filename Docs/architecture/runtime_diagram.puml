@@ -7475,12 +7475,13 @@ participant "Dosije tipa ili postojeća radnja" as Action794
 Overview794 -> Overview794 : manjak - Rezerva - otvoreni ugovori = stvarno fali (REQ-SW-1335)
 Overview794 --> Player794 : koga imam, šta mi fali, koliko vrijedi i košta (REQ-SW-1431)
 Overview794 --> Player794 : poeni i udio svake kategorije naoružanja (REQ-SW-1462)
+Overview794 --> Player794 : pohabano i zastarjelo po kategoriji, procenat i komadi (REQ-SW-1502)
 Player794 -> Overview794 : klik na trošak
 Overview794 --> Player794 : plate, održavanje, rate i spremnost
 Player794 -> Overview794 : „Pokaži najslabije“
 Overview794 --> Player794 : Raspored, Spisak poredan od najslabije popune (sort=fill)
 Player794 -> Overview794 : bira kategoriju ili „Pokaži za obnovu“
-Overview794 -> Inventory794 : view=weapons, cat ili worn=1
+Overview794 -> Inventory794 : view=weapons, cat, worn=1 ili worn=kategorija
 Inventory794 --> Player794 : poeni, udjeli, udjeli sa naručenim i broj tipova po kategoriji (REQ-SW-1339)
 Player794 -> Inventory794 : pretražuje, filtrira ili uključuje pune karakteristike
 Inventory794 --> Player794 : kolone i redovi izabranog čvora, uključujući Poeni / kom (REQ-SW-1329); poeni puške sa decimalama (REQ-SW-1328)

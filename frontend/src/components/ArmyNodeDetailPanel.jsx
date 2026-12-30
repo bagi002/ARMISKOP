@@ -52,7 +52,7 @@ function ArmyNodeDetailPanel({ army, resolveOrderLink, renewal = null, ledger = 
         openWear={Boolean(renewal?.isActive)}
         nodeActions={nodeActions}
         isSaving={isSaving}
-        activeCategory={tableView.isSearching || renewal?.isActive ? null : tableView.activeCategory}
+        activeCategory={tableView.isSearching ? null : renewal?.isActive ? renewal.categoryLabel : tableView.activeCategory}
         onSelectCategory={selectCategory}
       />
 
@@ -72,7 +72,7 @@ function ArmyNodeDetailPanel({ army, resolveOrderLink, renewal = null, ledger = 
         />
         {renewalCount > 0 || renewal?.isActive ? (
           <GameButton size="small" variant={renewal.isActive ? 'secondary' : 'ghost'} aria-pressed={renewal.isActive} title="Stanje ispod 70% ili najmanje 20 godina bez modernizacije"
-            onClick={() => renewal.onChange(!renewal.isActive)}>Za obnovu ({formatRoundedNumber(renewalCount)})</GameButton>
+            onClick={() => renewal.onChange(!renewal.isActive)}>Za obnovu{renewal.categoryLabel ? `: ${renewal.categoryLabel}` : ''} ({formatRoundedNumber(renewalCount)})</GameButton>
         ) : null}
         <GameButton size="small" variant="ghost" aria-pressed={showSpecs} onClick={toggleSpecs}>Tehnički podaci</GameButton>
       </div>

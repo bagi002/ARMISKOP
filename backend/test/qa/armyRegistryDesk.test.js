@@ -207,6 +207,21 @@ test('Pregled otvara kategoriju iz registra, a inventar nudi tehničke podatke i
   assert.match(globalThis.document.querySelector('[role="dialog"]').textContent, /Testna puška/);
 });
 
+// Issue #1131 (REQ-SW-1502): klik na kategoriju sa pohabanom opremom otvara samo tu opremu, u cijeloj vojsci.
+test('pohabana kategorija sa Pregleda otvara samo svoju opremu za obnovu', async (t) => {
+  const stack = (id, category, name, conditionPercent) => ({ id, groupId: 22, name, quantity: 12, category, attack: 4, defense: 3, health: 8, conditionPercent });
+  const record = { ...army, totalWeaponCount: 36, weaponStacks: [stack(40, 'tanks', 'Stari tenk', 40), stack(41, 'tanks', 'Novi tenk', 95), stack(42, 'pvo', 'Stari top', 30)] };
+  const view = await open(t, '/simulations/7/armies/1?node=22', 'single_player', record);
+  await click(findButton(view.container.querySelector('.ks-army-wear'), 'Tenkovi'));
+  const params = new URLSearchParams(view.location.search);
+  assert.deepEqual([params.get('view'), params.get('worn'), params.get('node')], ['weapons', 'tanks', null]);
+  const rows = () => view.container.querySelector('.ks-inventory-rows').textContent;
+  assert.match(rows(), /Stari tenk/);
+  assert.doesNotMatch(rows(), /Novi tenk|Stari top/);
+  await click(findButton(view.container, 'Za obnovu: Tenkovi (1)'));
+  assert.equal(new URLSearchParams(view.location.search).get('worn'), null);
+});
+
 // Issue #1018 (REQ-SW-1431): slaba popuna sa Pregleda vodi na Spisak poredan od najslabije jedinice.
 test('jedinice ispod 70% otvaraju spisak sa najslabijom na vrhu', async (t) => {
   const staffed = (id, current) => [id, { ...groups.find((group) => group.id === id), capacity: [{ category: 'small_arms', current, maximum: 10, missing: 10 - current }] }];
