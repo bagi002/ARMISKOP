@@ -1,4 +1,4 @@
-Blok dijagram · 7. dio od 11
+Blok dijagram · 7. dio od 12
 ============================
 
 .. arh:: REQ-SW-813: upravljanje univerzitetima republike (Issue #248)

@@ -143,11 +143,11 @@ Dijagram toka · 5. dio od 14
 
 .. arh:: REQ-SW-513: vazduhoplovni nazivi nivoa
    :id: ARH-TOK-B2B8B9FA
-   :prikazuje: REQ-SW-513
+   :prikazuje: REQ-SW-513, REQ-SW-1499
 
    ``runtime_diagram.puml``, od linije 3683.
 
-   .. image:: slike/tok-95cccf0a36c1.svg
+   .. image:: slike/tok-b528f0443c63.svg
       :alt: Dijagram toka: dio od linije 3683
       :loading: lazy
 

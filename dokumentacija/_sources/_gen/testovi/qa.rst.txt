@@ -621,6 +621,19 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
    - PaperFront boji pad nezaposlenosti i ratova zeleno, a rast crveno (#874)
    - buildStateTrends prikazuje „bez promjene“ kad se razlika zaokruži na 0 EUR (#874)
 
+.. test:: demandCounter1125
+   :id: TEST-demandCounter1125
+   :nivo: qa
+   :provjerava: REQ-SW-1501
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/demandCounter1125.test.js>`__
+
+   - polja su samo za ono što republika traži, a svako se mijenja zasebno
+   - prazna ponuda i neispravan broj se ne šalju
+   - zahtjev samo za prava: umjesto prava može se ponuditi manji doprinos
+   - zajednička tabela otvara polja prava uz izabranu kontraponudu
+   - pojedinačna depeša čita važeća prava i šalje izmijenjene uslove
+
 .. test:: demandRulesUi899
    :id: TEST-demandRulesUi899
    :nivo: qa
@@ -2733,6 +2746,17 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
    - ista kategorija dobija različite siluete, a isti artikl uvijek istu
    - svih sedam kategorija ima tri različite slojevite siluete (REQ-SW-1340)
    - preliv svake siluete ima svoj id, a sve kategorije koriste poznate klase (REQ-SW-1464)
+
+.. test:: weaponWear1124
+   :id: TEST-weaponWear1124
+   :nivo: qa
+   :provjerava: REQ-SW-1500
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/weaponWear1124.test.js>`__
+
+   - udjeli po kategoriji: preklop se broji jednom, a zamjena je samo ono za obnovu bez modernizacije
+   - tabela ističe ono što se ne može modernizovati, a red otvara kategoriju
+   - u spisku oznaku „za zamjenu“ nosi samo tip kojem modernizacija ne pomaže, i u objedinjenom redu
 
 .. test:: worldDiplomacyUi
    :id: TEST-worldDiplomacyUi

@@ -1,4 +1,4 @@
-Blok dijagram · 6. dio od 11
+Blok dijagram · 6. dio od 12
 ============================
 
 .. arh:: Nacionalnosti i ujedinjenje (REQ-SW-641..644)

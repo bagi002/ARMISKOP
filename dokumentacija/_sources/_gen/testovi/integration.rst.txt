@@ -1241,13 +1241,14 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
 .. test:: jointRightsDemands887
    :id: TEST-jointRightsDemands887
    :nivo: integration
-   :provjerava: REQ-SW-1410
+   :provjerava: REQ-SW-1410, REQ-SW-1501
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/jointRightsDemands887.test.js>`__
 
    - grupa je ista vrsta, isti primalac i isti potez; ostale odluke ostaju zasebne
    - zajednička odluka je jedan red i broji se jednom, i kad je dio odložen
    - jedno slanje: prihvat, kontraponuda i odbijanje, a greška jedne republike ne zaustavlja ostale
+   - kontraponuda mijenja tražena prava, a ne dira stav ni netražena prava (REQ-SW-1501, #1125)
    - ponovljeno slanje ne mijenja ništa, a odlaganje ostavlja zahtjev otvorenim
    - neispravan odgovor se odbija prije izmjena, a tuđa odluka nije dostupna
 

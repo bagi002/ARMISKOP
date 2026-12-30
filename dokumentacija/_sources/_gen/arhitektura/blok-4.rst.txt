@@ -1,4 +1,4 @@
-Blok dijagram · 4. dio od 11
+Blok dijagram · 4. dio od 12
 ============================
 
 .. arh:: REQ-SW-496: general i rezervni sastav van grada
@@ -153,11 +153,11 @@ Blok dijagram · 4. dio od 11
 
 .. arh:: REQ-SW-513: vazduhoplovni nazivi nivoa
    :id: ARH-BLOK-B2B8B9FA
-   :prikazuje: REQ-SW-513
+   :prikazuje: REQ-SW-513, REQ-SW-1499
 
    ``block_diagram.puml``, od linije 2266.
 
-   .. image:: slike/blok-0e5b29266f5f.svg
+   .. image:: slike/blok-dfc12e8469b1.svg
       :alt: Blok dijagram: dio od linije 2266
       :loading: lazy
 

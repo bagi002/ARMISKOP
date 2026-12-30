@@ -648,3 +648,11 @@ Softverski zahtjevi
    :pominje: REQ-SW-1246, REQ-SW-1432
 
    Issue #1118. Dopuna REQ-SW-1246 i REQ-SW-1432. U avijaciji i PVO prostor drži i jedinica koja nije ni u jednoj formaciji: PVO bataljoni i eskadrile stoje po gradovima i bazama, pa ih je malo u brigadama i pukovima. Takva jedinica dijeli teritoriju države sa formacijama svog roda, po istom računu i bez preklapanja, i ima svoju boju i naziv na karti. Samostalni PVO bataljon pripada PVO podjeli, a ne kopnenoj; PVO unutar kopnene formacije ostaje u njenom prostoru. U kopnenoj vojsci samostalni bataljon pored brigada i dalje nema svoj prostor. Izbor jedinice ili više jedinica istog roda prebacuje kartu na taj rod, pa se odmah vidi prostor izabranog PVO bataljona ili prostor brigade u kojoj je; miješan izbor ne mijenja prikaz. Uz „Avijacija“ i „PVO“ stoji koliko ih drži prostor. Prvi nivo se u RV i PVO zove „Pukovi i brigade“. Spisak „Formacije“ uz kartu navodi i jedinice bez formacije, sa bojom prostora i gradom u kojem su. Na glavnoj mapi klik na takvu jedinicu iscrtava njenu zonu odgovornosti, istu kao na karti vojske. Prostor se i dalje zadaje samo formaciji, pa se granica jedinice bez formacije ne pomjera mišem.
+
+.. sreq:: Zastarjelo i pohabano naoružanje po kategorijama
+   :id: REQ-SW-1500
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-626, REQ-SW-1431, REQ-SW-1495
+
+   Issue #1124. Dopuna REQ-SW-626, REQ-SW-1431 i REQ-SW-1495. Naoružanje cijele vojske ima tabelu „Zastarjelo i pohabano po kategoriji“: za svaku kategoriju procenat i broj komada koji su zastarjeli (najmanje 20 godina od kupovine, bez modernizacije), pohabani (stanje ispod 70%) i ukupno za obnovu, gdje se komad koji je oboje broji jednom. Dio za obnovu dijeli se na ono što se još može modernizovati i ono što ne može, jer je na nivou 3/3 ili na maksimumu kategorije. Taj drugi dio je istaknut u tabeli i u rečenici iznad nje, a u spisku naoružanja takav tip nosi oznaku „za zamjenu“. Klik na red otvara kategoriju. „Pokaži za obnovu“ na Pregledu otvara tabelu zajedno sa spiskom, a napomena na Pregledu kaže koliko se serija više ne može modernizovati. Radnja „Modernizuj“ se ne nudi za naoružanje na maksimumu kategorije.

@@ -1,0 +1,12 @@
+Blok dijagram · 12. dio od 12
+=============================
+
+.. arh:: REQ-SW-1501: kontraponuda sa svim traženim uslovima (#1125)
+   :id: ARH-BLOK-8D216F57
+   :prikazuje: REQ-SW-1501
+
+   ``block_diagram.puml``, od linije 5245.
+
+   .. image:: slike/blok-0e24c72e5b0f.svg
+      :alt: Blok dijagram: dio od linije 5245
+      :loading: lazy

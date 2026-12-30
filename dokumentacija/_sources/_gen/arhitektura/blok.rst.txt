@@ -17,3 +17,4 @@ Od čega se igra sastoji i šta sa čim razgovara.
    blok-9
    blok-10
    blok-11
+   blok-12

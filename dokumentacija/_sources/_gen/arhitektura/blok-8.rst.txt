@@ -1,4 +1,4 @@
-Blok dijagram · 8. dio od 11
+Blok dijagram · 8. dio od 12
 ============================
 
 .. arh:: REQ-SW-879/880: citljiva preporuka KF republici (Issue #351)

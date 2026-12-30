@@ -1,4 +1,4 @@
-Blok dijagram · 11. dio od 11
+Blok dijagram · 11. dio od 12
 =============================
 
 .. arh:: REQ-SW-1437: Tekst sa kvačicama i pretraga bez njih (#873)
@@ -389,4 +389,14 @@ Blok dijagram · 11. dio od 11
 
    .. image:: slike/blok-f4b1ce2abd75.svg
       :alt: Blok dijagram: dio od linije 5229
+      :loading: lazy
+
+.. arh:: REQ-SW-1500: zastarjelo i pohabano naoružanje po kategorijama (#1124)
+   :id: ARH-BLOK-45AE1029
+   :prikazuje: REQ-SW-1500
+
+   ``block_diagram.puml``, od linije 5240.
+
+   .. image:: slike/blok-1959c2a7b85f.svg
+      :alt: Blok dijagram: dio od linije 5240
       :loading: lazy

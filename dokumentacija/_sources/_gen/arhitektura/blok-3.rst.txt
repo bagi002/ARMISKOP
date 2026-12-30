@@ -1,4 +1,4 @@
-Blok dijagram · 3. dio od 11
+Blok dijagram · 3. dio od 12
 ============================
 
 .. arh:: REQ-SW-410..423: Premijer, godisnji budzet, rat i mir iz vlade (paketi B i F)

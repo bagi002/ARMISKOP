@@ -181,11 +181,12 @@ Pravila i funkcije bez baze i bez ekrana.
 .. test:: airFormationNames
    :id: TEST-airFormationNames
    :nivo: unit
-   :provjerava: REQ-SW-513
+   :provjerava: REQ-SW-513, REQ-SW-1499
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/unit/airFormationNames.test.js>`__
 
-   - avijacija i helikopteri: eskadrila, puk, divizija, korpus (REQ-SW-513)
+   - avijacija i helikopteri: eskadrila, puk, divizija, armija (REQ-SW-513)
+   - vazduhoplovna divizija i armija ne navode rod (REQ-SW-1499, Issue #1123)
    - kopnene jedinice i PVO zadrzavaju bataljon, brigadu, diviziju i armiju
    - holding sa vecinom aviona je vazduhoplovni puk sa eskadrilama
    - postojeci automatski nazivi avijacije se preimenuju, rucni ostaju
@@ -259,12 +260,13 @@ Pravila i funkcije bez baze i bez ekrana.
 .. test:: armyReviewUi
    :id: TEST-armyReviewUi
    :nivo: unit
-   :provjerava: REQ-SW-626
+   :provjerava: REQ-SW-626, REQ-SW-1500
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/unit/armyReviewUi.test.js>`__
 
    - popuna jedinice iz capacity; engagements broji aktivne bitke
    - Šta fali: jedinice ispod 70% i oprema (stanje / stara bez MOD)
+   - oprema na maksimumu kategorije se povlači, a ne modernizuje (REQ-SW-1500, Issue #1124)
    - meni Akcije: jedan spisak sa transfer/rezerva/vojska/MOD/povuci; busy blokira sve
 
 .. test:: armyUnitChildRepair

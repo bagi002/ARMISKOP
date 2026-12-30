@@ -20,3 +20,23 @@ Dijagram toka · 14. dio od 14
    .. image:: slike/tok-39f3e242797f.svg
       :alt: Dijagram toka: dio od linije 9166
       :loading: lazy
+
+.. arh:: REQ-SW-1500: zastarjelo i pohabano naoružanje
+   :id: ARH-TOK-94E2E9E3
+   :prikazuje: REQ-SW-1500
+
+   ``runtime_diagram.puml``, od linije 9192.
+
+   .. image:: slike/tok-5f1423edf674.svg
+      :alt: Dijagram toka: dio od linije 9192
+      :loading: lazy
+
+.. arh:: REQ-SW-1501: kontraponuda na zahtjev republike
+   :id: ARH-TOK-E3A2787F
+   :prikazuje: REQ-SW-1501
+
+   ``runtime_diagram.puml``, od linije 9201.
+
+   .. image:: slike/tok-7c6fe69070fb.svg
+      :alt: Dijagram toka: dio od linije 9201
+      :loading: lazy

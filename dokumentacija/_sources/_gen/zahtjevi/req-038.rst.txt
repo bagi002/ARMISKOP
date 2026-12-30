@@ -65,6 +65,14 @@ Softverski zahtjevi
    :id: REQ-SW-513
    :status: In Review
    :refines: REQ-038
-   :pominje: REQ-SW-326
+   :pominje: REQ-SW-326, REQ-SW-1499
 
-   Sablon naziva formacija (REQ-SW-326) za cvor tipa avijacija ili helikopteri koristi vazduhoplovne nivoe: 0 eskadrila, 1 puk, 2 divizija, 3 korpus, sa pridjevom u rodu naziva nivoa (npr. "11. vazduhoplovna eskadrila", "1. vazduhoplovni puk", "12. helikopterska eskadrila", "1. helikopterski korpus"). Kopnene jedinice, PVO i mjesoviti holdinzi zadrzavaju bataljon, brigadu, diviziju i armiju. Opis simbola jedinice koristi isti naziv nivoa. Pri pokretanju backenda postojeci automatski nazivi avijacije i helikoptera po starom sablonu se preimenuju; rucni nazivi ostaju.
+   Sablon naziva formacija (REQ-SW-326) za cvor tipa avijacija ili helikopteri koristi vazduhoplovne nivoe: 0 eskadrila, 1 puk, 2 divizija, 3 armija, sa pridjevom u rodu naziva nivoa (npr. "11. vazduhoplovna eskadrila", "1. vazduhoplovni puk", "12. helikopterska eskadrila", "1. helikopterski puk"; divizija i armija po REQ-SW-1499). Kopnene jedinice, PVO i mjesoviti holdinzi zadrzavaju bataljon, brigadu, diviziju i armiju. Opis simbola jedinice koristi isti naziv nivoa. Pri pokretanju backenda postojeci automatski nazivi avijacije i helikoptera po starom sablonu se preimenuju; rucni nazivi ostaju.
+
+.. sreq:: Vazduhoplovne divizije i armije bez navođenja roda
+   :id: REQ-SW-1499
+   :status: In Review
+   :refines: REQ-038
+   :pominje: REQ-SW-513, REQ-SW-816
+
+   Issue #1123. Dopuna REQ-SW-513 i REQ-SW-816. Formacija aviona i helikoptera od divizije naviše u nazivu ne navodi rod: zove se „vazduhoplovna divizija“ i „vazduhoplovna armija“ i kad u njoj preovlađuju helikopteri ili je mješovita. Najviši nivo je armija, a ne korpus. Eskadrila i puk i dalje navode rod (vazduhoplovni, helikopterski, mješoviti vazduhoplovni), a kopnene formacije i PVO zadržavaju svoje nazive. Pri pokretanju backenda automatski nazivi iz ranijih partija se preimenuju; ručno upisani ostaju.
