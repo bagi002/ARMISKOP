@@ -61,6 +61,11 @@
 .ks-task-buttons select { width: auto; }
 .ks-task-link { padding: 0; border: 0; background: none; color: var(--ks-tekst); font: inherit; text-decoration: underline; cursor: pointer; }
 .ks-task-link:hover { color: var(--ks-akcija-jaca); }
+/* Broj ljudi izabrane jedinice (REQ-SW-467, REQ-SW-1503): polje i čuvanje u jednom redu, prečice ispod. */
+.army-personnel-editor { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: calc(15px * var(--ks-slovo)); }
+.army-personnel-editor label { margin-right: 4px; font-weight: 400; }
+.army-personnel-editor input { width: 5.4rem; min-height: 32px; padding: 2px 8px; text-align: right; }
+.army-personnel-editor .form-message { margin: 0; }
 .ks-formation-check { display: flex; align-items: center; gap: 8px; font-size: calc(15px * var(--ks-slovo)); font-weight: 400; cursor: pointer; }
 .ks-formation-check input { flex: none; width: 16px; height: 16px; min-height: 0; margin: 0; accent-color: var(--ks-akcija); }
 .ks-formation-create { display: flex; gap: 6px; }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { UNIT_ELITE_LEVELS, normalizeEliteLevel } from '../../../../../shared/weapons/unitElitePolicy.js';
 import { GameButton } from '../../ui';
+import ArmyUnitPersonnelEditor from '../ArmyUnitPersonnelEditor';
 import SupplyTable from './SupplyTable';
 
 const commonElite = (units) => {
@@ -10,7 +11,8 @@ const commonElite = (units) => {
 
 // Naoružanje i popuna izbora (REQ-SW-1361): ima, treba, fali i koliko od toga već leži u Rezervi, pa popuna, elitnost i automatska
 // popuna za sve izabrane jedinice. Dugme „Popuni“ je uz Stablo i Spisak među brzim radnjama (REQ-SW-1469), pa ga ovdje nema.
-function SelectionSupply({ formations, isSaving, isSingle, hasRefill = false, onBatch, onOpenWeapons, onOpenProcurement }) {
+// unit: jedina izabrana jedinica; njoj se ovdje mijenja i broj ljudi (REQ-SW-467, REQ-SW-1503).
+function SelectionSupply({ formations, isSaving, isSingle, unit = null, hasRefill = false, onBatch, onSetPersonnel = null, onOpenWeapons, onOpenProcurement }) {
   const { summary: { roots, units, supply, missing } } = formations;
   const canRefill = supply.some((row) => row.missing > 0 && row.reserve > 0);
   const refillHint = missing === 0 ? 'Izabrane jedinice su popunjene'
@@ -41,6 +43,7 @@ function SelectionSupply({ formations, isSaving, isSingle, hasRefill = false, on
         </label>
       </div>
       {missing > 0 && !canRefill ? <p className="ui-muted">Rezerva nema ono što ovdje fali. <button type="button" className="ks-task-link" onClick={onOpenProcurement}>Nabavke ›</button></p> : null}
+      {unit && onSetPersonnel ? <ArmyUnitPersonnelEditor key={`${unit.id}-${unit.personnel}`} unit={unit} onSave={onSetPersonnel} /> : null}
       <label className="ks-formation-check" title="Jedinica se sama popunjava iz Rezerve na kraju poteza">
         <input type="checkbox" checked={allAuto} disabled={isBlocked} ref={(input) => { if (input) input.indeterminate = autoCount > 0 && !allAuto; }}
           onChange={() => run({ action: 'autoRefill', enabled: !allAuto })} />

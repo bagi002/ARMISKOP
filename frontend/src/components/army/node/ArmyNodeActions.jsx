@@ -9,7 +9,7 @@ import ArmyNodeReserveTransfer from './ArmyNodeReserveTransfer';
 // hasMainAction: glavna radnja ploce je u nalazu ispod naslova, pa prebacivanje ovdje nije istaknuto (REQ-SW-1435).
 function ArmyNodeActions({
   commandCenter, isSaving = false, extraAction = null, onCreateRootGroup, onTransferFromReserve, onEditGroup, onCreateChild,
-  onConvertGroup, onDeleteGroup, onDisbandUnit, onGroupArmyTransfer, onSetGroupFormation, onConsolidateWeapons, hasMainAction = false
+  onConvertGroup, onDeleteGroup, onDisbandUnit, onGroupArmyTransfer, onSetGroupFormation, onConsolidateWeapons, onPullFromLessElite, hasMainAction = false
 }) {
   const { childGroups, index, selectedNode: node, simulationId } = commandCenter;
 
@@ -19,6 +19,7 @@ function ArmyNodeActions({
         {extraAction}
         <GameButton onClick={onCreateRootGroup}>+ Nova grupa/jedinica</GameButton>
         <ArmyConsolidateWeaponsButton node={node} isSaving={isSaving} onConsolidateWeapons={onConsolidateWeapons} />
+        {onPullFromLessElite ? <GameButton variant="ghost" disabled={isSaving} title="Najelitnije jedinice dobijaju najjače naoružanje, pa redom" onClick={() => onPullFromLessElite(node)}>Presortiraj po elitnosti</GameButton> : null}
       </div>
     );
   }
@@ -29,8 +30,9 @@ function ArmyNodeActions({
   const canAddChild = node.canAddChild !== false;
   // Rezervni sastav je dugme u redu; u meniju ostaje samo kada je zabranjen, sa razlogom.
   const menuItems = listNodeMenuActions({
-    node, childCount: childGroups.length, groups: index.groups, handlers: { onConvertGroup, onDeleteGroup, onDisbandUnit, onGroupArmyTransfer, onSetGroupFormation }
-  }).filter((item) => item.key !== 'formation' || item.disabledReason);
+    node, childCount: childGroups.length, groups: index.groups, handlers: { onConvertGroup, onDeleteGroup, onDisbandUnit, onGroupArmyTransfer, onSetGroupFormation, onPullFromLessElite }
+  }).filter((item) => item.key !== 'formation' || item.disabledReason)
+    .map((item) => (item.key === 'pull' && isSaving ? { ...item, disabledReason: 'Sačekaj da se prethodna izmjena sačuva.' } : item));
 
   return (
     <div className="army-node-actions">

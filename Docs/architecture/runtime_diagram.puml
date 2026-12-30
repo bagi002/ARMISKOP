@@ -3100,7 +3100,7 @@ UnHandler466 -> VotePolicy466 : summarizeResolution(rezolucija, svijet)
 UnHandler466 -> VotePolicy466 : decideResolutionVote(sazetak + odnos, parametri)
 VotePolicy466 --> UnHandler466 : za / protiv sa razlogom
 ' REQ-SW-467: Brza izmjena ljudstva jedinice na stranici Raspored
-participant "ArmyUnitPersonnelEditor" as PersonnelEditor467
+participant "SelectionSupply / ArmyUnitPersonnelEditor" as PersonnelEditor467
 participant "simulationArmyMutationHandlers" as Mutations467
 participant "PATCH /armies/:armyId/groups/:groupId" as GroupApi467
 PersonnelEditor467 -> Mutations467 : setGroupPersonnel(jedinica, ljudstvo)
@@ -3191,11 +3191,11 @@ loop otvorene ponude
 end
 
 ' REQ-SW-477/478: Manjak ispod holdinga i modernizacija iz Rezerve
-participant "ArmyNodeFormationStrip" as Panel478
+participant "WeaponBrief" as Panel478
 participant "simulationArmyGroupController" as Ctrl478
 participant "simulationArmyReserveUpgradeRepository" as Upgrade478
 participant "simulation_army_weapon_stacks" as Stacks478
-Panel478 -> Panel478 : buildHoldingShortage(index, holdingId) -> manjak po tipu
+Panel478 -> Panel478 : buildNodeFormation(index, node) -> manjak po kategoriji
 Panel478 -> Ctrl478 : POST upgrade-from-reserve (jedinica ili holding)
 Ctrl478 -> Upgrade478 : upgradeSimulationArmyGroupFromReserve
 loop svaka jedinica (podstablo holdinga), svaka kategorija
@@ -3308,7 +3308,7 @@ group REQ-SW-486 troskovi vojske po potezu
   Backend -> Backend : findSimulationArmyStructureById\n(repairArmyUnitNodesWithChildren REQ-SW-541)\n+ loadArmyObligation(simulationId, stateId, armyId)
   Backend --> Frontend : army.turnCosts { salary, upkeep, installments, total }
   Frontend -> Frontend : ArmyVitals "Troskovi / potez" + ArmyTurnCostsCard + ArmyBanner (bez budzeta)
-  Frontend -> Frontend : ArmyNodeFormationStrip prikazuje ArmyUnitPersonnelEditor i bez formacije
+  Frontend -> Frontend : SelectionSupply u Rasporedu prikazuje ArmyUnitPersonnelEditor (REQ-SW-1503)
 end
 
 ' REQ-SW-487: aktivni i rezervni sastav, poeni rezervnog sastava 60%
@@ -4303,7 +4303,7 @@ note over Write611 : armyAllowed=false -> AI militaryDesire=0;\nbez idle transfe
 
 == REQ-SW-489: igrac mijenja elitnost svoje jedinice ==
 actor "Igrac" as Pl489
-participant "ArmyUnitEliteControl" as Ui489
+participant "SelectionSupply" as Ui489
 participant "multiplayerGate + authorizationRules" as Auth489
 participant "setSimulationArmyGroupEliteLevel" as Elite489
 Pl489 -> Ui489 : izbor nivoa 1-4
@@ -7482,7 +7482,7 @@ Player794 -> Overview794 : „Pokaži najslabije“
 Overview794 --> Player794 : Raspored, Spisak poredan od najslabije popune (sort=fill)
 Player794 -> Overview794 : bira kategoriju ili „Pokaži za obnovu“
 Overview794 -> Inventory794 : view=weapons, cat, worn=1 ili worn=kategorija
-Inventory794 --> Player794 : poeni, udjeli, udjeli sa naručenim i broj tipova po kategoriji (REQ-SW-1339)
+Inventory794 --> Player794 : tabela kategorija sa kolonom „Za obnovu“ i spisak naoružanja, po potrebi samo oprema za obnovu (REQ-SW-1503)
 Player794 -> Inventory794 : pretražuje, filtrira ili uključuje pune karakteristike
 Inventory794 --> Player794 : kolone i redovi izabranog čvora, uključujući Poeni / kom (REQ-SW-1329); poeni puške sa decimalama (REQ-SW-1328)
 Player794 -> Inventory794 : bira red, akciju ili cilj premještanja
@@ -9192,12 +9192,14 @@ View1498 --> Player1498 : „Ispunjava 62%“, kase i razlog vlade
 
 == REQ-SW-1500: zastarjelo i pohabano naoružanje ==
 actor "Igrač" as Player1500
-participant "ArmyWeaponsView" as Weapons1500
+participant "useNodeWear" as Weapons1500
 participant "armyWearUi" as Wear1500
 Player1500 -> Weapons1500 : Pregled → „Pokaži za obnovu“
-Weapons1500 -> Wear1500 : buildWeaponWear(weaponStacks, godina)
+Weapons1500 -> Wear1500 : buildWeaponWear(nodeStacks, godina)
 Wear1500 --> Weapons1500 : udjeli po kategoriji i tipovi bez modernizacije
-Weapons1500 --> Player1500 : otvorena tabela i oznaka „za zamjenu“ u spisku
+Weapons1500 --> Player1500 : kolona „Za obnovu“ i oznaka „za zamjenu“ u spisku
+Player1500 -> Weapons1500 : klik na polje kategorije (worn=kategorija)
+Weapons1500 --> Player1500 : u spisku samo oprema za obnovu iz te kategorije
 
 == REQ-SW-1501: kontraponuda na zahtjev republike ==
 actor "Premijer KF" as Player1501

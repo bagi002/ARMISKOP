@@ -436,9 +436,9 @@ Glavni broj ploče je 54 px. Manjak ima jedno dugme po kategoriji, a ono bez man
 otvara klikom na iznos. Ploče su visoke koliko sadržaj i ne pomjeraju jedna drugu. U Naoružanju (REQ-SW-1435) iznad tabela
 stoji nalaz: jedna rečenica o tome šta fali ili šta može bolje i jedna glavna radnja koja to rješava. Boja uz lijevu ivicu nalaza prati
 rečenicu, nikad je ne zamjenjuje. Tabela kategorija ima ima / treba, manjak, najslabije i najjače, Rezervu i sljedeći korak, a naziv
-kategorije je filter. Broj na dugmetu su komadi za koje sada ima mjesta, a ne ukupan manjak. Radnja koja mijenja naoružanje za jače prvo
+kategorije je filter. Kolona „Za obnovu“ je takođe filter: klik ostavlja u spisku samo pohabano i zastarjelo (REQ-SW-1503). Broj na dugmetu su komadi za koje sada ima mjesta, a ne ukupan manjak. Radnja koja mijenja naoružanje za jače prvo
 na mjestu nalaza pokaže šta izlazi, šta ulazi i koliko poena donosi. Pretraga i preklopnik tehničkih podataka ostaju uz tabelu.
-Formacija i ljudstvo se otvaraju ispod kategorija. Putanja do čvora je naslov ploče, a stablo ima kolone Popuna i Komada
+Naoružanje nema sklopljene odjeljke: popuna je u redu činjenica ispod naziva, a ljudstvo i elitnost se mijenjaju u Rasporedu. Putanja do čvora je naslov ploče, a stablo ima kolone Popuna i Komada
 (REQ-SW-1371), odnosno Popuna i Fali kad je poredak „Najslabije prve“.
 
 Nabavke (REQ-SW-1372): registar ugovora lijevo, desno naredni potezi; izabrani ugovor zauzima mjesto pregleda, bez nove

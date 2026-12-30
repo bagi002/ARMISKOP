@@ -51,32 +51,3 @@
 .army-turn-costs-list strong { font-size: 0.9rem; }
 .army-turn-costs-list small { color: var(--ui-dim); font-size: 0.76rem; line-height: 1.3; }
 .army-turn-costs-list b { font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-/* Elitnost jedinice (REQ-SW-489) */
-.army-elite-control { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.6rem; }
-.army-elite-control label { display: flex; align-items: center; gap: 0.4rem; }
-.army-elite-control select { min-width: 10rem; }
-.army-elite-control small { font-size: 0.76rem; }
-
-/* Manjak naoruzanja u jedinicama na pregledu vojske (REQ-SW-465). */
-.army-shortage-name { display: grid; min-width: 0; }
-.army-shortage-name small { color: var(--ui-dim); }
-.army-shortage-missing b { color: var(--ui-red, var(--ui-red-bright)); }
-.army-shortage-cover { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: flex-end; }
-.army-shortage-cover span { padding: 0.1rem 0.45rem; border-radius: 999px; font-size: 0.76rem; white-space: nowrap; }
-.army-shortage-cover .is-reserve { background: color-mix(in srgb, var(--ui-steel) 22%, transparent); }
-.army-shortage-cover .is-arriving { background: color-mix(in srgb, var(--ui-amber) 25%, transparent); }
-.army-shortage-cover .is-buy { background: color-mix(in srgb, var(--ui-red, var(--ui-red-bright)) 22%, transparent); }
-/* Manjak ispod izabranog holdinga (REQ-SW-477). */
-.army-holding-shortage { display: grid; margin: 0.5rem 0 0; padding: 0; list-style: none; }
-.army-holding-shortage li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 7.5rem minmax(0, 1.2fr);
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.4rem 0.2rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--ui-forest) 45%, transparent);
-  font-size: 0.86rem;
-}
-.army-holding-shortage li:last-child { border-bottom: 0; }
-.army-shortage-cover .is-ok { background: color-mix(in srgb, var(--ui-green, var(--ui-green-mid)) 22%, transparent); }

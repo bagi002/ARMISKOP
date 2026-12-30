@@ -107,13 +107,6 @@
   opacity: 0.85;
 }
 
-/* Brza izmjena ljudstva jedinice na stranici Raspored (REQ-SW-467). */
-.army-personnel-editor { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.5rem 0 0.7rem; }
-.army-personnel-editor label { font-size: 0.82rem; font-weight: 700; color: var(--ui-dim); }
-.army-personnel-editor input { width: 6.5rem; text-align: right; }
-.army-personnel-editor .ui-button { padding: 0.3rem 0.6rem; font-size: 0.8rem; }
-.army-personnel-editor .form-message { margin: 0; font-size: 0.78rem; }
-
 .army-modal-card .armyv3-detail-stats {
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
 }

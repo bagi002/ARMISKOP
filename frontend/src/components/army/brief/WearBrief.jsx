@@ -1,13 +1,6 @@
-import { formatWearShare } from '../../../utils/armyWearUi';
+import { describeWear, formatWearShare } from '../../../utils/armyWearUi';
 import { formatRoundedNumber } from '../../../utils/displayNumber';
 import { GameButton, SegmentFillBar } from '../../ui';
-
-function describeRow({ label, quantity, worn, outdated, deadEnd }) {
-  return [
-    `${label}: pohabano ${formatRoundedNumber(worn)}, zastarjelo ${formatRoundedNumber(outdated)} od ${formatRoundedNumber(quantity)} kom`,
-    deadEnd > 0 ? `samo za zamjenu ${formatRoundedNumber(deadEnd)}` : ''
-  ].filter(Boolean).join(', ');
-}
 
 // Pohabano i zastarjelo na Pregledu (REQ-SW-1502): jedna traka po kategoriji, najgora prva. Crveno je dio koji modernizacija više ne popravlja.
 function WearBrief({ wear, onOpenWorn, onOpenWornCategory }) {
@@ -27,9 +20,9 @@ function WearBrief({ wear, onOpenWorn, onOpenWornCategory }) {
       </header>
       <ul>
         {rows.map((row) => (
-          <li key={row.value} title={describeRow(row)}>
+          <li key={row.value} title={describeWear(row)}>
             <button type="button" className="ks-army-link" onClick={() => onOpenWornCategory(row.value)}>{row.label}</button>
-            <SegmentFillBar label={describeRow(row)} segments={[
+            <SegmentFillBar label={describeWear(row)} segments={[
               { key: 'deadEnd', width: row.deadEndShare, className: 'is-dead-end' },
               { key: 'renewal', width: row.renewalShare - row.deadEndShare, className: 'is-ordered' }
             ]} />

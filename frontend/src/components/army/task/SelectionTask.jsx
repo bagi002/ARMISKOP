@@ -49,7 +49,7 @@ function SelectionTask({ work, area, commandCenter, nodeActions, isMap, isSaving
       {quick}
       {isMap ? null : (
         <>
-          <SelectionSupply formations={formations} isSaving={isSaving || mapUnits.isBusy} isSingle={Boolean(node)} onBatch={onBatch} onOpenWeapons={onOpenWeapons} onOpenProcurement={onOpenProcurement} />
+          <SelectionSupply formations={formations} isSaving={isSaving || mapUnits.isBusy} isSingle={Boolean(node)} unit={node?.type === 'unit' ? node : null} onSetPersonnel={nodeActions.onSetGroupPersonnel} onBatch={onBatch} onOpenWeapons={onOpenWeapons} onOpenProcurement={onOpenProcurement} />
           <SelectionPosition {...place} onShow={onShow} />
         </>
       )}

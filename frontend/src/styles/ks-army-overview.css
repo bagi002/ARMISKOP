@@ -132,14 +132,6 @@
 .ks-army-cost-details :is(.army-readiness-name, .army-turn-costs-list li > span) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
 .ks-army-cost-details small { font-size: calc(14px * var(--ks-slovo)); }
 
-/* Udjeli i broj tipova po kategoriji u Naoružanju cijele vojske. */
-:is(.ks-army-category-ledger, .ks-army-wear-ledger) .ui-table th { white-space: normal; }
-:is(.ks-army-category-ledger, .ks-army-wear-ledger) .ui-table tfoot :is(th, td) { padding: 5px 8px; border-top: 1px solid var(--ks-ivica); font-weight: 700; }
-:is(.ks-army-category-ledger, .ks-army-wear-ledger) .ui-table tfoot td { text-align: right; font-variant-numeric: tabular-nums; }
-.ks-army-wear-ledger > p { margin: 0 0 6px; }
-.ks-army-missing small { margin-inline-start: 6px; color: var(--ks-tih); }
-.ks-army-none { color: var(--ks-tih); }
-
 /* Odnos snage KoV i RV i PVO (REQ-SW-1339, #834): vid lijevo i desno, traka i odnos ispod. */
 .ks-army-branch-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; }
 .ks-army-branch-side { display: grid; justify-items: start; align-content: start; gap: 1px; min-width: 0; }

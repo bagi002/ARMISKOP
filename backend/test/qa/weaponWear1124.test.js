@@ -6,7 +6,7 @@ import { React, click, loadFrontendModule, mount } from '../helpers/frontendDomH
 // REQ-SW-1500 (Issue #1124): koliko je naoružanja po kategoriji zastarjelo i pohabano i šta se više ne može modernizovati.
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../../frontend/src/${path}`, import.meta.url)));
 const { buildWeaponWear, formatWearShare } = load('utils/armyWearUi.js');
-const WeaponWearLedger = load('components/army/weapons/WeaponWearLedger.jsx').default;
+const WearCell = load('components/army/weapons/WearCell.jsx').default;
 const ArmyWeaponStackTable = load('components/ArmyWeaponStackTable.jsx').default;
 const h = React.createElement;
 
@@ -24,8 +24,8 @@ test('udjeli po kategoriji: preklop se broji jednom, a zamjena je samo ono za ob
   const { rows, total, deadEndIds } = buildWeaponWear(stacks, 2020);
   assert.deepEqual(rows.map(({ value }) => value).sort(), ['aircraft', 'tanks']);
   const tanks = rows.find(({ value }) => value === 'tanks');
-  assert.deepEqual([tanks.quantity, tanks.outdated, tanks.worn, tanks.renewal, tanks.modernizable, tanks.deadEnd], [100, 40, 25, 50, 40, 10]);
-  assert.deepEqual([tanks.outdatedShare, tanks.wornShare, tanks.renewalShare, tanks.deadEndShare], [40, 25, 50, 10]);
+  assert.deepEqual([tanks.quantity, tanks.outdated, tanks.worn, tanks.renewal, tanks.deadEnd], [100, 40, 25, 50, 10]);
+  assert.deepEqual([tanks.renewalShare, tanks.deadEndShare], [50, 10]);
   assert.equal(rows.find(({ value }) => value === 'aircraft').renewal, 0);
   assert.equal(total.quantity, 108);
   assert.deepEqual([...deadEndIds], [4]);
@@ -33,16 +33,18 @@ test('udjeli po kategoriji: preklop se broji jednom, a zamjena je samo ono za ob
   assert.deepEqual(buildWeaponWear(undefined, 2020).rows, []);
 });
 
-test('tabela ističe ono što se ne može modernizovati, a red otvara kategoriju', async (t) => {
+test('kolona „Za obnovu“ daje procenat, komade i dio samo za zamjenu; kategorija bez takve opreme ima crticu', async (t) => {
   const calls = [];
-  const view = await mount(h(WeaponWearLedger, { wear: buildWeaponWear(stacks, 2020), onOpenCategory: (label) => calls.push(label) }));
+  const { rows } = buildWeaponWear(stacks, 2020);
+  const cell = (value) => h(WearCell, { row: rows.find((row) => row.value === value), isActive: false, onToggle: () => calls.push(value) });
+  const view = await mount(h('table', null, h('tbody', null, h('tr', null, cell('tanks'), cell('aircraft'), cell('pvo')))));
   t.after(() => view.unmount());
-  assert.match(view.container.textContent, /10 kom se više ne može modernizovati/);
-  const row = [...view.container.querySelector('tbody').querySelectorAll('tr')].find((entry) => /Tenkovi/.test(entry.textContent));
-  assert.match(row.textContent, /Tenkovi100.*40%40 kom.*25%25 kom.*50%50 kom.*40 kom.*10%10 kom/);
-  assert.equal(row.querySelector('.is-short').textContent, '10%');
-  await click(row);
-  assert.deepEqual(calls, ['Tenkovi']);
+  const cells = [...view.container.querySelectorAll('td')];
+  assert.deepEqual(cells.map(({ textContent }) => textContent), ['50% 50 kom10 za zamjenu', '—', '—']);
+  const button = cells[0].querySelector('button');
+  assert.match(button.getAttribute('title'), /^Tenkovi: pohabano 25, zastarjelo 40 od 100 kom, samo za zamjenu 10\./);
+  await click(button);
+  assert.deepEqual(calls, ['tanks']);
 });
 
 test('u spisku oznaku „za zamjenu“ nosi samo tip kojem modernizacija ne pomaže, i u objedinjenom redu', async (t) => {
