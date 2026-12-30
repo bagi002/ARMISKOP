@@ -1456,7 +1456,7 @@ component "Plate vojnika\n(simulationArmySalaryRepository, rashod soldier_salary
 component "Borba\n(combatCategories: small_arms u kopnenom fondu i zauzimanju;\nsimulationBattlePersonnelLossRepository: gubici posade)" as Combat322
 component "Puske kao kategorija trzista\n(marketWeaponModel statDecimals, kompanije, bot katalog, cene;\nsimulationArmyFormationGapRepository -> nestasica u marketStatsBuilder)" as Rifles321
 component "Migracija army-personnel-v1\n(armyPersonnelMigrationService: backup, zatvaranje bitaka, sve u Rezervu)" as Migration324
-component "Frontend: ljudstvo i tablica\n(ArmyUnitStaffingFields, ArmyGroupConvertUnitsEditor, ArmyNodeFormationStrip,\nkolone Puske / Ljudstvo / U vojsci, SmallArmsArt)" as StaffUi325
+component "Frontend: ljudstvo i tablica\n(ArmyUnitStaffingFields, ArmyGroupConvertUnitsEditor, SelectionSupply,\nkolone Puske / Ljudstvo / U vojsci, SmallArmsArt)" as StaffUi325
 Personnel317 --> StaffDb317 : regrutacija / demobilizacija
 Personnel317 --> StaffShared317
 Capacity318 --> StaffShared317 : kapacitet = tip x ljudi
@@ -2059,8 +2059,8 @@ PremierTurn410 --> PhaseCache476 : withPhaseCache
 CabinetRunner424 --> PhaseCache476 : withPhaseCache (ustanak, prihvacena ponuda brisu)
 
 ' REQ-SW-477/478: Manjak ispod holdinga i modernizacija iz Rezerve
-component "ArmyNodeFormationStrip\n(ArmyHoldingShortage, Modernizuj iz Rezerve)" as UpgradeUi478
-component "armyUnitShortageUi.buildHoldingShortage\n(podstablo holdinga)" as HoldingShortage477
+component "WeaponBrief\n(Zamijeni jačim iz Rezerve, REQ-SW-1435)" as UpgradeUi478
+component "armyNodeFormationUi.buildNodeFormation\n(podstablo holdinga)" as HoldingShortage477
 component "POST .../groups/:groupId/upgrade-from-reserve" as UpgradeApi478
 component "simulationArmyReserveUpgradeRepository\n(zamjena po poenu po komadu)" as UpgradeRepo478
 database "simulation_army_weapon_stacks" as UpgradeDb478
@@ -2095,7 +2095,7 @@ CityHeader481 --> CityConf481 : link ka stranici konfederacije
 ' REQ-SW-482..485: novi izgled stranice vojske (samo frontend, bez promjene API-ja)
 component "ArmyVitals\n(pet pokazatelja na Pregledu: poeni, naoruzanje, popunjenost, ljudstvo, odrzavanje)" as ArmyVitals482
 component "ArmyViewNav\n(lepljiva navigacija sa ikonicama, brojem i upozorenjem;\nzajednicki stilovi sa stranicom drzave)" as ArmyViewNav482
-component "ArmyNodeFormationStrip\n(prsten popunjenosti, Popuni / Modernizuj iz Rezerve,\nljudstvo jedinice, manjak po tipu)" as FormationStrip483
+component "ArmyNodeHeader\n(popuna u redu činjenica, REQ-SW-1503)" as FormationStrip483
 component "armyNodeFormationUi\n(buildNodeFormation, buildNodeCategoryTiles:\nzbir formacijskih tablica jedinica ispod cvora ili cele vojske)" as NodeFormationUi483
 component "useArmyStackDrag\n(red tabele -> cvor stabla)" as StackDrag484
 component "armyQuickActionHandlers\n(refillNode, upgradeNode, sendStackToReserve:\npostojeci API pozivi jedan za drugim)" as QuickActions484
@@ -4325,7 +4325,7 @@ ArmyWorkspace794 --> ArmyCover826 : fali, naručeno, stvarno fali
 component "Odnos vidova\nArmyBranchBalanceBar" as ArmyBranch834
 ArmyWorkspace794 --> ArmyBranch834 : poeni KoV i RV i PVO (trenutno i sa naručenim)
 ' REQ-SW-1431: Pregled u tri pitanja (#1018)
-component "Pregled u tri pitanja\n(armyBriefUi; ForcePart, ShortagePart, WorthPart, CategoryWorth)" as ArmyBrief1018
+component "Pregled u tri pitanja\n(armyBriefUi; ForcePart, ShortagePart, WearBrief, WorthPart, CategoryWorth)" as ArmyBrief1018
 ArmyWorkspace794 --> ArmyBrief1018 : jedinice, manjak, poeni i trošak
 ArmyBrief1018 --> ArmyCover826 : isti račun kao Naoružanje i Nabavka
 ArmyBrief1018 --> ArmyBranch834 : odnos vidova i snaga po naoružanju (REQ-SW-1462)
@@ -5239,8 +5239,9 @@ RecCard880 --> Fulfilment1498
 
 ' REQ-SW-1500: zastarjelo i pohabano naoružanje po kategorijama (#1124)
 component "armyWearUi\n(udjeli po kategoriji, dio bez modernizacije)" as Wear1500
-component "WeaponWearLedger.jsx\n(tabela u Naoružanju cijele vojske)" as WearLedger1500
+component "useNodeWear, WearCell.jsx\n(kolona „Za obnovu“ u Naoružanju, REQ-SW-1503)" as WearLedger1500
 WearLedger1500 --> Wear1500
+ArmyBrief1018 --> Wear1500 : pohabano i zastarjelo po kategoriji (REQ-SW-1502)
 
 ' REQ-SW-1501: kontraponuda sa svim traženim uslovima (#1125)
 component "demandCounterUi\n(polja, provjera i tijelo kontraponude)" as Counter1501
@@ -5248,4 +5249,11 @@ component "DemandCounterFields.jsx\n(doprinos i tražena prava)" as CounterField
 component "rightsExpansionPolicy\n(shared: da li ponuda daje više prava)" as Expansion1501
 CounterFields1501 --> Counter1501
 Counter1501 --> Expansion1501
+
+' REQ-SW-1505: članice ostaju u granici smjernica KF za univerzitete (#1133)
+component "educationFocusHandler\n(ministar republike svodi cilj u opseg KF)" as Focus1505
+component "simulation_universities\n(guidance_weights, guidance_state_id)" as Guidance1505
+Focus1505 --> UniPlanner813
+Focus1505 --> Target814 : loadUniversityGuidance
+Target814 --> Guidance1505 : smjernica igrača KF po univerzitetu
 @enduml

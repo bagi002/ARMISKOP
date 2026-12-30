@@ -1,14 +1,15 @@
 import { isOutdated, isWorn } from './armyReviewUi.js';
+import { formatRoundedNumber } from './displayNumber.js';
 import { armyCategoryLabels } from './simulationArmyDetailsUi.js';
 import { isAtModernizationEnd } from './weaponModernizationCostUi.js';
 
 // Zastarjelo i pohabano naoružanje po kategorijama (REQ-SW-1500). Zastarjelo i pohabano se mogu preklopiti, pa je
 // „za obnovu“ broj komada sa bar jednim od ta dva; dio kojem modernizacija više ne pomaže traži zamjenu.
-const KEYS = ['quantity', 'outdated', 'worn', 'renewal', 'modernizable', 'deadEnd'];
+const KEYS = ['quantity', 'outdated', 'worn', 'renewal', 'deadEnd'];
 
 function withShares(row) {
   const share = (value) => (row.quantity > 0 ? (value / row.quantity) * 100 : 0);
-  return { ...row, outdatedShare: share(row.outdated), wornShare: share(row.worn), renewalShare: share(row.renewal), deadEndShare: share(row.deadEnd) };
+  return { ...row, renewalShare: share(row.renewal), deadEndShare: share(row.deadEnd) };
 }
 
 function buildWeaponWear(stacks = [], currentYear) {
@@ -28,7 +29,7 @@ function buildWeaponWear(stacks = [], currentYear) {
     if (isAtModernizationEnd(stack)) {
       row.deadEnd += quantity;
       deadEnds.push(stack);
-    } else row.modernizable += quantity;
+    }
   }
   const list = [...rows.values()].filter(({ quantity }) => quantity > 0);
   const total = Object.fromEntries(KEYS.map((key) => [key, list.reduce((sum, row) => sum + row[key], 0)]));
@@ -42,4 +43,9 @@ function formatWearShare(share) {
   return `${Math.round(share)}%`;
 }
 
-export { buildWeaponWear, formatWearShare };
+// „Tenkovi: pohabano 40, zastarjelo 60 od 220 kom, samo za zamjenu 40“
+function describeWear({ label, quantity, worn, outdated, deadEnd }) {
+  return `${label}: pohabano ${formatRoundedNumber(worn)}, zastarjelo ${formatRoundedNumber(outdated)} od ${formatRoundedNumber(quantity)} kom${deadEnd > 0 ? `, samo za zamjenu ${formatRoundedNumber(deadEnd)}` : ''}`;
+}
+
+export { buildWeaponWear, describeWear, formatWearShare };

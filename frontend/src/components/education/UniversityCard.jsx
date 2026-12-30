@@ -31,7 +31,7 @@ function RecentGraduates({ simulationId, graduates }) {
 
 // Detalj univerziteta na kartici "Univerziteti" stranice grada.
 // managedByConfederation: grad članice otvoren kao grad konfederacije koju igrač vodi (REQ-SW-1322).
-function UniversityCard({ simulationId, university, otherNames, costs, fund, busyAction, onInvest, onUpdate, stateId, focusLocked = false, guidance = null, managedByConfederation = false }) {
+function UniversityCard({ simulationId, university, otherNames, costs, fund, busyAction, onInvest, onUpdate, stateId, focusLocked = false, guidance = null, guidanceReference = null, managedByConfederation = false }) {
   const { ownsState } = useMultiplayer();
   const canEdit = managedByConfederation || (ownsState ? ownsState(Number(stateId ?? university.stateId)) : true);
   const isInvesting = busyAction === `invest-university-${university.id}`;
@@ -72,6 +72,7 @@ function UniversityCard({ simulationId, university, otherNames, costs, fund, bus
         isBusy={isUpdating}
         canEdit={canEdit && !focusLocked}
         guidance={guidance}
+        reference={guidanceReference}
         onSave={(skillWeights) => onUpdate(university.id, { skillWeights }, 'Usmjerenje univerziteta je sačuvano.')}
       />
 

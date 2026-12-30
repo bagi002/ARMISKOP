@@ -13,8 +13,10 @@ const totalWeight = (weights) => ENGINEER_SKILLS.reduce((sum, skill) => sum + (w
 
 // Težine vještina sa udjelom diplomaca uživo, za jedan univerzitet i za više njih (REQ-SW-260, REQ-SW-1479).
 // guidance: smjernice KF (REQ-SW-814) — klizači i brza usmjerenja ostaju u opsegu cilj ± odstupanje.
-function SkillWeightFields({ weights, disabled = false, guidance = null, onChange }) {
+// reference: važeća smjernica koju konfederacija samo vidi uz svaku vještinu, bez ograničenja klizača (REQ-SW-1505).
+function SkillWeightFields({ weights, disabled = false, guidance = null, reference = null, onChange }) {
   const bounds = resolveGuidanceBounds(guidance, UNIVERSITY_SKILL_WEIGHT_MAX);
+  const shown = bounds ?? resolveGuidanceBounds(reference, UNIVERSITY_SKILL_WEIGHT_MAX);
   const total = totalWeight(weights);
   const shares = total > 0 ? resolveSkillShares(weights) : Object.fromEntries(ENGINEER_SKILLS.map((skill) => [skill.key, 0]));
   return (
@@ -34,7 +36,7 @@ function SkillWeightFields({ weights, disabled = false, guidance = null, onChang
           );
         })}
       </div>
-      <ul className={`university-focus-rows ${bounds ? 'has-guidance' : ''}`}>
+      <ul className={`university-focus-rows ${shown ? 'has-guidance' : ''}`}>
         {ENGINEER_SKILLS.map((skill) => (
           <li key={skill.key} className={`skill-${skill.key}`}>
             <span className="university-focus-skill" title={skill.effect}>
@@ -45,9 +47,9 @@ function SkillWeightFields({ weights, disabled = false, guidance = null, onChang
               aria-label={`Težina: ${skill.label}`} onChange={(event) => onChange(fitToGuidance({ ...weights, [skill.key]: Number(event.target.value) }, guidance))} />
             <span className="university-focus-weight">{weights[skill.key] ?? 0}</span>
             <strong className="university-focus-share">{formatShare(shares[skill.key], 0)}</strong>
-            {bounds?.[skill.key] ? (
+            {shown?.[skill.key] ? (
               <small className="university-focus-guidance" title="Smjernica KF i dozvoljeni opseg">
-                KF {bounds[skill.key].goal} · {bounds[skill.key].min}-{bounds[skill.key].max}
+                KF {shown[skill.key].goal} · {shown[skill.key].min}-{shown[skill.key].max}
               </small>
             ) : null}
           </li>

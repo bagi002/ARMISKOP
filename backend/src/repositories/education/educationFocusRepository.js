@@ -1,4 +1,4 @@
-import { all } from '../../config/database.js';
+import { all, run } from '../../config/database.js';
 import { normalizeSkillWeights } from '../../../../shared/education/index.js';
 
 // Podaci za usmerenje univerziteta drzave (REQ-SW-452).
@@ -38,4 +38,21 @@ async function listStateUniversities(simulationId, coveredStateIds) {
   }));
 }
 
-export { countStateFactories, listStateUniversities, loadStateSkillLevels };
+// Smjernica koju je igrac KF zadao univerzitetu clanice (REQ-SW-1505).
+async function saveUniversityGuidance(universityId, confederationStateId, skillWeights) {
+  await run('UPDATE simulation_universities SET guidance_weights = ?, guidance_state_id = ? WHERE id = ?;', [
+    JSON.stringify(normalizeSkillWeights(skillWeights)), confederationStateId, universityId
+  ]);
+}
+
+// { universityId: tezine } za univerzitete clanice kojima je smjernicu zadala njena sadasnja KF.
+async function loadUniversityGuidanceTargets(simulationId, memberStateId, confederationStateId) {
+  const rows = await all(
+    `SELECT u.id, u.guidance_weights FROM simulation_universities u INNER JOIN simulation_cities c ON c.id = u.city_id
+     WHERE u.simulation_id = ? AND c.state_id = ? AND u.guidance_state_id = ? AND u.guidance_weights IS NOT NULL;`,
+    [simulationId, memberStateId, confederationStateId]
+  );
+  return Object.fromEntries(rows.map((row) => [Number(row.id), normalizeSkillWeights(row.guidance_weights)]));
+}
+
+export { countStateFactories, listStateUniversities, loadStateSkillLevels, loadUniversityGuidanceTargets, saveUniversityGuidance };

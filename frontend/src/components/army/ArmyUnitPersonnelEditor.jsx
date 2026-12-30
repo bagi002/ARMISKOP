@@ -8,7 +8,7 @@ function clampPersonnel(value) {
   return Math.min(PERSONNEL_LIMITS.max, Math.max(PERSONNEL_LIMITS.min, Math.round(value)));
 }
 
-// Brza izmjena broja ljudi jedinice na stranici Raspored (REQ-SW-467): polje, precice i cuvanje bez modala.
+// Brza izmjena broja ljudi jedinice u Rasporedu (REQ-SW-467): polje, precice i cuvanje bez modala. Glavna radnja ploce ostaje popuna (REQ-SW-1503).
 function ArmyUnitPersonnelEditor({ unit, onSave }) {
   const current = Number(unit.personnel ?? 0);
   const [draft, setDraft] = useState(String(current));
@@ -33,7 +33,7 @@ function ArmyUnitPersonnelEditor({ unit, onSave }) {
   return (
     <div className="army-personnel-editor">
       <label htmlFor={`personnel-${unit.id}`}>Ljudstvo</label>
-      <GameButton variant="ghost" onClick={() => shift(-50)} disabled={isSaving} aria-label="Manje 50 ljudi">−50</GameButton>
+      <GameButton size="small" variant="ghost" onClick={() => shift(-50)} disabled={isSaving} aria-label="Manje 50 ljudi">−50</GameButton>
       <input
         id={`personnel-${unit.id}`}
         type="number"
@@ -45,18 +45,18 @@ function ArmyUnitPersonnelEditor({ unit, onSave }) {
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={(event) => { if (event.key === 'Enter') save(); }}
       />
-      <GameButton variant="ghost" onClick={() => shift(50)} disabled={isSaving} aria-label="Više 50 ljudi">+50</GameButton>
-      <GameButton variant="ghost" onClick={() => setDraft(String(formation))} disabled={isSaving} title="Veličina po formaciji tipa jedinice">
+      <GameButton size="small" variant="ghost" onClick={() => shift(50)} disabled={isSaving} aria-label="Više 50 ljudi">+50</GameButton>
+      <GameButton size="small" onClick={save} busy={isSaving} busyLabel="Čuvanje…" disabled={!isChanged}>
+        Sačuvaj
+      </GameButton>
+      <GameButton size="small" variant="ghost" onClick={() => setDraft(String(formation))} disabled={isSaving} title="Veličina po formaciji tipa jedinice">
         Formacija {formatRoundedNumber(formation)}
       </GameButton>
       {rifles >= PERSONNEL_LIMITS.min ? (
-        <GameButton variant="ghost" onClick={() => setDraft(String(clampPersonnel(rifles)))} disabled={isSaving} title="Koliko ljudi ima puške u jedinici">
+        <GameButton size="small" variant="ghost" onClick={() => setDraft(String(clampPersonnel(rifles)))} disabled={isSaving} title="Koliko ljudi ima puške u jedinici">
           Po puškama {formatRoundedNumber(clampPersonnel(rifles))}
         </GameButton>
       ) : null}
-      <GameButton variant="primary" onClick={save} busy={isSaving} busyLabel="Čuvanje…" disabled={!isChanged}>
-        Sačuvaj
-      </GameButton>
       {!isValid ? (
         <span className="form-message error">{PERSONNEL_LIMITS.min}-{formatRoundedNumber(PERSONNEL_LIMITS.max)} ljudi</span>
       ) : null}

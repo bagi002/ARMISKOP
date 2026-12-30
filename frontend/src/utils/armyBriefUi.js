@@ -2,7 +2,6 @@ import { describeCategoryCount } from '../../../shared/military/armyShortagePoli
 import { UNIT_TYPES } from '../../../shared/weapons/unitFormationPolicy.js';
 import { buildArmyAttention } from './armyReviewUi.js';
 import { armyCategoryLabels } from './simulationArmyDetailsUi.js';
-import { isAtModernizationEnd } from './weaponModernizationCostUi.js';
 
 // Pregled vojske (REQ-SW-1431): koga imam, šta mi fali i koliko vrijedi i košta.
 const TYPE_LABELS = Object.freeze({
@@ -83,11 +82,9 @@ function describeShortage({ short }, unitCount) {
     : { text: 'Manjak pokrivaju Rezerva i narudžbe.', isShort: false };
 }
 
-// Dvije napomene koje vode na mjesto rješavanja: jedinice sa slabom popunom i istrošena ili stara oprema (REQ-SW-626).
-function countAttention(army, currentYear) {
-  const items = buildArmyAttention(army ?? {}, currentYear);
-  const worn = items.filter(({ kind }) => kind === 'weapon');
-  return { weakUnits: items.length - worn.length, wornStacks: worn.length, deadEndStacks: worn.filter(({ stack }) => isAtModernizationEnd(stack)).length };
+// Jedinice sa slabom popunom; pohabanu i staru opremu broji buildWeaponWear (REQ-SW-1502).
+function countWeakUnits(army) {
+  return buildArmyAttention(army ?? {}).filter(({ kind }) => kind !== 'weapon').length;
 }
 
-export { buildShortageBrief, countAttention, describeShortage, resolveRefillable, summarizeForce };
+export { buildShortageBrief, countWeakUnits, describeShortage, resolveRefillable, summarizeForce };

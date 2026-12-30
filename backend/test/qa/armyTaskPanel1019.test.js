@@ -16,7 +16,7 @@ const { Routes, Route } = requireFrontend('react-router-dom');
 const h = React.createElement;
 
 const unit = (id, parentGroupId, extra = {}) => ({
-  id, type: 'unit', name: `${id}. bataljon`, parentGroupId, zone: 'active', points: 10, totalPersonnel: 500, locationName: 'Beograd',
+  id, type: 'unit', name: `${id}. bataljon`, parentGroupId, zone: 'active', points: 10, personnel: 500, totalPersonnel: 500, locationName: 'Beograd',
   capacity: [{ category: 'small_arms', current: 400, maximum: 500, missing: 100, excess: 0 }], ...extra
 });
 const holding = (id, name, parentGroupId, extra = {}) => ({ id, type: 'holding', name, parentGroupId, zone: 'active', canAddChild: true, ...extra });
@@ -39,6 +39,10 @@ async function open(t, query = '') {
       const body = JSON.parse(options.body);
       sent.push(body);
       return reply({ ...army, batch: { applied: 1, skipped: 0, removed: [], formationId: body.action === 'createFormation' ? 3 : null } });
+    }
+    if (options.method === 'PATCH') {
+      sent.push({ path: pathname, ...JSON.parse(options.body) });
+      return reply(army);
     }
     if (pathname.endsWith('/map')) return reply({ map: null, units: [] });
     if (pathname.endsWith('/armies/1')) return reply(army);
@@ -105,6 +109,25 @@ test('bez izbora ploča kaže šta se može, a svaka radnja ima svoju ploču i p
   await click(findButton(panel(), 'Cijela vojska'));
   assert.equal(title(), 'Cijela vojska');
   assert.deepEqual(sent, [], 'otvaranje ploča ništa ne šalje');
+});
+
+test('broj ljudi se mijenja uz popunu jedne jedinice, a uzimanje od manje elitnih je u „Još“ (REQ-SW-1503)', async (t) => {
+  const { panel, pick, sent } = await open(t);
+  await pick(21);
+  const editor = () => panel().querySelector('.army-personnel-editor');
+  assert.ok(editor(), 'jedna jedinica ima izmjenu ljudstva');
+  assert.ok(findButton(editor(), 'Sačuvaj').hasAttribute('disabled'), 'bez izmjene nema šta da se sačuva');
+  await click(editor().querySelector('[aria-label="Više 50 ljudi"]'));
+  await click(findButton(editor(), 'Sačuvaj'));
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].path, /groups\/21$/);
+  assert.equal(sent[0].personnel, 550);
+  await click(findButton(panel(), 'Još'));
+  const pull = findButton(panel(), 'Uzmi od manje elitnih');
+  assert.ok(pull.hasAttribute('disabled'), 'Redovna jedinica nema od koga da uzme');
+  await click(findButton(panel(), 'Izbor'));
+  await pick(22, true);
+  assertSameNode(editor(), null);
 });
 
 test('izbor jedinica, pretraga, filter i vid vojske ostaju pri prelasku Stablo, Karta, Spisak', async (t) => {

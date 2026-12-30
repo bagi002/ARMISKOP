@@ -1,6 +1,5 @@
 import { resolveArmyShortage, resolveShortageCover } from '../../../shared/military/armyShortagePolicy.js';
 import { armyCategoryLabels } from './simulationArmyDetailsUi';
-import { resolveSubtreeGroupIds } from './armyWeaponTreeUi';
 
 // Naručeno za čvor: serije za njegove jedinice i serije koje stižu u Rezervu, jer se odatle popunjava cijela vojska.
 function resolveNodeOrdered(incomingByNode, node, reserveId, countKey) {
@@ -26,47 +25,4 @@ function buildUnitShortage(army, incoming) {
   return resolveArmyShortage(Array.isArray(army?.groups) ? army.groups : [], armyCategoryLabels, incoming);
 }
 
-// Manjak u podstablu jednog holdinga (REQ-SW-477): zbir "nedostaje" jedinica ispod cvora po tipu,
-// broj jedinica sa manjkom i koliko od toga trenutno ima u Rezervi vojske. holdingId null = cijela vojska (REQ-SW-483).
-function buildHoldingShortage(index, holdingId, incomingByNode = null, rootNodeId = 'army-root') {
-  const groups = Array.isArray(index?.groups) ? index.groups : [];
-  const subtree = holdingId === null ? null : resolveSubtreeGroupIds(index?.childrenByParent ?? new Map(), holdingId);
-  const units = groups.filter((group) => (!subtree || subtree.has(Number(group.id))) && group.type === 'unit' && !group.isDefault && Array.isArray(group.capacity));
-  const reserve = groups.find((group) => group.isDefault) ?? null;
-  return armyCategoryLabels.map((category) => {
-    const missingByUnit = units.map((unit) => Number(unit.capacity.find((row) => row.category === category.value)?.missing ?? 0));
-    const missing = missingByUnit.reduce((sum, value) => sum + value, 0);
-    const node = holdingId === null ? { id: rootNodeId, isArmyRoot: true } : { id: holdingId };
-    return {
-      ...category,
-      missing,
-      unitCount: missingByUnit.filter((value) => value > 0).length,
-      ...resolveShortageCover(missing, reserve?.[category.key], resolveNodeOrdered(incomingByNode, node, reserve?.id, category.key))
-    };
-  }).filter((row) => row.missing > 0);
-}
-
-// Pregled: jedan red po kategoriji sa sastavom, poenima i pokrićem manjka, i zbir za dno tabele.
-function buildCategoryLedger(categories, shortage) {
-  const byValue = new Map(shortage.map((row) => [row.value, row]));
-  const rows = categories.map((category) => {
-    const short = byValue.get(category.value);
-    return {
-      ...category,
-      incomingPoints: Number(category.incomingPoints) || 0,
-      plannedPoints: Number(category.plannedPoints ?? category.points) || 0,
-      plannedShare: Number(category.plannedShare ?? category.share) || 0,
-      missing: short?.missing ?? 0,
-      shortUnits: short?.unitCount ?? 0,
-      fromReserve: short?.fromReserve ?? 0,
-      toBuy: short?.toBuy ?? 0
-    };
-  });
-  const sum = (key) => rows.reduce((total, row) => total + (Number(row[key]) || 0), 0);
-  return {
-    rows,
-    total: Object.fromEntries(['quantity', 'points', 'incomingPoints', 'plannedPoints', 'missing', 'fromReserve', 'incoming', 'toBuy'].map((key) => [key, sum(key)]))
-  };
-}
-
-export { addShortageCover, buildCategoryLedger, buildHoldingShortage, buildUnitShortage, resolveNodeOrdered, resolveShortageCover };
+export { addShortageCover, buildUnitShortage, resolveNodeOrdered, resolveShortageCover };
