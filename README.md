@@ -204,6 +204,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   i rezervnom sastavu. „Šta mi fali“ za svaku kategoriju kaže ima, treba i stvarno fali, sa jednim dugmetom: „Popuni iz Rezerve“
   ili „Naruči“. „Koliko vrijedi i košta“ daje poene, odnos KoV prema RV i PVO, poene i udio svake vrste naoružanja
   (REQ-SW-1462) i trošak; klik na trošak otvara razradu i spremnost. Sve jedinice su u Raspored → Spisak, gdje ih klik na zaglavlje kolone reda.
+- **Zastarjelo i pohabano naoružanje** (REQ-SW-1500, #1124): Naoružanje cijele vojske po kategoriji pokazuje procenat zastarjelog i
+  pohabanog, a posebno ističe ono što se više ne može modernizovati. U spisku takav tip nosi oznaku „za zamjenu“.
 - **Dosije vojske na Komandnom stolu** (REQ-SW-1302): Pregled vodi od manjka do registra kategorija.
   Sažeta tabela naoružanja već pokazuje poene po komadu (REQ-SW-1329).
   „Tehnički podaci“ širi tabelu napadom, odbranom i zdravljem, klik na red otvara dosije tipa,
@@ -310,6 +312,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Zahtjevi republika** (REQ-SW-1410): zahtjevi iz istog poteza stižu kao jedna depeša. U tabeli se porede, „Prihvati sve“ ili
   „Odbij sve“ popuni odgovore, a za svaku republiku se može odabrati izuzetak ili kontraponuda prije jednog slanja.
   „Ubuduće odgovaraj ovako“ (REQ-SW-1444) pravi trajno pravilo; spisak pravila je u „Ekonomija → Konfederacija → Pravila republika“.
+  Kontraponuda mijenja doprinos i svako traženo pravo posebno: UN, vojsku, naoružanje, univerzitete i spoljne poslove (REQ-SW-1501, #1125).
 - **Središte** (REQ-SW-954): naslov je država koju vodiš. „Za ovaj potez“ (REQ-SW-1401) je jedan spisak u tri grupe:
   „Ističe sada“ (propada na kraju ovog poteza), „Čeka odluku“ (kasniji rokovi, ponude mira, predlozi, glasanja u UN-u,
   prazna mjesta u vladi, manjak opreme, kasa koja ide u minus) i „Može bolje“ (novac koji stoji, nezaposlenost, slobodni
@@ -1755,7 +1758,7 @@ Na stranici vojske klikni olovku ✎ pored naslova, upiši novo ime i potvrdi sa
   avijacija tu ima Premjesti u bazu (**G**) i Ukljuci u bitku. Naredba koja sada nije moguca je zakljucana i pise zasto.
   Dok biras cilj, uz pokazivac stoje trajanje puta (isti obracun kao kod izdavanja naredjenja) i odnos snaga vidljivih
   jedinica. API: `GET /api/simulations/:id/armies/:armyId/groups/:groupId/order-preview`.
-- **Zona odgovornosti** (REQ-SW-1246, Issue #648): klik na brigadu, diviziju ili armiju/korpus iscrtava njenu zonu
+- **Zona odgovornosti** (REQ-SW-1246, Issue #648): klik na brigadu, diviziju ili armiju iscrtava njenu zonu
   (blago zasjencena i sa obrisom), a panel pise "Zona odgovornosti: <naziv>". Najvise formacije drzave dijele svu
   teritoriju koju drzava drzi; svaka formacija dijeli svoju zonu medju podredjenima bez preklapanja, srazmjerno
   snazi i prema njihovom polozaju na mapi. Bataljon nema zonu, a samostalni bataljon pored formacija ne pokriva
@@ -3425,7 +3428,7 @@ Inzenjeri u konfederaciji (REQ-SW-512): diplomci i inzenjeri koji traze ili mije
 
 Povratak inzenjera pri izlasku iz konfederacije (REQ-SW-819, #266): kada drzava proglasi nezavisnost ili je mirovni ugovor oslobodi clanstva, zajednicko trziste rada prestaje. Inzenjeri preostalih clanica (i same konfederacije) koji rade u njoj vracaju se u svoje matice, a njeni inzenjeri iz preostalih clanica vracaju se u nju. Vraceni inzenjeri ostaju bez posla dok ih trziste rada ne zaposli, a u karijeri dobijaju zapis o povratku. Migranti iz trecih drzava i inzenjeri koji rade van konfederacije ostaju; ministar koji je otisao gubi funkciju na sledecem potezu.
 
-Nazivi avijacije (REQ-SW-513): formacije aviona i helikoptera se po sablonu zovu eskadrila, puk, divizija i korpus (npr. "11. vazduhoplovna eskadrila", "1. helikopterski puk"); kopnene jedinice i PVO zadrzavaju bataljon, brigadu, diviziju i armiju. Postojeci automatski nazivi se preimenuju pri pokretanju backenda.
+Nazivi avijacije (REQ-SW-513): formacije aviona i helikoptera se po sablonu zovu eskadrila, puk, divizija i armija (npr. "11. vazduhoplovna eskadrila", "1. helikopterski puk"); divizija i armija su uvijek vazduhoplovne, i kad su sastavljene od helikoptera (REQ-SW-1499, #1123); kopnene jedinice i PVO zadrzavaju bataljon, brigadu, diviziju i armiju. Postojeci automatski nazivi se preimenuju pri pokretanju backenda.
 
 Pretvaranje jedinice u holding (REQ-SW-514): broj ljudi svake nove jedinice je slobodan, samo zbir ne smije biti manji od broja ljudi izvorne jedinice; visak se regrutuje iz stanovnistva. Naoruzanje se dijeli kao i ranije, a ostatak ide u Rezervu.
 

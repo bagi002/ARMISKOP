@@ -31,4 +31,7 @@ function resolveModernizationGain(stack) {
   };
 }
 
-export { resolveModernizationCost, resolveModernizationGain };
+// Najviši nivo ili maksimum kategorije: modernizacija više ne pomaže, ostaje zamjena (REQ-SW-1500).
+const isAtModernizationEnd = (stack) => Number(stack.modernizationLevel ?? 0) >= 3 || resolveModernizationGain(stack)?.hasGain === false;
+
+export { isAtModernizationEnd, resolveModernizationCost, resolveModernizationGain };

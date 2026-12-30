@@ -2,12 +2,20 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { formatTemplateName, planArmyGroupNames, resolveLevelNoun } from '../../../shared/weapons/unitNamingPolicy.js';
 
-test('avijacija i helikopteri: eskadrila, puk, divizija, korpus (REQ-SW-513)', () => {
+test('avijacija i helikopteri: eskadrila, puk, divizija, armija (REQ-SW-513)', () => {
   assert.equal(formatTemplateName('11', 0, 'aviation'), '11. vazduhoplovna eskadrila');
   assert.equal(formatTemplateName('1', 1, 'aviation'), '1. vazduhoplovni puk');
-  assert.equal(formatTemplateName('2', 2, 'helicopter'), '2. helikopterska divizija');
-  assert.equal(formatTemplateName('3', 3, 'helicopter'), '3. helikopterski korpus');
+  assert.equal(formatTemplateName('1', 1, 'helicopter'), '1. helikopterski puk');
+  assert.equal(formatTemplateName('1', 1, 'air_mixed'), '1. mješoviti vazduhoplovni puk');
   assert.equal(resolveLevelNoun(0, 'aviation'), 'eskadrila');
+});
+
+test('vazduhoplovna divizija i armija ne navode rod (REQ-SW-1499, Issue #1123)', () => {
+  for (const type of ['aviation', 'helicopter', 'air_mixed']) {
+    assert.equal(formatTemplateName('2', 2, type), '2. vazduhoplovna divizija');
+    assert.equal(formatTemplateName('3', 3, type), '3. vazduhoplovna armija');
+  }
+  assert.equal(formatTemplateName('1', 2, 'air_defense'), '1. divizija PVO');
 });
 
 test('kopnene jedinice i PVO zadrzavaju bataljon, brigadu, diviziju i armiju', () => {
@@ -39,10 +47,15 @@ test('postojeci automatski nazivi avijacije se preimenuju, rucni ostaju', async 
     group_type TEXT, parent_group_id INTEGER, is_default INTEGER DEFAULT 0);`);
   await run(`INSERT INTO simulation_army_groups (id, name, name_is_auto) VALUES
     (1, '11. vazduhoplovni bataljon', 1), (2, '1. helikopterska brigada', 1),
-    (3, '2. vazduhoplovni bataljon', 0), (4, '11. oklopni bataljon', 1);`);
+    (3, '2. vazduhoplovni bataljon', 0), (4, '11. oklopni bataljon', 1),
+    (5, '1. helikopterska divizija', 1), (6, '2. mješovita vazduhoplovna divizija', 1), (7, '3. vazduhoplovna divizija', 1),
+    (8, '1. helikopterski korpus', 1), (9, '2. vazduhoplovni korpus', 1), (10, '3. mješoviti vazduhoplovni korpus', 1),
+    (11, '4. helikopterska armija', 1), (12, '4. helikopterska divizija', 0);`);
   const columns = await all('PRAGMA table_info(simulation_army_groups);');
   await ensureArmyGroupFormationColumns(run, columns);
   await ensureArmyGroupFormationColumns(run, await all('PRAGMA table_info(simulation_army_groups);'));
   const names = (await all('SELECT name FROM simulation_army_groups ORDER BY id;')).map((row) => row.name);
-  assert.deepEqual(names, ['11. vazduhoplovna eskadrila', '1. helikopterski puk', '2. vazduhoplovni bataljon', '11. oklopni bataljon']);
+  assert.deepEqual(names, ['11. vazduhoplovna eskadrila', '1. helikopterski puk', '2. vazduhoplovni bataljon', '11. oklopni bataljon',
+    '1. vazduhoplovna divizija', '2. vazduhoplovna divizija', '3. vazduhoplovna divizija',
+    '1. vazduhoplovna armija', '2. vazduhoplovna armija', '3. vazduhoplovna armija', '4. vazduhoplovna armija', '4. helikopterska divizija']);
 });

@@ -1,0 +1,45 @@
+import { isOutdated, isWorn } from './armyReviewUi.js';
+import { armyCategoryLabels } from './simulationArmyDetailsUi.js';
+import { isAtModernizationEnd } from './weaponModernizationCostUi.js';
+
+// Zastarjelo i pohabano naoružanje po kategorijama (REQ-SW-1500). Zastarjelo i pohabano se mogu preklopiti, pa je
+// „za obnovu“ broj komada sa bar jednim od ta dva; dio kojem modernizacija više ne pomaže traži zamjenu.
+const KEYS = ['quantity', 'outdated', 'worn', 'renewal', 'modernizable', 'deadEnd'];
+
+function withShares(row) {
+  const share = (value) => (row.quantity > 0 ? (value / row.quantity) * 100 : 0);
+  return { ...row, outdatedShare: share(row.outdated), wornShare: share(row.worn), renewalShare: share(row.renewal), deadEndShare: share(row.deadEnd) };
+}
+
+function buildWeaponWear(stacks = [], currentYear) {
+  const rows = new Map(armyCategoryLabels.map(({ value, label }) => [value, { value, label, ...Object.fromEntries(KEYS.map((key) => [key, 0])) }]));
+  const deadEnds = [];
+  for (const stack of stacks ?? []) {
+    const row = rows.get(stack.category);
+    const quantity = Number(stack.quantity) || 0;
+    if (!row || quantity <= 0) continue;
+    const old = isOutdated(stack, currentYear);
+    const worn = isWorn(stack);
+    row.quantity += quantity;
+    if (old) row.outdated += quantity;
+    if (worn) row.worn += quantity;
+    if (!old && !worn) continue;
+    row.renewal += quantity;
+    if (isAtModernizationEnd(stack)) {
+      row.deadEnd += quantity;
+      deadEnds.push(stack);
+    } else row.modernizable += quantity;
+  }
+  const list = [...rows.values()].filter(({ quantity }) => quantity > 0);
+  const total = Object.fromEntries(KEYS.map((key) => [key, list.reduce((sum, row) => sum + row[key], 0)]));
+  return { rows: list.map(withShares), total: withShares(total), deadEndIds: new Set(deadEnds.map(({ id }) => Number(id))) };
+}
+
+// Udio veći od nule nikad ne piše kao 0%, a nepotpun nikad kao 100%.
+function formatWearShare(share) {
+  if (share > 0 && share < 1) return '<1%';
+  if (share > 99 && share < 100) return '>99%';
+  return `${Math.round(share)}%`;
+}
+
+export { buildWeaponWear, formatWearShare };

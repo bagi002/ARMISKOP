@@ -1,11 +1,10 @@
-import { CONTRIBUTION_BASIS_LABEL } from '../../utils/memberRightsUi';
 import { useState } from 'react';
 import { INDEPENDENCE_VOTE_KIND, JOIN_VOTE_KIND, PASSAGE_TURNS, RIGHTS_ANSWER_KIND, SECESSION_SPLIT_BONUS_PERCENT, SPLIT_PERCENT } from '../../../../shared/confederation/index.js';
 import { OFFER_ANSWER_KIND } from '../../../../shared/diplomacy/index.js';
 import { MINISTER_RETIRED_KIND } from '../../../../shared/government/ministerRetirementPolicy.js';
 import { ministryAppointHref } from '../../utils/governmentDeskUi';
 import { GameButton } from '../ui';
-import DemandRuleOffer from './DemandRuleOffer';
+import RightsDemandActions from './RightsDemandActions';
 import RightsProposeActions from './RightsProposeActions';
 
 // Depese koje se samo procitaju (REQ-SW-664, REQ-SW-681). Penzija ministra nudi i imenovanje (REQ-SW-1368).
@@ -76,44 +75,9 @@ function IndependenceActions({ busy, onAnswer, deferButton }) {
   );
 }
 
-// Zahtjev republike (REQ-SW-614): Prihvati trazeni doprinos, Kontra sa drugim doprinosom ili Odbij.
-function RightsDemandActions({ decision, simulationId, busy, onAnswer, deferButton }) {
-  const requested = decision.payload?.contributionPercent ?? null;
-  const [counter, setCounter] = useState(null);
-  const counterValid = counter !== null && counter !== '' && Number(counter) >= 0 && Number(counter) <= 100;
-  const accept = () => onAnswer('confirm', requested === null ? {} : { contributionPercent: Number(requested) });
-  return (
-    <div className={`gov-decision-actions${counter !== null ? ' has-fields' : ''}`}>
-      {counter !== null ? (
-        <label className="gov-decision-field">
-          <span>Kontra: doprinos ({CONTRIBUTION_BASIS_LABEL})</span>
-          <input type="number" min={0} max={100} value={counter} disabled={busy} onChange={(event) => setCounter(event.target.value)} />
-        </label>
-      ) : null}
-      <div className="gov-decision-buttons">
-        {counter === null ? (
-          <>
-            <GameButton variant="primary" disabled={busy} onClick={accept}>Prihvati</GameButton>
-            {requested !== null ? <GameButton disabled={busy} onClick={() => setCounter(String(requested))}>Kontra</GameButton> : null}
-          </>
-        ) : (
-          <>
-            <GameButton variant="primary" disabled={busy || !counterValid} onClick={() => onAnswer('confirm', { contributionPercent: Number(counter) })}>Pošalji kontru</GameButton>
-            <GameButton variant="ghost" disabled={busy} onClick={() => setCounter(null)}>Nazad</GameButton>
-          </>
-        )}
-        <GameButton variant="ghost" disabled={busy} onClick={() => onAnswer('reject')}>Odbij</GameButton>
-        {deferButton}
-      </div>
-      {requested === null ? null : <DemandRuleOffer simulationId={simulationId ?? decision.simulationId} stateId={decision.stateId} disabled={busy}
-        readAnswers={() => [{ memberId: decision.payload.memberId, requested, answer: counter === null ? '' : 'counter', percent: counter }]} />}
-    </div>
-  );
-}
-
 // Akcije na jednoj odluci na cekanju (kartica odluke u Vladi i dosije depese, REQ-SW-624, REQ-SW-575).
 function PendingDecisionActions({
-  decision, busy, canEdit, onAnswer, onDefer = null, showDefer = false, simulationId = null, postFilled = undefined, onNavigate = undefined
+  decision, busy, canEdit, onAnswer, onDefer = null, showDefer = false, simulationId = null, rights = null, postFilled = undefined, onNavigate = undefined
 }) {
   if (!canEdit) return null;
   const deferButton = <DeferButton show={showDefer} busy={busy} onDefer={onDefer} />;
@@ -135,7 +99,7 @@ function PendingDecisionActions({
     );
   }
   if (decision.kind === 'confederation_rights_demand') {
-    return <RightsDemandActions decision={decision} simulationId={simulationId} busy={busy} onAnswer={onAnswer} deferButton={deferButton} />;
+    return <RightsDemandActions decision={decision} simulationId={simulationId} rights={rights} busy={busy} onAnswer={onAnswer} deferButton={deferButton} />;
   }
   if (decision.kind === 'confederation_rights_propose') {
     return <RightsProposeActions decision={decision} busy={busy} onAnswer={onAnswer} deferButton={deferButton} />;

@@ -29,10 +29,10 @@ function useJointDemand(simulationId, decisions) {
   const openRows = rows.filter((row) => !row.result || row.result.isOpen);
 
   const setAnswer = (row, patch) => setDraft((current) => ({
-    ...current, [row.id]: { answer: '', percent: String(row.requested ?? ''), ...current[row.id], ...patch }
+    ...current, [row.id]: { answer: '', percent: row.terms.initial.percent, ...current[row.id], ...patch }
   }));
   const fillAll = (answer) => setDraft((current) => ({
-    ...current, ...Object.fromEntries(openRows.map((row) => [row.id, { percent: String(row.requested ?? ''), ...current[row.id], answer }]))
+    ...current, ...Object.fromEntries(openRows.map((row) => [row.id, { percent: row.terms.initial.percent, ...current[row.id], answer }]))
   }));
 
   // Vraća brojeve odluka koje više ne čekaju kad je sve prošlo; kad nešto nije, red pokazuje grešku.

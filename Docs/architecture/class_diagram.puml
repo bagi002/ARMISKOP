@@ -10134,7 +10134,8 @@ AppointmentPlanner717 ..> CabinetCandidatePolicy717 : fallback pool
 
 ' REQ-SW-513: vazduhoplovni nazivi nivoa
 class UnitNamingPolicy513 <<module>> {
-  +AIR_LEVELS : eskadrila, puk, divizija, korpus
+  +AIR_LEVELS : eskadrila, puk, divizija, armija
+  -GENERIC_AIR_LEVEL : od divizije uvijek vazduhoplovna (REQ-SW-1499)
   +resolveLevelNoun(level, unitType)
   +formatTemplateName(number, level, unitType)
 }
@@ -17152,4 +17153,32 @@ BudgetUptakePolicy1498 ..> BudgetRequestPolicy856 : recommendedShares
 BudgetRequestPayloadService873 --> BudgetRequestCompliance876 : resolveRecommendationAnchor
 BudgetRequestRecordService878 --> BudgetRequestCompliance876 : procenat uživo
 RecommendationFulfilment1498 ..> confederationBudgetRequestUi1498
+
+' REQ-SW-1500 (Issue #1124)
+class ArmyWearUi1500 <<util>> {
+  +buildWeaponWear(stacks, currentYear) : {rows, total, deadEndIds}
+  +formatWearShare(share)
+}
+class ModernizationEnd1500 <<util>> {
+  +isAtModernizationEnd(stack) : nivo 3/3 ili maksimum kategorije
+}
+class WeaponWearLedger1500 <<component>> {
+  wear, onOpenCategory
+}
+WeaponWearLedger1500 ..> ArmyWearUi1500
+ArmyWearUi1500 ..> ModernizationEnd1500
+
+' REQ-SW-1501 (Issue #1125)
+class DemandCounterUi1501 <<util>> {
+  +buildCounterTerms(payload, rights) : {keys, requested, current, initial}
+  +readCounter(terms, draft) : {extras {contributionPercent, rules}, error}
+}
+class RightsExpansionPolicy1501 <<shared>> {
+  +expandsRights(before, after)
+}
+class RightsDemandActions1501 <<component>>
+class DemandCounterFields1501 <<component>>
+RightsDemandActions1501 --> DemandCounterFields1501
+RightsDemandActions1501 ..> DemandCounterUi1501
+DemandCounterUi1501 ..> RightsExpansionPolicy1501
 @enduml

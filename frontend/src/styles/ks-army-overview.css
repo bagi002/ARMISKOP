@@ -120,9 +120,10 @@
 .ks-army-cost-details small { font-size: calc(14px * var(--ks-slovo)); }
 
 /* Udjeli i broj tipova po kategoriji u Naoružanju cijele vojske. */
-.ks-army-category-ledger .ui-table th { white-space: normal; }
-.ks-army-category-ledger .ui-table tfoot :is(th, td) { padding: 5px 8px; border-top: 1px solid var(--ks-ivica); font-weight: 700; }
-.ks-army-category-ledger .ui-table tfoot td { text-align: right; font-variant-numeric: tabular-nums; }
+:is(.ks-army-category-ledger, .ks-army-wear-ledger) .ui-table th { white-space: normal; }
+:is(.ks-army-category-ledger, .ks-army-wear-ledger) .ui-table tfoot :is(th, td) { padding: 5px 8px; border-top: 1px solid var(--ks-ivica); font-weight: 700; }
+:is(.ks-army-category-ledger, .ks-army-wear-ledger) .ui-table tfoot td { text-align: right; font-variant-numeric: tabular-nums; }
+.ks-army-wear-ledger > p { margin: 0 0 6px; }
 .ks-army-missing small { margin-inline-start: 6px; color: var(--ks-tih); }
 .ks-army-none { color: var(--ks-tih); }
 
