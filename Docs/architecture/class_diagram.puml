@@ -17167,4 +17167,18 @@ class WeaponWearLedger1500 <<component>> {
 }
 WeaponWearLedger1500 ..> ArmyWearUi1500
 ArmyWearUi1500 ..> ModernizationEnd1500
+
+' REQ-SW-1501 (Issue #1125)
+class DemandCounterUi1501 <<util>> {
+  +buildCounterTerms(payload, rights) : {keys, requested, current, initial}
+  +readCounter(terms, draft) : {extras {contributionPercent, rules}, error}
+}
+class RightsExpansionPolicy1501 <<shared>> {
+  +expandsRights(before, after)
+}
+class RightsDemandActions1501 <<component>>
+class DemandCounterFields1501 <<component>>
+RightsDemandActions1501 --> DemandCounterFields1501
+RightsDemandActions1501 ..> DemandCounterUi1501
+DemandCounterUi1501 ..> RightsExpansionPolicy1501
 @enduml

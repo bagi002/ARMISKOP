@@ -1,8 +1,10 @@
 import { RELATION_DELTAS } from '../../../shared/diplomacy/relationPolicy.js';
+import { expandsRights } from '../../../shared/confederation/rightsExpansionPolicy.js';
 import { compareMemberDemand } from './confederationDeskUi.js';
+import { buildCounterTerms, isPercentValid, readCounter } from './demandCounterUi.js';
 
 // Zajednička odluka o zahtjevima republika (REQ-SW-1410): redovi uporedne tabele, nacrt odgovora i ukupna posljedica.
-// draft: { [decisionId]: { answer: '' | 'confirm' | 'counter' | 'reject' | 'defer', percent: string } }.
+// draft: { [decisionId]: { answer: '' | 'confirm' | 'counter' | 'reject' | 'defer', percent, ...izmijenjena polja kontraponude } }.
 const ANSWER_LABELS = Object.freeze({
   '': 'Ostavi otvoreno', confirm: 'Prihvati', counter: 'Kontraponuda', reject: 'Odbij', defer: 'Čekaj sljedeći potez'
 });
@@ -17,6 +19,7 @@ function demandRow(decision, details) {
     .filter((row) => !rights || row.current !== row.requested);
   return {
     id: Number(decision.id), memberId: Number(payload.memberId), name: payload.memberName ?? `Republika #${payload.memberId}`, current, requested,
+    terms: buildCounterTerms(payload, rights),
     rights: changes.map((row) => `${row.label}: ${row.requested}`),
     relation: details?.relation ?? null, grossIncome: details?.grossIncome ?? null, expiresTurn: decision.expiresTurn
   };
@@ -42,8 +45,8 @@ function describeJointTitle(rows) {
   return isSame ? `Republike traže doprinos ${first.requested}%` : `Zahtjevi republika: ${rows.length}`;
 }
 
-const isPercentValid = (value) => value !== '' && value !== undefined && Number.isInteger(Number(value)) && Number(value) >= 0 && Number(value) <= 100;
-const isAnswerReady = (entry) => Boolean(entry?.answer) && (entry.answer !== 'counter' || isPercentValid(entry.percent));
+const counterError = (row, entry) => (entry?.answer === 'counter' ? readCounter(row.terms, entry).error : '');
+const isAnswerReady = (row, entry) => Boolean(entry?.answer) && !counterError(row, entry);
 
 // Doprinos poslije odgovora; null kad se ne mijenja ili nije poznat.
 function resolvePercent(row, answer, percent) {
@@ -57,18 +60,21 @@ function incomeChange(row, answer, percent) {
 }
 
 // Isto pravilo kao na serveru: ustupak popravlja odnos samo kad daje pravo ili smanjuje doprinos.
-function relationChange(row, answer, percent) {
+function relationChange(row, answer, entry = {}) {
   if (answer === 'reject') return RELATION_DELTAS.rightsDemandRejected;
   if (answer !== 'confirm' && answer !== 'counter') return 0;
-  const next = resolvePercent(row, answer, percent);
-  return row.rights.length || (next !== null && (row.current === null || next < row.current)) ? RELATION_DELTAS.rightsDemandAccepted : 0;
+  const next = resolvePercent(row, answer, entry.percent);
+  const rules = answer === 'counter' ? readCounter(row.terms, entry).extras?.rules : row.terms.asked;
+  const current = row.terms.rights;
+  const givesRights = Boolean(rules) && (!current || expandsRights(current, { ...current, ...rules }));
+  return givesRights || (next !== null && (row.current === null || next < row.current)) ? RELATION_DELTAS.rightsDemandAccepted : 0;
 }
 
 function summarizeAnswers(rows, draft) {
   const answered = rows.filter((row) => draft[row.id]?.answer);
   return {
-    ready: answered.filter((row) => isAnswerReady(draft[row.id])).length,
-    invalid: answered.filter((row) => !isAnswerReady(draft[row.id])).length,
+    ready: answered.filter((row) => isAnswerReady(row, draft[row.id])).length,
+    invalid: answered.filter((row) => !isAnswerReady(row, draft[row.id])).length,
     open: rows.length - answered.length,
     unhappy: answered.filter((row) => draft[row.id].answer === 'reject').length,
     income: answered.reduce((sum, row) => sum + incomeChange(row, draft[row.id].answer, draft[row.id].percent), 0)
@@ -76,14 +82,14 @@ function summarizeAnswers(rows, draft) {
 }
 
 function buildAnswerPayload(rows, draft) {
-  return rows.filter((row) => isAnswerReady(draft[row.id])).map((row) => {
-    const { answer, percent } = draft[row.id];
+  return rows.filter((row) => isAnswerReady(row, draft[row.id])).map((row) => {
+    const { answer } = draft[row.id];
     return answer === 'counter'
-      ? { decisionId: row.id, answer: 'confirm', contributionPercent: Number(percent) }
+      ? { decisionId: row.id, answer: 'confirm', ...readCounter(row.terms, draft[row.id]).extras }
       : { decisionId: row.id, answer };
   });
 }
 
-const answerOptions = (row) => Object.entries(ANSWER_LABELS).filter(([key]) => key !== 'counter' || row.requested !== null);
+const answerOptions = () => Object.entries(ANSWER_LABELS);
 
-export { ANSWER_LABELS, answerOptions, buildAnswerPayload, buildDemandRows, describeJointTitle, incomeChange, isAnswerReady, relationChange, summarizeAnswers };
+export { ANSWER_LABELS, answerOptions, buildAnswerPayload, buildDemandRows, counterError, describeJointTitle, incomeChange, isAnswerReady, relationChange, summarizeAnswers };

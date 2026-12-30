@@ -21580,3 +21580,16 @@
     u rečenici iznad nje, a u spisku naoružanja takav tip nosi oznaku „za zamjenu“. Klik na red otvara kategoriju.
     „Pokaži za obnovu“ na Pregledu otvara tabelu zajedno sa spiskom, a napomena na Pregledu kaže koliko se serija više ne može
     modernizovati. Radnja „Modernizuj“ se ne nudi za naoružanje na maksimumu kategorije.
+
+- id: REQ-SW-1501
+  name: Kontraponuda na zahtjev republike mijenja sve tražene uslove
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #1125. Dopuna REQ-SW-614 i REQ-SW-1410. Kontraponuda premijera KF, u zajedničkoj tabeli, na pojedinačnoj depeši i u
+    pregledu članica, ima doprinos i polje za svako pravo koje republika traži: članstvo u UN, vojsku i limit vojnika, teško
+    naoružanje po tipu, univerzitete i spoljne poslove. Polja su unaprijed popunjena traženim vrijednostima, a prava koja
+    republika ne traži se ne nude i ne mijenjaju. Kontraponuda postoji i kad se traže samo prava, pa se umjesto prava može
+    ponuditi manji doprinos. Uz ponudu stoji promjena odnosa i prihoda. Ponuda koja republici ne daje ništa i neispravan broj
+    ne mogu da se pošalju, uz napisan razlog. `POST government/rights-demands/answers` prima `rules` po odgovoru; stav članice
+    se tim putem ne mijenja.

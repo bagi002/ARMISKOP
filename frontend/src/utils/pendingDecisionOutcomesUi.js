@@ -46,9 +46,7 @@ function buildRightsDemandOutcomes(decision) {
     comparison,
     accept: { title: 'Ako prihvatiš', pros: acceptPros, cons: acceptCons },
     reject: { title: 'Ako odbiješ', pros: rejectPros, cons: rejectCons },
-    counterNote: hasContribution
-      ? `Kontra: sam biraš procenat doprinosa (npr. između ${hasCurrent ? `${current}%` : 'važećeg'} i ${requested}%) kao kompromis za budžet i odnos.`
-      : null
+    counterNote: `Kontra: sam biraš ${hasContribution ? `doprinos (npr. između ${hasCurrent ? `${current}%` : 'važećeg'} i ${requested}%)` : 'doprinos'}${rulesText ? ' i svako traženo pravo posebno' : ''} kao kompromis za budžet i odnos.`
   };
 }
 

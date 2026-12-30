@@ -9197,4 +9197,16 @@ Player1500 -> Weapons1500 : Pregled → „Pokaži za obnovu“
 Weapons1500 -> Wear1500 : buildWeaponWear(weaponStacks, godina)
 Wear1500 --> Weapons1500 : udjeli po kategoriji i tipovi bez modernizacije
 Weapons1500 --> Player1500 : otvorena tabela i oznaka „za zamjenu“ u spisku
+
+== REQ-SW-1501: kontraponuda na zahtjev republike ==
+actor "Premijer KF" as Player1501
+participant "DemandCounterFields" as Fields1501
+participant "rightsDemandGroupService" as Group1501
+participant "pendingDecisionService" as Decision1501
+Player1501 -> Fields1501 : Kontraponuda: doprinos i tražena prava
+Fields1501 -> Group1501 : POST rights-demands/answers {contributionPercent, rules}
+Group1501 -> Group1501 : readCounterRules (samo prava, bez stava)
+Group1501 -> Decision1501 : answerPendingDecision(confirm, extras)
+Decision1501 -> Decision1501 : applyRightsDemandCounter → pravila članice i odnos
+Decision1501 --> Player1501 : ishod uz republiku
 @enduml

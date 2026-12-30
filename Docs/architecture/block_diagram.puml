@@ -5241,4 +5241,11 @@ RecCard880 --> Fulfilment1498
 component "armyWearUi\n(udjeli po kategoriji, dio bez modernizacije)" as Wear1500
 component "WeaponWearLedger.jsx\n(tabela u Naoružanju cijele vojske)" as WearLedger1500
 WearLedger1500 --> Wear1500
+
+' REQ-SW-1501: kontraponuda sa svim traženim uslovima (#1125)
+component "demandCounterUi\n(polja, provjera i tijelo kontraponude)" as Counter1501
+component "DemandCounterFields.jsx\n(doprinos i tražena prava)" as CounterFields1501
+component "rightsExpansionPolicy\n(shared: da li ponuda daje više prava)" as Expansion1501
+CounterFields1501 --> Counter1501
+Counter1501 --> Expansion1501
 @enduml
