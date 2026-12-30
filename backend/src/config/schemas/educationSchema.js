@@ -24,6 +24,11 @@ async function ensureEducationSchema(run, all) {
     // Konfederacija koja je platila gradnju (REQ-SW-737); NULL = odrzavanje placa vlasnik grada (i svi stari univerziteti).
     await run('ALTER TABLE simulation_universities ADD COLUMN upkeep_payer_state_id INTEGER REFERENCES simulation_states(id) ON DELETE SET NULL;');
   }
+  if (!universityColumns.some((column) => column.name === 'guidance_weights')) {
+    // Usmjerenje koje je igrac KF zadao univerzitetu clanice i KF koja ga je zadala (REQ-SW-1505); NULL = racuna se iz potreba fabrika.
+    await run('ALTER TABLE simulation_universities ADD COLUMN guidance_weights TEXT;');
+    await run('ALTER TABLE simulation_universities ADD COLUMN guidance_state_id INTEGER REFERENCES simulation_states(id) ON DELETE SET NULL;');
+  }
 
   await run(`
     CREATE TABLE IF NOT EXISTS simulation_engineers (

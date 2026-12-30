@@ -4,7 +4,8 @@ import {
   UNIVERSITY_CONTROL_LABELS,
   UNIVERSITY_CONTROL_ORDER,
   clampToGuidance,
-  describeUniversityControl
+  describeUniversityControl,
+  guidanceForUniversity
 } from '../../../shared/confederation/universityControlPolicy.js';
 import { FOREIGN_AUTONOMY_LABELS, FOREIGN_AUTONOMY_ORDER } from '../../../shared/confederation/foreignAutonomyPolicy.js';
 
@@ -26,6 +27,23 @@ function fitToGuidance(weights, guidance) {
   return guidance?.target ? clampToGuidance(weights, guidance.target, guidance.tolerance) : weights;
 }
 
+// Zajednička smjernica izabranih univerziteta (REQ-SW-1505): kad im KF nije zadala istu, `isMixed` je true i nema
+// zajedničkog opsega, pa server svaki univerzitet svodi u njegov.
+function sharedGuidance(guidance, universityIds) {
+  if (!guidance?.target) return { guidance: null, isMixed: false };
+  const [first, ...rest] = universityIds.map((id) => guidanceForUniversity(guidance, id));
+  if (!first) return { guidance, isMixed: false };
+  const isMixed = rest.some(({ target }) => Object.keys(first.target).some((key) => target[key] !== first.target[key]));
+  return { guidance: isMixed ? null : first, isMixed };
+}
+
+// Šta za članicu znači usmjerenje koje KF čuva pod smjernicama (REQ-SW-1505).
+function describeOwnGuidance(isMinisterSteering) {
+  return isMinisterSteering
+    ? `Smjernice sada određuje ministar obrazovanja konfederacije prema potrebama fabrika, a republika smije odstupiti najviše ${GUIDED_WEIGHT_TOLERANCE} po vještini. Da važe tvoje, isključi mu usmjerenje univerziteta u Vladi.`
+    : `Usmjerenje koje ovdje sačuvaš je smjernica za republiku: ona ga sama prilagođava, ali smije odstupiti najviše ${GUIDED_WEIGHT_TOLERANCE} po vještini.`;
+}
+
 // control = null kada grad nije u republici konfederacije; asConfederation = grad otvoren kao KF.
 // guidance = smjernice KF (samo pod "guided"); editor republike tada ogranicava klizace.
 function resolveUniversityFocusLock(control, asConfederation = false, guidance = null) {
@@ -39,8 +57,8 @@ function resolveUniversityFocusLock(control, asConfederation = false, guidance =
   }
   if (control === UNIVERSITY_CONTROL.GUIDED) {
     return {
-      locked: false, tone, label, guidance: asConfederation ? null : guidance,
-      note: `Republika sama usmjerava univerzitete, ali konfederacija zadaje smjernice: svaka težina smije odstupati najviše ${GUIDED_WEIGHT_TOLERANCE} od smjernica KF, klizači dozvoljavaju samo taj opseg, a smjernice KF se mijenjaju sa potrebama fabrika.`
+      locked: false, tone, label, guidance: asConfederation ? null : guidance, reference: asConfederation ? guidance : null,
+      note: asConfederation ? describeOwnGuidance(Boolean(guidance?.isMinisterSteering)) : `Republika sama usmjerava univerzitete, ali konfederacija zadaje smjernice: svaka težina smije odstupati najviše ${GUIDED_WEIGHT_TOLERANCE} od smjernica KF, klizači dozvoljavaju samo taj opseg, a dok ih KF ne zada ručno, smjernice se mijenjaju sa potrebama fabrika.`
     };
   }
   return {
@@ -49,4 +67,13 @@ function resolveUniversityFocusLock(control, asConfederation = false, guidance =
   };
 }
 
-export { FOREIGN_AUTONOMY_OPTIONS, UNIVERSITY_CONTROL_OPTIONS, fitToGuidance, resolveGuidanceBounds, resolveUniversityFocusLock };
+export {
+  FOREIGN_AUTONOMY_OPTIONS,
+  UNIVERSITY_CONTROL_OPTIONS,
+  describeOwnGuidance,
+  fitToGuidance,
+  guidanceForUniversity,
+  resolveGuidanceBounds,
+  resolveUniversityFocusLock,
+  sharedGuidance
+};

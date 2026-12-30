@@ -23,6 +23,7 @@ import { normalizeUniversityBuild, normalizeUniversityUpdate, normalizeUniversit
 import { budgetShortageMessage } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { resolveInvestmentPayer } from '../confederationInvestmentPayer.js';
 import { UNIVERSITY_CONTROL, resolveUniversityControl } from '../../../../shared/confederation/universityControlPolicy.js';
+import { saveUniversityGuidance } from '../../repositories/education/educationFocusRepository.js';
 import { findMemberRules } from '../../repositories/confederation/confederationRulesRepository.js';
 
 async function chargeState(stateId, amount, actionLabel) {
@@ -71,21 +72,25 @@ function investCityUniversity(simulationId, cityId, universityId, payload) {
 }
 
 // Konfederacija (payer=confederation) mijenja univerzitet članice, ali ne usmjerenje autonomnih univerziteta (REQ-SW-1322).
-async function assertConfederationMayFocus(simulationId, city, payload) {
-  if (payload?.payer !== 'confederation') return;
-  await resolveInvestmentPayer(simulationId, city, payload);
-  if (payload.skillWeights === undefined) return;
-  const rules = await findMemberRules(simulationId, city.stateId);
-  if (resolveUniversityControl(rules) === UNIVERSITY_CONTROL.AUTONOMOUS) {
+// Vraca ID konfederacije kad clanici pod smjernicama zadaje usmjerenje: to je njena smjernica za taj univerzitet (REQ-SW-1505).
+async function resolveFocusingConfederation(simulationId, city, payload) {
+  if (payload?.payer !== 'confederation') return null;
+  const confederationId = await resolveInvestmentPayer(simulationId, city, payload);
+  if (payload.skillWeights === undefined) return null;
+  const control = resolveUniversityControl(await findMemberRules(simulationId, city.stateId));
+  if (control === UNIVERSITY_CONTROL.AUTONOMOUS) {
     throw conflictError('Univerziteti republike su autonomni: konfederacija ne mijenja njihovo usmjerenje.', 'university_autonomous');
   }
+  return control === UNIVERSITY_CONTROL.GUIDED ? confederationId : null;
 }
 
 function updateCityUniversity(simulationId, cityId, universityId, payload) {
   return runUniversityAction(simulationId, cityId, async (simulation, city) => {
     const university = await loadUniversityOrThrow(city, universityId);
-    await assertConfederationMayFocus(simulation.id, city, payload);
-    await updateUniversityDetails(university.id, normalizeUniversityUpdate(payload, university));
+    const confederationId = await resolveFocusingConfederation(simulation.id, city, payload);
+    const details = normalizeUniversityUpdate(payload, university);
+    await updateUniversityDetails(university.id, details);
+    if (confederationId) await saveUniversityGuidance(university.id, confederationId, details.skillWeights);
   });
 }
 

@@ -2,7 +2,7 @@ import { resolveNeededSkillWeights, resolveRationalizationFactor } from '../../.
 import { GUIDED_WEIGHT_TOLERANCE, UNIVERSITY_CONTROL, resolveUniversityControl } from '../../../../shared/confederation/universityControlPolicy.js';
 import { loadGovernmentWorkStateIds } from '../../repositories/confederationMembershipRepository.js';
 import { findMemberRules } from '../../repositories/confederation/confederationRulesRepository.js';
-import { countStateFactories, loadStateSkillLevels } from '../../repositories/education/educationFocusRepository.js';
+import { countStateFactories, loadStateSkillLevels, loadUniversityGuidanceTargets } from '../../repositories/education/educationFocusRepository.js';
 import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
 import { loadStateLaborMarket } from '../government/ministryPlannerInput.js';
 
@@ -18,13 +18,15 @@ async function resolveEducationTarget(simulationId, stateId, params) {
 }
 
 // Smjernice KF za univerzitete republike pod "guided" (REQ-SW-814, #252): trenutni cilj ministra obrazovanja KF
-// i dozvoljeno odstupanje; null za drzavu van KF i za druge nivoe upravljanja.
+// i dozvoljeno odstupanje; null za drzavu van KF i za druge nivoe upravljanja. Kad ministar KF ne usmjerava sam,
+// `targets` nosi smjernice koje je igrac KF zadao pojedinim univerzitetima (REQ-SW-1505).
 async function loadUniversityGuidance(simulationId, memberStateId) {
   const rules = await findMemberRules(simulationId, memberStateId);
   if (!rules || resolveUniversityControl(rules) !== UNIVERSITY_CONTROL.GUIDED) return null;
-  const { params } = await loadMandateOptionState(rules.confederationStateId, 'education.focus');
+  const { params, enabled } = await loadMandateOptionState(rules.confederationStateId, 'education.focus');
   const { target } = await resolveEducationTarget(simulationId, rules.confederationStateId, params);
-  return { target, tolerance: GUIDED_WEIGHT_TOLERANCE };
+  const targets = enabled ? {} : await loadUniversityGuidanceTargets(simulationId, memberStateId, rules.confederationStateId);
+  return { target, tolerance: GUIDED_WEIGHT_TOLERANCE, targets, isMinisterSteering: Boolean(enabled) };
 }
 
 export { loadUniversityGuidance, resolveEducationTarget };

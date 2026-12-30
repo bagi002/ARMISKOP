@@ -65,6 +65,18 @@ function clampToGuidance(current, target, tolerance = GUIDED_WEIGHT_TOLERANCE) {
   }));
 }
 
+// Je li svaka tezina u dozvoljenom opsegu smjernice (REQ-SW-1505).
+function isWithinGuidance(current, target, tolerance = GUIDED_WEIGHT_TOLERANCE) {
+  const allowed = clampToGuidance(current, target, tolerance);
+  return Object.keys(target).every((key) => Number(current?.[key] ?? 0) === allowed[key]);
+}
+
+// Smjernica koja vazi za jedan univerzitet: ona koju je igrac KF zadao bas njemu, inace zajednicki cilj KF (REQ-SW-1505).
+function guidanceForUniversity(guidance, universityId) {
+  if (!guidance) return null;
+  return { target: guidance.targets?.[universityId] ?? guidance.target, tolerance: guidance.tolerance };
+}
+
 // Sta KF radi sa univerzitetom republike, prema pravilu republike; null = ne dira ga.
 function resolveConfederationUniversityWeights(control, current, target) {
   if (control === UNIVERSITY_CONTROL.AUTONOMOUS) return null;
@@ -87,7 +99,9 @@ export {
   clampToGuidance,
   describeUniversityControl,
   grantUniversityControl,
+  guidanceForUniversity,
   isUniversityControl,
+  isWithinGuidance,
   memberSteersUniversities,
   nextUniversityControl,
   normalizeUniversityControl,

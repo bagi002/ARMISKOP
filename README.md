@@ -2278,6 +2278,9 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   ustupa najvise jedan stepen po pregovoru. Kartica **Univerziteti** grada republike prikazuje vazeci nivo.
 - Pod **Smjernicama KF** editor usmjerenja sam ogranicava svaki klizac na cilj KF +-3 i uz vjestinu pokazuje
   "KF cilj · min-max"; brza usmjerenja se svode u taj opseg (REQ-SW-814, #252).
+- Isti opseg važi i za AI republike: njihov ministar bira sam, ali najviše 3 od smjernice. Usmjerenje koje igrač KF sačuva
+  univerzitetu članice postaje smjernica za taj univerzitet; dok je ministru obrazovanja KF uključeno usmjerenje, smjernice
+  određuje on (REQ-SW-1505, #1133).
 
 ### Promjena boje drzave na mapi (REQ-SW-743)
 - Scenario mape (`colorSchedule`) moze mijenjati boju drzave od neke godine i/ili posle dogadjaja (isti uslovi kao
