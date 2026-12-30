@@ -19843,12 +19843,13 @@
   status: In Review
   refines: REQ-013
   description: >
-    Issue-i #951, #892 i #1019. Dopuna REQ-SW-1361. Raspored prvo otvara Stablo: vojska i Rezerva na vrhu, ispod njih vidovi,
+    Issue-i #951, #892, #1019 i #1130. Dopuna REQ-SW-1361. Raspored prvo otvara Stablo: vojska i Rezerva na vrhu, ispod njih vidovi,
     formacije i jedinice, složene ispod svoje formacije. Stara adresa šeme (`?layout=chart`) vodi na Stablo. Prekidač
     vida prikazuje cijelu vojsku, samo Kopnenu vojsku ili samo RV i PVO; pretraga i filteri iznad stabla ističu pogotke.
     Kartica nosi samo simbol, naziv, popunu, broj jedinica formacije i oznaku kada nešto traži pažnju (u bici, slaba
     popuna, prazna formacija, istrošena oprema, na putu, 120 km ili više od formacije). Rezervni sastav pokazuje katanac
-    na simbolu. Svi ostali brojevi (naoružanje, manjak, poeni, ljudi, grad, udaljenost, raspon, elitnost i kategorije sa
+    na simbolu. Riječ iz naziva po šablonu ostaje cijela i u najužoj kartici, i sa uvećanim slovima.
+    Svi ostali brojevi (naoružanje, manjak, poeni, ljudi, grad, udaljenost, raspon, elitnost i kategorije sa
     naručenim) su u okviru koji se otvara kada pokazivač zastane na kartici, a pritisak na karticu ga zatvara.
     Hijerarhija se mijenja u samom stablu. Prevlačenje kartice, ili cijelog izbora, na formaciju ga premješta; cijeli
     stupac formacije je cilj. Kartica vojske prima na vrh vojske, a mjesto „+“ pravi novu formaciju od prevučenih ili

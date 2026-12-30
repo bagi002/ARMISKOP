@@ -214,7 +214,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Stablo vojske** (REQ-SW-1370): Vojska → Raspored otvara organizaciju cijele vojske, ili samo Kopnene vojske odnosno
   RV i PVO. Karticu prevuci na drugu formaciju da je premjestiš, na karticu vojske za vrh, ili na „+“ za novu formaciju.
   Klik bira, Ctrl dodaje, Shift bira niz, dvoklik otvara naoružanje, a svi brojevi se vide kada pokazivač zastane na
-  kartici. „Cijeli ekran“ otvara stablo preko cijele igre, sa radnjama za izbor na dnu; Esc ga vraća.
+  kartici. Riječi u nazivu se ne lome ni u najužoj kartici. „Cijeli ekran“ otvara stablo preko cijele igre, sa radnjama za izbor na dnu; Esc ga vraća.
 - **Ploča rasporeda** (REQ-SW-1417): Stablo, Karta i Spisak imaju isti izbor, pretragu i vid vojske. Desno je uvijek jedna
   ploča: bez izbora kaže šta se može, a uz izbor nudi brze radnje. Uz Stablo i Spisak (REQ-SW-1469) to su
   Premjesti, Nova formacija, U rezervni sastav ili Aktiviraj, Popuni, Modernizuj i Izmijeni. Na Karti (REQ-SW-1470) prvo stoje

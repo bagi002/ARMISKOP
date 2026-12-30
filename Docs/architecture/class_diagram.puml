@@ -15379,7 +15379,7 @@ class ArmyTree951 <<React>> {
 }
 class ArmyTreeBranch951 <<React>>
 class ArmyTreeCard951 <<React>> {
-  +simbol, naziv, popuna, najviše jedna oznaka
+  +simbol, naziv (riječi se ne lome, #1130), popuna, najviše jedna oznaka
 }
 class ArmyTreeHover951 <<React>> {
   +svi brojevi kartice; resolvePlace(box, screen)
