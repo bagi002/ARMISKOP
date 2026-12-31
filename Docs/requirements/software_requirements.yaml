@@ -21577,7 +21577,7 @@
   refines: REQ-013
   description: >
     Issue #1124. Dopuna REQ-SW-626, REQ-SW-1431 i REQ-SW-1495. Za svaku kategoriju naoružanja računa se koliko je komada zastarjelo
-    (najmanje 20 godina od kupovine, bez modernizacije), koliko pohabano (stanje ispod 70%) i koliko je ukupno za obnovu, gdje se
+    (REQ-SW-1511), koliko pohabano (stanje ispod 70%) i koliko je ukupno za obnovu, gdje se
     komad koji je oboje broji jednom. Dio za obnovu koji se ne može modernizovati, jer je na nivou 3/3 ili na maksimumu kategorije,
     ide samo u zamjenu i posebno je istaknut, a u spisku naoružanja takav tip nosi oznaku „za zamjenu“. Gdje se to vidi određuju
     REQ-SW-1502 (Pregled) i REQ-SW-1503 (Naoružanje). Radnja „Modernizuj“ se ne nudi za naoružanje na maksimumu kategorije.
@@ -21645,7 +21645,7 @@
     Issue #1136. Dopuna REQ-SW-1502. Dio „Stanje naoružanja“ na Pregledu vojske je tabela sa jednim redom za svaku kategoriju koju
     vojska ima, i za onu kojoj je sve u redu. Svaki red ima traku i pet kolona sa procentom i brojem komada: u redu, pohabano,
     zastarjelo, za modernizaciju i za zamjenu. U redu, za modernizaciju i za zamjenu zajedno daju 100% i dijelovi su trake.
-    Pohabano (stanje ispod 70%) i zastarjelo (najmanje 20 godina bez modernizacije) su razlog obnove i mogu se preklopiti. Za
+    Pohabano (stanje ispod 70%) i zastarjelo (REQ-SW-1511) su razlog obnove i mogu se preklopiti. Za
     modernizaciju je oprema za obnovu koju modernizacija još popravlja, a za zamjenu ona kojoj više ne pomaže. Prva je kategorija
     sa najvećim procentom za obnovu. Ploča „Šta mi fali“ na 1920 × 1080 nema skrol ni kad manjak ima svih sedam kategorija, i sa
     uvećanim slovima; zato su redovi manjka niži kad ih je više od četiri.
@@ -21697,3 +21697,15 @@
     i nestaje iz Vlade, ladice depeša i spiska „Za ovaj potez“, bez klika na „Pročitano“. Važi za svako
     imenovanje: ručno, kroz rekonstrukciju ili od strane vlade. Među skorašnjim odlukama ostaje zapis ko je imenovan. Zatvara se
     samo depeša te funkcije u toj državi. Dok je mjesto prazno, depeša se i dalje može zatvoriti dugmetom „Pročitano“.
+
+- id: REQ-SW-1511
+  name: Zastarjelo naoružanje se mjeri prema ponudi na tržištu
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1143. Dopuna REQ-SW-1500, REQ-SW-1503 i REQ-SW-1506. Komad naoružanja je zastario kada njegovi trenutni poeni padnu ispod
+    60% prosjeka poena svih ponuda iste kategorije koje su sada na tržištu. Godina kupovine i nivo modernizacije više ne odlučuju
+    sami: modernizacija komad vraća u red samo ako mu podigne poene iznad granice, a jače ponude vremenom podižu granicu. Povučeni i
+    rasprodati proizvodi ne ulaze u prosjek. Kategorija bez ponude nema poređenja, pa u njoj ništa nije zastarjelo. Prosjek po
+    kategoriji računa server i šalje ga uz vojsku (`marketPoints`), pa Pregled i Naoružanje koriste isti broj. Oblačić reda
+    pokazuje granicu u poenima po komadu. Pravilo generala za povlačenje iz Rezerve (`obsoletePercent`) ostaje zasebno.

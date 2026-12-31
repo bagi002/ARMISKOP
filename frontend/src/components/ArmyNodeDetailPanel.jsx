@@ -16,9 +16,9 @@ import { formatWeaponStat } from '../utils/procurementUi';
 
 // Naoruzanje izabranog cvora: sazeto zaglavlje sa plocicama kategorija, pretraga i tabela; klik na red
 // otvara bocni panel, a brze akcije su u samom redu (REQ-SW-036, REQ-SW-271, REQ-SW-483, REQ-SW-484).
-function ArmyNodeDetailPanel({ army, currentYear, resolveOrderLink, wornFilter = null, onWornChange, missingNode, commandCenter, groupNameById, requestedCategory, reserveGroupId, isSaving = false, stackDrag = null, onCategoryChange, nodeActions, stackActions, incomingByNode }) {
+function ArmyNodeDetailPanel({ army, resolveOrderLink, wornFilter = null, onWornChange, missingNode, commandCenter, groupNameById, requestedCategory, reserveGroupId, isSaving = false, stackDrag = null, onCategoryChange, nodeActions, stackActions, incomingByNode }) {
   const { detailStacks, selectedNode } = commandCenter;
-  const renewal = useNodeWear(commandCenter.nodeStacks, currentYear, wornFilter);
+  const renewal = useNodeWear(commandCenter.nodeStacks, army.marketPoints, wornFilter);
   const tableView = useArmyStackTableView(detailStacks, selectedNode.id, requestedCategory, renewal.isActive ? renewal.ids : null);
   const renewalCount = filterRenewalStacks(detailStacks, renewal.ids).length;
   const [showSpecs, setShowSpecs] = useState(false);
@@ -71,7 +71,7 @@ function ArmyNodeDetailPanel({ army, currentYear, resolveOrderLink, wornFilter =
           onChange={(event) => tableView.setSearchTerm(event.target.value)}
         />
         {renewalCount > 0 || renewal.isActive ? (
-          <GameButton size="small" variant={renewal.isActive ? 'secondary' : 'ghost'} aria-pressed={renewal.isActive} title="Stanje ispod 70% ili najmanje 20 godina bez modernizacije"
+          <GameButton size="small" variant={renewal.isActive ? 'secondary' : 'ghost'} aria-pressed={renewal.isActive} title="Stanje ispod 70% ili poeni ispod 60% prosjeka ponude na tržištu"
             onClick={() => onWornChange(!renewal.isActive)}>Za obnovu{renewal.category ? `: ${renewal.category.label}` : ''} ({formatRoundedNumber(renewalCount)})</GameButton>
         ) : null}
         <GameButton size="small" variant="ghost" aria-pressed={showSpecs} onClick={toggleSpecs}>Tehnički podaci</GameButton>

@@ -17,6 +17,7 @@ import {
 import { loadCategoryRestrictionsForState } from './simulationCategoryRestrictionRepository.js';
 import { loadUnPurchasePolicyForState } from './simulationUnPurchasePolicyRepository.js';
 import { loadArmyBudgetSummary } from '../services/armyBudget/armyBudgetReadService.js';
+import { loadMarketPoints } from './marketPointsRepository.js';
 import { loadArmyObligation } from './armyBudget/armyBudgetObligationRepository.js';
 import { repairArmyUnitNodesWithChildren } from './simulationArmyUnitChildRepairRepository.js';
 
@@ -72,13 +73,14 @@ async function findSimulationArmyStructureById(simulationId, armyId) {
 
   await repairArmyUnitNodesWithChildren(simulationId, armyId);
 
-  const [groupRows, stackRows, unPurchasePolicy, engagementRows, budget, turnCosts] = await Promise.all([
+  const [groupRows, stackRows, unPurchasePolicy, engagementRows, budget, turnCosts, marketPoints] = await Promise.all([
     listArmyGroupRows(simulationId, armyId),
     listArmyWeaponStackRows(simulationId, armyId),
     loadUnPurchasePolicyForState(simulationId, armyRow.state_id),
     listActiveArmyEngagementRows(simulationId, armyId),
     loadArmyBudgetSummary(armyId),
-    loadArmyObligation(simulationId, armyRow.state_id, armyId)
+    loadArmyObligation(simulationId, armyRow.state_id, armyId),
+    loadMarketPoints(simulationId)
   ]);
 
   const categoryRestrictions = await loadCategoryRestrictionsForState(simulationId, armyRow.state_id, unPurchasePolicy);
@@ -123,6 +125,8 @@ async function findSimulationArmyStructureById(simulationId, armyId) {
     totalWeaponCount: armyTotals.totalWeaponCount,
     groups,
     weaponStacks: stacks,
+    // Prosjek poena ponude po kategoriji: mjera za zastarjelo (REQ-SW-1511).
+    marketPoints,
     defaultGroupId: defaultGroup ? defaultGroup.id : null,
     upkeep: summarizeArmyUpkeep(stacks),
     // Svi troskovi vojske za sledeci obracun (REQ-SW-486): plate, odrzavanje i dospjele rate ugovora.

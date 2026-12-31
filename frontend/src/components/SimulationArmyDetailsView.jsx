@@ -111,7 +111,7 @@ function SimulationArmyDetailsView(props) {
 
         <GameTabPanels tabs={ARMY_VIEWS} groupId={groupId} activeKey={view} className={`ks-army-panel ks-army-panel-${view}`}>
           {view === 'overview' ? (
-            <ArmyOverviewView army={army} simulation={simulation} commandCenter={commandCenter} armyContracts={armyContracts} incomingByNode={incomingByNode} onOpenView={openView} isSaving={isSaving}
+            <ArmyOverviewView army={army} commandCenter={commandCenter} armyContracts={armyContracts} incomingByNode={incomingByNode} onOpenView={openView} isSaving={isSaving}
               onRefillNode={props.onRefillNode} resolveOrderLink={resolveOrderLink} />
           ) : null}
           {view === 'structure' ? (
@@ -120,7 +120,7 @@ function SimulationArmyDetailsView(props) {
               onOpenWeapons={(extra = {}) => openView('weapons', extra)} />
           ) : null}
           {view === 'weapons' ? (
-            <ArmyWeaponsView army={army} simulation={simulation} wornFilter={searchParams.get('worn')} onWornChange={(worn) => openView('weapons', { worn })} missingNode={missingNode} commandCenter={commandCenter} incomingByNode={incomingByNode} groupNameById={groupNameById} requestedCategory={requestedCategory}
+            <ArmyWeaponsView army={army} wornFilter={searchParams.get('worn')} onWornChange={(worn) => openView('weapons', { worn })} missingNode={missingNode} commandCenter={commandCenter} incomingByNode={incomingByNode} groupNameById={groupNameById} requestedCategory={requestedCategory}
               reserveGroupId={army.defaultGroupId} isSaving={isSaving} onCategoryChange={(cat) => openView('weapons', { cat })}
               onCreateNode={props.onOpenCreateGroup} nodeActions={nodeActions} stackActions={stackActions} resolveOrderLink={resolveOrderLink} />
           ) : null}

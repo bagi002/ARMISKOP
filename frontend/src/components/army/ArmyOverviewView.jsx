@@ -6,7 +6,7 @@ import ArmyOverviewDesk from './ArmyOverviewDesk';
 import { buildUnitShortage } from '../../utils/armyUnitShortageUi';
 
 // Pod-kartica "Pregled": pokazatelji (REQ-SW-482), kategorije, spremnost, jedinice i nabavke (REQ-SW-271).
-function ArmyOverviewView({ army, simulation, commandCenter, armyContracts, incomingByNode, onOpenView, isSaving, onRefillNode, resolveOrderLink }) {
+function ArmyOverviewView({ army, commandCenter, armyContracts, incomingByNode, onOpenView, isSaving, onRefillNode, resolveOrderLink }) {
   const incomingPoints = useMemo(() => buildIncomingPointsByCategory(armyContracts?.contracts), [armyContracts?.contracts]);
   const categories = useMemo(() => buildCategorySummary(army, incomingByNode.get(ARMY_ROOT_NODE_ID), incomingPoints), [army, incomingByNode, incomingPoints]);
   const branchBalance = useMemo(() => buildBranchBalance(categories), [categories]);
@@ -14,7 +14,7 @@ function ArmyOverviewView({ army, simulation, commandCenter, armyContracts, inco
 
   const openCategory = (label) => onOpenView('weapons', { cat: label, node: ARMY_ROOT_NODE_ID });
 
-  return <ArmyOverviewDesk {...{ army, simulation, commandCenter, categories, branchBalance, shortage, onOpenView, isSaving, onRefillNode, resolveOrderLink }} onOpenCategory={openCategory} />;
+  return <ArmyOverviewDesk {...{ army, commandCenter, categories, branchBalance, shortage, onOpenView, isSaving, onRefillNode, resolveOrderLink }} onOpenCategory={openCategory} />;
 }
 
 export default ArmyOverviewView;

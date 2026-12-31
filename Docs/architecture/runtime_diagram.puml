@@ -9197,7 +9197,8 @@ actor "Igrač" as Player1500
 participant "useNodeWear" as Weapons1500
 participant "armyWearUi" as Wear1500
 Player1500 -> Weapons1500 : Pregled → „Pokaži za obnovu“
-Weapons1500 -> Wear1500 : buildWeaponWear(nodeStacks, godina)
+Weapons1500 -> Wear1500 : buildWeaponWear(nodeStacks, army.marketPoints)
+Wear1500 -> Wear1500 : zastarjelo = poeni komada < 60% prosjeka ponude (REQ-SW-1511)
 Wear1500 --> Weapons1500 : udjeli po kategoriji i tipovi bez modernizacije
 Weapons1500 --> Player1500 : kolona „Za obnovu“ i oznaka „za zamjenu“ u spisku
 Player1500 -> Weapons1500 : klik na polje kategorije (worn=kategorija)
