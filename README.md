@@ -210,7 +210,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Zastarjelo i pohabano naoružanje** (REQ-SW-1500, REQ-SW-1503): tabela kategorija u Naoružanju ima kolonu „Za obnovu“ sa procentom i
   brojem komada, a crveno je ono što se više ne može modernizovati. Pohabano je stanje ispod 70%, a zastarjelo komad koji vrijedi
   manje od 60% prosjeka ponude iste kategorije na tržištu (REQ-SW-1511). Klik na polje pokazuje samo tu opremu, a u spisku takav tip nosi
-  oznaku „za zamjenu“. Za cijelu vojsku se Rezerva ne broji, a svoje stanje pokazuje kad izabereš baš nju (REQ-SW-1514). Kolona „Poeni“ daje zbir poena i udio svake kategorije u izabranom čvoru (REQ-SW-1507).
+  oznaku „za zamjenu“. Dok je „Za obnovu“ uključeno, „Za modernizaciju“ i „Za zamjenu“ ostavljaju samo taj dio (REQ-SW-1518). Za cijelu vojsku se Rezerva ne broji, a svoje stanje pokazuje kad izabereš baš nju (REQ-SW-1514). Kolona „Poeni“ daje zbir poena i udio svake kategorije u izabranom čvoru (REQ-SW-1507).
 - **Dosije vojske na Komandnom stolu** (REQ-SW-1302): Pregled vodi od manjka do registra kategorija.
   Sažeta tabela naoružanja već pokazuje poene po komadu (REQ-SW-1329).
   „Tehnički podaci“ širi tabelu napadom, odbranom i zdravljem, klik na red otvara dosije tipa,

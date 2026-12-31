@@ -5258,6 +5258,8 @@ RecCard880 --> Fulfilment1498
 component "armyWearUi\n(udjeli po kategoriji bez Rezerve, dio bez modernizacije; REQ-SW-1514)" as Wear1500
 component "useNodeWear, WearCell.jsx\n(kolona „Za obnovu“ u Naoružanju, REQ-SW-1503)" as WearLedger1500
 WearLedger1500 --> Wear1500
+component "RenewalFilter.jsx\n(Za obnovu, Za modernizaciju, Za zamjenu; REQ-SW-1518)" as RenewalFilter1518
+RenewalFilter1518 --> WearLedger1500 : fix iz adrese
 component "weaponObsolescence (shared)\n(60% prosjeka ponude; REQ-SW-1511)" as Obsolete1511
 component "marketPointsRepository\n(prosjek poena ponude po kategoriji)" as MarketPoints1511
 MarketPoints1511 --> Obsolete1511

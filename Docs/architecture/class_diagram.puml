@@ -17189,6 +17189,11 @@ WearCell1503 ..> ArmyWearUi1500 : describeWear()
 UseNodeWear1503 ..> ArmyWearUi1500 : buildWeaponWear()
 WeaponCategoryTable1023 *-- WearCell1503
 ArmyNodeDetailPanel ..> UseNodeWear1503
+class RenewalFilter1518 <<component>> {
+  Za obnovu, Za modernizaciju, Za zamjenu (REQ-SW-1518)
+}
+ArmyNodeDetailPanel *-- RenewalFilter1518
+RenewalFilter1518 ..> UseNodeWear1503 : idsByFix, fix
 ArmyWearUi1500 ..> ModernizationEnd1500
 
 ' REQ-SW-1501 (Issue #1125)

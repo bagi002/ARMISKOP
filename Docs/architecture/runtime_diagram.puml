@@ -9215,6 +9215,8 @@ Wear1500 --> Weapons1500 : udjeli po kategoriji i tipovi bez modernizacije
 Weapons1500 --> Player1500 : kolona „Za obnovu“ i oznaka „za zamjenu“ u spisku
 Player1500 -> Weapons1500 : klik na polje kategorije (worn=kategorija)
 Weapons1500 --> Player1500 : u spisku samo oprema za obnovu iz te kategorije
+Player1500 -> Weapons1500 : „Za modernizaciju“ ili „Za zamjenu“ (fix=upgrade|replace, REQ-SW-1518)
+Weapons1500 --> Player1500 : samo taj dio opreme za obnovu
 
 == REQ-SW-1501: kontraponuda na zahtjev republike ==
 actor "Premijer KF" as Player1501
