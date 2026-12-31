@@ -18,12 +18,23 @@ function Steps({ at }) {
   );
 }
 
+// Čiji su isprekidani prostori na karti dok se crta (REQ-SW-1515).
+function PeerAreas({ peers }) {
+  if (!peers.length) return <p className="ks-task-guide">Nijedna druga formacija istog ranga nema zadat prostor.</p>;
+  return (
+    <div className="ks-task-peers">
+      <p>Isprekidano na karti: već zadati prostori istog ranga</p>
+      <ul>{peers.map(({ id, name, color }) => <li key={id}><span aria-hidden="true" style={{ background: color }} />{name}</li>)}</ul>
+    </div>
+  );
+}
+
 const resolveApplyLabel = (plan) => (plan.moves.length ? `Rasporedi jedinice (${plan.moves.length})` : 'Zadaj prostor');
 
 // Prostor formacije (REQ-SW-1377, REQ-SW-1417): crtanje na karti, provjera mjesta svake jedinice i jedna potvrda, ili stanje
 // već zadatog prostora sa novim rasporedom, novom granicom i uklanjanjem.
 function AreaTask({ work, area, isSaving }) {
-  const { apply, draw, isDrawing, message, plan, redeploy, remove, row, status } = area;
+  const { apply, draw, isDrawing, message, peers, plan, redeploy, remove, row, status } = area;
   const { formations, back, panelRef } = work;
   const isBusy = isSaving || formations.mapUnits.isBusy;
   const frame = { ref: panelRef, task: 'area', backLabel: 'Izbor', onBack: back, note: describeSelection(formations.index, formations.summary.roots) };
@@ -32,6 +43,7 @@ function AreaTask({ work, area, isSaving }) {
       <TaskPanel {...frame} title="Zadaj prostor" footer={<GameButton onClick={back}>Odustani</GameButton>}>
         <Steps at={0} />
         <p>Jedinice se same rasporede po prostoru koji zaokružiš na karti. Ništa ne kreće dok ne pregledaš raspored i ne potvrdiš ga.</p>
+        <PeerAreas peers={peers} />
         {message ? <p className="is-warn" role="status">{message}</p> : null}
       </TaskPanel>
     );

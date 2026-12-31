@@ -80,6 +80,18 @@ function buildAreaOutline({ area, map, color }) {
   return { color, path: buildOwnerGeometry(createHexGrid(map.cols, map.rows), cells, cells.map(() => 'prostor'), { smoothing: 1 }).paths.prostor ?? '' };
 }
 
+const averagePoint = (points) => ({ x: points.reduce((sum, [x]) => sum + x, 0) / points.length, y: points.reduce((sum, [, y]) => sum + y, 0) / points.length });
+
+// Prostori koje su već dobile druge formacije istog ranga (REQ-SW-1515), za crtanje i za spisak u ploči.
+function listPeerAreas({ rows, peerIds, map, positions, colorById }) {
+  const peers = new Set(peerIds);
+  return rows.filter((row) => peers.has(row.id) && row.group.mapArea).map((row) => {
+    const area = row.group.mapArea;
+    const points = isCellArea(area) ? listAreaCells(area).map((cell) => positions.toMap(positions.pointOf(cell))) : area;
+    return { id: row.id, name: row.name, label: averagePoint(points), ...buildAreaOutline({ area, map, color: colorById?.get(row.id) ?? NEUTRAL_COLOR }) };
+  });
+}
+
 // Koliko jedinica je u zadatom prostoru, a koliko je tek krenulo u njega; isPending: neka još putuje na svoje mjesto u njemu.
 function describeSavedArea({ units, nodeById, points, positions }) {
   const placed = units.map((unit) => nodeById.get(Number(unit.id))).filter((node) => node && node.cell !== null);
@@ -90,4 +102,4 @@ function describeSavedArea({ units, nodeById, points, positions }) {
   return { total: placed.length, inside, coming, isPending };
 }
 
-export { NEUTRAL_COLOR, areaTest, buildAreaOutline, describeSavedArea, listOwnCells, planFormationArea };
+export { NEUTRAL_COLOR, areaTest, buildAreaOutline, describeSavedArea, listOwnCells, listPeerAreas, planFormationArea };

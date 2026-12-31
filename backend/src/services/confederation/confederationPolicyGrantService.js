@@ -1,12 +1,14 @@
 import { describeUniversityControl, isConfederationPolicyPulse } from '../../../../shared/confederation/index.js';
+import { resolveConcession } from '../../../../shared/confederation/concessionGainPolicy.js';
 import { planConfederationPolicyGrants } from '../../../../shared/confederation/confederationPolicy.js';
-import { RELATION_DELTAS } from '../../../../shared/diplomacy/relationPolicy.js';
 import { all, run } from '../../config/database.js';
 import { updateConfederationContribution } from '../../repositories/cabinet/cabinetLookupRepository.js';
+import { findMemberRules } from '../../repositories/confederation/confederationRulesRepository.js';
 import { loadMemberStrengths } from '../../repositories/confederation/memberStrengthRepository.js';
 import { applyDiplomacyEvent } from '../../repositories/diplomacy/relationRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { loadConfederationPolicy } from './confederationPolicyService.js';
+import { settleConcession } from './concessionGainService.js';
 import { applyContributionStanceDrift } from './memberStanceService.js';
 
 // Samoinicijativni ustupci AI KF po politici iz scenarija (REQ-SW-850): januar svake druge godine, prije
@@ -34,16 +36,20 @@ function describeGrant(grant, member) {
 
 async function applyGrant(simulationId, { confederationId, member, grant, policy, calendar }) {
   return withTransaction(async () => {
+    const before = await findMemberRules(simulationId, member.memberId);
+    const after = { ...before, contributionPercent: grant.contributionPercent ?? before.contributionPercent, universityControl: grant.universityControl ?? before.universityControl };
+    const { relationDelta } = resolveConcession(before, after, { balance: before.concessionBalance, isDemanded: true });
     const done = await applyDiplomacyEvent(simulationId, {
       kind: 'confederation_policy_grant',
       stateAId: confederationId,
       stateBId: member.memberId,
-      relationDelta: RELATION_DELTAS.rightsDemandAccepted,
+      relationDelta,
       turn: calendar.turnNumber,
       note: `Ustupak po politici KF (${policy.label}): ${describeGrant(grant, member)}`,
       refKey: `kf-policy-grant:${confederationId}:${member.memberId}:${calendar.year}`
     });
     if (!done) return false;
+    await settleConcession(simulationId, member.memberId, before, { isDemanded: true, after });
     if (grant.contributionPercent !== undefined) {
       await updateConfederationContribution(simulationId, member.memberId, grant.contributionPercent);
       await applyContributionStanceDrift(simulationId, member.memberId, member.contributionPercent, grant.contributionPercent);

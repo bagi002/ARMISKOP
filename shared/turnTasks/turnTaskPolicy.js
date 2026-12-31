@@ -8,7 +8,7 @@ const TASK_GROUPS = Object.freeze([
   { key: 'better', label: 'Može bolje' }
 ]);
 // Redoslijed izvora unutar iste hitnosti i istog roka.
-const SOURCE_ORDER = Object.freeze(['negotiation', 'decision', 'offer', 'peace', 'proposal', 'un_vote', 'government', 'shortage', 'pot_deficit',
+const SOURCE_ORDER = Object.freeze(['negotiation', 'decision', 'offer', 'peace', 'proposal', 'un_vote', 'government', 'shortage', 'pot_deficit', 'factory_keep',
   'idle_money', 'unemployment', 'engineers']);
 
 const IDLE_COST_TURNS = 5;

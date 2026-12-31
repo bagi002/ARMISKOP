@@ -3599,6 +3599,12 @@ KfPolicyGrant850 --> KfPolicy849 : selective (jake clanice) / broad (sve)
 KfPolicyGrant850 --> DB : contribution_percent, university_control, dogadjaj confederation_policy_grant
 RightsDemand851 --> DB : confederation_rights_demand svakog januara (3-5 p.p., 3 poslije odbijanja; mali zahtjev uz toleranciju politike)
 
+' REQ-SW-1517: srazmjerna vrijednost ustupka KF (#1155)
+component "Vrijednost ustupka KF\n(shared: concessionGainPolicy; concessionGainService)" as ConcessionGain1517
+KfPolicyGrant850 --> ConcessionGain1517 : ustupak AI KF, bar +3
+RightsDemand851 --> ConcessionGain1517 : prihvacen zahtjev, bar +3
+ConcessionGain1517 --> DB : concession_balance, dogadjaj odnosa
+
 component "Mala teritorijalna odbrana republika (REQ-SW-915/916)\n(prati politiku KF: Centralizam bez TO, Issue #669)" as TerritorialDefenseGrant915
 TerritorialDefenseGrant915 --> KfPolicy849 : aktivna politika KF
 TerritorialDefenseGrant915 --> RightsDemand851 : dalji limiti idu kroz zahtjeve republike
@@ -4512,6 +4518,11 @@ ArmyMap962 --> FormationArea963 : nacrtana linija i izabrana formacija
 FormationArea963 --> MovementUi351 : garrison, move ili rebase za svaku jedinicu
 FormationArea963 --> GroupBatch863 : area (simulation_army_groups.map_area)
 
+' REQ-SW-1515: zadati prostori istog ranga dok se crta (#1153)
+component "Prostori istog ranga\n(armyTerritoryUi.listRankPeers, armyAreaUi.listPeerAreas)" as RankPeers1153
+ArmyTerritory1020 --> RankPeers1153 : rang i rod formacija
+RankPeers1153 --> FormationArea963 : obrisi, nazivi i boje
+
 ' REQ-SW-1433: u miru bataljoni u gradovima (#1022)
 component "Gradovi u miru\n(shared: peaceCityPosts; armyFieldUnitsUi, FieldUnitsNotice)" as PeaceCities1022
 component "Rat ili mir vojske\n(backend: armyWarStateRepository)" as ArmyWarState1022
@@ -4668,6 +4679,11 @@ component "Spisak „Za ovaj potez“\n(izvori, hitnost, redoslijed)" as TurnTas
 component "Središte, Depeše, izvještaj,\nprovjera prije kraja poteza" as TurnTaskViews879
 TurnTaskViews879 --> TurnTasks879 : GET multiplayer/command-summary (tasks)
 TurnTasks879 --> DB : odluke, ponude, vlada, vojske, kase, gradovi
+
+' REQ-SW-1516: fabrike gube nivo bez novca (#1154)
+component "Čuvanje nivoa fabrika\n(shared: factoryKeepPolicy; factoryKeepTasks)" as FactoryKeep1154
+TurnTasks879 --> FactoryKeep1154 : fabrike koje kasa Industrija ne pokriva
+FactoryKeep1154 --> DB : mandati, kase i gradovi države i članica
 
 ' REQ-SW-1402: privremena debug oznaka stranice (#991, uklanjanje #992)
 component "PausePageLabel\n(oznaka stranice, Kopiraj)" as PausePageLabel1402
@@ -5242,6 +5258,8 @@ RecCard880 --> Fulfilment1498
 component "armyWearUi\n(udjeli po kategoriji bez Rezerve, dio bez modernizacije; REQ-SW-1514)" as Wear1500
 component "useNodeWear, WearCell.jsx\n(kolona „Za obnovu“ u Naoružanju, REQ-SW-1503)" as WearLedger1500
 WearLedger1500 --> Wear1500
+component "RenewalFilter.jsx\n(Za obnovu, Za modernizaciju, Za zamjenu; REQ-SW-1518)" as RenewalFilter1518
+RenewalFilter1518 --> WearLedger1500 : fix iz adrese
 component "weaponObsolescence (shared)\n(60% prosjeka ponude; REQ-SW-1511)" as Obsolete1511
 component "marketPointsRepository\n(prosjek poena ponude po kategoriji)" as MarketPoints1511
 MarketPoints1511 --> Obsolete1511

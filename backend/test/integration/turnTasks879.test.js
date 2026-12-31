@@ -12,6 +12,7 @@ const { insertNegotiation } = await import('../../src/repositories/simulationPro
 const { ensureSimulationCompanies } = await import('../../src/services/companies/companySeedService.js');
 const { createSimulationArmyRecord } = await import('../../src/services/simulationArmyService.js');
 const { createSimulationArmyGroupRecord } = await import('../../src/services/simulationArmyStructureService.js');
+const { saveMinistryDirective } = await import('../../src/repositories/simulationMinistryDirectiveRepository.js');
 const { default: app } = await import('../../src/app.js');
 
 async function createGame() {
@@ -115,6 +116,32 @@ test('visoka nezaposlenost je savjet koji vodi na fabrike te države', async () 
   await run('DELETE FROM simulation_factories WHERE simulation_id = ?;', [game.simulationId]);
   const [item] = bySource(await tasksOf(game), 'unemployment');
   assert.deepEqual([item.title, item.urgency, item.severity, item.target], ['Bez posla je 100% radne snage', 'better', 100, { type: 'factories', id: game.north }]);
+});
+
+// REQ-SW-1516 (Issue #1154): kasa Industrija bez udjela ne prolazi ćutke.
+test('fabrike koje gube nivo jer kasa Industrija nema novca čekaju odluku', async () => {
+  const game = await createGame();
+  await run(`INSERT INTO simulation_factories (simulation_id, city_id, name, level, xp, built_turn)
+    SELECT simulation_id, id, 'Fabrika ' || name, 3, 301, 0 FROM simulation_cities WHERE simulation_id = ? AND state_id = ? ORDER BY id LIMIT 2;`, [game.simulationId, game.north]);
+  const setShares = async (industry) => {
+    await run("UPDATE simulation_state_budget_pots SET balance = 0 WHERE state_id = ? AND category = 'industry';", [game.north]);
+    for (const [category, percent] of [['military', 100 - industry], ['education', 0], ['industry', industry], ['infrastructure', 0], ['foreign', 0]]) {
+      await run('INSERT INTO simulation_state_budget_shares (state_id, category, percent) VALUES (?, ?, ?) ON CONFLICT(state_id, category) DO UPDATE SET percent = excluded.percent;', [game.north, category, percent]);
+    }
+  };
+  const mandate = (enabled) => saveMinistryDirective({ simulationId: game.simulationId, stateId: game.north, ministry: 'industry', directive: { enabled }, turnNumber: 0 });
+  await setShares(0);
+  await mandate(false);
+  assert.deepEqual(bySource(await tasksOf(game), 'factory_keep'), [], 'bez mandata igrač sam ulaže u fabrike');
+  await mandate(true);
+  const tasks = await tasksOf(game);
+  assert.deepEqual(tasks.failedSources, []);
+  const [item] = bySource(tasks, 'factory_keep');
+  assert.match(item.title, /^2 fabrike gube nivo: kasa Industrija nema novca$/);
+  assert.match(item.detail, /^Za čuvanje fali [\d.]+ EUR · ugroženo radnih mjesta: [\d.]+$/);
+  assert.deepEqual([item.urgency, item.target], ['waiting', { type: 'budgets', id: game.north, pot: 'industry' }]);
+  await setShares(100);
+  assert.deepEqual(bySource(await tasksOf(game), 'factory_keep'), [], 'priliv pokriva čuvanje nivoa');
 });
 
 test('manjak opreme broji ono što jedinicama zaista fali i vodi na narudžbu te vojske', async () => {

@@ -210,7 +210,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Zastarjelo i pohabano naoružanje** (REQ-SW-1500, REQ-SW-1503): tabela kategorija u Naoružanju ima kolonu „Za obnovu“ sa procentom i
   brojem komada, a crveno je ono što se više ne može modernizovati. Pohabano je stanje ispod 70%, a zastarjelo komad koji vrijedi
   manje od 60% prosjeka ponude iste kategorije na tržištu (REQ-SW-1511). Klik na polje pokazuje samo tu opremu, a u spisku takav tip nosi
-  oznaku „za zamjenu“. Za cijelu vojsku se Rezerva ne broji, a svoje stanje pokazuje kad izabereš baš nju (REQ-SW-1514). Kolona „Poeni“ daje zbir poena i udio svake kategorije u izabranom čvoru (REQ-SW-1507).
+  oznaku „za zamjenu“. Dok je „Za obnovu“ uključeno, „Za modernizaciju“ i „Za zamjenu“ ostavljaju samo taj dio (REQ-SW-1518). Za cijelu vojsku se Rezerva ne broji, a svoje stanje pokazuje kad izabereš baš nju (REQ-SW-1514). Kolona „Poeni“ daje zbir poena i udio svake kategorije u izabranom čvoru (REQ-SW-1507).
 - **Dosije vojske na Komandnom stolu** (REQ-SW-1302): Pregled vodi od manjka do registra kategorija.
   Sažeta tabela naoružanja već pokazuje poene po komadu (REQ-SW-1329).
   „Tehnički podaci“ širi tabelu napadom, odbranom i zdravljem, klik na red otvara dosije tipa,
@@ -240,6 +240,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   brigada dobija svoj povezan dio, a jedinice gradove u njemu; potvrda šalje sve odjednom. Zadati
   prostor je isprekidana linija, a obojeno ostaje ono što formacija drži dok jedinice ne stignu. „Rasporedi ponovo“ vraća jedinice
   koje su napustile prostor.
+  Dok crtaš, isprekidano se vide već zadati prostori svih formacija istog ranga, i u RV i PVO (REQ-SW-1515).
 - **Mir i gradovi** (REQ-SW-1433): dok država nije u ratu, prijedlog rasporeda svakom bataljonu daje grad, a kada ih u prostoru
   nema dovoljno, više bataljona dijeli isti. Bataljon možeš i dalje ručno poslati na teren; Raspored to samo napomene i nudi
   „Pošalji u gradove“.
@@ -320,7 +321,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Kontraponuda mijenja doprinos i svako traženo pravo posebno: UN, vojsku, naoružanje, univerzitete i spoljne poslove (REQ-SW-1501, #1125).
 - **Središte** (REQ-SW-954): naslov je država koju vodiš. „Za ovaj potez“ (REQ-SW-1401) je jedan spisak u tri grupe:
   „Ističe sada“ (propada na kraju ovog poteza), „Čeka odluku“ (kasniji rokovi, ponude mira, predlozi, glasanja u UN-u,
-  prazna mjesta u vladi, manjak opreme, kasa koja ide u minus) i „Može bolje“ (novac koji stoji, nezaposlenost, slobodni
+  prazna mjesta u vladi, manjak opreme, kasa koja ide u minus, fabrike koje gube nivo bez novca) i „Može bolje“ (novac koji stoji, nezaposlenost, slobodni
   inženjeri). Svaki red ima jedno dugme koje otvara baš tu stavku; ako vodiš više država, piše i koja je. Depeše imaju isti
   spisak i isti broj; savjeti „Može bolje“ se ne broje i mogu se sakriti na pet poteza. Ako dio podataka nije stigao, piše
   koji. Ispod je
@@ -362,6 +363,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Članica može pregledati novac i knjigu zajedničke kase. Stari linkovi na raspodjelu i dugove i dalje rade.
 - **Raspodjela do 100%** (REQ-SW-1419): kase i budžeti vojski imaju klizač, broj i bravu. Ostale stavke se same poravnaju, zaključane
   se ne diraju, a klizač stane na minimumu i kaže zašto. Kod vojski se prvo troši neraspoređeni dio.
+  Kartica Industrije kaže koliko fabrike traže po potezu da zadrže nivo i upozorava kad udio ne stiže (REQ-SW-1516).
 - **Otvaranje ekrana bez „Učitavanje…“** (REQ-SW-1420): već otvoren ekran odmah prikazuje posljednje podatke, a novi stižu u pozadini.
   Pri prvom otvaranju prethodni ekran ostaje do 400 ms, a poruka se vidi tek poslije toga. Potez, radnja i promjena sjedišta brišu stare podatke.
 - **Vlada kao okrugli sto** (REQ-SW-1421): premijer na čelu, ministri ukrug, odluke koje čekaju u sredini. Klik na mjesto otvara prozor
@@ -2689,7 +2691,10 @@ node backend/scripts/repairKfConcessions253.js --apply
 - Moc clanice = snaga (prema ostalim clanicama) x odlucnost (zelja za nezavisnoscu, teznja republici) x ogorcenje (los odnos).
 - Spremnost KF = moc + dobra volja (dobar odnos lojalne clanice) + prijetnja izlaskom (samo jaka clanica je vjerodostojna) - otpor
   (osnova, klima clanica, vec dati ustupci). Do 0 odbijanje, zatim samo budzet, od 25% i vojska u malom koraku.
-- Prihvacen zahtjev daje odnosu KF-clanica +3 (odbijen -6). AI KF bira rat na proglasenje nezavisnosti vec ispod odnosa -10
+- Ustupak popravlja odnos KF-clanica srazmjerno onome sto se da, i kad ga republika nije trazila (REQ-SW-1517): 1 za svaki procentni
+  poen manjeg doprinosa, 10 za UN, do 16 za vojsku i naoruzanje, po 3 za stepen autonomije univerziteta i spoljnih poslova. Na zahtjev
+  je najmanje +3. Povucen ustupak odnosi koliko je donio. Kartice „Doprinosi“ i „Pravila republika“ pokazuju promjenu odnosa prije cuvanja.
+- Odbijen zahtjev daje odnosu -6. AI KF bira rat na proglasenje nezavisnosti vec ispod odnosa -10
   (jaka clanica spusta prag ka miru).
 - Kartica "Stav KF prema tebi" pokazuje moc u pregovorima i sta KF sada nudi.
 

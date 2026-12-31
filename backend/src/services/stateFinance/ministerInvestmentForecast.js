@@ -1,5 +1,6 @@
 import { splitIncomeByShares } from '../../../../shared/economy/index.js';
 import { MANAGED_MINISTRIES, planMinistry } from '../../../../shared/government/index.js';
+import { resolveFactoryKeepPerTurn } from '../../../../shared/government/factoryKeepPolicy.js';
 import { loadBudgetShares } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { listSimulationMinistryDirectives } from '../../repositories/simulationMinistryDirectiveRepository.js';
 import { buildMinistryInput, loadMinistryContext, resolveMinistryPotKey } from '../government/ministryPlannerInput.js';
@@ -23,12 +24,15 @@ function summarizeMinistryItems(items) {
 async function buildMinisterInvestmentForecast({ simulationId, stateId, expectedIncome = 0 }) {
   const shares = await loadBudgetShares(stateId);
   const items = [];
+  let factoryKeep = null;
   for (const ministry of MANAGED_MINISTRIES) {
     const active = await listSimulationMinistryDirectives(simulationId, ministry);
     const entry = active.find((row) => Number(row.stateId) === Number(stateId));
     if (!entry) continue;
     const context = await loadMinistryContext(simulationId, ministry);
     const input = await buildMinistryInput(ministry, context, stateId);
+    // Novac koji fabrike traže svaki potez da zadrže nivo (REQ-SW-1516).
+    if (ministry === 'industry') factoryKeep = resolveFactoryKeepPerTurn(input.cities.flatMap((city) => city.factories));
     const potKey = resolveMinistryPotKey(ministry);
     const incoming = Math.max(0, Number(splitIncomeByShares(expectedIncome, shares)[potKey] ?? 0));
     const projectedPot = Math.max(0, Number(input.pot ?? 0) + incoming);
@@ -44,7 +48,7 @@ async function buildMinisterInvestmentForecast({ simulationId, stateId, expected
       });
     }
   }
-  return summarizeMinistryItems(items);
+  return { ...summarizeMinistryItems(items), factoryKeep };
 }
 
 export { MINISTRY_LABELS, buildMinisterInvestmentForecast, summarizeMinistryItems };

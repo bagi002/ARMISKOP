@@ -4386,7 +4386,7 @@ Pend614 --> Mem662 : depesa sa odgovorom -> Procitano
 alt igrac vodi KF
   Prem614 -> Pend614 : Prihvati (opciono kontra %) / Odbij
   Pend614 -> Pend614 : update contribution / rules
-  Pend614 -> Rel614 : stvarni ustupak +3 / odbijanje -6 (REQ-SW-745, #214)
+  Pend614 -> Rel614 : stvarni ustupak srazmjerno, bar +3 (REQ-SW-1517) / odbijanje -6 (REQ-SW-745, #214)
 else AI vodi KF
   Consent614 -> Consent614 : trenutna prava clanice +\ncountStateSoldiers(KF) (REQ-SW-744)
   Consent614 -> Pend614 : decideRightsDemand(odnos, request,\nklima clanica, opstanak KF)
@@ -4399,12 +4399,18 @@ else AI vodi KF
   end note
 end
 Pend614 -> Pend614 : drift stava clanice\n(powerBias / independenceDesire)
-Pend614 -> Rel614 : prihvacen zahtjev -> rights_demand_accepted (+3)
+Pend614 -> Rel614 : prihvacen zahtjev -> rights_demand_accepted (srazmjerno, bar +3, REQ-SW-1517)
 note right of Pend614
   REQ-SW-669: stav clanice se ne zadaje rucno
   (nema PUT confederation-goals; KF pravila ne mijenjaju stav);
   samo drift na prihvatu/odbijanju i doprinosu + raspored AI
 end note
+' REQ-SW-1517: dobrovoljan ustupak KF (#1155)
+participant "applyVoluntaryConcession" as Voluntary1517
+Prem614 -> Voluntary1517 : PUT confederation-contributions / confederation-rules
+Voluntary1517 -> Voluntary1517 : resolveConcession(prije, poslije, concession_balance)
+Voluntary1517 -> Rel614 : confederation_voluntary_concession (+) / confederation_concession_withdrawn (-)
+Voluntary1517 -> Pend614 : pomak stava po poenu prava (rightsStanceDelta)
 participant "applyMemberStanceTurn" as Sched670
 participant "memberLeveragePolicy" as Lev671
 Consent614 -> Sched670 : faza foreign, prije saglasnosti
@@ -7974,6 +7980,7 @@ participant "areaDeploymentPlanner" as Planner963
 participant "Naređenja jedinica" as Orders963
 participant "POST /groups/batch" as Batch963
 Player963 -> Desk963 : izaberi diviziju, Zadaj prostor
+Area963 --> Desk963 : zadati prostori formacija istog ranga i roda (REQ-SW-1515)
 Player963 -> Desk963 : linija mišem oko prostora
 Desk963 -> Area963 : tačke linije
 Area963 -> Planner963 : svoje ćelije i gradovi u prostoru, stablo formacije
@@ -8323,6 +8330,10 @@ loop svaki izvor
   alt izvor nije uspio
     Tasks879 -> Tasks879 : dodaj naziv u failedSources
   end
+end
+opt kasa Industrija ne pokriva čuvanje nivoa fabrika (REQ-SW-1516)
+  Tasks879 -> Db879 : fabrike i kase ministara članica
+  Tasks879 -> Tasks879 : stavka sa brojem fabrika i iznosom koji fali
 end
 Tasks879 --> View879 : stavke po hitnosti i roku
 Player879 -> View879 : dugme stavke, pa rješenje na njenom ekranu
@@ -9204,6 +9215,8 @@ Wear1500 --> Weapons1500 : udjeli po kategoriji i tipovi bez modernizacije
 Weapons1500 --> Player1500 : kolona „Za obnovu“ i oznaka „za zamjenu“ u spisku
 Player1500 -> Weapons1500 : klik na polje kategorije (worn=kategorija)
 Weapons1500 --> Player1500 : u spisku samo oprema za obnovu iz te kategorije
+Player1500 -> Weapons1500 : „Za modernizaciju“ ili „Za zamjenu“ (fix=upgrade|replace, REQ-SW-1518)
+Weapons1500 --> Player1500 : samo taj dio opreme za obnovu
 
 == REQ-SW-1501: kontraponuda na zahtjev republike ==
 actor "Premijer KF" as Player1501

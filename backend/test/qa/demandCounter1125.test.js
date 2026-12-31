@@ -45,7 +45,7 @@ test('zahtjev samo za prava: umjesto prava može se ponuditi manji doprinos', ()
   const [row] = buildDemandRows([demand({ contributionPercent: null })], [{ decisionId: 1, rights, relation: 0, grossIncome: 1000 }]);
   const entry = { answer: 'counter', percent: '90', armyAllowed: false, universityControl: 'federal' };
   assert.deepEqual(buildAnswerPayload([row], { 1: entry }), [{ decisionId: 1, answer: 'confirm', contributionPercent: 90, rules: { armyAllowed: false, armyLimit: null, weaponLimits: null, universityControl: 'federal' } }]);
-  assert.equal(relationChange(row, 'counter', entry), 3);
+  assert.equal(relationChange(row, 'counter', entry), 4, 'četiri procentna poena manje (REQ-SW-1517)');
   assert.equal('contributionPercent' in readCounter(row.terms, {}).extras, false, 'netražen i neizmijenjen doprinos se ne šalje');
 });
 
