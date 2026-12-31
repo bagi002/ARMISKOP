@@ -202,8 +202,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   povlacenja i konverzije imaju pregled posljedice. Kupovina/tenderi nisu dirani. Potvrde idu kroz ConfirmDialog.
 - **Pregled vojske** (REQ-SW-1431): tri ploče odgovaraju na tri pitanja. „Koga imam“ broji jedinice po vrsti i ljude u aktivnom
   i rezervnom sastavu. „Šta mi fali“ za svaku kategoriju kaže ima, treba i stvarno fali, sa jednim dugmetom: „Popuni iz Rezerve“
-  ili „Naruči“. U dnu te ploče je pohabana i zastarjela
-  oprema: traka, procenat i broj komada po kategoriji, a crveno je ono što se više ne može modernizovati (REQ-SW-1502).
+  ili „Naruči“. U dnu te ploče je
+  tabela stanja naoružanja: po kategoriji procenat i broj komada koji su u redu, pohabani, zastarjeli, za modernizaciju i samo za
+  zamjenu (REQ-SW-1502, REQ-SW-1506).
   „Koliko vrijedi i košta“ daje poene, odnos KoV prema RV i PVO, poene i udio svake vrste naoružanja
   (REQ-SW-1462) i trošak; klik na trošak otvara razradu i spremnost. Sve jedinice su u Raspored → Spisak, gdje ih klik na zaglavlje kolone reda.
 - **Zastarjelo i pohabano naoružanje** (REQ-SW-1500, REQ-SW-1503): tabela kategorija u Naoružanju ima kolonu „Za obnovu“ sa procentom i

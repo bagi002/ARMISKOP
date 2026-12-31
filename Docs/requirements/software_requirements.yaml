@@ -21600,12 +21600,10 @@
   status: In Review
   refines: REQ-013
   description: >
-    Issue #1131. Dopuna REQ-SW-1431 i REQ-SW-1500. Ploča „Šta mi fali“ na Pregledu vojske u dnu ima dio „Pohabano i zastarjelo“:
-    koliko je komada za obnovu i koliko od toga može samo u zamjenu, pa po kategoriji traku, procenat i broj komada. Računa se
-    cijela vojska sa Rezervom, istim računom kao u Naoružanju. Prva je kategorija sa najvećim procentom, a kategorije bez opreme za
-    obnovu se ne navode. Crveni dio trake je ono što se više ne može modernizovati. Koliko je pohabano, a koliko zastarjelo piše u
-    oblačiću reda. Vojska kojoj je sva oprema u redu ima jednu rečenicu o tome, a vojska bez opreme nema ovaj dio. „Pokaži za
-    obnovu“ otvara Naoružanje samo sa opremom za obnovu, a klik na kategoriju samo opremu za obnovu iz te kategorije.
+    Issue #1131. Dopuna REQ-SW-1431 i REQ-SW-1500. Ploča „Šta mi fali“ na Pregledu vojske u dnu ima dio „Stanje naoružanja“: koliko je
+    komada za obnovu i koliko od toga može samo u zamjenu, pa tabelu po kategoriji (REQ-SW-1506). Računa se cijela vojska sa Rezervom,
+    istim računom kao u Naoružanju. Vojska kojoj je sva oprema u redu ima jednu rečenicu o tome, a vojska bez opreme nema ovaj dio.
+    „Pokaži za obnovu“ otvara Naoružanje samo sa opremom za obnovu, a klik na kategoriju samo opremu za obnovu iz te kategorije.
 
 - id: REQ-SW-1503
   name: Naoružanje vojske bez sklopljenih odjeljaka
@@ -21638,6 +21636,19 @@
     univerziteta, smjernice određuje on, a ručno zadate miruju. Smjernica druge KF ne važi. KF na ekranu grada uz svaku vještinu vidi
     važeću smjernicu i opseg članice, a napomena kaže ko smjernice određuje. Kad izabrani univerziteti nemaju istu smjernicu, svaki
     dobija najbliže usmjerenje u svom opsegu.
+
+- id: REQ-SW-1506
+  name: Stanje naoružanja po kategoriji u jednoj tabeli bez skrola
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1136. Dopuna REQ-SW-1502. Dio „Stanje naoružanja“ na Pregledu vojske je tabela sa jednim redom za svaku kategoriju koju
+    vojska ima, i za onu kojoj je sve u redu. Svaki red ima traku i pet kolona sa procentom i brojem komada: u redu, pohabano,
+    zastarjelo, za modernizaciju i za zamjenu. U redu, za modernizaciju i za zamjenu zajedno daju 100% i dijelovi su trake.
+    Pohabano (stanje ispod 70%) i zastarjelo (najmanje 20 godina bez modernizacije) su razlog obnove i mogu se preklopiti. Za
+    modernizaciju je oprema za obnovu koju modernizacija još popravlja, a za zamjenu ona kojoj više ne pomaže. Prva je kategorija
+    sa najvećim procentom za obnovu. Ploča „Šta mi fali“ na 1920 × 1080 nema skrol ni kad manjak ima svih sedam kategorija, i sa
+    uvećanim slovima; zato su redovi manjka niži kad ih je više od četiri.
 
 - id: REQ-SW-1508
   name: BDP konfederacije je zbir BDP-a svih članica

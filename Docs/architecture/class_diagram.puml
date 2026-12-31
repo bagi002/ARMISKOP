@@ -15013,7 +15013,8 @@ class ShortagePart1018 <<React>> {
   +ima, treba, stvarno fali i jedno dugme po kategoriji
 }
 class WearBrief1131 <<React>> {
-  +wear (buildWeaponWear): traka, procenat i komadi, REQ-SW-1502
+  +wear (buildWeaponWear): red po kategoriji, REQ-SW-1502
+  +u redu, pohabano, zastarjelo, za modernizaciju, za zamjenu: procenat i komadi, REQ-SW-1506
   +onOpenWorn(), onOpenWornCategory(value)
 }
 ShortagePart1018 *-- WearBrief1131

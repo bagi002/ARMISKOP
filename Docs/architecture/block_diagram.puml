@@ -5241,7 +5241,7 @@ RecCard880 --> Fulfilment1498
 component "armyWearUi\n(udjeli po kategoriji, dio bez modernizacije)" as Wear1500
 component "useNodeWear, WearCell.jsx\n(kolona „Za obnovu“ u Naoružanju, REQ-SW-1503)" as WearLedger1500
 WearLedger1500 --> Wear1500
-ArmyBrief1018 --> Wear1500 : pohabano i zastarjelo po kategoriji (REQ-SW-1502)
+ArmyBrief1018 --> Wear1500 : stanje naoružanja po kategoriji (REQ-SW-1502, REQ-SW-1506)
 
 ' REQ-SW-1501: kontraponuda sa svim traženim uslovima (#1125)
 component "demandCounterUi\n(polja, provjera i tijelo kontraponude)" as Counter1501
