@@ -21751,3 +21751,13 @@
     broje samo opremu raspoređenu u jedinicama kopnene vojske, RV i PVO. Oprema u osnovnoj grupi Rezerva ne ulazi u komade ni u
     procente, ni na Pregledu ni u koloni i filteru „Za obnovu“ kad je u Naoružanju izabrana cijela vojska, pa su brojevi na oba mjesta
     isti. Jedinice u rezervnom sastavu ostaju u računu. Kad igrač u Naoružanju izabere baš Rezervu, vidi njeno stanje.
+
+- id: REQ-SW-1515
+  name: Zadati prostori istog ranga dok se crta prostor formacije
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1153. Dopuna REQ-SW-1377 i REQ-SW-1434. Dok igrač na Karti crta ili provjerava prostor formacije, isprekidanom linijom u
+    svojoj boji i sa nazivom vide se zadati prostori svih drugih formacija istog ranga i istog roda, u KoV i u RV i PVO, i kad su
+    njihove jedinice već stigle na mjesto. Mješovita formacija RV i PVO poredi se sa oba roda. Ploča uz crtanje nabraja čiji su ti
+    prostori ili kaže da ih nema. Izvan crtanja obris tuđeg prostora i dalje stoji samo dok jedinice putuju.

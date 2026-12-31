@@ -172,6 +172,13 @@ function resolveSelectionDomain(base, ids) {
   return held.size === 1 ? base.domains.find(({ key }) => held.has(key))?.key ?? null : null;
 }
 
+// Formacije istog ranga i roda kao izabrana (REQ-SW-1515); mješovita formacija RV i PVO ide uz oba roda.
+function listRankPeers(base, id) {
+  const { levels, domains } = base.tree;
+  const isSameDomain = (other) => [domains.get(id), domains.get(other)].includes(ZONE_SPLIT) || domains.get(other) === domains.get(id);
+  return levels.has(id) ? [...levels.keys()].filter((other) => other !== id && levels.get(other) === levels.get(id) && isSameDomain(other)) : [];
+}
+
 // Čvorovi poslije reorganizacije: ko je pod kojom formacijom i na kojoj ćeliji, sa novom snagom formacija.
 function applyLayoutToNodes(nodes, layout, positions, map) {
   const grid = createHexGrid(map.cols, map.rows);
@@ -189,4 +196,4 @@ function applyLayoutToNodes(nodes, layout, positions, map) {
   return moved.map((node) => (changed.has(node.id) ? { ...node, soldiers: sum(node.id, 'soldiers'), personnel: sum(node.id, 'personnel') } : node));
 }
 
-export { AREA_LEVELS, applyLayoutToNodes, buildTerritoryBase, describeTerritory, resolveSelectionDomain };
+export { AREA_LEVELS, applyLayoutToNodes, buildTerritoryBase, describeTerritory, listRankPeers, resolveSelectionDomain };

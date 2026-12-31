@@ -15474,12 +15474,13 @@ FormationMapCanvas863 ..> formationAreasPainter962
 
 ' REQ-SW-1377: prostor formacije i raspored po njemu (#963)
 class useFormationArea963 <<hook>> {
-  +tool, outline, plan, saved, status
+  +tool, outline, peers, plan, saved, status
   +draw(), redeploy(), apply(), remove(), cancel()
 }
 class armyAreaUi963 <<util>> {
   +planFormationArea({record, rows, mapUnits, stateIds, formationId, points, usesSaved})
   +describeSavedArea({units, nodeById, points, positions})
+  +listPeerAreas({rows, peerIds, map, positions, colorById})
 }
 class areaDeploymentPlanner963 <<shared>> {
   +STAY_KM : 25

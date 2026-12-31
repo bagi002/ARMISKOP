@@ -14,6 +14,7 @@ import FormationMapTools from './FormationMapTools';
 
 const located = (node) => node?.x !== undefined;
 const NO_MOVES = Object.freeze([]);
+const NO_PEERS = Object.freeze([]);
 const UNITS_KEY = 'armiskop.armyMap.units';
 const readWantsUnits = () => { try { return window.localStorage.getItem(UNITS_KEY) === '1'; } catch (_error) { return false; } };
 const NONE = Object.freeze(new Set());
@@ -34,7 +35,7 @@ function FormationMapCanvas({ formations, armyId, centerRequest, territory: actu
   const highlighted = useMemo(() => new Set([...mapUnits.selectedIds, ...highlightIds]), [mapUnits.selectedIds, highlightIds]);
   // Dok igrač pomjera granicu, karta pokazuje podjelu koju pravi (REQ-SW-1434).
   const territory = borders?.territory ?? actual;
-  const { outline = null, tool = null } = area ?? {};
+  const { outline = null, peers = NO_PEERS, tool = null } = area ?? {};
   const plan = borders?.plan ?? area?.plan ?? null;
   const needsUnits = Boolean(mapUnits.pending);
   const shownUnits = useMemo(() => pickShownUnits(mapUnits.nodes, { showAll: wantsUnits || needsUnits, highlighted, matched, moves: plan?.moves ?? moves }), [mapUnits.nodes, wantsUnits, needsUnits, highlighted, matched, plan, moves]);
@@ -49,10 +50,14 @@ function FormationMapCanvas({ formations, armyId, centerRequest, territory: actu
   const overlay = useMemo(() => {
     const arrows = plan ? buildMoveArrows(plan.moves, new Set(plan.moves.map((move) => move.memberId)), positions) : buildMoveArrows(moves, acceptedIds, positions);
     const lines = createMoveArrowsOverlay(arrows, plan ? null : routes);
-    return createFormationMarksOverlay({
-      areas, looseIds: new Set(territory?.loose), matchedIds: matched, hasSelection: hasFocus
-    }, createAreaOutlinesOverlay(borders?.isActive ? [] : [...(borders?.pendingOutlines ?? []).filter((entry) => !outline || entry.id !== area.row?.id), outline].filter(Boolean), lines));
-  }, [territory, positions, moves, acceptedIds, routes, areas, matched, hasFocus, outline, plan, borders?.isActive, borders?.pendingOutlines]);
+    // Naziv zadatog prostora se dodaje samo kada karta u ovom nivou već ne ispisuje tu formaciju.
+    const peerLabels = peers.filter(({ id }) => !areas.some((entry) => entry.id === id && entry.label)).map((peer) => ({ ...peer, isSelected: true }));
+    const pending = (borders?.pendingOutlines ?? []).filter(({ id }) => !peers.some((peer) => peer.id === id) && (!outline || id !== area.row?.id));
+    // Linije susjeda idu ispod naziva, da se nazivi čitaju.
+    return createAreaOutlinesOverlay(borders?.isActive ? [] : peers, createFormationMarksOverlay({
+      areas: [...areas, ...peerLabels], looseIds: new Set(territory?.loose), matchedIds: matched, hasSelection: hasFocus
+    }, createAreaOutlinesOverlay(borders?.isActive ? [] : [...pending, outline].filter(Boolean), lines)));
+  }, [territory, positions, moves, acceptedIds, routes, areas, matched, hasFocus, outline, peers, plan, borders?.isActive, borders?.pendingOutlines]);
   const overlayWithGrip = useMemo(() => createBorderOverlay({ areas, grip: borders?.grip, isDragging: borders?.isDragging, note: describeGrip(borders) }, overlay), [areas, borders, overlay]);
 
   // Kadar se mijenja samo na otvaranju i na zahtjev, da izbor u spisku ne pomjera kartu ispod kursora.

@@ -240,6 +240,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   brigada dobija svoj povezan dio, a jedinice gradove u njemu; potvrda šalje sve odjednom. Zadati
   prostor je isprekidana linija, a obojeno ostaje ono što formacija drži dok jedinice ne stignu. „Rasporedi ponovo“ vraća jedinice
   koje su napustile prostor.
+  Dok crtaš, isprekidano se vide već zadati prostori svih formacija istog ranga, i u RV i PVO (REQ-SW-1515).
 - **Mir i gradovi** (REQ-SW-1433): dok država nije u ratu, prijedlog rasporeda svakom bataljonu daje grad, a kada ih u prostoru
   nema dovoljno, više bataljona dijeli isti. Bataljon možeš i dalje ručno poslati na teren; Raspored to samo napomene i nudi
   „Pošalji u gradove“.

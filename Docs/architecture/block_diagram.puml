@@ -4512,6 +4512,11 @@ ArmyMap962 --> FormationArea963 : nacrtana linija i izabrana formacija
 FormationArea963 --> MovementUi351 : garrison, move ili rebase za svaku jedinicu
 FormationArea963 --> GroupBatch863 : area (simulation_army_groups.map_area)
 
+' REQ-SW-1515: zadati prostori istog ranga dok se crta (#1153)
+component "Prostori istog ranga\n(armyTerritoryUi.listRankPeers, armyAreaUi.listPeerAreas)" as RankPeers1153
+ArmyTerritory1020 --> RankPeers1153 : rang i rod formacija
+RankPeers1153 --> FormationArea963 : obrisi, nazivi i boje
+
 ' REQ-SW-1433: u miru bataljoni u gradovima (#1022)
 component "Gradovi u miru\n(shared: peaceCityPosts; armyFieldUnitsUi, FieldUnitsNotice)" as PeaceCities1022
 component "Rat ili mir vojske\n(backend: armyWarStateRepository)" as ArmyWarState1022

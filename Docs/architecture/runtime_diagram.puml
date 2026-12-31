@@ -7974,6 +7974,7 @@ participant "areaDeploymentPlanner" as Planner963
 participant "Naređenja jedinica" as Orders963
 participant "POST /groups/batch" as Batch963
 Player963 -> Desk963 : izaberi diviziju, Zadaj prostor
+Area963 --> Desk963 : zadati prostori formacija istog ranga i roda (REQ-SW-1515)
 Player963 -> Desk963 : linija mišem oko prostora
 Desk963 -> Area963 : tačke linije
 Area963 -> Planner963 : svoje ćelije i gradovi u prostoru, stablo formacije

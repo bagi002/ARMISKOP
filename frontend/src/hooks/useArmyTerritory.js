@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { applyBattleProgress } from '../utils/mapEngine';
-import { AREA_LEVELS, applyLayoutToNodes, buildTerritoryBase, describeTerritory, resolveSelectionDomain } from '../utils/armyTerritoryUi';
+import { AREA_LEVELS, applyLayoutToNodes, buildTerritoryBase, describeTerritory, listRankPeers, resolveSelectionDomain } from '../utils/armyTerritoryUi';
 import { cellsByOwner } from '../utils/armyBorderPlanUi';
 import { buildOwnerGeometry } from '../utils/mapRenderGeometry';
 
@@ -60,7 +60,8 @@ function useArmyTerritory({ record, nodes, visibleIds, selectedIds, positions, i
   };
   // Ko bi šta držao kada bi jedinice bile na drugim mjestima, u sadašnjem prikazu.
   const predictOwners = (movedNodes) => describeTerritory(buildTerritoryBase({ map, holderKeys, nodes: movedNodes, states, visibleIds }), { level, domain, focusId }).ownerByCell;
-  return { territory, setLevel: chooseLevel, setDomain, drawPreview, drawOwners, predictOwners };
+  const peersOf = (id) => (base ? listRankPeers(base, id) : []);
+  return { territory, peersOf, setLevel: chooseLevel, setDomain, drawPreview, drawOwners, predictOwners };
 }
 
 export default useArmyTerritory;
