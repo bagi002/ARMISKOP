@@ -9233,4 +9233,14 @@ Target1505 --> Focus1505 : { target, targets, tolerance: 3, isMinisterSteering }
 Focus1505 -> Planner1505 : planUniversityWeights(univerziteti, cilj republike, controlOf, guidance)
 Planner1505 --> Focus1505 : težine svedene u opseg, isOutside
 Focus1505 -> Save1505 : updateCityUniversity (van opsega ili iznad praga)
+== REQ-SW-1513: KF mijenja smjernicu, a stvarno usmjerenje vidi odvojeno ==
+actor "Igrač KF" as Player1513
+participant "UniversityFocusEditor" as Editor1513
+participant "SkillWeightFields" as Fields1513
+participant "universityActionService" as Save1513
+Editor1513 -> Fields1513 : weights = važeća smjernica, guideline { tolerance, actual = stvarno }
+Fields1513 --> Player1513 : klizač smjernice, crta stvarnog i opseg
+Player1513 -> Fields1513 : pomjeri smjernicu (opseg ide za njom)
+Player1513 -> Editor1513 : Sačuvaj smjernicu
+Editor1513 -> Save1513 : skillWeights, payer=confederation
 @enduml

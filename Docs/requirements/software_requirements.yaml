@@ -21726,3 +21726,18 @@
     ulaganja koriste isti račun. Ekran fabrike prikazuje stvarnu zaradu po radniku, osnovu tog nivoa i osnovu sljedećeg; klizač ulaganja
     pokazuje promjenu osnovne zarade kad se diže nivo, a pravila fabrika primjere po nivou. Nema izmjene baze: nova zarada važi od
     prvog obračuna.
+
+- id: REQ-SW-1513
+  name: Smjernica KF, stvarno usmjerenje i opseg jasno odvojeni
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #1145. Dopuna REQ-SW-814, REQ-SW-1479 i REQ-SW-1505. Kad igrač kao KF otvori univerzitet članice pod smjernicama, klizači
+    mijenjaju smjernicu i počinju od važeće smjernice, a ne od stvarnog usmjerenja, pa čuvanje ne pretvara stvarno usmjerenje u
+    smjernicu. Na istoj skali 0-10 zlatni klizač je smjernica, bijela crta stvarno usmjerenje, a zlatna traka dozvoljeni opseg
+    republike koji prati smjernicu. Uz svaku vještinu su kolone Smjernica i Stvarno, sa težinom i udjelom diplomaca, i Opseg, a iznad
+    su dvije trake udjela: po smjernici i stvarno. Piše da li je smjernicu zadao igrač, prati potrebe fabrika ili je određuje ministar
+    obrazovanja KF. Smjernica koja prati potrebe fabrika može se sačuvati bez izmjene i tako postaje ručna. Republika vidi isti prikaz,
+    ali pomjera stvarno usmjerenje u opsegu, a crta je smjernica. „Usmjeri univerzitete“ u spisku uz svaki univerzitet članice
+    pokazuje smjernicu i stvarno usmjerenje; kad izabrani nemaju isto stvarno usmjerenje, to piše umjesto brojeva.
+    `GET /states/:id/university-focus` za članicu pod smjernicama vraća `guideline` { target, tolerance, isManual, isMinisterSteering }.

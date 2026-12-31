@@ -74,7 +74,10 @@ function isWithinGuidance(current, target, tolerance = GUIDED_WEIGHT_TOLERANCE) 
 // Smjernica koja vazi za jedan univerzitet: ona koju je igrac KF zadao bas njemu, inace zajednicki cilj KF (REQ-SW-1505).
 function guidanceForUniversity(guidance, universityId) {
   if (!guidance) return null;
-  return { target: guidance.targets?.[universityId] ?? guidance.target, tolerance: guidance.tolerance };
+  const own = guidance.targets?.[universityId];
+  return {
+    target: own ?? guidance.target, tolerance: guidance.tolerance, isManual: Boolean(own), isMinisterSteering: Boolean(guidance.isMinisterSteering)
+  };
 }
 
 // Sta KF radi sa univerzitetom republike, prema pravilu republike; null = ne dira ga.

@@ -17211,4 +17211,16 @@ class UniversityGuidanceUi1505 <<module>> {
 UniversityControlPlanner813 --> UniversityGuidance1505
 EducationTargetService814 --> EducationFocusRepository1505
 UniversityGuidanceUi1505 --> UniversityGuidance1505
+' REQ-SW-1513 (Issue #1145)
+class SkillWeightFields1513 <<React>> {
+  +weights, guidance (republika) | guideline { tolerance, actual } (KF)
+}
+class SkillWeightTrack1513 <<React>> {
+  +value, row { goal, actual, min, max }, isGuideline
+}
+class GuidanceRows1513 <<module>> {
+  +resolveGuidanceRows({ weights, guidance, guideline })
+}
+SkillWeightFields1513 --> SkillWeightTrack1513
+SkillWeightFields1513 --> GuidanceRows1513
 @enduml

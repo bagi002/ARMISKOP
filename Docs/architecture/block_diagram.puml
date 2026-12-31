@@ -5261,4 +5261,8 @@ component "simulation_universities\n(guidance_weights, guidance_state_id)" as Gu
 Focus1505 --> UniPlanner813
 Focus1505 --> Target814 : loadUniversityGuidance
 Target814 --> Guidance1505 : smjernica igrača KF po univerzitetu
+' REQ-SW-1513: smjernica KF, stvarno usmjerenje i opseg jasno odvojeni (#1145)
+component "SkillWeightTrack.jsx\n(klizač, oznaka i opseg na skali 0-10)" as WeightTrack1513
+WeightFields1479 --> WeightTrack1513
+FocusApi1479 --> Target814 : guideline po univerzitetu članice
 @enduml
