@@ -17151,15 +17151,24 @@ RecommendationFulfilment1498 ..> confederationBudgetRequestUi1498
 
 ' REQ-SW-1500 (Issue #1124)
 class ArmyWearUi1500 <<util>> {
-  +buildWeaponWear(stacks, currentYear) : {rows, total, deadEndIds}
+  +buildWeaponWear(stacks, marketPoints) : {rows, total, deadEndIds}
   +formatWearShare(share)
 }
+class WeaponObsolescence1511 <<shared>> {
+  +averageMarketPoints(offers), resolveOutdatedLimit(category, marketPoints)
+  +isWeaponOutdated(stack, marketPoints)
+}
+class MarketPointsRepository1511 <<repository>> {
+  +loadMarketPoints(simulationId)
+}
+MarketPointsRepository1511 ..> WeaponObsolescence1511
+ArmyWearUi1500 ..> WeaponObsolescence1511
 class ModernizationEnd1500 <<util>> {
   +isAtModernizationEnd(stack) : nivo 3/3 ili maksimum kategorije
 }
 ' REQ-SW-1503 (Issue #1132)
 class UseNodeWear1503 <<hook>> {
-  +useNodeWear(nodeStacks, currentYear, filter) : {wear, ids, category, isActive}
+  +useNodeWear(nodeStacks, marketPoints, filter) : {wear, ids, category, isActive}
 }
 class WearCell1503 <<component>> {
   procenat, komadi, za zamjenu; klik filtrira spisak

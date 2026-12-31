@@ -1,5 +1,7 @@
-import { isOutdated, isWorn } from './armyReviewUi.js';
+import { isWeaponOutdated, resolveOutdatedLimit } from '../../../shared/weapons/weaponObsolescence.js';
+import { isWorn } from './armyReviewUi.js';
 import { formatRoundedNumber } from './displayNumber.js';
+import { formatWeaponStat } from './procurementUi.js';
 import { armyCategoryLabels } from './simulationArmyDetailsUi.js';
 import { isAtModernizationEnd } from './weaponModernizationCostUi.js';
 
@@ -17,14 +19,15 @@ function withShares(row) {
   };
 }
 
-function buildWeaponWear(stacks = [], currentYear) {
-  const rows = new Map(armyCategoryLabels.map(({ value, label }) => [value, { value, label, ...Object.fromEntries(KEYS.map((key) => [key, 0])) }]));
+// marketPoints je prosjek poena ponude po kategoriji (army.marketPoints, REQ-SW-1511).
+function buildWeaponWear(stacks = [], marketPoints) {
+  const rows = new Map(armyCategoryLabels.map(({ value, label }) => [value, { value, label, outdatedLimit: resolveOutdatedLimit(value, marketPoints), ...Object.fromEntries(KEYS.map((key) => [key, 0])) }]));
   const deadEnds = [];
   for (const stack of stacks ?? []) {
     const row = rows.get(stack.category);
     const quantity = Number(stack.quantity) || 0;
     if (!row || quantity <= 0) continue;
-    const old = isOutdated(stack, currentYear);
+    const old = isWeaponOutdated(stack, marketPoints);
     const worn = isWorn(stack);
     row.quantity += quantity;
     if (old) row.outdated += quantity;
@@ -49,8 +52,9 @@ function formatWearShare(share) {
 }
 
 // „Tenkovi: pohabano 40, zastarjelo 60 od 220 kom, samo za zamjenu 40“
-function describeWear({ label, quantity, worn, outdated, deadEnd }) {
-  return `${label}: pohabano ${formatRoundedNumber(worn)}, zastarjelo ${formatRoundedNumber(outdated)} od ${formatRoundedNumber(quantity)} kom${deadEnd > 0 ? `, samo za zamjenu ${formatRoundedNumber(deadEnd)}` : ''}`;
+function describeWear({ label, quantity, worn, outdated, deadEnd, outdatedLimit }) {
+  const limit = outdatedLimit ? `. Zastarjelo je ispod ${formatWeaponStat(outdatedLimit)} poena po komadu` : '';
+  return `${label}: pohabano ${formatRoundedNumber(worn)}, zastarjelo ${formatRoundedNumber(outdated)} od ${formatRoundedNumber(quantity)} kom${deadEnd > 0 ? `, samo za zamjenu ${formatRoundedNumber(deadEnd)}` : ''}${limit}`;
 }
 
 export { buildWeaponWear, describeWear, formatWearShare };

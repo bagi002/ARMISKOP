@@ -8,13 +8,12 @@ import WorthPart from './brief/WorthPart';
 
 // Pregled na Komandnom stolu (REQ-SW-1336, REQ-SW-1431): tri pitanja, svako na svojoj ploči. Koga imam, šta mi fali i koliko vrijedi i košta.
 // Spisak jedinica je u Rasporedu, broj tipova i udjeli sa naručenim u Naoružanju, a ugovori u Nabavkama.
-function ArmyOverviewDesk({ army, simulation, commandCenter, categories, branchBalance, shortage, onOpenView, onOpenCategory, isSaving, onRefillNode, resolveOrderLink }) {
+function ArmyOverviewDesk({ army, commandCenter, categories, branchBalance, shortage, onOpenView, onOpenCategory, isSaving, onRefillNode, resolveOrderLink }) {
   const { index, rootNode, stateColor } = commandCenter;
   const force = useMemo(() => summarizeForce(army.groups), [army.groups]);
   const brief = useMemo(() => buildShortageBrief(army, shortage, buildNodeFormation(index, rootNode)), [army, shortage, index, rootNode]);
-  const currentYear = simulation?.currentYear ?? simulation?.startYear;
   const weakUnits = useMemo(() => countWeakUnits(army), [army]);
-  const wear = useMemo(() => buildWeaponWear(army.weaponStacks, currentYear), [army.weaponStacks, currentYear]);
+  const wear = useMemo(() => buildWeaponWear(army.weaponStacks, army.marketPoints), [army.weaponStacks, army.marketPoints]);
   return (
     <div className="ks-army-brief">
       <ForcePart force={force} stateColor={stateColor} weakUnits={weakUnits} onOpenStructure={() => onOpenView('structure')}

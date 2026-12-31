@@ -121,8 +121,8 @@ test('tri ploče, jedno dugme po kategoriji, a trošak otvara razradu i spremnos
 test('stanje naoružanja: ukupno, pa po kategoriji procenat i komadi za svako stanje, najgora prva', async (t) => {
   const calls = [];
   const wornOut = [stack(1, 'tanks', 60), stack(2, 'tanks', 30, { conditionPercent: 40 }), stack(3, 'tanks', 10, { conditionPercent: 40, modernizationLevel: 3 }),
-    stack(4, 'artillery', 5, { purchaseYear: 1920 }), stack(5, 'pvo', 9)];
-  const view = await mount(h(Desk, makeProps({ ...army, weaponStacks: wornOut }, { onOpenView: (...args) => calls.push(args) })));
+    stack(4, 'artillery', 5, { unitPoints: 10 }), stack(5, 'pvo', 9)];
+  const view = await mount(h(Desk, makeProps({ ...army, marketPoints: { artillery: 20 }, weaponStacks: wornOut }, { onOpenView: (...args) => calls.push(args) })));
   t.after(() => view.unmount());
   const wear = view.container.querySelector('.ks-army-wear');
   assert.match(wear.querySelector('header').textContent, /45 kom za obnovu, od toga 10 samo za zamjenu/);

@@ -5242,6 +5242,10 @@ RecCard880 --> Fulfilment1498
 component "armyWearUi\n(udjeli po kategoriji, dio bez modernizacije)" as Wear1500
 component "useNodeWear, WearCell.jsx\n(kolona „Za obnovu“ u Naoružanju, REQ-SW-1503)" as WearLedger1500
 WearLedger1500 --> Wear1500
+component "weaponObsolescence (shared)\n(60% prosjeka ponude; REQ-SW-1511)" as Obsolete1511
+component "marketPointsRepository\n(prosjek poena ponude po kategoriji)" as MarketPoints1511
+MarketPoints1511 --> Obsolete1511
+Wear1500 --> Obsolete1511 : granica za zastarjelo
 ArmyBrief1018 --> Wear1500 : stanje naoružanja po kategoriji (REQ-SW-1502, REQ-SW-1506)
 
 ' REQ-SW-1501: kontraponuda sa svim traženim uslovima (#1125)
