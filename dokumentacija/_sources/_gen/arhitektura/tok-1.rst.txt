@@ -131,11 +131,11 @@ Dijagram toka · 1. dio od 14
 
 .. arh:: Gradovi, stanovnistvo i ekonomija (REQ-003/007/031, REQ-SW-109..119)
    :id: ARH-TOK-E4236816
-   :prikazuje: REQ-003, REQ-007, REQ-031, REQ-SW-109, REQ-SW-122, REQ-SW-117, REQ-SW-130, REQ-SW-214, REQ-SW-212, REQ-SW-128, REQ-SW-114, REQ-SW-123, REQ-SW-131, REQ-SW-210, REQ-SW-642
+   :prikazuje: REQ-003, REQ-007, REQ-031, REQ-SW-109, REQ-SW-122, REQ-SW-117, REQ-SW-130, REQ-SW-214, REQ-SW-212, REQ-SW-128, REQ-SW-1512, REQ-SW-114, REQ-SW-123, REQ-SW-131, REQ-SW-210, REQ-SW-642
 
    ``runtime_diagram.puml``, od linije 1288.
 
-   .. image:: slike/tok-bfa7cf5af8d3.svg
+   .. image:: slike/tok-2aa5a71c36cc.svg
       :alt: Dijagram toka: dio od linije 1288
       :loading: lazy
 

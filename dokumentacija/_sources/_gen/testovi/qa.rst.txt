@@ -1099,7 +1099,7 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
 .. test:: investSlider920
    :id: TEST-investSlider920
    :nivo: qa
-   :provjerava: REQ-SW-1453
+   :provjerava: REQ-SW-1453, REQ-SW-1512
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/investSlider920.test.js>`__
 
@@ -2673,13 +2673,15 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
 .. test:: universityGuidanceUi1133
    :id: TEST-universityGuidanceUi1133
    :nivo: qa
-   :provjerava: REQ-SW-1505
+   :provjerava: REQ-SW-1505, REQ-SW-1513
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/universityGuidanceUi1133.test.js>`__
 
    - konfederacija dobija objašnjenje smjernice, a republika ograničen editor
    - zajednički opseg postoji samo kad izabrani univerziteti imaju istu smjernicu
-   - KF uz klizače vidi važeću smjernicu, ali nije ograničena
+   - red poredi smjernicu, stvarno i opseg: KF pomjera smjernicu, republika stvarno
+   - KF čuva smjernicu, a stvarno usmjerenje vidi odvojeno
+   - KF klizač ide cijelom skalom
 
 .. test:: warDeclaration886
    :id: TEST-warDeclaration886
@@ -2770,7 +2772,7 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
 .. test:: weaponWear1124
    :id: TEST-weaponWear1124
    :nivo: qa
-   :provjerava: REQ-SW-1500
+   :provjerava: REQ-SW-1500, REQ-SW-1511
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/weaponWear1124.test.js>`__
 

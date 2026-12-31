@@ -947,3 +947,11 @@ Softverski zahtjevi
    :pominje: REQ-SW-813, REQ-SW-814, REQ-SW-1479
 
    Issue #1133. Dopuna REQ-SW-813, REQ-SW-814 i REQ-SW-1479. Pod nivoom "guided" ministar obrazovanja republike i dalje sam bira usmjerenje, ali svaku težinu svodi u opseg smjernice KF ±3, isto kao klizači igrača. Univerzitet koji je van opsega ispravlja se u sljedećem potezu i kad je razlika manja od praga izmjene. Usmjerenje koje igrač KF sačuva univerzitetu članice pod smjernicama, na ekranu grada ili kroz „Usmjeri univerzitete“, postaje smjernica za taj univerzitet (kolone guidance\_weights i guidance\_state\_id). Univerzitet bez zadate smjernice prati cilj izračunat iz potreba fabrika. Dok je ministru obrazovanja KF uključeno usmjerenje univerziteta, smjernice određuje on, a ručno zadate miruju. Smjernica druge KF ne važi. KF na ekranu grada uz svaku vještinu vidi važeću smjernicu i opseg članice, a napomena kaže ko smjernice određuje. Kad izabrani univerziteti nemaju istu smjernicu, svaki dobija najbliže usmjerenje u svom opsegu.
+
+.. sreq:: Smjernica KF, stvarno usmjerenje i opseg jasno odvojeni
+   :id: REQ-SW-1513
+   :status: In Review
+   :refines: REQ-011
+   :pominje: REQ-SW-814, REQ-SW-1479, REQ-SW-1505
+
+   Issue #1145. Dopuna REQ-SW-814, REQ-SW-1479 i REQ-SW-1505. Kad igrač kao KF otvori univerzitet članice pod smjernicama, klizači mijenjaju smjernicu i počinju od važeće smjernice, a ne od stvarnog usmjerenja, pa čuvanje ne pretvara stvarno usmjerenje u smjernicu. Na istoj skali 0-10 zlatni klizač je smjernica, bijela crta stvarno usmjerenje, a zlatna traka dozvoljeni opseg republike koji prati smjernicu. Uz svaku vještinu su kolone Smjernica i Stvarno, sa težinom i udjelom diplomaca, i Opseg, a iznad su dvije trake udjela: po smjernici i stvarno. Piše da li je smjernicu zadao igrač, prati potrebe fabrika ili je određuje ministar obrazovanja KF. Smjernica koja prati potrebe fabrika može se sačuvati bez izmjene i tako postaje ručna. Republika vidi isti prikaz, ali pomjera stvarno usmjerenje u opsegu, a crta je smjernica. „Usmjeri univerzitete“ u spisku uz svaki univerzitet članice pokazuje smjernicu i stvarno usmjerenje; kad izabrani nemaju isto stvarno usmjerenje, to piše umjesto brojeva. \ ``GET /states/:id/university-focus``\  za članicu pod smjernicama vraća \ ``guideline``\  { target, tolerance, isManual, isMinisterSteering }.

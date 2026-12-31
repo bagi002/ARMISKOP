@@ -33,21 +33,21 @@ Blok dijagram · 1. dio od 12
 
 .. arh:: Gradovi, stanovnistvo i ekonomija (REQ-003/007/031, REQ-SW-109..119)
    :id: ARH-BLOK-E4236816
-   :prikazuje: REQ-003, REQ-007, REQ-031, REQ-SW-109, REQ-SW-579, REQ-SW-543, REQ-SW-129, REQ-SW-123, REQ-SW-122, REQ-SW-212, REQ-SW-214, REQ-SW-130, REQ-SW-131
+   :prikazuje: REQ-003, REQ-007, REQ-031, REQ-SW-109, REQ-SW-579, REQ-SW-543, REQ-SW-129, REQ-SW-1512, REQ-SW-123, REQ-SW-122, REQ-SW-212, REQ-SW-214, REQ-SW-130, REQ-SW-131
 
    ``block_diagram.puml``, od linije 675.
 
-   .. image:: slike/blok-ffdd6501ef8d.svg
+   .. image:: slike/blok-10940da8a60b.svg
       :alt: Blok dijagram: dio od linije 675
       :loading: lazy
 
 .. arh:: Nacionalnost i svetska selidba (REQ-033/034, REQ-SW-209..211)
    :id: ARH-BLOK-D5440F63
-   :prikazuje: REQ-033, REQ-034, REQ-SW-209, REQ-SW-123, REQ-SW-212, REQ-SW-214, REQ-SW-131, REQ-SW-210, REQ-SW-642, REQ-SW-211
+   :prikazuje: REQ-033, REQ-034, REQ-SW-209, REQ-SW-1512, REQ-SW-123, REQ-SW-212, REQ-SW-214, REQ-SW-131, REQ-SW-210, REQ-SW-642, REQ-SW-211
 
    ``block_diagram.puml``, od linije 755.
 
-   .. image:: slike/blok-c27f65307a3e.svg
+   .. image:: slike/blok-4db830fcfc44.svg
       :alt: Blok dijagram: dio od linije 755
       :loading: lazy
 
@@ -323,11 +323,11 @@ Blok dijagram · 1. dio od 12
 
 .. arh:: REQ-SW-244..251: Univerziteti i inzenjeri
    :id: ARH-BLOK-55BAC173
-   :prikazuje: REQ-SW-244, REQ-SW-245, REQ-SW-246, REQ-SW-247, REQ-SW-248, REQ-SW-249, REQ-SW-250, REQ-SW-251, REQ-SW-114
+   :prikazuje: REQ-SW-244, REQ-SW-245, REQ-SW-246, REQ-SW-247, REQ-SW-248, REQ-SW-249, REQ-SW-250, REQ-SW-251, REQ-SW-1512, REQ-SW-114
 
    ``block_diagram.puml``, od linije 1186.
 
-   .. image:: slike/blok-88061eb5974e.svg
+   .. image:: slike/blok-e6877f0ef46c.svg
       :alt: Blok dijagram: dio od linije 1186
       :loading: lazy
 

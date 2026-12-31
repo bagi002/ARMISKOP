@@ -921,7 +921,7 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
    - XP pragovi nivoa: svaki sledeci nivo trazi 100 x L poena, bez gornje granice
    - XP opada 1.5% trenutnog XP-a po potezu, a nivo 1 nikad ne pada ispod
    - svaka postojeca fabrika u gradu poskupljuje sledecu za 50% osnovne cene
-   - podizanje nivoa uz odrzavanje vraca isti procenat ulozenog na svakom nivou i vise od druge fabrike
+   - podizanje nivoa uz odrzavanje vraca vise od druge fabrike na svakom nivou, a povrat ne bjezi na visokim nivoima
    - radna mesta rastu srazmerno XP-u koji nivo trazi, ne linearno po nivou
    - stranica fabrika: sve fabrike svih drzava sa gradom, drzavom i zbirom
    - migracija: stara fabrika dobija XP praga svog nivoa
@@ -1413,6 +1413,15 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
 
    - naruceno broji samo neisporucene serije aktivnih ugovora, po drzavi i za cijelo trziste
    - pregled trzista uz izabranu drzavu vraca naruceno po tipu za drzavu i cijelo trziste
+
+.. test:: marketPoints1143
+   :id: TEST-marketPoints1143
+   :nivo: integration
+   :provjerava: REQ-SW-1511
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/marketPoints1143.test.js>`__
+
+   - prosjek poena ponude stiže uz vojsku
 
 .. test:: memberFormationsFlow
    :id: TEST-memberFormationsFlow
@@ -2088,6 +2097,7 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
    - mijenjaju se samo izabrani univerziteti
    - konfederacija usmjerava članice, osim autonomnih, i ništa ne upisuje ako je jedan zaključan
    - republika pod upravom KF ne mijenja, a pod smjernicama ostaje u njihovom opsegu
+   - KF uz članicu pod smjernicama dobija smjernicu odvojeno od stvarnog usmjerenja
    - pogrešan izbor se odbija, a tuđu državu igrač ne usmjerava
 
 .. test:: stateYearLedgers

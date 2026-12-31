@@ -654,9 +654,9 @@ Softverski zahtjevi
    :id: REQ-SW-1500
    :status: In Review
    :refines: REQ-013
-   :pominje: REQ-SW-626, REQ-SW-1431, REQ-SW-1495, REQ-SW-1502, REQ-SW-1503
+   :pominje: REQ-SW-626, REQ-SW-1431, REQ-SW-1495, REQ-SW-1511, REQ-SW-1502, REQ-SW-1503
 
-   Issue #1124. Dopuna REQ-SW-626, REQ-SW-1431 i REQ-SW-1495. Za svaku kategoriju naoružanja računa se koliko je komada zastarjelo (najmanje 20 godina od kupovine, bez modernizacije), koliko pohabano (stanje ispod 70%) i koliko je ukupno za obnovu, gdje se komad koji je oboje broji jednom. Dio za obnovu koji se ne može modernizovati, jer je na nivou 3/3 ili na maksimumu kategorije, ide samo u zamjenu i posebno je istaknut, a u spisku naoružanja takav tip nosi oznaku „za zamjenu“. Gdje se to vidi određuju REQ-SW-1502 (Pregled) i REQ-SW-1503 (Naoružanje). Radnja „Modernizuj“ se ne nudi za naoružanje na maksimumu kategorije.
+   Issue #1124. Dopuna REQ-SW-626, REQ-SW-1431 i REQ-SW-1495. Za svaku kategoriju naoružanja računa se koliko je komada zastarjelo (REQ-SW-1511), koliko pohabano (stanje ispod 70%) i koliko je ukupno za obnovu, gdje se komad koji je oboje broji jednom. Dio za obnovu koji se ne može modernizovati, jer je na nivou 3/3 ili na maksimumu kategorije, ide samo u zamjenu i posebno je istaknut, a u spisku naoružanja takav tip nosi oznaku „za zamjenu“. Gdje se to vidi određuju REQ-SW-1502 (Pregled) i REQ-SW-1503 (Naoružanje). Radnja „Modernizuj“ se ne nudi za naoružanje na maksimumu kategorije.
 
 .. sreq:: Pohabana i zastarjela oprema na Pregledu vojske
    :id: REQ-SW-1502
@@ -678,9 +678,9 @@ Softverski zahtjevi
    :id: REQ-SW-1506
    :status: In Review
    :refines: REQ-013
-   :pominje: REQ-SW-1502
+   :pominje: REQ-SW-1502, REQ-SW-1511
 
-   Issue #1136. Dopuna REQ-SW-1502. Dio „Stanje naoružanja“ na Pregledu vojske je tabela sa jednim redom za svaku kategoriju koju vojska ima, i za onu kojoj je sve u redu. Svaki red ima traku i pet kolona sa procentom i brojem komada: u redu, pohabano, zastarjelo, za modernizaciju i za zamjenu. U redu, za modernizaciju i za zamjenu zajedno daju 100% i dijelovi su trake. Pohabano (stanje ispod 70%) i zastarjelo (najmanje 20 godina bez modernizacije) su razlog obnove i mogu se preklopiti. Za modernizaciju je oprema za obnovu koju modernizacija još popravlja, a za zamjenu ona kojoj više ne pomaže. Prva je kategorija sa najvećim procentom za obnovu. Ploča „Šta mi fali“ na 1920 × 1080 nema skrol ni kad manjak ima svih sedam kategorija, i sa uvećanim slovima; zato su redovi manjka niži kad ih je više od četiri.
+   Issue #1136. Dopuna REQ-SW-1502. Dio „Stanje naoružanja“ na Pregledu vojske je tabela sa jednim redom za svaku kategoriju koju vojska ima, i za onu kojoj je sve u redu. Svaki red ima traku i pet kolona sa procentom i brojem komada: u redu, pohabano, zastarjelo, za modernizaciju i za zamjenu. U redu, za modernizaciju i za zamjenu zajedno daju 100% i dijelovi su trake. Pohabano (stanje ispod 70%) i zastarjelo (REQ-SW-1511) su razlog obnove i mogu se preklopiti. Za modernizaciju je oprema za obnovu koju modernizacija još popravlja, a za zamjenu ona kojoj više ne pomaže. Prva je kategorija sa najvećim procentom za obnovu. Ploča „Šta mi fali“ na 1920 × 1080 nema skrol ni kad manjak ima svih sedam kategorija, i sa uvećanim slovima; zato su redovi manjka niži kad ih je više od četiri.
 
 .. sreq:: Poeni po kategoriji na kartici Naoružanje
    :id: REQ-SW-1507
@@ -697,3 +697,11 @@ Softverski zahtjevi
    :pominje: REQ-SW-1431
 
    Issue #1139. Dopuna REQ-SW-1431. Tabela ploče „Šta mi fali“ ima red za svaku kategoriju koju vojska ima ili je jedinice traže, pa nema više reda „Bez manjka“. Prvo idu kategorije sa manjkom, od najvećeg stvarnog manjka. Skala trake je ista u svim redovima: crta je količina koju jedinice traže. Lijevo od crte su popunjeno, dio koji čeka u Rezervi, naručeno i crveno ono što stvarno fali. Desno od crte je višak, sa brojem komada iznad trake. Traka pokazuje višak do polovine potrebnog, a veći je presječen i čita se iz broja. Višak = ima - treba + manjak koji Rezerva ne pokriva, dakle ono što ostaje kad se jedinice popune iz Rezerve. Ispod naziva piše da li je u Rezervi ili u jedinicama iznad njihove formacije, a brojevi po mjestu samo kad je na oba. Kategorija koju jedinice ne traže, a vojska je ima, cijela je višak. Red „Jedinice ne traže“ ostaje za kategorije kojih vojska nema. Vojska bez jedinica nema ovu tabelu.
+
+.. sreq:: Zastarjelo naoružanje se mjeri prema ponudi na tržištu
+   :id: REQ-SW-1511
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1500, REQ-SW-1503, REQ-SW-1506
+
+   Issue #1143. Dopuna REQ-SW-1500, REQ-SW-1503 i REQ-SW-1506. Komad naoružanja je zastario kada njegovi trenutni poeni padnu ispod 60% prosjeka poena svih ponuda iste kategorije koje su sada na tržištu. Godina kupovine i nivo modernizacije više ne odlučuju sami: modernizacija komad vraća u red samo ako mu podigne poene iznad granice, a jače ponude vremenom podižu granicu. Povučeni i rasprodati proizvodi ne ulaze u prosjek. Kategorija bez ponude nema poređenja, pa u njoj ništa nije zastarjelo. Prosjek po kategoriji računa server i šalje ga uz vojsku (\ ``marketPoints``\ ), pa Pregled i Naoružanje koriste isti broj. Oblačić reda pokazuje granicu u poenima po komadu. Pravilo generala za povlačenje iz Rezerve (\ ``obsoletePercent``\ ) ostaje zasebno.

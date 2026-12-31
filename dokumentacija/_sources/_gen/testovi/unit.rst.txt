@@ -265,7 +265,7 @@ Pravila i funkcije bez baze i bez ekrana.
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/unit/armyReviewUi.test.js>`__
 
    - popuna jedinice iz capacity; engagements broji aktivne bitke
-   - Šta fali: jedinice ispod 70% i oprema (stanje / stara bez MOD)
+   - Šta fali: jedinice ispod 70% i oprema (stanje / slabija od tržišta)
    - oprema na maksimumu kategorije se povlači, a ne modernizuje (REQ-SW-1500, Issue #1124)
    - meni Akcije: jedan spisak sa transfer/rezerva/vojska/MOD/povuci; busy blokira sve
 
@@ -1160,6 +1160,19 @@ Pravila i funkcije bez baze i bez ekrana.
    - gerila planira samo pjesadiju i puske
    - prva gerilska jedinica ne ceka 300 pusaka, a pravila traju i na pocetku ustanka
    - tek nezavisna drzava je laksa meta ustanka
+
+.. test:: factoryLevelProfit
+   :id: TEST-factoryLevelProfit
+   :nivo: unit
+   :provjerava: REQ-SW-1512
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/unit/factoryLevelProfit.test.js>`__
+
+   - zarada radnika raste sa svakim nivoom od 1.20 EUR na nivou 1
+   - rast je najbrzi na prvim nivoima, kasnije sporiji, ali nema gornju granicu
+   - isti broj radnika u jednoj vecoj fabrici donosi vise nego u vise manjih
+   - racionalizacija i produktivnost se mnoze sa zaradom nivoa
+   - u punom gradu dizanje nivoa se isplati samo dok pokriva odrzavanje, pa nivo ne raste bez kraja
 
 .. test:: factoryStaffingProfit
    :id: TEST-factoryStaffingProfit
@@ -2653,6 +2666,16 @@ Pravila i funkcije bez baze i bez ekrana.
    - razlog odbijanja kaže koja osobina ne prolazi i za koliko
    - ponuda posebnog modela: preko granice je skuplja, a zauzete linije i kratak rok je odbijaju
    - linija koja čeka poseban model ne ide u konzervaciju
+
+.. test:: weaponObsolescence1143
+   :id: TEST-weaponObsolescence1143
+   :nivo: unit
+   :provjerava: REQ-SW-1511
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/unit/weaponObsolescence1143.test.js>`__
+
+   - prosjek je po kategoriji, a kategorija bez upotrebljive ponude nema granicu
+   - avion od 30 poena je zastario kad tržište nudi 100–200, a godine i modernizacija same ne odlučuju
 
 .. test:: weaponPricingPolicy
    :id: TEST-weaponPricingPolicy
