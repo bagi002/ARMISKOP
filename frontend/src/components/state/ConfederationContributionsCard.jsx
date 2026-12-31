@@ -1,4 +1,5 @@
 import { confederationDeskPath } from '../../utils/confederationDeskUi';
+import { CONCESSION_NOTE, contributionRelationChange, describeRelationChange } from '../../utils/concessionGainUi';
 import { CONTRIBUTION_BASIS_LABEL } from '../../utils/memberRightsUi';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -7,6 +8,12 @@ import { useMultiplayer } from '../../context/MultiplayerContext';
 import { formatEur } from '../../utils/cityEconomyUi';
 import DashCard from './DashCard';
 import { DataTable, EmptyState, GameButton } from '../ui';
+
+function RelationChange({ row }) {
+  if (!row.valid || row.percent === row.savedPercent) return '—';
+  const { text, tone } = describeRelationChange(contributionRelationChange(row.savedPercent, row.percent, row.concessionBalance));
+  return <span className={tone}>{text}</span>;
+}
 
 function buildContributionColumns({ simulationId, stateId, canEdit, busy, onPercentChange }) {
   return [
@@ -37,7 +44,8 @@ function buildContributionColumns({ simulationId, stateId, canEdit, busy, onPerc
       ) : <span>{row.contributionPercent}%</span>)
     },
     { key: 'estimatedContribution', label: canEdit ? 'Priliv po nacrtu' : 'Daje konfederaciji',
-      cellClassName: () => 'is-in', render: (row) => <strong>{row.valid ? formatEur(row.estimatedContribution) : '—'}</strong> }
+      cellClassName: () => 'is-in', render: (row) => <strong>{row.valid ? formatEur(row.estimatedContribution) : '—'}</strong> },
+    ...(canEdit ? [{ key: 'relation', label: 'Promjena odnosa', numeric: true, render: (row) => <RelationChange row={row} /> }] : [])
   ];
 }
 
@@ -55,6 +63,7 @@ function contributionDrafts(members) {
     stateId: member.stateId,
     name: member.name,
     savedPercent: Number(member.contributionPercent ?? 0),
+    concessionBalance: Number(member.concessionBalance ?? 0),
     contributionPercent: String(member.contributionPercent ?? 0),
     estimatedGrossIncome: Number(member.estimatedGrossIncome ?? 0)
   }));
@@ -147,7 +156,7 @@ function ConfederationContributionsCard({
       >
         <p className="ui-muted confederation-contributions-note">
           Stopa se primjenjuje na bruto prihod republike od teritorije, poreza i fabrika.
-          Transfer ulazi u sljedeći obračun.
+          Transfer ulazi u sljedeći obračun.{canEdit ? ` ${CONCESSION_NOTE}` : ''}
         </p>
         <DataTable
           className="state-econ-table confederation-contributions-table"
@@ -160,6 +169,7 @@ function ConfederationContributionsCard({
             <tr>
               <th colSpan={canEdit ? 4 : 3}>{canEdit ? 'Ukupno po nacrtu' : 'Ukupno od članica'}</th>
               <th className="is-in">{formattedDraft}</th>
+              {canEdit ? <th aria-hidden="true" /> : null}
             </tr>
           )}
         />

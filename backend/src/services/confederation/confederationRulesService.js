@@ -1,8 +1,11 @@
 import { normalizeMemberRules } from '../../../../shared/confederation/memberRulesPolicy.js';
 import { all } from '../../config/database.js';
-import { listConfederationRules, saveMemberRules } from '../../repositories/confederation/confederationRulesRepository.js';
+import { runExclusive } from '../../middleware/writeMutex.js';
+import { findMemberRules, listConfederationRules, saveMemberRules } from '../../repositories/confederation/confederationRulesRepository.js';
 import { countStateWeapons } from '../../repositories/confederation/memberWeaponLimitRepository.js';
+import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { notFoundError, validationError } from '../warErrors.js';
+import { applyVoluntaryConcession } from './concessionGainService.js';
 
 // Pravila konfederacije po republici (REQ-SW-611): premijer konfederacije (igrac koji je vodi ili GM) odredjuje
 // smije li clanica u UN, smije li imati vojsku i najvise koliko vojski. Udio budzeta je doprinos clanice (REQ-SW-533).
@@ -49,7 +52,14 @@ async function updateConfederationRulesRecord(simulationIdValue, stateIdValue, b
     if (result.error) throw validationError(result.error, 'invalid_rules');
     return { memberId, rules: result.rules };
   });
-  for (const { memberId, rules } of normalized) await saveMemberRules(simulationId, confederation.id, memberId, rules);
+  // Dobrovoljno dato pravo popravlja odnos kao i dato na zahtjev (REQ-SW-1517).
+  await runExclusive(() => withTransaction(async () => {
+    for (const { memberId, rules } of normalized) {
+      const before = await findMemberRules(simulationId, memberId);
+      await saveMemberRules(simulationId, confederation.id, memberId, rules);
+      await applyVoluntaryConcession(simulationId, confederation.id, memberId, before);
+    }
+  }));
   return getConfederationRulesRecord(simulationId, confederation.id);
 }
 

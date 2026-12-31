@@ -10,6 +10,7 @@ import {
   listConfederationMemberRows,
   listEligibleAdmitStates
 } from '../../repositories/confederation/confederationMemberAdminRepository.js';
+import { findMemberRules } from '../../repositories/confederation/confederationRulesRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { normalizeContributionPercent, parsePositiveInteger } from '../simulationStatePayload.js';
 import { loadEconomySimulation } from '../simulationEconomyService.js';
@@ -38,6 +39,7 @@ async function updateConfederationContributionsRecord(simulationIdValue, stateId
   }));
 
   const { applyContributionStanceDrift } = await import('./memberStanceService.js');
+  const { applyVoluntaryConcession } = await import('./concessionGainService.js');
 
   // runExclusive je reentrantan pod multiplayerGate ALS scope-om; u GM-u sam uzima katanac.
   await runExclusive(() => withTransaction(async () => {
@@ -48,6 +50,7 @@ async function updateConfederationContributionsRecord(simulationIdValue, stateId
       if (!current) {
         throw new Error(`Država #${entry.memberStateId} nije članica ove konfederacije.`);
       }
+      const before = await findMemberRules(simulation.id, entry.memberStateId);
       await updateConfederationContribution(simulation.id, entry.memberStateId, entry.contributionPercent);
       await applyContributionStanceDrift(
         simulation.id,
@@ -55,6 +58,7 @@ async function updateConfederationContributionsRecord(simulationIdValue, stateId
         current.contributionPercent,
         entry.contributionPercent
       );
+      await applyVoluntaryConcession(simulation.id, state.id, entry.memberStateId, before);
     }
   }));
 

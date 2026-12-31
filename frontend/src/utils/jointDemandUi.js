@@ -1,5 +1,5 @@
 import { RELATION_DELTAS } from '../../../shared/diplomacy/relationPolicy.js';
-import { expandsRights } from '../../../shared/confederation/rightsExpansionPolicy.js';
+import { MIN_DEMANDED_GAIN, acceptedDemandRelation } from './concessionGainUi.js';
 import { compareMemberDemand } from './confederationDeskUi.js';
 import { buildCounterTerms, isPercentValid, readCounter } from './demandCounterUi.js';
 
@@ -59,15 +59,15 @@ function incomeChange(row, answer, percent) {
   return next === null || row.current === null || row.grossIncome === null ? 0 : (row.grossIncome * (next - row.current)) / 100;
 }
 
-// Isto pravilo kao na serveru: ustupak popravlja odnos samo kad daje pravo ili smanjuje doprinos.
+// Isto pravilo kao na serveru (REQ-SW-1517): odnos raste srazmjerno ustupku; bez poznatih prava najavljuje se najmanji dobitak.
 function relationChange(row, answer, entry = {}) {
   if (answer === 'reject') return RELATION_DELTAS.rightsDemandRejected;
   if (answer !== 'confirm' && answer !== 'counter') return 0;
   const next = resolvePercent(row, answer, entry.percent);
   const rules = answer === 'counter' ? readCounter(row.terms, entry).extras?.rules : row.terms.asked;
-  const current = row.terms.rights;
-  const givesRights = Boolean(rules) && (!current || expandsRights(current, { ...current, ...rules }));
-  return givesRights || (next !== null && (row.current === null || next < row.current)) ? RELATION_DELTAS.rightsDemandAccepted : 0;
+  const change = acceptedDemandRelation(row.terms.rights, { contributionPercent: next, rules });
+  if (change !== null) return change;
+  return rules || (next !== null && (row.current === null || next < row.current)) ? MIN_DEMANDED_GAIN : 0;
 }
 
 function summarizeAnswers(rows, draft) {

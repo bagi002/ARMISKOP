@@ -21773,3 +21773,19 @@
     Račun i prednost su isti kao kod ministra. Za konfederaciju se odbiju fabrike koje iz svojih kasa čuvaju ministri članica.
     Kartica kase Industrija umjesto „Nema dospjelih obaveza“ kaže koliko sve fabrike traže po potezu i upozorava kad udio iz nacrta
     ne stiže za to; isti iznos je u detalju kase. Udio se ne mijenja sam. `ministerForecast` dobija `factoryKeep`.
+
+- id: REQ-SW-1517
+  name: Dobrovoljan ustupak konfederacije vraća se srazmjerno u odnosu
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #1155. Dopuna REQ-SW-614, REQ-SW-669, REQ-SW-745, REQ-SW-850 i REQ-SW-1410. Kad KF članici sama smanji doprinos ili joj da
+    pravo na karticama „Doprinosi“ i „Pravila republika“, odnos raste kao da je to dala na zahtjev, i to srazmjerno datom: 1 za svaki
+    procentni poen doprinosa, 10 za UN, 4 za vojsku i do 6 za limit vojnika (bez limita 6, inače 6 × L / (L + 10.000)), do 1 za svaku od
+    šest vrsta teškog naoružanja (N / (N + 100)), i po 3 za svaki stepen autonomije univerziteta i spoljnih poslova. Ustupak u više
+    koraka vrijedi isto kao odjednom. Isti račun važi za prihvaćen zahtjev, kontraponudu i ustupak AI KF po politici, sa najmanje +3.
+    Članica pamti zbir ustupaka (`concession_balance`, početak 0): povučen ustupak odnosi koliko je donio, a vraćanje ranije oduzetog
+    ne donosi odnos. Oduzimanje ispod početnog stanja nema novu kaznu odnosa. Dobrovoljno dato ili oduzeto pravo pomjera i stav članice,
+    po poenu prava 0,3 ka republici i 0,2 manje želje za nezavisnošću, u oba smjera jednako. Igrač prije čuvanja vidi promjenu
+    odnosa za svaku republiku, a u zahtjevima stvarnu vrijednost prihvatanja. Događaji su `confederation_voluntary_concession`
+    i `confederation_concession_withdrawn`.

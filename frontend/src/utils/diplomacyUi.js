@@ -36,6 +36,8 @@ const EVENT_KIND_LABELS = Object.freeze({
   rights_demand_rejected: 'Odbijeni uslovi članice',
   rights_demand_accepted: 'Prihvaćeni uslovi članice',
   confederation_policy_grant: 'Ustupak po politici KF',
+  confederation_voluntary_concession: 'Dobrovoljan ustupak KF',
+  confederation_concession_withdrawn: 'KF povukla ustupak',
   confederation_territorial_defense_grant: 'Teritorijalna odbrana republike',
   confederation_member_attitude: 'Stav KF prema članici',
   confederation_admission_pressure: 'Pritisak KF za prijem ustanika',

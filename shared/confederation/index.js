@@ -10,6 +10,7 @@ export * from './universityControlPolicy.js';
 export * from './foreignAutonomyPolicy.js';
 export * from './memberStanceDriftPolicy.js';
 export * from './rightsDemandPolicy.js';
+export * from './concessionGainPolicy.js';
 export * from './confederationBalancePolicy.js';
 export * from './concessionPreview.js';
 export * from './rightsAnswerPolicy.js';

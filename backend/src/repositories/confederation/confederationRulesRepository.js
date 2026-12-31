@@ -44,7 +44,7 @@ function mapRules(row) {
 async function findMemberRules(simulationId, stateId) {
   const [row] = await all(
     `SELECT scm.confederation_state_id, scm.contribution_percent, scm.un_allowed, scm.army_allowed, scm.army_limit, scm.weapon_limits, scm.university_control, scm.foreign_autonomy,
-            scm.power_focus, scm.independence_stance, scm.power_bias, scm.independence_desire, scm.stance_locked,
+            scm.power_focus, scm.independence_stance, scm.power_bias, scm.independence_desire, scm.stance_locked, scm.concession_balance,
             conf.name AS confederation_name,
             (SELECT COUNT(*) FROM simulation_un_memberships m
               WHERE m.simulation_id = scm.simulation_id AND m.state_id = scm.member_state_id) AS un_member
@@ -60,6 +60,7 @@ async function findMemberRules(simulationId, stateId) {
     contributionPercent: Number(row.contribution_percent),
     isUnMember: Number(row.un_member) > 0,
     ...mapRules(row),
+    concessionBalance: Number(row.concession_balance ?? 0),
     stanceLocked: Number(row.stance_locked ?? 0) === 1
   };
 }
@@ -82,7 +83,7 @@ async function countStateSoldiers(simulationId, stateId) {
 async function listConfederationRules(simulationId, confederationStateId) {
   const rows = await all(
     `SELECT scm.member_state_id, s.name, scm.contribution_percent, scm.un_allowed, scm.army_allowed, scm.army_limit, scm.weapon_limits, scm.university_control, scm.foreign_autonomy,
-            scm.power_focus, scm.independence_stance, scm.power_bias, scm.independence_desire,
+            scm.power_focus, scm.independence_stance, scm.power_bias, scm.independence_desire, scm.concession_balance,
             (SELECT COUNT(*) FROM simulation_armies a WHERE a.simulation_id = scm.simulation_id AND a.state_id = scm.member_state_id AND a.is_allied_deployment = 0) AS army_count,
             (SELECT COALESCE(SUM((${armySoldiersSql('a.id')})), 0) FROM simulation_armies a
               WHERE a.simulation_id = scm.simulation_id AND a.state_id = scm.member_state_id) AS soldier_count,
@@ -100,6 +101,7 @@ async function listConfederationRules(simulationId, confederationStateId) {
     armyCount: Number(row.army_count),
     soldierCount: Number(row.soldier_count),
     isUnMember: Number(row.un_member) > 0,
+    concessionBalance: Number(row.concession_balance ?? 0),
     ...mapRules(row)
   }));
 }
@@ -135,6 +137,13 @@ async function saveMemberRules(simulationId, confederationStateId, memberStateId
       confederationStateId,
       memberStateId
     ]
+  );
+}
+
+async function saveConcessionBalance(simulationId, memberStateId, balance) {
+  await run(
+    'UPDATE simulation_confederation_members SET concession_balance = ? WHERE simulation_id = ? AND member_state_id = ?;',
+    [balance, simulationId, memberStateId]
   );
 }
 
@@ -176,6 +185,7 @@ export {
   findMemberRules,
   listConfederationRules,
   parseWeaponLimits,
+  saveConcessionBalance,
   saveMemberRules,
   saveMemberStance,
   saveMemberStanceLock

@@ -4386,7 +4386,7 @@ Pend614 --> Mem662 : depesa sa odgovorom -> Procitano
 alt igrac vodi KF
   Prem614 -> Pend614 : Prihvati (opciono kontra %) / Odbij
   Pend614 -> Pend614 : update contribution / rules
-  Pend614 -> Rel614 : stvarni ustupak +3 / odbijanje -6 (REQ-SW-745, #214)
+  Pend614 -> Rel614 : stvarni ustupak srazmjerno, bar +3 (REQ-SW-1517) / odbijanje -6 (REQ-SW-745, #214)
 else AI vodi KF
   Consent614 -> Consent614 : trenutna prava clanice +\ncountStateSoldiers(KF) (REQ-SW-744)
   Consent614 -> Pend614 : decideRightsDemand(odnos, request,\nklima clanica, opstanak KF)
@@ -4399,12 +4399,18 @@ else AI vodi KF
   end note
 end
 Pend614 -> Pend614 : drift stava clanice\n(powerBias / independenceDesire)
-Pend614 -> Rel614 : prihvacen zahtjev -> rights_demand_accepted (+3)
+Pend614 -> Rel614 : prihvacen zahtjev -> rights_demand_accepted (srazmjerno, bar +3, REQ-SW-1517)
 note right of Pend614
   REQ-SW-669: stav clanice se ne zadaje rucno
   (nema PUT confederation-goals; KF pravila ne mijenjaju stav);
   samo drift na prihvatu/odbijanju i doprinosu + raspored AI
 end note
+' REQ-SW-1517: dobrovoljan ustupak KF (#1155)
+participant "applyVoluntaryConcession" as Voluntary1517
+Prem614 -> Voluntary1517 : PUT confederation-contributions / confederation-rules
+Voluntary1517 -> Voluntary1517 : resolveConcession(prije, poslije, concession_balance)
+Voluntary1517 -> Rel614 : confederation_voluntary_concession (+) / confederation_concession_withdrawn (-)
+Voluntary1517 -> Pend614 : pomak stava po poenu prava (rightsStanceDelta)
 participant "applyMemberStanceTurn" as Sched670
 participant "memberLeveragePolicy" as Lev671
 Consent614 -> Sched670 : faza foreign, prije saglasnosti

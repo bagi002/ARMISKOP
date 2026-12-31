@@ -17237,4 +17237,20 @@ SkillWeightFields1513 --> GuidanceRows1513
 class ArmyFieldStacks1514 <<module>> {
   +listFieldStacks(stacks, defaultGroupId, selectedNodeId) : serije bez osnovne Rezerve
 }
+' REQ-SW-1517 (Issue #1155)
+class ConcessionGainPolicy1517 <<shared>> {
+  +resolveConcession(before, after, {balance, isDemanded}) : gain, balance, relationDelta, isConcession
+  +rightsScore(rules)
+  +rightsStanceDelta(before, after)
+}
+class ConcessionGainService1517 <<service>> {
+  +applyVoluntaryConcession(simulationId, confederationId, memberId, before)
+  +settleConcession(simulationId, memberId, before, options)
+}
+class ConcessionGainUi1517 <<module>> {
+  +contributionRelationChange(savedPercent, percent, balance)
+  +acceptedDemandRelation(rights, payload)
+}
+ConcessionGainService1517 ..> ConcessionGainPolicy1517
+ConcessionGainUi1517 ..> ConcessionGainPolicy1517
 @enduml

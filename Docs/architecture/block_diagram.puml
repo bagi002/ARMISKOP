@@ -3599,6 +3599,12 @@ KfPolicyGrant850 --> KfPolicy849 : selective (jake clanice) / broad (sve)
 KfPolicyGrant850 --> DB : contribution_percent, university_control, dogadjaj confederation_policy_grant
 RightsDemand851 --> DB : confederation_rights_demand svakog januara (3-5 p.p., 3 poslije odbijanja; mali zahtjev uz toleranciju politike)
 
+' REQ-SW-1517: srazmjerna vrijednost ustupka KF (#1155)
+component "Vrijednost ustupka KF\n(shared: concessionGainPolicy; concessionGainService)" as ConcessionGain1517
+KfPolicyGrant850 --> ConcessionGain1517 : ustupak AI KF, bar +3
+RightsDemand851 --> ConcessionGain1517 : prihvacen zahtjev, bar +3
+ConcessionGain1517 --> DB : concession_balance, dogadjaj odnosa
+
 component "Mala teritorijalna odbrana republika (REQ-SW-915/916)\n(prati politiku KF: Centralizam bez TO, Issue #669)" as TerritorialDefenseGrant915
 TerritorialDefenseGrant915 --> KfPolicy849 : aktivna politika KF
 TerritorialDefenseGrant915 --> RightsDemand851 : dalji limiti idu kroz zahtjeve republike

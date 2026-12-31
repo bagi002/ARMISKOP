@@ -2691,7 +2691,10 @@ node backend/scripts/repairKfConcessions253.js --apply
 - Moc clanice = snaga (prema ostalim clanicama) x odlucnost (zelja za nezavisnoscu, teznja republici) x ogorcenje (los odnos).
 - Spremnost KF = moc + dobra volja (dobar odnos lojalne clanice) + prijetnja izlaskom (samo jaka clanica je vjerodostojna) - otpor
   (osnova, klima clanica, vec dati ustupci). Do 0 odbijanje, zatim samo budzet, od 25% i vojska u malom koraku.
-- Prihvacen zahtjev daje odnosu KF-clanica +3 (odbijen -6). AI KF bira rat na proglasenje nezavisnosti vec ispod odnosa -10
+- Ustupak popravlja odnos KF-clanica srazmjerno onome sto se da, i kad ga republika nije trazila (REQ-SW-1517): 1 za svaki procentni
+  poen manjeg doprinosa, 10 za UN, do 16 za vojsku i naoruzanje, po 3 za stepen autonomije univerziteta i spoljnih poslova. Na zahtjev
+  je najmanje +3. Povucen ustupak odnosi koliko je donio. Kartice „Doprinosi“ i „Pravila republika“ pokazuju promjenu odnosa prije cuvanja.
+- Odbijen zahtjev daje odnosu -6. AI KF bira rat na proglasenje nezavisnosti vec ispod odnosa -10
   (jaka clanica spusta prag ka miru).
 - Kartica "Stav KF prema tebi" pokazuje moc u pregovorima i sta KF sada nudi.
 

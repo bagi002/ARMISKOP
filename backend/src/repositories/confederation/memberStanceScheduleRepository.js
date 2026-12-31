@@ -17,7 +17,7 @@ async function saveMemberStanceSchedule(simulationId, memberStateId, schedule) {
 async function listMemberStanceRows(simulationId) {
   const rows = await all(
     `SELECT m.member_state_id, m.confederation_state_id, m.power_bias, m.independence_desire, m.stance_schedule, m.stance_locked,
-            m.contribution_percent, m.un_allowed, m.army_allowed, m.army_limit, m.weapon_limits, m.university_control, m.foreign_autonomy,
+            m.contribution_percent, m.un_allowed, m.army_allowed, m.army_limit, m.weapon_limits, m.university_control, m.foreign_autonomy, m.concession_balance,
             EXISTS (SELECT 1 FROM simulation_un_memberships u WHERE u.simulation_id = m.simulation_id AND u.state_id = m.member_state_id) AS is_un_member,
             mem.name AS member_name, mem.player_id AS member_player_id,
             kf.name AS confederation_name, kf.player_id AS confederation_player_id
@@ -49,6 +49,7 @@ async function listMemberStanceRows(simulationId) {
       weaponLimits: parseWeaponLimits(row.weapon_limits),
       universityControl: row.university_control,
       foreignAutonomy: row.foreign_autonomy,
+      concessionBalance: Number(row.concession_balance ?? 0),
       isUnMember: Number(row.is_un_member ?? 0) === 1
     }
   }));
