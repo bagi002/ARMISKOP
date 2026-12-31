@@ -56,8 +56,8 @@ test('procjena dobiti je ista kao obračun grada, i kad fabrike dijele radnike',
   assert.ok(shared.profit.after > shared.profit.before);
   // Svi stanovnici već rade, pa grad dobija samo ono što radnici višeg nivoa donose više (REQ-SW-1512).
   assert.ok(shared.cityGain > 0 && shared.cityGain < shared.profit.after - shared.profit.before);
-  assert.ok(shared.cityGain < 100 * 0.015 * 300, 'dobitak ne pokriva održavanje novog nivoa');
-  assert.equal(shared.payback, null);
+  assert.equal(shared.payback, Math.ceil(30000 / (shared.cityGain - 100 * 0.015 * 300)));
+  assert.ok(shared.payback > free.payback, 'bez slobodnih ljudi povrat je sporiji');
 });
 
 test('rok povrata se ne prikazuje kad ga nije moguće pouzdano izračunati', () => {
@@ -78,7 +78,7 @@ test('fabrika: cijena sa popustima, upis broja, klizač i učinak na jednom mjes
   assert.match(text(html), /24\.300 EUR/);
   assert.match(text(html), /4 → 5/);
   assert.match(text(html), /Radna mjesta/);
-  assert.match(text(html), /Osnovna zarada po radniku 1,71 EUR → 1,77 EUR/);
+  assert.match(text(html), /Osnovna zarada po radniku 1,70 EUR → 1,79 EUR/);
   assert.match(text(html), /Povrat ulaganja/);
   assert.equal((html.match(/type="submit"/g) ?? []).length, 1);
   assert.doesNotMatch(html, /Prenesi novac u kasu/);

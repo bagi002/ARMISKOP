@@ -37,7 +37,7 @@ test('svaka postojeca fabrika u gradu poskupljuje sledecu za 50% osnovne cene', 
   assert.deepEqual([0, 1, 2, 4].map(economy.resolveFactoryBuildCost), [60000, 90000, 120000, 180000]);
 });
 
-test('podizanje nivoa uz odrzavanje vraca sve veci procenat ulozenog i vise od druge fabrike, ali povrat ostaje ogranicen', () => {
+test('podizanje nivoa uz odrzavanje vraca vise od druge fabrike na svakom nivou, a povrat ne bjezi na visokim nivoima', () => {
   const netIncome = (level) => {
     const xp = economy.resolveFactoryLevelThreshold(level);
     const maintenance = economy.resolveFactoryXpDecay(xp) * economy.FACTORY_XP_POINT_COST;
@@ -49,11 +49,9 @@ test('podizanje nivoa uz odrzavanje vraca sve veci procenat ulozenog i vise od d
     );
     return (netIncome(level + 1) - netIncome(level)) / cost;
   });
-  assert.ok(upgradeReturns.slice(1, 5).every((value, index) => value > upgradeReturns[index]));
-  // Pun posao i najveca zarada radnika daju oko 8.6% po potezu.
-  upgradeReturns.forEach((value) => assert.ok(value < 0.1));
   const secondFactoryReturn = netIncome(1) / economy.resolveFactoryBuildCost(1);
-  assert.ok(upgradeReturns[0] > secondFactoryReturn);
+  upgradeReturns.forEach((value) => assert.ok(value > secondFactoryReturn && value < 0.11));
+  assert.ok(upgradeReturns.at(-1) > upgradeReturns[0]);
   assert.ok(netIncome(2) > netIncome(1));
 });
 

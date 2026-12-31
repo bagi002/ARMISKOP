@@ -8,16 +8,17 @@ const {
 } = await import('../../../shared/economy/factoryPolicy.js');
 
 // REQ-SW-1512: radnik u fabrici viseg nivoa donosi vise.
-test('zarada radnika raste sa svakim nivoom, a nivo 1 ostaje na 1.50 EUR', () => {
+test('zarada radnika raste sa svakim nivoom od 1.20 EUR na nivou 1', () => {
   assert.equal(resolveFactoryWorkerProfit(1), FACTORY_PROFIT_PER_WORKER);
-  assert.deepEqual([1, 5, 7, 10, 23].map((level) => resolveFactoryWorkerProfit(level).toFixed(2)), ['1.50', '1.77', '1.89', '2.04', '2.50']);
+  assert.deepEqual([1, 2, 3, 5, 7, 10, 23].map((level) => resolveFactoryWorkerProfit(level).toFixed(2)), ['1.20', '1.43', '1.58', '1.79', '1.95', '2.13', '2.63']);
   for (let level = 1; level < 60; level += 1) assert.ok(resolveFactoryWorkerProfit(level + 1) > resolveFactoryWorkerProfit(level));
 });
 
-test('svaki sljedeci nivo dodaje manje i zarada se najvise udvostruci', () => {
+test('rast je najbrzi na prvim nivoima, kasnije sporiji, ali nema gornju granicu', () => {
   const step = (level) => resolveFactoryWorkerProfit(level + 1) - resolveFactoryWorkerProfit(level);
   for (let level = 1; level < 60; level += 1) assert.ok(step(level + 1) < step(level));
-  assert.ok(resolveFactoryWorkerProfit(100000) <= 2 * FACTORY_PROFIT_PER_WORKER);
+  assert.ok(resolveFactoryWorkerProfit(100) > 3 * FACTORY_PROFIT_PER_WORKER);
+  assert.ok(resolveFactoryWorkerProfit(10000) > 9 * FACTORY_PROFIT_PER_WORKER);
 });
 
 test('isti broj radnika u jednoj vecoj fabrici donosi vise nego u vise manjih', () => {

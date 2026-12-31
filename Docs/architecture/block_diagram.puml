@@ -677,7 +677,7 @@ package "shared/economy" {
   component "City Plan Policy\n(broj gradova, 3 st./km2, tezine stanovnika, pocetna infrastruktura,\njedinstvena podrazumevana imena iz skupa imena)" as CityPlanPolicy
   component "Population Policy\n(smrtnost 0.6%, rodjeni svijeta = zbir umrlih + rast 0,1%, raspodjela po infrastrukturi i zaposlenosti)" as PopulationPolicy
   component "Infrastructure Policy\n(bez gornje granice, cijena poena, privlacnost, pad 2% po potezu)" as InfrastructurePolicy
-  component "Factory + Employment Policy\n(XP poeni -> nivo bez gornje granice, prag 100 x L po nivou, 300 EUR po XP,\ngubitak 1.5% XP po potezu, nova fabrika 60000 x (1 + 0.5 x broj fabrika grada), kapacitet 1500 + 7.5 x prag XP nivoa\n(radna mesta srazmerna ulaganju u nivo), porez 1/2 EUR, profit po radniku od 1.5 EUR na nivou 1 do najvise 3 EUR; REQ-SW-1512)" as FactoryPolicy
+  component "Factory + Employment Policy\n(XP poeni -> nivo bez gornje granice, prag 100 x L po nivou, 300 EUR po XP,\ngubitak 1.5% XP po potezu, nova fabrika 60000 x (1 + 0.5 x broj fabrika grada), kapacitet 1500 + 7.5 x prag XP nivoa\n(radna mesta srazmerna ulaganju u nivo), porez 1/2 EUR, profit po radniku 1.2 EUR x nivo^0.25; REQ-SW-1512)" as FactoryPolicy
   component "Migration Policy\n(migracije unutar drzave: 2% nezaposlenih iz gradova bar 5 p.p. iznad\nproseka drzave u gradove ispod proseka - REQ-SW-123)" as MigrationPolicy
   component "Factory Name Policy\n(skup imena fabrika vrsta x naziv, deterministicki predlog\nkoji preskace imena fabrika u simulaciji)" as FactoryNamePolicy
 }

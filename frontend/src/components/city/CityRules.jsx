@@ -8,8 +8,6 @@ import {
   FACTORY_BASE_WORKERS,
   FACTORY_BUILD_COST,
   FACTORY_BUILD_COST_STEP_RATIO,
-  FACTORY_LEVEL_PROFIT_MAX,
-  FACTORY_PROFIT_PER_WORKER,
   FACTORY_WORKERS_PER_XP,
   FACTORY_XP_DECAY_RATE,
   FACTORY_XP_POINT_COST,
@@ -38,8 +36,7 @@ function FactoryRules() {
         </li>
         <li>
           Što je nivo viši, radnik donosi više: {[1, 5, 10, 20].map((level) => (
-            `${formatWorkerProfit(resolveFactoryWorkerProfit(level))} na nivou ${level}`)).join(', ')}, a nikad više od{' '}
-          {formatWorkerProfit(FACTORY_PROFIT_PER_WORKER * (1 + FACTORY_LEVEL_PROFIT_MAX))}.
+            `${formatWorkerProfit(resolveFactoryWorkerProfit(level))} na nivou ${level}`)).join(', ')}. Razlika je najveća na prvim nivoima, a rast nema gornju granicu.
         </li>
         <li>Profit je srazmjeran popunjenosti: fabrika sa 600 od 1.000 radnika daje 60% punog profita.</li>
         <li>

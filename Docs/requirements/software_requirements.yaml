@@ -2317,9 +2317,9 @@
     Svaki potez fabrika gubi 1.5% svog trenutnog XP-a, pa bez ulaganja
     moze pasti nivo. Odrzavanje nivoa L tako kosta 0.015 x 50 x L x (L-1) x
     300 EUR po potezu i raste istim tempom kao kapacitet, pa svaki podignuti
-    nivo (uz pune radnike) vraca oko 5.3% ulozenog po potezu na nivou 2 i do
-    oko 8.6% na visokim nivoima (REQ-SW-1512),
-    sto je vise od druge fabrike u istom gradu (oko 4.17%); vise ne vazi da
+    nivo (uz pune radnike) vraca oko 5.7% ulozenog po potezu na nivou 2 i
+    oko 8% na nivou 20 (REQ-SW-1512),
+    sto je vise od druge fabrike u istom gradu (oko 3.7%); vise ne vazi da
     su nivoi 2-4 gubitasi i da je najisplativije graditi samo fabrike nivoa 1.
     Kapacitet fabrike ne raste linearno po nivou, vec
     srazmerno ulaganju koje nivo trazi: kapacitet = 1500 + 7.5 * (ukupno XP
@@ -2331,7 +2331,7 @@
     su min(zbir kapaciteta fabrika grada, stanovnici); ako je kapaciteta vise
     od stanovnika, svaka fabrika dobija srazmeran deo radnika. Svaki
     zaposleni radnik donosi drzavi profit po potezu prema nivou svoje fabrike,
-    od 1.5 EUR na nivou 1 (REQ-SW-1512). Na stranici
+    od 1.2 EUR na nivou 1 (REQ-SW-1512). Na stranici
     grada fabrike su kartice: nivo, traka napretka XP ka sledecem nivou,
     gubitak XP po potezu, radnici/kapacitet, profit, upozorenje ako fabrika
     sledeceg poteza pada nivo, dugme "Do nivoa L+1" (tacan broj XP i cena) i
@@ -21718,9 +21718,9 @@
   refines: REQ-007
   description: >
     Issue #1146. Dopuna REQ-SW-113 i REQ-SW-114. Zarada jednog radnika po potezu zavisi od nivoa fabrike L:
-    1,50 EUR × (1 + 1 × (1 − e^(−(L − 1) / 20))). To je 1,50 EUR na nivou 1, 1,77 na nivou 5, 1,89 na nivou 7, 2,04 na nivou 10 i 2,50 na
-    nivou 23. Svaki nivo donosi više od prethodnog, ali je korak sve manji, pa zarada nikad ne prelazi 3 EUR iako nivo nema gornju
-    granicu. Nijedna fabrika ne zarađuje manje nego po ranijem pravilu. Racionalizacija, produktivnost, bonus vlade i kazna okupacije
+    1,20 EUR × L^0,25. To je 1,20 EUR na nivou 1, 1,43 na nivou 2, 1,79 na nivou 5, 1,95 na nivou 7, 2,13 na nivou 10 i 2,63 na nivou 23.
+    Zarada najbrže raste na prvim nivoima, kasnije sve sporije, ali nema gornju granicu. Prema ranijih 1,50 EUR za sve, radnik na
+    nivoima 1 i 2 donosi manje, a od nivoa 3 više. Racionalizacija, produktivnost, bonus vlade i kazna okupacije
     množe zaradu nivoa. Porez, radna mjesta, cijena i pad XP-a se ne mijenjaju, a kad u gradu nema dovoljno ljudi, dijele se fabrikama
     srazmjerno mjestima kao i do sada. Pravilo važi za sve države, a obračun poteza, prognoza prihoda, ministar industrije i procjena
     ulaganja koriste isti račun. Ekran fabrike prikazuje stvarnu zaradu po radniku, osnovu tog nivoa i osnovu sljedećeg; klizač ulaganja
