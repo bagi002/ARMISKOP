@@ -1472,13 +1472,13 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
     `60.000 x (1 + 0.5 x broj fabrika u gradu)` EUR (60.000, 90.000, 120.000, ...; nivo 1, 0 XP). Prelaz L -> L+1
     trazi `100 x L` XP, bez gornje granice nivoa; XP poen kosta 300 EUR (najvise 100.000 XP po ulaganju).
     Svaki potez fabrika gubi 1.5% svog XP-a, pa bez ulaganja pada nivo (najmanje 1). Odrzavanje raste istim
-    tempom kao kapacitet, pa svaki podignuti nivo uz pune radnike vraca oko 5.3% ulozenog po potezu na nivou 2,
-    a do oko 8.6% na visokim nivoima, vise od
-    druge fabrike u istom gradu (oko 4.17%) - isplati se podizati nivo umesto graditi mnogo fabrika nivoa 1.
+    tempom kao kapacitet, pa svaki podignuti nivo uz pune radnike vraca oko 5.7% ulozenog po potezu na nivou 2,
+    a oko 8% na nivou 20, vise od
+    druge fabrike u istom gradu (oko 3.7%) - isplati se podizati nivo umesto graditi mnogo fabrika nivoa 1.
     Kapacitet ne raste linearno, vec srazmerno ulaganju u nivo: `1500 + 7.5 x (XP prag nivoa)` radnika
     (1.500, 2.250, 3.750, 6.000, 9.000, 12.750, 17.250, ...), pa prelaz L -> L+1 dodaje `750 x L` radnih mesta; svaki radnik donosi
-    1.5 EUR profita po potezu na nivou 1, a vise na visem nivou (REQ-SW-1512): 1.77 na nivou 5, 2.04 na nivou 10, 2.50 na
-    nivou 23, najvise 3 EUR. Stare fabrike pri prvom
+    1.2 EUR x nivo^0.25 profita po potezu (REQ-SW-1512): 1.20 na nivou 1, 1.79 na nivou 5, 2.13 na nivou 10, 2.63 na
+    nivou 23, bez gornje granice. Stare fabrike pri prvom
     pokretanju dobijaju XP koji odgovara njihovom dotadasnjem nivou.
   - Sve placa drzava vlasnik grada; bez dovoljno budzeta akcija se odbija i nista se ne upisuje.
   - Kartica "Nova fabrika" unapred upisuje predlog imena iz skupa imena fabrika (vrsta + naziv, npr.
@@ -2286,10 +2286,12 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 - Premijer KF ga mijenja na kartici **Pravila republika**; republika ga trazi u depesi za predlog uslova, a AI KF
   ustupa najvise jedan stepen po pregovoru. Kartica **Univerziteti** grada republike prikazuje vazeci nivo.
 - Pod **Smjernicama KF** editor usmjerenja sam ogranicava svaki klizac na cilj KF +-3 i uz vjestinu pokazuje
-  "KF cilj · min-max"; brza usmjerenja se svode u taj opseg (REQ-SW-814, #252).
+  smjernicu, stvarno usmjerenje i opseg; brza usmjerenja se svode u taj opseg (REQ-SW-814, #252).
 - Isti opseg važi i za AI republike: njihov ministar bira sam, ali najviše 3 od smjernice. Usmjerenje koje igrač KF sačuva
   univerzitetu članice postaje smjernica za taj univerzitet; dok je ministru obrazovanja KF uključeno usmjerenje, smjernice
   određuje on (REQ-SW-1505, #1133).
+- KF na gradu članice i u „Usmjeri univerzitete“ klizačima mijenja **smjernicu** (zlatno). Bijela crta je **stvarno** usmjerenje
+  republike, a zlatna traka **dozvoljeni opseg**; brojevi za sve troje su u kolonama (REQ-SW-1513, #1145).
 
 ### Promjena boje drzave na mapi (REQ-SW-743)
 - Scenario mape (`colorSchedule`) moze mijenjati boju drzave od neke godine i/ili posle dogadjaja (isti uslovi kao

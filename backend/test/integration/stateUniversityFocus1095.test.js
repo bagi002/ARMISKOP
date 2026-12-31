@@ -54,6 +54,17 @@ test('republika pod upravom KF ne mijenja, a pod smjernicama ostaje u njihovom o
   for (const [key, goal] of Object.entries(guidance.target)) assert.ok(Math.abs(S1[key] - goal) <= guidance.tolerance, key);
 });
 
+test('KF uz članicu pod smjernicama dobija smjernicu odvojeno od stvarnog usmjerenja', async () => {
+  await setControl(serbia, 'guided');
+  await saveStateUniversityFocus(simulationId, kf, { universityIds: [ids.s1], skillWeights: focused });
+  const own = { ...focused, development: focused.development - 1 };
+  await saveStateUniversityFocus(simulationId, serbia, { universityIds: [ids.s1], skillWeights: own });
+  const entry = (await getStateUniversityFocus(simulationId, kf)).universities.find(({ name }) => name === 'S1');
+  assert.deepEqual([entry.guideline.target, entry.skillWeights], [focused, own]);
+  const member = (await getStateUniversityFocus(simulationId, serbia)).universities.find(({ name }) => name === 'S1');
+  assert.equal(member.guideline, null);
+});
+
 test('pogrešan izbor se odbija, a tuđu državu igrač ne usmjerava', async () => {
   await assert.rejects(() => saveStateUniversityFocus(simulationId, greece, { universityIds: [], skillWeights: focused }), /Izaberi bar jedan/);
   await assert.rejects(() => saveStateUniversityFocus(simulationId, greece, { universityIds: [ids.s1], skillWeights: focused }), /ne pripadaju/);

@@ -1373,7 +1373,7 @@ TurnMutationsRepository --> TurnRepository: Bruto prihod poteza po drzavi
 TurnRepository -> EconomyTurn: applyTurnEconomyMutations(simulationId, turnNumber)
 EconomyTurn -> CitySeed: syncSimulationCities
 EconomyTurn -> EconomyTurn: Porez 1/2 EUR + profit fabrika na stanju pre promjena (profit = radnici x 1.5, srazmerno popunjenosti)
-EconomyTurn -> EconomyTurn: racionalizacija R: radna mesta = kapacitet x (1-R), profit = min(kapacitet, radnici/(1-R)) x zarada radnika nivoa (1.5 EUR na nivou 1, najvise 3 EUR; REQ-SW-1512; 600/1000 radnika = 60% profita; REQ-SW-114)
+EconomyTurn -> EconomyTurn: racionalizacija R: radna mesta = kapacitet x (1-R), profit = min(kapacitet, radnici/(1-R)) x zarada radnika nivoa (1.2 EUR x nivo^0.25; REQ-SW-1512; 600/1000 radnika = 60% profita; REQ-SW-114)
 EconomyTurn -> DB: Budzet drzava += porez + profit
 EconomyTurn -> EconomyTurn: Umrli 0.6% po gradu; rodjeni = zbir umrlih + 0,1% stanovnistva sveta
 EconomyTurn -> EconomyTurn: Raspodjela rodjenih po (infra/100)^2 x (1 - 0.75 x nezaposlenost) x sqrt(stanovnici), najveci ostatak
@@ -9233,4 +9233,14 @@ Target1505 --> Focus1505 : { target, targets, tolerance: 3, isMinisterSteering }
 Focus1505 -> Planner1505 : planUniversityWeights(univerziteti, cilj republike, controlOf, guidance)
 Planner1505 --> Focus1505 : težine svedene u opseg, isOutside
 Focus1505 -> Save1505 : updateCityUniversity (van opsega ili iznad praga)
+== REQ-SW-1513: KF mijenja smjernicu, a stvarno usmjerenje vidi odvojeno ==
+actor "Igrač KF" as Player1513
+participant "UniversityFocusEditor" as Editor1513
+participant "SkillWeightFields" as Fields1513
+participant "universityActionService" as Save1513
+Editor1513 -> Fields1513 : weights = važeća smjernica, guideline { tolerance, actual = stvarno }
+Fields1513 --> Player1513 : klizač smjernice, crta stvarnog i opseg
+Player1513 -> Fields1513 : pomjeri smjernicu (opseg ide za njom)
+Player1513 -> Editor1513 : Sačuvaj smjernicu
+Editor1513 -> Save1513 : skillWeights, payer=confederation
 @enduml
