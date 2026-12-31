@@ -3,12 +3,20 @@ import { saveConfederationRules } from '../../api/simulationStateFinanceApi';
 import { loadScreenRecord, readScreenRecord } from '../../utils/screenMemory';
 import { screenRecords } from '../../utils/screenRecords';
 import { useMultiplayer } from '../../context/MultiplayerContext';
-import { buildRuleDrafts, describeRuleRow, draftsToPayload, validateRuleDrafts } from '../../utils/confederationRulesUi';
+import { describeRelationChange } from '../../utils/concessionGainUi';
+import { buildRuleDrafts, describeRuleRow, draftsToPayload, rulesRelationChange, validateRuleDrafts } from '../../utils/confederationRulesUi';
 import { DataTable, GameButton, LoadingState, useToast } from '../ui';
 import DashCard from './DashCard';
 import WeaponLimitFields from './WeaponLimitFields';
 import MemberStanceGauges from '../diplomacy/MemberStanceGauges';
 import { FOREIGN_AUTONOMY_OPTIONS, UNIVERSITY_CONTROL_OPTIONS } from '../../utils/universityControlUi';
+
+function RelationChange({ draft }) {
+  const change = rulesRelationChange(draft);
+  if (change === null) return '—';
+  const { text, tone } = describeRelationChange(change);
+  return <span className={tone}>{text}</span>;
+}
 
 function buildRuleColumns({ disabled, change }) {
   return [
@@ -65,6 +73,7 @@ function buildRuleColumns({ disabled, change }) {
         <MemberStanceGauges powerBias={draft.powerBias} independenceDesire={draft.independenceDesire} compact />
       )
     },
+    { key: 'relation', label: 'Promjena odnosa', numeric: true, render: (draft) => <RelationChange draft={draft} /> },
     { key: 'state', label: 'Stanje', cellClassName: () => 'ui-muted', render: describeRuleRow }
   ];
 }
@@ -127,8 +136,8 @@ function ConfederationRulesCard({ simulationId, stateId, selectedMemberId = null
         daje smjernice (republika odstupa najviše 3 po vještini) ili su autonomni. Spoljni poslovi: bez samostalne
         politike, ograničena (samo trgovinski sporazum i pakt o nenapadanju) ili puna autonomija; važi za nove sporazume
         sa državama van konfederacije, postojeći traju do isteka. Stav članice (KF ↔ republika i želja
-        za nezavisnošću) se ne zadaje ručno: pomjera se sam na prihvatu/odbijanju zahtjeva i promjeni doprinosa,
-        a članicu kojom upravlja njena vlada usmjerava i raspored scenarija.
+        za nezavisnošću) se ne zadaje ručno: pomjera se sam na prihvatu/odbijanju zahtjeva, promjeni doprinosa i promjeni prava,
+        a članicu kojom upravlja njena vlada usmjerava i raspored scenarija. Dato pravo popravlja odnos prema svojoj težini, a povučeno odnosi koliko je donijelo.
       </p>
       <DataTable
         className="state-econ-table confederation-rules-table"

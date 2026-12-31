@@ -52,6 +52,8 @@ function SimulationArmyDetailsView(props) {
     if (extra.sort) next.set('sort', extra.sort); else next.delete('sort');
     // worn: true je sva oprema za obnovu, a ključ kategorije samo njena (REQ-SW-1502).
     if (extra.worn) next.set('worn', extra.worn === true ? '1' : extra.worn); else if (key !== view || 'worn' in extra || 'cat' in extra) next.delete('worn');
+    // fix: samo za modernizaciju ili samo za zamjenu, dok je uključeno „Za obnovu“ (REQ-SW-1518).
+    if (extra.fix) next.set('fix', extra.fix); else if ('fix' in extra || key !== view || !next.has('worn')) next.delete('fix');
     setSearchParams(next, { replace: true });
   };
   const commandCenter = useArmyCommandCenter(army, searchParams.get('node'), (nodeId) => openView(view, { node: nodeId }));
@@ -120,7 +122,7 @@ function SimulationArmyDetailsView(props) {
               onOpenWeapons={(extra = {}) => openView('weapons', extra)} />
           ) : null}
           {view === 'weapons' ? (
-            <ArmyWeaponsView army={army} wornFilter={searchParams.get('worn')} onWornChange={(worn) => openView('weapons', { worn })} missingNode={missingNode} commandCenter={commandCenter} incomingByNode={incomingByNode} groupNameById={groupNameById} requestedCategory={requestedCategory}
+            <ArmyWeaponsView army={army} wornFilter={searchParams.get('worn')} fixFilter={searchParams.get('fix')} onWornChange={(worn, fix) => openView('weapons', fix === undefined ? { worn } : { worn, fix })} missingNode={missingNode} commandCenter={commandCenter} incomingByNode={incomingByNode} groupNameById={groupNameById} requestedCategory={requestedCategory}
               reserveGroupId={army.defaultGroupId} isSaving={isSaving} onCategoryChange={(cat) => openView('weapons', { cat })}
               onCreateNode={props.onOpenCreateGroup} nodeActions={nodeActions} stackActions={stackActions} resolveOrderLink={resolveOrderLink} />
           ) : null}

@@ -2,6 +2,7 @@ import { describeRightsDemand } from '../../../../../shared/confederation/index.
 import { RELATION_DELTAS } from '../../../../../shared/diplomacy/relationPolicy.js';
 import { useState } from 'react';
 import { answerPendingDecision } from '../../../api/simulationGovernmentApi';
+import { MIN_DEMANDED_GAIN, acceptedDemandRelation, describeRelationChange } from '../../../utils/concessionGainUi';
 import { compareMemberDemand } from '../../../utils/confederationDeskUi';
 import { describePendingDecision } from '../../../utils/governmentCabinetUi';
 import { announceOpenItemsChanged } from '../../../utils/dispatchUi';
@@ -42,7 +43,8 @@ function ConfederationDemand({ simulationId, decision, member, turnNumber, onRes
       {rows.length ? <DataTable columns={COLUMNS} rows={rows} rowKey="key" label="Važeći i traženi uslovi" />
         : <p>{describeRightsDemand(decision.payload)}</p>}
       <p className="ui-muted">
-        Ustupak može poboljšati odnos za +{RELATION_DELTAS.rightsDemandAccepted}. Odbijanje ga mijenja za {RELATION_DELTAS.rightsDemandRejected}.
+        Ako prihvatiš sve traženo, odnos se mijenja za {describeRelationChange(acceptedDemandRelation(member.rights, decision.payload) ?? MIN_DEMANDED_GAIN).text}, a odbijanje ga mijenja za {describeRelationChange(RELATION_DELTAS.rightsDemandRejected).text}.
+        {' Što više ustupiš, odnos više raste.'}
         {' U kontraponudi sam biraš doprinos i svako traženo pravo.'}
       </p>
       <PendingDecisionActions decision={decision} simulationId={simulationId} rights={member.rights} busy={busy} onAnswer={answer} canEdit />

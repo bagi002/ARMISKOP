@@ -13,6 +13,7 @@ function BudgetPotDetail({ pot, canEdit, onTransfer }) {
       <dl>
         <div><dt>Trenutno u kasi</dt><dd>{formatSettlementAmount(pot.balance)}</dd></div>
         <div><dt>Dospjele obaveze</dt><dd>{formatSettlementAmount(pot.mandatory)}</dd></div>
+        {pot.factoryKeep > 0 ? <div title="Bez ovog ulaganja fabrike gube nivo, radna mjesta i prihod. U konfederaciji dio plaćaju i republike."><dt>Čuvanje nivoa fabrika po potezu</dt><dd>{formatSettlementAmount(pot.factoryKeep)}</dd></div> : null}
         {pot.planned > 0 ? <div><dt>Planirana ulaganja ministra</dt><dd>{formatSettlementAmount(pot.planned)}</dd></div> : null}
         <div><dt>Obavezni minimum</dt><dd>{percent(pot.minimumShare)}</dd></div>
       </dl>

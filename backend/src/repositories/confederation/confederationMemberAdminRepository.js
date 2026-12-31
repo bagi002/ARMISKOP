@@ -2,7 +2,7 @@ import { all } from '../../config/database.js';
 
 async function listConfederationMemberRows(simulationId, confederationStateId) {
   const rows = await all(
-    `SELECT m.member_state_id, m.contribution_percent, s.name
+    `SELECT m.member_state_id, m.contribution_percent, m.concession_balance, s.name
      FROM simulation_confederation_members m
      INNER JOIN simulation_states s ON s.id = m.member_state_id
      WHERE m.simulation_id = ? AND m.confederation_state_id = ?
@@ -12,7 +12,8 @@ async function listConfederationMemberRows(simulationId, confederationStateId) {
   return rows.map((row) => ({
     stateId: Number(row.member_state_id),
     name: row.name,
-    contributionPercent: Number(row.contribution_percent)
+    contributionPercent: Number(row.contribution_percent),
+    concessionBalance: Number(row.concession_balance ?? 0)
   }));
 }
 

@@ -1,3 +1,4 @@
+import { resolveConcession } from '../../../shared/confederation/concessionGainPolicy.js';
 import { effectiveWeaponLimits, normalizeWeaponLimits } from '../../../shared/confederation/weaponLimitPolicy.js';
 import { MAX_MEMBER_ARMY_LIMIT } from '../../../shared/confederation/memberRulesPolicy.js';
 import { resolveUniversityControl } from '../../../shared/confederation/universityControlPolicy.js';
@@ -14,6 +15,7 @@ function buildRuleDrafts(members) {
   return (members ?? []).map((member) => ({
     stateId: member.stateId,
     name: member.name,
+    saved: member,
     unAllowed: Boolean(member.unAllowed),
     armyAllowed: Boolean(member.armyAllowed),
     armyLimit: member.armyLimit === null || member.armyLimit === undefined ? '' : String(member.armyLimit),
@@ -56,6 +58,14 @@ function draftsToPayload(drafts) {
   }));
 }
 
+// Promjena odnosa po nacrtu (REQ-SW-1517); null kad nacrt nije ispravan ili ništa ne mijenja.
+function rulesRelationChange(draft) {
+  if (!draft.saved || validateRuleDrafts([draft])) return null;
+  const [rules] = draftsToPayload([draft]);
+  const { gain, relationDelta } = resolveConcession(draft.saved, { ...rules, contributionPercent: draft.saved.contributionPercent }, { balance: draft.saved.concessionBalance });
+  return gain ? relationDelta : null;
+}
+
 function describeRuleRow(draft) {
   const soldiers = Number(draft.soldierCount) || 0;
   const parts = [`${soldiers.toLocaleString('sr-RS')} vojnika`, `${draft.armyCount} ${draft.armyCount === 1 ? 'vojska' : 'vojski'}`];
@@ -71,6 +81,7 @@ export {
   buildRuleDrafts,
   describeRuleRow,
   draftsToPayload,
+  rulesRelationChange,
   validateRuleDrafts,
   weaponLimitFields
 };

@@ -15474,12 +15474,13 @@ FormationMapCanvas863 ..> formationAreasPainter962
 
 ' REQ-SW-1377: prostor formacije i raspored po njemu (#963)
 class useFormationArea963 <<hook>> {
-  +tool, outline, plan, saved, status
+  +tool, outline, peers, plan, saved, status
   +draw(), redeploy(), apply(), remove(), cancel()
 }
 class armyAreaUi963 <<util>> {
   +planFormationArea({record, rows, mapUnits, stateIds, formationId, points, usesSaved})
   +describeSavedArea({units, nodeById, points, positions})
+  +listPeerAreas({rows, peerIds, map, positions, colorById})
 }
 class areaDeploymentPlanner963 <<shared>> {
   +STAY_KM : 25
@@ -16109,6 +16110,15 @@ class TurnTaskService1401 <<service>> {
 }
 class AnswerTaskSources1401 <<module>>
 class StateTaskSources1401 <<module>>
+class FactoryKeepTasks1516 <<module>> {
+  +factoryKeepTasks({simulationId, states})
+}
+class FactoryKeepPolicy1516 <<shared>> {
+  +resolveFactoryKeepPerTurn(factories)
+  +listUnkeptFactories(factories, money)
+}
+TurnTaskService1401 ..> FactoryKeepTasks1516
+FactoryKeepTasks1516 ..> FactoryKeepPolicy1516
 class UseTurnTasks1401 <<hook>> {
   +groups, hiddenCount
   +hideTasks(items), restoreTasks()
@@ -17179,6 +17189,11 @@ WearCell1503 ..> ArmyWearUi1500 : describeWear()
 UseNodeWear1503 ..> ArmyWearUi1500 : buildWeaponWear()
 WeaponCategoryTable1023 *-- WearCell1503
 ArmyNodeDetailPanel ..> UseNodeWear1503
+class RenewalFilter1518 <<component>> {
+  Za obnovu, Za modernizaciju, Za zamjenu (REQ-SW-1518)
+}
+ArmyNodeDetailPanel *-- RenewalFilter1518
+RenewalFilter1518 ..> UseNodeWear1503 : idsByFix, fix
 ArmyWearUi1500 ..> ModernizationEnd1500
 
 ' REQ-SW-1501 (Issue #1125)
@@ -17227,4 +17242,20 @@ SkillWeightFields1513 --> GuidanceRows1513
 class ArmyFieldStacks1514 <<module>> {
   +listFieldStacks(stacks, defaultGroupId, selectedNodeId) : serije bez osnovne Rezerve
 }
+' REQ-SW-1517 (Issue #1155)
+class ConcessionGainPolicy1517 <<shared>> {
+  +resolveConcession(before, after, {balance, isDemanded}) : gain, balance, relationDelta, isConcession
+  +rightsScore(rules)
+  +rightsStanceDelta(before, after)
+}
+class ConcessionGainService1517 <<service>> {
+  +applyVoluntaryConcession(simulationId, confederationId, memberId, before)
+  +settleConcession(simulationId, memberId, before, options)
+}
+class ConcessionGainUi1517 <<module>> {
+  +contributionRelationChange(savedPercent, percent, balance)
+  +acceptedDemandRelation(rights, payload)
+}
+ConcessionGainService1517 ..> ConcessionGainPolicy1517
+ConcessionGainUi1517 ..> ConcessionGainPolicy1517
 @enduml

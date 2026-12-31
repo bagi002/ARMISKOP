@@ -21751,3 +21751,51 @@
     broje samo opremu raspoređenu u jedinicama kopnene vojske, RV i PVO. Oprema u osnovnoj grupi Rezerva ne ulazi u komade ni u
     procente, ni na Pregledu ni u koloni i filteru „Za obnovu“ kad je u Naoružanju izabrana cijela vojska, pa su brojevi na oba mjesta
     isti. Jedinice u rezervnom sastavu ostaju u računu. Kad igrač u Naoružanju izabere baš Rezervu, vidi njeno stanje.
+
+- id: REQ-SW-1515
+  name: Zadati prostori istog ranga dok se crta prostor formacije
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1153. Dopuna REQ-SW-1377 i REQ-SW-1434. Dok igrač na Karti crta ili provjerava prostor formacije, isprekidanom linijom u
+    svojoj boji i sa nazivom vide se zadati prostori svih drugih formacija istog ranga i istog roda, u KoV i u RV i PVO, i kad su
+    njihove jedinice već stigle na mjesto. Mješovita formacija RV i PVO poredi se sa oba roda. Ploča uz crtanje nabraja čiji su ti
+    prostori ili kaže da ih nema. Izvan crtanja obris tuđeg prostora i dalje stoji samo dok jedinice putuju.
+
+- id: REQ-SW-1516
+  name: Upozorenje kad kasa Industrija nema novca za čuvanje nivoa fabrika
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #1154. Dopuna REQ-SW-312, REQ-SW-1401, REQ-SW-1419 i REQ-SW-1425. Država čiji ministar industrije ima uključen cilj „Čuvanje
+    nivoa“, a kasa Industrija sa očekivanim prilivom ne pokriva sve fabrike koje bi u naredna dva poteza izgubile nivo, dobija u
+    „Čeka odluku“ stavku sa brojem tih fabrika, iznosom koji fali i brojem ugroženih radnih mjesta. Stavka vodi na kasu Industrija.
+    Račun i prednost su isti kao kod ministra. Za konfederaciju se odbiju fabrike koje iz svojih kasa čuvaju ministri članica.
+    Kartica kase Industrija umjesto „Nema dospjelih obaveza“ kaže koliko sve fabrike traže po potezu i upozorava kad udio iz nacrta
+    ne stiže za to; isti iznos je u detalju kase. Udio se ne mijenja sam. `ministerForecast` dobija `factoryKeep`.
+
+- id: REQ-SW-1517
+  name: Dobrovoljan ustupak konfederacije vraća se srazmjerno u odnosu
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #1155. Dopuna REQ-SW-614, REQ-SW-669, REQ-SW-745, REQ-SW-850 i REQ-SW-1410. Kad KF članici sama smanji doprinos ili joj da
+    pravo na karticama „Doprinosi“ i „Pravila republika“, odnos raste kao da je to dala na zahtjev, i to srazmjerno datom: 1 za svaki
+    procentni poen doprinosa, 10 za UN, 4 za vojsku i do 6 za limit vojnika (bez limita 6, inače 6 × L / (L + 10.000)), do 1 za svaku od
+    šest vrsta teškog naoružanja (N / (N + 100)), i po 3 za svaki stepen autonomije univerziteta i spoljnih poslova. Ustupak u više
+    koraka vrijedi isto kao odjednom. Isti račun važi za prihvaćen zahtjev, kontraponudu i ustupak AI KF po politici, sa najmanje +3.
+    Članica pamti zbir ustupaka (`concession_balance`, početak 0): povučen ustupak odnosi koliko je donio, a vraćanje ranije oduzetog
+    ne donosi odnos. Oduzimanje ispod početnog stanja nema novu kaznu odnosa. Dobrovoljno dato ili oduzeto pravo pomjera i stav članice,
+    po poenu prava 0,3 ka republici i 0,2 manje želje za nezavisnošću, u oba smjera jednako. Igrač prije čuvanja vidi promjenu
+    odnosa za svaku republiku, a u zahtjevima stvarnu vrijednost prihvatanja. Događaji su `confederation_voluntary_concession`
+    i `confederation_concession_withdrawn`.
+
+- id: REQ-SW-1518
+  name: Iz opreme za obnovu izdvojeno ono što se može modernizovati
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1156. Dopuna REQ-SW-1500 i REQ-SW-1503. Dok je u Naoružanju uključeno „Za obnovu“, za cijeli čvor ili za jednu kategoriju,
+    pored njega stoje dugmad „Za modernizaciju“ i „Za zamjenu“ sa brojem redova. Prvo ostavlja samo opremu za obnovu koju modernizacija
+    još može popraviti, a drugo samo onu kojoj više ne pomaže. Drugi klik vraća svu opremu za obnovu, a izbor bez ijednog reda je
+    isključen. Uži izbor ostaje pri promjeni kategorije i jedinice i piše u adresi (`fix=upgrade` ili `fix=replace`), a gasi se sa „Za obnovu“.

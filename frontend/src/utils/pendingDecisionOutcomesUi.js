@@ -1,5 +1,6 @@
 import { describeRightsDemand } from '../../../shared/confederation/index.js';
 import { RELATION_DELTAS } from '../../../shared/diplomacy/relationPolicy.js';
+import { MIN_DEMANDED_GAIN } from './concessionGainUi.js';
 import { formatEur } from './cityEconomyUi.js';
 import { STATIC_DECISION_OUTCOMES } from './pendingDecisionStaticOutcomes.js';
 import { isReadOnlyDecision } from './pendingDecisionUi.js';
@@ -26,7 +27,7 @@ function buildRightsDemandOutcomes(decision) {
   }
   if (rulesText) comparison.push({ label: 'Tražena prava', from: null, to: rulesText, note: '' });
 
-  const acceptPros = [`Odnos sa ${member} raste (${signed(RELATION_DELTAS.rightsDemandAccepted)}), smanjuje se želja za izlaskom.`];
+  const acceptPros = [`Odnos sa ${member} raste najmanje +${MIN_DEMANDED_GAIN}, a više što više ustupiš. Smanjuje se želja za izlaskom.`];
   const acceptCons = [];
   if (delta !== null && delta < 0) acceptCons.push(`Manji priliv u budžet KF (${signed(delta)} p.p. od prihoda ${member}).`);
   else if (hasContribution && !hasCurrent) acceptCons.push(`Prihvataš novi doprinos od ${requested}% koji ${member} traži.`);

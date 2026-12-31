@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { issueUnitOrder } from '../api/simulationMovementApi';
 import { isCellArea, thinAreaPoints } from '../../../shared/military/formationArea.js';
-import { NEUTRAL_COLOR, buildAreaOutline, describeSavedArea, planFormationArea } from '../utils/armyAreaUi';
+import { NEUTRAL_COLOR, buildAreaOutline, describeSavedArea, listPeerAreas, planFormationArea } from '../utils/armyAreaUi';
 import { planAreaReturn } from '../utils/armyBorderPlanUi';
 import { runForGroups } from '../utils/mapOrderUi';
 import useEscapeLayer from './useEscapeLayer';
@@ -13,7 +13,7 @@ const DRAW_HINT = 'Prevuci mišem oko prostora koji formacija treba da drži. Sh
 // Prostor izabrane formacije (REQ-SW-1377): crtanje linije na karti, pa prijedlog rasporeda i jedna potvrda.
 // Rad važi samo za formaciju za koju je započet; promjena izbora ga napušta.
 function useFormationArea({ formations, simulationId, onBatch }) {
-  const { branchRows, layout, mapState: { record }, mapUnits, positions, stateIds, summary, isPeace, canMove } = formations;
+  const { branchRows, layout, mapState: { record }, mapUnits, positions, stateIds, summary, territory, territoryView, isPeace, canMove } = formations;
   const [work, setWork] = useState(null);
   const [message, setMessage] = useState('');
   const line = useRef([]);
@@ -69,8 +69,13 @@ function useFormationArea({ formations, simulationId, onBatch }) {
   const color = layout.find((entry) => entry.id === row?.id)?.color ?? NEUTRAL_COLOR;
   const area = active?.points ?? saved;
   const outline = useMemo(() => (area && (isCellArea(area) || area.length > 1) ? { ...buildAreaOutline({ area, map: record.map, color }), isOpen: isDrawing } : null), [area, record.map, color, isDrawing]);
+  // Dok igrač crta i provjerava prostor, vidi šta su već dobile formacije istog ranga, i kad su njihove jedinice stigle (REQ-SW-1515).
+  const activeId = active?.id ?? null;
+  const peers = useMemo(() => (activeId === null ? [] : listPeerAreas({
+    rows: branchRows, peerIds: territoryView.peersOf(activeId), map: record.map, positions, colorById: territory?.colorById
+  })), [activeId, branchRows, record.map, positions, territory]); // eslint-disable-line react-hooks/exhaustive-deps
   return {
-    row, isAvailable, isDrawing, saved, status, plan, message, tool, cancel, draw, apply,
+    peers, row, isAvailable, isDrawing, saved, status, plan, message, tool, cancel, draw, apply,
     hint: isDrawing ? DRAW_HINT : null,
     outline,
     redeploy: () => setWork({ id: row.id, phase: 'plan', points: saved, usesSaved: true }),
