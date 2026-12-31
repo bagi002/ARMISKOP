@@ -8,13 +8,15 @@ import {
   FACTORY_BASE_WORKERS,
   FACTORY_BUILD_COST,
   FACTORY_BUILD_COST_STEP_RATIO,
+  FACTORY_LEVEL_PROFIT_MAX,
   FACTORY_PROFIT_PER_WORKER,
   FACTORY_WORKERS_PER_XP,
   FACTORY_XP_DECAY_RATE,
   FACTORY_XP_POINT_COST,
-  FACTORY_XP_STEP
+  FACTORY_XP_STEP,
+  resolveFactoryWorkerProfit
 } from '../../utils/economyEngine.js';
-import { formatEur, formatPopulation } from '../../utils/cityEconomyUi';
+import { formatEur, formatPopulation, formatWorkerProfit } from '../../utils/cityEconomyUi';
 
 // Pravila u sklopivom oblacicu "?" na traci kartice; ne zauzimaju mesto dok se ne otvore.
 function RulesPopover({ label, children }) {
@@ -35,8 +37,13 @@ function FactoryRules() {
           Nivo 1 daje {formatPopulation(FACTORY_BASE_WORKERS)} radnih mjesta; svaki XP poen nivoa dodaje {FACTORY_WORKERS_PER_XP} mjesta.
         </li>
         <li>
-          Profit je srazmjeran popunjenosti: radnik donosi {formatEur(FACTORY_PROFIT_PER_WORKER)}, pa fabrika sa 600 od 1.000
-          radnika daje 60% punog profita.
+          Što je nivo viši, radnik donosi više: {[1, 5, 10, 20].map((level) => (
+            `${formatWorkerProfit(resolveFactoryWorkerProfit(level))} na nivou ${level}`)).join(', ')}, a nikad više od{' '}
+          {formatWorkerProfit(FACTORY_PROFIT_PER_WORKER * (1 + FACTORY_LEVEL_PROFIT_MAX))}.
+        </li>
+        <li>Profit je srazmjeran popunjenosti: fabrika sa 600 od 1.000 radnika daje 60% punog profita.</li>
+        <li>
+          Kad u gradu nema dovoljno ljudi, dijele se svim fabrikama srazmjerno mjestima, pa nova mala fabrika uzima radnike većoj.
         </li>
         <li>Fabrika gubi {FACTORY_XP_DECAY_RATE * 100}% XP-a po potezu; XP poen košta {formatEur(FACTORY_XP_POINT_COST)}.</li>
         <li>

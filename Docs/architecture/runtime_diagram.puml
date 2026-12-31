@@ -1373,7 +1373,7 @@ TurnMutationsRepository --> TurnRepository: Bruto prihod poteza po drzavi
 TurnRepository -> EconomyTurn: applyTurnEconomyMutations(simulationId, turnNumber)
 EconomyTurn -> CitySeed: syncSimulationCities
 EconomyTurn -> EconomyTurn: Porez 1/2 EUR + profit fabrika na stanju pre promjena (profit = radnici x 1.5, srazmerno popunjenosti)
-EconomyTurn -> EconomyTurn: racionalizacija R: radna mesta = kapacitet x (1-R), profit = min(kapacitet, radnici/(1-R)) x 1.5 (600/1000 radnika = 60% profita; REQ-SW-114)
+EconomyTurn -> EconomyTurn: racionalizacija R: radna mesta = kapacitet x (1-R), profit = min(kapacitet, radnici/(1-R)) x zarada radnika nivoa (1.5 EUR na nivou 1, najvise 3 EUR; REQ-SW-1512; 600/1000 radnika = 60% profita; REQ-SW-114)
 EconomyTurn -> DB: Budzet drzava += porez + profit
 EconomyTurn -> EconomyTurn: Umrli 0.6% po gradu; rodjeni = zbir umrlih + 0,1% stanovnistva sveta
 EconomyTurn -> EconomyTurn: Raspodjela rodjenih po (infra/100)^2 x (1 - 0.75 x nezaposlenost) x sqrt(stanovnici), najveci ostatak

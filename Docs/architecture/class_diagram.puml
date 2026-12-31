@@ -4251,7 +4251,9 @@ class FactoryPolicy <<shared/economy>> {
   +FACTORY_XP_DECAY_RATE = 0.015 (udeo trenutnog XP-a po potezu)
   +FACTORY_BASE_WORKERS = 1500
   +FACTORY_WORKERS_PER_XP = 7.5
-  +FACTORY_PROFIT_PER_WORKER = 1.5
+  +FACTORY_PROFIT_PER_WORKER = 1.5 (nivo 1)
+  +FACTORY_LEVEL_PROFIT_MAX = 1
+  +FACTORY_LEVEL_PROFIT_K = 20
   +MAX_FACTORY_XP_PER_ACTION = 100000
   +resolveFactoryLevelThreshold(level): 50 x L x (L - 1)
   +resolveFactoryLevel(xp): bez gornje granice, najmanje 1
@@ -4261,8 +4263,9 @@ class FactoryPolicy <<shared/economy>> {
   +resolveFactoryXpDecay(xp): 1.5% x xp
   +resolveFactoryCapacity(level): 1500 + 7.5 x prag XP nivoa (1500, 2250, 3750, 6000, 9000, ...)
   +resolveFactoryCapacityGain(level): 750 x L (srazmerno XP-u sledeceg nivoa)
-  +resolveFactoryProfit(workers): radnici x 1.5 (srazmerno popunjenosti)
-  +resolveFactoryPlannedProfit(level): kapacitet x 1.5
+  +resolveFactoryWorkerProfit(level): 1.5 x (1 + Max x (1 - e^(-(L-1)/K))) (REQ-SW-1512)
+  +resolveFactoryProfit(workers, level): radnici x zarada radnika nivoa (srazmerno popunjenosti)
+  +resolveFactoryPlannedProfit(level): kapacitet x zarada radnika nivoa
   +resolveFactoryStaffingPercent(workers, level)
   +decayFactoryXp(xp): xp x (1 - 0.015), najmanje 0
 }

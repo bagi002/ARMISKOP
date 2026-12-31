@@ -37,19 +37,21 @@ test('svaka postojeca fabrika u gradu poskupljuje sledecu za 50% osnovne cene', 
   assert.deepEqual([0, 1, 2, 4].map(economy.resolveFactoryBuildCost), [60000, 90000, 120000, 180000]);
 });
 
-test('podizanje nivoa uz odrzavanje vraca isti procenat ulozenog na svakom nivou i vise od druge fabrike', () => {
+test('podizanje nivoa uz odrzavanje vraca sve veci procenat ulozenog i vise od druge fabrike, ali povrat ostaje ogranicen', () => {
   const netIncome = (level) => {
     const xp = economy.resolveFactoryLevelThreshold(level);
     const maintenance = economy.resolveFactoryXpDecay(xp) * economy.FACTORY_XP_POINT_COST;
-    return economy.resolveFactoryCapacity(level) * (1 + economy.FACTORY_PROFIT_PER_WORKER) - maintenance;
+    return economy.resolveFactoryCapacity(level) * (1 + economy.resolveFactoryWorkerProfit(level)) - maintenance;
   };
-  const upgradeReturns = [1, 2, 5, 10].map((level) => {
+  const upgradeReturns = [1, 2, 5, 10, 20, 60].map((level) => {
     const cost = economy.resolveFactoryInvestmentCost(
       economy.resolveFactoryLevelThreshold(level + 1) - economy.resolveFactoryLevelThreshold(level)
     );
     return (netIncome(level + 1) - netIncome(level)) / cost;
   });
-  upgradeReturns.forEach((value) => assert.ok(Math.abs(value - upgradeReturns[0]) < 1e-9));
+  assert.ok(upgradeReturns.slice(1, 5).every((value, index) => value > upgradeReturns[index]));
+  // Pun posao i najveca zarada radnika daju oko 8.6% po potezu.
+  upgradeReturns.forEach((value) => assert.ok(value < 0.1));
   const secondFactoryReturn = netIncome(1) / economy.resolveFactoryBuildCost(1);
   assert.ok(upgradeReturns[0] > secondFactoryReturn);
   assert.ok(netIncome(2) > netIncome(1));

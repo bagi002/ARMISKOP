@@ -12,7 +12,6 @@ import {
   resolveFactoryEngineeredProfit,
   resolveFactoryJobs,
   resolveFactoryLevel,
-  resolveFactoryProfit,
   resolveFactoryProgress,
   resolveInfrastructureAttraction,
   resolveInfrastructureInvestmentCost
@@ -83,7 +82,7 @@ function presentFactory(factory, workers, profit, bonuses = {}) {
     workers,
     staffingPercent: jobs > 0 ? Math.min(100, (workers / jobs) * 100) : 0,
     plannedProfit: scaleByBonus(resolveFactoryEngineeredProfit(factory, jobs), bonuses, 'factoryProfit'),
-    profit: profit ?? resolveFactoryProfit(workers),
+    profit: profit ?? resolveFactoryEngineeredProfit(factory, workers),
     governmentXpCostFactor: costFactor,
     xpPointCost: resolveFactoryInvestmentCost(1, effects.development ?? 0) * costFactor,
     nextLevelCost: resolveFactoryInvestmentCost(progress.xpToNextLevel, effects.development ?? 0) * costFactor,

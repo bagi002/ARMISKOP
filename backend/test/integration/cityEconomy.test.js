@@ -29,7 +29,7 @@ test('zaposlenost, porez i cena infrastrukture', () => {
   const income = economy.resolveCityIncome(10000, [{ level: 2 }]);
   assert.equal(income.employed, 2250);
   assert.equal(income.taxIncome, 2250 * 2 + 7750);
-  assert.equal(income.factoryIncome, 2250 * 1.5);
+  assert.equal(income.factoryIncome, 2250 * economy.resolveFactoryWorkerProfit(2));
   const crowded = economy.resolveCityIncome(1000, [{ level: 1 }, { level: 1 }]);
   assert.equal(crowded.employed, 1000);
   assert.equal(economy.resolveInfrastructureInvestmentCost(50, 20000, 1), 2000 * 1.5);

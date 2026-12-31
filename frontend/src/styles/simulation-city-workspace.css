@@ -76,6 +76,8 @@
   margin: 0;
 }
 
+.asset-facts.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
 .asset-facts dt { color: var(--ui-dim); font-size: 0.75rem; }
 .asset-facts dd { margin: 0; font-weight: 600; }
 .asset-profit-low,

@@ -1,4 +1,5 @@
 import { resolveFactoryTone } from './cityEconomyUi';
+import { resolveFactoryWorkerProfit } from './economyEngine.js';
 
 const STATUS_LABEL_BY_TONE = Object.freeze({
   bad: 'Pada sljedećeg poteza',
@@ -41,4 +42,14 @@ function resolveFactoryOutput(factory) {
   };
 }
 
-export { resolveFactoryOutput, resolveFactoryStatus, summarizeCityFactories };
+// Zarada po radniku (REQ-SW-1512): stvarna, sa inzenjerima i vladom, i osnova ovog i sljedeceg nivoa.
+function resolveWorkerProfit(factory) {
+  const workers = Number(factory.workers) || 0;
+  return {
+    actual: workers > 0 ? (Number(factory.profit) || 0) / workers : null,
+    base: resolveFactoryWorkerProfit(factory.level),
+    nextBase: resolveFactoryWorkerProfit(factory.level + 1)
+  };
+}
+
+export { resolveWorkerProfit, resolveFactoryOutput, resolveFactoryStatus, summarizeCityFactories };
