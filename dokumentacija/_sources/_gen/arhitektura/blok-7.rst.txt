@@ -333,70 +333,70 @@ Blok dijagram · 7. dio od 12
 
 .. arh:: REQ-SW-1245: scenario Balkanika (Issue #618)
    :id: ARH-BLOK-54189FB7
-   :prikazuje: REQ-SW-1245, REQ-SW-833, REQ-SW-849, REQ-SW-850, REQ-SW-851, REQ-SW-915, REQ-SW-916
+   :prikazuje: REQ-SW-1245, REQ-SW-833, REQ-SW-849, REQ-SW-850, REQ-SW-851
 
    ``block_diagram.puml``, od linije 3587.
 
-   .. image:: slike/blok-6704f47662db.svg
+   .. image:: slike/blok-b41227fd56d2.svg
       :alt: Blok dijagram: dio od linije 3587
+      :loading: lazy
+
+.. arh:: REQ-SW-1517: srazmjerna vrijednost ustupka KF (#1155)
+   :id: ARH-BLOK-45B06159
+   :prikazuje: REQ-SW-1517, REQ-SW-849, REQ-SW-850, REQ-SW-851, REQ-SW-915, REQ-SW-916
+
+   ``block_diagram.puml``, od linije 3602.
+
+   .. image:: slike/blok-6aec15d9fd57.svg
+      :alt: Blok dijagram: dio od linije 3602
       :loading: lazy
 
 .. arh:: REQ-SW-865/866: raspored vojske KF prema stanju u republikama (Issue #339)
    :id: ARH-BLOK-BE331002
    :prikazuje: REQ-SW-865, REQ-SW-866, REQ-SW-726, REQ-SW-893
 
-   ``block_diagram.puml``, od linije 3607.
+   ``block_diagram.puml``, od linije 3613.
 
    .. image:: slike/blok-6c051996f21e.svg
-      :alt: Blok dijagram: dio od linije 3607
+      :alt: Blok dijagram: dio od linije 3613
       :loading: lazy
 
 .. arh:: REQ-SW-860..864: uskladjeno otcjepljenje republika (Issue #338)
    :id: ARH-BLOK-E15151F4
    :prikazuje: REQ-SW-860, REQ-SW-861, REQ-SW-862, REQ-SW-863, REQ-SW-864, REQ-SW-892
 
-   ``block_diagram.puml``, od linije 3618.
+   ``block_diagram.puml``, od linije 3624.
 
    .. image:: slike/blok-41857a628bd8.svg
-      :alt: Blok dijagram: dio od linije 3618
+      :alt: Blok dijagram: dio od linije 3624
       :loading: lazy
 
 .. arh:: REQ-SW-896: priprema AI republike za nezavisnost (Issue #378)
    :id: ARH-BLOK-6C346FA7
    :prikazuje: REQ-SW-896, REQ-SW-726, REQ-SW-715
 
-   ``block_diagram.puml``, od linije 3634.
+   ``block_diagram.puml``, od linije 3640.
 
    .. image:: slike/blok-7e38f069914e.svg
-      :alt: Blok dijagram: dio od linije 3634
+      :alt: Blok dijagram: dio od linije 3640
       :loading: lazy
 
 .. arh:: REQ-SW-855..858: budzet KF prema doprinosu (Issue #337)
    :id: ARH-BLOK-831A10BC
    :prikazuje: REQ-SW-855, REQ-SW-856, REQ-SW-857, REQ-SW-858, REQ-SW-715
 
-   ``block_diagram.puml``, od linije 3647.
+   ``block_diagram.puml``, od linije 3653.
 
    .. image:: slike/blok-e55f1e450aee.svg
-      :alt: Blok dijagram: dio od linije 3647
+      :alt: Blok dijagram: dio od linije 3653
       :loading: lazy
 
 .. arh:: REQ-SW-885: KF cuva vojni budzet kada prihod padne (Issue #360)
    :id: ARH-BLOK-35C8CDE2
    :prikazuje: REQ-SW-885, REQ-SW-549, REQ-SW-548, REQ-SW-1122
 
-   ``block_diagram.puml``, od linije 3660.
+   ``block_diagram.puml``, od linije 3666.
 
    .. image:: slike/blok-3e0250fe4de4.svg
-      :alt: Blok dijagram: dio od linije 3660
-      :loading: lazy
-
-.. arh:: REQ-SW-873..878: rucne preporuke KF, preporuka obrazovanja, provjera (Issue #345, #351)
-   :id: ARH-BLOK-EF64B625
-   :prikazuje: REQ-SW-873, REQ-SW-874, REQ-SW-875, REQ-SW-876, REQ-SW-877, REQ-SW-878
-
-   ``block_diagram.puml``, od linije 3667.
-
-   .. image:: slike/blok-8b9d20fd139d.svg
-      :alt: Blok dijagram: dio od linije 3667
+      :alt: Blok dijagram: dio od linije 3666
       :loading: lazy

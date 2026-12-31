@@ -750,6 +750,19 @@ Pravila i funkcije bez baze i bez ekrana.
    - premijum model preko granice nudi samo firma sa znanjem od 0,8 i samo jedan
    - popust rasprodaje raste do 40 %, a poslije osam poteza ostatak odlazi
 
+.. test:: concessionGain1155
+   :id: TEST-concessionGain1155
+   :nivo: unit
+   :provjerava: REQ-SW-1517
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/unit/concessionGain1155.test.js>`__
+
+   - veći ustupak donosi veći odnos
+   - ustupak u koracima vrijedi isto kao odjednom
+   - podizanje pa spuštanje doprinosa ne donosi odnos, a povlačenje datog ga vraća
+   - na zahtjev vrijedi isti račun, ali bar 3
+   - stav prati prava, a uključi-isključi ne skuplja pomak
+
 .. test:: confederationBalance
    :id: TEST-confederationBalance
    :nivo: unit
@@ -1160,6 +1173,17 @@ Pravila i funkcije bez baze i bez ekrana.
    - gerila planira samo pjesadiju i puske
    - prva gerilska jedinica ne ceka 300 pusaka, a pravila traju i na pocetku ustanka
    - tek nezavisna drzava je laksa meta ustanka
+
+.. test:: factoryKeep1154
+   :id: TEST-factoryKeep1154
+   :nivo: unit
+   :provjerava: REQ-SW-1516
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/unit/factoryKeep1154.test.js>`__
+
+   - trošak čuvanja je pad XP-a puta cijena, uz inženjere održavanja; prvi nivo nema šta da izgubi
+   - bez novca su ugrožene sve fabrike na pragu, a novac prvo ide onoj sa više radnih mjesta
+   - kartica kase Industrija pokazuje koliko fabrike traže i upozorava kad udio ne stiže
 
 .. test:: factoryLevelProfit
    :id: TEST-factoryLevelProfit

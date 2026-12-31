@@ -421,3 +421,11 @@ Softverski zahtjevi
    :pominje: REQ-SW-614, REQ-SW-1410
 
    Issue #1125. Dopuna REQ-SW-614 i REQ-SW-1410. Kontraponuda premijera KF, u zajedničkoj tabeli, na pojedinačnoj depeši i u pregledu članica, ima doprinos i polje za svako pravo koje republika traži: članstvo u UN, vojsku i limit vojnika, teško naoružanje po tipu, univerzitete i spoljne poslove. Polja su unaprijed popunjena traženim vrijednostima, a prava koja republika ne traži se ne nude i ne mijenjaju. Kontraponuda postoji i kad se traže samo prava, pa se umjesto prava može ponuditi manji doprinos. Uz ponudu stoji promjena odnosa i prihoda. Ponuda koja republici ne daje ništa i neispravan broj ne mogu da se pošalju, uz napisan razlog. \ ``POST government/rights-demands/answers``\  prima \ ``rules``\  po odgovoru; stav članice se tim putem ne mijenja.
+
+.. sreq:: Upozorenje kad kasa Industrija nema novca za čuvanje nivoa fabrika
+   :id: REQ-SW-1516
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-312, REQ-SW-1401, REQ-SW-1419, REQ-SW-1425
+
+   Issue #1154. Dopuna REQ-SW-312, REQ-SW-1401, REQ-SW-1419 i REQ-SW-1425. Država čiji ministar industrije ima uključen cilj „Čuvanje nivoa“, a kasa Industrija sa očekivanim prilivom ne pokriva sve fabrike koje bi u naredna dva poteza izgubile nivo, dobija u „Čeka odluku“ stavku sa brojem tih fabrika, iznosom koji fali i brojem ugroženih radnih mjesta. Stavka vodi na kasu Industrija. Račun i prednost su isti kao kod ministra. Za konfederaciju se odbiju fabrike koje iz svojih kasa čuvaju ministri članica. Kartica kase Industrija umjesto „Nema dospjelih obaveza“ kaže koliko sve fabrike traže po potezu i upozorava kad udio iz nacrta ne stiže za to; isti iznos je u detalju kase. Udio se ne mijenja sam. \ ``ministerForecast``\  dobija \ ``factoryKeep``\ .

@@ -713,3 +713,19 @@ Softverski zahtjevi
    :pominje: REQ-SW-1500, REQ-SW-1502, REQ-SW-1503, REQ-SW-1506
 
    Issue #1151. Dopuna REQ-SW-1500, REQ-SW-1502, REQ-SW-1503 i REQ-SW-1506. U redu, pohabano, zastarjelo, za modernizaciju i za zamjenu broje samo opremu raspoređenu u jedinicama kopnene vojske, RV i PVO. Oprema u osnovnoj grupi Rezerva ne ulazi u komade ni u procente, ni na Pregledu ni u koloni i filteru „Za obnovu“ kad je u Naoružanju izabrana cijela vojska, pa su brojevi na oba mjesta isti. Jedinice u rezervnom sastavu ostaju u računu. Kad igrač u Naoružanju izabere baš Rezervu, vidi njeno stanje.
+
+.. sreq:: Zadati prostori istog ranga dok se crta prostor formacije
+   :id: REQ-SW-1515
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1377, REQ-SW-1434
+
+   Issue #1153. Dopuna REQ-SW-1377 i REQ-SW-1434. Dok igrač na Karti crta ili provjerava prostor formacije, isprekidanom linijom u svojoj boji i sa nazivom vide se zadati prostori svih drugih formacija istog ranga i istog roda, u KoV i u RV i PVO, i kad su njihove jedinice već stigle na mjesto. Mješovita formacija RV i PVO poredi se sa oba roda. Ploča uz crtanje nabraja čiji su ti prostori ili kaže da ih nema. Izvan crtanja obris tuđeg prostora i dalje stoji samo dok jedinice putuju.
+
+.. sreq:: Iz opreme za obnovu izdvojeno ono što se može modernizovati
+   :id: REQ-SW-1518
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1500, REQ-SW-1503
+
+   Issue #1156. Dopuna REQ-SW-1500 i REQ-SW-1503. Dok je u Naoružanju uključeno „Za obnovu“, za cijeli čvor ili za jednu kategoriju, pored njega stoje dugmad „Za modernizaciju“ i „Za zamjenu“ sa brojem redova. Prvo ostavlja samo opremu za obnovu koju modernizacija još može popraviti, a drugo samo onu kojoj više ne pomaže. Drugi klik vraća svu opremu za obnovu, a izbor bez ijednog reda je isključen. Uži izbor ostaje pri promjeni kategorije i jedinice i piše u adresi (\ ``fix=upgrade``\  ili \ ``fix=replace``\ ), a gasi se sa „Za obnovu“.

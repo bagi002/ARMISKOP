@@ -1,402 +1,402 @@
 Blok dijagram · 8. dio od 12
 ============================
 
+.. arh:: REQ-SW-873..878: rucne preporuke KF, preporuka obrazovanja, provjera (Issue #345, #351)
+   :id: ARH-BLOK-EF64B625
+   :prikazuje: REQ-SW-873, REQ-SW-874, REQ-SW-875, REQ-SW-876, REQ-SW-877, REQ-SW-878
+
+   ``block_diagram.puml``, od linije 3673.
+
+   .. image:: slike/blok-8b9d20fd139d.svg
+      :alt: Blok dijagram: dio od linije 3673
+      :loading: lazy
+
 .. arh:: REQ-SW-879/880: citljiva preporuka KF republici (Issue #351)
    :id: ARH-BLOK-D5B92454
    :prikazuje: REQ-SW-879, REQ-SW-880
 
-   ``block_diagram.puml``, od linije 3683.
+   ``block_diagram.puml``, od linije 3689.
 
    .. image:: slike/blok-e3b60a264df0.svg
-      :alt: Blok dijagram: dio od linije 3683
+      :alt: Blok dijagram: dio od linije 3689
       :loading: lazy
 
 .. arh:: REQ-SW-881..884: gradjanski rat - ustanicka vojska, budzet i selidba (Issue #356)
    :id: ARH-BLOK-9795BF81
    :prikazuje: REQ-SW-881, REQ-SW-882, REQ-SW-883, REQ-SW-884
 
-   ``block_diagram.puml``, od linije 3690.
+   ``block_diagram.puml``, od linije 3696.
 
    .. image:: slike/blok-438f1ceeea04.svg
-      :alt: Blok dijagram: dio od linije 3690
+      :alt: Blok dijagram: dio od linije 3696
       :loading: lazy
 
 .. arh:: REQ-SW-895: grupisanje naoruzanja po tipu
    :id: ARH-BLOK-2BEAF32B
    :prikazuje: REQ-SW-895, REQ-SW-488, REQ-SW-489
 
-   ``block_diagram.puml``, od linije 3707.
+   ``block_diagram.puml``, od linije 3713.
 
    .. image:: slike/blok-45332f70c565.svg
-      :alt: Blok dijagram: dio od linije 3707
+      :alt: Blok dijagram: dio od linije 3713
       :loading: lazy
 
 .. arh:: REQ-SW-890: grupno kreiranje jedinica
    :id: ARH-BLOK-59BB7B2A
    :prikazuje: REQ-SW-890
 
-   ``block_diagram.puml``, od linije 3711.
+   ``block_diagram.puml``, od linije 3717.
 
    .. image:: slike/blok-f32f9d624038.svg
-      :alt: Blok dijagram: dio od linije 3711
+      :alt: Blok dijagram: dio od linije 3717
       :loading: lazy
 
 .. arh:: REQ-SW-898: teritorijalni rebalans vojnih okruga kroz reorganizaciju (Issue #388)
    :id: ARH-BLOK-BADB6C20
    :prikazuje: REQ-SW-898, REQ-SW-834, REQ-SW-865
 
-   ``block_diagram.puml``, od linije 3716.
+   ``block_diagram.puml``, od linije 3722.
 
    .. image:: slike/blok-e11e82581c39.svg
-      :alt: Blok dijagram: dio od linije 3716
+      :alt: Blok dijagram: dio od linije 3722
       :loading: lazy
 
 .. arh:: REQ-SW-908..911: ogranicenja sporazuma - vlada van scene i autonomija clanice KF (Issue #393)
    :id: ARH-BLOK-47609F4C
    :prikazuje: REQ-SW-908, REQ-SW-909, REQ-SW-910, REQ-SW-911
 
-   ``block_diagram.puml``, od linije 3724.
+   ``block_diagram.puml``, od linije 3730.
 
    .. image:: slike/blok-60df7de08548.svg
-      :alt: Blok dijagram: dio od linije 3724
+      :alt: Blok dijagram: dio od linije 3730
       :loading: lazy
 
 .. arh:: REQ-SW-931: visi nivo kroz zahtjev republike za prava
    :id: ARH-BLOK-AA150008
    :prikazuje: REQ-SW-931, REQ-SW-1312
 
-   ``block_diagram.puml``, od linije 3736.
+   ``block_diagram.puml``, od linije 3742.
 
    .. image:: slike/blok-f6beff23a4e7.svg
-      :alt: Blok dijagram: dio od linije 3736
+      :alt: Blok dijagram: dio od linije 3742
       :loading: lazy
 
 .. arh:: REQ-SW-900..904: kretanje AI generala bez dezorijentacije (Issue #396)
    :id: ARH-BLOK-9818CEF1
    :prikazuje: REQ-SW-900, REQ-SW-901, REQ-SW-902, REQ-SW-903, REQ-SW-904
 
-   ``block_diagram.puml``, od linije 3744.
+   ``block_diagram.puml``, od linije 3750.
 
    .. image:: slike/blok-f79eb9bd2683.svg
-      :alt: Blok dijagram: dio od linije 3744
+      :alt: Blok dijagram: dio od linije 3750
       :loading: lazy
 
 .. arh:: REQ-SW-912..914: zahtjevi maticne drzave stvorenoj drzavi (Issue #397)
    :id: ARH-BLOK-DB1A4F6C
    :prikazuje: REQ-SW-912, REQ-SW-913, REQ-SW-914, REQ-SW-649, REQ-SW-650, REQ-SW-657
 
-   ``block_diagram.puml``, od linije 3756.
+   ``block_diagram.puml``, od linije 3762.
 
    .. image:: slike/blok-85383e207276.svg
-      :alt: Blok dijagram: dio od linije 3756
+      :alt: Blok dijagram: dio od linije 3762
       :loading: lazy
 
 .. arh:: REQ-SW-932, REQ-SW-933: objava rata bilo kojoj dozvoljenoj meti (Issue #418)
    :id: ARH-BLOK-CBB4A486
    :prikazuje: REQ-SW-932, REQ-SW-933
 
-   ``block_diagram.puml``, od linije 3770.
+   ``block_diagram.puml``, od linije 3776.
 
    .. image:: slike/blok-4a3f4d759a7c.svg
-      :alt: Blok dijagram: dio od linije 3770
+      :alt: Blok dijagram: dio od linije 3776
       :loading: lazy
 
 .. arh:: REQ-SW-905..907: trece drzave u ratu za nezavisnost samo pomazu (Issue #398)
    :id: ARH-BLOK-5AE95826
    :prikazuje: REQ-SW-905, REQ-SW-906, REQ-SW-907
 
-   ``block_diagram.puml``, od linije 3779.
+   ``block_diagram.puml``, od linije 3785.
 
    .. image:: slike/blok-c5df39f0ebe3.svg
-      :alt: Blok dijagram: dio od linije 3779
+      :alt: Blok dijagram: dio od linije 3785
       :loading: lazy
 
 .. arh:: Issue #409: zaostaci poslije 1.15.0 (REQ-SW-903, REQ-SW-906, REQ-SW-907)
    :id: ARH-BLOK-EB7F3F5B
    :prikazuje: REQ-SW-903, REQ-SW-906, REQ-SW-907
 
-   ``block_diagram.puml``, od linije 3791.
+   ``block_diagram.puml``, od linije 3797.
 
    .. image:: slike/blok-8430b224057f.svg
-      :alt: Blok dijagram: dio od linije 3791
+      :alt: Blok dijagram: dio od linije 3797
       :loading: lazy
 
 .. arh:: REQ-SW-926..929: jacanje vojske za oslobodjenje gradova i sporni gradovi (Issue #415)
    :id: ARH-BLOK-1134B205
    :prikazuje: REQ-SW-926, REQ-SW-927, REQ-SW-928, REQ-SW-929
 
-   ``block_diagram.puml``, od linije 3800.
+   ``block_diagram.puml``, od linije 3806.
 
    .. image:: slike/blok-d264ef3a8561.svg
-      :alt: Blok dijagram: dio od linije 3800
+      :alt: Blok dijagram: dio od linije 3806
       :loading: lazy
 
 .. arh:: REQ-SW-934, REQ-SW-935: ulaganje u svoju naciju dok nema vecinu (Issue #423)
    :id: ARH-BLOK-CA853832
    :prikazuje: REQ-SW-934, REQ-SW-935
 
-   ``block_diagram.puml``, od linije 3815.
+   ``block_diagram.puml``, od linije 3821.
 
    .. image:: slike/blok-d47701d0ba6b.svg
-      :alt: Blok dijagram: dio od linije 3815
+      :alt: Blok dijagram: dio od linije 3821
       :loading: lazy
 
 .. arh:: REQ-SW-921..923: vijesti o miru i ratu
    :id: ARH-BLOK-F502B3BE
    :prikazuje: REQ-SW-921, REQ-SW-922, REQ-SW-923
 
-   ``block_diagram.puml``, od linije 3832.
+   ``block_diagram.puml``, od linije 3838.
 
    .. image:: slike/blok-6df783d58c91.svg
-      :alt: Blok dijagram: dio od linije 3832
+      :alt: Blok dijagram: dio od linije 3838
       :loading: lazy
 
 .. arh:: Issue #414: REQ-SW-924/925 polozaj simbola formacije
    :id: ARH-BLOK-AB8287D3
    :prikazuje: REQ-SW-924, REQ-SW-925, REQ-SW-341
 
-   ``block_diagram.puml``, od linije 3839.
+   ``block_diagram.puml``, od linije 3845.
 
    .. image:: slike/blok-bea397a299e0.svg
-      :alt: Blok dijagram: dio od linije 3839
+      :alt: Blok dijagram: dio od linije 3845
       :loading: lazy
 
 .. arh:: Issue #427: REQ-SW-941..943 grad mobilizacije nove jedinice
    :id: ARH-BLOK-D7EC991F
    :prikazuje: REQ-SW-941, REQ-SW-942, REQ-SW-943
 
-   ``block_diagram.puml``, od linije 3846.
+   ``block_diagram.puml``, od linije 3852.
 
    .. image:: slike/blok-f76482a76cc8.svg
-      :alt: Blok dijagram: dio od linije 3846
+      :alt: Blok dijagram: dio od linije 3852
       :loading: lazy
 
 .. arh:: REQ-SW-944: polje trece drzave poslije mira (Issue #428)
    :id: ARH-BLOK-6E196086
    :prikazuje: REQ-SW-944
 
-   ``block_diagram.puml``, od linije 3857.
+   ``block_diagram.puml``, od linije 3863.
 
    .. image:: slike/blok-a2dcce986fe7.svg
-      :alt: Blok dijagram: dio od linije 3857
+      :alt: Blok dijagram: dio od linije 3863
       :loading: lazy
 
 .. arh:: Issue #426: jedinica kod saveznika (REQ-SW-936..940)
    :id: ARH-BLOK-17C0D019
    :prikazuje: REQ-SW-936, REQ-SW-937, REQ-SW-938, REQ-SW-939, REQ-SW-940
 
-   ``block_diagram.puml``, od linije 3862.
+   ``block_diagram.puml``, od linije 3868.
 
    .. image:: slike/blok-03de75ec99a5.svg
-      :alt: Blok dijagram: dio od linije 3862
+      :alt: Blok dijagram: dio od linije 3868
       :loading: lazy
 
 .. arh:: REQ-SW-957: spisak i detalj vojske u varijanti Stab (#477)
    :id: ARH-BLOK-8CD74FFA
    :prikazuje: REQ-SW-957, REQ-SW-955
 
-   ``block_diagram.puml``, od linije 3872.
+   ``block_diagram.puml``, od linije 3878.
 
    .. image:: slike/blok-56792a753997.svg
-      :alt: Blok dijagram: dio od linije 3872
+      :alt: Blok dijagram: dio od linije 3878
       :loading: lazy
 
 .. arh:: REQ-SW-959: glavni meni u Atlasu i podešavanja (#482, #625)
    :id: ARH-BLOK-0EA069D7
    :prikazuje: REQ-SW-959, REQ-SW-569, REQ-SW-1192
 
-   ``block_diagram.puml``, od linije 3885.
+   ``block_diagram.puml``, od linije 3891.
 
    .. image:: slike/blok-86fd1a6194dc.svg
-      :alt: Blok dijagram: dio od linije 3885
+      :alt: Blok dijagram: dio od linije 3891
       :loading: lazy
 
 .. arh:: REQ-SW-958: ratovi, bitke i ponude mira u varijanti Stab (#476)
    :id: ARH-BLOK-8859CEBB
    :prikazuje: REQ-SW-958
 
-   ``block_diagram.puml``, od linije 3892.
+   ``block_diagram.puml``, od linije 3898.
 
    .. image:: slike/blok-fae595cd725b.svg
-      :alt: Blok dijagram: dio od linije 3892
+      :alt: Blok dijagram: dio od linije 3898
       :loading: lazy
 
 .. arh:: REQ-SW-960: biblioteka sacuvanih partija i katalog scenarija u rasporedu lista-pregled (#481)
    :id: ARH-BLOK-9EDD2BF2
    :prikazuje: REQ-SW-960, REQ-SW-959, REQ-SW-569, REQ-SW-584, REQ-SW-1186
 
-   ``block_diagram.puml``, od linije 3908.
+   ``block_diagram.puml``, od linije 3914.
 
    .. image:: slike/blok-7041b5aa7a77.svg
-      :alt: Blok dijagram: dio od linije 3908
+      :alt: Blok dijagram: dio od linije 3914
       :loading: lazy
 
 .. arh:: REQ-SW-961: carobnjak nove igre za samostalni i mrezni tok u Atlasu (#479)
    :id: ARH-BLOK-99C7451D
    :prikazuje: REQ-SW-961, REQ-SW-579, REQ-SW-208, REQ-SW-605, REQ-SW-1185, REQ-SW-1210
 
-   ``block_diagram.puml``, od linije 3921.
+   ``block_diagram.puml``, od linije 3927.
 
    .. image:: slike/blok-9bac73ad7c25.svg
-      :alt: Blok dijagram: dio od linije 3921
+      :alt: Blok dijagram: dio od linije 3927
       :loading: lazy
 
 .. arh:: REQ-SW-962: izbor igraca i cekaonica prije okvira partije (#480)
    :id: ARH-BLOK-C75A059F
    :prikazuje: REQ-SW-962, REQ-SW-959, REQ-SW-569, REQ-SW-572, REQ-SW-1189, REQ-SW-583, REQ-SW-682, REQ-SW-683, REQ-SW-1187, REQ-SW-1209, REQ-SW-1188, REQ-SW-1091, REQ-SW-1092, REQ-SW-1090
 
-   ``block_diagram.puml``, od linije 3945.
+   ``block_diagram.puml``, od linije 3951.
 
    .. image:: slike/blok-6cc398361db5.svg
-      :alt: Blok dijagram: dio od linije 3945
+      :alt: Blok dijagram: dio od linije 3951
       :loading: lazy
 
 .. arh:: REQ-SW-1040: usklađeni nazivi modova u vodiču (#522)
    :id: ARH-BLOK-B5D77828
    :prikazuje: REQ-SW-1040, REQ-SW-954
 
-   ``block_diagram.puml``, od linije 3989.
+   ``block_diagram.puml``, od linije 3995.
 
    .. image:: slike/blok-3372a7ba9675.svg
-      :alt: Blok dijagram: dio od linije 3989
+      :alt: Blok dijagram: dio od linije 3995
       :loading: lazy
 
 .. arh:: REQ-SW-1080, REQ-SW-1081: statistika i hronika u Atlasu (#489)
    :id: ARH-BLOK-11D5168F
    :prikazuje: REQ-SW-1080, REQ-SW-1081, REQ-SW-954, REQ-SW-1196, REQ-SW-1195, REQ-SW-1314
 
-   ``block_diagram.puml``, od linije 3993.
+   ``block_diagram.puml``, od linije 3999.
 
    .. image:: slike/blok-ffaabbbe0d8b.svg
-      :alt: Blok dijagram: dio od linije 3993
+      :alt: Blok dijagram: dio od linije 3999
       :loading: lazy
 
 .. arh:: REQ-SW-1060 / REQ-SW-1061: editor mapa u Atlasu (#487)
    :id: ARH-BLOK-59DEBBD7
    :prikazuje: REQ-SW-1060, REQ-SW-1061, REQ-SW-585, REQ-SW-607
 
-   ``block_diagram.puml``, od linije 4004.
+   ``block_diagram.puml``, od linije 4010.
 
    .. image:: slike/blok-ff290f98ea28.svg
-      :alt: Blok dijagram: dio od linije 4004
+      :alt: Blok dijagram: dio od linije 4010
       :loading: lazy
 
 .. arh:: REQ-SW-1201: potvrda za Nazad i Naprijed pregledača (#574)
    :id: ARH-BLOK-452F5364
    :prikazuje: REQ-SW-1201, REQ-SW-585, REQ-SW-607
 
-   ``block_diagram.puml``, od linije 4021.
+   ``block_diagram.puml``, od linije 4027.
 
    .. image:: slike/blok-7609e1edad91.svg
-      :alt: Blok dijagram: dio od linije 4021
+      :alt: Blok dijagram: dio od linije 4027
       :loading: lazy
 
 .. arh:: REQ-SW-1202: unos tokom čuvanja (#575)
    :id: ARH-BLOK-52B0EDBD
    :prikazuje: REQ-SW-1202, REQ-SW-585, REQ-SW-607
 
-   ``block_diagram.puml``, od linije 4024.
+   ``block_diagram.puml``, od linije 4030.
 
    .. image:: slike/blok-3a64b86f8b98.svg
-      :alt: Blok dijagram: dio od linije 4024
+      :alt: Blok dijagram: dio od linije 4030
       :loading: lazy
 
 .. arh:: REQ-SW-1217: čuvanje sa koraka Države sačeka raspored (#590)
    :id: ARH-BLOK-7F719637
    :prikazuje: REQ-SW-1217
 
-   ``block_diagram.puml``, od linije 4029.
+   ``block_diagram.puml``, od linije 4035.
 
    .. image:: slike/blok-56ce6d1caf5b.svg
-      :alt: Blok dijagram: dio od linije 4029
+      :alt: Blok dijagram: dio od linije 4035
       :loading: lazy
 
 .. arh:: REQ-SW-1294: izdvajanja za vojsku kao pokazatelji statistike država (zamjenjuje REQ-SW-1100..1105, REQ-SW-1282)
    :id: ARH-BLOK-586582E6
    :prikazuje: REQ-SW-1294, REQ-SW-1100, REQ-SW-1101, REQ-SW-1102, REQ-SW-1103, REQ-SW-1104, REQ-SW-1105, REQ-SW-1282, REQ-SW-1080
 
-   ``block_diagram.puml``, od linije 4033.
+   ``block_diagram.puml``, od linije 4039.
 
    .. image:: slike/blok-18298cd7315a.svg
-      :alt: Blok dijagram: dio od linije 4033
+      :alt: Blok dijagram: dio od linije 4039
       :loading: lazy
 
 .. arh:: REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market, tenderi i pregovori u varijanti Stab (#486)
    :id: ARH-BLOK-70E001E0
    :prikazuje: REQ-SW-1050, REQ-SW-1051, REQ-SW-1052, REQ-SW-1203
 
-   ``block_diagram.puml``, od linije 4040.
+   ``block_diagram.puml``, od linije 4046.
 
    .. image:: slike/blok-9f4330b292e4.svg
-      :alt: Blok dijagram: dio od linije 4040
+      :alt: Blok dijagram: dio od linije 4046
       :loading: lazy
 
 .. arh:: REQ-SW-1140..1142: vlada u egzilu skrivena iz tabele drzava i statistike za igraca (#547)
    :id: ARH-BLOK-E848C3E6
    :prikazuje: REQ-SW-1140, REQ-SW-1141, REQ-SW-1142
 
-   ``block_diagram.puml``, od linije 4060.
+   ``block_diagram.puml``, od linije 4066.
 
    .. image:: slike/blok-44b8edd1d74d.svg
-      :alt: Blok dijagram: dio od linije 4060
+      :alt: Blok dijagram: dio od linije 4066
       :loading: lazy
 
 .. arh:: REQ-SW-1160 / REQ-SW-1161: hronika ne otkriva vladu u egzilu u vojnim vijestima (#546)
    :id: ARH-BLOK-71194A54
    :prikazuje: REQ-SW-1160, REQ-SW-1161
 
-   ``block_diagram.puml``, od linije 4069.
+   ``block_diagram.puml``, od linije 4075.
 
    .. image:: slike/blok-c5f4cc491586.svg
-      :alt: Blok dijagram: dio od linije 4069
+      :alt: Blok dijagram: dio od linije 4075
       :loading: lazy
 
 .. arh:: REQ-SW-1150..1152: magla rata za gerilske jedinice (#544)
    :id: ARH-BLOK-1B6B9638
    :prikazuje: REQ-SW-1150, REQ-SW-1151, REQ-SW-1152, REQ-SW-803
 
-   ``block_diagram.puml``, od linije 4075.
+   ``block_diagram.puml``, od linije 4081.
 
    .. image:: slike/blok-cac9c0cb8a53.svg
-      :alt: Blok dijagram: dio od linije 4075
+      :alt: Blok dijagram: dio od linije 4081
       :loading: lazy
 
 .. arh:: REQ-SW-1170..1173: napad na uočenu gerilsku jedinicu (#545)
    :id: ARH-BLOK-55C65426
    :prikazuje: REQ-SW-1170, REQ-SW-1171, REQ-SW-1172, REQ-SW-1173
 
-   ``block_diagram.puml``, od linije 4081.
+   ``block_diagram.puml``, od linije 4087.
 
    .. image:: slike/blok-8d1c5e2a8d5c.svg
-      :alt: Blok dijagram: dio od linije 4081
+      :alt: Blok dijagram: dio od linije 4087
       :loading: lazy
 
 .. arh:: REQ-SW-1130 / REQ-SW-1131 / REQ-SW-1132 / REQ-SW-1133: zavrsna provjera migracije na Politicki atlas (#491)
    :id: ARH-BLOK-32CDE216
    :prikazuje: REQ-SW-1130, REQ-SW-1131, REQ-SW-1132, REQ-SW-1133
 
-   ``block_diagram.puml``, od linije 4095.
+   ``block_diagram.puml``, od linije 4101.
 
    .. image:: slike/blok-c46fb6d7d97d.svg
-      :alt: Blok dijagram: dio od linije 4095
+      :alt: Blok dijagram: dio od linije 4101
       :loading: lazy
 
 .. arh:: REQ-SW-1180..1183: depesa o penziji ministra i upozorenje pri imenovanju (#554)
    :id: ARH-BLOK-588D7F18
    :prikazuje: REQ-SW-1180, REQ-SW-1181, REQ-SW-1182, REQ-SW-1183
 
-   ``block_diagram.puml``, od linije 4108.
-
-   .. image:: slike/blok-c918a87d5af4.svg
-      :alt: Blok dijagram: dio od linije 4108
-      :loading: lazy
-
-.. arh:: REQ-SW-1510: imenovanje (appointEngineerToPost -> closePostDecisions) zatvara depesu te funkcije (#1140)
-   :id: ARH-BLOK-BAD26142
-   :prikazuje: REQ-SW-1510, REQ-SW-681, REQ-SW-1320, REQ-SW-1325, REQ-SW-1368
-
    ``block_diagram.puml``, od linije 4114.
 
-   .. image:: slike/blok-d1d26f2c037f.svg
+   .. image:: slike/blok-c918a87d5af4.svg
       :alt: Blok dijagram: dio od linije 4114
       :loading: lazy

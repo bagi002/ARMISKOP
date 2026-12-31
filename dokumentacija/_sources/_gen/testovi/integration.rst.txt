@@ -2255,7 +2255,7 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
 .. test:: turnTasks879
    :id: TEST-turnTasks879
    :nivo: integration
-   :provjerava: REQ-SW-1401
+   :provjerava: REQ-SW-1401, REQ-SW-1516
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/turnTasks879.test.js>`__
 
@@ -2264,6 +2264,7 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
    - prazna vlada se traži samo kad postoji slobodan kandidat, a slobodni inženjeri su savjet
    - kase: novac koji stoji je savjet, a kasa koja ide u minus čeka odluku
    - visoka nezaposlenost je savjet koji vodi na fabrike te države
+   - fabrike koje gube nivo jer kasa Industrija nema novca čekaju odluku
    - manjak opreme broji ono što jedinicama zaista fali i vodi na narudžbu te vojske
    - glasanje u UN-u čeka dok moja članica ne glasa
    - igrač vidi samo svoje stavke, a tuđe sjedište server odbija
@@ -2575,6 +2576,15 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
    - REQ-SW-795: konfederacija ponavlja posredovanje 4 poteza poslije odbijene ponude
    - REQ-SW-796: predug rat se rjesava mirom i prijemom ustanika u konfederaciju
    - REQ-SW-796: ustanici koji gube rat ne dobijaju rjesenje, samo obican mirovni predlog
+
+.. test:: voluntaryConcession1155
+   :id: TEST-voluntaryConcession1155
+   :nivo: integration
+   :provjerava: REQ-SW-1517
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/voluntaryConcession1155.test.js>`__
+
+   - dobrovoljan ustupak diže odnos srazmjerno, a povlačenje ga vraća
 
 .. test:: warLifecycle
    :id: TEST-warLifecycle

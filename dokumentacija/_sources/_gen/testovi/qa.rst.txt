@@ -632,7 +632,7 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
 .. test:: demandCounter1125
    :id: TEST-demandCounter1125
    :nivo: qa
-   :provjerava: REQ-SW-1501
+   :provjerava: REQ-SW-1501, REQ-SW-1517
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/demandCounter1125.test.js>`__
 
@@ -1900,6 +1900,17 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
    - strelice i Enter otvaraju izabrani rezultat, a čitač dobija broj rezultata
    - Završi potez samo fokusira dugme, a Podešavanja otvaraju meni preko koga pretraga ne ide
 
+.. test:: rankPeerAreas1153
+   :id: TEST-rankPeerAreas1153
+   :nivo: qa
+   :provjerava: REQ-SW-1515
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/rankPeerAreas1153.test.js>`__
+
+   - vazduhoplovna divizija vidi druge divizije avijacije, a ne pukove ni PVO
+   - kopnene brigade istog ranga se vide bez obzira na diviziju
+   - prikazuje se svaki zadati prostor, sa nazivom, bojom i mjestom za natpis; bez zadatog prostora nema obrisa
+
 .. test:: recommendationFulfilment1120
    :id: TEST-recommendationFulfilment1120
    :nivo: qa
@@ -1974,6 +1985,17 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
    - oporavak vodi u Središte iste partije
    - greška izvan partije: posebna rezerva sa glavnim menijem i ponovnim pokušajem
    - granice su postavljene oko cijele aplikacije i oko ekrana partije
+
+.. test:: renewalFix1156
+   :id: TEST-renewalFix1156
+   :nivo: qa
+   :provjerava: REQ-SW-1518
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/renewalFix1156.test.js>`__
+
+   - uži izbor dijeli opremu za obnovu na modernizaciju i zamjenu
+   - dugmad užeg izbora postoje samo uz „Za obnovu“ i čuvaju kategoriju
+   - kad nema opreme za zamjenu, to dugme je isključeno
 
 .. test:: riflePointsDisplayUi
    :id: TEST-riflePointsDisplayUi

@@ -1,42 +1,72 @@
 Blok dijagram · 12. dio od 12
 =============================
 
+.. arh:: REQ-SW-1488..1496: rad kompanija i razvoj naoruzanja (#1115)
+   :id: ARH-BLOK-30CF2378
+   :prikazuje: REQ-SW-1488, REQ-SW-1489, REQ-SW-1490, REQ-SW-1491, REQ-SW-1492, REQ-SW-1493, REQ-SW-1494, REQ-SW-1495, REQ-SW-1496
+
+   ``block_diagram.puml``, od linije 5216.
+
+   .. image:: slike/blok-684d371323a8.svg
+      :alt: Blok dijagram: dio od linije 5216
+      :loading: lazy
+
+.. arh:: REQ-SW-1497: prostor jedinica RV i PVO bez formacije (#1118)
+   :id: ARH-BLOK-67A8C708
+   :prikazuje: REQ-SW-1497
+
+   ``block_diagram.puml``, od linije 5239.
+
+   .. image:: slike/blok-1cfd65281a15.svg
+      :alt: Blok dijagram: dio od linije 5239
+      :loading: lazy
+
+.. arh:: REQ-SW-1498: koliko AI republika prati preporuku KF i procenat ispunjenja (#1120)
+   :id: ARH-BLOK-ECCEE948
+   :prikazuje: REQ-SW-1498, REQ-SW-549, REQ-SW-548, REQ-SW-1122
+
+   ``block_diagram.puml``, od linije 5246.
+
+   .. image:: slike/blok-f4b1ce2abd75.svg
+      :alt: Blok dijagram: dio od linije 5246
+      :loading: lazy
+
 .. arh:: REQ-SW-1500: zastarjelo i pohabano naoružanje po kategorijama (#1124)
    :id: ARH-BLOK-45AE1029
-   :prikazuje: REQ-SW-1500, REQ-SW-1514, REQ-SW-1503, REQ-SW-1511, REQ-SW-1502, REQ-SW-1506
+   :prikazuje: REQ-SW-1500, REQ-SW-1514, REQ-SW-1503, REQ-SW-1518, REQ-SW-1511, REQ-SW-1502, REQ-SW-1506
 
-   ``block_diagram.puml``, od linije 5241.
+   ``block_diagram.puml``, od linije 5257.
 
-   .. image:: slike/blok-927444c231ed.svg
-      :alt: Blok dijagram: dio od linije 5241
+   .. image:: slike/blok-8a7408fec2dd.svg
+      :alt: Blok dijagram: dio od linije 5257
       :loading: lazy
 
 .. arh:: REQ-SW-1501: kontraponuda sa svim traženim uslovima (#1125)
    :id: ARH-BLOK-8D216F57
    :prikazuje: REQ-SW-1501
 
-   ``block_diagram.puml``, od linije 5251.
+   ``block_diagram.puml``, od linije 5269.
 
    .. image:: slike/blok-0e24c72e5b0f.svg
-      :alt: Blok dijagram: dio od linije 5251
+      :alt: Blok dijagram: dio od linije 5269
       :loading: lazy
 
 .. arh:: REQ-SW-1505: članice ostaju u granici smjernica KF za univerzitete (#1133)
    :id: ARH-BLOK-5FC19F29
    :prikazuje: REQ-SW-1505
 
-   ``block_diagram.puml``, od linije 5258.
+   ``block_diagram.puml``, od linije 5276.
 
    .. image:: slike/blok-593376420418.svg
-      :alt: Blok dijagram: dio od linije 5258
+      :alt: Blok dijagram: dio od linije 5276
       :loading: lazy
 
 .. arh:: REQ-SW-1513: smjernica KF, stvarno usmjerenje i opseg jasno odvojeni (#1145)
    :id: ARH-BLOK-CC740DD3
    :prikazuje: REQ-SW-1513
 
-   ``block_diagram.puml``, od linije 5264.
+   ``block_diagram.puml``, od linije 5282.
 
    .. image:: slike/blok-cdd4a93ea24c.svg
-      :alt: Blok dijagram: dio od linije 5264
+      :alt: Blok dijagram: dio od linije 5282
       :loading: lazy
