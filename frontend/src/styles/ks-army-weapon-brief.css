@@ -1,4 +1,4 @@
-/* Nalaz sa radnjom i tabela kategorija izabranog čvora u Naoružanju (REQ-SW-1435, REQ-SW-1503). Devet kolona staje i na 1366 px:
+/* Nalaz sa radnjom i tabela kategorija izabranog čvora u Naoružanju (REQ-SW-1435, REQ-SW-1503). Deset kolona staje i na 1366 px:
    razmaci i nazivi naoružanja se skupljaju sa širinom, a zaglavlja i dugme zamjene se tada lome u dva reda. */
 .ks-weapon-finding { display: flex; align-items: center; justify-content: space-between; gap: 8px 18px; padding: 9px 12px; border: 1px solid var(--ks-linija); border-left: 4px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
 .ks-weapon-finding.is-short { border-left-color: var(--ks-los); }
@@ -27,6 +27,7 @@
 .ks-weapon-categories tr.is-selected { background: var(--ks-uzdignuto); box-shadow: inset 3px 0 var(--ks-akcija); }
 .ks-weapon-categories .is-weapon { max-width: min(12rem, 88px + max(0px, 100vw - 1366px) / 4); overflow: hidden; text-overflow: ellipsis; }
 .ks-weapon-categories :is(small, .is-total td > span) { color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); }
+.ks-weapon-categories .is-points .is-note { display: block; line-height: 1; }
 /* Za obnovu (REQ-SW-1503): procenat i komadi, a crveno je samo za zamjenu. */
 .ks-weapon-categories :is(th, td).is-wear { text-align: left; }
 .ks-weapon-categories .is-wear button { display: flex; flex-wrap: wrap; gap: 0 7px; padding: 2px 6px; border: 0; border-radius: var(--ks-oblina); background: none; color: inherit; font: inherit; line-height: 1.2; text-align: left; cursor: pointer; }

@@ -209,7 +209,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   (REQ-SW-1462) i trošak; klik na trošak otvara razradu i spremnost. Sve jedinice su u Raspored → Spisak, gdje ih klik na zaglavlje kolone reda.
 - **Zastarjelo i pohabano naoružanje** (REQ-SW-1500, REQ-SW-1503): tabela kategorija u Naoružanju ima kolonu „Za obnovu“ sa procentom i
   brojem komada, a crveno je ono što se više ne može modernizovati. Klik na polje pokazuje samo tu opremu, a u spisku takav tip nosi
-  oznaku „za zamjenu“.
+  oznaku „za zamjenu“. Kolona „Poeni“ daje zbir poena i udio svake kategorije u izabranom čvoru (REQ-SW-1507).
 - **Dosije vojske na Komandnom stolu** (REQ-SW-1302): Pregled vodi od manjka do registra kategorija.
   Sažeta tabela naoružanja već pokazuje poene po komadu (REQ-SW-1329).
   „Tehnički podaci“ širi tabelu napadom, odbranom i zdravljem, klik na red otvara dosije tipa,

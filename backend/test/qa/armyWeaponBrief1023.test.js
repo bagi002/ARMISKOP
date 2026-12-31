@@ -151,3 +151,24 @@ test('najslabije jedinice su prve, bez propisane popune na kraju, a pretraga i d
   await click(view.container.querySelectorAll('.army-tree-select')[2]);
   assert.deepEqual(picked, [4]);
 });
+
+// Issue #1137 (REQ-SW-1507): poeni i udio po kategoriji, zbir kao za cijeli čvor.
+test('poeni po kategoriji: zbir i udio u jedinici, grupi i cijeloj vojsci sa Rezervom', async (t) => {
+  const { rows, total } = briefOf({});
+  const pick = (list, key) => list.find(({ value }) => value === key);
+  assert.deepEqual([pick(rows, 'small_arms').points, pick(rows, 'tanks').points, total.points], [600 * 1 + 600 * 2, 40 * 30, 3000]);
+  assert.deepEqual([pick(rows, 'small_arms').pointsShare, pick(rows, 'tanks').pointsShare], [60, 40]);
+  assert.equal(briefOf({ reserve: [stack(11, 'tanks', 5, 90)] }).total.points, 3000, 'grupa ne broji Rezervu');
+  const whole = briefOf({ reserve: [stack(11, 'tanks', 5, 90)] }, null).total;
+  assert.deepEqual([whole.points, whole.hasReservePoints], [3150, true]);
+
+  const view = await mountBrief({}, []);
+  t.after(() => view.unmount());
+  const column = [...view.container.querySelectorAll('.is-points')].map(({ textContent }) => textContent);
+  assert.equal(column[0], 'Poeni');
+  assert.ok(column.includes('1.200 40%'));
+  assert.equal(column.at(-1), '3.000');
+  const reserve = await mountBrief({ reserve: [stack(11, 'tanks', 5, 90)] }, [], { nodeId: 1 });
+  t.after(() => reserve.unmount());
+  assert.match(reserve.container.querySelector('.is-total').textContent, /^Sve naoružanje5?.*150/);
+});

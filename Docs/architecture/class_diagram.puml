@@ -15573,7 +15573,7 @@ class WeaponSwapPlan1023 <<React>> {
   +šta izlazi, šta ulazi, poeni; potvrda ili Odustani
 }
 class WeaponCategoryTable1023 <<React>> {
-  +ima / treba, fali, najslabije, najjače, u Rezervi, jače, sljedeći korak
+  +ima / treba, poeni i udio (REQ-SW-1507), fali, najslabije, najjače, u Rezervi, jače, sljedeći korak
 }
 class WeakestUnits1023 <<React>> {
   +jedinice od najslabije popunjene

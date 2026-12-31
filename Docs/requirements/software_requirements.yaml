@@ -21620,7 +21620,7 @@
     je automatska. Uz vrstu jedinice piše i njen tip.
     Broj ljudi jedinice (REQ-SW-467) mijenja se u Rasporedu, u istom dijelu sa popunom, elitnošću i automatskom popunom. „Uzmi od
     manje elitnih“ je u meniju „Još“, a „Presortiraj po elitnosti“ među radnjama cijele vojske (REQ-SW-489).
-    Poeni i udio po kategoriji su na Pregledu (REQ-SW-1462).
+    Poeni i udio po kategoriji su na Pregledu (REQ-SW-1462) i u koloni „Poeni“ (REQ-SW-1507).
     Tabela kategorija staje u ploču i na ekranu širine 1366 px, i sa uvećanim slovima.
 
 - id: REQ-SW-1505
@@ -21649,6 +21649,17 @@
     modernizaciju je oprema za obnovu koju modernizacija još popravlja, a za zamjenu ona kojoj više ne pomaže. Prva je kategorija
     sa najvećim procentom za obnovu. Ploča „Šta mi fali“ na 1920 × 1080 nema skrol ni kad manjak ima svih sedam kategorija, i sa
     uvećanim slovima; zato su redovi manjka niži kad ih je više od četiri.
+
+- id: REQ-SW-1507
+  name: Poeni po kategoriji na kartici Naoružanje
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1137. Dopuna REQ-SW-1435 i REQ-SW-1503. Tabela kategorija na kartici Naoružanje ima kolonu „Poeni“: zbir borbenih poena
+    kategorije i njen udio u poenima izabranog čvora, za jedinicu, grupu, Rezervu i cijelu vojsku. Udio manji od 1% piše se kao
+    „<1%“. Zbirni red ima ukupne poene. Za cijelu vojsku se broji i Rezerva, kao u tabeli „Snaga po naoružanju“ na Pregledu
+    (REQ-SW-1462), a zbirni red tada nosi oznaku „sa Rezervom“, jer „Poeni“ u zaglavlju Rezervu ne broje. Tabela i dalje staje u
+    ploču na širini 1366 px.
 
 - id: REQ-SW-1508
   name: BDP konfederacije je zbir BDP-a svih članica

@@ -7482,7 +7482,7 @@ Player794 -> Overview794 : „Pokaži najslabije“
 Overview794 --> Player794 : Raspored, Spisak poredan od najslabije popune (sort=fill)
 Player794 -> Overview794 : bira kategoriju ili „Pokaži za obnovu“
 Overview794 -> Inventory794 : view=weapons, cat, worn=1 ili worn=kategorija
-Inventory794 --> Player794 : tabela kategorija sa kolonom „Za obnovu“ i spisak naoružanja, po potrebi samo oprema za obnovu (REQ-SW-1503)
+Inventory794 --> Player794 : tabela kategorija sa kolonama „Poeni“ (REQ-SW-1507) i „Za obnovu“ i spisak naoružanja, po potrebi samo oprema za obnovu (REQ-SW-1503)
 Player794 -> Inventory794 : pretražuje, filtrira ili uključuje pune karakteristike
 Inventory794 --> Player794 : kolone i redovi izabranog čvora, uključujući Poeni / kom (REQ-SW-1329); poeni puške sa decimalama (REQ-SW-1328)
 Player794 -> Inventory794 : bira red, akciju ili cilj premještanja
