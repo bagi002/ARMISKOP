@@ -2,6 +2,7 @@ import { mergeSameTasks, sortTasks } from '../../../../shared/turnTasks/turnTask
 import { findTurnNumber } from '../../repositories/diplomacy/relationRepository.js';
 import { listSimulationPlayers } from '../../repositories/simulationPlayerRepository.js';
 import { decisionTasks, negotiationTasks, offerTasks, peaceTasks, proposalTasks, unVoteTasks } from './answerTaskSources.js';
+import { factoryKeepTasks } from './factoryKeepTasks.js';
 import { engineerTasks, governmentTasks, potTasks, shortageTasks, unemploymentTasks } from './stateTaskSources.js';
 
 // Jedan spisak "Za ovaj potez" (REQ-SW-1401): isti koriste Srediste, broj na Depesama i izvjestaj poteza.
@@ -16,6 +17,7 @@ const SOURCES = Object.freeze([
   { label: 'vlada', build: governmentTasks },
   { label: 'manjak opreme', build: shortageTasks },
   { label: 'kase', build: potTasks },
+  { label: 'čuvanje fabrika', build: factoryKeepTasks },
   { label: 'zaposlenost', build: unemploymentTasks },
   { label: 'inženjeri', build: engineerTasks }
 ]);

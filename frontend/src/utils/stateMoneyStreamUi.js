@@ -104,10 +104,18 @@ function describePotCard(row, ministerForecast) {
   const current = settle(row.currentIncome);
   const preview = row.previewIncome === null ? current : settle(row.previewIncome);
   const income = row.previewIncome ?? row.currentIncome;
+  const factoryKeep = row.key === 'industry' ? Number(ministerForecast?.factoryKeep) || 0 : 0;
   return {
     ...row, planned: preview.planned, currentAfterPlan: current.after, after: preview.after, change: preview.after === null ? null : preview.after - row.balance,
-    isShort: preview.after !== null && preview.after < 0, cover: describeCover(row, income)
+    isShort: preview.after !== null && preview.after < 0, factoryKeep,
+    cover: factoryKeep > 0 && !(row.mandatory > 0) && income !== null ? describeFactoryKeep(row.balance + income, factoryKeep) : describeCover(row, income)
   };
+}
+
+// Fabrike bez ulaganja gube nivo (REQ-SW-1516), pa kasa Industrija ima trošak iako nema dospjelih obaveza.
+function describeFactoryKeep(money, factoryKeep) {
+  const need = `Fabrike traže oko ${formatSettlementAmount(factoryKeep)} po potezu`;
+  return money < factoryKeep ? { text: `${need}, a biće ${formatSettlementAmount(money)}`, tone: 'warn' } : { text: need, tone: 'quiet' };
 }
 
 function describeCover({ balance, mandatory }, income) {

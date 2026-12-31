@@ -21761,3 +21761,15 @@
     svojoj boji i sa nazivom vide se zadati prostori svih drugih formacija istog ranga i istog roda, u KoV i u RV i PVO, i kad su
     njihove jedinice već stigle na mjesto. Mješovita formacija RV i PVO poredi se sa oba roda. Ploča uz crtanje nabraja čiji su ti
     prostori ili kaže da ih nema. Izvan crtanja obris tuđeg prostora i dalje stoji samo dok jedinice putuju.
+
+- id: REQ-SW-1516
+  name: Upozorenje kad kasa Industrija nema novca za čuvanje nivoa fabrika
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #1154. Dopuna REQ-SW-312, REQ-SW-1401, REQ-SW-1419 i REQ-SW-1425. Država čiji ministar industrije ima uključen cilj „Čuvanje
+    nivoa“, a kasa Industrija sa očekivanim prilivom ne pokriva sve fabrike koje bi u naredna dva poteza izgubile nivo, dobija u
+    „Čeka odluku“ stavku sa brojem tih fabrika, iznosom koji fali i brojem ugroženih radnih mjesta. Stavka vodi na kasu Industrija.
+    Račun i prednost su isti kao kod ministra. Za konfederaciju se odbiju fabrike koje iz svojih kasa čuvaju ministri članica.
+    Kartica kase Industrija umjesto „Nema dospjelih obaveza“ kaže koliko sve fabrike traže po potezu i upozorava kad udio iz nacrta
+    ne stiže za to; isti iznos je u detalju kase. Udio se ne mijenja sam. `ministerForecast` dobija `factoryKeep`.

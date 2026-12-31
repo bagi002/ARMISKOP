@@ -15,6 +15,7 @@ const TASK_TYPES = {
   government: { label: 'Otvori Vladu', symbol: 'funkcija' },
   shortage: { label: 'Naruči', symbol: 'vojska' },
   pot_deficit: { label: 'Rasporedi', symbol: 'raspored' },
+  factory_keep: { label: 'Rasporedi', symbol: 'industrija', consequence: 'Fabrika nižeg nivoa zapošljava manje ljudi, pa padaju prihod i BDP.' },
   idle_money: { label: 'Rasporedi', symbol: 'raspored' },
   unemployment: { label: 'Uloži u fabrike', symbol: 'industrija' },
   engineers: { label: 'Rasporedi', symbol: 'obrazovanje' },

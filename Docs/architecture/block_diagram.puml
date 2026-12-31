@@ -4674,6 +4674,11 @@ component "Središte, Depeše, izvještaj,\nprovjera prije kraja poteza" as Turn
 TurnTaskViews879 --> TurnTasks879 : GET multiplayer/command-summary (tasks)
 TurnTasks879 --> DB : odluke, ponude, vlada, vojske, kase, gradovi
 
+' REQ-SW-1516: fabrike gube nivo bez novca (#1154)
+component "Čuvanje nivoa fabrika\n(shared: factoryKeepPolicy; factoryKeepTasks)" as FactoryKeep1154
+TurnTasks879 --> FactoryKeep1154 : fabrike koje kasa Industrija ne pokriva
+FactoryKeep1154 --> DB : mandati, kase i gradovi države i članica
+
 ' REQ-SW-1402: privremena debug oznaka stranice (#991, uklanjanje #992)
 component "PausePageLabel\n(oznaka stranice, Kopiraj)" as PausePageLabel1402
 PauseMenu572 --> PausePageLabel1402 : pagePath

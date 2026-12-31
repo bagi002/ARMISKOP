@@ -16110,6 +16110,15 @@ class TurnTaskService1401 <<service>> {
 }
 class AnswerTaskSources1401 <<module>>
 class StateTaskSources1401 <<module>>
+class FactoryKeepTasks1516 <<module>> {
+  +factoryKeepTasks({simulationId, states})
+}
+class FactoryKeepPolicy1516 <<shared>> {
+  +resolveFactoryKeepPerTurn(factories)
+  +listUnkeptFactories(factories, money)
+}
+TurnTaskService1401 ..> FactoryKeepTasks1516
+FactoryKeepTasks1516 ..> FactoryKeepPolicy1516
 class UseTurnTasks1401 <<hook>> {
   +groups, hiddenCount
   +hideTasks(items), restoreTasks()

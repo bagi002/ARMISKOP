@@ -321,7 +321,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Kontraponuda mijenja doprinos i svako traženo pravo posebno: UN, vojsku, naoružanje, univerzitete i spoljne poslove (REQ-SW-1501, #1125).
 - **Središte** (REQ-SW-954): naslov je država koju vodiš. „Za ovaj potez“ (REQ-SW-1401) je jedan spisak u tri grupe:
   „Ističe sada“ (propada na kraju ovog poteza), „Čeka odluku“ (kasniji rokovi, ponude mira, predlozi, glasanja u UN-u,
-  prazna mjesta u vladi, manjak opreme, kasa koja ide u minus) i „Može bolje“ (novac koji stoji, nezaposlenost, slobodni
+  prazna mjesta u vladi, manjak opreme, kasa koja ide u minus, fabrike koje gube nivo bez novca) i „Može bolje“ (novac koji stoji, nezaposlenost, slobodni
   inženjeri). Svaki red ima jedno dugme koje otvara baš tu stavku; ako vodiš više država, piše i koja je. Depeše imaju isti
   spisak i isti broj; savjeti „Može bolje“ se ne broje i mogu se sakriti na pet poteza. Ako dio podataka nije stigao, piše
   koji. Ispod je
@@ -363,6 +363,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Članica može pregledati novac i knjigu zajedničke kase. Stari linkovi na raspodjelu i dugove i dalje rade.
 - **Raspodjela do 100%** (REQ-SW-1419): kase i budžeti vojski imaju klizač, broj i bravu. Ostale stavke se same poravnaju, zaključane
   se ne diraju, a klizač stane na minimumu i kaže zašto. Kod vojski se prvo troši neraspoređeni dio.
+  Kartica Industrije kaže koliko fabrike traže po potezu da zadrže nivo i upozorava kad udio ne stiže (REQ-SW-1516).
 - **Otvaranje ekrana bez „Učitavanje…“** (REQ-SW-1420): već otvoren ekran odmah prikazuje posljednje podatke, a novi stižu u pozadini.
   Pri prvom otvaranju prethodni ekran ostaje do 400 ms, a poruka se vidi tek poslije toga. Potez, radnja i promjena sjedišta brišu stare podatke.
 - **Vlada kao okrugli sto** (REQ-SW-1421): premijer na čelu, ministri ukrug, odluke koje čekaju u sredini. Klik na mjesto otvara prozor

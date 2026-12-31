@@ -8325,6 +8325,10 @@ loop svaki izvor
     Tasks879 -> Tasks879 : dodaj naziv u failedSources
   end
 end
+opt kasa Industrija ne pokriva čuvanje nivoa fabrika (REQ-SW-1516)
+  Tasks879 -> Db879 : fabrike i kase ministara članica
+  Tasks879 -> Tasks879 : stavka sa brojem fabrika i iznosom koji fali
+end
 Tasks879 --> View879 : stavke po hitnosti i roku
 Player879 -> View879 : dugme stavke, pa rješenje na njenom ekranu
 View879 -> Summary879 : SIMULATION_CHANGED, ponovo pročitaj
