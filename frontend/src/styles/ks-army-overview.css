@@ -63,8 +63,18 @@
 .ks-army-types td strong { font: 700 calc(27px * var(--ks-slovo))/1 var(--ks-naslovi); }
 
 .ks-army-shortage tbody :is(th, td) { height: 73px; }
+.ks-army-shortage tbody th { line-height: 1.2; }
 .ks-army-shortage th small { display: block; color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); font-weight: 400; }
-.ks-army-shortage .is-bar { width: 24%; }
+.ks-army-shortage .is-bar { width: 38%; }
+/* Traka popune (REQ-SW-1509): crta „treba“ je na dvije trećine širine u svakom redu, a višak i njegov broj su desno od nje. */
+.ks-army-supply { position: relative; display: block; }
+.ks-army-supply svg { display: block; width: 100%; height: 20px; }
+.ks-army-supply b { position: absolute; bottom: calc(100% - 4px); left: calc(66.67% + 6px); font: 700 calc(20px * var(--ks-slovo))/1 var(--ks-naslovi); white-space: nowrap; }
+.ks-army-supply .is-need { fill: var(--ks-tekst); }
+.ks-army-supply .is-cut { fill: var(--ks-plocha); }
+.ks-army-supply .is-surplus { fill: var(--ks-tekst); }
+.ks-army-supply .is-missing { fill: var(--ks-los); }
+.ks-army-supply-head { display: block; padding-inline-start: calc(66.67% + 6px); text-align: start; }
 .ks-army-shortage .is-real strong { color: var(--ks-los); font: 700 calc(30px * var(--ks-slovo))/1 var(--ks-naslovi); }
 .ks-army-shortage .is-action { width: 1%; white-space: nowrap; }
 .ks-army-shortage .is-covered { color: var(--ks-dobar); }
@@ -75,17 +85,27 @@
 .ks-army-line .ks-army-link { margin-inline-start: 12px; }
 .ks-army-line > span, .ks-army-line.is-note { color: var(--ks-tih); }
 
-/* Pohabano i zastarjelo (REQ-SW-1502): traka po kategoriji u dva stupca; crveno je dio samo za zamjenu. */
+/* Više od četiri kategorije ima niže redove, da ploča sa stanjem naoružanja stane bez skrola (REQ-SW-1506). */
+.ks-army-part.is-shortage { gap: 12px; }
+.ks-army-shortage:has(tbody tr:nth-child(5)) tbody :is(th, td) { height: 46px; }
+
+/* Stanje naoružanja (REQ-SW-1502, REQ-SW-1506): jedan red po kategoriji; kvadratić u zaglavlju je boja dijela trake. */
 .ks-army-wear { padding-top: 14px; border-top: 1px solid var(--ks-linija); }
 .ks-army-wear > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
 .ks-army-wear h3 { margin: 0; font: 700 calc(23px * var(--ks-slovo))/1.15 var(--ks-naslovi); }
 .ks-army-wear > header p { flex: 1; margin: 0; color: var(--ks-tih); font-size: calc(17px * var(--ks-slovo)); }
 .ks-army-wear .is-short { color: var(--ks-los); }
-.ks-army-wear ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 0 28px; margin: 8px 0 0; padding: 0; list-style: none; }
-.ks-army-wear li { display: grid; grid-template-columns: 8.2em minmax(40px, 1fr) 3em 5.6em; align-items: center; gap: 8px; min-height: 34px; border-top: 1px solid var(--ks-linija); font-size: calc(16px * var(--ks-slovo)); font-variant-numeric: tabular-nums; }
-.ks-army-wear li > :is(strong, small) { text-align: end; white-space: nowrap; }
-.ks-army-wear li > strong { font: 700 calc(20px * var(--ks-slovo))/1 var(--ks-naslovi); }
-.ks-army-wear li > small { color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); }
+.ks-army-wear table { margin-top: 8px; }
+.ks-army-wear tbody :is(th, td) { height: 31px; white-space: nowrap; }
+.ks-army-wear .is-bar { width: 17%; }
+.ks-army-wear td strong { font: 700 calc(20px * var(--ks-slovo))/1 var(--ks-naslovi); }
+.ks-army-wear td small { display: inline-block; min-width: 3.4em; color: var(--ks-tih); font-size: calc(15px * var(--ks-slovo)); }
+.ks-army-wear td.is-none { color: var(--ks-tih); }
+.ks-army-wear td.is-upgradable strong { color: var(--ks-paznja); }
+.ks-army-wear td.is-dead-end strong { color: var(--ks-los); }
+.ks-army-wear thead :is(.is-good, .is-upgradable, .is-dead-end)::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-inline-end: 6px; border-radius: 2px; background: var(--ks-dobar); }
+.ks-army-wear thead th.is-upgradable::before { background: var(--ks-paznja); }
+.ks-army-wear thead th.is-dead-end::before { background: var(--ks-los); }
 .ks-army-part .ui-segment-value.is-dead-end { fill: var(--ks-los); }
 
 /* Snaga po naoružanju (REQ-SW-1462): boja trake je vid kojem kategorija pripada, kao na odnosu iznad. */

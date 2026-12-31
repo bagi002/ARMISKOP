@@ -13,20 +13,20 @@ function hasValue(value) {
   return value !== null && value !== undefined;
 }
 
-// Udio vojnih izdataka u BDP-u (bruto prihod istih poteza), u procentima; null bez prihoda.
+// Udio vojnih izdataka u BDP-u istih poteza (REQ-SW-1508), u procentima; null bez prihoda.
 function resolveMilitaryGdpPercent(amount, gdp) {
   if (!hasValue(amount) || !hasValue(gdp) || !(Number(gdp) > 0)) return null;
   return (Number(amount) / Number(gdp)) * 100;
 }
 
 // Vrijednost jednog poteza: zbir posljednjih turnsPerYear zatvorenih poteza zaključno sa njim (12 mjeseci).
-// Prozor mora biti pun, u knjizi rashoda i sa prihodom u svakom potezu; inače potez nema vrijednost.
+// Prozor mora biti pun, u knjizi rashoda i sa BDP-om u svakom potezu; inače potez nema vrijednost.
 function resolveWindowPoint(byTurn, stateId, turn, militaryByTurn, { turnsPerYear, ledgerSince }) {
   const window = Array.from({ length: turnsPerYear }, (_value, index) => byTurn.get(turn - index));
-  const isComplete = window.every((row) => row && Number(row.turn_number) >= ledgerSince && hasValue(row.income));
+  const isComplete = window.every((row) => row && Number(row.turn_number) >= ledgerSince && hasValue(row.gdp));
   if (!isComplete) return EMPTY_POINT;
   const amount = window.reduce((sum, row) => sum + (militaryByTurn.get(turnKey(stateId, Number(row.turn_number))) ?? 0), 0);
-  const gdp = window.reduce((sum, row) => sum + Number(row.income), 0);
+  const gdp = window.reduce((sum, row) => sum + Number(row.gdp), 0);
   return { militarySpendingYear: amount, militaryGdpShare: resolveMilitaryGdpPercent(amount, gdp) };
 }
 

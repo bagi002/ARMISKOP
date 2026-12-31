@@ -461,7 +461,7 @@ TurnMutationsRepository --> TurnCreditMutationsRepository : Obrada kreditnih rat
 TurnMutationsRepository --> TurnUnImfLoanMutationsRepository : Obrada MMF kreditnih rata ka UN trezoru
 TurnMutationsRepository --> TerritoryIncomePolicy : Konstanta prihoda od teritorija
 TurnMutationsRepository --> StateIncomeRepository : Bruto prihod i doprinosi konfederaciji pre budzetskih mutacija
-StateIncomeRepository --> TerritoryIncomePolicy : resolveStateTurnIncomes
+StateIncomeRepository --> TerritoryIncomePolicy : resolveStateTurnIncomes (prihod i BDP; BDP konfederacije je zbir clanica, REQ-SW-1508)
 StateIncomeRepository --> DB : drzave, clanstva, gradovi, fabrike
 StateService --> StateRepository : Upis/brisanje + validacije clanstva + validacije uslova brisanja
 StateService --> StatePayloadNormalizer : Normalizacija clanica i konverzionih draftova
@@ -4111,6 +4111,7 @@ component "ministerRetirementRepository\n(depesa drzavi igraca / svakoj drzavi u
 component "governmentReadService / governmentActionService\n(retirement kandidata i nosilaca, appointment)" as RetireApi1182
 component "CandidatePicker / MinisterSection / CabinetSeatCard /\nCabinetReshuffle (RetirementNote, Penzija za N)" as RetireUi1183
 GovTurn308 --> RetireNotice1181 : upraznjena mjesta penzijom
+' REQ-SW-1510: imenovanje (appointEngineerToPost -> closePostDecisions) zatvara depesu te funkcije (#1140)
 RetireNotice1181 --> RetirePolicy1180
 RetireNotice1181 --> OfferAnswer681 : isti obrazac depese (simulation_pending_decisions)
 RetireApi1182 --> RetirePolicy1180
@@ -4530,7 +4531,7 @@ FormationBorders1021 --> GroupBatch863 : borders (prostori i naređenja zajedno)
 GroupBatch863 --> BorderWrite1021 : jedna transakcija
 
 ' REQ-SW-1435: Naoružanje sa jasnim sljedećim korakom (#1023)
-component "Nalaz, kategorije i najslabije jedinice\n(WeaponBrief, WeaponCategoryTable, WeakestUnits,\narmyWeaponBriefUi)" as WeaponBrief1023
+component "Nalaz, kategorije i najslabije jedinice\n(WeaponBrief, WeaponCategoryTable, WeakestUnits,\narmyWeaponBriefUi; poeni po kategoriji REQ-SW-1507)" as WeaponBrief1023
 component "Prijedlog zamjene jačim\n(shared: reserveUpgradePlan)" as UpgradePlan1023
 ArmyWeapons951 --> WeaponBrief1023 : izabrani čvor
 WeaponBrief1023 --> UpgradePlan1023 : poeni prije potvrde
@@ -4562,7 +4563,7 @@ component "Naoružanje: putanja kao naslov, Popuna i Komada\n(ArmyNodeHeader, Ar
 component "Nabavke: ugovori i naredni potezi\n(ArmyContractsDesk, ContractCalendar)" as ArmyContracts951
 component "Stilovi generala\n(shared: generalStyles; GeneralStyleBar, GeneralStylePreview)" as GeneralStyles951
 component "Više opcija mandata u jednoj transakciji\n(backend: POST /mandates/:post/options)" as MandateBatch951
-component "Šta mi fali: popuna kategorije ili narudžba\n(buildShortageBrief, ShortagePart; POST …/refill { category })" as ArmyAttention951
+component "Šta mi fali: popuna kategorije ili narudžba, višak na traci (REQ-SW-1509)\n(buildShortageBrief, ShortagePart, SupplyBar; POST …/refill { category })" as ArmyAttention951
 Formations863 --> ArmyTree951 : prvi prikaz; isti izbor kao Spisak i karta
 ArmyTree951 --> ArmyTreeActions951 : izbor dok je stablo preko cijelog ekrana
 ArmyTree951 --> GroupBatch863 : prevlačenje = move | createFormation
@@ -5241,7 +5242,7 @@ RecCard880 --> Fulfilment1498
 component "armyWearUi\n(udjeli po kategoriji, dio bez modernizacije)" as Wear1500
 component "useNodeWear, WearCell.jsx\n(kolona „Za obnovu“ u Naoružanju, REQ-SW-1503)" as WearLedger1500
 WearLedger1500 --> Wear1500
-ArmyBrief1018 --> Wear1500 : pohabano i zastarjelo po kategoriji (REQ-SW-1502)
+ArmyBrief1018 --> Wear1500 : stanje naoružanja po kategoriji (REQ-SW-1502, REQ-SW-1506)
 
 ' REQ-SW-1501: kontraponuda sa svim traženim uslovima (#1125)
 component "demandCounterUi\n(polja, provjera i tijelo kontraponude)" as Counter1501

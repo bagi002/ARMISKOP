@@ -76,7 +76,7 @@ async function loadStateEconomySnapshots(simulationId) {
     return [entry.stateId, {
       population,
       turnIncome: entry.grossIncome,
-      gdpPerCapita: resolveGdpPerCapita(entry.grossIncome, population)
+      gdpPerCapita: resolveGdpPerCapita(entry.gdp, population)
     }];
   }));
 }

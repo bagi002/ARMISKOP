@@ -1,6 +1,21 @@
 import { ensureStateExpenseSchema } from './stateExpenseSchema.js';
 import { ensureStateIncomeSchema } from './stateIncomeSchema.js';
 
+// BDP ranijih poteza (REQ-SW-1508). Drzavi je to prihod poteza, a konfederaciji zbir prihoda clanica. Clanstvo po potezu nije
+// zapisano, pa se zbir upisuje samo kad je i zbir stanovnika sadasnjih clanica jednak njenom u tom potezu; inace ostaje NULL.
+async function backfillTurnGdp(run, all) {
+  const [members] = await all("SELECT 1 AS present FROM sqlite_master WHERE type = 'table' AND name = 'simulation_confederation_members';");
+  if (!members) return;
+  await run('UPDATE simulation_state_turn_stats SET gdp = income WHERE state_id IN (SELECT id FROM simulation_states WHERE is_confederation = 0);');
+  await run(`
+    UPDATE simulation_state_turn_stats SET gdp = (
+      SELECT CASE WHEN SUM(t.population) = simulation_state_turn_stats.population AND COUNT(t.income) = COUNT(*) THEN SUM(t.income) END
+      FROM simulation_state_turn_stats t INNER JOIN simulation_confederation_members m ON m.member_state_id = t.state_id
+      WHERE m.confederation_state_id = simulation_state_turn_stats.state_id AND t.turn_number = simulation_state_turn_stats.turn_number
+    ) WHERE state_id IN (SELECT id FROM simulation_states WHERE is_confederation = 1);
+  `);
+}
+
 // Snimci stanja po potezu za karticu "Statistika"; category_stats je JSON { kategorija: { quantity, points } }.
 async function ensureStatisticsSchema(run, all) {
   await run(`
@@ -49,6 +64,10 @@ async function ensureStatisticsSchema(run, all) {
   for (const [name, type] of [['unemployment_percent', 'REAL'], ['factory_count', 'INTEGER'], ['university_count', 'INTEGER'],
     ['infrastructure_avg', 'REAL'], ['soldiers', 'INTEGER']]) {
     if (!columns.some((column) => column.name === name)) await run(`ALTER TABLE simulation_state_turn_stats ADD COLUMN ${name} ${type};`);
+  }
+  if (!columns.some((column) => column.name === 'gdp')) {
+    await run('ALTER TABLE simulation_state_turn_stats ADD COLUMN gdp REAL;');
+    await backfillTurnGdp(run, all);
   }
   await ensureStateExpenseSchema(run, all);
   await ensureStateIncomeSchema(run, all);

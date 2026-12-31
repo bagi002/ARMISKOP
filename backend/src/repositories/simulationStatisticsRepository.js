@@ -70,20 +70,20 @@ async function recordTurnSnapshot(simulationId) {
   await recordRelationSnapshot(simulationId, turn.turnNumber);
 }
 
-// Bruto prihod ostvaren obracunom poteza upisuje se u snimak tog (upravo zavrsenog) poteza.
+// Bruto prihod i BDP (REQ-SW-1508) ostvareni obracunom poteza upisuju se u snimak tog (upravo zavrsenog) poteza.
 async function recordTurnIncome(simulationId, turnNumber, incomesByState) {
   for (const [stateId, income] of incomesByState) {
     await run(
-      'UPDATE simulation_state_turn_stats SET income = ? WHERE simulation_id = ? AND state_id = ? AND turn_number = ?;',
-      [income.grossIncome, simulationId, stateId, turnNumber]
+      'UPDATE simulation_state_turn_stats SET income = ?, gdp = ? WHERE simulation_id = ? AND state_id = ? AND turn_number = ?;',
+      [income.grossIncome, income.gdp, simulationId, stateId, turnNumber]
     );
   }
 }
 
-// beforeTurn: vracaju se samo snimci poteza pre njega (zavrseni potezi).
+// beforeTurn: vracaju se samo snimci poteza pre njega (zavrseni potezi). BDP drzave je njen prihod; BDP konfederacije ne moze da se izvede iz njenog prihoda.
 async function listStateTurnStats(simulationId, beforeTurn) {
   return all(
-    `SELECT t.*, s.name AS state_name, s.color AS state_color, s.is_confederation
+    `SELECT t.*, CASE WHEN s.is_confederation = 1 THEN t.gdp ELSE COALESCE(t.gdp, t.income) END AS gdp, s.name AS state_name, s.color AS state_color, s.is_confederation
      FROM simulation_state_turn_stats t INNER JOIN simulation_states s ON s.id = t.state_id
      WHERE t.simulation_id = ? AND t.turn_number < ? ORDER BY t.turn_number ASC, s.name ASC;`,
     [simulationId, beforeTurn]

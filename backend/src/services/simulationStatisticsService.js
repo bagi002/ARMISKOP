@@ -97,7 +97,7 @@ async function getSimulationStatisticsRecord(simulationIdValue, viewer = {}) {
           population: Number(row.population),
           budget: Number(row.budget),
           income,
-          gdpPerCapita: resolveGdpPerCapita(income, row.population),
+          gdpPerCapita: resolveGdpPerCapita(row.gdp, row.population),
           knowledgeIndex: row.knowledge_index === null || row.knowledge_index === undefined ? null : Number(row.knowledge_index),
           armyPoints: Number(row.army_points),
           ...mapStateExtras(row, income, expenseTotals, ledgerSince),

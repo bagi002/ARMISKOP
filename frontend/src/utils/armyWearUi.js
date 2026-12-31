@@ -9,7 +9,12 @@ const KEYS = ['quantity', 'outdated', 'worn', 'renewal', 'deadEnd'];
 
 function withShares(row) {
   const share = (value) => (row.quantity > 0 ? (value / row.quantity) * 100 : 0);
-  return { ...row, renewalShare: share(row.renewal), deadEndShare: share(row.deadEnd) };
+  const good = row.quantity - row.renewal;
+  const upgradable = row.renewal - row.deadEnd;
+  return {
+    ...row, good, upgradable, goodShare: share(good), wornShare: share(row.worn), outdatedShare: share(row.outdated),
+    upgradableShare: share(upgradable), renewalShare: share(row.renewal), deadEndShare: share(row.deadEnd)
+  };
 }
 
 function buildWeaponWear(stacks = [], currentYear) {

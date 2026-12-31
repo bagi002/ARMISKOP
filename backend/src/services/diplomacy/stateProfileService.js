@@ -12,7 +12,9 @@ const known = (value) => (value === null || value === undefined ? null : Number(
 // Prihod i nezaposlenost postoje tek za zavrsen potez.
 async function loadClosedTurnRows(simulationId) {
   const rows = await all(
-    `SELECT s.state_id, s.turn_number, s.income, s.population, s.unemployment_percent FROM simulation_state_turn_stats s
+    `SELECT s.state_id, s.turn_number, s.income, s.population, s.unemployment_percent,
+       CASE WHEN o.is_confederation = 1 THEN s.gdp ELSE COALESCE(s.gdp, s.income) END AS gdp
+     FROM simulation_state_turn_stats s INNER JOIN simulation_states o ON o.id = s.state_id
      WHERE s.simulation_id = ? AND s.turn_number = (
        SELECT MAX(t.turn_number) FROM simulation_state_turn_stats t INNER JOIN simulations g ON g.id = t.simulation_id
        WHERE t.simulation_id = ? AND t.turn_number < g.turn_number);`,
@@ -50,7 +52,7 @@ function presentProfile(state, { closed, treaties, wars, names }) {
     territoryKm2: known(state.territoryKm2),
     budget: known(state.startingBudgetEur),
     income,
-    gdpPerCapita: closed && income !== null ? known(resolveGdpPerCapita(income, closed.population)) : null,
+    gdpPerCapita: closed ? known(resolveGdpPerCapita(closed.gdp, closed.population)) : null,
     unemploymentPercent: known(closed?.unemployment_percent),
     closedTurn: closed ? Number(closed.turn_number) : null,
     allies: agreements.filter((entry) => entry.kind === 'alliance').map((entry) => ({ stateId: entry.partnerId, name: entry.partnerName })),

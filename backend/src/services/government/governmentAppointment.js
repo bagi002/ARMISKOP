@@ -1,5 +1,6 @@
 import { appendCareerEntry } from '../../../../shared/education/index.js';
-import { resolvePostLabel } from '../../../../shared/government/index.js';
+import { MINISTER_RETIRED_KIND, resolvePostLabel } from '../../../../shared/government/index.js';
+import { closePostDecisions } from '../../repositories/government/pendingDecisionRepository.js';
 import { updateEngineerState } from '../../repositories/simulationEngineerRepository.js';
 import {
   deleteGovernmentPost,
@@ -30,6 +31,11 @@ async function appointEngineerToPost({ simulationId, state, post, engineer, post
   }
   await deleteGovernmentPostsByEngineers([engineer.id]);
   await insertGovernmentPost({ simulationId, stateId: state.id, post, engineerId: engineer.id, appointedTurn: turnNumber });
+  // Popunjeno mjesto zatvara depešu o penziji prethodnog nosioca (REQ-SW-1510).
+  await closePostDecisions({
+    stateId: state.id, post, kind: MINISTER_RETIRED_KIND, turnNumber,
+    note: `Imenovan novi nosilac: ${engineer.firstName} ${engineer.lastName}.`
+  });
   const moved = engineer.workStateId !== state.id;
   const moveNote = moved ? `; došao iz države rada #${engineer.workStateId}` : '';
   await updateEngineerState({

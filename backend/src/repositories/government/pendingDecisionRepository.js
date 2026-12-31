@@ -89,6 +89,15 @@ async function resolvePendingDecision(decisionId, { status, turnNumber, note = n
   );
 }
 
+// Otvorene odluke jedne vrste za funkciju zatvaraju se same kad razlog prestane (REQ-SW-1510).
+async function closePostDecisions({ stateId, post, kind, turnNumber, note }) {
+  await run(
+    `UPDATE simulation_pending_decisions SET status = ?, resolved_turn = ?, result_note = ?
+     WHERE state_id = ? AND post = ? AND kind = ? AND status = ?;`,
+    [PENDING_DECISION_STATUS.CONFIRMED, turnNumber, note, stateId, post, kind, PENDING_DECISION_STATUS.PENDING]
+  );
+}
+
 async function deferPendingDecision(decisionId, expiresTurn) {
   await run(
     'UPDATE simulation_pending_decisions SET expires_turn = ? WHERE id = ? AND status = ?;',
@@ -106,6 +115,7 @@ async function expirePendingDecisions(simulationId, turnNumber) {
 }
 
 export {
+  closePostDecisions,
   deferPendingDecision,
   expirePendingDecisions,
   findPendingDecision,

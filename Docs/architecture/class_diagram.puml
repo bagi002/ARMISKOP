@@ -1228,6 +1228,7 @@ class TerritoryIncomePolicy {
   +resolveGrossTerritoryIncome(territoryCount)
   +resolvePercentageContribution(grossIncome, contributionPercent)
   +resolveStateTurnIncomes({states, cityIncomes, memberships}): {incomes, contributions}
+  .. gdp: bruto prihod drzave; konfederacija = zbir bruto prihoda clanica (REQ-SW-1508) ..
   bruto = 2 x km2 + porez gradova + profit fabrika; konfederacija = primljeni doprinosi
 }
 
@@ -4656,7 +4657,7 @@ SimulationCityPage --> FactoryPolicy
 ' ===== Statistika kroz vreme (REQ-003/007, REQ-SW-120..121) =====
 class StatisticsSchema {
   +ensureStatisticsSchema(run, all)
-  simulation_state_turn_stats(state_id, turn_number, year, month, territory, population, budget, income, army_points, category_stats JSON)
+  simulation_state_turn_stats(state_id, turn_number, year, month, territory, population, budget, income, gdp, army_points, category_stats JSON)
   simulation_army_turn_stats(army_id, turn_number, year, month, points, category_stats JSON)
 }
 class SimulationStatisticsModel {
@@ -14499,6 +14500,7 @@ MinisterRetirementRepository1181 ..> PendingDecisionRepository378 : insertPendin
 CabinetDecisionExecutors681 ..> MinisterRetirementPolicy1180 : minister_retired -> pročitano
 GovernmentReadService308 ..> MinisterRetirementPolicy1180 : retirement kandidata i nosilaca
 GovernmentActionService308 ..> MinisterRetirementPolicy1180 : appointment / appointments
+PendingDecisionRepository378 : +closePostDecisions({ stateId, post, kind, turnNumber, note }) : imenovanje zatvara depešu (REQ-SW-1510)
 PendingDecisionRepository378 : +SELECT_DECISIONS : postFilled (LEFT JOIN simulation_government_posts, REQ-SW-1368)
 PendingDecisionActions534 ..> MinisterRetirementPolicy1180 : Imenuj novog / Procitano (REQ-SW-1368)
 PendingDecisionActions534 ..> GovernmentDeskUi927 : ministryAppointHref / isMinisterPostFilled
@@ -15011,11 +15013,17 @@ class ForcePart1018 <<React>> {
 class ShortagePart1018 <<React>> {
   +ima, treba, stvarno fali i jedno dugme po kategoriji
 }
+class SupplyBar1139 <<React>> {
+  +buildSupplySegments(row)
+  crta = treba; višak desno (REQ-SW-1509)
+}
 class WearBrief1131 <<React>> {
-  +wear (buildWeaponWear): traka, procenat i komadi, REQ-SW-1502
+  +wear (buildWeaponWear): red po kategoriji, REQ-SW-1502
+  +u redu, pohabano, zastarjelo, za modernizaciju, za zamjenu: procenat i komadi, REQ-SW-1506
   +onOpenWorn(), onOpenWornCategory(value)
 }
 ShortagePart1018 *-- WearBrief1131
+ShortagePart1018 *-- SupplyBar1139
 class WorthPart1018 <<React>> {
   +poeni, odnos vidova, trošak sa razradom
 }
@@ -15571,7 +15579,7 @@ class WeaponSwapPlan1023 <<React>> {
   +šta izlazi, šta ulazi, poeni; potvrda ili Odustani
 }
 class WeaponCategoryTable1023 <<React>> {
-  +ima / treba, fali, najslabije, najjače, u Rezervi, jače, sljedeći korak
+  +ima / treba, poeni i udio (REQ-SW-1507), fali, najslabije, najjače, u Rezervi, jače, sljedeći korak
 }
 class WeakestUnits1023 <<React>> {
   +jedinice od najslabije popunjene
