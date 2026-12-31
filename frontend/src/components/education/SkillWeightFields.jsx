@@ -69,7 +69,7 @@ function SkillWeightFields({ weights, disabled = false, guidance = null, guideli
   return (
     <>
       {rows ? <GuidanceBars goal={goal} actual={actual} /> : <ShareBar shares={actualShares} label="Udio vještina diplomaca" />}
-      <div className="university-focus-presets" role="group" aria-label={isGuideline ? 'Brze smjernice' : 'Brza usmjerenja'}>
+      <div className="university-focus-presets" role="group" aria-label={isGuideline ? 'Gotove smjernice' : 'Brza usmjerenja'}>
         {PRESETS.map((preset) => {
           const next = isGuideline ? defaultSkillWeights(preset.key) : fitToGuidance(defaultSkillWeights(preset.key), guidance);
           return (
