@@ -3,6 +3,7 @@ import { planReserveUpgrade } from '../../../shared/weapons/reserveUpgradePlan.j
 import { resolveWeaponUnitPoints } from '../../../shared/weapons/weaponPoints.js';
 import { resolveRefillable } from './armyBriefUi';
 import { buildNodeCategoryTiles } from './armyNodeFormationUi';
+import { resolveCategoryTotals } from './armyWeaponStackPresentationUi';
 import { addShortageCover } from './armyUnitShortageUi';
 import { formatRoundedNumber } from './displayNumber';
 import { pickPlural } from './pluralUi';
@@ -50,6 +51,7 @@ function buildCategoryRows({ node, index, formation, incomingByNode, units, rese
       ...tile,
       weakest: toExtreme(stacks, (left, right) => left < right),
       strongest: toExtreme(stacks, (left, right) => left > right),
+      points: resolveCategoryTotals(stacks).points,
       inReserve: Number(reserve?.[tile.key] ?? 0),
       refillable: tile.missing > 0 ? resolveRefillable([...units, reserve].filter(Boolean), tile.value) : 0,
       upgrade: upgrade?.quantity ? upgrade : null
@@ -118,10 +120,11 @@ function buildWeaponBrief({ army, index, node, rootNode, formation, incomingByNo
   const rows = buildCategoryRows({ node, index, formation, incomingByNode, units, reserve });
   const upgrade = planReserveUpgrade({ units, reserveStacks: reserve?.weaponStacks });
   const finding = node.isDefault ? describeReserve({ army, index, reserve: node, rootNode }) : resolveFinding({ node, rows, units, upgrade });
+  const points = sumOf(rows, 'points');
   const lacksRifles = !node.isDefault && rows.some((row) => row.value === 'small_arms' && row.missing > 0);
   return {
-    rows, finding, upgrade: finding.upgrade ?? upgrade, lacksRifles,
-    total: { count: Number(node.totalWeaponCount ?? 0), maximum: sumOf(rows, 'maximum'), missing: sumOf(rows, 'missing'), toBuy: sumOf(rows, 'toBuy'), arriving: sumOf(rows, 'arriving'), fromReserve: sumOf(rows, 'fromReserve') }
+    rows: rows.map((row) => ({ ...row, pointsShare: points > 0 ? (row.points / points) * 100 : 0 })), finding, upgrade: finding.upgrade ?? upgrade, lacksRifles,
+    total: { points, hasReservePoints: Boolean(node.isArmyRoot) && resolveCategoryTotals(reserve?.weaponStacks ?? []).points > 0, count: Number(node.totalWeaponCount ?? 0), maximum: sumOf(rows, 'maximum'), missing: sumOf(rows, 'missing'), toBuy: sumOf(rows, 'toBuy'), arriving: sumOf(rows, 'arriving'), fromReserve: sumOf(rows, 'fromReserve') }
   };
 }
 

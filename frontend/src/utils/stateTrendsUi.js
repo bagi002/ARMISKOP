@@ -1,4 +1,5 @@
-import { formatRoundedCurrency, formatRoundedNumber } from './displayNumber.js';
+import { formatRoundedNumber } from './displayNumber.js';
+import { formatGdpPerCapita } from './stateGdpUi.js';
 
 // Pokazatelji sa trendom na Pregledu "Moje drzave" (REQ-SW-622): trenutna vrijednost iz zapisa drzave, razlika
 // prema proslom potezu i linija posljednjih poteza iz /statistics. Konfederacija sabira svoje clanice.
@@ -12,7 +13,7 @@ const METRICS = Object.freeze([
   { key: 'employment', label: 'Zaposlenost', section: 'people', format: (value) => `${formatRoundedNumber(value)} %`, weighted: true, unit: 'p.p.' },
   { key: 'knowledgeIndex', label: 'Indeks znanja', section: 'people', format: (value) => formatRoundedNumber(value), weighted: true },
   { key: 'armyPoints', label: 'Vojna moć', section: 'armies', format: (value) => `${formatRoundedNumber(value)} BP`, weighted: false },
-  { key: 'gdpPerCapita', label: 'BDP po stanovniku', section: 'economy', format: (value) => formatRoundedCurrency(value), weighted: true },
+  { key: 'gdpPerCapita', label: 'BDP po stanovniku', section: 'economy', format: formatGdpPerCapita, weighted: true },
   { key: 'infrastructureAvg', label: 'Infrastruktura', section: 'cities', format: formatLevel, weighted: true }
 ]);
 

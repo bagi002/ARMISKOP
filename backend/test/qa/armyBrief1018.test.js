@@ -61,6 +61,35 @@ test('stvarno fali je isti broj kao u Naoružanju i Nabavci, najveći prvi', () 
   assert.match(describeShortage({ short: [] }, 0).text, /nema jedinica/);
 });
 
+// Issue #1139 (REQ-SW-1509): višak je na istoj traci, desno od crte „treba“.
+test('višak je ono što ostane poslije popune iz Rezerve i vidi se na traci sa brojem', async (t) => {
+  const brief = briefOf();
+  const rows = [...brief.short, ...brief.full];
+  assert.deepEqual(rows.map(({ value, surplus, excess }) => [value, surplus, excess]), [['aircraft', 0, 0], ['artillery', 0, 0], ['pvo', 5, 5], ['tanks', 30, 0], ['small_arms', 0, 0]]);
+  rows.forEach(({ have, need, surplus, missing, fromReserve }) => assert.equal(have - need, surplus - (missing - fromReserve)));
+  const view = await mount(h(Desk, makeProps({ ...army, helicopterCount: 6 })));
+  t.after(() => view.unmount());
+  const lines = [...view.container.querySelector('.ks-army-shortage').querySelector('tbody').querySelectorAll('tr')];
+  assert.deepEqual(lines.map((line) => [line.querySelector('.ks-army-supply').textContent, line.querySelector('small').textContent]), [
+    ['', 'u Rezervi čeka 3'], ['', 'u Rezervi čeka 4'], ['+5', 'naručeno 1 · višak u drugim jedinicama'],
+    ['+30', 'u Rezervi čeka 20 · višak u Rezervi'], ['', 'popunjeno'], ['+6', 'višak u Rezervi']
+  ]);
+  assert.equal(lines[2].querySelector('svg').getAttribute('aria-label'), 'Popunjeno 50%, fali 3, višak 5');
+  assert.equal(lines[5].querySelector('svg').getAttribute('aria-label'), 'Jedinice ne traže, višak 6');
+  assert.doesNotMatch(view.container.textContent, /Bez manjka/);
+});
+
+test('do crte su popunjeno, Rezerva, naručeno i manjak, a predug višak je presječen', () => {
+  const { buildSupplySegments } = load('components/army/brief/SupplyBar.jsx');
+  const read = (row) => { const { parts, isCut } = buildSupplySegments(row); return [parts.map(({ className, x, width }) => [className, x, width]), isCut]; };
+  const none = { missing: 0, fromReserve: 0, arriving: 0, toBuy: 0, surplus: 0 };
+  assert.deepEqual(read({ ...none, need: 100, missing: 40, fromReserve: 10, arriving: 5, toBuy: 25, surplus: 20 }),
+    [[['is-active', 0, 60], ['is-reserve', 60, 10], ['is-ordered', 70, 5], ['is-missing', 75, 25], ['is-surplus', 100, 20]], false]);
+  assert.deepEqual(read({ ...none, need: 10, surplus: 30 }), [[['is-active', 0, 100], ['is-surplus', 100, 50]], true]);
+  assert.deepEqual(read({ ...none, need: 0, surplus: 6 }), [[['is-surplus', 100, 50]], true]);
+  assert.deepEqual(read({ ...none, need: 0 }), [[], false]);
+});
+
 test('popuna se nudi samo za ono što se odmah može prebaciti', () => {
   assert.equal(resolveRefillable(groups, 'artillery'), 4);
   assert.equal(resolveRefillable(groups, 'tanks'), 20);
@@ -74,11 +103,11 @@ test('tri ploče, jedno dugme po kategoriji, a trošak otvara razradu i spremnos
   const { container } = view;
   assert.deepEqual([...container.querySelectorAll('h2')].map(({ textContent }) => textContent), ['Koga imam', 'Šta mi fali', 'Koliko vrijedi i košta']);
   const rows = [...container.querySelector('.ks-army-shortage').querySelector('tbody').querySelectorAll('tr')];
-  assert.deepEqual(rows.map((entry) => entry.querySelector('.is-action').textContent), ['Naruči 17', 'Popuni iz Rezerve (4)', 'Naruči 3', 'Popuni iz Rezerve (20)']);
+  assert.deepEqual(rows.map((entry) => entry.querySelector('.is-action').textContent), ['Naruči 17', 'Popuni iz Rezerve (4)', 'Naruči 3', 'Popuni iz Rezerve (20)', '']);
   assert.equal(container.querySelectorAll('.variant-primary').length, 1, 'jedna glavna radnja');
   await click(findButton(container, 'Popuni iz Rezerve (4)'));
   await click(findButton(container, 'Pokaži za obnovu'));
-  await click(findButton(container, 'Puške1.800 / 1.800'));
+  await click(findButton(rows[4], 'Puške'));
   assert.deepEqual(calls, [[true, 'artillery'], ['weapons', { node: 'army-root', worn: true }], 'Puške']);
   assertSameNode(container.querySelector('.army-readiness-list'), null);
   const cost = container.querySelector('.ks-army-cost');
@@ -88,8 +117,8 @@ test('tri ploče, jedno dugme po kategoriji, a trošak otvara razradu i spremnos
   assert.match(container.querySelector('.ks-army-cost-details').textContent, /Plate vojnika.*Održavanje naoružanja.*Rate ugovora.*Spremnost i održavanje/);
 });
 
-// Issue #1131 (REQ-SW-1502): pohabano i zastarjelo u kratkom obliku na dnu ploče „Šta mi fali“.
-test('pohabana oprema: ukupno, pa po kategoriji traka, procenat i komadi, najgora prva', async (t) => {
+// Issue #1131 i #1136 (REQ-SW-1502, REQ-SW-1506): stanje naoružanja na dnu ploče „Šta mi fali“, red po kategoriji.
+test('stanje naoružanja: ukupno, pa po kategoriji procenat i komadi za svako stanje, najgora prva', async (t) => {
   const calls = [];
   const wornOut = [stack(1, 'tanks', 60), stack(2, 'tanks', 30, { conditionPercent: 40 }), stack(3, 'tanks', 10, { conditionPercent: 40, modernizationLevel: 3 }),
     stack(4, 'artillery', 5, { purchaseYear: 1920 }), stack(5, 'pvo', 9)];
@@ -97,9 +126,15 @@ test('pohabana oprema: ukupno, pa po kategoriji traka, procenat i komadi, najgor
   t.after(() => view.unmount());
   const wear = view.container.querySelector('.ks-army-wear');
   assert.match(wear.querySelector('header').textContent, /45 kom za obnovu, od toga 10 samo za zamjenu/);
-  const lines = [...wear.querySelectorAll('li')];
-  assert.deepEqual(lines.map(({ textContent }) => textContent), ['Artiljerija100%5 kom', 'Tenkovi40%40 kom'], 'PVO je u redu, pa ga nema');
-  assert.deepEqual([...lines[1].querySelectorAll('.ui-segment-value')].map((bar) => Number(bar.getAttribute('width'))), [10, 30], 'crveni dio je samo za zamjenu');
+  assert.deepEqual([...wear.querySelector('thead').querySelectorAll('th')].map(({ textContent }) => textContent), ['Naoružanje', 'Odnos', 'U redu', 'Pohabano', 'Zastarjelo', 'Za modernizaciju', 'Za zamjenu']);
+  const lines = [...wear.querySelector('tbody').querySelectorAll('tr')];
+  assert.deepEqual(lines.map((line) => [line.querySelector('th').textContent, ...[...line.querySelectorAll('td')].slice(1).map(({ textContent }) => textContent)]), [
+    ['Artiljerija', '—', '—', '100% 5', '100% 5', '—'],
+    ['Tenkovi', '60% 60', '40% 40', '—', '30% 30', '10% 10'],
+    ['PVO', '100% 9', '—', '—', '—', '—']
+  ]);
+  assertSameNode(lines[2].querySelector('button'), null);
+  assert.deepEqual([...lines[1].querySelectorAll('.ui-segment-value')].map((bar) => Number(bar.getAttribute('width'))), [60, 30, 10], 'u redu, za modernizaciju i za zamjenu daju cijelu traku');
   assert.equal(lines[1].getAttribute('title'), 'Tenkovi: pohabano 40, zastarjelo 0 od 100 kom, samo za zamjenu 10');
   await click(findButton(wear, 'Tenkovi'));
   assert.deepEqual(calls, [['weapons', { node: 'army-root', worn: 'tanks' }]]);

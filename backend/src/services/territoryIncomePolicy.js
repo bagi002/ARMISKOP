@@ -35,7 +35,8 @@ function createIncomeEntry(state) {
     factoryIncome: 0,
     diasporaIncome: 0,
     confederationIncome: 0,
-    grossIncome: 0
+    grossIncome: 0,
+    gdp: 0
   };
 }
 
@@ -43,6 +44,7 @@ function createIncomeEntry(state) {
 // + porez dijaspore (vlada u egzilu, REQ-SW-217).
 // Konfederacija nema sopstvenu teritoriju ni gradove; njen prihod su doprinosi clanica,
 // racunati kao procenat bruto prihoda clanice u tom potezu.
+// gdp je bruto prihod drzave, a kod konfederacije zbir cijelih bruto prihoda clanica, bez obzira na doprinos (REQ-SW-1508).
 // states: [{ id, isConfederation, territories }], cityIncomes: [{ stateId, taxIncome, factoryIncome }],
 // diasporaIncomes: [{ stateId, amount }], memberships: [{ confederationStateId, memberStateId, contributionPercent }].
 function resolveStateTurnIncomes({ states = [], cityIncomes = [], diasporaIncomes = [], memberships = [] }) {
@@ -60,6 +62,12 @@ function resolveStateTurnIncomes({ states = [], cityIncomes = [], diasporaIncome
   });
   incomes.forEach((entry) => {
     entry.grossIncome = entry.territoryIncome + entry.taxIncome + entry.factoryIncome + entry.diasporaIncome;
+    entry.gdp = entry.grossIncome;
+  });
+  memberships.forEach((membership) => {
+    const member = incomes.get(membership.memberStateId);
+    const confederation = incomes.get(membership.confederationStateId);
+    if (member && confederation && !member.isConfederation) confederation.gdp += member.grossIncome;
   });
 
   const contributions = memberships

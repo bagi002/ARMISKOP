@@ -2743,8 +2743,9 @@
     BDP po stanovniku drzave je njen prihod po potezu podeljen brojem
     stanovnika drzave (shared/economy resolveGdpPerCapita). Prihod po potezu
     je bruto prihod poteza iz istog obracuna kojim se puni budzet: teritorija
-    (2 x km2) + porez gradova + profit fabrika; konfederacija ima doprinose
-    clanica, a broj stanovnika konfederacije je zbir stanovnika clanica.
+    (2 x km2) + porez gradova + profit fabrika. BDP konfederacije je zbir
+    cijelih BDP-ova njenih clanica (REQ-SW-1508), a broj stanovnika
+    konfederacije je zbir stanovnika clanica.
     Drzava bez stanovnika ili bez prihoda nema vrednost (prikaz "-"). Vrednost
     se prikazuje sa dve decimale u EUR:
       1. Tabela "Drzave u simulaciji" (REQ-SW-011) ima sortabilnu kolonu
@@ -2764,7 +2765,7 @@
          vraca state.turnIncome, state.turnIncomeBreakdown (territoryIncome,
          taxIncome, factoryIncome, confederationIncome) i state.gdpPerCapita.
       3. Kartica "Statistika" (REQ-SW-121) ima pokazatelj "BDP po
-         stanovniku" koji za svaki zavrseni potez deli upisani prihod poteza
+         stanovniku" koji za svaki zavrseni potez deli upisani BDP poteza
          brojem stanovnika iz snimka tog poteza; potezi bez prihoda nemaju
          vrednost.
 
@@ -18152,7 +18153,7 @@
   description: >
     Issue #526. Iznos za vojsku je zbir rashoda grupe "Vojska" iz knjige rashoda (REQ-SW-262: nabavka,
     kupovina i modernizacija naoružanja, održavanje naoružanja, plate vojnika, izgradnja i održavanje
-    vazduhoplovnih baza) za poteze te godine. BDP godine je zbir bruto prihoda poteza (kolona income,
+    vazduhoplovnih baza) za poteze te godine. BDP godine je zbir BDP-a poteza (kolona gdp, REQ-SW-1508,
     ista osnova kao BDP po stanovniku). Procenat BDP-a = iznos / BDP * 100; bez prihoda procenat je null.
     Potezi prije početka knjige rashoda (expense_ledger_since_turn) ne daju iznos, a država sa potezima
     bez evidencije prihoda ili rashoda označena je kao nepotpuna (isPartial).
@@ -20490,7 +20491,7 @@
     „Stvarno fali“, uz traku popunjenosti i jedno dugme. Dok Rezerva ima komade koje odmah može dati, dugme je „Popuni iz
     Rezerve“ i popunjava samo tu kategoriju; oprema u prevozu i jedinice koje mijenjaju sastav se ne računaju. Poslije toga je
     „Naruči N“, a kada je sve naručeno, dugmeta nema. „Stvarno fali“ je isti broj kao u Naoružanju i Nabavci. Najveći manjak
-    je napisan uz naslov, a kategorije bez manjka i one koje jedinice ne traže stoje u po jednom redu.
+    je napisan uz naslov. Kategorije bez manjka su u istoj tabeli, sa viškom na traci (REQ-SW-1509).
     „Koliko vrijedi i košta“ pokazuje borbene poene, odnos KoV prema RV i PVO i trošak po potezu. Klik na trošak otvara od čega
     se sastoji i spremnost sa pravilima održavanja.
     Broj jedinica ispod 70% popune stoji u dnu svoje ploče samo kada postoji i otvara Raspored → Spisak poredan od najslabije
@@ -21599,12 +21600,10 @@
   status: In Review
   refines: REQ-013
   description: >
-    Issue #1131. Dopuna REQ-SW-1431 i REQ-SW-1500. Ploča „Šta mi fali“ na Pregledu vojske u dnu ima dio „Pohabano i zastarjelo“:
-    koliko je komada za obnovu i koliko od toga može samo u zamjenu, pa po kategoriji traku, procenat i broj komada. Računa se
-    cijela vojska sa Rezervom, istim računom kao u Naoružanju. Prva je kategorija sa najvećim procentom, a kategorije bez opreme za
-    obnovu se ne navode. Crveni dio trake je ono što se više ne može modernizovati. Koliko je pohabano, a koliko zastarjelo piše u
-    oblačiću reda. Vojska kojoj je sva oprema u redu ima jednu rečenicu o tome, a vojska bez opreme nema ovaj dio. „Pokaži za
-    obnovu“ otvara Naoružanje samo sa opremom za obnovu, a klik na kategoriju samo opremu za obnovu iz te kategorije.
+    Issue #1131. Dopuna REQ-SW-1431 i REQ-SW-1500. Ploča „Šta mi fali“ na Pregledu vojske u dnu ima dio „Stanje naoružanja“: koliko je
+    komada za obnovu i koliko od toga može samo u zamjenu, pa tabelu po kategoriji (REQ-SW-1506). Računa se cijela vojska sa Rezervom,
+    istim računom kao u Naoružanju. Vojska kojoj je sva oprema u redu ima jednu rečenicu o tome, a vojska bez opreme nema ovaj dio.
+    „Pokaži za obnovu“ otvara Naoružanje samo sa opremom za obnovu, a klik na kategoriju samo opremu za obnovu iz te kategorije.
 
 - id: REQ-SW-1503
   name: Naoružanje vojske bez sklopljenih odjeljaka
@@ -21621,7 +21620,7 @@
     je automatska. Uz vrstu jedinice piše i njen tip.
     Broj ljudi jedinice (REQ-SW-467) mijenja se u Rasporedu, u istom dijelu sa popunom, elitnošću i automatskom popunom. „Uzmi od
     manje elitnih“ je u meniju „Još“, a „Presortiraj po elitnosti“ među radnjama cijele vojske (REQ-SW-489).
-    Poeni i udio po kategoriji su na Pregledu (REQ-SW-1462).
+    Poeni i udio po kategoriji su na Pregledu (REQ-SW-1462) i u koloni „Poeni“ (REQ-SW-1507).
     Tabela kategorija staje u ploču i na ekranu širine 1366 px, i sa uvećanim slovima.
 
 - id: REQ-SW-1505
@@ -21637,3 +21636,54 @@
     univerziteta, smjernice određuje on, a ručno zadate miruju. Smjernica druge KF ne važi. KF na ekranu grada uz svaku vještinu vidi
     važeću smjernicu i opseg članice, a napomena kaže ko smjernice određuje. Kad izabrani univerziteti nemaju istu smjernicu, svaki
     dobija najbliže usmjerenje u svom opsegu.
+
+- id: REQ-SW-1506
+  name: Stanje naoružanja po kategoriji u jednoj tabeli bez skrola
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1136. Dopuna REQ-SW-1502. Dio „Stanje naoružanja“ na Pregledu vojske je tabela sa jednim redom za svaku kategoriju koju
+    vojska ima, i za onu kojoj je sve u redu. Svaki red ima traku i pet kolona sa procentom i brojem komada: u redu, pohabano,
+    zastarjelo, za modernizaciju i za zamjenu. U redu, za modernizaciju i za zamjenu zajedno daju 100% i dijelovi su trake.
+    Pohabano (stanje ispod 70%) i zastarjelo (najmanje 20 godina bez modernizacije) su razlog obnove i mogu se preklopiti. Za
+    modernizaciju je oprema za obnovu koju modernizacija još popravlja, a za zamjenu ona kojoj više ne pomaže. Prva je kategorija
+    sa najvećim procentom za obnovu. Ploča „Šta mi fali“ na 1920 × 1080 nema skrol ni kad manjak ima svih sedam kategorija, i sa
+    uvećanim slovima; zato su redovi manjka niži kad ih je više od četiri.
+
+- id: REQ-SW-1507
+  name: Poeni po kategoriji na kartici Naoružanje
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1137. Dopuna REQ-SW-1435 i REQ-SW-1503. Tabela kategorija na kartici Naoružanje ima kolonu „Poeni“: zbir borbenih poena
+    kategorije i njen udio u poenima izabranog čvora, za jedinicu, grupu, Rezervu i cijelu vojsku. Udio manji od 1% piše se kao
+    „<1%“. Zbirni red ima ukupne poene. Za cijelu vojsku se broji i Rezerva, kao u tabeli „Snaga po naoružanju“ na Pregledu
+    (REQ-SW-1462), a zbirni red tada nosi oznaku „sa Rezervom“, jer „Poeni“ u zaglavlju Rezervu ne broje. Tabela i dalje staje u
+    ploču na širini 1366 px.
+
+- id: REQ-SW-1508
+  name: BDP konfederacije je zbir BDP-a svih članica
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #1138. Dopuna REQ-SW-129 i REQ-SW-1294. BDP države je njen bruto prihod poteza. BDP konfederacije je zbir cijelih bruto
+    prihoda svih njenih članica, bez obzira na to koliki procenat koja uplaćuje. Prihod konfederacije ostaje ono što je primila od
+    doprinosa. BDP po stanovniku konfederacije je taj zbir podijeljen brojem stanovnika članica i isti je na Pregledu države, u
+    kartici Obrazovanje, Statistici, poređenju država i spisku država, a piše se sa dvije decimale. Procenat BDP-a za vojsku
+    konfederacije dijeli njene vojne rashode istim zbirom. BDP poteza se čuva u `simulation_state_turn_stats.gdp`. Za ranije poteze
+    postojećih partija upisuje se pri pokretanju backenda; konfederaciji samo ako je zbir stanovnika sadašnjih članica jednak njenom u
+    tom potezu, a inače potez nema vrijednost.
+
+- id: REQ-SW-1509
+  name: Višak naoružanja na traci popune u Pregledu vojske
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1139. Dopuna REQ-SW-1431. Tabela ploče „Šta mi fali“ ima red za svaku kategoriju koju vojska ima ili je jedinice traže, pa
+    nema više reda „Bez manjka“. Prvo idu kategorije sa manjkom, od najvećeg stvarnog manjka. Skala trake je ista u svim redovima:
+    crta je količina koju jedinice traže. Lijevo od crte su popunjeno, dio koji čeka u Rezervi, naručeno i crveno ono što stvarno
+    fali. Desno od crte je višak, sa brojem komada iznad trake. Traka pokazuje višak do polovine potrebnog, a veći je
+    presječen i čita se iz broja. Višak = ima - treba + manjak koji Rezerva ne pokriva, dakle ono što ostaje kad se
+    jedinice popune iz Rezerve. Ispod naziva piše da li je u Rezervi ili u jedinicama iznad njihove formacije, a brojevi po mjestu
+    samo kad je na oba. Kategorija koju jedinice ne traže, a vojska je ima, cijela je višak. Red „Jedinice ne traže“ ostaje za
+    kategorije kojih vojska nema. Vojska bez jedinica nema ovu tabelu.

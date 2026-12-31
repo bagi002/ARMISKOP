@@ -7,7 +7,7 @@ import { STATE_METRICS } from '../../../frontend/src/utils/statisticsUi.js';
 
 const { getSimulationStatisticsRecord } = await import('../../src/services/simulationStatisticsService.js');
 
-const row = (stateId, turn, income) => ({ state_id: stateId, turn_number: turn, income });
+const row = (stateId, turn, gdp) => ({ state_id: stateId, turn_number: turn, gdp });
 
 // REQ-SW-1294: svaki zatvoreni potez nosi izdvajanja i % BDP-a za svojih posljednjih 12 mjeseci (4 poteza).
 test('izdvajanja za vojsku: klizna godina po potezu, iznos i procenat BDP-a', () => {
@@ -23,7 +23,7 @@ test('izdvajanja za vojsku: prozor prije knjige rashoda ili bez prihoda nema vri
   const rows = [row(1, 1, 1000), row(1, 2, 1000), row(1, 3, 1000), row(1, 4, 1000), row(2, 1, 50), row(2, 2, null), row(2, 3, 50), row(2, 4, 50)];
   const byTurn = buildMilitarySpendingByTurn(rows, new Map([['1:4', 80]]), { turnsPerYear: 4, ledgerSince: 2 });
   assert.equal(byTurn.get('1:4').militarySpendingYear, null, 'potez 1 je prije knjige rashoda');
-  assert.equal(byTurn.get('2:4').militaryGdpShare, null, 'potez 2 nema prihod');
+  assert.equal(byTurn.get('2:4').militaryGdpShare, null, 'potez 2 nema BDP');
   const zero = buildMilitarySpendingByTurn([row(3, 1, 0), row(3, 2, 0), row(3, 3, 0), row(3, 4, 0)], new Map(), { turnsPerYear: 4 });
   assert.deepEqual(zero.get('3:4'), { militarySpendingYear: 0, militaryGdpShare: null });
   assert.ok(MILITARY_EXPENSE_CATEGORIES.includes('soldier_salary'));

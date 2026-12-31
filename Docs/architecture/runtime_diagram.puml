@@ -1403,7 +1403,7 @@ StatsRepo -> DB: INSERT OR REPLACE simulation_state_turn_stats / simulation_army
 StatsRepo -> DB: recordStateNationalitySnapshot: simulation_population_nationality_stats\n(sastav gradova po drzavi i nacionalnosti; konfederacija = zbir clanica) (REQ-SW-213)
 TurnRepository -> TurnRepository: Bitke, budzet (vraca bruto prihod po drzavi), ekonomija
 TurnRepository -> StatsRepo: recordTurnIncome(simulationId, zavrseni potez, bruto prihod)
-StatsRepo -> DB: UPDATE simulation_state_turn_stats SET income (konfederacija = primljeni doprinosi)
+StatsRepo -> DB: UPDATE simulation_state_turn_stats SET income (konfederacija = primljeni doprinosi),\ngdp (konfederacija = zbir BDP-a svih clanica, REQ-SW-1508)
 TurnRepository -> TurnRepository: Degradacija, market, novi datum
 User -> Router: Meni "Statistika" -> /simulations/:id/statistics[?tab=armies]
 Router -> Backend: GET /simulations/:id/statistics
@@ -6887,7 +6887,7 @@ Stats526 -> Service526 : GET /simulations/:id/statistics
 Service526 -> Service526 : listStateTurnStats (samo zatvoreni potezi)
 Service526 -> Military526 : loadMilitarySpendingByTurn(simulationId, currentTurn, stateRows, ledgerSince)
 Military526 -> Repo526 : vojni rashodi (grupa Vojska) po državi i potezu
-Military526 -> Military526 : buildMilitarySpendingByTurn: za svaki potez zbir posljednja 4 poteza (12 mjeseci),\nBDP = zbir bruto prihoda, % BDP-a; nepun prozor -> prazno
+Military526 -> Military526 : buildMilitarySpendingByTurn: za svaki potez zbir posljednja 4 poteza (12 mjeseci),\nBDP = zbir kolone gdp (REQ-SW-1508), % BDP-a; nepun prozor -> prazno
 Military526 --> Service526 : Map "state:turn" -> { militarySpendingYear, militaryGdpShare }
 Service526 --> Stats526 : serija države sa izdvajanjima u svakoj tački
 Stats526 --> Player526 : grafikon i tabela po potezima (istorija) na kartici Države
@@ -7475,14 +7475,14 @@ participant "Dosije tipa ili postojeća radnja" as Action794
 Overview794 -> Overview794 : manjak - Rezerva - otvoreni ugovori = stvarno fali (REQ-SW-1335)
 Overview794 --> Player794 : koga imam, šta mi fali, koliko vrijedi i košta (REQ-SW-1431)
 Overview794 --> Player794 : poeni i udio svake kategorije naoružanja (REQ-SW-1462)
-Overview794 --> Player794 : pohabano i zastarjelo po kategoriji, procenat i komadi (REQ-SW-1502)
+Overview794 --> Player794 : stanje naoružanja po kategoriji: u redu, pohabano, zastarjelo,\nza modernizaciju i za zamjenu, procenat i komadi (REQ-SW-1502, REQ-SW-1506)
 Player794 -> Overview794 : klik na trošak
 Overview794 --> Player794 : plate, održavanje, rate i spremnost
 Player794 -> Overview794 : „Pokaži najslabije“
 Overview794 --> Player794 : Raspored, Spisak poredan od najslabije popune (sort=fill)
 Player794 -> Overview794 : bira kategoriju ili „Pokaži za obnovu“
 Overview794 -> Inventory794 : view=weapons, cat, worn=1 ili worn=kategorija
-Inventory794 --> Player794 : tabela kategorija sa kolonom „Za obnovu“ i spisak naoružanja, po potrebi samo oprema za obnovu (REQ-SW-1503)
+Inventory794 --> Player794 : tabela kategorija sa kolonama „Poeni“ (REQ-SW-1507) i „Za obnovu“ i spisak naoružanja, po potrebi samo oprema za obnovu (REQ-SW-1503)
 Player794 -> Inventory794 : pretražuje, filtrira ili uključuje pune karakteristike
 Inventory794 --> Player794 : kolone i redovi izabranog čvora, uključujući Poeni / kom (REQ-SW-1329); poeni puške sa decimalama (REQ-SW-1328)
 Player794 -> Inventory794 : bira red, akciju ili cilj premještanja
@@ -8105,6 +8105,7 @@ participant "Nabavka" as Market951
 participant "Nabavke vojske" as Contracts951
 PlayerN951 -> Attention951 : otvori vojsku
 Attention951 -> Attention951 : manjak − Rezerva − naručeno po kategoriji
+Attention951 -> Attention951 : višak = ima − treba + manjak bez pokrića iz Rezerve (REQ-SW-1509)
 PlayerN951 -> Attention951 : Popuni iz Rezerve (dok Rezerva ima tu kategoriju)
 Attention951 -> Refill1018 : POST …/groups/:id/refill { category } (REQ-SW-1431)
 Refill1018 --> Attention951 : ista vojska sa manjim manjkom

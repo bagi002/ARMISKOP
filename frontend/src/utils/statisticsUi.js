@@ -54,8 +54,8 @@ const STATE_METRICS = [
     label: 'BDP po stanovniku',
     unit: 'EUR po stanovniku',
     format: (value) => formatGdpPerCapita(value),
-    note: 'Prihod po potezu podijeljen brojem stanovnika države u tom potezu (konfederacija: doprinosi / stanovnici članica). '
-      + 'Potezi bez prihoda ili bez stanovnika nemaju vrijednost.'
+    note: 'Bruto prihod države u potezu podijeljen brojem stanovnika. Konfederacija ima cijeli BDP svih svojih članica, a ne samo '
+      + 'njihove doprinose. Potezi bez prihoda ili bez stanovnika nemaju vrijednost.'
   },
   {
     key: 'knowledgeIndex',

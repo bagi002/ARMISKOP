@@ -10,14 +10,14 @@ test('PaperFront boji pad nezaposlenosti i ratova zeleno, a rast crveno (#874)',
   assert.match(source, /paper-delta \$\{deltaTone\(stat\)\}/);
 });
 
-test('buildStateTrends prikazuje „bez promjene“ kad se razlika zaokruži na 0 EUR (#874)', () => {
+test('buildStateTrends prikazuje „bez promjene“ kad se razlika zaokruži na 0,00 EUR (#874, REQ-SW-1508)', () => {
   const statistics = {
     states: [
       { id: 5, series: [{ turnNumber: 26, population: 1000, gdpPerCapita: 1200.0, unemploymentPercent: 10 }] }
     ]
   };
   const record = {
-    state: { id: 5, population: 1000, employed: 900, unemployed: 100, gdpPerCapita: 1200.3 },
+    state: { id: 5, population: 1000, employed: 900, unemployed: 100, gdpPerCapita: 1200.003 },
     education: { knowledge: { index: 50 } },
     armyPoints: 1000
   };

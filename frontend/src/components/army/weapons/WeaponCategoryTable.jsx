@@ -1,5 +1,6 @@
 import { describeGain, describeWeapon } from '../../../utils/armyWeaponBriefUi';
 import { ALL_CATEGORIES } from '../../../utils/armyPageViewsUi';
+import { formatWearShare } from '../../../utils/armyWearUi';
 import { formatRoundedNumber } from '../../../utils/displayNumber';
 import { formatWeaponStat } from '../../../utils/procurementUi';
 import { armyCategoryLabels } from '../../../utils/simulationArmyDetailsUi';
@@ -9,6 +10,12 @@ import WearCell from './WearCell';
 
 function WeaponCell({ weapon }) {
   return <td className="is-weapon" title={weapon ? describeWeapon(weapon) : undefined}>{weapon ? <><span>{weapon.name}</span> <small>{formatWeaponStat(weapon.points)}</small></> : '—'}</td>;
+}
+
+// Zbir poena kategorije i njen udio u izabranom čvoru (REQ-SW-1507); isti račun kao „Poeni“ u zaglavlju.
+function PointsCell({ points, share, hasReservePoints = false }) {
+  if (!(points > 0)) return <td className="is-points">—</td>;
+  return <td className="is-points"><strong>{formatRoundedNumber(points)}</strong>{share === undefined ? null : <> <small>{formatWearShare(share)}</small></>}{hasReservePoints ? <small className="is-note" title="Puna vrijednost svega naoružanja, isto kao na Pregledu. „Poeni“ u zaglavlju ne broje Rezervu, a rezervni sastav broje sa 60%.">sa Rezervom</small> : null}</td>;
 }
 
 function NextStep({ row, isSaving, onRefill, resolveOrderLink }) {
@@ -21,14 +28,14 @@ function NextStep({ row, isSaving, onRefill, resolveOrderLink }) {
   return row.maximum > 0 ? <span className="is-covered">popunjeno</span> : '—';
 }
 
-// Po kategoriji: ima i treba, manjak, koliko je za obnovu (REQ-SW-1503), najslabije i najjače naoružanje, šta Rezerva ima i šta slijedi (REQ-SW-1435).
+// Po kategoriji: ima i treba, poeni (REQ-SW-1507), manjak, koliko je za obnovu (REQ-SW-1503), najslabije i najjače naoružanje, šta Rezerva ima i šta slijedi (REQ-SW-1435).
 // Naziv kategorije je filter za tabelu naoružanja ispod.
 function WeaponCategoryTable({ brief, isReserve, isSaving, activeCategory, onSelectCategory, onRefill, onUpgrade, resolveOrderLink, renewal = null, onWornChange }) {
   const { rows, total } = brief;
   const chosen = armyCategoryLabels.find(({ label }) => label === activeCategory);
   const shown = chosen && !rows.some(({ label }) => label === activeCategory) ? [...rows, { ...chosen, count: 0, maximum: 0, missing: 0 }] : rows;
-  const columns = isReserve ? [['Komada'], ['Za obnovu', 'is-wear'], ['Najslabije', 'is-weapon'], ['Najjače', 'is-weapon']]
-    : [['Ima / treba'], ['Fali', 'is-short-cell'], ['Za obnovu', 'is-wear'], ['Najslabije', 'is-weapon'], ['Najjače', 'is-weapon'], ['U Rezervi'], ['Jače u Rezervi'], ['Sljedeći korak']];
+  const columns = isReserve ? [['Komada'], ['Poeni', 'is-points'], ['Za obnovu', 'is-wear'], ['Najslabije', 'is-weapon'], ['Najjače', 'is-weapon']]
+    : [['Ima / treba'], ['Poeni', 'is-points'], ['Fali', 'is-short-cell'], ['Za obnovu', 'is-wear'], ['Najslabije', 'is-weapon'], ['Najjače', 'is-weapon'], ['U Rezervi'], ['Jače u Rezervi'], ['Sljedeći korak']];
   const wearByCategory = new Map(renewal?.wear.rows.map((row) => [row.value, row]));
   const wornKey = renewal?.isActive ? renewal.category?.value ?? 'all' : null;
   const pick = (key, label) => (
@@ -42,6 +49,7 @@ function WeaponCategoryTable({ brief, isReserve, isSaving, activeCategory, onSel
           <tr key={row.key} className={activeCategory === row.label ? 'is-selected' : undefined}>
             {pick(row.label, row.label)}
             <td><strong>{formatRoundedNumber(row.count)}</strong>{row.maximum > 0 ? ` / ${formatRoundedNumber(row.maximum)}` : ''}</td>
+            <PointsCell points={row.points} share={row.pointsShare} />
             {isReserve ? null : <td className="is-short-cell">{row.missing > 0 || row.arriving > 0 ? <ArmyShortageNote row={row} /> : '—'}</td>}
             <WearCell row={wearByCategory.get(row.value)} isActive={wornKey === row.value} onToggle={() => onWornChange(wornKey === row.value ? false : row.value)} />
             <WeaponCell weapon={row.weakest} />
@@ -58,9 +66,10 @@ function WeaponCategoryTable({ brief, isReserve, isSaving, activeCategory, onSel
         <tr className={activeCategory === ALL_CATEGORIES ? 'is-total is-selected' : 'is-total'}>
           {pick(ALL_CATEGORIES, 'Sve naoružanje')}
           <td><strong>{formatRoundedNumber(total.count)}</strong>{total.maximum > 0 ? ` / ${formatRoundedNumber(total.maximum)}` : ''}</td>
+          <PointsCell points={total.points} hasReservePoints={total.hasReservePoints} />
           {isReserve ? null : <td className="is-short-cell">{total.missing > 0 ? <ArmyShortageNote row={total} /> : '—'}</td>}
           <WearCell row={renewal && { ...renewal.wear.total, label: 'Sve naoružanje' }} isActive={wornKey === 'all'} onToggle={() => onWornChange(wornKey !== 'all')} />
-          <td colSpan={columns.length - (isReserve ? 2 : 3)} />
+          <td colSpan={columns.length - (isReserve ? 3 : 4)} />
         </tr>
       </tbody>
     </table>
