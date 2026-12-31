@@ -1,5 +1,5 @@
 import GamePanel from './ui/GamePanel';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import ArmyWeaponStackTable from './ArmyWeaponStackTable';
 import ArmyWeaponDrawer from './army/ArmyWeaponDrawer';
 import ArmyCategoryRestrictions from './army/node/ArmyCategoryRestrictions';
@@ -7,6 +7,7 @@ import ArmyNodeHeader from './army/node/ArmyNodeHeader';
 import useArmyStackTableView from '../hooks/useArmyStackTableView';
 import useNodeWear from '../hooks/useNodeWear';
 import { filterRenewalStacks, resolveCategoryTotals } from '../utils/armyWeaponStackPresentationUi';
+import { listFieldStacks } from '../utils/armyWearUi';
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 import { EmptyState, GameButton } from './ui';
@@ -17,8 +18,9 @@ import { formatWeaponStat } from '../utils/procurementUi';
 // Naoruzanje izabranog cvora: sazeto zaglavlje sa plocicama kategorija, pretraga i tabela; klik na red
 // otvara bocni panel, a brze akcije su u samom redu (REQ-SW-036, REQ-SW-271, REQ-SW-483, REQ-SW-484).
 function ArmyNodeDetailPanel({ army, resolveOrderLink, wornFilter = null, onWornChange, missingNode, commandCenter, groupNameById, requestedCategory, reserveGroupId, isSaving = false, stackDrag = null, onCategoryChange, nodeActions, stackActions, incomingByNode }) {
-  const { detailStacks, selectedNode } = commandCenter;
-  const renewal = useNodeWear(commandCenter.nodeStacks, army.marketPoints, wornFilter);
+  const { detailStacks, nodeStacks, selectedNode } = commandCenter;
+  const wearStacks = useMemo(() => listFieldStacks(nodeStacks, army.defaultGroupId, selectedNode.id), [nodeStacks, army.defaultGroupId, selectedNode.id]);
+  const renewal = useNodeWear(wearStacks, army.marketPoints, wornFilter);
   const tableView = useArmyStackTableView(detailStacks, selectedNode.id, requestedCategory, renewal.isActive ? renewal.ids : null);
   const renewalCount = filterRenewalStacks(detailStacks, renewal.ids).length;
   const [showSpecs, setShowSpecs] = useState(false);
@@ -35,7 +37,7 @@ function ArmyNodeDetailPanel({ army, resolveOrderLink, wornFilter = null, onWorn
   };
   const emptyMessage = tableView.isSearching
     ? 'Nijedan tip naoružanja u ovom čvoru ne odgovara pretrazi.'
-    : renewal.isActive ? 'Ovdje nema opreme koju treba obnoviti ili povući.'
+    : renewal.isActive ? selectedNode.isArmyRoot ? 'Jedinice nemaju opremu koju treba obnoviti ili povući. Rezerva se ovdje ne broji.' : 'Ovdje nema opreme koju treba obnoviti ili povući.'
     : tableView.activeCategory !== ALL_CATEGORIES
       ? `U kategoriji „${tableView.activeCategory}“ nema raspoređenog naoružanja.`
       : `U čvoru „${resolveArmyGroupDisplayName(selectedNode)}“ trenutno nema raspoređenog naoružanja.`;
@@ -71,7 +73,7 @@ function ArmyNodeDetailPanel({ army, resolveOrderLink, wornFilter = null, onWorn
           onChange={(event) => tableView.setSearchTerm(event.target.value)}
         />
         {renewalCount > 0 || renewal.isActive ? (
-          <GameButton size="small" variant={renewal.isActive ? 'secondary' : 'ghost'} aria-pressed={renewal.isActive} title="Stanje ispod 70% ili poeni ispod 60% prosjeka ponude na tržištu"
+          <GameButton size="small" variant={renewal.isActive ? 'secondary' : 'ghost'} aria-pressed={renewal.isActive} title="Stanje ispod 70% ili poeni ispod 60% prosjeka ponude na tržištu. Cijela vojska se broji bez Rezerve."
             onClick={() => onWornChange(!renewal.isActive)}>Za obnovu{renewal.category ? `: ${renewal.category.label}` : ''} ({formatRoundedNumber(renewalCount)})</GameButton>
         ) : null}
         <GameButton size="small" variant="ghost" aria-pressed={showSpecs} onClick={toggleSpecs}>Tehnički podaci</GameButton>

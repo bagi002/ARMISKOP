@@ -204,13 +204,13 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   i rezervnom sastavu. „Šta mi fali“ za svaku kategoriju kaže ima, treba i stvarno fali, sa jednim dugmetom: „Popuni iz Rezerve“
   ili „Naruči“. Na traci je crta ono što jedinice traže: lijevo od nje crveno je manjak, a desno je višak sa brojem komada
   (REQ-SW-1509). U dnu te ploče je tabela stanja naoružanja: po kategoriji procenat i broj komada koji su u redu, pohabani, zastarjeli, za modernizaciju i samo za
-  zamjenu (REQ-SW-1502, REQ-SW-1506).
+  zamjenu (REQ-SW-1502, REQ-SW-1506). Broji se samo oprema u jedinicama; Rezerva ne ulazi (REQ-SW-1514).
   „Koliko vrijedi i košta“ daje poene, odnos KoV prema RV i PVO, poene i udio svake vrste naoružanja
   (REQ-SW-1462) i trošak; klik na trošak otvara razradu i spremnost. Sve jedinice su u Raspored → Spisak, gdje ih klik na zaglavlje kolone reda.
 - **Zastarjelo i pohabano naoružanje** (REQ-SW-1500, REQ-SW-1503): tabela kategorija u Naoružanju ima kolonu „Za obnovu“ sa procentom i
   brojem komada, a crveno je ono što se više ne može modernizovati. Pohabano je stanje ispod 70%, a zastarjelo komad koji vrijedi
   manje od 60% prosjeka ponude iste kategorije na tržištu (REQ-SW-1511). Klik na polje pokazuje samo tu opremu, a u spisku takav tip nosi
-  oznaku „za zamjenu“. Kolona „Poeni“ daje zbir poena i udio svake kategorije u izabranom čvoru (REQ-SW-1507).
+  oznaku „za zamjenu“. Za cijelu vojsku se Rezerva ne broji, a svoje stanje pokazuje kad izabereš baš nju (REQ-SW-1514). Kolona „Poeni“ daje zbir poena i udio svake kategorije u izabranom čvoru (REQ-SW-1507).
 - **Dosije vojske na Komandnom stolu** (REQ-SW-1302): Pregled vodi od manjka do registra kategorija.
   Sažeta tabela naoružanja već pokazuje poene po komadu (REQ-SW-1329).
   „Tehnički podaci“ širi tabelu napadom, odbranom i zdravljem, klik na red otvara dosije tipa,

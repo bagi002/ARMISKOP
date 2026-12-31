@@ -98,7 +98,9 @@ test('popuna se nudi samo za ono što se odmah može prebaciti', () => {
 
 test('tri ploče, jedno dugme po kategoriji, a trošak otvara razradu i spremnost', async (t) => {
   const calls = [];
-  const view = await mount(h(Desk, makeProps(army, { onRefillNode: (node, category) => calls.push([node.isArmyRoot, category]), onOpenView: (...args) => calls.push(args), onOpenCategory: (label) => calls.push(label) })));
+  // „Pokaži za obnovu“ traži pohabanu opremu u jedinici; ona u Rezervi se ne broji (REQ-SW-1514).
+  const record = { ...army, weaponStacks: [...reserveStacks, stack(4, 'tanks', 40, { groupId: 4, conditionPercent: 40 })] };
+  const view = await mount(h(Desk, makeProps(record, { onRefillNode: (node, category) => calls.push([node.isArmyRoot, category]), onOpenView: (...args) => calls.push(args), onOpenCategory: (label) => calls.push(label) })));
   t.after(() => view.unmount());
   const { container } = view;
   assert.deepEqual([...container.querySelectorAll('h2')].map(({ textContent }) => textContent), ['Koga imam', 'Šta mi fali', 'Koliko vrijedi i košta']);
@@ -122,7 +124,10 @@ test('stanje naoružanja: ukupno, pa po kategoriji procenat i komadi za svako st
   const calls = [];
   const wornOut = [stack(1, 'tanks', 60), stack(2, 'tanks', 30, { conditionPercent: 40 }), stack(3, 'tanks', 10, { conditionPercent: 40, modernizationLevel: 3 }),
     stack(4, 'artillery', 5, { unitPoints: 10 }), stack(5, 'pvo', 9)];
-  const view = await mount(h(Desk, makeProps({ ...army, marketPoints: { artillery: 20 }, weaponStacks: wornOut }, { onOpenView: (...args) => calls.push(args) })));
+  // Oprema je u jedinici 4; pohabani tenkovi i topovi u Rezervi (grupa 1) ne ulaze u komade ni u procente (REQ-SW-1514).
+  const inUnits = wornOut.map((entry) => ({ ...entry, groupId: 4 }));
+  const inReserve = [stack(8, 'tanks', 500, { conditionPercent: 20 }), stack(9, 'aircraft', 7, { conditionPercent: 20 })];
+  const view = await mount(h(Desk, makeProps({ ...army, marketPoints: { artillery: 20 }, weaponStacks: [...inUnits, ...inReserve] }, { onOpenView: (...args) => calls.push(args) })));
   t.after(() => view.unmount());
   const wear = view.container.querySelector('.ks-army-wear');
   assert.match(wear.querySelector('header').textContent, /45 kom za obnovu, od toga 10 samo za zamjenu/);
@@ -141,9 +146,9 @@ test('stanje naoružanja: ukupno, pa po kategoriji procenat i komadi za svako st
 });
 
 test('ispravna oprema ima jednu rečenicu, a vojska bez opreme nema ništa o stanju', async (t) => {
-  const good = await mount(h(Desk, makeProps({ ...army, weaponStacks: [stack(1, 'tanks', 5)] })));
+  const good = await mount(h(Desk, makeProps({ ...army, weaponStacks: [stack(1, 'tanks', 5, { groupId: 4 })] })));
   t.after(() => good.unmount());
-  assert.match(good.container.textContent, /Nema pohabane ni zastarjele opreme\./);
+  assert.match(good.container.textContent, /Jedinice nemaju pohabanu ni zastarjelu opremu\./);
   assertSameNode(good.container.querySelector('.ks-army-wear'), null);
   const bare = await mount(h(Desk, makeProps({ ...army, weaponStacks: [] })));
   t.after(() => bare.unmount());

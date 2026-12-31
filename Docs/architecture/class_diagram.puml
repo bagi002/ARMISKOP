@@ -17223,4 +17223,8 @@ class GuidanceRows1513 <<module>> {
 }
 SkillWeightFields1513 --> SkillWeightTrack1513
 SkillWeightFields1513 --> GuidanceRows1513
+' REQ-SW-1514 (Issue #1151)
+class ArmyFieldStacks1514 <<module>> {
+  +listFieldStacks(stacks, defaultGroupId, selectedNodeId) : serije bez osnovne Rezerve
+}
 @enduml

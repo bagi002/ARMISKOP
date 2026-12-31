@@ -36,15 +36,16 @@ function WearRow({ row, onOpenWornCategory }) {
 }
 
 // Stanje naoružanja na Pregledu (REQ-SW-1502, REQ-SW-1506): red po kategoriji koju vojska ima, najgora prva, sa procentom i brojem komada.
+// Rezerva se ne broji (REQ-SW-1514).
 function WearBrief({ wear, onOpenWorn, onOpenWornCategory }) {
   const { total } = wear;
   if (total.quantity <= 0) return null;
-  if (total.renewal <= 0) return <p className="ks-army-line is-note">Nema pohabane ni zastarjele opreme.</p>;
+  if (total.renewal <= 0) return <p className="ks-army-line is-note">Jedinice nemaju pohabanu ni zastarjelu opremu.</p>;
   const rows = [...wear.rows].sort((left, right) => right.renewalShare - left.renewalShare);
   return (
     <section className="ks-army-wear" aria-labelledby="pregled-pohabano">
       <header>
-        <h3 id="pregled-pohabano">Stanje naoružanja</h3>
+        <h3 id="pregled-pohabano" title="Oprema u jedinicama kopnene vojske, RV i PVO. Rezerva se ne broji.">Stanje naoružanja u jedinicama</h3>
         <p>
           <strong className="is-warn">{formatRoundedNumber(total.renewal)} kom</strong> za obnovu
           {total.deadEnd > 0 ? <>, od toga <strong className="is-short">{formatRoundedNumber(total.deadEnd)}</strong> samo za zamjenu</> : null}

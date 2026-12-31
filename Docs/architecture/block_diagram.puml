@@ -5239,7 +5239,7 @@ Card878 --> Fulfilment1498
 RecCard880 --> Fulfilment1498
 
 ' REQ-SW-1500: zastarjelo i pohabano naoružanje po kategorijama (#1124)
-component "armyWearUi\n(udjeli po kategoriji, dio bez modernizacije)" as Wear1500
+component "armyWearUi\n(udjeli po kategoriji bez Rezerve, dio bez modernizacije; REQ-SW-1514)" as Wear1500
 component "useNodeWear, WearCell.jsx\n(kolona „Za obnovu“ u Naoružanju, REQ-SW-1503)" as WearLedger1500
 WearLedger1500 --> Wear1500
 component "weaponObsolescence (shared)\n(60% prosjeka ponude; REQ-SW-1511)" as Obsolete1511
