@@ -20491,7 +20491,7 @@
     „Stvarno fali“, uz traku popunjenosti i jedno dugme. Dok Rezerva ima komade koje odmah može dati, dugme je „Popuni iz
     Rezerve“ i popunjava samo tu kategoriju; oprema u prevozu i jedinice koje mijenjaju sastav se ne računaju. Poslije toga je
     „Naruči N“, a kada je sve naručeno, dugmeta nema. „Stvarno fali“ je isti broj kao u Naoružanju i Nabavci. Najveći manjak
-    je napisan uz naslov, a kategorije bez manjka i one koje jedinice ne traže stoje u po jednom redu.
+    je napisan uz naslov. Kategorije bez manjka su u istoj tabeli, sa viškom na traci (REQ-SW-1509).
     „Koliko vrijedi i košta“ pokazuje borbene poene, odnos KoV prema RV i PVO i trošak po potezu. Klik na trošak otvara od čega
     se sastoji i spremnost sa pravilima održavanja.
     Broj jedinica ispod 70% popune stoji u dnu svoje ploče samo kada postoji i otvara Raspored → Spisak poredan od najslabije
@@ -21673,3 +21673,17 @@
     konfederacije dijeli njene vojne rashode istim zbirom. BDP poteza se čuva u `simulation_state_turn_stats.gdp`. Za ranije poteze
     postojećih partija upisuje se pri pokretanju backenda; konfederaciji samo ako je zbir stanovnika sadašnjih članica jednak njenom u
     tom potezu, a inače potez nema vrijednost.
+
+- id: REQ-SW-1509
+  name: Višak naoružanja na traci popune u Pregledu vojske
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1139. Dopuna REQ-SW-1431. Tabela ploče „Šta mi fali“ ima red za svaku kategoriju koju vojska ima ili je jedinice traže, pa
+    nema više reda „Bez manjka“. Prvo idu kategorije sa manjkom, od najvećeg stvarnog manjka. Skala trake je ista u svim redovima:
+    crta je količina koju jedinice traže. Lijevo od crte su popunjeno, dio koji čeka u Rezervi, naručeno i crveno ono što stvarno
+    fali. Desno od crte je višak, sa brojem komada iznad trake. Traka pokazuje višak do polovine potrebnog, a veći je
+    presječen i čita se iz broja. Višak = ima - treba + manjak koji Rezerva ne pokriva, dakle ono što ostaje kad se
+    jedinice popune iz Rezerve. Ispod naziva piše da li je u Rezervi ili u jedinicama iznad njihove formacije, a brojevi po mjestu
+    samo kad je na oba. Kategorija koju jedinice ne traže, a vojska je ima, cijela je višak. Red „Jedinice ne traže“ ostaje za
+    kategorije kojih vojska nema. Vojska bez jedinica nema ovu tabelu.

@@ -186,7 +186,7 @@ test('Pregled otvara kategoriju iz registra, a inventar nudi tehničke podatke i
   const { container } = view;
   const brief = container.querySelector('.ks-army-brief');
   const category = 'Puške';
-  await click(findButton(brief, 'Puške12'));
+  await click(findButton(brief.querySelector('.ks-army-shortage'), 'Puške'));
   const params = new URLSearchParams(view.location.search);
   assert.equal(params.get('view'), 'weapons');
   assert.equal(params.get('cat'), category);

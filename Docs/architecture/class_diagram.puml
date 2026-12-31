@@ -15012,12 +15012,17 @@ class ForcePart1018 <<React>> {
 class ShortagePart1018 <<React>> {
   +ima, treba, stvarno fali i jedno dugme po kategoriji
 }
+class SupplyBar1139 <<React>> {
+  +buildSupplySegments(row)
+  crta = treba; višak desno (REQ-SW-1509)
+}
 class WearBrief1131 <<React>> {
   +wear (buildWeaponWear): red po kategoriji, REQ-SW-1502
   +u redu, pohabano, zastarjelo, za modernizaciju, za zamjenu: procenat i komadi, REQ-SW-1506
   +onOpenWorn(), onOpenWornCategory(value)
 }
 ShortagePart1018 *-- WearBrief1131
+ShortagePart1018 *-- SupplyBar1139
 class WorthPart1018 <<React>> {
   +poeni, odnos vidova, trošak sa razradom
 }

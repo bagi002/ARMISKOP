@@ -4562,7 +4562,7 @@ component "Naoružanje: putanja kao naslov, Popuna i Komada\n(ArmyNodeHeader, Ar
 component "Nabavke: ugovori i naredni potezi\n(ArmyContractsDesk, ContractCalendar)" as ArmyContracts951
 component "Stilovi generala\n(shared: generalStyles; GeneralStyleBar, GeneralStylePreview)" as GeneralStyles951
 component "Više opcija mandata u jednoj transakciji\n(backend: POST /mandates/:post/options)" as MandateBatch951
-component "Šta mi fali: popuna kategorije ili narudžba\n(buildShortageBrief, ShortagePart; POST …/refill { category })" as ArmyAttention951
+component "Šta mi fali: popuna kategorije ili narudžba, višak na traci (REQ-SW-1509)\n(buildShortageBrief, ShortagePart, SupplyBar; POST …/refill { category })" as ArmyAttention951
 Formations863 --> ArmyTree951 : prvi prikaz; isti izbor kao Spisak i karta
 ArmyTree951 --> ArmyTreeActions951 : izbor dok je stablo preko cijelog ekrana
 ArmyTree951 --> GroupBatch863 : prevlačenje = move | createFormation

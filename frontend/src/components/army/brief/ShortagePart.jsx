@@ -1,7 +1,8 @@
 import { describeShortage } from '../../../utils/armyBriefUi';
 import { formatRoundedNumber } from '../../../utils/displayNumber';
 import { pickPlural } from '../../../utils/pluralUi';
-import { GameButton, SegmentFillBar } from '../../ui';
+import { GameButton } from '../../ui';
+import SupplyBar from './SupplyBar';
 import WearBrief from './WearBrief';
 
 // Jedno dugme po kategoriji: dok Rezerva ima šta da da, popuna; poslije toga narudžba. Kad je sve na putu, dugmeta nema.
@@ -10,6 +11,7 @@ function ShortageAction({ row, isFirst, isSaving, resolveOrderLink, onRefill, on
   if (row.refillable > 0 && onRefill) {
     return <GameButton size="small" variant={variant} disabled={isSaving} title="Prebaci najbolje naoružanje iz Rezerve u jedinice kojima fali" onClick={() => onRefill(row.value)}>Popuni iz Rezerve ({formatRoundedNumber(row.refillable)})</GameButton>;
   }
+  if (row.missing <= 0) return null;
   if (row.toBuy <= 0) return <span className="is-covered">pokriveno</span>;
   const link = resolveOrderLink?.(row.value);
   return link
@@ -17,29 +19,28 @@ function ShortageAction({ row, isFirst, isSaving, resolveOrderLink, onRefill, on
     : <GameButton size="small" onClick={() => onOpenCategory(row.label)}>Otvori naoružanje</GameButton>;
 }
 
-function describeCover({ arriving, excess, fromReserve }) {
-  return [
+// Čime je manjak pokriven i gdje stoji višak (broj je na traci, a ovdje samo kad je na dva mjesta); bez jednog i drugog piše koliko jedinica čeka.
+function describeCover({ arriving, excess, fromReserve, missing, surplus, unitCount }) {
+  const inReserve = surplus - excess;
+  const text = [
     fromReserve > 0 ? `u Rezervi čeka ${formatRoundedNumber(fromReserve)}` : '',
     arriving > 0 ? `naručeno ${formatRoundedNumber(arriving)}` : '',
-    excess > 0 ? `u drugim jedinicama višak ${formatRoundedNumber(excess)}` : ''
+    inReserve > 0 ? `višak u Rezervi${excess > 0 ? ` ${formatRoundedNumber(inReserve)}` : ''}` : '',
+    excess > 0 ? `višak u ${missing > 0 ? 'drugim ' : ''}jedinicama${inReserve > 0 ? ` ${formatRoundedNumber(excess)}` : ''}` : ''
   ].filter(Boolean).join(' · ');
+  if (text) return text;
+  return missing > 0 ? `u ${formatRoundedNumber(unitCount)} ${pickPlural(unitCount, ['jedinici', 'jedinice', 'jedinica'])}` : 'popunjeno';
 }
 
 function ShortageRow({ row, ...action }) {
-  const share = (value) => (row.need > 0 ? (value / row.need) * 100 : 0);
-  const cover = describeCover(row);
   return (
     <tr>
       <th scope="row">
         <button type="button" className="ks-army-link" title={`Otvori naoružanje: ${row.label}`} onClick={() => action.onOpenCategory(row.label)}>{row.label}</button>
-        <small>{cover || `u ${formatRoundedNumber(row.unitCount)} ${pickPlural(row.unitCount, ['jedinici', 'jedinice', 'jedinica'])}`}</small>
+        <small>{describeCover(row)}</small>
       </th>
       <td className="is-bar">
-        <SegmentFillBar label={`Popunjeno ${Math.floor(share(row.need - row.missing))}%`} segments={[
-          { key: 'units', width: share(row.need - row.missing), className: 'is-active' },
-          { key: 'reserve', width: share(row.fromReserve), className: 'is-reserve' },
-          { key: 'ordered', width: share(row.arriving), className: 'is-ordered' }
-        ]} />
+        <SupplyBar row={row} />
       </td>
       <td>{formatRoundedNumber(row.have)}</td>
       <td>{formatRoundedNumber(row.need)}</td>
@@ -56,16 +57,17 @@ function CategoryLine({ label, rows, onOpenCategory }) {
       <span>{label}</span>
       {rows.map((row) => (
         <button key={row.value} type="button" className="ks-army-link" onClick={() => onOpenCategory(row.label)}>
-          {row.label}{row.have > 0 ? <b>{formatRoundedNumber(row.have)}{row.need > 0 ? ` / ${formatRoundedNumber(row.need)}` : ''}</b> : null}
+          {row.label}
         </button>
       ))}
     </p>
   );
 }
 
-// Šta mi fali (REQ-SW-1431): po kategoriji ima, treba i stvarno fali sa jednim dugmetom, kategorije bez manjka u jednom redu, a na dnu pohabana oprema (REQ-SW-1502).
+// Šta mi fali (REQ-SW-1431): po kategoriji ima, treba i stvarno fali sa jednim dugmetom, višak na istoj traci (REQ-SW-1509), a na dnu pohabana oprema (REQ-SW-1502).
 function ShortagePart({ brief, unitCount, wear, isSaving, resolveOrderLink, onRefill, onOpenCategory, onOpenWorn, onOpenWornCategory }) {
   const finding = describeShortage(brief, unitCount);
+  const rows = unitCount > 0 ? [...brief.short, ...brief.full] : [];
   const riflesShort = brief.short.some(({ value }) => value === 'small_arms');
   return (
     <section className="ks-panel ks-army-part is-shortage" aria-labelledby="pregled-fali">
@@ -73,12 +75,12 @@ function ShortagePart({ brief, unitCount, wear, isSaving, resolveOrderLink, onRe
         <h2 id="pregled-fali">Šta mi fali</h2>
         <p className={finding.isShort ? 'is-short' : undefined}>{finding.text}</p>
       </header>
-      {brief.short.length ? (
+      {rows.length ? (
         <table className="ks-army-shortage">
           <thead>
             <tr>
               <th scope="col">Naoružanje</th>
-              <th scope="col" className="is-bar"><span className="visually-hidden">Popunjenost</span></th>
+              <th scope="col" className="is-bar"><span className="ks-army-supply-head" title="Desno od crte je ono što ostaje kad se sve jedinice popune iz Rezerve">Višak</span></th>
               <th scope="col" title="Svi komadi vojske, sa Rezervom">Ima</th>
               <th scope="col" title="Koliko jedinice traže po formaciji">Treba</th>
               <th scope="col" title="Manjak poslije Rezerve i naručenog">Stvarno fali</th>
@@ -86,15 +88,14 @@ function ShortagePart({ brief, unitCount, wear, isSaving, resolveOrderLink, onRe
             </tr>
           </thead>
           <tbody>
-            {brief.short.map((row, index) => (
+            {rows.map((row, index) => (
               <ShortageRow key={row.value} row={row} isFirst={index === 0} isSaving={isSaving} resolveOrderLink={resolveOrderLink} onRefill={onRefill} onOpenCategory={onOpenCategory} />
             ))}
           </tbody>
         </table>
       ) : null}
-      <CategoryLine label="Bez manjka:" rows={brief.full} onOpenCategory={onOpenCategory} />
       <CategoryLine label="Jedinice ne traže:" rows={unitCount > 0 ? brief.unused : []} onOpenCategory={onOpenCategory} />
-      {riflesShort ? <p className="ks-army-line is-note">Jedinica dobija mjesto za ostalo naoružanje tek kad njeni ljudi imaju puške, pa se „Treba“ poveća kada puške stignu.</p> : null}
+      {riflesShort ? <p className="ks-army-line is-note">Kad puške stignu, „Treba“ raste: ljudi bez pušaka ne dobijaju mjesto za ostalo naoružanje.</p> : null}
       <WearBrief wear={wear} onOpenWorn={onOpenWorn} onOpenWornCategory={onOpenWornCategory} />
     </section>
   );

@@ -432,7 +432,8 @@ država, i taj izbor važi u svim koracima. Novi korak ili alat upisuje se i u p
 
 Pregled (REQ-SW-1431) odgovara na tri pitanja, svako na svojoj ploči: „Koga imam“, „Šta mi fali“ i „Koliko vrijedi i košta“.
 Novi podatak se ne dodaje na Pregled ako ne odgovara na jedno od njih; mjesto mu je na Rasporedu, u Naoružanju ili Nabavkama.
-Glavni broj ploče je 54 px. Manjak ima jedno dugme po kategoriji, a ono bez manjka staje u jedan red. Razrada troška se
+Glavni broj ploče je 54 px. Manjak ima jedno dugme po kategoriji. Traka popune ima istu skalu u svim redovima i crtu za
+potrebno: crveno lijevo od crte je manjak, a svijetlo desno od nje višak sa brojem (REQ-SW-1509). Razrada troška se
 otvara klikom na iznos. Ploče su visoke koliko sadržaj i ne pomjeraju jedna drugu. U Naoružanju (REQ-SW-1435) iznad tabela
 stoji nalaz: jedna rečenica o tome šta fali ili šta može bolje i jedna glavna radnja koja to rješava. Boja uz lijevu ivicu nalaza prati
 rečenicu, nikad je ne zamjenjuje. Tabela kategorija ima ima / treba, poene, manjak, najslabije i najjače, Rezervu i sljedeći korak, a naziv

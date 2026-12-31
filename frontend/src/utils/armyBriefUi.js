@@ -47,7 +47,8 @@ function resolveRefillable(groups, category) {
 }
 
 // Po kategoriji: ima cijela vojska sa Rezervom, treba jedinicama po formaciji, a stvarno fali je isti račun kao u Naoružanju i Nabavci
-// (resolveArmyShortage). Najveći stvarni manjak je prvi.
+// (resolveArmyShortage). Najveći stvarni manjak je prvi. Višak je ono što preostane kad se jedinice popune iz Rezerve (REQ-SW-1509):
+// surplus = ima - treba + manjak koji Rezerva ne pokriva; dio je u Rezervi, a dio u jedinicama iznad njihove formacije (excess).
 function buildShortageBrief(army, shortage, formation) {
   const byValue = new Map(shortage.map((row) => [row.value, row]));
   const rows = armyCategoryLabels.map(({ key, value, label }) => {
@@ -55,11 +56,12 @@ function buildShortageBrief(army, shortage, formation) {
     const plan = formation?.rowByCategory.get(value);
     const missing = short?.missing ?? 0;
     const fromReserve = short?.fromReserve ?? 0;
+    const have = Number(army?.[key] ?? 0);
+    const need = plan?.maximum ?? 0;
+    const surplus = Math.max(0, have - need + missing - fromReserve);
     return {
-      value, label, missing, fromReserve,
-      have: Number(army?.[key] ?? 0),
-      need: plan?.maximum ?? 0,
-      excess: missing > 0 ? plan?.excess ?? 0 : 0,
+      value, label, missing, fromReserve, have, need, surplus,
+      excess: Math.min(surplus, plan?.excess ?? 0),
       unitCount: short?.unitCount ?? 0,
       arriving: short ? Math.min(short.arriving, missing - fromReserve) : 0,
       toBuy: short?.toBuy ?? 0,
@@ -68,8 +70,8 @@ function buildShortageBrief(army, shortage, formation) {
   });
   return {
     short: rows.filter(({ missing }) => missing > 0).sort((left, right) => right.toBuy - left.toBuy || right.missing - left.missing),
-    full: rows.filter(({ need, missing }) => need > 0 && missing === 0),
-    unused: rows.filter(({ need, missing }) => need === 0 && missing === 0)
+    full: rows.filter(({ have, need, missing }) => missing === 0 && (need > 0 || have > 0)),
+    unused: rows.filter(({ have, need, missing }) => missing === 0 && need === 0 && have === 0)
   };
 }
 
