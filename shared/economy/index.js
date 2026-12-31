@@ -24,6 +24,7 @@ export {
   FACTORY_BASE_WORKERS,
   FACTORY_BUILD_COST,
   FACTORY_BUILD_COST_STEP_RATIO,
+  FACTORY_LEVEL_PROFIT_POWER,
   FACTORY_PROFIT_PER_WORKER,
   FACTORY_WORKERS_PER_XP,
   FACTORY_XP_DECAY_RATE,
@@ -41,6 +42,7 @@ export {
   resolveFactoryProfit,
   resolveFactoryProgress,
   resolveFactoryStaffingPercent,
+  resolveFactoryWorkerProfit,
   resolveFactoryXpDecay
 } from './factoryPolicy.js';
 export {

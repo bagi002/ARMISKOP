@@ -2317,8 +2317,9 @@
     Svaki potez fabrika gubi 1.5% svog trenutnog XP-a, pa bez ulaganja
     moze pasti nivo. Odrzavanje nivoa L tako kosta 0.015 x 50 x L x (L-1) x
     300 EUR po potezu i raste istim tempom kao kapacitet, pa svaki podignuti
-    nivo (uz pune radnike) vraca isti udeo ulozenog, oko 4.75% po potezu,
-    sto je vise od druge fabrike u istom gradu (oko 4.17%); vise ne vazi da
+    nivo (uz pune radnike) vraca oko 5.7% ulozenog po potezu na nivou 2 i
+    oko 8% na nivou 20 (REQ-SW-1512),
+    sto je vise od druge fabrike u istom gradu (oko 3.7%); vise ne vazi da
     su nivoi 2-4 gubitasi i da je najisplativije graditi samo fabrike nivoa 1.
     Kapacitet fabrike ne raste linearno po nivou, vec
     srazmerno ulaganju koje nivo trazi: kapacitet = 1500 + 7.5 * (ukupno XP
@@ -2329,7 +2330,8 @@
     Zaposleni grada
     su min(zbir kapaciteta fabrika grada, stanovnici); ako je kapaciteta vise
     od stanovnika, svaka fabrika dobija srazmeran deo radnika. Svaki
-    zaposleni radnik donosi drzavi 1.5 EUR profita po potezu. Na stranici
+    zaposleni radnik donosi drzavi profit po potezu prema nivou svoje fabrike,
+    od 1.2 EUR na nivou 1 (REQ-SW-1512). Na stranici
     grada fabrike su kartice: nivo, traka napretka XP ka sledecem nivou,
     gubitak XP po potezu, radnici/kapacitet, profit, upozorenje ako fabrika
     sledeceg poteza pada nivo, dugme "Do nivoa L+1" (tacan broj XP i cena) i
@@ -2354,7 +2356,7 @@
     drzava dobija porez od svojih gradova: 1 EUR po nezaposlenom i 2 EUR po
     zaposlenom stanovniku, plus profit fabrika (REQ-SW-113). Profit fabrike
     je srazmeran popunjenosti radnih mesta: planirani profit je kapacitet x
-    1.5 EUR, a stvarni radnici x 1.5 EUR, pa fabrika sa 90% radnika donosi
+    zarada radnika tog nivoa (REQ-SW-1512), a stvarni radnici x ista zarada, pa fabrika sa 90% radnika donosi
     90% planiranog profita. Stranica grada na kartici fabrike prikazuje
     popunjenost i planirani profit kada fabrika nema dovoljno radnika, a
     pokazatelj prihoda grada planirani profit fabrika grada; tabela svih
@@ -21577,7 +21579,7 @@
   refines: REQ-013
   description: >
     Issue #1124. Dopuna REQ-SW-626, REQ-SW-1431 i REQ-SW-1495. Za svaku kategoriju naoružanja računa se koliko je komada zastarjelo
-    (najmanje 20 godina od kupovine, bez modernizacije), koliko pohabano (stanje ispod 70%) i koliko je ukupno za obnovu, gdje se
+    (REQ-SW-1511), koliko pohabano (stanje ispod 70%) i koliko je ukupno za obnovu, gdje se
     komad koji je oboje broji jednom. Dio za obnovu koji se ne može modernizovati, jer je na nivou 3/3 ili na maksimumu kategorije,
     ide samo u zamjenu i posebno je istaknut, a u spisku naoružanja takav tip nosi oznaku „za zamjenu“. Gdje se to vidi određuju
     REQ-SW-1502 (Pregled) i REQ-SW-1503 (Naoružanje). Radnja „Modernizuj“ se ne nudi za naoružanje na maksimumu kategorije.
@@ -21645,7 +21647,7 @@
     Issue #1136. Dopuna REQ-SW-1502. Dio „Stanje naoružanja“ na Pregledu vojske je tabela sa jednim redom za svaku kategoriju koju
     vojska ima, i za onu kojoj je sve u redu. Svaki red ima traku i pet kolona sa procentom i brojem komada: u redu, pohabano,
     zastarjelo, za modernizaciju i za zamjenu. U redu, za modernizaciju i za zamjenu zajedno daju 100% i dijelovi su trake.
-    Pohabano (stanje ispod 70%) i zastarjelo (najmanje 20 godina bez modernizacije) su razlog obnove i mogu se preklopiti. Za
+    Pohabano (stanje ispod 70%) i zastarjelo (REQ-SW-1511) su razlog obnove i mogu se preklopiti. Za
     modernizaciju je oprema za obnovu koju modernizacija još popravlja, a za zamjenu ona kojoj više ne pomaže. Prva je kategorija
     sa najvećim procentom za obnovu. Ploča „Šta mi fali“ na 1920 × 1080 nema skrol ni kad manjak ima svih sedam kategorija, i sa
     uvećanim slovima; zato su redovi manjka niži kad ih je više od četiri.
@@ -21697,3 +21699,45 @@
     i nestaje iz Vlade, ladice depeša i spiska „Za ovaj potez“, bez klika na „Pročitano“. Važi za svako
     imenovanje: ručno, kroz rekonstrukciju ili od strane vlade. Među skorašnjim odlukama ostaje zapis ko je imenovan. Zatvara se
     samo depeša te funkcije u toj državi. Dok je mjesto prazno, depeša se i dalje može zatvoriti dugmetom „Pročitano“.
+
+- id: REQ-SW-1511
+  name: Zastarjelo naoružanje se mjeri prema ponudi na tržištu
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1143. Dopuna REQ-SW-1500, REQ-SW-1503 i REQ-SW-1506. Komad naoružanja je zastario kada njegovi trenutni poeni padnu ispod
+    60% prosjeka poena svih ponuda iste kategorije koje su sada na tržištu. Godina kupovine i nivo modernizacije više ne odlučuju
+    sami: modernizacija komad vraća u red samo ako mu podigne poene iznad granice, a jače ponude vremenom podižu granicu. Povučeni i
+    rasprodati proizvodi ne ulaze u prosjek. Kategorija bez ponude nema poređenja, pa u njoj ništa nije zastarjelo. Prosjek po
+    kategoriji računa server i šalje ga uz vojsku (`marketPoints`), pa Pregled i Naoružanje koriste isti broj. Oblačić reda
+    pokazuje granicu u poenima po komadu. Pravilo generala za povlačenje iz Rezerve (`obsoletePercent`) ostaje zasebno.
+
+- id: REQ-SW-1512
+  name: Fabrika višeg nivoa donosi više novca po radniku
+  status: In Review
+  refines: REQ-007
+  description: >
+    Issue #1146. Dopuna REQ-SW-113 i REQ-SW-114. Zarada jednog radnika po potezu zavisi od nivoa fabrike L:
+    1,20 EUR × L^0,25. To je 1,20 EUR na nivou 1, 1,43 na nivou 2, 1,79 na nivou 5, 1,95 na nivou 7, 2,13 na nivou 10 i 2,63 na nivou 23.
+    Zarada najbrže raste na prvim nivoima, kasnije sve sporije, ali nema gornju granicu. Prema ranijih 1,50 EUR za sve, radnik na
+    nivoima 1 i 2 donosi manje, a od nivoa 3 više. Racionalizacija, produktivnost, bonus vlade i kazna okupacije
+    množe zaradu nivoa. Porez, radna mjesta, cijena i pad XP-a se ne mijenjaju, a kad u gradu nema dovoljno ljudi, dijele se fabrikama
+    srazmjerno mjestima kao i do sada. Pravilo važi za sve države, a obračun poteza, prognoza prihoda, ministar industrije i procjena
+    ulaganja koriste isti račun. Ekran fabrike prikazuje stvarnu zaradu po radniku, osnovu tog nivoa i osnovu sljedećeg; klizač ulaganja
+    pokazuje promjenu osnovne zarade kad se diže nivo, a pravila fabrika primjere po nivou. Nema izmjene baze: nova zarada važi od
+    prvog obračuna.
+
+- id: REQ-SW-1513
+  name: Smjernica KF, stvarno usmjerenje i opseg jasno odvojeni
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #1145. Dopuna REQ-SW-814, REQ-SW-1479 i REQ-SW-1505. Kad igrač kao KF otvori univerzitet članice pod smjernicama, klizači
+    mijenjaju smjernicu i počinju od važeće smjernice, a ne od stvarnog usmjerenja, pa čuvanje ne pretvara stvarno usmjerenje u
+    smjernicu. Na istoj skali 0-10 zlatni klizač je smjernica, bijela crta stvarno usmjerenje, a zlatna traka dozvoljeni opseg
+    republike koji prati smjernicu. Uz svaku vještinu su kolone Smjernica i Stvarno, sa težinom i udjelom diplomaca, i Opseg, a iznad
+    su dvije trake udjela: po smjernici i stvarno. Piše da li je smjernicu zadao igrač, prati potrebe fabrika ili je određuje ministar
+    obrazovanja KF. Smjernica koja prati potrebe fabrika može se sačuvati bez izmjene i tako postaje ručna. Republika vidi isti prikaz,
+    ali pomjera stvarno usmjerenje u opsegu, a crta je smjernica. „Usmjeri univerzitete“ u spisku uz svaki univerzitet članice
+    pokazuje smjernicu i stvarno usmjerenje; kad izabrani nemaju isto stvarno usmjerenje, to piše umjesto brojeva.
+    `GET /states/:id/university-focus` za članicu pod smjernicama vraća `guideline` { target, tolerance, isManual, isMinisterSteering }.

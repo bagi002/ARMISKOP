@@ -4251,7 +4251,8 @@ class FactoryPolicy <<shared/economy>> {
   +FACTORY_XP_DECAY_RATE = 0.015 (udeo trenutnog XP-a po potezu)
   +FACTORY_BASE_WORKERS = 1500
   +FACTORY_WORKERS_PER_XP = 7.5
-  +FACTORY_PROFIT_PER_WORKER = 1.5
+  +FACTORY_PROFIT_PER_WORKER = 1.2 (nivo 1)
+  +FACTORY_LEVEL_PROFIT_POWER = 0.25
   +MAX_FACTORY_XP_PER_ACTION = 100000
   +resolveFactoryLevelThreshold(level): 50 x L x (L - 1)
   +resolveFactoryLevel(xp): bez gornje granice, najmanje 1
@@ -4261,8 +4262,9 @@ class FactoryPolicy <<shared/economy>> {
   +resolveFactoryXpDecay(xp): 1.5% x xp
   +resolveFactoryCapacity(level): 1500 + 7.5 x prag XP nivoa (1500, 2250, 3750, 6000, 9000, ...)
   +resolveFactoryCapacityGain(level): 750 x L (srazmerno XP-u sledeceg nivoa)
-  +resolveFactoryProfit(workers): radnici x 1.5 (srazmerno popunjenosti)
-  +resolveFactoryPlannedProfit(level): kapacitet x 1.5
+  +resolveFactoryWorkerProfit(level): 1.2 x L^0.25 (REQ-SW-1512)
+  +resolveFactoryProfit(workers, level): radnici x zarada radnika nivoa (srazmerno popunjenosti)
+  +resolveFactoryPlannedProfit(level): kapacitet x zarada radnika nivoa
   +resolveFactoryStaffingPercent(workers, level)
   +decayFactoryXp(xp): xp x (1 - 0.015), najmanje 0
 }
@@ -17151,15 +17153,24 @@ RecommendationFulfilment1498 ..> confederationBudgetRequestUi1498
 
 ' REQ-SW-1500 (Issue #1124)
 class ArmyWearUi1500 <<util>> {
-  +buildWeaponWear(stacks, currentYear) : {rows, total, deadEndIds}
+  +buildWeaponWear(stacks, marketPoints) : {rows, total, deadEndIds}
   +formatWearShare(share)
 }
+class WeaponObsolescence1511 <<shared>> {
+  +averageMarketPoints(offers), resolveOutdatedLimit(category, marketPoints)
+  +isWeaponOutdated(stack, marketPoints)
+}
+class MarketPointsRepository1511 <<repository>> {
+  +loadMarketPoints(simulationId)
+}
+MarketPointsRepository1511 ..> WeaponObsolescence1511
+ArmyWearUi1500 ..> WeaponObsolescence1511
 class ModernizationEnd1500 <<util>> {
   +isAtModernizationEnd(stack) : nivo 3/3 ili maksimum kategorije
 }
 ' REQ-SW-1503 (Issue #1132)
 class UseNodeWear1503 <<hook>> {
-  +useNodeWear(nodeStacks, currentYear, filter) : {wear, ids, category, isActive}
+  +useNodeWear(nodeStacks, marketPoints, filter) : {wear, ids, category, isActive}
 }
 class WearCell1503 <<component>> {
   procenat, komadi, za zamjenu; klik filtrira spisak
@@ -17200,4 +17211,16 @@ class UniversityGuidanceUi1505 <<module>> {
 UniversityControlPlanner813 --> UniversityGuidance1505
 EducationTargetService814 --> EducationFocusRepository1505
 UniversityGuidanceUi1505 --> UniversityGuidance1505
+' REQ-SW-1513 (Issue #1145)
+class SkillWeightFields1513 <<React>> {
+  +weights, guidance (republika) | guideline { tolerance, actual } (KF)
+}
+class SkillWeightTrack1513 <<React>> {
+  +value, row { goal, actual, min, max }, isGuideline
+}
+class GuidanceRows1513 <<module>> {
+  +resolveGuidanceRows({ weights, guidance, guideline })
+}
+SkillWeightFields1513 --> SkillWeightTrack1513
+SkillWeightFields1513 --> GuidanceRows1513
 @enduml

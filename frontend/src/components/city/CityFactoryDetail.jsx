@@ -1,5 +1,5 @@
-import { formatEur, formatPercent, formatPopulation, formatXp } from '../../utils/cityEconomyUi';
-import { resolveFactoryOutput, resolveFactoryStatus } from '../../utils/cityFactoryPanelUi';
+import { formatEur, formatPercent, formatPopulation, formatWorkerProfit, formatXp } from '../../utils/cityEconomyUi';
+import { resolveFactoryOutput, resolveFactoryStatus, resolveWorkerProfit } from '../../utils/cityFactoryPanelUi';
 import { formatShare } from '../../utils/educationUi';
 import FactoryEngineerEffects from '../education/FactoryEngineerEffects';
 import FactoryNameEditor from '../FactoryNameEditor';
@@ -24,9 +24,10 @@ function FactoryFacts({ factory }) {
   const discount = factory.engineerEffects?.development ?? 0;
   const savedJobs = Math.max(0, (factory.baseCapacity ?? factory.capacity) - factory.capacity);
   const output = resolveFactoryOutput(factory);
+  const worker = resolveWorkerProfit(factory);
   return (
     <>
-      <dl className="asset-facts">
+      <dl className="asset-facts is-three">
         <div>
           <dt>Radnici</dt>
           <dd>{formatPopulation(factory.workers)} / {formatPopulation(factory.capacity)}</dd>
@@ -36,6 +37,11 @@ function FactoryFacts({ factory }) {
           <dt>Profit / potez</dt>
           <dd className={output.isFull ? 'positive' : 'asset-profit-low'}>{formatEur(factory.profit)}</dd>
           <small>{formatPercent(output.profitPercent, 0)} od punih {formatEur(factory.plannedProfit)}</small>
+        </div>
+        <div title="Osnova raste sa nivoom fabrike; inženjeri i vlada je uvećavaju, a okupacija umanjuje.">
+          <dt>Zarada po radniku</dt>
+          <dd>{worker.actual === null ? '—' : formatWorkerProfit(worker.actual)}</dd>
+          <small>osnova {formatWorkerProfit(worker.base)} · nivo {factory.level + 1}: {formatWorkerProfit(worker.nextBase)}</small>
         </div>
         <div>
           <dt>Pad XP / potez</dt>

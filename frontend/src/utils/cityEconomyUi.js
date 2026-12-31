@@ -16,6 +16,11 @@ function formatEur(value) {
   return formatRoundedCurrency(value);
 }
 
+// Zarada jednog radnika je mali broj, pa ide sa dvije decimale (REQ-SW-1512).
+function formatWorkerProfit(value) {
+  return `${Number(value ?? 0).toLocaleString('sr-RS', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EUR`;
+}
+
 function formatInfrastructure(value) {
   return Number(value ?? 0).toLocaleString('sr-RS', { maximumFractionDigits: 1 });
 }
@@ -97,6 +102,7 @@ export {
   formatMultiplier,
   formatPercent,
   formatPopulation,
+  formatWorkerProfit,
   formatXp,
   resolveFactoryTone,
   resolveUnemploymentTone,

@@ -128,6 +128,38 @@
 .university-focus-share { text-align: right; font-variant-numeric: tabular-nums; }
 .university-focus-actions { display: flex; gap: 0.5rem; }
 
-/* Smjernice KF u editoru usmjerenja (REQ-SW-814, #252). */
-.university-focus-rows.has-guidance li { grid-template-columns: 9.5rem minmax(0, 1fr) 1.5rem 3rem 6.5rem; }
-.university-focus-guidance { color: var(--ui-gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Smjernica KF, stvarno usmjerenje i opseg (REQ-SW-1513): zlatno je smjernica, bijelo stvarno, a zlatna traka opseg. */
+.skill-track { position: relative; display: block; }
+.skill-track input[type='range'] { position: relative; display: block; margin: 0; height: 24px; }
+.skill-track.has-range input[type='range'] { height: 28px; }
+.skill-track.has-range input[type='range'] { accent-color: var(--ui-ink); }
+.skill-track.is-guideline input[type='range'] { accent-color: var(--ui-gold); }
+.skill-track svg { position: absolute; left: 8px; width: calc(100% - 16px); height: 100%; overflow: visible; pointer-events: none; }
+.skill-track-range { fill: color-mix(in srgb, var(--ui-gold) 26%, transparent); stroke: var(--ui-gold); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.skill-track svg.skill-track-marks { top: 0; z-index: 1; }
+.skill-track-marks line { stroke-width: 5; }
+.skill-track-marks .is-actual { stroke: var(--ui-ink); }
+.skill-track-marks .is-goal { stroke: var(--ui-gold); }
+
+.university-focus-rows.has-guidance { gap: 0.5rem; }
+.university-focus-rows.has-guidance li,
+.university-guidance-head { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 5.2rem 5.2rem 3.4rem; align-items: center; gap: 0.6rem; }
+.university-guidance-head { color: var(--ui-dim); font-size: 0.8rem; text-align: right; }
+.university-guidance-legend { display: flex; grid-column: 1 / 3; flex-wrap: wrap; gap: 0.2rem 0.9rem; text-align: left; }
+.university-guidance-legend > span::before { content: ''; display: inline-block; width: 0.8rem; height: 0.8rem; margin-right: 0.35rem; vertical-align: -0.08rem; }
+.university-guidance-legend > .is-goal::before { background: var(--ui-gold); }
+.university-guidance-legend > .is-actual::before { width: 5px; background: var(--ui-ink); }
+.university-guidance-legend > .is-range::before { border: 1px solid var(--ui-gold); background: color-mix(in srgb, var(--ui-gold) 26%, transparent); }
+.university-guidance-legend small { flex-basis: 100%; font-size: inherit; }
+.university-focus-value { display: flex; justify-content: flex-end; align-items: baseline; gap: 0.4rem; font-variant-numeric: tabular-nums; }
+.university-focus-value strong { font-size: 1.05rem; }
+.university-focus-value small { min-width: 2.2rem; color: var(--ui-dim); font-size: 0.8rem; text-align: right; }
+.university-focus-value.is-goal strong,
+.university-guidance-head > .is-goal,
+.university-guidance-bars .is-goal dt,
+.ks-focus-list .is-goal { color: var(--ui-gold); }
+.university-focus-value.is-actual strong { color: var(--ui-ink); }
+.university-focus-range { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.university-guidance-bars { display: grid; gap: 0.3rem; margin: 0; font-size: 0.85rem; }
+.university-guidance-bars > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: center; gap: 0.6rem; }
+.university-guidance-bars dd { margin: 0; }

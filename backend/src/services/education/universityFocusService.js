@@ -30,13 +30,17 @@ async function loadContext(simulationIdValue, stateIdValue) {
   const covered = await loadGovernmentWorkStateIds(simulation.id, stateId);
   const rules = new Map();
   for (const id of covered) rules.set(id, await findMemberRules(simulation.id, id));
+  const guidanceByMember = new Map();
+  for (const [id, memberRules] of rules) if (id !== stateId && memberRules) guidanceByMember.set(id, await loadUniversityGuidance(simulation.id, id));
   const universities = (await listSimulationUniversities(simulation.id)).filter((university) => covered.has(university.stateId))
     .map((university) => {
       const memberRules = rules.get(university.stateId);
       const isOwn = university.stateId === stateId;
       const control = memberRules ? resolveUniversityControl(memberRules) : null;
       const lock = control ? resolveLock(control, isOwn, memberRules.confederationName) : '';
-      return { ...university, stateName: names.get(university.stateId) ?? '', lock, isGuided: !isOwn && control === UNIVERSITY_CONTROL.GUIDED };
+      return { ...university, stateName: names.get(university.stateId) ?? '', lock, isGuided: !isOwn && control === UNIVERSITY_CONTROL.GUIDED,
+        // KF uz članicu pod smjernicama vidi važeću smjernicu, odvojeno od stvarnog usmjerenja (REQ-SW-1513).
+        guideline: isOwn ? null : guidanceForUniversity(guidanceByMember.get(university.stateId), university.id) };
     });
   return { simulation, stateId, universities, guidance: await loadUniversityGuidance(simulation.id, stateId) };
 }
@@ -46,8 +50,8 @@ async function presentFocus({ stateId, universities, guidance }) {
   return {
     guidance,
     isMinisterSteering: Boolean(enabled),
-    universities: universities.map(({ id, name, cityId, cityName, stateId: ownerId, stateName, level, profile, skillWeights, lock, isGuided }) => ({
-      id, name, cityId, cityName, stateId: ownerId, stateName, level, profile, skillWeights, lock, isGuided
+    universities: universities.map(({ id, name, cityId, cityName, stateId: ownerId, stateName, level, profile, skillWeights, lock, isGuided, guideline }) => ({
+      id, name, cityId, cityName, stateId: ownerId, stateName, level, profile, skillWeights, lock, isGuided, guideline
     }))
   };
 }

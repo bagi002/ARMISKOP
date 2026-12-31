@@ -7,6 +7,7 @@ import {
   describeUniversityControl,
   guidanceForUniversity
 } from '../../../shared/confederation/universityControlPolicy.js';
+import { UNIVERSITY_SKILL_WEIGHT_MAX } from '../../../shared/education/index.js';
 import { FOREIGN_AUTONOMY_LABELS, FOREIGN_AUTONOMY_ORDER } from '../../../shared/confederation/foreignAutonomyPolicy.js';
 
 // Upravljanje univerzitetima republike (REQ-SW-813): izbor u pravilima i predlogu, napomena na kartici grada.
@@ -20,6 +21,16 @@ function resolveGuidanceBounds(guidance, maxWeight) {
   return Object.fromEntries(Object.entries(guidance.target).map(([key, goal]) => [key, {
     goal, min: Math.max(0, goal - guidance.tolerance), max: Math.min(maxWeight, goal + guidance.tolerance)
   }]));
+}
+
+// Redovi editora sa smjernicom, stvarnim usmjerenjem i opsegom po vještini (REQ-SW-1513). KF pomjera smjernicu, pa
+// opseg ide za njom; republika pomjera stvarno usmjerenje, a smjernica i opseg stoje.
+function resolveGuidanceRows({ weights, guidance = null, guideline = null }, maxWeight = UNIVERSITY_SKILL_WEIGHT_MAX) {
+  const source = guideline ? { target: weights, tolerance: guideline.tolerance } : guidance;
+  const bounds = resolveGuidanceBounds(source, maxWeight);
+  if (!bounds) return null;
+  const actual = guideline ? guideline.actual : weights;
+  return Object.fromEntries(Object.entries(bounds).map(([key, row]) => [key, { ...row, actual: actual?.[key] ?? null }]));
 }
 
 // Tezine u dozvoljenom opsegu smjernica (brza usmjerenja i zateceno stanje); bez smjernica nepromijenjene.
@@ -74,6 +85,7 @@ export {
   fitToGuidance,
   guidanceForUniversity,
   resolveGuidanceBounds,
+  resolveGuidanceRows,
   resolveUniversityFocusLock,
   sharedGuidance
 };

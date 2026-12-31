@@ -4,9 +4,9 @@ import { GameButton, SegmentFillBar } from '../../ui';
 
 // U redu, za modernizaciju i za zamjenu su dijelovi trake i zajedno daju 100%; pohabano i zastarjelo je razlog i smije se preklopiti.
 const COLUMNS = Object.freeze([
-  { key: 'good', label: 'U redu', tone: 'is-good', title: 'Stanje najmanje 70% i mlađe od 20 godina, ili već modernizovano' },
+  { key: 'good', label: 'U redu', tone: 'is-good', title: 'Stanje najmanje 70% i poeni najmanje 60% prosjeka ponude na tržištu' },
   { key: 'worn', label: 'Pohabano', title: 'Stanje ispod 70%. Isti komad može biti i zastario.' },
-  { key: 'outdated', label: 'Zastarjelo', title: 'Najmanje 20 godina bez modernizacije. Isti komad može biti i pohaban.' },
+  { key: 'outdated', label: 'Zastarjelo', title: 'Komad vrijedi manje od 60% prosjeka ponude iste kategorije na tržištu. Isti komad može biti i pohaban.' },
   { key: 'upgradable', label: 'Za modernizaciju', tone: 'is-upgradable', title: 'Pohabano ili zastarjelo, a modernizacija ga još može popraviti' },
   { key: 'deadEnd', label: 'Za zamjenu', tone: 'is-dead-end', title: 'Pohabano ili zastarjelo, a modernizacija mu više ne pomaže' }
 ]);

@@ -1,5 +1,5 @@
-import { formatEur, formatPopulation, formatXp } from '../../utils/cityEconomyUi';
-import { resolveFactoryInvestmentCost } from '../../utils/economyEngine.js';
+import { formatEur, formatPopulation, formatWorkerProfit, formatXp } from '../../utils/cityEconomyUi';
+import { resolveFactoryInvestmentCost, resolveFactoryWorkerProfit } from '../../utils/economyEngine.js';
 import { currentXp, resolveFactoryInvestEffect } from '../../utils/factoryInvestUi';
 import { buildLevelMarks, resolveAffordablePoints } from '../../utils/investSliderUi';
 import { countLabel } from '../../../../shared/turnTasks/turnTaskPolicy.js';
@@ -18,6 +18,8 @@ function FactoryEffects({ effect, factory }) {
         note={raised && effect.keepXp > 0 ? `pada na kraju poteza; da ostane, dodaj ${formatXp(effect.keepXp)}` : `još ${formatXp(effect.xpToNextLevel)} do nivoa ${effect.level + 1}`} />
       <InvestEffect label="Radna mjesta" before={formatPopulation(jobs.before)} after={formatPopulation(jobs.after)}
         note={`popunjeno ${formatPopulation(workers)}`} />
+      {raised ? <InvestEffect label="Osnovna zarada po radniku" before={formatWorkerProfit(resolveFactoryWorkerProfit(factory.level))}
+        after={formatWorkerProfit(resolveFactoryWorkerProfit(effect.level))} /> : null}
       <InvestEffect label="Procjena dobiti / potez" before={formatEur(profit.before)} after={formatEur(profit.after)}
         note={raised && Math.abs(cityGain - factoryGain) >= 1 ? `sve fabrike grada ${cityGain >= 0 ? '+' : '−'}${formatEur(Math.abs(cityGain))}, jer radnici prelaze` : null} />
       {payback ? <InvestEffect label="Povrat ulaganja" before={`oko ${countLabel(payback, TURN_FORMS)}`} note="uz XP za održavanje nivoa" /> : null}

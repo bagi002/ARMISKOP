@@ -208,7 +208,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   „Koliko vrijedi i košta“ daje poene, odnos KoV prema RV i PVO, poene i udio svake vrste naoružanja
   (REQ-SW-1462) i trošak; klik na trošak otvara razradu i spremnost. Sve jedinice su u Raspored → Spisak, gdje ih klik na zaglavlje kolone reda.
 - **Zastarjelo i pohabano naoružanje** (REQ-SW-1500, REQ-SW-1503): tabela kategorija u Naoružanju ima kolonu „Za obnovu“ sa procentom i
-  brojem komada, a crveno je ono što se više ne može modernizovati. Klik na polje pokazuje samo tu opremu, a u spisku takav tip nosi
+  brojem komada, a crveno je ono što se više ne može modernizovati. Pohabano je stanje ispod 70%, a zastarjelo komad koji vrijedi
+  manje od 60% prosjeka ponude iste kategorije na tržištu (REQ-SW-1511). Klik na polje pokazuje samo tu opremu, a u spisku takav tip nosi
   oznaku „za zamjenu“. Kolona „Poeni“ daje zbir poena i udio svake kategorije u izabranom čvoru (REQ-SW-1507).
 - **Dosije vojske na Komandnom stolu** (REQ-SW-1302): Pregled vodi od manjka do registra kategorija.
   Sažeta tabela naoružanja već pokazuje poene po komadu (REQ-SW-1329).
@@ -1471,11 +1472,13 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
     `60.000 x (1 + 0.5 x broj fabrika u gradu)` EUR (60.000, 90.000, 120.000, ...; nivo 1, 0 XP). Prelaz L -> L+1
     trazi `100 x L` XP, bez gornje granice nivoa; XP poen kosta 300 EUR (najvise 100.000 XP po ulaganju).
     Svaki potez fabrika gubi 1.5% svog XP-a, pa bez ulaganja pada nivo (najmanje 1). Odrzavanje raste istim
-    tempom kao kapacitet, pa svaki podignuti nivo uz pune radnike vraca oko 4.75% ulozenog po potezu, vise od
-    druge fabrike u istom gradu (oko 4.17%) - isplati se podizati nivo umesto graditi mnogo fabrika nivoa 1.
+    tempom kao kapacitet, pa svaki podignuti nivo uz pune radnike vraca oko 5.7% ulozenog po potezu na nivou 2,
+    a oko 8% na nivou 20, vise od
+    druge fabrike u istom gradu (oko 3.7%) - isplati se podizati nivo umesto graditi mnogo fabrika nivoa 1.
     Kapacitet ne raste linearno, vec srazmerno ulaganju u nivo: `1500 + 7.5 x (XP prag nivoa)` radnika
     (1.500, 2.250, 3.750, 6.000, 9.000, 12.750, 17.250, ...), pa prelaz L -> L+1 dodaje `750 x L` radnih mesta; svaki radnik donosi
-    1.5 EUR profita po potezu. Stare fabrike pri prvom
+    1.2 EUR x nivo^0.25 profita po potezu (REQ-SW-1512): 1.20 na nivou 1, 1.79 na nivou 5, 2.13 na nivou 10, 2.63 na
+    nivou 23, bez gornje granice. Stare fabrike pri prvom
     pokretanju dobijaju XP koji odgovara njihovom dotadasnjem nivou.
   - Sve placa drzava vlasnik grada; bez dovoljno budzeta akcija se odbija i nista se ne upisuje.
   - Kartica "Nova fabrika" unapred upisuje predlog imena iz skupa imena fabrika (vrsta + naziv, npr.
@@ -2283,10 +2286,12 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 - Premijer KF ga mijenja na kartici **Pravila republika**; republika ga trazi u depesi za predlog uslova, a AI KF
   ustupa najvise jedan stepen po pregovoru. Kartica **Univerziteti** grada republike prikazuje vazeci nivo.
 - Pod **Smjernicama KF** editor usmjerenja sam ogranicava svaki klizac na cilj KF +-3 i uz vjestinu pokazuje
-  "KF cilj · min-max"; brza usmjerenja se svode u taj opseg (REQ-SW-814, #252).
+  smjernicu, stvarno usmjerenje i opseg; brza usmjerenja se svode u taj opseg (REQ-SW-814, #252).
 - Isti opseg važi i za AI republike: njihov ministar bira sam, ali najviše 3 od smjernice. Usmjerenje koje igrač KF sačuva
   univerzitetu članice postaje smjernica za taj univerzitet; dok je ministru obrazovanja KF uključeno usmjerenje, smjernice
   određuje on (REQ-SW-1505, #1133).
+- KF na gradu članice i u „Usmjeri univerzitete“ klizačima mijenja **smjernicu** (zlatno). Bijela crta je **stvarno** usmjerenje
+  republike, a zlatna traka **dozvoljeni opseg**; brojevi za sve troje su u kolonama (REQ-SW-1513, #1145).
 
 ### Promjena boje drzave na mapi (REQ-SW-743)
 - Scenario mape (`colorSchedule`) moze mijenjati boju drzave od neke godine i/ili posle dogadjaja (isti uslovi kao
@@ -2594,7 +2599,7 @@ Države i gradove koje mapa prikazuje moguće je izabrati i tastaturom: dugme �
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **2.29.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **2.30.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

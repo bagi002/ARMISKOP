@@ -67,13 +67,13 @@ function UniversityCard({ simulationId, university, otherNames, costs, fund, bus
 
       <UniversityOutput university={university} />
       <UniversityFocusEditor
-        key={`${university.id}-${JSON.stringify(university.skillWeights)}`}
+        key={`${university.id}-${JSON.stringify([university.skillWeights, guidanceReference])}`}
         university={university}
         isBusy={isUpdating}
         canEdit={canEdit && !focusLocked}
         guidance={guidance}
         reference={guidanceReference}
-        onSave={(skillWeights) => onUpdate(university.id, { skillWeights }, 'Usmjerenje univerziteta je sačuvano.')}
+        onSave={(skillWeights) => onUpdate(university.id, { skillWeights }, guidanceReference ? 'Smjernica za univerzitet je sačuvana.' : 'Usmjerenje univerziteta je sačuvano.')}
       />
 
       <section className="asset-detail-section">
