@@ -461,7 +461,7 @@ TurnMutationsRepository --> TurnCreditMutationsRepository : Obrada kreditnih rat
 TurnMutationsRepository --> TurnUnImfLoanMutationsRepository : Obrada MMF kreditnih rata ka UN trezoru
 TurnMutationsRepository --> TerritoryIncomePolicy : Konstanta prihoda od teritorija
 TurnMutationsRepository --> StateIncomeRepository : Bruto prihod i doprinosi konfederaciji pre budzetskih mutacija
-StateIncomeRepository --> TerritoryIncomePolicy : resolveStateTurnIncomes
+StateIncomeRepository --> TerritoryIncomePolicy : resolveStateTurnIncomes (prihod i BDP; BDP konfederacije je zbir clanica, REQ-SW-1508)
 StateIncomeRepository --> DB : drzave, clanstva, gradovi, fabrike
 StateService --> StateRepository : Upis/brisanje + validacije clanstva + validacije uslova brisanja
 StateService --> StatePayloadNormalizer : Normalizacija clanica i konverzionih draftova

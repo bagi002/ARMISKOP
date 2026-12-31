@@ -53,3 +53,12 @@ test('clanica bez prihoda i nulti procenat ne stvaraju doprinos', () => {
   });
   assert.deepEqual(contributions, []);
 });
+
+// REQ-SW-1508 (Issue #1138)
+test('BDP konfederacije je zbir cijelih BDP-ova clanica, bez obzira na doprinos', () => {
+  const zero = [...memberships, { confederationStateId: 3, memberStateId: 4, contributionPercent: 0 }];
+  const { incomes } = resolveStateTurnIncomes({ states, cityIncomes, memberships: zero });
+  assert.equal(incomes.get(1).gdp, incomes.get(1).grossIncome);
+  assert.equal(incomes.get(3).gdp, 7750 + 2500 + 400, 'i clanica koja ne uplacuje ulazi cijela');
+  assert.equal(incomes.get(3).grossIncome, 1275, 'prihod konfederacije ostaju samo doprinosi');
+});

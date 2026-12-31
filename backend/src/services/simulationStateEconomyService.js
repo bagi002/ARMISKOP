@@ -93,7 +93,7 @@ async function buildStateRecord(simulation, state) {
         confederationIncome: incomeEntry.confederationIncome
       } : null,
       isExile: exileStateIds.has(state.id),
-      gdpPerCapita: resolveGdpPerCapita(turnIncome, summary.population),
+      gdpPerCapita: resolveGdpPerCapita(incomeEntry?.gdp ?? null, summary.population),
       governmentCostFactors: resolveGovernmentCostFactors(await loadStateGovernmentBonuses(state.id)),
       canManage: !state.isConfederation && !state.isUnEntity,
       canChangeCapital: !state.isUnEntity,

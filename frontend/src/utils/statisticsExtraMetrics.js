@@ -79,7 +79,7 @@ const EXTRA_STATE_METRICS = [
     label: 'Izdvajanja za vojsku (% BDP-a)',
     unit: '% BDP-a',
     format: formatGdpShare,
-    note: `Izdvajanja za vojsku u 12 mjeseci do kraja poteza podijeljena BDP-om (bruto prihodom) države u istih 12 mjeseci. ${SPENDING_NOTE}`
+    note: `Izdvajanja za vojsku u 12 mjeseci do kraja poteza podijeljena BDP-om (bruto prihodom; konfederacija: svih članica) u istih 12 mjeseci. ${SPENDING_NOTE}`
   },
   {
     key: 'militarySpendingYear',

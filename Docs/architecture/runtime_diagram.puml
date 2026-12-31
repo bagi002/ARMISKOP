@@ -1403,7 +1403,7 @@ StatsRepo -> DB: INSERT OR REPLACE simulation_state_turn_stats / simulation_army
 StatsRepo -> DB: recordStateNationalitySnapshot: simulation_population_nationality_stats\n(sastav gradova po drzavi i nacionalnosti; konfederacija = zbir clanica) (REQ-SW-213)
 TurnRepository -> TurnRepository: Bitke, budzet (vraca bruto prihod po drzavi), ekonomija
 TurnRepository -> StatsRepo: recordTurnIncome(simulationId, zavrseni potez, bruto prihod)
-StatsRepo -> DB: UPDATE simulation_state_turn_stats SET income (konfederacija = primljeni doprinosi)
+StatsRepo -> DB: UPDATE simulation_state_turn_stats SET income (konfederacija = primljeni doprinosi),\ngdp (konfederacija = zbir BDP-a svih clanica, REQ-SW-1508)
 TurnRepository -> TurnRepository: Degradacija, market, novi datum
 User -> Router: Meni "Statistika" -> /simulations/:id/statistics[?tab=armies]
 Router -> Backend: GET /simulations/:id/statistics
@@ -6887,7 +6887,7 @@ Stats526 -> Service526 : GET /simulations/:id/statistics
 Service526 -> Service526 : listStateTurnStats (samo zatvoreni potezi)
 Service526 -> Military526 : loadMilitarySpendingByTurn(simulationId, currentTurn, stateRows, ledgerSince)
 Military526 -> Repo526 : vojni rashodi (grupa Vojska) po državi i potezu
-Military526 -> Military526 : buildMilitarySpendingByTurn: za svaki potez zbir posljednja 4 poteza (12 mjeseci),\nBDP = zbir bruto prihoda, % BDP-a; nepun prozor -> prazno
+Military526 -> Military526 : buildMilitarySpendingByTurn: za svaki potez zbir posljednja 4 poteza (12 mjeseci),\nBDP = zbir kolone gdp (REQ-SW-1508), % BDP-a; nepun prozor -> prazno
 Military526 --> Service526 : Map "state:turn" -> { militarySpendingYear, militaryGdpShare }
 Service526 --> Stats526 : serija države sa izdvajanjima u svakoj tački
 Stats526 --> Player526 : grafikon i tabela po potezima (istorija) na kartici Države

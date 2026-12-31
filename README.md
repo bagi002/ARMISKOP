@@ -1528,6 +1528,7 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   - infrastruktura opada 2%, a fabrike gube XP; istorija poteza je u `simulation_economy_turns`.
   - porez gradova i profit fabrika ulaze u bruto prihod poteza, koji je osnovica doprinosa clanica konfederaciji
     i UN takse (REQ-SW-124); obracun je u `backend/src/services/territoryIncomePolicy.js`.
+    BDP konfederacije je zbir cijelih BDP-ova svih članica, a ne samo njihovih doprinosa (REQ-SW-1508).
 - Pravila su u `shared/economy/` (plan gradova, stanovnistvo, infrastruktura, fabrike, zaposlenost), a polozaji
   gradova u `shared/map/cityPlacement.js`; iste funkcije koriste backend i frontend.
 

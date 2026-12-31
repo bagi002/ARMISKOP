@@ -2743,8 +2743,9 @@
     BDP po stanovniku drzave je njen prihod po potezu podeljen brojem
     stanovnika drzave (shared/economy resolveGdpPerCapita). Prihod po potezu
     je bruto prihod poteza iz istog obracuna kojim se puni budzet: teritorija
-    (2 x km2) + porez gradova + profit fabrika; konfederacija ima doprinose
-    clanica, a broj stanovnika konfederacije je zbir stanovnika clanica.
+    (2 x km2) + porez gradova + profit fabrika. BDP konfederacije je zbir
+    cijelih BDP-ova njenih clanica (REQ-SW-1508), a broj stanovnika
+    konfederacije je zbir stanovnika clanica.
     Drzava bez stanovnika ili bez prihoda nema vrednost (prikaz "-"). Vrednost
     se prikazuje sa dve decimale u EUR:
       1. Tabela "Drzave u simulaciji" (REQ-SW-011) ima sortabilnu kolonu
@@ -2764,7 +2765,7 @@
          vraca state.turnIncome, state.turnIncomeBreakdown (territoryIncome,
          taxIncome, factoryIncome, confederationIncome) i state.gdpPerCapita.
       3. Kartica "Statistika" (REQ-SW-121) ima pokazatelj "BDP po
-         stanovniku" koji za svaki zavrseni potez deli upisani prihod poteza
+         stanovniku" koji za svaki zavrseni potez deli upisani BDP poteza
          brojem stanovnika iz snimka tog poteza; potezi bez prihoda nemaju
          vrednost.
 
@@ -18152,7 +18153,7 @@
   description: >
     Issue #526. Iznos za vojsku je zbir rashoda grupe "Vojska" iz knjige rashoda (REQ-SW-262: nabavka,
     kupovina i modernizacija naoružanja, održavanje naoružanja, plate vojnika, izgradnja i održavanje
-    vazduhoplovnih baza) za poteze te godine. BDP godine je zbir bruto prihoda poteza (kolona income,
+    vazduhoplovnih baza) za poteze te godine. BDP godine je zbir BDP-a poteza (kolona gdp, REQ-SW-1508,
     ista osnova kao BDP po stanovniku). Procenat BDP-a = iznos / BDP * 100; bez prihoda procenat je null.
     Potezi prije početka knjige rashoda (expense_ledger_since_turn) ne daju iznos, a država sa potezima
     bez evidencije prihoda ili rashoda označena je kao nepotpuna (isPartial).
@@ -21637,3 +21638,16 @@
     univerziteta, smjernice određuje on, a ručno zadate miruju. Smjernica druge KF ne važi. KF na ekranu grada uz svaku vještinu vidi
     važeću smjernicu i opseg članice, a napomena kaže ko smjernice određuje. Kad izabrani univerziteti nemaju istu smjernicu, svaki
     dobija najbliže usmjerenje u svom opsegu.
+
+- id: REQ-SW-1508
+  name: BDP konfederacije je zbir BDP-a svih članica
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #1138. Dopuna REQ-SW-129 i REQ-SW-1294. BDP države je njen bruto prihod poteza. BDP konfederacije je zbir cijelih bruto
+    prihoda svih njenih članica, bez obzira na to koliki procenat koja uplaćuje. Prihod konfederacije ostaje ono što je primila od
+    doprinosa. BDP po stanovniku konfederacije je taj zbir podijeljen brojem stanovnika članica i isti je na Pregledu države, u
+    kartici Obrazovanje, Statistici, poređenju država i spisku država, a piše se sa dvije decimale. Procenat BDP-a za vojsku
+    konfederacije dijeli njene vojne rashode istim zbirom. BDP poteza se čuva u `simulation_state_turn_stats.gdp`. Za ranije poteze
+    postojećih partija upisuje se pri pokretanju backenda; konfederaciji samo ako je zbir stanovnika sadašnjih članica jednak njenom u
+    tom potezu, a inače potez nema vrijednost.
