@@ -4111,6 +4111,7 @@ component "ministerRetirementRepository\n(depesa drzavi igraca / svakoj drzavi u
 component "governmentReadService / governmentActionService\n(retirement kandidata i nosilaca, appointment)" as RetireApi1182
 component "CandidatePicker / MinisterSection / CabinetSeatCard /\nCabinetReshuffle (RetirementNote, Penzija za N)" as RetireUi1183
 GovTurn308 --> RetireNotice1181 : upraznjena mjesta penzijom
+' REQ-SW-1510: imenovanje (appointEngineerToPost -> closePostDecisions) zatvara depesu te funkcije (#1140)
 RetireNotice1181 --> RetirePolicy1180
 RetireNotice1181 --> OfferAnswer681 : isti obrazac depese (simulation_pending_decisions)
 RetireApi1182 --> RetirePolicy1180

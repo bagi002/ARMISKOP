@@ -19831,8 +19831,8 @@
     postaje sporedno dugme (`variant="secondary"`). Otvaranje izbora ne označava depešu kao pročitanu
     (`onAnswer` se ne poziva, a `Enter` u dosijeu ne potvrđuje depešu dok je mjesto prazno). U
     `DispatchTray`, klik na „Imenuj novog“ zatvara dosije i ladicu da ne prekrivaju izbor kandidata.
-    (3) Kada je mjesto u međuvremenu popunjeno (`postFilled === true`), ostaje samo glavno dugme
-    „Pročitano“. Nakon imenovanja, rekonstrukcije ili razrješenja, `useStateGovernment` emituje
+    (3) Popunjeno mjesto zatvara depešu (REQ-SW-1510); zastarjela kopija na ekranu (`postFilled === true`) ima samo
+    glavno dugme „Pročitano“. Nakon imenovanja, rekonstrukcije ili razrješenja, `useStateGovernment` emituje
     `announceOpenItemsChanged` kako bi ladica depeša odmah osvježila `postFilled`.
     (4) Zajednička funkcija `ministryAppointHref` u `governmentDeskUi.js` pokriva svih 8 resora vlade:
     za Odbranu u prikazu Komandnog stola vraća `defenseDeskHref(..., { pick: true })`
@@ -21687,3 +21687,13 @@
     jedinice popune iz Rezerve. Ispod naziva piše da li je u Rezervi ili u jedinicama iznad njihove formacije, a brojevi po mjestu
     samo kad je na oba. Kategorija koju jedinice ne traže, a vojska je ima, cijela je višak. Red „Jedinice ne traže“ ostaje za
     kategorije kojih vojska nema. Vojska bez jedinica nema ovu tabelu.
+
+- id: REQ-SW-1510
+  name: Depeša o penziji ministra se zatvara imenovanjem novog
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #1140. Dopuna REQ-SW-1181 i REQ-SW-1368. Kada funkcija iz depeše o penziji dobije novog nosioca, depeša se sama zatvara
+    i nestaje iz Vlade, ladice depeša i spiska „Za ovaj potez“, bez klika na „Pročitano“. Važi za svako
+    imenovanje: ručno, kroz rekonstrukciju ili od strane vlade. Među skorašnjim odlukama ostaje zapis ko je imenovan. Zatvara se
+    samo depeša te funkcije u toj državi. Dok je mjesto prazno, depeša se i dalje može zatvoriti dugmetom „Pročitano“.
