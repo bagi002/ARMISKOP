@@ -5,7 +5,7 @@ import { React, click, loadFrontendModule, mount } from '../helpers/frontendDomH
 
 // REQ-SW-1500 (Issue #1124): koliko je naoružanja po kategoriji zastarjelo i pohabano i šta se više ne može modernizovati.
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../../frontend/src/${path}`, import.meta.url)));
-const { buildWeaponWear, formatWearShare } = load('utils/armyWearUi.js');
+const { buildWeaponWear, formatWearShare, listFieldStacks } = load('utils/armyWearUi.js');
 const WearCell = load('components/army/weapons/WearCell.jsx').default;
 const ArmyWeaponStackTable = load('components/ArmyWeaponStackTable.jsx').default;
 const h = React.createElement;
@@ -33,6 +33,17 @@ test('udjeli po kategoriji: preklop se broji jednom, a zamjena je samo ono za ob
   assert.deepEqual([...deadEndIds], [4]);
   assert.deepEqual([0, 0.2, 40.4, 99.7, 100].map(formatWearShare), ['0%', '<1%', '40%', '>99%', '100%']);
   assert.deepEqual(buildWeaponWear(undefined, market).rows, []);
+});
+
+// REQ-SW-1514 (Issue #1151)
+test('osnovna Rezerva ne ulazi u stanje, osim kad je baš ona izabrana', () => {
+  const placed = [{ id: 1, groupId: 5 }, { id: 2, groupId: '9' }, { id: 3, groupId: 9 }];
+  const ids = (...args) => listFieldStacks(...args).map(({ id }) => id);
+  assert.deepEqual(ids(placed, 9), [1]);
+  assert.deepEqual(ids(placed, 9, 'army-root'), [1]);
+  assert.deepEqual(ids(placed, 9, 9), [1, 2, 3]);
+  assert.deepEqual(ids(placed, null), [1, 2, 3], 'vojska bez osnovne grupe');
+  assert.deepEqual(listFieldStacks(undefined, 9), []);
 });
 
 test('kolona „Za obnovu“ daje procenat, komade i dio samo za zamjenu; kategorija bez takve opreme ima crticu', async (t) => {

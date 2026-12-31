@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { buildShortageBrief, countWeakUnits, summarizeForce } from '../../utils/armyBriefUi';
 import { buildNodeFormation } from '../../utils/armyNodeFormationUi';
-import { buildWeaponWear } from '../../utils/armyWearUi';
+import { buildWeaponWear, listFieldStacks } from '../../utils/armyWearUi';
 import ForcePart from './brief/ForcePart';
 import ShortagePart from './brief/ShortagePart';
 import WorthPart from './brief/WorthPart';
@@ -13,7 +13,7 @@ function ArmyOverviewDesk({ army, commandCenter, categories, branchBalance, shor
   const force = useMemo(() => summarizeForce(army.groups), [army.groups]);
   const brief = useMemo(() => buildShortageBrief(army, shortage, buildNodeFormation(index, rootNode)), [army, shortage, index, rootNode]);
   const weakUnits = useMemo(() => countWeakUnits(army), [army]);
-  const wear = useMemo(() => buildWeaponWear(army.weaponStacks, army.marketPoints), [army.weaponStacks, army.marketPoints]);
+  const wear = useMemo(() => buildWeaponWear(listFieldStacks(army.weaponStacks, army.defaultGroupId), army.marketPoints), [army.weaponStacks, army.defaultGroupId, army.marketPoints]);
   return (
     <div className="ks-army-brief">
       <ForcePart force={force} stateColor={stateColor} weakUnits={weakUnits} onOpenStructure={() => onOpenView('structure')}

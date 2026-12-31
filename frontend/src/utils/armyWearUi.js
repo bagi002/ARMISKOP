@@ -19,6 +19,13 @@ function withShares(row) {
   };
 }
 
+// Stanje naoružanja je stanje jedinica: osnovna grupa Rezerva ne ulazi, osim kad je baš ona izabrana (REQ-SW-1514).
+// Jedinice u rezervnom sastavu ostaju, jer je njihova oprema raspoređena.
+function listFieldStacks(stacks, defaultGroupId, selectedNodeId = null) {
+  if (defaultGroupId === null || defaultGroupId === undefined || Number(selectedNodeId) === Number(defaultGroupId)) return stacks ?? [];
+  return (stacks ?? []).filter(({ groupId }) => Number(groupId) !== Number(defaultGroupId));
+}
+
 // marketPoints je prosjek poena ponude po kategoriji (army.marketPoints, REQ-SW-1511).
 function buildWeaponWear(stacks = [], marketPoints) {
   const rows = new Map(armyCategoryLabels.map(({ value, label }) => [value, { value, label, outdatedLimit: resolveOutdatedLimit(value, marketPoints), ...Object.fromEntries(KEYS.map((key) => [key, 0])) }]));
@@ -57,4 +64,4 @@ function describeWear({ label, quantity, worn, outdated, deadEnd, outdatedLimit 
   return `${label}: pohabano ${formatRoundedNumber(worn)}, zastarjelo ${formatRoundedNumber(outdated)} od ${formatRoundedNumber(quantity)} kom${deadEnd > 0 ? `, samo za zamjenu ${formatRoundedNumber(deadEnd)}` : ''}${limit}`;
 }
 
-export { buildWeaponWear, describeWear, formatWearShare };
+export { buildWeaponWear, describeWear, formatWearShare, listFieldStacks };

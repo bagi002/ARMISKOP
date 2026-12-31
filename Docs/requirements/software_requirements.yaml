@@ -21603,7 +21603,7 @@
   refines: REQ-013
   description: >
     Issue #1131. Dopuna REQ-SW-1431 i REQ-SW-1500. Ploča „Šta mi fali“ na Pregledu vojske u dnu ima dio „Stanje naoružanja“: koliko je
-    komada za obnovu i koliko od toga može samo u zamjenu, pa tabelu po kategoriji (REQ-SW-1506). Računa se cijela vojska sa Rezervom,
+    komada za obnovu i koliko od toga može samo u zamjenu, pa tabelu po kategoriji (REQ-SW-1506). Računa se oprema u jedinicama, bez Rezerve (REQ-SW-1514),
     istim računom kao u Naoružanju. Vojska kojoj je sva oprema u redu ima jednu rečenicu o tome, a vojska bez opreme nema ovaj dio.
     „Pokaži za obnovu“ otvara Naoružanje samo sa opremom za obnovu, a klik na kategoriju samo opremu za obnovu iz te kategorije.
 
@@ -21741,3 +21741,13 @@
     ali pomjera stvarno usmjerenje u opsegu, a crta je smjernica. „Usmjeri univerzitete“ u spisku uz svaki univerzitet članice
     pokazuje smjernicu i stvarno usmjerenje; kad izabrani nemaju isto stvarno usmjerenje, to piše umjesto brojeva.
     `GET /states/:id/university-focus` za članicu pod smjernicama vraća `guideline` { target, tolerance, isManual, isMinisterSteering }.
+
+- id: REQ-SW-1514
+  name: Stanje naoružanja ne broji Rezervu
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1151. Dopuna REQ-SW-1500, REQ-SW-1502, REQ-SW-1503 i REQ-SW-1506. U redu, pohabano, zastarjelo, za modernizaciju i za zamjenu
+    broje samo opremu raspoređenu u jedinicama kopnene vojske, RV i PVO. Oprema u osnovnoj grupi Rezerva ne ulazi u komade ni u
+    procente, ni na Pregledu ni u koloni i filteru „Za obnovu“ kad je u Naoružanju izabrana cijela vojska, pa su brojevi na oba mjesta
+    isti. Jedinice u rezervnom sastavu ostaju u računu. Kad igrač u Naoružanju izabere baš Rezervu, vidi njeno stanje.
