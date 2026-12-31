@@ -92,7 +92,7 @@ function buildDevelopmentChart({ statistics, record, metricKey, milestones = [] 
   const total = last.value - first.value;
   const summary = `Za ${points.length - 1} poteza: ${isRoundedZeroDelta(metric, total) ? 'bez promjene' : `${total > 0 ? '▲' : '▼'} ${formatDeltaAmount(metric, Math.abs(total))}`}`;
   // Sitna promjena traži decimale na osi, da se ista cifra ne ponovi na dva mjesta.
-  const tickText = (value) => (scale.digits ? metric.format(1).replace('1', value.toLocaleString('sr-RS', { maximumFractionDigits: scale.digits })) : metric.format(value));
+  const tickText = (value) => (scale.digits ? metric.format(1).replace(/1(,0+)?/, value.toLocaleString('sr-RS', { maximumFractionDigits: scale.digits })) : metric.format(value));
   return {
     ...base, isEmpty: false, points, summary, yTicks: scale.ticks.map((value) => ({ key: value, y: scale.toY(value), text: tickText(value) })),
     xTicks: yearTicks(points), tags: placeTags(points), line: points.map(({ x, y }) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ')

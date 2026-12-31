@@ -42,6 +42,7 @@ test('natpisi ose se ne ponavljaju ni kad je promjena manja od jedinice, a ravna
   const slow = { turns, states: [{ id: 5, series: [point(0, 1, { gdpPerCapita: 2.1 }), point(1, 1, { gdpPerCapita: 2.3 })] }] };
   const chart = buildDevelopmentChart({ statistics: slow, record: record({ gdpPerCapita: 2.4 }), metricKey: 'gdpPerCapita' });
   assert.equal(new Set(chart.yTicks.map(({ text }) => text)).size, chart.yTicks.length);
+  assert.ok(chart.yTicks.every(({ text }) => /^\d+(,\d+)? EUR$/.test(text)), `natpis ose je jedan broj sa jedinicom: ${chart.yTicks.map(({ text }) => text)}`);
   const flat = buildDevelopmentChart({ statistics: { turns, states: [entry(5, 0, 0)] }, record: record({ population: 0 }), metricKey: 'population' });
   assert.equal(flat.yTicks[0].text, '0', 'osa ne ide ispod nule');
   assert.ok(flat.yTicks.length >= 2 && flat.points.every(({ y }) => Number.isFinite(y)));
