@@ -5,398 +5,398 @@ Dijagram klasa · 2. dio od 11
    :id: ARH-KLASE-4D8F2287
    :prikazuje: REQ-SW-274, REQ-SW-275, REQ-SW-276
 
-   ``class_diagram.puml``, od linije 6378.
+   ``class_diagram.puml``, od linije 6379.
 
    .. image:: slike/klase-2e850a484613.svg
-      :alt: Dijagram klasa: dio od linije 6378
+      :alt: Dijagram klasa: dio od linije 6379
       :loading: lazy
 
 .. arh:: REQ-SW-277: Vojne vesti
    :id: ARH-KLASE-68E4439F
    :prikazuje: REQ-SW-277
 
-   ``class_diagram.puml``, od linije 6413.
+   ``class_diagram.puml``, od linije 6414.
 
    .. image:: slike/klase-4566f30b39b3.svg
-      :alt: Dijagram klasa: dio od linije 6413
+      :alt: Dijagram klasa: dio od linije 6414
       :loading: lazy
 
 .. arh:: REQ-SW-278: Fabrike, krediti, trgovina oruzjem i ulaganja
    :id: ARH-KLASE-49015673
    :prikazuje: REQ-SW-278
 
-   ``class_diagram.puml``, od linije 6426.
+   ``class_diagram.puml``, od linije 6427.
 
    .. image:: slike/klase-abaf1aa090ee.svg
-      :alt: Dijagram klasa: dio od linije 6426
+      :alt: Dijagram klasa: dio od linije 6427
       :loading: lazy
 
 .. arh:: REQ-SW-280..284: Uredjivacka pravila, diplomatija rata, trziste, politika, ekonomske serije
    :id: ARH-KLASE-22EB3C72
    :prikazuje: REQ-SW-280, REQ-SW-281, REQ-SW-282, REQ-SW-283, REQ-SW-284
 
-   ``class_diagram.puml``, od linije 6483.
+   ``class_diagram.puml``, od linije 6484.
 
    .. image:: slike/klase-c0e232526c1d.svg
-      :alt: Dijagram klasa: dio od linije 6483
+      :alt: Dijagram klasa: dio od linije 6484
       :loading: lazy
 
 .. arh:: REQ-SW-285: fabrika sa najvecim ulaganjem poteza; REQ-SW-241: iznosi sa EUR
    :id: ARH-KLASE-E2AF6038
    :prikazuje: REQ-SW-285, REQ-SW-241
 
-   ``class_diagram.puml``, od linije 6544.
+   ``class_diagram.puml``, od linije 6545.
 
    .. image:: slike/klase-bef6d8da69c1.svg
-      :alt: Dijagram klasa: dio od linije 6544
+      :alt: Dijagram klasa: dio od linije 6545
       :loading: lazy
 
 .. arh:: REQ-SW-244..251: Univerziteti i inzenjeri
    :id: ARH-KLASE-55BAC173
    :prikazuje: REQ-SW-244, REQ-SW-245, REQ-SW-246, REQ-SW-247, REQ-SW-248, REQ-SW-249, REQ-SW-250, REQ-SW-251, REQ-SW-572, REQ-SW-630
 
-   ``class_diagram.puml``, od linije 6557.
+   ``class_diagram.puml``, od linije 6558.
 
    .. image:: slike/klase-c868f57ca901.svg
-      :alt: Dijagram klasa: dio od linije 6557
+      :alt: Dijagram klasa: dio od linije 6558
       :loading: lazy
 
 .. arh:: REQ-SW-252: grupisani meni i putanja
    :id: ARH-KLASE-C7E87F42
    :prikazuje: REQ-SW-252, REQ-SW-572, REQ-SW-598, REQ-SW-632, REQ-SW-599, REQ-SW-600
 
-   ``class_diagram.puml``, od linije 6697.
+   ``class_diagram.puml``, od linije 6698.
 
    .. image:: slike/klase-91f1b028f01f.svg
-      :alt: Dijagram klasa: dio od linije 6697
+      :alt: Dijagram klasa: dio od linije 6698
       :loading: lazy
 
 .. arh:: REQ-SW-253: stranica grada u karticama (lista + detalj)
    :id: ARH-KLASE-D7415AE2
    :prikazuje: REQ-SW-253
 
-   ``class_diagram.puml``, od linije 6728.
+   ``class_diagram.puml``, od linije 6729.
 
    .. image:: slike/klase-d613be5e178f.svg
-      :alt: Dijagram klasa: dio od linije 6728
+      :alt: Dijagram klasa: dio od linije 6729
       :loading: lazy
 
 .. arh:: REQ-SW-254: univerziteti sveta
    :id: ARH-KLASE-BF7B82EB
    :prikazuje: REQ-SW-254
 
-   ``class_diagram.puml``, od linije 6776.
+   ``class_diagram.puml``, od linije 6777.
 
    .. image:: slike/klase-cf289eb1f885.svg
-      :alt: Dijagram klasa: dio od linije 6776
+      :alt: Dijagram klasa: dio od linije 6777
       :loading: lazy
 
 .. arh:: REQ-SW-1070..1074 (#488): Atlas imenik obrazovanja
    :id: ARH-KLASE-BF16C49E
    :prikazuje: REQ-SW-1070, REQ-SW-1071, REQ-SW-1072, REQ-SW-1073, REQ-SW-1074, REQ-SW-572
 
-   ``class_diagram.puml``, od linije 6781.
+   ``class_diagram.puml``, od linije 6782.
 
    .. image:: slike/klase-4d8b29a6641a.svg
-      :alt: Dijagram klasa: dio od linije 6781
+      :alt: Dijagram klasa: dio od linije 6782
       :loading: lazy
 
 .. arh:: REQ-SW-255: redizajn stranice drzave
    :id: ARH-KLASE-DF2A4AAC
    :prikazuje: REQ-SW-255
 
-   ``class_diagram.puml``, od linije 6826.
+   ``class_diagram.puml``, od linije 6827.
 
    .. image:: slike/klase-9ee15f1528d0.svg
-      :alt: Dijagram klasa: dio od linije 6826
+      :alt: Dijagram klasa: dio od linije 6827
       :loading: lazy
 
 .. arh:: REQ-SW-256: vojni market sa karticama naoruzanja
    :id: ARH-KLASE-0D462915
    :prikazuje: REQ-SW-256
 
-   ``class_diagram.puml``, od linije 6869.
+   ``class_diagram.puml``, od linije 6870.
 
    .. image:: slike/klase-e53bdfc6d8e2.svg
-      :alt: Dijagram klasa: dio od linije 6869
+      :alt: Dijagram klasa: dio od linije 6870
       :loading: lazy
 
 .. arh:: REQ-SW-257: MMF predlozi odobreni rezolucijom
    :id: ARH-KLASE-53847052
    :prikazuje: REQ-SW-257
 
-   ``class_diagram.puml``, od linije 6897.
+   ``class_diagram.puml``, od linije 6898.
 
    .. image:: slike/klase-a7876b9aa49e.svg
-      :alt: Dijagram klasa: dio od linije 6897
+      :alt: Dijagram klasa: dio od linije 6898
       :loading: lazy
 
 .. arh:: REQ-SW-258: zajednicki imenik inzenjera i univerziteta
    :id: ARH-KLASE-0035DD45
    :prikazuje: REQ-SW-258
 
-   ``class_diagram.puml``, od linije 6909.
+   ``class_diagram.puml``, od linije 6910.
 
    .. image:: slike/klase-2aa33c4a0c48.svg
-      :alt: Dijagram klasa: dio od linije 6909
+      :alt: Dijagram klasa: dio od linije 6910
       :loading: lazy
 
 .. arh:: REQ-SW-259: stranica drzave kao komandni centar
    :id: ARH-KLASE-9B0D72CB
    :prikazuje: REQ-SW-259, REQ-SW-261
 
-   ``class_diagram.puml``, od linije 6948.
+   ``class_diagram.puml``, od linije 6949.
 
    .. image:: slike/klase-d6f2ef018634.svg
-      :alt: Dijagram klasa: dio od linije 6948
+      :alt: Dijagram klasa: dio od linije 6949
       :loading: lazy
 
 .. arh:: REQ-SW-260: usmerenje univerziteta (tezine vestina)
    :id: ARH-KLASE-84A6ABC5
    :prikazuje: REQ-SW-260
 
-   ``class_diagram.puml``, od linije 6982.
+   ``class_diagram.puml``, od linije 6983.
 
    .. image:: slike/klase-5fb3d456b876.svg
-      :alt: Dijagram klasa: dio od linije 6982
+      :alt: Dijagram klasa: dio od linije 6983
       :loading: lazy
 
 .. arh:: REQ-SW-261: indeks znanja drzave
    :id: ARH-KLASE-B8CCEA47
    :prikazuje: REQ-SW-261, REQ-SW-630
 
-   ``class_diagram.puml``, od linije 7005.
+   ``class_diagram.puml``, od linije 7006.
 
    .. image:: slike/klase-2a16044e4462.svg
-      :alt: Dijagram klasa: dio od linije 7005
+      :alt: Dijagram klasa: dio od linije 7006
       :loading: lazy
 
 .. arh:: REQ-SW-633: kompanije na UI kit
    :id: ARH-KLASE-4490ADEF
    :prikazuje: REQ-SW-633
 
-   ``class_diagram.puml``, od linije 7029.
+   ``class_diagram.puml``, od linije 7030.
 
    .. image:: slike/klase-c7b31ef5ccb6.svg
-      :alt: Dijagram klasa: dio od linije 7029
+      :alt: Dijagram klasa: dio od linije 7030
       :loading: lazy
 
 .. arh:: REQ-SW-634: trziste, tenderi i ugovori na UI kit
    :id: ARH-KLASE-F759AA1C
    :prikazuje: REQ-SW-634
 
-   ``class_diagram.puml``, od linije 7057.
+   ``class_diagram.puml``, od linije 7058.
 
    .. image:: slike/klase-6753dbdb97a3.svg
-      :alt: Dijagram klasa: dio od linije 7057
+      :alt: Dijagram klasa: dio od linije 7058
       :loading: lazy
 
 .. arh:: REQ-SW-635: stranica grada na UI kit
    :id: ARH-KLASE-AEAF21E2
    :prikazuje: REQ-SW-635, REQ-SW-1327
 
-   ``class_diagram.puml``, od linije 7067.
+   ``class_diagram.puml``, od linije 7068.
 
    .. image:: slike/klase-31dd1d042476.svg
-      :alt: Dijagram klasa: dio od linije 7067
+      :alt: Dijagram klasa: dio od linije 7068
       :loading: lazy
 
 .. arh:: REQ-SW-636 / REQ-SW-724: Podrska → GitHub Issue
    :id: ARH-KLASE-A46BDCFA
    :prikazuje: REQ-SW-636, REQ-SW-724
 
-   ``class_diagram.puml``, od linije 7093.
+   ``class_diagram.puml``, od linije 7094.
 
    .. image:: slike/klase-c10afed8d4f8.svg
-      :alt: Dijagram klasa: dio od linije 7093
+      :alt: Dijagram klasa: dio od linije 7094
       :loading: lazy
 
 .. arh:: REQ-SW-1465: plan provjera
    :id: ARH-KLASE-4720720D
    :prikazuje: REQ-SW-1465
 
-   ``class_diagram.puml``, od linije 7117.
+   ``class_diagram.puml``, od linije 7118.
 
    .. image:: slike/klase-7597a464c00a.svg
-      :alt: Dijagram klasa: dio od linije 7117
+      :alt: Dijagram klasa: dio od linije 7118
       :loading: lazy
 
 .. arh:: REQ-SW-1468: verzija i bilješke izdanja
    :id: ARH-KLASE-38F82CC9
    :prikazuje: REQ-SW-1468
 
-   ``class_diagram.puml``, od linije 7133.
+   ``class_diagram.puml``, od linije 7134.
 
    .. image:: slike/klase-0344dcc9910a.svg
-      :alt: Dijagram klasa: dio od linije 7133
+      :alt: Dijagram klasa: dio od linije 7134
       :loading: lazy
 
 .. arh:: REQ-SW-1466: objekti dokumentacije
    :id: ARH-KLASE-F4C47580
    :prikazuje: REQ-SW-1466, REQ-SW-630
 
-   ``class_diagram.puml``, od linije 7140.
+   ``class_diagram.puml``, od linije 7141.
 
    .. image:: slike/klase-1eab3add21c9.svg
-      :alt: Dijagram klasa: dio od linije 7140
+      :alt: Dijagram klasa: dio od linije 7141
       :loading: lazy
 
 .. arh:: REQ-SW-262: knjiga rashoda drzave po potezu
    :id: ARH-KLASE-715D27D4
    :prikazuje: REQ-SW-262
 
-   ``class_diagram.puml``, od linije 7208.
+   ``class_diagram.puml``, od linije 7209.
 
    .. image:: slike/klase-09fa6ee023a6.svg
-      :alt: Dijagram klasa: dio od linije 7208
+      :alt: Dijagram klasa: dio od linije 7209
       :loading: lazy
 
 .. arh:: REQ-SW-263 / REQ-SW-264: kartica Ekonomija na stranici drzave
    :id: ARH-KLASE-64B48325
    :prikazuje: REQ-SW-263, REQ-SW-264
 
-   ``class_diagram.puml``, od linije 7222.
+   ``class_diagram.puml``, od linije 7223.
 
    .. image:: slike/klase-45155ae1ebea.svg
-      :alt: Dijagram klasa: dio od linije 7222
+      :alt: Dijagram klasa: dio od linije 7223
       :loading: lazy
 
 .. arh:: REQ-SW-265: knjiga prihoda drzave i grupe za krug
    :id: ARH-KLASE-8929048B
    :prikazuje: REQ-SW-265, REQ-SW-271
 
-   ``class_diagram.puml``, od linije 7268.
+   ``class_diagram.puml``, od linije 7269.
 
    .. image:: slike/klase-f048c74d31fd.svg
-      :alt: Dijagram klasa: dio od linije 7268
+      :alt: Dijagram klasa: dio od linije 7269
       :loading: lazy
 
 .. arh:: REQ-SW-268: rezervni sastav jedinice
    :id: ARH-KLASE-C40B1C46
    :prikazuje: REQ-SW-268
 
-   ``class_diagram.puml``, od linije 7332.
+   ``class_diagram.puml``, od linije 7333.
 
    .. image:: slike/klase-a9d90d1be91d.svg
-      :alt: Dijagram klasa: dio od linije 7332
+      :alt: Dijagram klasa: dio od linije 7333
       :loading: lazy
 
 .. arh:: REQ-SW-270: zaglavlje stranice vojske i dijagram
    :id: ARH-KLASE-3B922559
    :prikazuje: REQ-SW-270, REQ-SW-482
 
-   ``class_diagram.puml``, od linije 7358.
+   ``class_diagram.puml``, od linije 7359.
 
    .. image:: slike/klase-812deff2c995.svg
-      :alt: Dijagram klasa: dio od linije 7358
+      :alt: Dijagram klasa: dio od linije 7359
       :loading: lazy
 
 .. arh:: REQ-SW-271: pod-kartice, stablo jedinica i bocni panel naoruzanja
    :id: ARH-KLASE-321E2AC0
    :prikazuje: REQ-SW-271
 
-   ``class_diagram.puml``, od linije 7363.
+   ``class_diagram.puml``, od linije 7364.
 
    .. image:: slike/klase-f6bb4d06a3ab.svg
-      :alt: Dijagram klasa: dio od linije 7363
+      :alt: Dijagram klasa: dio od linije 7364
       :loading: lazy
 
 .. arh:: REQ-SW-269: sledeci obracun, prilivi od kredita i odrzavanje po naoruzanju
    :id: ARH-KLASE-78B6CD58
    :prikazuje: REQ-SW-269
 
-   ``class_diagram.puml``, od linije 7410.
+   ``class_diagram.puml``, od linije 7411.
 
    .. image:: slike/klase-7b9a4f60ac68.svg
-      :alt: Dijagram klasa: dio od linije 7410
+      :alt: Dijagram klasa: dio od linije 7411
       :loading: lazy
 
 .. arh:: REQ-SW-287..292: tenderi drzave
    :id: ARH-KLASE-6AADEB7F
    :prikazuje: REQ-SW-287, REQ-SW-288, REQ-SW-289, REQ-SW-290, REQ-SW-291, REQ-SW-292
 
-   ``class_diagram.puml``, od linije 7448.
+   ``class_diagram.puml``, od linije 7449.
 
    .. image:: slike/klase-5a4347f6fcc4.svg
-      :alt: Dijagram klasa: dio od linije 7448
+      :alt: Dijagram klasa: dio od linije 7449
       :loading: lazy
 
 .. arh:: REQ-SW-293: tender iz modala nabavke vojske
    :id: ARH-KLASE-70BD3373
    :prikazuje: REQ-SW-293
 
-   ``class_diagram.puml``, od linije 7506.
+   ``class_diagram.puml``, od linije 7507.
 
    .. image:: slike/klase-d8dd205725cd.svg
-      :alt: Dijagram klasa: dio od linije 7506
+      :alt: Dijagram klasa: dio od linije 7507
       :loading: lazy
 
 .. arh:: REQ-SW-294: tenderi u toku u panelu nabavki vojske
    :id: ARH-KLASE-21FCBA05
    :prikazuje: REQ-SW-294
 
-   ``class_diagram.puml``, od linije 7517.
+   ``class_diagram.puml``, od linije 7518.
 
    .. image:: slike/klase-f367309b9211.svg
-      :alt: Dijagram klasa: dio od linije 7517
+      :alt: Dijagram klasa: dio od linije 7518
       :loading: lazy
 
 .. arh:: REQ-SW-295: zakljucen tender je ugovor i raspored odmah
    :id: ARH-KLASE-BE9B6F09
    :prikazuje: REQ-SW-295
 
-   ``class_diagram.puml``, od linije 7524.
+   ``class_diagram.puml``, od linije 7525.
 
    .. image:: slike/klase-c9a499adb35a.svg
-      :alt: Dijagram klasa: dio od linije 7524
+      :alt: Dijagram klasa: dio od linije 7525
       :loading: lazy
 
 .. arh:: REQ-SW-296: minimalni borbeni poeni po jedinici
    :id: ARH-KLASE-D2EC52F6
    :prikazuje: REQ-SW-296
 
-   ``class_diagram.puml``, od linije 7537.
+   ``class_diagram.puml``, od linije 7538.
 
    .. image:: slike/klase-fbe033e6bb47.svg
-      :alt: Dijagram klasa: dio od linije 7537
+      :alt: Dijagram klasa: dio od linije 7538
       :loading: lazy
 
 .. arh:: REQ-SW-297: ugovor sa razvojem potpisan odmah
    :id: ARH-KLASE-DD6AD8FD
    :prikazuje: REQ-SW-297
 
-   ``class_diagram.puml``, od linije 7540.
+   ``class_diagram.puml``, od linije 7541.
 
    .. image:: slike/klase-51cc5cf2adbb.svg
-      :alt: Dijagram klasa: dio od linije 7540
+      :alt: Dijagram klasa: dio od linije 7541
       :loading: lazy
 
 .. arh:: REQ-SW-298: nabavka preko tendera kao obicna nabavka
    :id: ARH-KLASE-20C5C1A6
    :prikazuje: REQ-SW-298
 
-   ``class_diagram.puml``, od linije 7553.
+   ``class_diagram.puml``, od linije 7554.
 
    .. image:: slike/klase-da57f79a871a.svg
-      :alt: Dijagram klasa: dio od linije 7553
+      :alt: Dijagram klasa: dio od linije 7554
       :loading: lazy
 
 .. arh:: REQ-SW-299: Rezerva i rezervni sastav ne ucestvuju u bitci
    :id: ARH-KLASE-FB0C8606
    :prikazuje: REQ-SW-299
 
-   ``class_diagram.puml``, od linije 7560.
+   ``class_diagram.puml``, od linije 7561.
 
    .. image:: slike/klase-b5bc672835f8.svg
-      :alt: Dijagram klasa: dio od linije 7560
+      :alt: Dijagram klasa: dio od linije 7561
       :loading: lazy
 
 .. arh:: REQ-SW-300: ponude na tenderu iste kao direktna narudzbina
    :id: ARH-KLASE-12D516E9
    :prikazuje: REQ-SW-300
 
-   ``class_diagram.puml``, od linije 7572.
+   ``class_diagram.puml``, od linije 7573.
 
    .. image:: slike/klase-661ddef021a9.svg
-      :alt: Dijagram klasa: dio od linije 7572
+      :alt: Dijagram klasa: dio od linije 7573
       :loading: lazy

@@ -151,11 +151,11 @@ Dijagram toka · 1. dio od 14
 
 .. arh:: Statistika kroz vreme (REQ-003/007, REQ-SW-120..121)
    :id: ARH-TOK-A7EA7547
-   :prikazuje: REQ-003, REQ-007, REQ-SW-120, REQ-SW-213
+   :prikazuje: REQ-003, REQ-007, REQ-SW-120, REQ-SW-213, REQ-SW-1508
 
    ``runtime_diagram.puml``, od linije 1399.
 
-   .. image:: slike/tok-e95e17e89733.svg
+   .. image:: slike/tok-2c78604cd366.svg
       :alt: Dijagram toka: dio od linije 1399
       :loading: lazy
 

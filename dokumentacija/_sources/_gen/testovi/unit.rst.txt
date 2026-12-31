@@ -2214,12 +2214,14 @@ Pravila i funkcije bez baze i bez ekrana.
 .. test:: stateTurnIncome
    :id: TEST-stateTurnIncome
    :nivo: unit
+   :provjerava: REQ-SW-1508
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/unit/stateTurnIncome.test.js>`__
 
    - bruto prihod poteza je teritorija + porez gradova + profit fabrika
    - doprinos clanice konfederaciji je procenat njenog stvarnog bruto prihoda
    - clanica bez prihoda i nulti procenat ne stvaraju doprinos
+   - BDP konfederacije je zbir cijelih BDP-ova clanica, bez obzira na doprinos
 
 .. test:: statisticsAxisUi
    :id: TEST-statisticsAxisUi

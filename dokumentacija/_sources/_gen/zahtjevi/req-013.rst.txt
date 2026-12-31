@@ -580,9 +580,9 @@ Softverski zahtjevi
    :id: REQ-SW-1431
    :status: In Review
    :refines: REQ-013
-   :pominje: REQ-SW-1302, REQ-SW-1336, REQ-SW-1339, REQ-SW-1374, REQ-SW-1502, REQ-SW-1462
+   :pominje: REQ-SW-1302, REQ-SW-1336, REQ-SW-1339, REQ-SW-1374, REQ-SW-1509, REQ-SW-1502, REQ-SW-1462
 
-   Issue #1018. Dopuna REQ-SW-1302, REQ-SW-1336, REQ-SW-1339 i REQ-SW-1374. Pregled ima tri ploče i ništa van njih. „Koga imam“ pokazuje broj jedinica i ljudi, koliko je ljudi u aktivnom, a koliko u rezervnom sastavu (zajedno su uvijek ukupno ljudstvo) i broj jedinica i ljudi po vrsti: pješadijske, motorizovane, mehanizovane, oklopne, artiljerijske, PVO, avijacija, helikopterske i specijalne. Vrste kojih nema stoje u jednom redu. „Šta mi fali“ za svaku kategoriju sa manjkom pokazuje samo „Ima“ (cijela vojska sa Rezervom), „Treba“ (po formaciji) i „Stvarno fali“, uz traku popunjenosti i jedno dugme. Dok Rezerva ima komade koje odmah može dati, dugme je „Popuni iz Rezerve“ i popunjava samo tu kategoriju; oprema u prevozu i jedinice koje mijenjaju sastav se ne računaju. Poslije toga je „Naruči N“, a kada je sve naručeno, dugmeta nema. „Stvarno fali“ je isti broj kao u Naoružanju i Nabavci. Najveći manjak je napisan uz naslov, a kategorije bez manjka i one koje jedinice ne traže stoje u po jednom redu. „Koliko vrijedi i košta“ pokazuje borbene poene, odnos KoV prema RV i PVO i trošak po potezu. Klik na trošak otvara od čega se sastoji i spremnost sa pravilima održavanja. Broj jedinica ispod 70% popune stoji u dnu svoje ploče samo kada postoji i otvara Raspored → Spisak poredan od najslabije jedinice. Pohabana i zastarjela oprema je u dnu ploče „Šta mi fali“ (REQ-SW-1502). Klik na zaglavlje kolone Spiska reda jedinice, drugi klik okreće redoslijed, a treći vraća formacije; Spisak ima i kolone Komada i Poeni. Poeni i udio po kategoriji su na trećoj ploči (REQ-SW-1462), a ugovori na kartici Nabavke.
+   Issue #1018. Dopuna REQ-SW-1302, REQ-SW-1336, REQ-SW-1339 i REQ-SW-1374. Pregled ima tri ploče i ništa van njih. „Koga imam“ pokazuje broj jedinica i ljudi, koliko je ljudi u aktivnom, a koliko u rezervnom sastavu (zajedno su uvijek ukupno ljudstvo) i broj jedinica i ljudi po vrsti: pješadijske, motorizovane, mehanizovane, oklopne, artiljerijske, PVO, avijacija, helikopterske i specijalne. Vrste kojih nema stoje u jednom redu. „Šta mi fali“ za svaku kategoriju sa manjkom pokazuje samo „Ima“ (cijela vojska sa Rezervom), „Treba“ (po formaciji) i „Stvarno fali“, uz traku popunjenosti i jedno dugme. Dok Rezerva ima komade koje odmah može dati, dugme je „Popuni iz Rezerve“ i popunjava samo tu kategoriju; oprema u prevozu i jedinice koje mijenjaju sastav se ne računaju. Poslije toga je „Naruči N“, a kada je sve naručeno, dugmeta nema. „Stvarno fali“ je isti broj kao u Naoružanju i Nabavci. Najveći manjak je napisan uz naslov. Kategorije bez manjka su u istoj tabeli, sa viškom na traci (REQ-SW-1509). „Koliko vrijedi i košta“ pokazuje borbene poene, odnos KoV prema RV i PVO i trošak po potezu. Klik na trošak otvara od čega se sastoji i spremnost sa pravilima održavanja. Broj jedinica ispod 70% popune stoji u dnu svoje ploče samo kada postoji i otvara Raspored → Spisak poredan od najslabije jedinice. Pohabana i zastarjela oprema je u dnu ploče „Šta mi fali“ (REQ-SW-1502). Klik na zaglavlje kolone Spiska reda jedinice, drugi klik okreće redoslijed, a treći vraća formacije; Spisak ima i kolone Komada i Poeni. Poeni i udio po kategoriji su na trećoj ploči (REQ-SW-1462), a ugovori na kartici Nabavke.
 
 .. sreq:: Karta vojske pokazuje stvarni prostor brigada, divizija ili armija
    :id: REQ-SW-1432
@@ -662,14 +662,38 @@ Softverski zahtjevi
    :id: REQ-SW-1502
    :status: In Review
    :refines: REQ-013
-   :pominje: REQ-SW-1431, REQ-SW-1500
+   :pominje: REQ-SW-1431, REQ-SW-1500, REQ-SW-1506
 
-   Issue #1131. Dopuna REQ-SW-1431 i REQ-SW-1500. Ploča „Šta mi fali“ na Pregledu vojske u dnu ima dio „Pohabano i zastarjelo“: koliko je komada za obnovu i koliko od toga može samo u zamjenu, pa po kategoriji traku, procenat i broj komada. Računa se cijela vojska sa Rezervom, istim računom kao u Naoružanju. Prva je kategorija sa najvećim procentom, a kategorije bez opreme za obnovu se ne navode. Crveni dio trake je ono što se više ne može modernizovati. Koliko je pohabano, a koliko zastarjelo piše u oblačiću reda. Vojska kojoj je sva oprema u redu ima jednu rečenicu o tome, a vojska bez opreme nema ovaj dio. „Pokaži za obnovu“ otvara Naoružanje samo sa opremom za obnovu, a klik na kategoriju samo opremu za obnovu iz te kategorije.
+   Issue #1131. Dopuna REQ-SW-1431 i REQ-SW-1500. Ploča „Šta mi fali“ na Pregledu vojske u dnu ima dio „Stanje naoružanja“: koliko je komada za obnovu i koliko od toga može samo u zamjenu, pa tabelu po kategoriji (REQ-SW-1506). Računa se cijela vojska sa Rezervom, istim računom kao u Naoružanju. Vojska kojoj je sva oprema u redu ima jednu rečenicu o tome, a vojska bez opreme nema ovaj dio. „Pokaži za obnovu“ otvara Naoružanje samo sa opremom za obnovu, a klik na kategoriju samo opremu za obnovu iz te kategorije.
 
 .. sreq:: Naoružanje vojske bez sklopljenih odjeljaka
    :id: REQ-SW-1503
    :status: In Review
    :refines: REQ-013
-   :pominje: REQ-SW-1435, REQ-SW-1500, REQ-SW-1502, REQ-SW-467, REQ-SW-489, REQ-SW-1462
+   :pominje: REQ-SW-1435, REQ-SW-1500, REQ-SW-1502, REQ-SW-467, REQ-SW-489, REQ-SW-1462, REQ-SW-1507
 
-   Issue #1132. Dopuna REQ-SW-1435, REQ-SW-1500 i REQ-SW-1502. Kartica Naoružanje nema sklopljene odjeljke „Formacija, popuna i ljudstvo“, „Zastarjelo i pohabano po kategoriji“ i „Poeni, udjeli i broj tipova po kategoriji“. Njihov sadržaj je tamo gdje se koristi. Tabela kategorija ima kolonu „Za obnovu“ za svaki izbor (jedinica, grupa, Rezerva ili cijela vojska): procenat, broj komada i crveno koliko od toga može samo u zamjenu. Koliko je pohabano, a koliko zastarjelo piše u oblačiću. Klik na polje pokazuje u spisku samo opremu za obnovu iz te kategorije, u zbirnom redu iz svih, a drugi klik vraća cijeli spisak. Broje se pojedinačne serije, pa prosječno stanje objedinjenog reda ne krije pohabani dio. Popuna je u redu činjenica ispod naziva: za grupu i cijelu vojsku sa brojem nepopunjenih jedinica, a za jedinicu sa oznakom da je automatska. Uz vrstu jedinice piše i njen tip. Broj ljudi jedinice (REQ-SW-467) mijenja se u Rasporedu, u istom dijelu sa popunom, elitnošću i automatskom popunom. „Uzmi od manje elitnih“ je u meniju „Još“, a „Presortiraj po elitnosti“ među radnjama cijele vojske (REQ-SW-489). Poeni i udio po kategoriji su na Pregledu (REQ-SW-1462). Tabela kategorija staje u ploču i na ekranu širine 1366 px, i sa uvećanim slovima.
+   Issue #1132. Dopuna REQ-SW-1435, REQ-SW-1500 i REQ-SW-1502. Kartica Naoružanje nema sklopljene odjeljke „Formacija, popuna i ljudstvo“, „Zastarjelo i pohabano po kategoriji“ i „Poeni, udjeli i broj tipova po kategoriji“. Njihov sadržaj je tamo gdje se koristi. Tabela kategorija ima kolonu „Za obnovu“ za svaki izbor (jedinica, grupa, Rezerva ili cijela vojska): procenat, broj komada i crveno koliko od toga može samo u zamjenu. Koliko je pohabano, a koliko zastarjelo piše u oblačiću. Klik na polje pokazuje u spisku samo opremu za obnovu iz te kategorije, u zbirnom redu iz svih, a drugi klik vraća cijeli spisak. Broje se pojedinačne serije, pa prosječno stanje objedinjenog reda ne krije pohabani dio. Popuna je u redu činjenica ispod naziva: za grupu i cijelu vojsku sa brojem nepopunjenih jedinica, a za jedinicu sa oznakom da je automatska. Uz vrstu jedinice piše i njen tip. Broj ljudi jedinice (REQ-SW-467) mijenja se u Rasporedu, u istom dijelu sa popunom, elitnošću i automatskom popunom. „Uzmi od manje elitnih“ je u meniju „Još“, a „Presortiraj po elitnosti“ među radnjama cijele vojske (REQ-SW-489). Poeni i udio po kategoriji su na Pregledu (REQ-SW-1462) i u koloni „Poeni“ (REQ-SW-1507). Tabela kategorija staje u ploču i na ekranu širine 1366 px, i sa uvećanim slovima.
+
+.. sreq:: Stanje naoružanja po kategoriji u jednoj tabeli bez skrola
+   :id: REQ-SW-1506
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1502
+
+   Issue #1136. Dopuna REQ-SW-1502. Dio „Stanje naoružanja“ na Pregledu vojske je tabela sa jednim redom za svaku kategoriju koju vojska ima, i za onu kojoj je sve u redu. Svaki red ima traku i pet kolona sa procentom i brojem komada: u redu, pohabano, zastarjelo, za modernizaciju i za zamjenu. U redu, za modernizaciju i za zamjenu zajedno daju 100% i dijelovi su trake. Pohabano (stanje ispod 70%) i zastarjelo (najmanje 20 godina bez modernizacije) su razlog obnove i mogu se preklopiti. Za modernizaciju je oprema za obnovu koju modernizacija još popravlja, a za zamjenu ona kojoj više ne pomaže. Prva je kategorija sa najvećim procentom za obnovu. Ploča „Šta mi fali“ na 1920 × 1080 nema skrol ni kad manjak ima svih sedam kategorija, i sa uvećanim slovima; zato su redovi manjka niži kad ih je više od četiri.
+
+.. sreq:: Poeni po kategoriji na kartici Naoružanje
+   :id: REQ-SW-1507
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1435, REQ-SW-1503, REQ-SW-1462
+
+   Issue #1137. Dopuna REQ-SW-1435 i REQ-SW-1503. Tabela kategorija na kartici Naoružanje ima kolonu „Poeni“: zbir borbenih poena kategorije i njen udio u poenima izabranog čvora, za jedinicu, grupu, Rezervu i cijelu vojsku. Udio manji od 1% piše se kao „<1%“. Zbirni red ima ukupne poene. Za cijelu vojsku se broji i Rezerva, kao u tabeli „Snaga po naoružanju“ na Pregledu (REQ-SW-1462), a zbirni red tada nosi oznaku „sa Rezervom“, jer „Poeni“ u zaglavlju Rezervu ne broje. Tabela i dalje staje u ploču na širini 1366 px.
+
+.. sreq:: Višak naoružanja na traci popune u Pregledu vojske
+   :id: REQ-SW-1509
+   :status: In Review
+   :refines: REQ-013
+   :pominje: REQ-SW-1431
+
+   Issue #1139. Dopuna REQ-SW-1431. Tabela ploče „Šta mi fali“ ima red za svaku kategoriju koju vojska ima ili je jedinice traže, pa nema više reda „Bez manjka“. Prvo idu kategorije sa manjkom, od najvećeg stvarnog manjka. Skala trake je ista u svim redovima: crta je količina koju jedinice traže. Lijevo od crte su popunjeno, dio koji čeka u Rezervi, naručeno i crveno ono što stvarno fali. Desno od crte je višak, sa brojem komada iznad trake. Traka pokazuje višak do polovine potrebnog, a veći je presječen i čita se iz broja. Višak = ima - treba + manjak koji Rezerva ne pokriva, dakle ono što ostaje kad se jedinice popune iz Rezerve. Ispod naziva piše da li je u Rezervi ili u jedinicama iznad njihove formacije, a brojevi po mjestu samo kad je na oba. Kategorija koju jedinice ne traže, a vojska je ima, cijela je višak. Red „Jedinice ne traže“ ostaje za kategorije kojih vojska nema. Vojska bez jedinica nema ovu tabelu.

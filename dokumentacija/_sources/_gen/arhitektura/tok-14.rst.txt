@@ -5,48 +5,48 @@ Dijagram toka · 14. dio od 14
    :id: ARH-TOK-EE903B21
    :prikazuje: REQ-SW-1497
 
-   ``runtime_diagram.puml``, od linije 9149.
+   ``runtime_diagram.puml``, od linije 9151.
 
    .. image:: slike/tok-841f9fb39075.svg
-      :alt: Dijagram toka: dio od linije 9149
+      :alt: Dijagram toka: dio od linije 9151
       :loading: lazy
 
 .. arh:: Republika prati preporuku KF koliko želi i može (#1120, REQ-SW-1498)
    :id: ARH-TOK-66F2C592
    :prikazuje: REQ-SW-1498
 
-   ``runtime_diagram.puml``, od linije 9167.
+   ``runtime_diagram.puml``, od linije 9169.
 
    .. image:: slike/tok-39f3e242797f.svg
-      :alt: Dijagram toka: dio od linije 9167
+      :alt: Dijagram toka: dio od linije 9169
       :loading: lazy
 
 .. arh:: REQ-SW-1500: zastarjelo i pohabano naoružanje
    :id: ARH-TOK-94E2E9E3
    :prikazuje: REQ-SW-1500
 
-   ``runtime_diagram.puml``, od linije 9193.
+   ``runtime_diagram.puml``, od linije 9195.
 
    .. image:: slike/tok-7c5bd82c9fda.svg
-      :alt: Dijagram toka: dio od linije 9193
+      :alt: Dijagram toka: dio od linije 9195
       :loading: lazy
 
 .. arh:: REQ-SW-1501: kontraponuda na zahtjev republike
    :id: ARH-TOK-E3A2787F
    :prikazuje: REQ-SW-1501
 
-   ``runtime_diagram.puml``, od linije 9204.
+   ``runtime_diagram.puml``, od linije 9206.
 
    .. image:: slike/tok-7c6fe69070fb.svg
-      :alt: Dijagram toka: dio od linije 9204
+      :alt: Dijagram toka: dio od linije 9206
       :loading: lazy
 
 .. arh:: REQ-SW-1505: članice u granici smjernica KF za univerzitete
    :id: ARH-TOK-EB2FAA62
    :prikazuje: REQ-SW-1505
 
-   ``runtime_diagram.puml``, od linije 9216.
+   ``runtime_diagram.puml``, od linije 9218.
 
    .. image:: slike/tok-84cf2e3b7e7a.svg
-      :alt: Dijagram toka: dio od linije 9216
+      :alt: Dijagram toka: dio od linije 9218
       :loading: lazy

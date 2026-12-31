@@ -555,6 +555,16 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
    - vanredni predlog igrača koristi isti zahtjev, blokira duplikate i čeka četiri poteza
    - AI prvo traži ustupke i čeka odgovor prije otcjepljenja
 
+.. test:: confederationGdp1138
+   :id: TEST-confederationGdp1138
+   :nivo: integration
+   :provjerava: REQ-SW-1508
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationGdp1138.test.js>`__
+
+   - BDP konfederacije je isti u zapisu države, obrazovanju, statistici i profilu
+   - raniji potezi: BDP konfederacije se upisuje samo kad se članstvo poklapa
+
 .. test:: confederationJoinKinship
    :id: TEST-confederationJoinKinship
    :nivo: integration

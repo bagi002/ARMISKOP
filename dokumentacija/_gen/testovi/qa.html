@@ -6,7 +6,7 @@
 <link rel="index" title="Индекс" href="../../genindex.html"><link rel="search" title="Претрага" href="../../search.html"><link rel="next" title="Sljedivost" href="../../sljedivost.html"><link rel="prev" title="Integracioni testovi" href="integration.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>QA testovi - ARMISKOP 2.28.0</title>
+        <title>QA testovi - ARMISKOP 2.29.0</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
@@ -169,7 +169,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">ARMISKOP 2.28.0</div></a>
+      <a href="../../index.html"><div class="brand">ARMISKOP 2.29.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -190,7 +190,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
   
-  <span class="sidebar-brand-text">ARMISKOP 2.28.0</span>
+  <span class="sidebar-brand-text">ARMISKOP 2.29.0</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
   <input class="sidebar-search" placeholder="Pretraga" name="q" aria-label="Pretraga">
@@ -357,7 +357,7 @@
           <section id="qa-testovi">
 <h1>QA testovi<a class="headerlink" href="#qa-testovi" title="Link to this heading">¶</a></h1>
 <p>Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.</p>
-<div class="need_container docutils container" id="SNCB-285dcfc1">
+<div class="need_container docutils container" id="SNCB-7742c52f">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-actionToastUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -384,7 +384,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-221ca6a3">
+<div class="need_container docutils container" id="SNCB-64ddada9">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-armyAirTerritory1118">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -416,7 +416,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-7cc9427e">
+<div class="need_container docutils container" id="SNCB-1df2591e">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-armyBrief1018">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -427,7 +427,7 @@
 <tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
 <div class="line"><span><span><div class="line"><span class="needs_nivo"><span class="needs_label">nivo: </span><span class="needs_data">qa</span></span></div>
 </span></span></div>
-<div class="line"><span><div class="line">Provjerava: <span class="provjerava"><span><a class="reference internal" href="../zahtjevi/req-013.html#REQ-SW-1431" title="TEST-armyBrief1018">REQ-SW-1431</a>, <a class="reference internal" href="../zahtjevi/req-013.html#REQ-SW-1502" title="TEST-armyBrief1018">REQ-SW-1502</a></span></span></div>
+<div class="line"><span><div class="line">Provjerava: <span class="provjerava"><span><a class="reference internal" href="../zahtjevi/req-013.html#REQ-SW-1431" title="TEST-armyBrief1018">REQ-SW-1431</a>, <a class="reference internal" href="../zahtjevi/req-013.html#REQ-SW-1502" title="TEST-armyBrief1018">REQ-SW-1502</a>, <a class="reference internal" href="../zahtjevi/req-013.html#REQ-SW-1506" title="TEST-armyBrief1018">REQ-SW-1506</a>, <a class="reference internal" href="../zahtjevi/req-013.html#REQ-SW-1509" title="TEST-armyBrief1018">REQ-SW-1509</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -436,9 +436,11 @@
 <ul class="simple">
 <li><p>aktivni i rezervni sastav zajedno su ukupno ljudstvo, a vrste ukupan broj jedinica</p></li>
 <li><p>stvarno fali je isti broj kao u Naoružanju i Nabavci, najveći prvi</p></li>
+<li><p>višak je ono što ostane poslije popune iz Rezerve i vidi se na traci sa brojem</p></li>
+<li><p>do crte su popunjeno, Rezerva, naručeno i manjak, a predug višak je presječen</p></li>
 <li><p>popuna se nudi samo za ono što se odmah može prebaciti</p></li>
 <li><p>tri ploče, jedno dugme po kategoriji, a trošak otvara razradu i spremnost</p></li>
-<li><p>pohabana oprema: ukupno, pa po kategoriji traka, procenat i komadi, najgora prva</p></li>
+<li><p>stanje naoružanja: ukupno, pa po kategoriji procenat i komadi za svako stanje, najgora prva</p></li>
 <li><p>ispravna oprema ima jednu rečenicu, a vojska bez opreme nema ništa o stanju</p></li>
 <li><p>snaga po naoružanju: poeni i procenat svih sedam kategorija, zbir kao odnos vidova (#1081)</p></li>
 <li><p>prazna i popunjena vojska nemaju tabelu manjka</p></li>
@@ -449,7 +451,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-791f6cc0">
+<div class="need_container docutils container" id="SNCB-89522f8f">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-armyCategoryCoverage">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -479,7 +481,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-244380fe">
+<div class="need_container docutils container" id="SNCB-0192e2dc">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-armyFormationsDesk863">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -508,7 +510,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-914805f2">
+<div class="need_container docutils container" id="SNCB-ee6a6263">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-armyFormationsUi863">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -543,7 +545,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-3dbd9a26">
+<div class="need_container docutils container" id="SNCB-969eced1">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-armyNodeCategoryHoverUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -568,7 +570,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-0b727d4b">
+<div class="need_container docutils container" id="SNCB-f0a1d4a9">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-armyNodeReserveTransferUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -594,7 +596,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-ab6a535f">
+<div class="need_container docutils container" id="SNCB-169bdd33">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-armyRegistryDesk">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -630,7 +632,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-78a7de3a">
+<div class="need_container docutils container" id="SNCB-b3eadd50">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-armyScreensRender">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -657,7 +659,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-52cce182">
+<div class="need_container docutils container" id="SNCB-c6986e28">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-armySelectionActions1088">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -685,7 +687,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-8707d6ec">
+<div class="need_container docutils container" id="SNCB-2fb5408c">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-armyStructureUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -712,7 +714,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-65215203">
+<div class="need_container docutils container" id="SNCB-81a05e0e">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-armyTabsDesk951">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -741,7 +743,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-239497e6">
+<div class="need_container docutils container" id="SNCB-18812a50">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-armyTaskPanel1019">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -773,7 +775,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-ad5b47de">
+<div class="need_container docutils container" id="SNCB-8c7aa2d6">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-armyTerminologyUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -799,7 +801,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-2af3251d">
+<div class="need_container docutils container" id="SNCB-47b26186">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-armyTerritory1020">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -835,7 +837,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-fe07eff6">
+<div class="need_container docutils container" id="SNCB-92225376">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-armyTreeDesk951">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -865,7 +867,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-896824a6">
+<div class="need_container docutils container" id="SNCB-a5a2b2d2">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-armyUpgradePreview1023">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -891,7 +893,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-f31b15ef">
+<div class="need_container docutils container" id="SNCB-b1ae0099">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-armyWeaponBrief1023">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -902,7 +904,7 @@
 <tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
 <div class="line"><span><span><div class="line"><span class="needs_nivo"><span class="needs_label">nivo: </span><span class="needs_data">qa</span></span></div>
 </span></span></div>
-<div class="line"><span><div class="line">Provjerava: <span class="provjerava"><span><a class="reference internal" href="../zahtjevi/req-013.html#REQ-SW-1435" title="TEST-armyWeaponBrief1023">REQ-SW-1435</a></span></span></div>
+<div class="line"><span><div class="line">Provjerava: <span class="provjerava"><span><a class="reference internal" href="../zahtjevi/req-013.html#REQ-SW-1435" title="TEST-armyWeaponBrief1023">REQ-SW-1435</a>, <a class="reference internal" href="../zahtjevi/req-013.html#REQ-SW-1507" title="TEST-armyWeaponBrief1023">REQ-SW-1507</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -917,13 +919,14 @@
 <li><p>zamjena jačim prvo pokaže poene i traži potvrdu</p></li>
 <li><p>popuna i izbor kategorije rade iz istog reda, a glavna radnja je jedna</p></li>
 <li><p>najslabije jedinice su prve, bez propisane popune na kraju, a pretraga i dalje važi</p></li>
+<li><p>poeni po kategoriji: zbir i udio u jedinici, grupi i cijeloj vojsci sa Rezervom</p></li>
 </ul>
 </td>
 </tr>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-ee822eff">
+<div class="need_container docutils container" id="SNCB-e24dcd3e">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-battleMap918">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -951,7 +954,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-bc4196d4">
+<div class="need_container docutils container" id="SNCB-b066b005">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-battleRoomUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -980,7 +983,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-c4cbf322">
+<div class="need_container docutils container" id="SNCB-402180a6">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-battleWorkspaceUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1005,7 +1008,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-86b5dbd1">
+<div class="need_container docutils container" id="SNCB-93b84f13">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-candidateFilterUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1031,7 +1034,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-60f826c0">
+<div class="need_container docutils container" id="SNCB-52752db9">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-cashHistory914">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1060,7 +1063,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-8a5834d5">
+<div class="need_container docutils container" id="SNCB-9558f985">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-chronicleArchiveFilters">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1087,7 +1090,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-2959b3d2">
+<div class="need_container docutils container" id="SNCB-aedfa74e">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-chronicleDeskWorkflow">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1115,7 +1118,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-62cde4e2">
+<div class="need_container docutils container" id="SNCB-f851679d">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-chronicleReader907">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1144,7 +1147,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-e2b70ddd">
+<div class="need_container docutils container" id="SNCB-a057ed66">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-cityFactoryUnemploymentUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1171,7 +1174,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-dbfe3b67">
+<div class="need_container docutils container" id="SNCB-6f942a4e">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-cityRegistryAccess">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1197,7 +1200,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-7dfc109c">
+<div class="need_container docutils container" id="SNCB-bb6ba6e4">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-cityScreenUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1231,7 +1234,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-db3e534b">
+<div class="need_container docutils container" id="SNCB-72813275">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-compactHudUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1264,7 +1267,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-69fd661d">
+<div class="need_container docutils container" id="SNCB-285884e6">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-companiesDesk865">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1294,7 +1297,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-63b0a28c">
+<div class="need_container docutils container" id="SNCB-d03843c6">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-companyDevelopment1115">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1321,7 +1324,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-dc927f2a">
+<div class="need_container docutils container" id="SNCB-70306181">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-companyScreenUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1352,7 +1355,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-bf7f4b25">
+<div class="need_container docutils container" id="SNCB-0c7aabd0">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-confederationBudgetDesk1093">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1379,7 +1382,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-90d64317">
+<div class="need_container docutils container" id="SNCB-ba460081">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-confederationDeskWorkflow">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1408,7 +1411,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-f0c21690">
+<div class="need_container docutils container" id="SNCB-bd8274d1">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-confederationDissolutionUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1434,7 +1437,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-f6489d79">
+<div class="need_container docutils container" id="SNCB-2af580ad">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-confederationRightsAnswer">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1463,7 +1466,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-5d1b348f">
+<div class="need_container docutils container" id="SNCB-93c5503a">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-confederationStanceView">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1490,7 +1493,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-ff6a18d4">
+<div class="need_container docutils container" id="SNCB-db3d5417">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-confederationTakeoverPanelUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1518,7 +1521,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-49212da3">
+<div class="need_container docutils container" id="SNCB-54d870c2">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-confederationTakesMinister975">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1546,7 +1549,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-65f177cc">
+<div class="need_container docutils container" id="SNCB-60ea7dde">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-confederationTerritoryDisplay">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1572,7 +1575,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-de917b20">
+<div class="need_container docutils container" id="SNCB-89a81c6b">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-currentMinisterCompare1094">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1598,7 +1601,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-d7d43cdf">
+<div class="need_container docutils container" id="SNCB-12b218e5">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-dataMotion903">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1628,7 +1631,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-a269f008">
+<div class="need_container docutils container" id="SNCB-f7c75516">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-decisionDossierOutcomes">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1654,7 +1657,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-df5ea69a">
+<div class="need_container docutils container" id="SNCB-5a7103f6">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-defenseArmyBudgetsDesk">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1683,7 +1686,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-36a87d0c">
+<div class="need_container docutils container" id="SNCB-587445d6">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-defenseMandateEditor">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1709,7 +1712,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-98e76eeb">
+<div class="need_container docutils container" id="SNCB-4aaf908e">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-defenseOverview888">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1738,7 +1741,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-54aff159">
+<div class="need_container docutils container" id="SNCB-5b110f39">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-deltaColorSemantics874">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1749,21 +1752,22 @@
 <tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
 <div class="line"><span><span><div class="line"><span class="needs_nivo"><span class="needs_label">nivo: </span><span class="needs_data">qa</span></span></div>
 </span></span></div>
-<div class="line"><span></span></div>
+<div class="line"><span><div class="line">Provjerava: <span class="provjerava"><span><a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-1508" title="TEST-deltaColorSemantics874">REQ-SW-1508</a></span></span></div>
+</span></div>
 </div>
 </td>
 </tr>
 <tr class="need content row-odd"><td class="need content" colspan="1"><p><a class="reference external" href="https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/deltaColorSemantics874.test.js">Izvor</a></p>
 <ul class="simple">
 <li><p>PaperFront boji pad nezaposlenosti i ratova zeleno, a rast crveno (#874)</p></li>
-<li><p>buildStateTrends prikazuje „bez promjene“ kad se razlika zaokruži na 0 EUR (#874)</p></li>
+<li><p>buildStateTrends prikazuje „bez promjene“ kad se razlika zaokruži na 0,00 EUR (#874, REQ-SW-1508)</p></li>
 </ul>
 </td>
 </tr>
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-641e4f3c">
+<div class="need_container docutils container" id="SNCB-38944d68">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-demandCounter1125">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1792,7 +1796,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-2fbd5af5">
+<div class="need_container docutils container" id="SNCB-4ee295c5">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-demandRulesUi899">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1820,7 +1824,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-27813a94">
+<div class="need_container docutils container" id="SNCB-6e9fe603">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-destructiveConfirmUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1847,7 +1851,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-609ba0bf">
+<div class="need_container docutils container" id="SNCB-03f3500f">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-diplomaticStateViewUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1873,7 +1877,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-a43ee7ab">
+<div class="need_container docutils container" id="SNCB-d821f32f">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-directiveTabsPanels">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1898,7 +1902,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-6f7be67d">
+<div class="need_container docutils container" id="SNCB-52cd588c">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-dissolutionChoicePanelUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1924,7 +1928,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-26b26ff8">
+<div class="need_container docutils container" id="SNCB-f1903ea7">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-documentLanguage">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1950,7 +1954,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-5d4cbd6b">
+<div class="need_container docutils container" id="SNCB-8978f3d8">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-dutiesByTurn1014">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -1977,7 +1981,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-911e253d">
+<div class="need_container docutils container" id="SNCB-ba28d961">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-dutyDocument1015">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2004,7 +2008,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-35254f52">
+<div class="need_container docutils container" id="SNCB-392cd362">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-economyFourTabs889">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2033,7 +2037,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-c6a32374">
+<div class="need_container docutils container" id="SNCB-5855d2fe">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-educationAtlasDirectory">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2065,7 +2069,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-32d237ff">
+<div class="need_container docutils container" id="SNCB-618eed22">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-educationKitUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2092,7 +2096,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-5266106d">
+<div class="need_container docutils container" id="SNCB-bdefe6b1">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-educationScopeDefault">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2125,7 +2129,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-0e83445a">
+<div class="need_container docutils container" id="SNCB-b94dc912">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-embassyUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2151,7 +2155,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-c71bf7cf">
+<div class="need_container docutils container" id="SNCB-9a3d2a19">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-endTurnKeyUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2177,7 +2181,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-4ca8fd39">
+<div class="need_container docutils container" id="SNCB-9361db1a">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-engineerPlacement912">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2204,7 +2208,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-94b26961">
+<div class="need_container docutils container" id="SNCB-af6205a3">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-entryDeskWorkflow">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2236,7 +2240,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-cd4a2894">
+<div class="need_container docutils container" id="SNCB-42136ffc">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-feedbackUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2263,7 +2267,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-79c34bbf">
+<div class="need_container docutils container" id="SNCB-c10dbbde">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-fixedGeography">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2293,7 +2297,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-c359bcbd">
+<div class="need_container docutils container" id="SNCB-507db514">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-focusedMapNeighborsUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2320,7 +2324,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-358cca4a">
+<div class="need_container docutils container" id="SNCB-911de35f">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-foreignStateComparison894">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2351,7 +2355,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-06719590">
+<div class="need_container docutils container" id="SNCB-9594a5cb">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-formationAirRebase504">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2382,7 +2386,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-2749b24a">
+<div class="need_container docutils container" id="SNCB-a7534f64">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-formationBorders1021">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2418,7 +2422,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-2859bd28">
+<div class="need_container docutils container" id="SNCB-d7e02a55">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-frontendDomHarness">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2443,7 +2447,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-d1b9e0c2">
+<div class="need_container docutils container" id="SNCB-f843f11a">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-gameFrameUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2479,7 +2483,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-394655fd">
+<div class="need_container docutils container" id="SNCB-db1324ed">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-gameMusic1009">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2511,7 +2515,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-23e748a9">
+<div class="need_container docutils container" id="SNCB-80d4c99e">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-gameSound900">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2542,7 +2546,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-f2a43e45">
+<div class="need_container docutils container" id="SNCB-c16b7cfd">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-governmentCabinetDesk">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2576,7 +2580,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-7f04c28c">
+<div class="need_container docutils container" id="SNCB-a4c4b5f7">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-governmentCabinetUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2606,7 +2610,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-4c9717d3">
+<div class="need_container docutils container" id="SNCB-4d89cda5">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-governmentShortage869">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2634,7 +2638,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-274b6f1e">
+<div class="need_container docutils container" id="SNCB-44819ebf">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-headquartersChanges1008">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2662,7 +2666,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-d58d717c">
+<div class="need_container docutils container" id="SNCB-75a8b2a3">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-headquartersDeskUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2689,7 +2693,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-a2388a70">
+<div class="need_container docutils container" id="SNCB-516952e3">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-headquartersLayoutUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2726,7 +2730,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-15b61bbc">
+<div class="need_container docutils container" id="SNCB-fd0a1840">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-headquartersMapTurn1108">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2753,7 +2757,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-ac0ee870">
+<div class="need_container docutils container" id="SNCB-1d3fba5a">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-hudTreasuryRefreshUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2780,7 +2784,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-191aa470">
+<div class="need_container docutils container" id="SNCB-0ca136ab">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-hudZoomUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2806,7 +2810,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-45496f63">
+<div class="need_container docutils container" id="SNCB-148f7fbe">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-investSlider920">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2837,7 +2841,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-a2ade505">
+<div class="need_container docutils container" id="SNCB-a1041f69">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-issue876MinorUiFixes">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2866,7 +2870,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-a7ff1799">
+<div class="need_container docutils container" id="SNCB-96cd267e">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-jediniStil1106">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2894,7 +2898,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-9a6f9f0d">
+<div class="need_container docutils container" id="SNCB-2d0098d2">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-jointRightsDemandsUi887">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2922,7 +2926,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-6379f31a">
+<div class="need_container docutils container" id="SNCB-f1a0514b">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-kinWarRequests">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2953,7 +2957,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-8af1fe6b">
+<div class="need_container docutils container" id="SNCB-d20d9d61">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-komandaStyleUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -2981,7 +2985,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-efaccd89">
+<div class="need_container docutils container" id="SNCB-7a156911">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-lazyRoutes925">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3009,7 +3013,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-c5e8e362">
+<div class="need_container docutils container" id="SNCB-73e9c6eb">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-libraryCatalogUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3040,7 +3044,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-caef0c93">
+<div class="need_container docutils container" id="SNCB-de95ac6e">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-libraryDialogKeyboard">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3069,7 +3073,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-8ab9d9f6">
+<div class="need_container docutils container" id="SNCB-9e86a77e">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-lobbyConnectionLoss">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3099,7 +3103,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-aae564c9">
+<div class="need_container docutils container" id="SNCB-96eb1246">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-localFontsUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3129,7 +3133,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-075e44cb">
+<div class="need_container docutils container" id="SNCB-c7268129">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-mainMenuAtlasUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3160,7 +3164,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-52e77e4c">
+<div class="need_container docutils container" id="SNCB-aa902ff5">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-mapBranchFilter1010">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3190,7 +3194,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-45673f89">
+<div class="need_container docutils container" id="SNCB-04ac8119">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-mapDeskWorkflow">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3217,7 +3221,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-3682ad4e">
+<div class="need_container docutils container" id="SNCB-ceb5e36e">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-mapEditorAtlasUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3251,7 +3255,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-032571e0">
+<div class="need_container docutils container" id="SNCB-ef1b1435">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-mapEditorCitiesUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3278,7 +3282,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-a8e9699b">
+<div class="need_container docutils container" id="SNCB-b9210710">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-mapEditorDesk882">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3306,7 +3310,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-577a8167">
+<div class="need_container docutils container" id="SNCB-7603677d">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-mapEditorExitGuard">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3338,7 +3342,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-9d6753fa">
+<div class="need_container docutils container" id="SNCB-d054a306">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-mapEditorSaveLayout">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3366,7 +3370,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-1d83a4db">
+<div class="need_container docutils container" id="SNCB-c945c676">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-mapEditorSaveSession">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3396,7 +3400,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-c4b4fb6b">
+<div class="need_container docutils container" id="SNCB-ed9255eb">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-mapEditorUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3426,7 +3430,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-8f583bac">
+<div class="need_container docutils container" id="SNCB-9a658f06">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-mapHomeView911">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3455,7 +3459,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-eef7a92e">
+<div class="need_container docutils container" id="SNCB-d1f840fb">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-mapPanelsUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3486,7 +3490,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-eb69a082">
+<div class="need_container docutils container" id="SNCB-7cba10c5">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-mapResponsibilityZoneUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3514,7 +3518,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-6f889555">
+<div class="need_container docutils container" id="SNCB-b3021769">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-mapReturnCamera">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3540,7 +3544,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-8cc2cca3">
+<div class="need_container docutils container" id="SNCB-77e8efae">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-mapScenarioGoalSchedule">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3569,7 +3573,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-9fa821d7">
+<div class="need_container docutils container" id="SNCB-e5b7ab4b">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-mapTransitionRenderer881">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3596,7 +3600,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-0e0fe0a0">
+<div class="need_container docutils container" id="SNCB-46973c53">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-mapUnitVisibility">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3620,7 +3624,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-6f29ed3c">
+<div class="need_container docutils container" id="SNCB-4e09aa10">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-marketDeskWorkflow">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3651,7 +3655,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-ccddabd1">
+<div class="need_container docutils container" id="SNCB-9232e634">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-marketOffersRegisterUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3680,7 +3684,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-4fc13844">
+<div class="need_container docutils container" id="SNCB-b77b9526">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-marketProgress919">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3709,7 +3713,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-2925d435">
+<div class="need_container docutils container" id="SNCB-84e3a51a">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-marketScreenUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3738,7 +3742,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-3cab8f96">
+<div class="need_container docutils container" id="SNCB-e1e8709b">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-marketStabUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3772,7 +3776,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-c09fcb5e">
+<div class="need_container docutils container" id="SNCB-2b4ff949">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-ministerRetirementDispatch927">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3783,7 +3787,7 @@
 <tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
 <div class="line"><span><span><div class="line"><span class="needs_nivo"><span class="needs_label">nivo: </span><span class="needs_data">qa</span></span></div>
 </span></span></div>
-<div class="line"><span><div class="line">Provjerava: <span class="provjerava"><span><a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-1368" title="TEST-ministerRetirementDispatch927">REQ-SW-1368</a></span></span></div>
+<div class="line"><span><div class="line">Provjerava: <span class="provjerava"><span><a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-1368" title="TEST-ministerRetirementDispatch927">REQ-SW-1368</a>, <a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-1510" title="TEST-ministerRetirementDispatch927">REQ-SW-1510</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -3800,7 +3804,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-55893a3d">
+<div class="need_container docutils container" id="SNCB-9b182369">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-ministerRetirementNotice">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3811,7 +3815,7 @@
 <tr class="need meta row-even"><td class="need meta"><div class="needs_meta line-block">
 <div class="line"><span><span><div class="line"><span class="needs_nivo"><span class="needs_label">nivo: </span><span class="needs_data">qa</span></span></div>
 </span></span></div>
-<div class="line"><span><div class="line">Provjerava: <span class="provjerava"><span><a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-1180" title="TEST-ministerRetirementNotice">REQ-SW-1180</a>, <a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-1181" title="TEST-ministerRetirementNotice">REQ-SW-1181</a>, <a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-1182" title="TEST-ministerRetirementNotice">REQ-SW-1182</a>, <a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-1183" title="TEST-ministerRetirementNotice">REQ-SW-1183</a></span></span></div>
+<div class="line"><span><div class="line">Provjerava: <span class="provjerava"><span><a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-1180" title="TEST-ministerRetirementNotice">REQ-SW-1180</a>, <a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-1181" title="TEST-ministerRetirementNotice">REQ-SW-1181</a>, <a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-1182" title="TEST-ministerRetirementNotice">REQ-SW-1182</a>, <a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-1183" title="TEST-ministerRetirementNotice">REQ-SW-1183</a>, <a class="reference internal" href="../zahtjevi/req-003.html#REQ-SW-1510" title="TEST-ministerRetirementNotice">REQ-SW-1510</a></span></span></div>
 </span></div>
 </div>
 </td>
@@ -3821,6 +3825,7 @@
 <li><p>izgled penzije: preostali potezi i upozorenje do 3 poteza</p></li>
 <li><p>GM partija: penzija ministra prazni funkciju i šalje depešu koja se samo pročita</p></li>
 <li><p>Samostalna igra: AI država ne dobija depešu, država igrača dobija</p></li>
+<li><p>imenovanje zatvara samo depešu tog resora te države</p></li>
 <li><p>imenovanje i kandidati nose poteze do penzije i upozorenje</p></li>
 </ul>
 </td>
@@ -3828,7 +3833,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-4a01629e">
+<div class="need_container docutils container" id="SNCB-dd1d8991">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-multiplayerStatusPolling">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3858,7 +3863,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-fec17148">
+<div class="need_container docutils container" id="SNCB-02209eb8">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-nationalityUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3886,7 +3891,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-e20e8767">
+<div class="need_container docutils container" id="SNCB-e721780c">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-negotiationDesk896">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3917,7 +3922,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-fa457635">
+<div class="need_container docutils container" id="SNCB-872c419e">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-negotiationRedesign1082">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3946,7 +3951,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-c2e9d96f">
+<div class="need_container docutils container" id="SNCB-e6385bb5">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-newGameStateChoice884">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -3977,7 +3982,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-d3a4ea50">
+<div class="need_container docutils container" id="SNCB-04a0862f">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-newGameWizardAtlasUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4010,7 +4015,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-b23aa245">
+<div class="need_container docutils container" id="SNCB-41282bdd">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-newGameWizardCreate">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4036,7 +4041,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-9c8dc1e1">
+<div class="need_container docutils container" id="SNCB-28d321bb">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-newGameWizardRequests">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4065,7 +4070,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-e0d36d99">
+<div class="need_container docutils container" id="SNCB-580d7775">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-newspaperPages880">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4096,7 +4101,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-e6380fee">
+<div class="need_container docutils container" id="SNCB-58480691">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-newspaperUnions1026">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4124,7 +4129,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-e8a1a795">
+<div class="need_container docutils container" id="SNCB-0585ce67">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-newspaperVisuals880">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4156,7 +4161,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-fe46ee40">
+<div class="need_container docutils container" id="SNCB-50713429">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-offerDossierUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4187,7 +4192,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-76b3f067">
+<div class="need_container docutils container" id="SNCB-eabaf65a">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-openDecisionsSharedRequest">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4212,7 +4217,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-4f18c300">
+<div class="need_container docutils container" id="SNCB-c2592c35">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-partyEntryUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4243,7 +4248,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-b4de462f">
+<div class="need_container docutils container" id="SNCB-085d95fd">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-pausePageLabelUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4269,7 +4274,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-328e209d">
+<div class="need_container docutils container" id="SNCB-d3e96f74">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-pauseTutorialDeskWorkflow">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4297,7 +4302,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-2f95f5d2">
+<div class="need_container docutils container" id="SNCB-d5fcc5b1">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-peaceCityDeployment1022">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4331,7 +4336,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-857d7acc">
+<div class="need_container docutils container" id="SNCB-889af781">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-peopleCityPanel913">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4358,7 +4363,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-09349b0f">
+<div class="need_container docutils container" id="SNCB-e9b6082a">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-photoPeriods1024">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4385,7 +4390,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-a275b1a6">
+<div class="need_container docutils container" id="SNCB-98c8b28b">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-plateHeight898">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4411,7 +4416,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-947f0525">
+<div class="need_container docutils container" id="SNCB-69141e0b">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-playDeskNavUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4441,7 +4446,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-a200cb61">
+<div class="need_container docutils container" id="SNCB-be455ef5">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-playerTextDiacritics">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4473,7 +4478,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-6ce86c42">
+<div class="need_container docutils container" id="SNCB-2e7792d7">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-playerTextKvacice873">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4503,7 +4508,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-042ad8a9">
+<div class="need_container docutils container" id="SNCB-eebe330b">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-polledRecord">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4533,7 +4538,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-d17400d6">
+<div class="need_container docutils container" id="SNCB-c793632b">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-procurementCalendarUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4558,7 +4563,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-1d9aca3f">
+<div class="need_container docutils container" id="SNCB-aaa215c3">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-quickSearchWorkflow891">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4585,7 +4590,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-8bf67ffe">
+<div class="need_container docutils container" id="SNCB-c77c4243">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-recommendationFulfilment1120">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4611,7 +4616,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-fa4e2866">
+<div class="need_container docutils container" id="SNCB-77ddc729">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-reducedMotionScroll">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4639,7 +4644,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-4a543a7a">
+<div class="need_container docutils container" id="SNCB-c7fb576d">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-registryRetry">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4667,7 +4672,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-88cbb4f5">
+<div class="need_container docutils container" id="SNCB-3fc87678">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-relationScale915">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4696,7 +4701,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-4eca661b">
+<div class="need_container docutils container" id="SNCB-4db3a2ec">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-relationsDossierSectionsUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4727,7 +4732,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-5b72f33b">
+<div class="need_container docutils container" id="SNCB-7036dacd">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-renderRecoveryUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4756,7 +4761,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-a8c5be41">
+<div class="need_container docutils container" id="SNCB-784d0422">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-riflePointsDisplayUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4781,7 +4786,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-4bb0d3ba">
+<div class="need_container docutils container" id="SNCB-7e9a2946">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-routeNotFoundUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4808,7 +4813,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-5259760e">
+<div class="need_container docutils container" id="SNCB-abe4e026">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-samePerkNotice1113">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4836,7 +4841,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-ce829300">
+<div class="need_container docutils container" id="SNCB-ee14cf2f">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-savedGameCompatibilityUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4866,7 +4871,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-1f40853d">
+<div class="need_container docutils container" id="SNCB-065b9664">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-savedGameLibrary922">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4895,7 +4900,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-b4ae3cca">
+<div class="need_container docutils container" id="SNCB-330c0035">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-scenarioOrder936">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4923,7 +4928,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-782bbef2">
+<div class="need_container docutils container" id="SNCB-d4dba210">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-screenHelp908">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4952,7 +4957,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-9ebd5ef4">
+<div class="need_container docutils container" id="SNCB-f32da701">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-screenMemory1007">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -4984,7 +4989,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-486c1a29">
+<div class="need_container docutils container" id="SNCB-502b39be">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-screenPreferences909">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5012,7 +5017,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-5033edf1">
+<div class="need_container docutils container" id="SNCB-1e4a19fc">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-serverTextDiacritics">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5039,7 +5044,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-e8260bab">
+<div class="need_container docutils container" id="SNCB-65d69852">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-shareBalance1012">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5071,7 +5076,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-4758595e">
+<div class="need_container docutils container" id="SNCB-406afa91">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-sharedRequests924">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5098,7 +5103,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-d760a4f5">
+<div class="need_container docutils container" id="SNCB-bfc106f4">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-simulationMapLoadingUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5123,7 +5128,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-ef125c59">
+<div class="need_container docutils container" id="SNCB-5a13fd5c">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-softRefreshUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5151,7 +5156,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-6890935d">
+<div class="need_container docutils container" id="SNCB-5743133a">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-stateDefenseDeskUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5182,7 +5187,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-52d58d5e">
+<div class="need_container docutils container" id="SNCB-2ef9c821">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-stateDeskUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5211,7 +5216,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-176c6f9d">
+<div class="need_container docutils container" id="SNCB-afd4504a">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-stateDevelopment1011">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5241,7 +5246,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-ed2c65be">
+<div class="need_container docutils container" id="SNCB-8d4acbfe">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-stateDevelopmentEvents1098">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5269,7 +5274,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-33d9682c">
+<div class="need_container docutils container" id="SNCB-07b160a7">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-stateEconomyDesk">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5296,7 +5301,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-7ded5ecf">
+<div class="need_container docutils container" id="SNCB-9fa1a7c1">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-stateFinanceWorkflow">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5326,7 +5331,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-7a3b1141">
+<div class="need_container docutils container" id="SNCB-99162129">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-stateIndicators905">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5354,7 +5359,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-d2c8caf3">
+<div class="need_container docutils container" id="SNCB-e3b6ceb0">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-stateLabelContrastUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5379,7 +5384,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-ba7eda47">
+<div class="need_container docutils container" id="SNCB-1a99b597">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-stateNameMetaUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5403,7 +5408,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-ddfd4ead">
+<div class="need_container docutils container" id="SNCB-ad77153d">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-stateSectionDetailsRender">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5434,7 +5439,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-2e13fdab">
+<div class="need_container docutils container" id="SNCB-80da76f2">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-stateShellRender">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5463,7 +5468,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-b9a7dc53">
+<div class="need_container docutils container" id="SNCB-2ebb953a">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-stateUniversityFocusUi1095">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5489,7 +5494,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-bb7febed">
+<div class="need_container docutils container" id="SNCB-c31ebdb2">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-statesRegistry897">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5518,7 +5523,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-b57be137">
+<div class="need_container docutils container" id="SNCB-71cc5127">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-statisticsChronicleAtlas">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5548,7 +5553,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-cd7c84d6">
+<div class="need_container docutils container" id="SNCB-29c7c018">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-statisticsChronicleUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5574,7 +5579,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-3276b2e1">
+<div class="need_container docutils container" id="SNCB-cfe96ef1">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-statisticsDeskWorkflow">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5599,7 +5604,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-d15fc816">
+<div class="need_container docutils container" id="SNCB-eabe1549">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-statisticsEvents921">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5627,7 +5632,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-6c4a1db3">
+<div class="need_container docutils container" id="SNCB-5fcf75b3">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-statisticsStatesAddress">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5656,7 +5661,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-bd0ea475">
+<div class="need_container docutils container" id="SNCB-ec5115f2">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-stylesConsolidation">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5687,7 +5692,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-287a69d8">
+<div class="need_container docutils container" id="SNCB-2d713eb8">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-tabPanelsUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5713,7 +5718,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-0b70ce7b">
+<div class="need_container docutils container" id="SNCB-46ddad20">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-tenderBuyerSwitchUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5742,7 +5747,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-9b38d249">
+<div class="need_container docutils container" id="SNCB-edd4b21c">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-tenderLimitsUi1100">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5771,7 +5776,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-c0ef09f4">
+<div class="need_container docutils container" id="SNCB-88991dc5">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-transitions1003">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5800,7 +5805,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-664b10da">
+<div class="need_container docutils container" id="SNCB-375682e7">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-treatyOfferAnswer">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5825,7 +5830,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-174063a7">
+<div class="need_container docutils container" id="SNCB-fe93e695">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-turnFocusUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5856,7 +5861,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-e17e42bc">
+<div class="need_container docutils container" id="SNCB-46113698">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-turnMomentUi890">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5885,7 +5890,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-08742708">
+<div class="need_container docutils container" id="SNCB-fac16aab">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-turnReloadControl">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5915,7 +5920,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-b9f89e2e">
+<div class="need_container docutils container" id="SNCB-37f834da">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-turnReplayFlow881">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5945,7 +5950,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-f7a71a5b">
+<div class="need_container docutils container" id="SNCB-36b20864">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-turnReportUi880">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -5977,7 +5982,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-e0119d27">
+<div class="need_container docutils container" id="SNCB-448bbf26">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-turnSteps904">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6005,7 +6010,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-2e9e28cf">
+<div class="need_container docutils container" id="SNCB-d9f83ca1">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-turnTransitionUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6033,7 +6038,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-7184653d">
+<div class="need_container docutils container" id="SNCB-c1fc06ff">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-uiKitButtons">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6060,7 +6065,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-db248988">
+<div class="need_container docutils container" id="SNCB-7ecc42fd">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-uiKitStatesUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6093,7 +6098,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-23c451dc">
+<div class="need_container docutils container" id="SNCB-ebf97885">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-uiMigrationAuditUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6123,7 +6128,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-6a577e7b">
+<div class="need_container docutils container" id="SNCB-0d7822cb">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-uiModulesUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6152,7 +6157,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-237bf951">
+<div class="need_container docutils container" id="SNCB-55a99fc9">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-uiTransitions902">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6179,7 +6184,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-f7e4988f">
+<div class="need_container docutils container" id="SNCB-fd3c5df0">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-uiVariantContrastUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6205,7 +6210,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-4c7089cf">
+<div class="need_container docutils container" id="SNCB-0401504e">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-unDeskWorkflow">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6236,7 +6241,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-8c10c597">
+<div class="need_container docutils container" id="SNCB-d37317f5">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-unEntryImpact895">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6264,7 +6269,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-2f52ff6e">
+<div class="need_container docutils container" id="SNCB-ea789b06">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-unMembershipExpulsion">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6294,7 +6299,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-5c574f53">
+<div class="need_container docutils container" id="SNCB-245bcb7c">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-unNavigationUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6319,7 +6324,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-96dc86d6">
+<div class="need_container docutils container" id="SNCB-86085488">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-universityDirectoryAccess">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6347,7 +6352,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-7786caee">
+<div class="need_container docutils container" id="SNCB-520c7865">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-universityGuidanceUi1133">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6374,7 +6379,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-01b9fca9">
+<div class="need_container docutils container" id="SNCB-2e8c6d45">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-warDeclaration886">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6406,7 +6411,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-b66b368b">
+<div class="need_container docutils container" id="SNCB-8497e785">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-warDeskWorkflow">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6434,7 +6439,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-b5e6a9ea">
+<div class="need_container docutils container" id="SNCB-396cec66">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-warDossier917">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6463,7 +6468,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-919bc042">
+<div class="need_container docutils container" id="SNCB-34790d68">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-warFactStrip875">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6487,7 +6492,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-fd76fc8a">
+<div class="need_container docutils container" id="SNCB-87e6ddb9">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-warScreensRender">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6515,7 +6520,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-7e3f241b">
+<div class="need_container docutils container" id="SNCB-7be51b58">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-warThreats893">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6545,7 +6550,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-2191e829">
+<div class="need_container docutils container" id="SNCB-3fd301b7">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-weaponArtVariantsUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6572,7 +6577,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-b577c773">
+<div class="need_container docutils container" id="SNCB-bc2761d5">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-weaponWear1124">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6599,7 +6604,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-d967a5ca">
+<div class="need_container docutils container" id="SNCB-11255773">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-worldDiplomacyUi">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6628,7 +6633,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-eb156e63">
+<div class="need_container docutils container" id="SNCB-e45b08af">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-worldDirectoryDesk">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6662,7 +6667,7 @@
 </tbody>
 </table>
 </div>
-<div class="need_container docutils container" id="SNCB-05015f7c">
+<div class="need_container docutils container" id="SNCB-a33f1b27">
 <table class="need needs_grid_simple needs_layout_clean needs_style_none needs_type_test docutils align-default" id="TEST-worldFactories877">
 <tbody>
 <tr class="need head row-odd"><td class="need head"><div class="needs_head line-block">
@@ -6740,7 +6745,7 @@
   </div>
 </div><script src="../../_static/jquery.js?v=5d32c60e"></script>
     <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-    <script src="../../_static/documentation_options.js?v=461362ec"></script>
+    <script src="../../_static/documentation_options.js?v=3b6830f7"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

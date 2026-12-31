@@ -33,15 +33,17 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
 .. test:: armyBrief1018
    :id: TEST-armyBrief1018
    :nivo: qa
-   :provjerava: REQ-SW-1431, REQ-SW-1502
+   :provjerava: REQ-SW-1431, REQ-SW-1509, REQ-SW-1502, REQ-SW-1506
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyBrief1018.test.js>`__
 
    - aktivni i rezervni sastav zajedno su ukupno ljudstvo, a vrste ukupan broj jedinica
    - stvarno fali je isti broj kao u Naoružanju i Nabavci, najveći prvi
+   - višak je ono što ostane poslije popune iz Rezerve i vidi se na traci sa brojem
+   - do crte su popunjeno, Rezerva, naručeno i manjak, a predug višak je presječen
    - popuna se nudi samo za ono što se odmah može prebaciti
    - tri ploče, jedno dugme po kategoriji, a trošak otvara razradu i spremnost
-   - pohabana oprema: ukupno, pa po kategoriji traka, procenat i komadi, najgora prva
+   - stanje naoružanja: ukupno, pa po kategoriji procenat i komadi za svako stanje, najgora prva
    - ispravna oprema ima jednu rečenicu, a vojska bez opreme nema ništa o stanju
    - snaga po naoružanju: poeni i procenat svih sedam kategorija, zbir kao odnos vidova (#1081)
    - prazna i popunjena vojska nemaju tabelu manjka
@@ -252,7 +254,7 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
 .. test:: armyWeaponBrief1023
    :id: TEST-armyWeaponBrief1023
    :nivo: qa
-   :provjerava: REQ-SW-1435
+   :provjerava: REQ-SW-1435, REQ-SW-1507
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyWeaponBrief1023.test.js>`__
 
@@ -264,6 +266,7 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
    - zamjena jačim prvo pokaže poene i traži potvrdu
    - popuna i izbor kategorije rade iz istog reda, a glavna radnja je jedna
    - najslabije jedinice su prve, bez propisane popune na kraju, a pretraga i dalje važi
+   - poeni po kategoriji: zbir i udio u jedinici, grupi i cijeloj vojsci sa Rezervom
 
 .. test:: battleMap918
    :id: TEST-battleMap918
@@ -619,11 +622,12 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
 .. test:: deltaColorSemantics874
    :id: TEST-deltaColorSemantics874
    :nivo: qa
+   :provjerava: REQ-SW-1508
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/deltaColorSemantics874.test.js>`__
 
    - PaperFront boji pad nezaposlenosti i ratova zeleno, a rast crveno (#874)
-   - buildStateTrends prikazuje „bez promjene“ kad se razlika zaokruži na 0 EUR (#874)
+   - buildStateTrends prikazuje „bez promjene“ kad se razlika zaokruži na 0,00 EUR (#874, REQ-SW-1508)
 
 .. test:: demandCounter1125
    :id: TEST-demandCounter1125
@@ -1533,7 +1537,7 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
 .. test:: ministerRetirementDispatch927
    :id: TEST-ministerRetirementDispatch927
    :nivo: qa
-   :provjerava: REQ-SW-1368
+   :provjerava: REQ-SW-1368, REQ-SW-1510
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/ministerRetirementDispatch927.test.js>`__
 
@@ -1545,13 +1549,14 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
 .. test:: ministerRetirementNotice
    :id: TEST-ministerRetirementNotice
    :nivo: qa
-   :provjerava: REQ-SW-1180, REQ-SW-1181, REQ-SW-1182, REQ-SW-1183
+   :provjerava: REQ-SW-1180, REQ-SW-1181, REQ-SW-1182, REQ-SW-1183, REQ-SW-1510
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/ministerRetirementNotice.test.js>`__
 
    - izgled penzije: preostali potezi i upozorenje do 3 poteza
    - GM partija: penzija ministra prazni funkciju i šalje depešu koja se samo pročita
    - Samostalna igra: AI država ne dobija depešu, država igrača dobija
+   - imenovanje zatvara samo depešu tog resora te države
    - imenovanje i kandidati nose poteze do penzije i upozorenje
 
 .. test:: multiplayerStatusPolling
