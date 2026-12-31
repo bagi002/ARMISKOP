@@ -33,7 +33,7 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
 .. test:: armyBrief1018
    :id: TEST-armyBrief1018
    :nivo: qa
-   :provjerava: REQ-SW-1431, REQ-SW-1509, REQ-SW-1502, REQ-SW-1506
+   :provjerava: REQ-SW-1431, REQ-SW-1509, REQ-SW-1514, REQ-SW-1502, REQ-SW-1506
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/armyBrief1018.test.js>`__
 
@@ -2772,11 +2772,12 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
 .. test:: weaponWear1124
    :id: TEST-weaponWear1124
    :nivo: qa
-   :provjerava: REQ-SW-1500, REQ-SW-1511
+   :provjerava: REQ-SW-1500, REQ-SW-1511, REQ-SW-1514
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/weaponWear1124.test.js>`__
 
    - udjeli po kategoriji: preklop se broji jednom, a zamjena je samo ono za obnovu bez modernizacije
+   - osnovna Rezerva ne ulazi u stanje, osim kad je baš ona izabrana
    - kolona „Za obnovu“ daje procenat, komade i dio samo za zamjenu; kategorija bez takve opreme ima crticu
    - u spisku oznaku „za zamjenu“ nosi samo tip kojem modernizacija ne pomaže, i u objedinjenom redu
 

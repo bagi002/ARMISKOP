@@ -23,11 +23,11 @@ Dijagram toka · 14. dio od 14
 
 .. arh:: REQ-SW-1500: zastarjelo i pohabano naoružanje
    :id: ARH-TOK-94E2E9E3
-   :prikazuje: REQ-SW-1500, REQ-SW-1511
+   :prikazuje: REQ-SW-1500, REQ-SW-1514, REQ-SW-1511
 
    ``runtime_diagram.puml``, od linije 9195.
 
-   .. image:: slike/tok-4d68385005bf.svg
+   .. image:: slike/tok-ff9a1efad97e.svg
       :alt: Dijagram toka: dio od linije 9195
       :loading: lazy
 
@@ -35,28 +35,28 @@ Dijagram toka · 14. dio od 14
    :id: ARH-TOK-E3A2787F
    :prikazuje: REQ-SW-1501
 
-   ``runtime_diagram.puml``, od linije 9207.
+   ``runtime_diagram.puml``, od linije 9208.
 
    .. image:: slike/tok-7c6fe69070fb.svg
-      :alt: Dijagram toka: dio od linije 9207
+      :alt: Dijagram toka: dio od linije 9208
       :loading: lazy
 
 .. arh:: REQ-SW-1505: članice u granici smjernica KF za univerzitete
    :id: ARH-TOK-EB2FAA62
    :prikazuje: REQ-SW-1505
 
-   ``runtime_diagram.puml``, od linije 9219.
+   ``runtime_diagram.puml``, od linije 9220.
 
    .. image:: slike/tok-84cf2e3b7e7a.svg
-      :alt: Dijagram toka: dio od linije 9219
+      :alt: Dijagram toka: dio od linije 9220
       :loading: lazy
 
 .. arh:: REQ-SW-1513: KF mijenja smjernicu, a stvarno usmjerenje vidi odvojeno
    :id: ARH-TOK-DE71D477
    :prikazuje: REQ-SW-1513
 
-   ``runtime_diagram.puml``, od linije 9236.
+   ``runtime_diagram.puml``, od linije 9237.
 
    .. image:: slike/tok-9e42cd8f079f.svg
-      :alt: Dijagram toka: dio od linije 9236
+      :alt: Dijagram toka: dio od linije 9237
       :loading: lazy
