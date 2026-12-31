@@ -12,11 +12,12 @@ function resolveFactoryJobs(factory) {
   return Math.round(resolveFactoryCapacity(factory.level) * (1 - engineerShare(factory, 'rationalization')));
 }
 
-// Profit racuna radnike kao da ih ima workers / (1 - R) (najvise kapacitet), pa uvecava za produktivnost.
+// Profit racuna radnike kao da ih ima workers / (1 - R) (najvise kapacitet), po zaradi radnika tog nivoa,
+// pa uvecava za produktivnost.
 function resolveFactoryEngineeredProfit(factory, workers) {
   const capacity = resolveFactoryCapacity(factory.level);
   const effective = Math.min(capacity, Math.max(0, workers) / (1 - engineerShare(factory, 'rationalization')));
-  return resolveFactoryProfit(effective) * (1 + engineerShare(factory, 'productivity'));
+  return resolveFactoryProfit(effective, factory.level) * (1 + engineerShare(factory, 'productivity'));
 }
 
 // factories: [{ level, engineerEffects? }]; vraca radnike i profit po fabrici istim redosledom.

@@ -37,9 +37,9 @@ test('migracije: nema selidbe izmedju drzava ni kad je razlika mala', () => {
 
 test('profit fabrike je srazmeran popunjenosti radnih mesta', () => {
   const planned = economy.resolveFactoryPlannedProfit(3);
-  assert.equal(planned, economy.resolveFactoryCapacity(3) * economy.FACTORY_PROFIT_PER_WORKER);
+  assert.equal(planned, economy.resolveFactoryCapacity(3) * economy.resolveFactoryWorkerProfit(3));
   const workers = Math.round(economy.resolveFactoryCapacity(3) * 0.9);
-  assert.ok(Math.abs(economy.resolveFactoryProfit(workers) - planned * 0.9) < 1e-9);
+  assert.ok(Math.abs(economy.resolveFactoryProfit(workers, 3) - planned * 0.9) < 1e-9);
   assert.ok(Math.abs(economy.resolveFactoryStaffingPercent(workers, 3) - 90) < 1e-9);
   const income = economy.resolveCityIncome(2700, [{ level: 3 }]);
   assert.ok(Math.abs(income.factoryIncome - economy.resolveFactoryPlannedProfit(3) * (2700 / 3750)) < 1);

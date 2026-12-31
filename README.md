@@ -1472,11 +1472,13 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
     `60.000 x (1 + 0.5 x broj fabrika u gradu)` EUR (60.000, 90.000, 120.000, ...; nivo 1, 0 XP). Prelaz L -> L+1
     trazi `100 x L` XP, bez gornje granice nivoa; XP poen kosta 300 EUR (najvise 100.000 XP po ulaganju).
     Svaki potez fabrika gubi 1.5% svog XP-a, pa bez ulaganja pada nivo (najmanje 1). Odrzavanje raste istim
-    tempom kao kapacitet, pa svaki podignuti nivo uz pune radnike vraca oko 4.75% ulozenog po potezu, vise od
+    tempom kao kapacitet, pa svaki podignuti nivo uz pune radnike vraca oko 5.3% ulozenog po potezu na nivou 2,
+    a do oko 8.6% na visokim nivoima, vise od
     druge fabrike u istom gradu (oko 4.17%) - isplati se podizati nivo umesto graditi mnogo fabrika nivoa 1.
     Kapacitet ne raste linearno, vec srazmerno ulaganju u nivo: `1500 + 7.5 x (XP prag nivoa)` radnika
     (1.500, 2.250, 3.750, 6.000, 9.000, 12.750, 17.250, ...), pa prelaz L -> L+1 dodaje `750 x L` radnih mesta; svaki radnik donosi
-    1.5 EUR profita po potezu. Stare fabrike pri prvom
+    1.5 EUR profita po potezu na nivou 1, a vise na visem nivou (REQ-SW-1512): 1.77 na nivou 5, 2.04 na nivou 10, 2.50 na
+    nivou 23, najvise 3 EUR. Stare fabrike pri prvom
     pokretanju dobijaju XP koji odgovara njihovom dotadasnjem nivou.
   - Sve placa drzava vlasnik grada; bez dovoljno budzeta akcija se odbija i nista se ne upisuje.
   - Kartica "Nova fabrika" unapred upisuje predlog imena iz skupa imena fabrika (vrsta + naziv, npr.

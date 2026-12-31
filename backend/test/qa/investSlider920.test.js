@@ -7,13 +7,13 @@ import { React, loadFrontendModule, renderInRouter } from '../helpers/frontendRe
 const { MAX_TICKS, buildLevelMarks, resolveAffordablePoints } = await import('../../../frontend/src/utils/investSliderUi.js');
 const { resolveFactoryInvestEffect } = await import('../../../frontend/src/utils/factoryInvestUi.js');
 const { resolveSpendFund } = await import('../../../frontend/src/utils/stateBudgetSpendUi.js');
-const { resolveCityIncome, resolveInfrastructureInvestmentCost } = await import('../../../shared/economy/index.js');
+const { resolveCityIncome, resolveFactoryPlannedProfit, resolveInfrastructureInvestmentCost } = await import('../../../shared/economy/index.js');
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../../frontend/src/components/${path}`, import.meta.url))).default;
 const FactoryInvestSlider = load('invest/FactoryInvestSlider.jsx');
 const UniversityInvestSlider = load('invest/UniversityInvestSlider.jsx');
 const CityInfrastructurePanel = load('CityInfrastructurePanel.jsx');
 
-const factory = (over = {}) => ({ id: 1, name: 'Fabrika', level: 4, xp: 900, xpDecay: 13.5, xpToNextLevel: 100, profit: 9000, governmentXpCostFactor: 1, engineerEffects: {}, ...over });
+const factory = (over = {}) => ({ id: 1, name: 'Fabrika', level: 4, xp: 900, xpDecay: 13.5, xpToNextLevel: 100, profit: resolveFactoryPlannedProfit(4), governmentXpCostFactor: 1, engineerEffects: {}, ...over });
 const city = (over = {}) => ({ population: 16000, isOccupied: false, factories: [factory()], ...over });
 const fund = (amount) => ({ label: 'Budžet: Industrija', amount, href: '/kasa' });
 const render = (component, props) => renderInRouter(React.createElement(component, { isBusy: false, onInvest() {}, ...props }));
@@ -44,8 +44,8 @@ test('procjena dobiti je ista kao obračun grada, i kad fabrike dijele radnike',
   const free = resolveFactoryInvestEffect({ city: city(), factory: factory(), points: 100, cost: 30000 });
   assert.equal(free.level, 5);
   assert.deepEqual(free.jobs, { before: 6000, after: 9000 });
-  assert.deepEqual(free.profit, { before: 9000, after: 13500 });
-  assert.equal(free.payback, Math.ceil(30000 / (4500 - 100 * 0.015 * 300)));
+  assert.deepEqual(free.profit, { before: resolveFactoryPlannedProfit(4), after: resolveFactoryPlannedProfit(5) });
+  assert.equal(free.payback, Math.ceil(30000 / (resolveFactoryPlannedProfit(5) - resolveFactoryPlannedProfit(4) - 100 * 0.015 * 300)));
 
   const pair = city({ population: 9000, factories: [factory(), factory({ id: 2 })] });
   const before = resolveCityIncome(9000, pair.factories);
@@ -54,7 +54,9 @@ test('procjena dobiti je ista kao obračun grada, i kad fabrike dijele radnike',
   const after = resolveCityIncome(9000, [{ ...first, level: 5 }, pair.factories[1]]);
   assert.equal(shared.profit.after, after.profitByFactory[0]);
   assert.ok(shared.profit.after > shared.profit.before);
-  assert.ok(Math.abs(shared.cityGain) < 5, 'svi stanovnici već rade');
+  // Svi stanovnici već rade, pa grad dobija samo ono što radnici višeg nivoa donose više (REQ-SW-1512).
+  assert.ok(shared.cityGain > 0 && shared.cityGain < shared.profit.after - shared.profit.before);
+  assert.ok(shared.cityGain < 100 * 0.015 * 300, 'dobitak ne pokriva održavanje novog nivoa');
   assert.equal(shared.payback, null);
 });
 
@@ -76,6 +78,7 @@ test('fabrika: cijena sa popustima, upis broja, klizač i učinak na jednom mjes
   assert.match(text(html), /24\.300 EUR/);
   assert.match(text(html), /4 → 5/);
   assert.match(text(html), /Radna mjesta/);
+  assert.match(text(html), /Osnovna zarada po radniku 1,71 EUR → 1,77 EUR/);
   assert.match(text(html), /Povrat ulaganja/);
   assert.equal((html.match(/type="submit"/g) ?? []).length, 1);
   assert.doesNotMatch(html, /Prenesi novac u kasu/);
