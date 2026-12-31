@@ -14500,6 +14500,7 @@ MinisterRetirementRepository1181 ..> PendingDecisionRepository378 : insertPendin
 CabinetDecisionExecutors681 ..> MinisterRetirementPolicy1180 : minister_retired -> pročitano
 GovernmentReadService308 ..> MinisterRetirementPolicy1180 : retirement kandidata i nosilaca
 GovernmentActionService308 ..> MinisterRetirementPolicy1180 : appointment / appointments
+PendingDecisionRepository378 : +closePostDecisions({ stateId, post, kind, turnNumber, note }) : imenovanje zatvara depešu (REQ-SW-1510)
 PendingDecisionRepository378 : +SELECT_DECISIONS : postFilled (LEFT JOIN simulation_government_posts, REQ-SW-1368)
 PendingDecisionActions534 ..> MinisterRetirementPolicy1180 : Imenuj novog / Procitano (REQ-SW-1368)
 PendingDecisionActions534 ..> GovernmentDeskUi927 : ministryAppointHref / isMinisterPostFilled

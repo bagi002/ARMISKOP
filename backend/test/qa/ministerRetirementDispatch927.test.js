@@ -109,8 +109,12 @@ test('prazno mjesto: glavno „Imenuj novog“, sporedno „Pročitano“, ne oz
 
   assert.equal((await decisions.getPendingDecisionsRecord(simulationId, stateId)).pending.find(({ id }) => id === openVacant.id).status, 'pending');
   await government.appointGovernmentMember(simulationId, stateId, { post: 'industry', engineerId: newId });
-  const openFilled = (await decisions.getOpenPendingDecisionsForSimulation(simulationId)).pending.find(({ id }) => id === openVacant.id);
-  assert.equal(openFilled.postFilled, true);
+  // Imenovanje samo zatvara depešu (REQ-SW-1510, Issue #1140); zastarjela kopija na ekranu nudi samo „Pročitano“.
+  const { pending, recent } = await decisions.getPendingDecisionsRecord(simulationId, stateId);
+  assert.equal(pending.some(({ id }) => id === openVacant.id), false);
+  const closed = recent.find(({ id }) => id === openVacant.id);
+  assert.deepEqual([closed.status, closed.resultNote, closed.postFilled], ['confirmed', 'Imenovan novi nosilac: Novi Kandidat.', true]);
+  const openFilled = { ...openVacant, postFilled: true };
   assert.equal(resolveDossierKey({ key: 'Enter', targetTag: 'DIV', busy: false, decision: openFilled }), 'confirm');
 
   const filledView = await mount(React.createElement(PendingDecisionActions, {

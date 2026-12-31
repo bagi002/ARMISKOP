@@ -1602,6 +1602,7 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
 - **Penzija ministra** (REQ-SW-1180..1183, Issue #554): ministar odlazi u penziju posle 40 poteza karijere, kao svaki
   inženjer (pravilo se ne mijenja). Kad funkcija ostane upražnjena zbog penzije, država igrača dobija depešu u tabu
   Vlada i u ladici depeša (ime, funkcija, razlog) sa dugmetom „Procitano“; u GM partiji depešu dobija svaka država.
+  Depeša se sama zatvara čim imenuješ novog nosioca (REQ-SW-1510).
   Pri imenovanju i rekonstrukciji svaki kandidat prikazuje „Do penzije: N poteza“, a kandidat kome su ostala najviše
   3 poteza ima upozorenje (imenovanje je i dalje dozvoljeno). Ministar pred penzijom na kartici kabineta nosi oznaku
   „Penzija za N“.

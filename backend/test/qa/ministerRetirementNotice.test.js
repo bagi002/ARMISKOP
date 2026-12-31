@@ -102,6 +102,22 @@ test('Samostalna igra: AI država ne dobija depešu, država igrača dobija', as
   assert.equal((await retirementNotices(stateId, simulationId))[0].payload.postLabel, 'Premijer');
 });
 
+// Issue #1140 (REQ-SW-1510)
+test('imenovanje zatvara samo depešu tog resora te države', async () => {
+  const { simulationId, stateId } = await createGame('Zatvaranje depeše');
+  const otherId = await createState(simulationId, 'Susjed', 100);
+  const engineer = { id: 1, firstName: 'Stari', lastName: 'Ministar' };
+  await run('UPDATE simulations SET turn_number = 40 WHERE id = ?;', [simulationId]);
+  await insertMinisterRetirementNotices(simulationId, 40, [
+    { stateId, post: 'industry', engineer }, { stateId, post: 'finance', engineer }, { stateId: otherId, post: 'industry', engineer }
+  ]);
+  const newId = await addEngineer(simulationId, stateId, 'Novi', { graduatedTurn: 30 });
+  const record = await government.appointGovernmentMember(simulationId, stateId, { post: 'industry', engineerId: newId });
+  assert.deepEqual(record.pendingDecisions.map(({ post }) => post), ['finance'], 'odgovor na imenovanje je već bez depeše');
+  assert.deepEqual((await retirementNotices(stateId, simulationId)).map(({ post }) => post), ['finance']);
+  assert.deepEqual((await retirementNotices(otherId, simulationId)).map(({ post }) => post), ['industry']);
+});
+
 test('imenovanje i kandidati nose poteze do penzije i upozorenje', async () => {
   const { simulationId, stateId } = await createGame('Imenovanje');
   await run('UPDATE simulations SET turn_number = 38 WHERE id = ?;', [simulationId]);
