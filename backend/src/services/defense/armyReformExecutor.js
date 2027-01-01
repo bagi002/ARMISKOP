@@ -15,8 +15,9 @@ async function executeReform({ simulationId, plan, report }) {
       buyerType: 'state', quantity: action.quantity, factorPercent: action.factorPercent, buyerArmyId: action.buyerArmyId
     }));
   }
-  // Naoružanje, jedinice i budžeti su promijenjeni, pa sljedeća opcija čita svježe stanje (REQ-SW-562).
-  if (plan.actions.length || plan.reformTurns?.length) invalidatePhaseCache();
+  // Naoružanje, jedinice i budžeti su promijenjeni, pa sljedeća opcija čita svježe stanje (REQ-SW-562). Potez reforme se
+  // uvijek čita iz baze, pa sam po sebi ne briše keš.
+  if (plan.actions.length) invalidatePhaseCache();
 }
 
 export { executeReform };
