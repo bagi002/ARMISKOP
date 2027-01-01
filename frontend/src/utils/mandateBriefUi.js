@@ -16,6 +16,7 @@ const DIRECTIVE_BRIEFS = Object.freeze({
   'defense.createArmy': ['Vojske i generali', 'Pravljenje vojske', 'Pravi novu vojsku kada država nema nijednu ili front nije pokriven.'],
   'defense.armyBalance': ['Vojske i generali', 'Raspored jedinica između vojski', 'Prebacuje slobodne jedinice u vojsku koja ih ima premalo.'],
   'defense.generals': ['Vojske i generali', 'Generali i ciljevi', 'Uključuje generale i daje im ciljeve iz ratova.'],
+  'defense.reform': ['Vojske i generali', 'Reforma vojske', 'Rasformira slabe jedinice, prodaje zastarjelo i uređuje vojsku po dobu.'],
   'defense.armyBudgets': ['Novac i baze', 'Raspodjela budžeta vojski', 'Dijeli kasu Vojska po zahtjevima vojski.'],
   'defense.airBases': ['Novac i baze', 'Vazduhoplovne baze', 'Gradi bazu gdje granica nije pokrivena avijacijom.'],
   'finance.forecast': ['Kase', 'Prognoza priliva', 'Procjenjuje prihod iz prosjeka zadnjih poteza.'],

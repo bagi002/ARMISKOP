@@ -9,6 +9,7 @@ import { planUnForceUnits } from './unForcePolicy.js';
 
 // Sastav vojske generala (REQ-SW-498): svaka nova jedinica je rod koji najvise zaostaje za ciljnim udjelom,
 // a RV (avijacija) i PVO se prave tek kada to dozvoli odnos prema KoV (REQ-SW-765). Rod nastaje od kupljenog naoruzanja u Rezervi.
+// Dok traje reforma vojske, udjeli rodova zavise od doba (army.organization, REQ-SW-1533).
 const FORCE_MIX = Object.freeze({
   infantry: 0.26, mechanized: 0.16, armored: 0.1, artillery: 0.12, air_defense: 0.12, aviation: 0.14, helicopter: 0.1
 });
@@ -28,10 +29,10 @@ function countUnitTypes(army) {
 // Zaostatak u trci (REQ-SW-503) vrijedi kao do RACE_WEIGHT jedinica manjka udjela roda.
 const RACE_WEIGHT = 2;
 
-function pickNextType(counts, lags = {}) {
+function pickNextType(counts, lags = {}, mix = FORCE_MIX) {
   const total = Object.values(counts).filter(Number.isFinite).reduce((sum, value) => sum + value, 0) + 1;
-  const score = (type) => FORCE_MIX[type] * total - counts[type] + RACE_WEIGHT * (lags[type] ?? 0);
-  return Object.keys(FORCE_MIX).sort((left, right) => score(right) - score(left))[0];
+  const score = (type) => mix[type] * total - counts[type] + RACE_WEIGHT * (lags[type] ?? 0);
+  return Object.keys(mix).sort((left, right) => score(right) - score(left))[0];
 }
 
 // Rod -> zaostatak 0..1 u mjeri koju pokriva (ljudstvo -> pjesadija, kategorija -> njen rod).
@@ -86,7 +87,7 @@ function planForceUnits(army, world, options = {}) {
   Object.keys(FORCE_MIX).filter((type) => !isObtainable(army, type)).forEach((type) => { counts[type] = Infinity; });
   const wanted = Math.max(Math.min(MAX_PLANNED_UNITS, Math.max(missing, picks.length)), options.minUnits ?? 0);
   while (picks.length < wanted) {
-    const type = pickNextType(counts, lags);
+    const type = pickNextType(counts, lags, army.organization?.forceMix);
     picks.push(type);
     counts[type] += 1;
     reduceLag(lags, race, type);
@@ -145,10 +146,17 @@ function resolveForceTenders(army, world) {
     });
 }
 
+const NO_NEW_UNITS = Object.freeze({
+  forceGrowth: false, forceUnits: Object.freeze([]), forceWeapons: Object.freeze({}), forceRifles: 0, forceLead: false, forceRaceLag: '',
+  forceTenders: Object.freeze([])
+});
+
 // Upisuje plan sastava u army (forceUnits, forceWeapons, forceRifles) za kupovinu, regrutaciju i zahtjev budzeta.
 // allowLead (REQ-SW-507): vodstvo samo kada vojska ima visak novca; zahtjev budzeta ga ne racuna (allowLead false),
 // a ni rast iz viska novca (growth, REQ-SW-518).
 function applyForcePlan(army, world, { allowLead = true, growth = null } = {}) {
+  // Reforma (REQ-SW-1532): prvo se popunjavaju postojeće jedinice, pa se nove ne planiraju.
+  if (army.reformHold) return Object.assign(army, NO_NEW_UNITS);
   let plan = resolveForceWeapons(army, world);
   let lead = false;
   const plain = Boolean(world?.isUn);

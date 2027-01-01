@@ -2860,7 +2860,7 @@ participant "defenseExecutors" as DefenseExec405
 participant "MandateSection (Odbrana)" as DefenseUi409
 Turn349 -> DefenseTurn403 : applyDefenseTurns(simulationId) posle sjednice kompanija, prije applyGeneralTurns
 loop drzave sa ukljucenom opcijom defense.*
-  loop createArmy, generals, airBases, armyBudgets
+  loop createArmy, armyBalance, generals, airBases, reform, armyBudgets
     DefenseTurn403 -> DefensePlan404 : svjeze stanje drzave i plan opcije
     DefenseTurn403 -> DefenseExec405 : izvrsi (greska radnje -> preskoceno)
     DefenseExec405 -> DefenseExec405 : createSimulationArmy | writeMandateOption(general.*, actor defense) + replaceArmyGoals(set_by minister) | buildAirBase
@@ -9284,4 +9284,24 @@ participant "treatyCandidates" as Treaty1530
 participant "foreignTreatyPolicy" as TreatyPolicy1530
 Treaty1530 -> Treaty1530 : sharedThreat (sila neprijateljska prema obje države)
 Treaty1530 -> TreatyPolicy1530 : potreban odnos za savez manji što je opasnost veća
+== REQ-SW-1532..1534: reforma vojske (#1164) ==
+participant "armyReformService" as Reform1532
+participant "planArmyReform\nplanObsoleteSales" as ReformPlan1532
+participant "armyReformExecutor" as ReformExec1532
+participant "generalPlanService" as General1532
+Value1526 -> Value1526 : keptStrength: koliko vojske vrijedi održavati
+Value1526 -> Decision1526 : odobrena snaga i da li vojska raste
+DefenseTurn403 -> Reform1532 : planDefenseReform (poslije baza, prije raspodjele budžeta)
+alt rat, priprema rata ili članica konfederacije
+  Reform1532 --> DefenseTurn403 : bez radnji, čekanje sa novim jedinicama se ukida
+else mir
+  Reform1532 -> Decision1526 : loadBudgetDecision (višak iznad odobrene snage)
+  Reform1532 -> ReformPlan1532 : jedinice, novac za godinu dana, višak snage
+  ReformPlan1532 --> Reform1532 : najslabije jedinice za rasformiranje
+  Reform1532 -> ReformPlan1532 : zastarjelo iz Rezerve i mogući kupci
+  ReformPlan1532 --> Reform1532 : prodaje
+  DefenseTurn403 -> ReformExec1532 : executeReform
+  ReformExec1532 -> ReformExec1532 : disbandArmyUnit | sellSimulationArmyWeaponStack | saveReformTurn
+end
+General1532 -> General1532 : applyReformState (organizacija po dobu, čekanje sa novim jedinicama)
 @enduml

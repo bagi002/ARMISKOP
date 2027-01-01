@@ -11,10 +11,10 @@ const NODES = Array.from({ length: 21 }, (_, index) => (index - 10) / 2.5);
 const WEIGHTS = NODES.map((z) => Math.exp((-z * z) / 2));
 const WEIGHT_SUM = WEIGHTS.reduce((sum, value) => sum + value, 0);
 
-// Vjerovatnoća napada u jednom potezu, uz neizvjesnost procjene.
-function attackChance(tension, warParams) {
+// Vjerovatnoća napada u jednom potezu, uz neizvjesnost procjene; uncertainty raste što se dalje gleda unaprijed.
+function attackChance(tension, warParams, uncertainty = TENSION_UNCERTAINTY) {
   return NODES.reduce((sum, z, index) => (
-    sum + WEIGHTS[index] * resolveWarChance(tension + z * TENSION_UNCERTAINTY, warParams)
+    sum + WEIGHTS[index] * resolveWarChance(tension + z * uncertainty, warParams)
   ), 0) / WEIGHT_SUM;
 }
 
@@ -38,11 +38,11 @@ function defeatChance(own, against) {
 }
 
 // neighbors: [{ id, name, relation, strength, baseTension, stake, pact, enemy, warParams }]; own: naša snaga sa saveznicima.
-function assessThreats(neighbors, own) {
+function assessThreats(neighbors, own, { uncertainty } = {}) {
   const rows = neighbors.map((entry) => {
     const superiority = own > 0 ? entry.strength / own : (entry.strength > 0 ? 2 : 1);
     const tension = entry.baseTension + superiorityPart(superiority);
-    return { ...entry, tension, chance: entry.enemy ? 0.5 : attackChance(tension, entry.warParams) };
+    return { ...entry, tension, chance: entry.enemy ? 0.5 : attackChance(tension, entry.warParams, uncertainty) };
   });
   rows.forEach((row) => {
     const joined = rows.reduce((sum, other) => (other === row ? sum : sum + joinWillingness(other) * other.strength), 0);
@@ -53,9 +53,14 @@ function assessThreats(neighbors, own) {
 }
 
 // Očekivani gubitak u EUR: vjerovatnoća da država ostane bez dijela prihoda puta vrijednost tog prihoda.
-function expectedLoss(neighbors, own, income) {
-  const { risk } = assessThreats(neighbors, own);
+function expectedLoss(neighbors, own, income, options) {
+  const { risk } = assessThreats(neighbors, own, options);
   return (risk / (risk + VALUE_RATES.patience)) * (Math.max(0, income) / VALUE_RATES.patience);
+}
+
+// Neizvjesnost odnosa za odluku koja važi toliko poteza: kao slučajan hod, raste sa korijenom vremena (REQ-SW-1532).
+function uncertaintyOver(turns, cycleTurns) {
+  return TENSION_UNCERTAINTY * Math.sqrt(1 + Math.max(0, turns) / Math.max(1, cycleTurns));
 }
 
 // Brz pokazatelj opasnosti za vanredni budžet: vjerovatnoća poraza protiv svih koji bi nam se vjerovatno pridružili protivniku.
@@ -74,4 +79,6 @@ function resolveSharedThreat(powers, ownStrength, theirStrength) {
   }));
 }
 
-export { assessThreats, attackChance, defeatChance, expectedLoss, hostilePressure, joinWillingness, resolveSharedThreat, rivalryOf };
+export {
+  assessThreats, attackChance, defeatChance, expectedLoss, hostilePressure, joinWillingness, resolveSharedThreat, rivalryOf, uncertaintyOver
+};

@@ -111,6 +111,10 @@ function plannedType(queue, reserve) {
 // Nove jedinice od pusaka u Rezervi: prvo rodovi iz plana sastava, pa tesko naoruzanje koje ceka vojnike;
 // pjesadija samo kada je u planu ili plana nema (puske za RV i PVO ne postaju pjesadija).
 function planNewUnits(army, params, salaryStart, result) {
+  if (army.reformHold) {
+    result.skipped.push('Nova jedinica: vojska se reformiše, prvo se popunjavaju postojeće jedinice');
+    return result;
+  }
   let salaryLeft = salaryStart;
   const reserve = { ...army.reserveCounts };
   let rifles = reserve.small_arms ?? 0;

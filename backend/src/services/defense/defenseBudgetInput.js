@@ -10,6 +10,7 @@ import { loadStateBudgetForecast } from '../stateFinance/stateBudgetPlanService.
 import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { loadBestOffers } from '../general/generalMarketService.js';
 import { resolveReferencePrices } from '../general/generalReferencePrices.js';
+import { applyReformState } from './armyOrganizationService.js';
 import { loadPlanningWeaponRoom } from '../exile/guerrillaWeaponRoom.js';
 import { loadExpectedIncome } from '../finance/financeForecastService.js';
 
@@ -21,13 +22,14 @@ async function loadExpectedMilitaryIncome(simulationId, stateId) {
   return Math.max(0, splitIncomeByShares(expectedIncome, await loadBudgetShares(stateId))[STATE_BUDGET.MILITARY] ?? 0);
 }
 
-async function loadArmyRequest(simulationId, armyId, offers, obligations, planningRoom) {
+async function loadArmyRequest(simulationId, stateId, armyId, offers, obligations, planningRoom) {
   const world = await loadGeneralWorld(simulationId, armyId);
   if (!world) return { mandatory: obligations.total, fill: 0, growth: 0 };
   const army = await loadGeneralArmy(simulationId, armyId);
   army.offers = offers;
   // Bez novca za naoruzanje koje KF clanici ne dozvoljava (REQ-SW-756) ni za RV i PVO preko odnosa 3:1 (REQ-SW-765).
   Object.assign(army, planningRoom);
+  await applyReformState(army, { simulationId, stateId, armyId });
   applyForcePlan(army, world, { allowLead: false });
   army.referencePrices = resolveReferencePrices();
   const request = buildBudgetRequest(army, world, obligations);
@@ -51,7 +53,7 @@ async function loadDefenseBudgetInput(world, reserveCost = 0) {
     const owed = obligations.get(budget.armyId) ?? EMPTY_OBLIGATIONS;
     armies.push({
       armyId: budget.armyId, name: budget.name, balance: budget.balance, percent: budget.percent, obligations: owed.total,
-      request: await loadArmyRequest(world.simulationId, budget.armyId, offers, owed, planningRoom),
+      request: await loadArmyRequest(world.simulationId, world.stateId, budget.armyId, offers, owed, planningRoom),
       atWar: world.enemies.size > 0,
       attack: (goalsById.get(budget.armyId) ?? []).some((goal) => isAttackGoal(goal.kind))
     });
@@ -65,4 +67,4 @@ async function loadDefenseBudgetInput(world, reserveCost = 0) {
   };
 }
 
-export { loadDefenseBudgetInput };
+export { loadDefenseBudgetInput, loadExpectedMilitaryIncome };

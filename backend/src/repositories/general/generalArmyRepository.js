@@ -3,7 +3,7 @@ import { ARMY_ZONE, resolveGroupZone, resolveGroupZones } from '../../../../shar
 import { resolveUnitCapacity } from '../../../../shared/weapons/unitFormationPolicy.js';
 import { resolveWeaponUnitPoints } from '../../../../shared/weapons/weaponPoints.js';
 import { resolveArmyStackCondition, resolveBaseStats } from '../../models/weaponAgingPolicy.js';
-import { resolveModernizationQuote } from '../../models/weaponPricingPolicy.js';
+import { resolveModernizationQuote, resolveWeaponPrice } from '../../models/weaponPricingPolicy.js';
 import { findSimulationCurrentDate } from '../simulationArmyStructureShared.js';
 import { loadLateContracts, loadOpenTenderCategories } from './generalProcurementRepository.js';
 
@@ -87,7 +87,9 @@ async function loadGeneralArmy(simulationId, armyId, knownEngaged = null) {
     modernizationLevel: Number(stack.modernization_level ?? 0), inTransit: Boolean(stack.transit_kind),
     condition: date ? resolveArmyStackCondition(stack, date) : 1, quote: modernizationQuote(stack),
     inReserve: resolveGroupZone(zones, Number(stack.group_id)).zone === ARMY_ZONE.RESERVE,
-    unitPoints: resolveWeaponUnitPoints(resolveBaseStats(stack))
+    unitPoints: resolveWeaponUnitPoints(resolveBaseStats(stack)),
+    // Prodaja drugoj državi ide po sadašnjem stanju (REQ-SW-1534).
+    price: resolveWeaponPrice(stack), currentPoints: resolveWeaponUnitPoints(stack)
   }));
   return {
     simulationId, armyId: Number(armyId), groups, stacks, reserveCounts,

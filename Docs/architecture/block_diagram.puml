@@ -5287,4 +5287,16 @@ Value1526 --> Decision1526
 Credit1529 --> Decision1526
 Report1522 --> Prep896 : priprema republike za nezavisnost
 Value1526 --> Adjust855 : loadConfederationTerms
+' REQ-SW-1532..1534: reforma vojske (#1164)
+component "Reforma vojske\n(services/defense: armyReformService, armyReformExecutor)" as Reform1532
+component "Planeri reforme\n(shared/military/reform: rasformiranje,\nprodaja zastarjelog, organizacija po dobu)" as ReformPlan1532
+component "Stanje reforme za generale i budžet\n(armyOrganizationService)" as ReformState1533
+database "simulation_armies.reform_turn" as ReformTurn1532
+DefenseTurn403 --> Reform1532 : defense.reform
+Reform1532 --> ReformPlan1532
+Reform1532 --> Decision1526 : snaga koju je odobrio premijer
+Reform1532 --> ReformTurn1532
+ReformState1533 --> ReformTurn1532
+ReformState1533 --> ReformPlan1532 : organizacija po godini
+ReformState1533 --> GeneralPlanners765 : sastav, veličina i čekanje sa novim jedinicama
 @enduml

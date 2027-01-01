@@ -81,6 +81,24 @@ async function enableStateFullAi(simulationId, stateId, turnNumber) {
   }
 }
 
+// Smjernice dodate poslije početka partije (REQ-SW-1532): AI država koja već ima ministra odbrane dobija ih jednom.
+// Kad red postoji, njegovo stanje se ne dira; država igrača uključuje ih sama.
+const LATER_DEFENSE_OPTIONS = Object.freeze(['defense.reform']);
+
+async function enableLaterDefenseOptions(simulationId, stateIds, turnNumber) {
+  for (const optionKey of LATER_DEFENSE_OPTIONS) {
+    const rows = await all(
+      `SELECT DISTINCT m.state_id FROM simulation_mandates m
+       WHERE m.simulation_id = ? AND m.option_key = 'defense.armyBudgets' AND m.enabled = 1
+         AND NOT EXISTS (SELECT 1 FROM simulation_mandates own WHERE own.state_id = m.state_id AND own.option_key = ?);`,
+      [simulationId, optionKey]
+    );
+    for (const row of rows.filter((entry) => stateIds.has(Number(entry.state_id)))) {
+      await enableOption(simulationId, Number(row.state_id), 'defense', optionKey, turnNumber);
+    }
+  }
+}
+
 async function bootstrapStateMilitaryAi(simulationId, stateId, turnNumber) {
   await withTransaction(() => enableStateFullAi(simulationId, stateId, turnNumber));
 }
@@ -91,4 +109,4 @@ async function ensureDefenseAiBootstrap(_simulationId) {
   return { bootstrapped: [] };
 }
 
-export { bootstrapStateMilitaryAi, enableStateFullAi, ensureDefenseAiBootstrap, listOrphanMilitaryStates };
+export { bootstrapStateMilitaryAi, enableLaterDefenseOptions, enableStateFullAi, ensureDefenseAiBootstrap, listOrphanMilitaryStates };

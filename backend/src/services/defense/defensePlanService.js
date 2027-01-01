@@ -13,6 +13,7 @@ import { findSimulationTurnNumber } from '../../repositories/simulationArmyReser
 import { loadPlannedArmyNames } from '../maps/plannedArmyNames.js';
 import { planMemberFormationConsolidation, planMemberFormationCreate } from './memberFormationService.js';
 import { loadArmyRoster, planSurplusArmies, withoutSurplusArmies } from './surplusArmyService.js';
+import { planDefenseReform } from './armyReformService.js';
 import { loadDefenseBudgetInput } from './defenseBudgetInput.js';
 import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
 
@@ -133,6 +134,8 @@ async function planDefenseOption(key, loadedWorld, options) {
     }
     case 'defense.airBases':
       return world.hasMap ? { skipped: [], ...planAirBases(world, params) } : { actions: [], skipped: ['Simulacija nema mapu.'], notes: [] };
+    case 'defense.reform':
+      return planDefenseReform(world, params);
     case 'defense.armyBudgets':
       return planBudgets(world, options);
     default:

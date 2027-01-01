@@ -17252,4 +17252,42 @@ MinisterOffers1523 ..> ValueRates1521
 OfferOutcomeService1527 ..> OfferMemory1527
 CapitalNeedService1529 --> BudgetDecisionRepository1526
 ValueBudgetPlan1526 ..> BudgetPriorityFloor736
+' REQ-SW-1532..1534: reforma vojske (#1164)
+class ArmyReformPlanner1532 <<shared>> {
+  +planArmyReform({ army, world, money, slack, pointPrice }) : { actions, cost, isShort, canGrow }
+  +resolveFillCost(units, army)
+}
+class ObsoleteSalePlanner1534 <<shared>> {
+  +planObsoleteSales({ stacks, buyers })
+  +resolveSaleFactor(stack, buyerOffer) : 80..110 | null
+}
+class PeriodOrganization1533 <<shared>> {
+  +resolvePeriodOrganization(year) : { label, unitScale, activeFactor, forceMix }
+  +resolvePeriodActivePercent(percent, organization)
+}
+class ArmyReformService1532 <<service>> {
+  +planDefenseReform(world, params) : { actions, skipped, notes, reformTurns }
+}
+class ArmyReformExecutor1532 <<service>> {
+  +executeReform({ simulationId, plan, report })
+}
+class ArmyOrganizationService1533 <<service>> {
+  +applyReformState(army, { simulationId, stateId, armyId }) : organization, formationScale, reformHold
+}
+class ArmyReformRepository1532 <<repository>> {
+  +disbandArmyUnit(simulationId, armyId, groupId)
+  +findReformTurn(armyId) / saveReformTurn(armyId, turnNumber)
+  +listBuyerArmies(simulationId, sellerStateId)
+}
+DefensePlanService409 --> ArmyReformService1532 : defense.reform
+ArmyReformService1532 ..> ArmyReformPlanner1532
+ArmyReformService1532 ..> ObsoleteSalePlanner1534
+ArmyReformService1532 --> BudgetDecisionRepository1526 : odobrena snaga
+ArmyReformService1532 --> ArmyReformRepository1532
+ArmyReformExecutor1532 --> ArmyReformRepository1532
+ArmyOrganizationService1533 --> ArmyReformRepository1532
+ArmyOrganizationService1533 ..> PeriodOrganization1533
+GeneralPlanService391 --> ArmyOrganizationService1533
+DefenseAiBootstrap559 ..> DefenseOptions403 : enableLaterDefenseOptions (AI države u postojećim partijama)
+MinisterOffers1523 ..> NeighborThreat1522 : keptStrength, uncertaintyOver (REQ-SW-1532)
 @enduml

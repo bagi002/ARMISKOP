@@ -59,7 +59,7 @@ function resolvePointPrice(armyUpkeep, points) {
   return armyUpkeep > 0 && points > 0 ? Math.max(1, armyUpkeep / ARMY_UPKEEP_RATE_PER_TURN / points) : VALUE_RATES.armyPointPrice;
 }
 
-async function planMilitaryOffer({ world, env, income, cycleTurns, budget, pointPrice }) {
+async function planMilitaryOffer({ world, env, income, cycleTurns, budget, pointPrice, keepCostPerPoint }) {
   const rules = await findMemberRules(world.simulationId, world.stateId);
   const bias = await loadStateGoalBias(world.simulationId, world.stateId);
   const armament = bias?.reclaimArmament ?? null;
@@ -68,7 +68,7 @@ async function planMilitaryOffer({ world, env, income, cycleTurns, budget, point
   const factor = (bias?.militaryDesireFactor?.() ?? 1) * (armament?.budgetFactor ?? 1);
   return planDefenseOffer({
     env: { ...env, rivals }, income, cycleTurns, budget, goalFactor: factor,
-    pricePerPoint: pointPrice, allowed: rules?.armyAllowed !== false
+    pricePerPoint: pointPrice, keepCostPerPoint, allowed: rules?.armyAllowed !== false
   });
 }
 
@@ -81,7 +81,7 @@ async function planDiplomacyOffer({ world, env, income, cycleTurns, budget }) {
 }
 
 // Vraća { offers, goal, pointPrice, kept, priorities, measures, laborTight, unemploymentPercent }.
-async function loadMinisterOffers({ world, env, context, expectedIncome, cycleTurns, balances, mandatoryNext, incoming, armyUpkeep }) {
+async function loadMinisterOffers({ world, env, context, expectedIncome, cycleTurns, balances, mandatoryNext, incoming, armyUpkeep, salaries = 0 }) {
   const income = Math.max(0, expectedIncome);
   const budget = income * cycleTurns + BUDGET_KEYS.reduce((sum, key) => sum + Math.max(0, balances[key]), 0);
   const cities = await loadOfferCities(context, world.stateId);
@@ -90,7 +90,10 @@ async function loadMinisterOffers({ world, env, context, expectedIncome, cycleTu
   const { risk } = assessThreats(env.neighbors, env.own + env.allied);
   const common = { cities, discount: resolveDiscount(risk), cycleTurns, budget };
   const pointPrice = resolvePointPrice(armyUpkeep, env.own);
-  const defense = await planMilitaryOffer({ world, env, income, cycleTurns, budget, pointPrice });
+  const defense = await planMilitaryOffer({
+    world, env, income, cycleTurns, budget, pointPrice,
+    keepCostPerPoint: env.own > 0 ? (armyUpkeep + salaries) / env.own : 0
+  });
   const laborTight = isLaborTight(labor, DEFAULT_LABOR_TIGHT_PERCENT);
   const offers = {
     [STATE_BUDGET.MILITARY]: defense.offer,
@@ -117,7 +120,7 @@ async function loadMinisterOffers({ world, env, context, expectedIncome, cycleTu
     }
   }
   return {
-    offers, goal: defense.goal, pointPrice, kept, priorities, measures: measureState(cities, env), laborTight, unemploymentPercent: labor.unemploymentPercent
+    offers, goal: defense.goal, keptStrength: defense.keptStrength, pointPrice, kept, priorities, measures: measureState(cities, env), laborTight, unemploymentPercent: labor.unemploymentPercent
   };
 }
 
