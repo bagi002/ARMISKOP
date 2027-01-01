@@ -3,9 +3,9 @@
 Tiket: [#1159](https://github.com/bagi002/ARMISKOP/issues/1159). Verzija koda: 2.30.2. Scenario mjerenja: Balkanika 1945 (`balkan-1950`).
 Čitljivija verzija sa grafikonima: <https://bagi002.github.io/ARMISKOP/ai-vlada/>.
 
-Ovo je analiza i plan. Kod igre, zahtjevi i dijagrami ovim tiketom nisu mijenjani.
+Ovo je analiza i plan. Kod igre, zahtjevi i dijagrami se mijenjaju u tiketima navedenim u poglavlju 13.
 
-**Završena verzija, 1. 1. 2027.** Vlasnik je odgovorio na sva pitanja i odobrio izmjene. Odluke su u poglavlju 12, a izvedba ide po planu iz poglavlja 10.
+**Provedeno 1. 1. 2027.** Vlasnik je odgovorio na sva pitanja i odobrio izmjene (poglavlje 12). Nova vlada i reforma vojske su napisane i čekaju pregled. Šta je urađeno i kako igra sada radi piše u poglavlju 13. Poglavlja 1–11 opisuju stanje prije izmjena i probu na osnovu koje je odlučeno.
 
 > **Ispravka mjerenja.** Poslije ove analize je nađena greška koja SFRJ briše 45–49 % saveznih ulaganja ([#1161](https://github.com/bagi002/ARMISKOP/issues/1161), `Docs/analysis/ekonomija_analiza_i_plan.md`, poglavlje 4). Sve brojke za SFRJ u poglavljima 3, 5 i 9 mjerene su sa njom, pa i dio njenog ponašanja (visoka nezaposlenost, mnogo malih fabrika, velika ulaganja u infrastrukturu) dolazi od nje. Ispravka je prvi korak izvedbe, a mjerenja se poslije nje ponavljaju.
 
@@ -480,3 +480,95 @@ Svih osam izmjena je odobreno. Dva uslova važe za cijelu izvedbu:
 - **Korak 5:** cilj može biti i preticanje neprijateljskog susjeda. Koliko vrijedi, zavisi od odnosa, prihoda i saveznika. Ponuda rezerve se seli u tiket o reformi vojske.
 - **Korak 7:** uslov za prelazak je i da potez ne traje primjetno duže nego danas.
 - **Korak 8:** republika sa spoljnom autonomijom ostaje mogući sagovornik, ali je glavna adresa konfederacija.
+
+## 13. Provedeno i izmjereno
+
+### Šta je urađeno
+
+| Tiket | Šta | Zahtjevi |
+|---|---|---|
+| [#1162](https://github.com/bagi002/ARMISKOP/issues/1162) | savezna ulaganja SFRJ ostaju i kad u istom potezu ulaže republika | REQ-SW-1519 |
+| [#1160](https://github.com/bagi002/ARMISKOP/issues/1160) | konfederacija je drugima jedna država, a njena snaga je zbir svih vojski | REQ-SW-1520 |
+| [#1163](https://github.com/bagi002/ARMISKOP/issues/1163) | ministri daju ponude, premijer bira po vrijednosti; pomoć, rezerva, krediti, savezi, pamćenje i vanredni budžet | REQ-SW-1521 do 1530 |
+| [#1164](https://github.com/bagi002/ARMISKOP/issues/1164) | reforma vojske, organizacija po dobu i prodaja zastarjelog | REQ-SW-1532 do 1534 |
+
+Koraci 1–10 iz poglavlja 10 su time završeni. Stara logika je uklonjena, bez prekidača, jer je nova na mjerenju bila bolja. Prijateljske vlade u drugim zemljama ([#1165](https://github.com/bagi002/ARMISKOP/issues/1165)) nisu rađene: to je nova mehanika i čeka odgovore vlasnika.
+
+### Kako je mjereno
+
+Stara vlada su tri partije sa kodom koji već ima ispravku iz #1162, da se poredi samo rad vlade. Nova su dvije partije sa svim izmjenama. Sve traju od 1945. do 1968. i u njima AI vodi sve države. Računato je u kopiji izvan projekta, a aplikacija nije pokretana.
+
+### Koliko prihoda ide na vojsku
+
+Ovo je pravi vojni trošak (nabavka, održavanje, plate, baze) u prihodu države.
+
+| Država | 1946–50, staro → novo | 1951–56 | 1957–62 | 1963–67 |
+|---|---|---|---|---|
+| SFRJ | 10 % → 4 % | 8 % → 2 % | 9 % → 5 % | 12 % → 6 % |
+| Bugarska | 12 % → 5 % | 11 % → 4 % | 10 % → 8 % | 12 % → 9 % |
+| Grčka | 12 % → 5 % | 12 % → 2 % | 9 % → 5 % | 11 % → 6 % |
+| **Albanija** | 22 % → 20 % | 31 % → 15 % | 65 % → 18 % | 65 % → 34 % |
+| Rumunija | 8 % → 4 % | 6 % → 3 % | 7 % → 4 % | 7 % → 3 % |
+| Mađarska | 15 % → 5 % | 13 % → 7 % | 13 % → 6 % | 16 % → 7 % |
+
+Albanija je dobra sa oba susjeda, pa više ne juri njihov prosjek. Od 1963. njen udio ponovo raste (23 % u jednoj partiji, 45 % u drugoj): gradovi, fabrike i škole su tada skoro popunjeni, pa i malo smanjenje rizika vrijedi koliko i još jedna fabrika.
+
+### Kakva je privreda
+
+| 1967. | BDP staro | BDP novo | Razlika | Vojni poeni staro | Vojni poeni novo |
+|---|---|---|---|---|---|
+| SFRJ | 19,0 | 19,8 | +4 % | 31.800 | 15.200 |
+| Bugarska | 7,9 | 8,8 | +11 % | 15.500 | 12.300 |
+| Grčka | 8,1 | 9,7 | +19 % | 15.400 | 8.200 |
+| Albanija | 1,3 | 1,7 | +28 % | 15.400 | 7.200 |
+| Rumunija | 21,0 | 19,8 | −5 % | 25.200 | 12.700 |
+| Mađarska | 6,9 | 8,6 | +25 % | 17.700 | 8.300 |
+
+BDP je godišnji, u milionima EUR. Zbir svih država je veći za 28 % krajem 1949, za 4 % krajem 1956. i za 7 % u 1967.
+
+- **Posao se nađe ranije.** Krajem 1950. nezaposlenost je 1–10 %, a u Albaniji 19 %. Ranije je bila 19–34 %, a u Albaniji 50 %. Samo je Rumunija i tada bila na 2–6 %. Od 1953. je u obje verzije niska.
+- **Novac se ne gomila bez kraja.** U kasama je 1967. prihod od 1,0 do 1,35 poteza, a ranije od 0,3 do 1,1. Albanija ima 2,7 poteza, a ranije 1,4.
+- **Potez ne traje duže.** Na istom računaru nova vlada obradi potez iz 1968. za 9,5 s, a stara za oko 10 s. Od toga reforma vojske dodaje oko 0,6 s.
+
+### Šta radi reforma vojske
+
+Stara partija je nastavljena 16 poteza od 1968, sa uključenom reformom:
+
+| | Jedinica prije | Jedinica poslije | Teškog naoružanja po jedinici prije | poslije |
+|---|---|---|---|---|
+| SFRJ | 44 | 23 | 23 | 34 |
+| Grčka | 21 | 14 | 24 | 33 |
+| Mađarska | 22 | 19 | 23 | 24 |
+| Bugarska | 21 | 18 | 23 | 24 |
+| Rumunija | 28 | 26 | 24 | 24 |
+| Albanija | 15 | 15 | 26 | 27 |
+
+Prvo nestaju skoro prazne jedinice (5 do 25 % pune snage), a njihovo naoružanje popunjava ostale. Zastarjelo je kupila država kojoj je trebalo, na primjer Albanija od Bugarske. Albanija nije rasformirala nijednu jedinicu, ali nove nije pravila.
+
+### Šta se dešava kad ima neprijatelja
+
+U posebnoj partiji su odnosi Albanije sa SFRJ i Grčkom cijelo vrijeme držani na −80. Odigrana je do 1958.
+
+| | Dobri odnosi | Užasni odnosi |
+|---|---|---|
+| Albanija, dio prihoda za vojsku 1946–50 | 20 % | 73 % |
+| Albanija, dio prihoda za vojsku 1951–56 | 14 % | 26 % |
+| Vojni poeni krajem 1950: Albanija | 1.400 | 4.500 |
+| Vojni poeni krajem 1950: SFRJ | 3.900 | 9.500 |
+| Vojni poeni krajem 1950: Grčka | 2.400 | 5.300 |
+| BDP Albanije 1956, milioni EUR | 1,45 | 0,71 |
+
+Trka i dalje postoji, ali samo kad za nju ima razloga, i sve tri države je plaćaju. Do rata nije došlo.
+
+### Šta ostaje
+
+- **Rumunija** je jedina država kojoj je BDP manji nego ranije (−5 %). To vrijedi pogledati uz razradu ekonomije (#1161).
+- **Albanija kasnije.** Kad mala država popuni sva ulaganja, višak joj ide u vojsku ili stoji. Tek ekonomija iz #1161 joj može dati bolju ponudu.
+- **Republike** uz novu vladu nemaju teritorijalnu odbranu, jer ih štiti savezna vojska. Ranije su je dobijale oko 1965.
+- **Malo partija.** Nova vlada ima samo dvije partije, pa razlike od nekoliko procenata nisu dokaz. Ratova nije bilo, a ni igrača.
+
+### Prijedlog teksta za REQ-048
+
+Sadržaj high-level zahtjeva mijenja samo vlasnik. Sadašnji tekst kaže da premijer „određuje procente kasa prema profilu“, što više nije tačno. Prijedlog:
+
+> Država ima strateški profil (Uravnotežen, Militaristički, Ekonomski, Razvojni). Premijer jednom u N poteza, i vanredno kada počne ili se završi rat, kasa ne pokriva obaveze, padne glavni grad, stignu UN sankcije, dođe novi premijer ili se opasnost od susjeda naglo promijeni, prikuplja ponude ministara i novac daje onima koje državi najviše vrijede. Profil pomjera vrijednost ponuda, ali ne propisuje procente. Odluka se primjenjuje odmah i ima izvještaj. GM je može pregaziti do sljedećeg ciklusa. Premijer imenuje ministre iz inženjera države i mijenja ih znatno boljim. Sve ovo su opcije mandata premijera.
