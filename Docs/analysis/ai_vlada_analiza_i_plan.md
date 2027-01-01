@@ -5,6 +5,10 @@ Tiket: [#1159](https://github.com/bagi002/ARMISKOP/issues/1159). Verzija koda: 2
 
 Ovo je analiza i plan. Kod igre, zahtjevi i dijagrami ovim tiketom nisu mijenjani.
 
+**Završena verzija, 1. 1. 2027.** Vlasnik je odgovorio na sva pitanja i odobrio izmjene. Odluke su u poglavlju 12, a izvedba ide po planu iz poglavlja 10.
+
+> **Ispravka mjerenja.** Poslije ove analize je nađena greška koja SFRJ briše 45–49 % saveznih ulaganja ([#1161](https://github.com/bagi002/ARMISKOP/issues/1161), `Docs/analysis/ekonomija_analiza_i_plan.md`, poglavlje 4). Sve brojke za SFRJ u poglavljima 3, 5 i 9 mjerene su sa njom, pa i dio njenog ponašanja (visoka nezaposlenost, mnogo malih fabrika, velika ulaganja u infrastrukturu) dolazi od nje. Ispravka je prvi korak izvedbe, a mjerenja se poslije nje ponavljaju.
+
 ## 1. Ukratko
 
 **Zašto Albanija 1968. daje oko 60 % na vojsku.** Ne zato što je ugrožena. U sve tri izmjerene partije imala je dobre odnose i sa SFRJ (oko +40) i sa Grčkom (oko +50). Ministar odbrane traži vojsku prema prosječnoj snazi susjeda, bez obzira na odnose i na to koliko država zarađuje. Mala država tako dobija isti cilj kao države sa pet do četrnaest puta većim prihodom, a premijer nema podatak na osnovu kojeg bi je odbio.
@@ -153,7 +157,7 @@ Greške:
 
 Greške:
 
-- Kad nezaposlenost padne na 3–5 %, svi ciljevi rasta se gase (`industryMinisterPlanner.js`, `CAPACITY_GOALS`). Gase se i oni koji se i dalje isplate, jer viši nivo fabrike donosi više po radniku.
+- Kad nezaposlenost padne na 3–5 %, svi ciljevi rasta se gase (`industryMinisterPlanner.js`, `CAPACITY_GOALS`). Gase se i oni koji se i dalje isplate. Pri punoj zaposlenosti viši nivo se isplati rijetko, jer održavanje raste brže od zarade po radniku (#1161), pa to mora da se računa za svaku fabriku posebno.
 - Neiskorišten novac tada sam prelazi obrazovanju (`ministerIdleTransfer.js`), bez premijera.
 
 ### 5.4 Obrazovanje
@@ -433,10 +437,46 @@ Korak 7 prelazi u redovnu upotrebu tek kad su na iste tri partije BDP i nezaposl
 - Korist ministara u probi je računata uprošćeno, u jednom fajlu. Prava izvedba traži poseban račun po ministarstvu, sa testovima.
 - Probni kod nije dio projekta i ne treba ga prenositi. Služio je da se vidi da li pristup radi.
 
-## 12. Otvorena pitanja za vlasnika
+## 12. Odluke vlasnika
 
-1. **Koliko daleko AI smije sa dugoročnim ciljem?** Preporuka: cilj kao „prestići SFRJ“ dozvoljen je i u miru, ali ga premijer prihvata samo kad ostalim ministrima ne uzima bolja ulaganja.
-2. **Da li AI smije smanjiti vojsku kad je mir?** Preporuka: da, prebacivanjem u rezervu, bez rasformiranja jedinica.
-3. **Šta bogata država radi sa viškom novca?** Preporuka: rezerva, pozajmice, pomoć i ciljevi. Danas ga troši na univerzitete.
-4. **Da li igrač vidi izvještaje ministara?** Preporuka: vidi samo svoje. O drugim državama vidi ono što mu javi njegov ministar spoljnih poslova.
-5. **Da li ostaje fiksna granica infrastrukture 150?** Preporuka: ne. Zamjenjuje je isplativost, ali tek kad se riješi trka za stanovnike koju je proba pokazala (9.3).
+Odgovori su dati 1. 1. 2027. na stranici sa odlukama. Mehanike igre ostaju iste, a mijenja se samo rad vlade.
+
+### Pravila koja vlada dotiče
+
+| Izmjena | Odluka | Pojašnjenje |
+|---|---|---|
+| Savezna ulaganja više ne nestaju | odobreno | |
+| Konfederacija je država kao i svaka druga (#1160) | odobreno | |
+| Profil pomjera odluku, ali je ne propisuje | odobreno | traži izmjenu teksta REQ-048 |
+| Cilj vojske zavisi od opasnosti | odobreno, uz dopunu | ekonomski jaka država sa neprijateljskim susjedom smije ciljati da ga **pretekne**, ako to lako može da plati; sa saveznicima joj to treba manje |
+| AI sklapa saveze i popravlja odnose kad je ugrožen | odobreno | |
+| Vanredni budžet i zbog opasnosti | odobreno | |
+| Premijer pamti ko je održao obećanje | odobreno | |
+
+### Ministri
+
+Svih osam izmjena je odobreno. Dva uslova važe za cijelu izvedbu:
+
+- **Brzina.** Nova računica ne smije značajno usporiti obradu poteza.
+- **Novac.** Države ne smiju nekontrolisano gomilati sve više novca.
+
+### Pitanja
+
+| Pitanje | Odluka |
+|---|---|
+| Dugoročni cilj | Da, i kad usporava razvoj, ako za to postoji dovoljno jak razlog, na primjer veoma loši odnosi sa tom državom. |
+| Manja vojska u miru | Ide u **zaseban tiket**: ministar odbrane treba da može uraditi pravu reformu vojske. To znači da rasformira, reorganizuje i pregrupiše jedinice, proda zastarjelo oružje koje ne može zamijeniti, i da organizacija odgovara periodu (1940–60, 1980–2000, 2000–20). |
+| Višak novca | Rezerva, pozajmice, pomoć, dugoročni ciljevi i raniji povrat dugova. Država smije novcem da ostvaruje i svoje ciljeve u drugim zemljama. Savezničke vlade u drugim zemljama su nova mehanika, pa idu u zaseban tiket. |
+| Izvještaji | Vidljivost ostaje kao danas, samo se prikaz prilagodi novom sadržaju. |
+| Granica infrastrukture 150 | Uklanja se odmah. Odlučuje isplativost. |
+| Sporazumi republika | Republika smije pregovarati. Drugi uglavnom pregovaraju sa SFRJ, ali nekad imaju interes i sa republikom, ako ona ima svoje spoljne poslove. |
+| Tvoja vlada | Nova logika važi isto i za nju, kad je mandat uključen. |
+| Postojeće partije | Važi i u njima, od sljedećeg budžeta. |
+
+### Šta se zbog toga mijenja u planu
+
+- **Korak 0:** ispravka saveznih ulaganja, kao poseban bug.
+- **Korak 4:** granica 150 se uklanja. Ministar infrastrukture zato mora računati i trajno održavanje i posao za nove stanovnike, da ne nastane trka iz poglavlja 9.3.
+- **Korak 5:** cilj može biti i preticanje neprijateljskog susjeda. Koliko vrijedi, zavisi od odnosa, prihoda i saveznika. Ponuda rezerve se seli u tiket o reformi vojske.
+- **Korak 7:** uslov za prelazak je i da potez ne traje primjetno duže nego danas.
+- **Korak 8:** republika sa spoljnom autonomijom ostaje mogući sagovornik, ali je glavna adresa konfederacija.
