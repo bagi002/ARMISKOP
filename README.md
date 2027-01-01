@@ -2696,7 +2696,9 @@ node backend/scripts/repairKfConcessions253.js --apply
   (osnova, klima clanica, vec dati ustupci). Do 0 odbijanje, zatim samo budzet, od 25% i vojska u malom koraku.
 - Ustupak popravlja odnos KF-clanica srazmjerno onome sto se da, i kad ga republika nije trazila (REQ-SW-1517): 1 za svaki procentni
   poen manjeg doprinosa, 10 za UN, do 16 za vojsku i naoruzanje, po 3 za stepen autonomije univerziteta i spoljnih poslova. Na zahtjev
-  je najmanje +3. Povucen ustupak odnosi koliko je donio. Kartice „Doprinosi“ i „Pravila republika“ pokazuju promjenu odnosa prije cuvanja.
+  je najmanje +3. Povucen ustupak odnosi koliko je donio. Promjena doprinosa pomjera i stav clanice srazmjerno (REQ-SW-1531): 10
+  procentnih poena manje je stav za 3 blizi konfederaciji i 2 manje zelje za nezavisnoscu, vise doprinosa isto toliko u drugom smjeru,
+  svejedno da li odjednom ili u vise koraka. Kartice „Doprinosi“ i „Pravila republika“ pokazuju promjenu odnosa prije cuvanja.
 - Odbijen zahtjev daje odnosu -6. AI KF bira rat na proglasenje nezavisnosti vec ispod odnosa -10
   (jaka clanica spusta prag ka miru).
 - Kartica "Stav KF prema tebi" pokazuje moc u pregovorima i sta KF sada nudi.

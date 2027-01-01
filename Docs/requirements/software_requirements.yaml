@@ -21865,3 +21865,14 @@
     koliko je sila neprijateljska objema jaca od njih zajedno. Isto vazi za predlaganje i za prihvatanje saveza,
     a savez se ne raskida zbog hladnijeg odnosa dok ista sila ozbiljno ugrozava obje. Savez sa neprijateljem
     nasih saveznika se i dalje ne prihvata.
+
+- id: REQ-SW-1531
+  name: Promjena doprinosa pomjera stav članice srazmjerno
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #1158. Zamjenjuje stalni pomak stava pri promjeni doprinosa iz REQ-SW-669. Svaki procentni poen manjeg doprinosa
+    približava članicu konfederaciji za 0,3 (`powerBias`) i smanjuje želju za nezavisnošću za 0,2, a svaki poen većeg doprinosa
+    djeluje isto toliko u drugom smjeru, kao što od REQ-SW-1517 važi za prava. Zaokruživanje zavisi samo od početnog i krajnjeg
+    doprinosa: promjena u više koraka daje isti stav kao odjednom, a podizanje i vraćanje doprinosa ne ostavljaju trag. Isto važi
+    za karticu „Doprinosi“ i za ustupak AI konfederacije po politici. Odgovor na zahtjev za prava zadržava pomake iz REQ-SW-669.

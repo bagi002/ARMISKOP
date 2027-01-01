@@ -4407,6 +4407,7 @@ Prem614 -> Voluntary1517 : PUT confederation-contributions / confederation-rules
 Voluntary1517 -> Voluntary1517 : resolveConcession(prije, poslije, concession_balance)
 Voluntary1517 -> Rel614 : confederation_voluntary_concession (+) / confederation_concession_withdrawn (-)
 Voluntary1517 -> Pend614 : pomak stava po poenu prava (rightsStanceDelta)
+Prem614 -> Pend614 : promjena doprinosa -> deltaForContributionChange\n(0,3 / 0,2 po procentnom poenu, isto u vise koraka, REQ-SW-1531)
 participant "applyMemberStanceTurn" as Sched670
 participant "memberLeveragePolicy" as Lev671
 Consent614 -> Sched670 : faza foreign, prije saglasnosti

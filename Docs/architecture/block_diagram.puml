@@ -3581,6 +3581,11 @@ component "Vrijednost ustupka KF\n(shared: concessionGainPolicy; concessionGainS
 KfPolicyGrant850 --> ConcessionGain1517 : ustupak AI KF, bar +3
 RightsDemand851 --> ConcessionGain1517 : prihvacen zahtjev, bar +3
 ConcessionGain1517 --> DB : concession_balance, dogadjaj odnosa
+' REQ-SW-1531: stav clanice srazmjerno promjeni doprinosa (#1158)
+component "Stav clanice po poenu ustupka\n(shared: memberStanceDriftPolicy; memberStanceService)" as StanceShift1531
+ConcessionGain1517 --> StanceShift1531 : poeni prava prije i poslije
+KfPolicyGrant850 --> StanceShift1531 : doprinos prije i poslije
+StanceShift1531 --> DB : power_bias, independence_desire
 
 component "Mala teritorijalna odbrana republika (REQ-SW-915/916)\n(prati politiku KF: Centralizam bez TO, Issue #669)" as TerritorialDefenseGrant915
 TerritorialDefenseGrant915 --> KfPolicy849 : aktivna politika KF
