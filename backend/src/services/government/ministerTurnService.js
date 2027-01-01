@@ -1,7 +1,7 @@
 import { MANAGED_MINISTRIES, planMinistry, summarizeLaborMarket } from '../../../../shared/government/index.js';
 import { listSimulationGovernmentPosts } from '../../repositories/simulationGovernmentRepository.js';
 import { insertMinistryReport, listSimulationMinistryDirectives } from '../../repositories/simulationMinistryDirectiveRepository.js';
-import { buildMinistryInput, loadMinistryContext } from './ministryPlannerInput.js';
+import { buildMinistryInput, coveredCities, loadMinistryContext, refreshMinistryContext } from './ministryPlannerInput.js';
 import { executeMinistryPlan } from './ministerTurnExecutors.js';
 import { redistributeIdleInfrastructureCash, redistributeIdleMinistryCash } from './ministerIdleTransfer.js';
 
@@ -35,11 +35,21 @@ async function applyMinistryTurn(simulationId, ministry, turnNumber, ministersBy
   const active = await listSimulationMinistryDirectives(simulationId, ministry);
   if (active.length === 0) return;
   const ministers = ministersByPost.get(ministry) ?? new Map();
-  const context = await loadMinistryContext(simulationId, ministry);
-  for (const { stateId, directive } of active) {
+  let context = await loadMinistryContext(simulationId, ministry);
+  // Konfederacija ulaze prva, pa clanica vidi vec ulozeno: jedno ponovno citanje po konfederaciji (REQ-SW-1519).
+  const isFederal = ({ stateId }) => context.confederationMembers.has(Number(stateId));
+  const order = [...active.filter(isFederal), ...active.filter((entry) => !isFederal(entry))];
+  const investedCityIds = new Set();
+  for (const { stateId, directive } of order) {
+    const cityIds = coveredCities(context, Number(stateId)).map((city) => city.id);
+    if (cityIds.some((cityId) => investedCityIds.has(cityId))) {
+      context = await refreshMinistryContext(context, ministry);
+      investedCityIds.clear();
+    }
     const input = await buildMinistryInput(ministry, context, stateId);
     const plan = planMinistry(ministry, input, directive);
     const report = await executeMinistryPlan(ministry, simulationId, stateId, input, plan, turnNumber);
+    if (report.actions.length) cityIds.forEach((cityId) => investedCityIds.add(cityId));
     await redistributeIdle(simulationId, ministry, stateId, input, plan, report, turn);
     await insertMinistryReport({ simulationId, stateId, ministry, turnNumber, ministerId: ministers.get(stateId) ?? null, plan: report });
   }

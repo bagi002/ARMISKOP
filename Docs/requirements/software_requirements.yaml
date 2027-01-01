@@ -21799,3 +21799,13 @@
     pored njega stoje dugmad „Za modernizaciju“ i „Za zamjenu“ sa brojem redova. Prvo ostavlja samo opremu za obnovu koju modernizacija
     još može popraviti, a drugo samo onu kojoj više ne pomaže. Drugi klik vraća svu opremu za obnovu, a izbor bez ijednog reda je
     isključen. Uži izbor ostaje pri promjeni kategorije i jedinice i piše u adresi (`fix=upgrade` ili `fix=replace`), a gasi se sa „Za obnovu“.
+
+- id: REQ-SW-1519
+  name: Savezna ulaganja ostaju kad u istom potezu ulaže i članica
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #1162. Dopuna REQ-SW-312, REQ-SW-313, REQ-SW-314 i REQ-SW-461. Kad ministar konfederacije i ministar članice u istom
+    potezu ulože u istu fabriku, grad ili univerzitet, oba ulaganja ostaju. U svakom ministarstvu konfederacija ulaže prva, a članica
+    poslije nje planira nad već promijenjenim stanjem, pa ne plaća isto dvaput. Gradovi se ponovo učitavaju samo kad ih je u tom
+    potezu već mijenjao drugi ministar, najviše jednom po konfederaciji i ministarstvu. Sačuvani podaci se ne mijenjaju.

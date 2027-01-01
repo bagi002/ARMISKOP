@@ -7960,6 +7960,8 @@ class SimulationMinistryDirectiveRepository312 <<repository>> {
 class MinistryPlannerInput312 <<service>> {
   +loadMinistryContext(simulationId, ministry)
   +buildMinistryInput(ministry, context, stateId): {cities, pot, upkeep?}
+  +refreshMinistryContext(context, ministry): svježi gradovi i univerziteti (REQ-SW-1519)
+  +coveredCities(context, stateId)
 }
 class MinistryDirectiveService312 <<service>> {
   +getMinistryDirectiveRecord(simulationId, stateId, ministry)

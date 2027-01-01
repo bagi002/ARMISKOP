@@ -9257,4 +9257,16 @@ Fields1513 --> Player1513 : klizač smjernice, crta stvarnog i opseg
 Player1513 -> Fields1513 : pomjeri smjernicu (opseg ide za njom)
 Player1513 -> Editor1513 : Sačuvaj smjernicu
 Editor1513 -> Save1513 : skillWeights, payer=confederation
+
+== REQ-SW-1519: savezna ulaganja ostaju kad ulaže i članica ==
+participant "ministerTurnService" as Turn1519
+participant "ministryPlannerInput" as Input1519
+participant "ministerTurnExecutors" as Exec1519
+loop industrija, infrastruktura, obrazovanje
+  Turn1519 -> Input1519 : loadMinistryContext
+  Turn1519 -> Exec1519 : plan konfederacije nad gradovima svih članica
+  Turn1519 -> Input1519 : refreshMinistryContext (gradovi su već mijenjani)
+  Input1519 --> Turn1519 : stanje sa saveznim ulaganjima
+  Turn1519 -> Exec1519 : plan članice nad svježim stanjem
+end
 @enduml
