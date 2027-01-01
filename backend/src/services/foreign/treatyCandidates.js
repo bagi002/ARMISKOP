@@ -1,4 +1,5 @@
-import { TREATY_KINDS } from '../../../../shared/diplomacy/index.js';
+import { TREATY_KINDS, resolvePowerOf } from '../../../../shared/diplomacy/index.js';
+import { resolveSharedThreat } from '../../../../shared/government/offers/index.js';
 
 // Podaci o kandidatima za sporazum ministra spoljnih poslova (REQ-SW-435, REQ-SW-565).
 const COOLDOWN_TURNS = 8;
@@ -28,4 +29,17 @@ function sharedEnemyCount(world, otherId) {
   return count;
 }
 
-export { COOLDOWN_TURNS, blockedKindsFor, enemyOfAlly, sharedEnemyCount };
+// Opasnost koju dijelimo sa drugom državom (REQ-SW-1530): sile koje graniče sa nama, a neprijateljske su objema.
+function sharedThreat(world, otherId) {
+  const powerOf = resolvePowerOf(world.confederationOf ?? new Map());
+  const ours = powerOf(world.stateId);
+  const theirs = powerOf(otherId);
+  const points = (id) => world.armyPoints?.get(id) ?? 0;
+  const ids = new Set([...(world.neighborsOf?.(world.stateId) ?? []), ...world.enemies].map(powerOf));
+  const powers = [...ids].filter((id) => id !== ours && id !== theirs).map((id) => ({
+    strength: points(id), relationToUs: world.relationOf(ours, id) ?? 0, relationToThem: world.relationOf(theirs, id) ?? 0, atWar: world.enemies.has(id)
+  }));
+  return resolveSharedThreat(powers, points(ours), points(theirs));
+}
+
+export { COOLDOWN_TURNS, blockedKindsFor, enemyOfAlly, sharedEnemyCount, sharedThreat };

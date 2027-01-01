@@ -25,7 +25,7 @@ const PREMIER_OPTION_SPECS = Object.freeze([
   {
     key: 'premier.budget',
     label: 'Budžet vlade',
-    summary: 'Jednom u ciklusu i vanredno (rat, mir, manjak, pad glavnog grada, UN, nove obaveze, novi premijer) skuplja predloge ministara i određuje procente kasa po profilu.',
+    summary: 'Jednom u ciklusu i vanredno (rat, mir, manjak, pad glavnog grada, UN, nove obaveze, novi premijer, nagla opasnost) skuplja ponude ministara i novac daje onima koje po EUR najviše vrijede.',
     paramSpecs: [
       numberSpec('cycleTurns', 'Ciklus budžeta', 1, 12, 1, 4, 'poteza'),
       flagSpec('rebalanceOnEvents', 'Vanredni ciklus pri okidačima', true)

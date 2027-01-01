@@ -21,7 +21,7 @@ async function stateIsAtWar(simulationId, stateId) {
 async function redistributeIdleMinistryCash(stateId, ministry, plan, report, options = {}) {
   const { simulationId = null } = options;
   if (ministry !== 'industry') return;
-  if (!plan?.idleCash && !plan?.laborTight) return;
+  if (!plan?.idleCash) return;
   const balances = await loadPotBalances(stateId);
   if (!balances) return;
   const atWar = await stateIsAtWar(simulationId, stateId);

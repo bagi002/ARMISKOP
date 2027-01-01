@@ -1,5 +1,5 @@
 import {
-  applyConfederationFunding, resolveConfederationFunding, resolveUptakeWill
+  CONFEDERATION_FUNDING, resolveConfederationFunding, resolveFundingScales, resolveUptakeWill
 } from '../../../../shared/confederation/index.js';
 import { findActiveBudgetRequest } from '../../repositories/confederation/budgetRequestRepository.js';
 import { findMemberRules, listConfederationRules } from '../../repositories/confederation/confederationRulesRepository.js';
@@ -23,9 +23,9 @@ async function loadConfederationRequest(world, stateId) {
   };
 }
 
-// Prilagodjavanje ulaza budzeta premijera konfederaciji (Issue #337): KF trosi prema stvarnom doprinosu clanica
-// (REQ-SW-855), a AI vlada republike dobija vazecu preporuku KF i svoju volju da je prati (REQ-SW-856, REQ-SW-1498).
-async function adjustConfederationBudgetInput(world, input, context, turnIncomes) {
+// Konfederacija troši prema stvarnom doprinosu članica (REQ-SW-855): što manje daju, savezna civilna ulaganja manje
+// vrijede, jer ih preuzimaju republike. Republika dobija važeću preporuku KF i svoju volju da je prati (REQ-SW-1498).
+async function loadConfederationTerms(world, context, turnIncomes) {
   const stateId = Number(world.stateId);
   if ((context.confederationMembers.get(stateId) ?? []).length) {
     const members = await listConfederationRules(world.simulationId, stateId);
@@ -34,12 +34,12 @@ async function adjustConfederationBudgetInput(world, input, context, turnIncomes
       grossIncome: turnIncomes?.incomes?.get(member.stateId)?.grossIncome ?? 0,
       contributionPercent: member.contributionPercent
     })));
-    return { ...applyConfederationFunding(input, funding), isConfederation: true };
+    if (!funding || funding.delegated < CONFEDERATION_FUNDING.minDelegated) return { isConfederation: true };
+    const scales = resolveFundingScales(funding.delegated);
+    return { isConfederation: true, confederationFunding: { ...funding, scales }, shift: scales.desire };
   }
-  // Vlada u egzilu (bez situacije) ima svoja pravila budzeta (REQ-SW-703).
-  if (!input.situation) return input;
   const confederationRequest = await loadConfederationRequest(world, stateId);
-  return confederationRequest ? { ...input, confederationRequest } : input;
+  return confederationRequest ? { confederationRequest } : {};
 }
 
-export { adjustConfederationBudgetInput };
+export { loadConfederationTerms };

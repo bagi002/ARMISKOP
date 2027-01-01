@@ -4,9 +4,9 @@ import {
   all, createArmyWithUnit, createConfederation, createSimulation, createState, removeTemporaryDatabase, strongTank
 } from '../helpers/warBattleTestHarness.js';
 import {
-  SECESSION_PREPARATION, assessSecessionReadiness, resolvePreparationBudget, resolvePreparationLevel
+  SECESSION_PREPARATION, assessSecessionReadiness, resolvePreparationLevel
 } from '../../../shared/confederation/index.js';
-import { resolveMilitaryDesire } from '../../../shared/government/index.js';
+import { planDefenseOffer } from '../../../shared/government/index.js';
 import { createHexGrid } from '../../../shared/map/hexGrid.js';
 import { secessionKeyCityWeights, secessionPreparationBorders } from '../../../shared/military/generalSecessionPosts.js';
 
@@ -30,19 +30,15 @@ test('jacina pripreme: postepen rast, prag zelje i odnosa, igrac se ne dira', ()
   for (let turn = 0; turn < 8; turn += 1) assert.ok(level(turn + 1) - level(turn) <= 0.11);
 });
 
-test('budzet pripreme: umjeren faktor do 1.3 i rezerva do 20% granice', () => {
-  assert.deepEqual(resolvePreparationBudget(0, 1000), { factor: 1, reserve: 0 });
-  assert.deepEqual(resolvePreparationBudget(1, 1000), { factor: 1.3, reserve: 200 });
-  const base = { fill: 100, growth: 100, cap: 10000 };
-  assert.equal(resolveMilitaryDesire(base).desired, 200);
-  const prepared = resolveMilitaryDesire({ ...base, preparationFactor: 1.3, preparationReserve: 500 });
-  assert.equal(prepared.desired, 500);
-  assert.equal(prepared.preparationBoosted, true);
-  assert.equal(prepared.invests, true);
-  assert.equal(resolveMilitaryDesire({ ...base, preparationFactor: 1.3, preparationReserve: 100 }).desired, 260);
-  // U ratu priprema ne mijenja zelju; granica kase vazi i dalje.
-  assert.equal(resolveMilitaryDesire({ ...base, atWar: true, preparationFactor: 1.3 }).desired, 270);
-  assert.equal(resolveMilitaryDesire({ ...base, cap: 220, preparationFactor: 1.3, preparationReserve: 500 }).desired, 220);
+test('budzet pripreme: ponuda odbrane vrijedi vise sto je priprema dalje, a cilj je snaga KF', () => {
+  const offerAt = (level) => planDefenseOffer({
+    env: { neighbors: [], own: 100, allied: 0, rivals: level > 0 ? [{ id: 9, name: 'KF', strength: 400, rivalry: level, internal: true }] : [] },
+    income: 50_000, cycleTurns: 4, budget: 200_000
+  });
+  const worth = (level) => offerAt(level).offer.value.at(-1);
+  assert.equal(worth(0), 0, 'bez pripreme i bez susjeda nema razloga za vojsku');
+  assert.ok(worth(0.3) > 0 && worth(0.9) > worth(0.3));
+  assert.equal(offerAt(0.9).goal.id, 9);
 });
 
 test('spremnost: snaga i rezerva, a rok pripreme sprjecava vjecno odlaganje', () => {

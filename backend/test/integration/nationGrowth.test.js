@@ -3,7 +3,7 @@ import test from 'node:test';
 import { raiseBirthShare, resolveBirthShareInvestmentCost } from '../../../shared/economy/index.js';
 import {
   INFRASTRUCTURE_DIRECTIVE_POLICY, NATION_GROWTH, NATION_GROWTH_GOAL, affordableBirthPoints, applyNationBudget,
-  planInfrastructureMinister, planStateBudget, removeNationShift, resolveNationGrowth
+  planInfrastructureMinister, removeNationShift, resolveNationGrowth
 } from '../../../shared/government/index.js';
 import { all, createEconomySimulation, run, setStateBudget, stateIdByName } from '../helpers/economyTestHarness.js';
 
@@ -104,25 +104,22 @@ test('budzet: pomak samo iz civilnih kasa, Vojska ista, obavezno zasticeno', () 
   assert.equal(applyNationBudget(same, null, forecast), same);
 });
 
-test('budzet: pomak se ne gomila kroz inerciju i ne smanjuje Vojsku u narednim ciklusima', () => {
-  const proposal = (desired) => ({ desired, invests: false, reasons: [] });
-  const input = {
-    cycleTurns: 4, expectedIncome: 1000, balances: ZERO, mandatoryNext: ZERO, profile: 'militaristic', inertia: true,
-    proposals: { military: proposal(9000), education: proposal(2000), industry: proposal(500), infrastructure: proposal(100), foreign: proposal(50) }
-  };
+test('budzet: pomak se ne gomila iz ciklusa u ciklus i ne smanjuje Vojsku', () => {
+  const input = { cycleTurns: 4, expectedIncome: 1000, balances: ZERO, mandatoryNext: ZERO };
   const nation = { ...growth(20), remainingCost: 1e9 };
-  let plain = SHARES;
-  let shifted = SHARES;
+  const own = (shares) => ({ shares, notes: [], lines: Object.keys(shares).map((key) => ({ key, share: shares[key], mandatory: 0, reasons: [] })) });
+  let shares = SHARES;
   let cycle = null;
+  const shifts = [];
   for (let index = 0; index < 5; index += 1) {
-    plain = planStateBudget({ ...input, shares: plain }).shares;
-    const plan = applyNationBudget(planStateBudget({ ...input, shares: removeNationShift(shifted, cycle) }), nation, input);
-    shifted = plan.shares;
-    cycle = { applied: true, decision: { shares: shifted, nationShift: plan.nationShift } };
-    assert.equal(shifted.military, plain.military);
-    assert.ok(shifted.infrastructure > plain.infrastructure);
+    const plan = applyNationBudget(own(removeNationShift(shares, cycle)), nation, input);
+    shares = plan.shares;
+    cycle = { applied: true, decision: { shares, nationShift: plan.nationShift } };
+    shifts.push(shares.infrastructure - SHARES.infrastructure);
+    assert.equal(shares.military, SHARES.military);
   }
-  const manual = { ...shifted, military: shifted.military - 1, foreign: shifted.foreign + 1 };
+  assert.ok(shifts[0] > 0 && shifts.every((shift) => shift === shifts[0]), `pomak ${shifts.join(', ')}`);
+  const manual = { ...shares, military: shares.military - 1, foreign: shares.foreign + 1 };
   assert.equal(removeNationShift(manual, cycle), manual);
 });
 

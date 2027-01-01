@@ -18,7 +18,7 @@ function donorRoom(line, running, incomeCycle) {
   return Math.max(0, Math.floor((line.share - mandatory) * NATION_BUDGET.donorShare));
 }
 
-// plan = rezultat planStateBudget ({ shares, lines, notes }); nation iz resolveNationGrowth + remainingCost ili null.
+// plan = rezultat planValueBudget ({ shares, lines, notes }); nation iz resolveNationGrowth + remainingCost ili null.
 function applyNationBudget(plan, nation, { expectedIncome = 0, cycleTurns = 1, mandatoryNext = {} } = {}) {
   const incomeCycle = Math.max(0, Number(expectedIncome) || 0) * cycleTurns;
   if (!nation || !(nation.budgetPoints > 0) || incomeCycle <= 0) return plan;

@@ -15,6 +15,7 @@ import { decideRightsDemandConsent } from './foreignRightsDemandConsent.js';
 import { loadPotBalances } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 import { answerDiplomacyOffer } from '../diplomacy/diplomacyOfferService.js';
+import { loadCapitalNeed } from '../finance/capitalNeedService.js';
 import { loadFinanceState } from '../finance/financeContext.js';
 import { findPostHolder } from '../government/governmentHolder.js';
 import { answerPendingDecision } from '../government/pendingDecisionService.js';
@@ -57,7 +58,7 @@ async function decideDecision(simulationId, decision, params, relationOf, settle
   }
   if (decision.kind === 'credit_offer') {
     const finance = await loadFinanceState(simulationId, decision.stateId);
-    return decideCreditOffer({ interestPercent: Number(payload.interestPercent), needsMoney: finance ? resolveShortfall(finance, CREDIT_NEED_TURNS) > 0 : false }, params);
+    return decideCreditOffer({ interestPercent: Number(payload.interestPercent), needsMoney: finance ? resolveShortfall(finance, CREDIT_NEED_TURNS) > 0 || (await loadCapitalNeed(decision.stateId)) > 0 : false }, params);
   }
   if (decision.kind === 'confederation_rights_demand') return decideRightsDemandConsent(simulationId, decision, params, relationOf);
   return decideConfederationJoin({

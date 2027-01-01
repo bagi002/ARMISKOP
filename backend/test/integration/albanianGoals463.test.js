@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { planFormStateKinAction, resolveForeignDesire } from '../../../shared/government/index.js';
+import { planFormStateKinAction, planForeignOffer, resolveAid } from '../../../shared/government/index.js';
 import { all, createEconomySimulation, run, stateIdByName } from '../helpers/economyTestHarness.js';
 
 const { getMapTemplate } = await import('../../src/services/maps/mapCatalogService.js');
@@ -48,10 +48,12 @@ test('ustanak Iliride ne trosi novac potreban za ustanak Kosova', () => {
   assert.equal(after.name, 'Republika Ilirida');
 });
 
-test('cilj podize zelju kase Spoljne obaveze', () => {
-  const desire = resolveForeignDesire({ cap: 100000, exileNames: ['Republika Kosovo'] });
-  assert.equal(desire.desired, 5000);
-  assert.match(desire.reasons[0], /Republika Kosovo/);
+test('cilj ulazi u ponudu ministra spoljnih poslova i bez opasnih susjeda', () => {
+  const offer = planForeignOffer({
+    env: { neighbors: [], own: 100, allied: 0 }, income: 25_000, budget: 100_000, goals: [{ cost: 5000, value: 5000, what: 'podrška: Republika Kosovo' }]
+  });
+  assert.deepEqual(offer.steps.map((step) => [step.cost, step.what]), [[5000, 'podrška: Republika Kosovo']]);
+  assert.deepEqual(resolveAid(offer, 5000), [], 'podrška egzilu nije pomoć susjedu');
 });
 
 test('uplate se sabiraju po vladi u egzilu', async () => {

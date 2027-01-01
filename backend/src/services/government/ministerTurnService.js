@@ -1,6 +1,7 @@
 import { MANAGED_MINISTRIES, planMinistry, summarizeLaborMarket } from '../../../../shared/government/index.js';
 import { listSimulationGovernmentPosts } from '../../repositories/simulationGovernmentRepository.js';
 import { insertMinistryReport, listSimulationMinistryDirectives } from '../../repositories/simulationMinistryDirectiveRepository.js';
+import { loadBudgetDecision } from '../../repositories/premier/budgetDecisionRepository.js';
 import { buildMinistryInput, coveredCities, loadMinistryContext, refreshMinistryContext } from './ministryPlannerInput.js';
 import { executeMinistryPlan } from './ministerTurnExecutors.js';
 import { redistributeIdleInfrastructureCash, redistributeIdleMinistryCash } from './ministerIdleTransfer.js';
@@ -15,7 +16,9 @@ function turnStateOf(turn, stateId) {
   return turn.states.get(stateId);
 }
 
+// Kad budžet vodi premijer, novac između kasa premješta samo on (REQ-SW-1526).
 async function redistributeIdle(simulationId, ministry, stateId, input, plan, report, turn) {
+  if (await loadBudgetDecision(stateId)) return;
   const state = turnStateOf(turn, stateId);
   if (ministry === 'industry') {
     state.industryPlan = plan;

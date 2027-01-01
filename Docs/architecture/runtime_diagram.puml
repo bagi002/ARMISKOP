@@ -2895,7 +2895,7 @@ loop drzave sa ukljucenom opcijom premier.*
   loop appoint, strategy, budget, tuneMinisters
     PremierTurn410 -> PremierPlan417 : svjeze stanje drzave i plan opcije
     alt premier.budget i ciklus na redu (redovan ili vanredni okidac)
-      PremierPlan417 -> PremierPlan417 : predlozi kasa (obavezno, zeljeno, obrazlozenje) -> planStateBudget(profil)
+      PremierPlan417 -> PremierPlan417 : ponude ministara -> planValueBudget(profil) (REQ-SW-1526)
       PremierTurn410 -> PremierTurn410 : saveBudgetShares (ako nije zakljucano) + insertBudgetCycle
     else imenovanje / profil / mandati ministara
       PremierTurn410 -> PremierTurn410 : appointEngineerToPost | saveStrategyProfile | applyPremierMandateChange
@@ -3075,12 +3075,9 @@ Ministers462 -> Growth462 : isWorthBuilding poredi samo sa izvodljivim dizanjem 
 participant "generalPlanService" as GeneralPlan463
 participant "generalForceTarget" as ForceTarget463
 participant "defenseBudgetInput" as DefenseInput463
-participant "budgetProposalService" as Proposal463
 GeneralPlan463 -> ForceTarget463 : resolveForceRifles(world) -> army.forceRifles
 GeneralPlan463 -> GeneralPlan463 : general.buy: puske (market ili tender); general.recruit: nove jedinice ili razlog cekanja
 DefenseInput463 -> ForceTarget463 : forceRifles + referencePrices -> zahtjev popune
-Proposal463 -> Proposal463 : resolveDesiredCap(obavezno, priliv kase, ukupni priliv)
-Proposal463 -> Proposal463 : slack: infra desire=keep, invests=false (REQ-SW-713)
 ' REQ-SW-464: Poeni vojske samo iz jedinica
 participant "simulationStateArmyRepository\n/ simulationStatisticsRepository" as PointsRepo464
 participant "weaponPoints" as WeaponPoints464
@@ -3641,9 +3638,8 @@ group REQ-SW-506 ulaganje viska ministara
   Backend -> Backend : executor -> debitStateBudget po akciji
 end
 group REQ-SW-507 budzet premijera
-  Backend -> Backend : loadBudgetInput -> ministryDesire (investSurplus false)
-  Backend -> Backend : planStateBudget -> splitByNeed: neto zelja (zeljeno - visak kase) po kasi
-  Backend -> Backend : priliv preko zelja -> kase sa invests (ministar ulaze visak) po tezini profila
+  Backend -> Backend : loadMinisterOffers -> planValueBudget: novac ide ponudi koja po EUR vrijedi najvise (REQ-SW-1526)
+  Backend -> Backend : visak bez dobre ponude -> rezerva (Spoljne obaveze, UN i krediti)
 end
 group REQ-SW-508/509 vodstvo vojske
   Backend -> Backend : planArmyBudgets -> transferSurplus: ostatak nerasporedjenog vojskama po tezini
@@ -5077,10 +5073,10 @@ end
 
 ' REQ-SW-693: KF vojna utrka vs separatist
 group REQ-SW-693 secession military race
-  participant "budgetProposalService" as Bud693
+  participant "neighborReportService" as Bud693
   participant "loadSecessionMilitaryPressure" as Press693
-  participant "resolveMilitaryDesire / resolveForceTarget" as Desire693
-  Bud693 -> Press693 : desireFactor (B 1.65 pa A 1.35)
+  participant "planDefenseOffer / resolveForceTarget" as Desire693
+  Bud693 -> Press693 : clanica sa zeljom >= 60 je suparnik ministra odbrane (REQ-SW-1524)
   Press693 -> Desire693 : + forceTargetFactor na general world
 end
 
@@ -5248,12 +5244,10 @@ Surplus506 -> Surplus506 : liftSurplusCaps pa ulaganje do 25% kase
 participant "planIndustryMinister" as Ind532
 participant "planMinisterTuning" as Tune532
 participant "planIdleInvestTransfers" as Idle532
-participant "budgetProposalService" as Prop532
-Ind532 -> Ind532 : isLaborTight -> samo keep_level, idleCash
+Ind532 -> Ind532 : isLaborTight -> bez novih fabrika; nivo samo ako se isplati, ostatak idleCash
 Tune532 -> Tune532 : tight -> industry keeper, education developer
-Tune532 -> Tune532 : infra raise_low/births = f(prosjek, stil), najvise 120/150 (REQ-SW-759)
-Prop532 -> Prop532 : industry invests=false (priliv viska -> edu)
-Idle532 -> Idle532 : industry visak -> education (REQ-SW-1121)
+Tune532 -> Tune532 : infra raise_low/births = f(prosjek, stil), bez gornje granice (REQ-SW-759)
+Idle532 -> Idle532 : samo bez premijerovog budzeta: industry visak -> education (REQ-SW-1121)
 Idle532 -> Idle532 : infrastructure saldo iznad rezerve (+ovopotezna potrosnja)\n-> industry (nezaposlenost >= 10% i fali joj novca) / education (REQ-SW-749)
 Idle532 -> Idle532 : turn tracker od->ka: novac se ne vraca u istom potezu
 
@@ -5434,33 +5428,6 @@ else ima dovoljno ili nema kandidata
   EduPlan727 -> EduPlan727 : ciljevi redom; pri stednji usred poteza prekid
   EduPlan727 -> EduPlan727 : runSurplusStage samo ako nema saveForUniversity
 end
-
-' REQ-SW-715: uravnotezen AI budzet
-participant "premierBudgetService" as Budget715
-participant "budgetProposalService" as Proposal715
-participant "militaryBudgetDesire" as Military715
-participant "budgetSituationService" as Situation715
-participant "planStateBudget" as Plan715
-Budget715 -> Proposal715 : loadBudgetInput
-Proposal715 -> Military715 : zelja Vojska (rat x1.35 / mir x prijetnja susjeda)
-Proposal715 -> Proposal715 : zelje ministara iz mandata (+ stednja za najjeftiniji projekat)
-Proposal715 -> Situation715 : nezaposlenost, univerziteti, prosjek infrastrukture
-Situation715 --> Proposal715 : situacioni faktori po kasi
-Budget715 -> Plan715 : input + inertia (postoji raniji ciklus)
-Plan715 -> Plan715 : obavezno -> water-filling po tezini -> visak civilnim -> inercija 30%
-
-
-' REQ-SW-715: ciklus budzeta premijera
-participant "budgetProposalService" as Proposal715
-participant "budgetSituationService" as Situation715
-participant "budgetCyclePlanner" as Cycle715
-Proposal715 -> Proposal715 : zelje ministara (planMinistry, savingDesire, militaryDesire + prijetnja susjeda)
-Proposal715 -> Situation715 : loadBudgetSituation -> faktori (nezaposlenost, univerziteti, infrastruktura)
-Proposal715 -> Proposal715 : resolveFirstUniversityPriority -> { need } dok nema univerziteta (REQ-SW-736)
-Proposal715 -> Cycle715 : planStateBudget(tezina profila x faktor, inertia)
-Cycle715 -> Cycle715 : applyPriorityFloors: Obrazovanje bar 50% ostatka, najvise need (REQ-SW-736)
-Cycle715 -> Cycle715 : inercija -> applyMinimumShares(withPriorityMinimums): granica i obavezno ostaju (REQ-SW-736)
-Cycle715 --> Proposal715 : procenti kasa (water-filling, visak civilnim, 30% inercije)
 
 ' REQ-SW-717: UN taksa
 participant "foreignUnHandler" as UnHandler717
@@ -5686,19 +5653,11 @@ else ima univerzitet
   Reserve758 --> Budgets758 : bez izmjene
 end
 
-' REQ-SW-759: racionalna granica infrastrukture
+' REQ-SW-759: infrastruktura bez najviseg nivoa
 participant "planInfrastructureMinister" as Infra759
 participant "infrastructureCeilingPolicy" as Ceiling759
-participant "budgetProposalService" as Prop759
-Prop759 -> Infra759 : zelja ministra
-Infra759 -> Ceiling759 : resolveInfrastructureCeiling(mandat)
-Ceiling759 --> Infra759 : 150 ili visi ukljucen cilj
-Infra759 -> Infra759 : cuvanje i visak samo do granice; iznad nje nivo opada
-alt svi gradovi na granici
-  Infra759 --> Prop759 : saturated -> invests=false (samo cuvanje)
-else ima mjesta za rast
-  Infra759 --> Prop759 : zelja po ciljevima
-end
+Infra759 -> Ceiling759 : resolveKeepPoints(nivo): cuvanje za svaki nivo
+Infra759 -> Infra759 : ciljevi mandata, pa visak gdje je najvise rodjenih po EUR
 
 ' REQ-SW-766: broj vojski po scenariju i spajanje viska
 participant "surplusArmyService" as Surplus766
@@ -6180,7 +6139,7 @@ end
 ' REQ-SW-896: priprema AI republike za nezavisnost (Issue #378)
 participant "secessionPreparationService" as Prep896
 participant "secessionPreparationPolicy" as PrepPolicy896
-participant "militaryBudgetDesire" as MilDesire896
+participant "neighborReportService" as MilDesire896
 participant "generalPlanService / generalPeacePosts" as GeneralPosts896
 Foreign860 -> Prep896 : planSecessionPreparation (republika AI, zelja >= 60%, odnos < 30)
 Prep896 -> PrepPolicy896 : resolvePreparationLevel (zelja + potezi, raste 1/8 po potezu)
@@ -6194,7 +6153,7 @@ alt republika odlucuje o proglasenju i sansa >= 40%
 end
 Foreign860 -> Prep896 : executeSecessionPreparation (jedan zapis secession_preparation po potezu)
 MilDesire896 -> Prep896 : loadSecessionPreparation (mir)
-MilDesire896 -> MilDesire896 : zelja kase Vojska x(1 + 0.3 level), rezerva 0.2 level granice
+MilDesire896 -> MilDesire896 : KF je suparnik u ponudi odbrane srazmjerno level (REQ-SW-1524)
 GeneralPosts896 -> Prep896 : loadSecessionPreparation -> world.secessionPrep
 GeneralPosts896 -> GeneralPosts896 : granica sa KF/clanicama do 1.8x, 3 najveca grada do 1.5x
 note right of Prep896
@@ -6204,27 +6163,20 @@ end note
 
 ' REQ-SW-855..858: budzet KF prema doprinosu i budzetski zahtjevi republikama (Issue #337)
 participant "premierBudgetService (KF)" as Budget855
-participant "budgetProposalService" as Proposal855
+participant "valueBudgetService" as Proposal855
 participant "confederationBudgetAdjust" as Adjust855
 participant "confederationFundingPolicy" as Funding855
 participant "confederationBudgetRequestService" as Request856
 participant "AI premijer republike" as Member857
-Budget855 -> Proposal855 : loadBudgetInput (zelje kasa, situacija)
-Proposal855 -> Adjust855 : adjustConfederationBudgetInput(world, input, context, turnIncomes)
+Budget855 -> Proposal855 : planRegularBudget
+Proposal855 -> Adjust855 : loadConfederationTerms(world, context, turnIncomes)
 alt drzava je KF
   Adjust855 -> Funding855 : resolveConfederationFunding (doprinos ponderisan bruto prihodom)
-  Adjust855 -> Funding855 : applyConfederationFunding (infra/industrija zelja x(1-1.5p), obrazovanje x(1-0.8p), vojska tezina x(1+2p))
+  Adjust855 -> Funding855 : resolveFundingScales (vrijednost ponuda: infra/industrija x(1-1.5p), obrazovanje x(1-0.8p))
 else republika sa vazecom preporukom KF
-  Adjust855 -> Adjust855 : findActiveBudgetRequest + resolveUptakeWill -> input.confederationRequest (REQ-SW-1498)
+  Adjust855 -> Adjust855 : findActiveBudgetRequest + resolveUptakeWill -> confederationRequest (REQ-SW-1498)
 end
-Budget855 -> Budget855 : planStateBudget
-alt KF i priliv manji nego u prethodnom primijenjenom ciklusu (REQ-SW-885, #360)
-  Budget855 -> Budget855 : applyConfederationMilitaryFloor: Vojska do iznosa prethodnog ciklusa (max 50%)
-  note right of Budget855
-    Razliku daju Infrastruktura i Industrija, pa Obrazovanje, pa Spoljne;
-    nijedna kasa ispod obaveza ciklusa.
-  end note
-end
+Budget855 -> Budget855 : planValueBudget (bez posebnog minimuma Vojske, REQ-SW-885)
 Budget855 -> Budget855 : saveBudgetShares
 alt budzet KF primijenjen
   Budget855 -> Request856 : sendConfederationBudgetRequests(funding = plan.input.confederationFunding)
@@ -6503,7 +6455,7 @@ InfraPlan934 --> MinTurn934 : akcije birth_share sa razlogom
 MinTurn934 -> Exec934 : kasa Infrastruktura -> raiseBirthShare + saveBirthShares
 participant "budgetCycleRepository" as BudgetCycle935
 Budget935 -> BudgetCycle935 : posljednji primijenjeni ciklus
-Budget935 -> Budget935 : removeNationShift (primijenjena odluka) -> planStateBudget
+Budget935 -> Budget935 : removeNationShift (primijenjena odluka) -> planValueBudget
 Budget935 -> Nation934 : loadNationGrowth
 Budget935 -> Budget935 : applyNationBudget: civilne kase -> Infrastruktura, Vojska ista
 
@@ -9186,10 +9138,10 @@ participant "budgetRequestComplianceService" as Compliance1498
 participant "budgetRequestRecordService" as Record1498
 participant "RecommendationFulfilment" as View1498
 database "simulation_pending_decisions" as Db1498
-Budget1498 -> Adjust1498 : loadBudgetInput
+Budget1498 -> Adjust1498 : loadConfederationTerms
 Adjust1498 -> Uptake1498 : resolveUptakeWill (stav, odnos sa KF)
 Adjust1498 --> Budget1498 : confederationRequest {payload, will, atWar}
-Budget1498 -> Budget1498 : planStateBudget (sopstvena raspodjela)
+Budget1498 -> Budget1498 : planValueBudget (sopstvena raspodjela)
 Budget1498 -> Uptake1498 : applyBudgetUptake
 alt volja 0%
   Uptake1498 --> Budget1498 : raspodjela ostaje ista
@@ -9284,4 +9236,51 @@ Treaty1520 -> Treaty1520 : prvo sile, pa članica sa kojom je odnos bolji nego s
 Gov1520 -> War1520 : mete rata
 War1520 -> Powers1520 : sumPowerPoints (svaka vojska jednom)
 War1520 --> Gov1520 : napetost prema konfederaciji; povod daje i članica
+
+== REQ-SW-1521..1527: budžet vlade po vrijednosti ponuda (#1163) ==
+participant "premierBudgetService" as Budget1526
+participant "budgetBaseService" as Base1526
+participant "valueBudgetService" as Value1526
+participant "neighborReportService" as Report1522
+participant "ministerOfferService" as Offers1523
+participant "offerOutcomeService" as Memory1527
+participant "planValueBudget" as Plan1526
+database "simulation_budget_cycles /\nsimulation_offer_outcomes" as Db1526
+Budget1526 -> Base1526 : loadBudgetBase (kase, priliv, obaveze)
+Budget1526 -> Budget1526 : resolveBudgetTrigger (redovno ili vanredno)
+alt budžet je na redu
+  Budget1526 -> Value1526 : planRegularBudget
+  Value1526 -> Report1522 : loadNeighborReport (kako nas vidi svaka susjedna sila)
+  Value1526 -> Offers1523 : loadMinisterOffers
+  Offers1523 --> Value1526 : krive ponuda: cijena i vrijednost svakog projekta
+  Value1526 -> Memory1527 : loadMinisterTrust (obećano i ostvareno)
+  Value1526 -> Plan1526 : ponude, povjerenje, profil, obaveze, rezerva
+  loop dok EUR u ponudi vrijedi više od EUR u rezervi
+    Plan1526 -> Plan1526 : sljedeći dio novca ponudi sa najvećom vrijednošću
+  end
+  Plan1526 --> Budget1526 : procenti, prenosi, odobreno, razlozi
+  Budget1526 -> Db1526 : saveBudgetShares, prenosi između kasa, odluka i zatvoren ciklus
+end
+
+== REQ-SW-1528: opasnost pokreće vanredni budžet ==
+participant "budgetTriggerPolicy" as Trigger1528
+Budget1526 -> Report1522 : buildThreatSnapshot (odnosi i snaga susjeda)
+Budget1526 -> Trigger1528 : resolveThreatTrigger(snimak pri prošlom budžetu, sada)
+Trigger1528 --> Budget1526 : odnosi pogoršani, susjed se naoružava ili opasnost opala
+
+== REQ-SW-1525, REQ-SW-1529: pomoć, rezerva i kredit za ulaganja ==
+participant "foreignSupportHandlers" as Grants1525
+participant "financeCreditHandlers" as Credit1529
+participant "budgetDecisionRepository" as Decision1526
+Grants1525 -> Decision1526 : loadBudgetDecision (odobrena pomoć)
+Grants1525 -> Grants1525 : planApprovedAid (čeka dok se iznos ne skupi)
+Grants1525 -> Decision1526 : markAidPaid (jednom po budžetu)
+Credit1529 -> Decision1526 : loadCapitalNeed (dobra ulaganja bez novca)
+Credit1529 -> Credit1529 : zahtjev ili ponuda kredita između država
+
+== REQ-SW-1530: savez zbog zajedničke opasnosti ==
+participant "treatyCandidates" as Treaty1530
+participant "foreignTreatyPolicy" as TreatyPolicy1530
+Treaty1530 -> Treaty1530 : sharedThreat (sila neprijateljska prema obje države)
+Treaty1530 -> TreatyPolicy1530 : potreban odnos za savez manji što je opasnost veća
 @enduml

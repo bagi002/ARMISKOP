@@ -24,8 +24,9 @@ const GOAL_RUNNERS = Object.freeze({
 
 // Ciljevi koji sire kapacitet / traznju za radnicima — dok je trziste zategnuto ostaju iskljuceni
 // (ukljucujuci employment: model fabrika moze jos vidjeti "nezaposlene" dok je realno trziste zategnuto).
+// Nivo koji se isplati sa postojecim radnicima (best_return) dize se i tada (REQ-SW-1523).
 const CAPACITY_GOALS = Object.freeze(new Set([
-  'employment', 'best_return', 'finish_level', 'new_factory', 'engineer_factories'
+  'employment', 'finish_level', 'new_factory', 'engineer_factories'
 ]));
 
 function resolveTightThreshold(directive) {
@@ -87,7 +88,7 @@ function planIndustryMinister({ cities = [], pot = 0, directive }) {
   const tightThreshold = resolveTightThreshold(directive);
   const tight = isLaborTight(plan.labor, tightThreshold);
   if (tight) {
-    plan.skip(SURPLUS_GOAL, `Tržište rada zategnuto (${describeLabor(plan.labor)} <= ${tightThreshold}%): rast fabrika odložen, treba obrazovanje / racionalizacija.`);
+    plan.skip(SURPLUS_GOAL, `Tržište rada zategnuto (${describeLabor(plan.labor)} <= ${tightThreshold}%): nove fabrike čekaju, dižu se samo nivoi koji se isplate sa postojećim radnicima.`);
   }
   const goals = prioritizeIndustryGoals(directive.goals.filter((goal) => goal.enabled && GOAL_RUNNERS[goal.key]));
   goals.forEach((goal) => {
@@ -98,15 +99,15 @@ function planIndustryMinister({ cities = [], pot = 0, directive }) {
     }
     GOAL_RUNNERS[goal.key](plan, goal);
   });
-  if (!tight) runSurplusStage(plan, pot, directive, runIndustrySurplus);
+  runSurplusStage(plan, pot, directive, runIndustrySurplus);
   const spent = available - plan.remaining;
   return {
     pot,
     available,
     spent,
     remaining: plan.remaining,
-    // Signal za premjestaj kase i predlog budzeta: industrija ne prima priliv viska ni ne drzi idle novac.
-    idleCash: tight,
+    // Signal za premjestaj kase: ostatak koji industrija ne moze korisno potrositi.
+    idleCash: tight && plan.remaining > 0,
     laborTight: tight,
     eligibleCityCount: plan.cities.length,
     excludedCityCount: cities.length - plan.cities.length,

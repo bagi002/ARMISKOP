@@ -1945,9 +1945,12 @@ Premijer radi posle COMMIT-a poteza u dvije faze. Prva faza je prije ministra od
 
 - **`premier.appoint`**: popunjava prazna ministarstva najboljim inzenjerom drzave (ocjena = snaga doprinosa na funkciji). Kada nema lokalnih slobodnih kandidata, uzima inzenjere iz iste konfederacije (prednost titularne nacionalnosti) i seli im `work_state` u tu drzavu. Ministra mijenja samo kada je kandidat bar `minGainPercent` % bolji, a ministar je na funkciji bar `minTurnsInPost` poteza. Premijera bira GM / `interior.successor`.
 - **`premier.strategy`**: profil drzave (Uravnotezen, Militaristicki, Ekonomski, Razvojni) prelazi u Militaristicki kada je drzava u ratu ili joj je grad okupiran. Na profil koji je izabrao GM vraca se posle `calmTurns` mirnih poteza, ako nijedan susjed nema odnos ispod `relationFloor`.
-- **`premier.budget`**: svakih `cycleTurns` poteza (i vanredno uz `rebalanceOnEvents`: promjena neprijatelja, gubitak glavnog grada, UN mjere, krediti/reparacije/danak, novi premijer, kasa koja ne pokriva obaveze) skuplja predloge kasa i postavlja procente priliva.
-  - Za svaku kasu predlog ima tri dijela: obavezno (obaveze ciklusa umanjene za stanje kase), zeljeno (planeri ministara i zahtjevi vojski, najmanje tekuce obaveze, najvise 3× priliv) i obrazlozenje.
-  - Obavezno se pokriva prvo, a ostatak se dijeli po zeljenom × tezini profila.
+- **`premier.budget`**: svakih `cycleTurns` poteza (i vanredno uz `rebalanceOnEvents`: promjena neprijatelja, gubitak glavnog grada, UN mjere, krediti/reparacije/danak, novi premijer, kasa koja ne pokriva obaveze, nagla promjena opasnosti od susjeda) skuplja ponude ministara i postavlja procente priliva (REQ-SW-1521..1530).
+  - Svaki ministar nudi projekte: koliko kostaju i koliko vrijede drzavi u EUR. Industrija racuna novi prihod, infrastruktura nove stanovnike, obrazovanje nove inzenjere, odbrana manju vjerovatnocu izgubljenog rata i cilj da stigne (ili pretekne) neprijateljskog susjeda, a spoljni poslovi pomoc susjedu sa kojim bolji odnos najvise smanjuje opasnost.
+  - Obavezno se pokriva prvo, pa prvi univerzitet. Svaki sledeci dio novca ide ponudi koja po EUR vrijedi najvise, dok novac u rezervi ne vrijedi vise. Nijedna kasa nema propisan najmanji ni najveci udio, a profil samo pomjera vrijednost.
+  - Rezerva je u kasi Spoljne obaveze, UN i krediti. Prvi EUR rezerve vrijedi najvise, a velika rezerva skoro nista, pa se novac ne gomila. Dobra ulaganja bez novca traze kredit od drugih drzava.
+  - Vlada pamti sta je koji ministar obecao i ostvario: ko ne ispuni obecano, sledeci put dobija manje. Izvjestaj kaze sta je trazeno, odobreno i odbijeno, i zasto.
+  - Postojece partije prelaze na ova pravila od sledeceg budzeta. Drzava bez ukljucenog premijerovog budzeta radi kao ranije.
 - **`premier.tuneMinisters`**: kod ministara kojima je GM dozvolio („Premijer smije mijenjati”) podesava stil/parametre **vec ukljucenih** opcija prema profilu; ne pali nove AI opcije (REQ-SW-566).
 
 Druga faza je posle generala:
@@ -2002,7 +2005,7 @@ General AI vojske i u miru gradi vojsku koliko drzava moze, da prati druge drzav
 
 - Cilj je veci od osnovne odbrane (jedna jedinica na 400 celija) i prosjecne snage drugih drzava po celiji; najvise 3 nove jedinice po vojsci u potezu.
 - Kupovina za to nabavlja puske (market ili tender), a regrutacija od njih pravi nove jedinice ili javlja koliko pusaka ceka.
-- Zahtjev budzeta vojske cijeni kategoriju bez ponude referentnom cijenom, a premijer vojsci sa 0% udjela moze dati do 25% priliva ciklusa.
+- Zahtjev budzeta vojske cijeni kategoriju bez ponude referentnom cijenom, a koliko novca vojska dobija odlucuje premijer po vrijednosti ponude ministra odbrane (REQ-SW-1524).
 - Drzava bez vojske dobija je preko ministra odbrane (`defense.createArmy`) cim su mandati ukljuceni.
 
 ## Raspored kupljenog naoruzanja po slobodnom mjestu (REQ-013, REQ-SW-480)
@@ -2717,9 +2720,8 @@ node backend/scripts/repairKfConcessions253.js --apply
 - General: u miru gradi brigade (vec od 2 bataljona, radijus x3) i rasporedjuje garnizone po cijeloj teritoriji.
 - Ministar industrije: novac ide na najjeftinije radno mjesto u drzavi, ukljucujuci nove fabrike u gradovima bez posla.
 - Ministar infrastrukture: prvo gradovi gdje rodjeni najvise vrijede (infrastruktura x zaposlenost).
-  Ulaze do racionalne granice (REQ-SW-759): podizanje zaostalih do 120, rodjeni, visak i cuvanje do 150; iznad toga
-  nivo sam opada, a novac ide industriji i obrazovanju. Visi cilj u rucno podesenom mandatu pomjera granicu.
-- Ministar spoljnih poslova: kasa dobija novac za grantove; glasa o MMF kreditima; skuplja MMF zahtjeve u paket
+  Nema najviseg nivoa (REQ-SW-759): svaki sledeci poen kosta vise, pa novac ide drugdje kad se grad vise ne isplati.
+- Ministar spoljnih poslova: novac za grantove trazi ponudom (REQ-SW-1525); glasa o MMF kreditima; skuplja MMF zahtjeve u paket
   rezolucije (MMF samo za clanice UN); drzava druge nacije ne ulazi u konfederaciju samo zbog dobrog odnosa.
 
 ### Dopune AI agenata (REQ-SW-728..732)

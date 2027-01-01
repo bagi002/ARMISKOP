@@ -1,13 +1,9 @@
-import { RATIONAL_MAX_LEVEL, RATIONAL_RAISE_LEVEL } from './infrastructureCeilingPolicy.js';
-
 // Premijer racuna ciljeve infrastrukture iz stanja gradova i stila (REQ-SW-1121): nije fiksni prag.
-// Cilj raste sa prosjekom samo do racionalne granice (REQ-SW-759): inace svako ulaganje dize i sam cilj bez kraja.
+// Cilj nema gornju granicu (REQ-SW-759): koliko novca ide u gradove odlucuje premijer po isplativosti (REQ-SW-1526).
 // raise_low = iznad prosjeka (i iznad najslabijeg + catch-up), births = raise_low + dodatak po stilu.
 const RAISE_STEP = 5;
 const CATCH_UP = 25;
 const TARGET_MIN = 30;
-const TARGET_MAX = RATIONAL_RAISE_LEVEL;
-const BIRTHS_MAX = RATIONAL_MAX_LEVEL;
 
 const STYLE_GAPS = Object.freeze({
   keeper: null,
@@ -22,10 +18,6 @@ function moneyLevel(value) {
 
 function roundUpStep(value, step = RAISE_STEP) {
   return Math.ceil(Math.max(0, value) / step) * step;
-}
-
-function clampTarget(value, min, max) {
-  return Math.min(max, Math.max(min, value));
 }
 
 // cities: [{ infrastructure, isOccupied? }]; okupirani se ne racunaju.
@@ -53,8 +45,8 @@ function resolveInfrastructureTargets(levels, style = 'balanced') {
   if (!gaps || !levels?.count) return null;
   const fromAvg = levels.avg + gaps.aboveAvg;
   const fromWeak = levels.min + CATCH_UP;
-  const raiseLow = clampTarget(roundUpStep(Math.max(fromAvg, fromWeak)), TARGET_MIN, TARGET_MAX);
-  const births = clampTarget(raiseLow + gaps.birthsExtra, raiseLow + RAISE_STEP, BIRTHS_MAX);
+  const raiseLow = Math.max(TARGET_MIN, roundUpStep(Math.max(fromAvg, fromWeak)));
+  const births = raiseLow + gaps.birthsExtra;
   return { raise_low: raiseLow, births };
 }
 
@@ -76,10 +68,8 @@ function applyInfrastructureTargets(params, targets) {
 }
 
 export {
-  BIRTHS_MAX,
   CATCH_UP,
   STYLE_GAPS,
-  TARGET_MAX,
   TARGET_MIN,
   applyInfrastructureTargets,
   resolveInfrastructureTargets,

@@ -59,6 +59,23 @@ function strongestPowerStrength(world, powers, foreignStates) {
   return Math.max(0, ...totals.values());
 }
 
+// Premijer je odlučio koliku vojsku država plaća (REQ-SW-1524): cilj snage je iz budžeta, a sastav prati susjede.
+// Bez novca za rast nema ni manjka.
+function resolveDecidedRace(world, ownUnits, peers) {
+  const strengthOf = (units) => sumOf(units, (unit) => unit.strength ?? 0);
+  const own = strengthOf(ownUnits);
+  const target = world.defenseTarget.grows ? Math.max(own, world.defenseTarget.strength) : own;
+  const scale = strengthOf(peers) > 0 ? target / strengthOf(peers) : 0;
+  return RACE_DIMENSIONS.map((dimension) => {
+    const have = sumOf(ownUnits, dimension.pick);
+    const wanted = dimension.key === 'strength' ? target : scale * sumOf(peers, dimension.pick);
+    return {
+      key: dimension.key, label: dimension.label, unitType: dimension.unitType, own: have, target: wanted,
+      gap: target > own ? Math.max(0, wanted - have) : 0, ratio: wanted > 0 ? have / wanted : Infinity, perUnit: unitContribution(dimension)
+    };
+  });
+}
+
 // [{ key, label, unitType, own, target, gap, ratio, perUnit }] za drzavu ove vojske; lead dize cilj snage
 // na LEAD_MARGIN x snaga najjaceg susjeda.
 function resolveArmsRace(world, { lead = false } = {}) {
@@ -74,6 +91,7 @@ function resolveArmsRace(world, { lead = false } = {}) {
   const foreignUnits = world.units.filter((unit) => foreignStates.has(unit.stateId));
   const powers = resolveNeighborPowers(world);
   const neighborUnits = world.units.filter((unit) => powers.has(Number(unit.stateId)));
+  if (world.defenseTarget) return resolveDecidedRace(world, ownUnits, neighborUnits.length ? neighborUnits : foreignUnits);
   const leadStrength = lead ? LEAD_MARGIN * strongestPowerStrength(world, powers, foreignStates) : 0;
   // Rival slicne velicine (REQ-SW-886): postepeno pracenje jakog susjeda, samo za snagu.
   const rival = resolveRivalTarget(world, powers, ownCells, sumOf(ownUnits, (unit) => unit.strength ?? 0));

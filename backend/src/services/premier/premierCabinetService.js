@@ -12,7 +12,6 @@ import { applyCabinetReshuffle } from '../government/governmentReshuffleService.
 import {
   buildMinistryInput, loadMinistryContext, loadStateInfrastructureLevels, loadStateLaborMarket
 } from '../government/ministryPlannerInput.js';
-import { countUniversities } from './budgetSituationService.js';
 import { applyPremierMandateChange } from '../government/mandateWriteService.js';
 import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
 
@@ -102,6 +101,8 @@ async function loadTunablePosts(stateId) {
   }
   return posts;
 }
+
+const countUniversities = (input) => input.cities.filter((city) => !city.isOccupied).reduce((sum, city) => sum + (city.universities?.length ?? 0), 0);
 
 async function planPremierTuning(world, params) {
   const strategy = await loadStateStrategy(world.stateId);

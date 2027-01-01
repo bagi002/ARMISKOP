@@ -20,6 +20,7 @@ import { loadMemberGarrisonStance, loadSecessionMilitaryPressure } from '../../s
 import { loadGuerrillaWorld } from './generalGuerrillaWorld.js';
 import { loadInsurgencyWorld } from './generalInsurgencyWorld.js';
 import { loadReclaimArmament } from '../../services/government/reclaimArmamentService.js';
+import { loadBudgetDecision } from '../premier/budgetDecisionRepository.js';
 import { loadUnRiskCities } from '../un/unRiskCityRepository.js';
 
 // Svijet planera generala (REQ-SW-391..394): mapa, jedinice sa snagom i naredjenjima, bitke vojske i ciljevi.
@@ -154,6 +155,8 @@ async function loadGeneralWorld(simulationId, armyId) {
     stateNames,
     sectorDeficit: false,
     forceTargetFactor,
+    // Snaga koju je premijer odobrio budzetom (REQ-SW-1524).
+    defenseTarget: isUn ? null : (await loadBudgetDecision(stateId))?.defense ?? null,
     // Drzaoci nasih gradova: cilj snage u trci (REQ-SW-927).
     reclaimHolderIds: isUn ? [] : (await loadReclaimArmament(simulationId, stateId))?.holderIds ?? [],
     memberUnrest: await loadMemberGarrisonStance(simulationId, stateId),

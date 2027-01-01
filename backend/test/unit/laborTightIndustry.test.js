@@ -1,9 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BUDGET_KEYS } from '../../../shared/economy/index.js';
 import {
   INDUSTRY_DIRECTIVE_POLICY, INFRASTRUCTURE_DIRECTIVE_POLICY, SURPLUS_GOAL, keepSpentFromPlan,
-  planIdleInvestTransfers, planMinisterTuning, planMinistry, planStateBudget, summarizeLaborMarket
+  planIdleInvestTransfers, planMinisterTuning, planMinistry, summarizeLaborMarket
 } from '../../../shared/government/index.js';
 
 // REQ-SW-1121: pri niskoj nezaposlenosti industrija ne siri kapacitet; premijer prebacuje stilove;
@@ -25,14 +24,11 @@ function industryDirective(extra = {}) {
   });
 }
 
-test('pri zategnutom trzistu industrija cuva nivoe i ne trosi visak na rast', () => {
+test('pri zategnutom trzistu industrija ne gradi, a dize samo nivoe koji se isplate', () => {
   const cities = [city(1, { employed: 50000, unemployed: 50, jobCapacity: 52000, factories: [{ level: 3 }, { level: 2 }] })];
   const plan = planMinistry('industry', { pot: 2000000, cities }, industryDirective());
-  assert.ok(plan.actions.every((action) => action.goal === 'keep_level'));
-  assert.equal(plan.actions.filter((action) => action.goal === SURPLUS_GOAL).length, 0);
-  assert.ok(plan.skipped.some((entry) => entry.goal === 'best_return' && entry.text.includes('zategnuto')));
-  assert.ok(plan.skipped.some((entry) => entry.goal === SURPLUS_GOAL));
-  assert.ok(plan.spent < 200000, `samo cuvanje, spent=${Math.round(plan.spent)}`);
+  assert.ok(plan.actions.every((action) => action.type !== 'build'), 'nema radnika za novu fabriku');
+  assert.ok(plan.actions.some((action) => action.goal !== 'keep_level'), 'visi nivo donosi vise po radniku (REQ-SW-1523)');
 });
 
 test('pri visokoj nezaposlenosti industrija i dalje ulaze visak', () => {
@@ -42,10 +38,10 @@ test('pri visokoj nezaposlenosti industrija i dalje ulaze visak', () => {
   assert.ok(plan.spent > 100000);
 });
 
-test('pri zategnutom trzistu industrija oznacava idleCash za prenos kase', () => {
+test('pri zategnutom trzistu industrija oznacava idleCash samo kad nema isplativog ulaganja', () => {
   const cities = [city(1, { employed: 50000, unemployed: 50, jobCapacity: 52000, factories: [{ level: 3 }] })];
   const plan = planMinistry('industry', { pot: 2000000, cities }, industryDirective());
-  assert.equal(plan.idleCash, true);
+  assert.equal(plan.idleCash, plan.remaining > 0);
   assert.equal(plan.laborTight, true);
   assert.ok(keepSpentFromPlan(plan) >= 0);
 });
@@ -141,22 +137,6 @@ test('premijer racuna raise_low/births po prosjeku infrastrukture, ne fiksnom pr
   assert.ok(weakPlan.notes.some((note) => note.includes('po obrascu') && note.includes('67')));
 });
 
-test('industrija bez invests ne prima priliv preko zelja — ide obrazovanju', () => {
-  const zero = Object.fromEntries(BUDGET_KEYS.map((key) => [key, 0]));
-  const plan = planStateBudget({
-    cycleTurns: 4, expectedIncome: 25000, profile: 'balanced', shares: { ...zero, industry: 40, education: 20, infrastructure: 20, military: 20 },
-    mandatoryNext: zero, balances: { ...zero, industry: 1_000_000 },
-    proposals: {
-      ...Object.fromEntries(BUDGET_KEYS.map((key) => [key, { desired: 0, reasons: [] }])),
-      industry: { desired: 50_000, reasons: [], invests: false },
-      education: { desired: 200_000, reasons: [], invests: true },
-      infrastructure: { desired: 100_000, reasons: [], invests: true }
-    }
-  });
-  assert.ok(plan.shares.education > plan.shares.industry, `edu=${plan.shares.education} ind=${plan.shares.industry}`);
-  assert.ok(plan.shares.industry < 15, `industrija ne treba nov priliv dok ima visak: ${plan.shares.industry}`);
-});
-
 test('premijer pri zategnutom trzistu stavlja industriju na Cuvar a obrazovanje na Razvoj', () => {
   const labor = summarizeLaborMarket([city(1, { employed: 1000, unemployed: 10, jobCapacity: 1100, factories: [] })]);
   const posts = [{
@@ -211,22 +191,4 @@ test('premijer pri labavom trzistu: industrija Zaposljavac, infrastruktura Uravn
   assert.ok(industryGoals.some((goal) => goal.key === 'employment' && goal.enabled));
   assert.ok(industryGoals.some((goal) => goal.key === 'new_factory' && goal.enabled));
   assert.ok(notes.some((note) => note.includes('labavo') || note.includes('Zaposljavac')));
-});
-
-test('pri labavom trzistu priliv preko zelja ide industriji a ne infrastrukturi', () => {
-  const zero = Object.fromEntries(BUDGET_KEYS.map((key) => [key, 0]));
-  const plan = planStateBudget({
-    cycleTurns: 4, expectedIncome: 100000, profile: 'economic',
-    shares: { ...zero, industry: 6, infrastructure: 82, military: 12 },
-    mandatoryNext: zero, balances: zero,
-    proposals: {
-      ...Object.fromEntries(BUDGET_KEYS.map((key) => [key, { desired: 0, reasons: [], invests: false }])),
-      industry: { desired: 300_000, reasons: ['zaposljavanje'], invests: true },
-      infrastructure: { desired: 20_000, reasons: ['samo cuvanje'], invests: false },
-      military: { desired: 50_000, reasons: [], invests: false }
-    }
-  });
-  assert.ok(plan.shares.industry > plan.shares.infrastructure,
-    `industrija ${plan.shares.industry}% treba > infrastruktura ${plan.shares.infrastructure}%`);
-  assert.ok(plan.shares.infrastructure < 25, `infra ne smije gutati priliv: ${plan.shares.infrastructure}%`);
 });

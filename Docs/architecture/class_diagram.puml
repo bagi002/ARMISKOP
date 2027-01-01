@@ -8990,10 +8990,6 @@ class PremierOptions410 <<shared>> {
 class StrategyProfiles411 <<shared>> {
   +STRATEGY_PROFILES / resolveProfileWeight / planStrategyProfile(input, params)
 }
-class BudgetCyclePlanner414 <<shared>> {
-  +planStateBudget(input) : {shares, lines, notes}
-  +resolveCycleMandatory / resolveDesiredCap (3x)
-}
 class BudgetTriggerPolicy412 <<shared>> {
   +resolveBudgetTrigger({cycle, signals, params, turnNumber, overrideUntil}) : {due, regular, trigger, apply, locked}
   +resolveNextRegularTurn(cycle, params, turnNumber)
@@ -9048,8 +9044,8 @@ class PremierWarRepository418 <<repository>> {
 class PremierWorldService410 <<service>> {
   +loadPremierWorld(simulationId, stateId) / buildBudgetSignature(world)
 }
-class BudgetProposalService413 <<service>> {
-  +loadBudgetInput(world, cycleTurns, profile)
+class BudgetBaseService413 <<service>> {
+  +loadBudgetBase(world, cycleTurns, profile) : kase, priliv, obaveze, prethodni ciklus
 }
 class PremierBudgetService414 <<service>> {
   +planPremierBudget / executePremierBudget
@@ -9098,13 +9094,11 @@ PremierPlanService417 ..> PremierCabinetService415
 PremierPlanService417 ..> PremierWarService419
 PremierPlanService417 ..> PremierPeaceService420
 PremierWorldService410 ..> DefenseWorldRepository404
-PremierBudgetService414 ..> BudgetProposalService413
-PremierBudgetService414 ..> BudgetCyclePlanner414
+PremierBudgetService414 ..> BudgetBaseService413
 PremierBudgetService414 ..> BudgetTriggerPolicy412
 PremierBudgetService414 ..> BudgetCycleRepository412
 PremierBudgetService414 ..> SimulationStateBudgetPotRepository307 : saveBudgetShares
-BudgetProposalService413 ..> DefenseBudgetInput404 : popuna + rast vojski
-BudgetProposalService413 ..> StateBudgetPlanService307 : prognoza i obaveze
+BudgetBaseService413 ..> StateBudgetPlanService307 : prognoza i obaveze
 PremierCabinetService415 ..> AppointmentPlanner415
 PremierCabinetService415 ..> StrategyProfiles411
 PremierCabinetService415 ..> PremierTuningPolicy416
@@ -9243,7 +9237,7 @@ FinanceContext426 ..> StateBudgetPlanService307
 FinanceContext426 ..> FinanceForecastService425
 FinanceForecastService425 ..> FinancePolicy425
 DefenseBudgetInput404 ..> FinanceForecastService425 : loadExpectedIncome
-BudgetProposalService413 ..> FinanceForecastService425 : loadExpectedIncome
+BudgetBaseService413 ..> FinanceForecastService425 : loadExpectedIncome
 EarlyRepaymentService429 ..> SimulationEarlyRepaymentRepository429
 InteriorHandlers430 ..> InteriorPolicy431
 InteriorHandlers430 ..> GovernmentAppointment415
@@ -9443,9 +9437,6 @@ class GeneralForceTarget463 <<policy>> {
 }
 class GeneralReferencePrices463 <<service>> {
   +resolveReferencePrices() : cijena po kategoriji
-}
-class BudgetCyclePlanner463 <<policy>> {
-  +resolveDesiredCap(mandatory, currentIncome, totalIncome)
 }
 GeneralForceTarget463 ..> GeneralReferencePrices463 : zahtjev budzeta vojske
 ' REQ-SW-464: Poeni vojske samo iz jedinica
@@ -10039,11 +10030,6 @@ class IndustryPlannerSurplus506 <<module>> {
 class EducationInfrastructurePlanners506 <<module>> {
   -runSurplus(plan) : univerziteti do nivoa 30 / gradovi od 10000
   -runBirths(plan, { invest_surplus, 200 })
-}
-class BudgetCyclePlanner507 <<module>> {
-  -resolveBalanceSurplus(input, key)
-  -splitByNeed(remaining, lines, incomeCycle, current) : neto zelje + ostatak kasama koje ulazu
-  +planStateBudget(input) : lines[].fromBalance, lines[].invests
 }
 class GeneralForceMix508 <<module>> {
   -canAffordLead(army, weapons) : popuna <= 50% spendable
@@ -11809,9 +11795,6 @@ class IdlePotTransferPolicy532 <<module>> {
   +keepSpentFromPlan(plan)
   +resolveIdleAmount(...)
 }
-class BudgetProposal532 <<module>> {
-  +ministryDesire : industry invests=false kad tight
-}
 class MinisterIdleTransfer532 <<module>> {
   +redistributeIdleIndustryCash(stateId, plan, report)
   +redistributeIdleInfrastructureCash(stateId, plan, report, {labor, industryPlan, educationActive, transfers})
@@ -11915,9 +11898,6 @@ class WarEndPolicy548 <<module>> {
 class OccupationLeadPolicy548 <<module>> {
   +hasMeaningfulLead
 }
-class MilitaryDesirePolicy548 <<module>> {
-  +resolveMilitaryDesire invests
-}
 class WarTensionPolicy548 <<module>> {
   +computeWarTension activeWars
 }
@@ -11929,12 +11909,6 @@ class GeneralBattlePlanner548 <<module>> {
 }
 
 ' REQ-SW-549: neutroseni budzet
-class BudgetCyclePlanner549 <<module>> {
-  +splitByNeed civil fallback
-}
-class MilitaryDesirePolicy549 <<module>> {
-  +resolveMilitaryDesire funded check
-}
 class EducationMinisterPlanner549 <<module>> {
   +runPartialSurplusXp
 }
@@ -12262,57 +12236,16 @@ note right of EducationMinisterSave727
   trosenja ostalih ciljeva na rezervu.
 end note
 
-' REQ-SW-715
-class BudgetSituationPolicy715 <<module>> {
-  +resolveBudgetSituation({ labor, universities, infrastructureAvg })
-  +resolvePeaceThreat({ ownPoints, neighbors })
-}
-class BudgetCyclePlanner715 <<module>> {
-  +BALANCE_CREDIT = 0.5
-  +NON_INVEST_FACTOR = 0.35
-  +SHARE_INERTIA = 0.3
-  +planStateBudget(input)
-  -fillByWeight()
-  -applyInertia()
-}
-class MilitaryBudgetDesire715 {
-  +militaryDesire(world, cap, balance, mandatoryNext, cycleTurns)
-  +peaceThreat(world)
-}
-class BudgetSituationService715 {
-  +loadBudgetSituation(world, ministryInputs)
-  +countUniversities(input)
-}
-MilitaryBudgetDesire715 --> BudgetSituationPolicy715
-BudgetSituationService715 --> BudgetSituationPolicy715
 ' REQ-SW-736
 class FirstUniversityPriority736 <<module>> {
   +resolveFirstUniversityPriority({ cities, directive, spare }) : { need, label } | null
 }
 class BudgetPriorityFloor736 <<module>> {
   +PRIORITY_SHARE = 0.5
-  +resolvePriorityFloors(remaining, lines, incomeCycle)
-  +applyPriorityFloors(splitFn, remaining, lines, incomeCycle, current)
-  +withPriorityMinimums(minimums, lines, mandatory, floors)
+  +resolvePriorityAmount(priority, available) : { saved, added }
+  +describePriority(label, priority, added)
 }
-BudgetCyclePlanner715 --> BudgetPriorityFloor736
 
-
-class BudgetSituationPolicy715 <<module>> {
-  +resolveBudgetSituation(input) : { factors, reasons }
-  +resolvePeaceThreat(input) : { factor, ratio, hostileCount }
-}
-class BudgetCyclePlanner715 <<module>> {
-  +planStateBudget(input) : { shares, notes }
-  -fillByWeight(lines, income)
-  -applyInertia(shares, previous)
-}
-class MilitaryBudgetDesire715 <<module>> {
-  +militaryDesire(world, cap, balance, mandatoryNext, cycleTurns)
-  +peaceThreat(world)
-}
-BudgetCyclePlanner715 --> BudgetSituationPolicy715
-MilitaryBudgetDesire715 --> BudgetSituationPolicy715
 class ForeignUnTaxPlan717 <<module>> {
   +planUnTax(world, snapshot, params) : action | null
   +buildUnTaxPayload(world, action)
@@ -12331,9 +12264,6 @@ class GeneralPeacePlanner718 <<module>> {
 }
 class IndustryPlannerEmployment718 <<module>> {
   +runEmployment(plan, goal)
-}
-class ForeignDesirePolicy718 <<module>> {
-  +resolveForeignDesire({ cap, neighbors, grants, un })
 }
 class ForeignUnImfBundle719 <<module>> {
   +planImfBundle(snapshot, nowMonthIndex)
@@ -12605,14 +12535,8 @@ FirstUniversityReserveService758 --> FirstUniversityPolicy758
 
 ' REQ-SW-759
 class InfrastructureCeilingPolicy759 <<module>> {
-  +RATIONAL_RAISE_LEVEL = 120
-  +RATIONAL_MAX_LEVEL = 150
-  +resolveInfrastructureCeiling(directive)
-  +resolveKeepPoints(level, ceiling)
-  +isAtInfrastructureCeiling(level, ceiling)
+  +resolveKeepPoints(level) : čuvanje za svaki nivo, bez gornje granice
 }
-InfrastructureTuningPolicy532 ..> InfrastructureCeilingPolicy759
-BudgetProposal532 ..> InfrastructureCeilingPolicy759 : plan.saturated
 
 ' REQ-SW-766
 class SurplusArmyPlanner766 <<module>> {
@@ -13294,9 +13218,8 @@ SecessionOpportunityService787 --> SecessionCoalitionRepository860 : dogovori re
 SecessionOpportunityPolicy787 ..> SecessionCoalitionPolicy860 : waveDesireMin (bloc)
 ' REQ-SW-896: priprema AI republike za nezavisnost (Issue #378)
 class SecessionPreparationPolicy896 <<shared>> {
-  +SECESSION_PREPARATION {desireMin 60, desireFull 90, rampTurns 8, maxTurns 6, budgetBoost 0.3, reserveShare 0.2, forceWeight 65, reserveWeight 35, readyMin 70, borderBoost 0.8, keyCityBoost 0.5}
+  +SECESSION_PREPARATION {desireMin 60, desireFull 90, rampTurns 8, maxTurns 6, forceWeight 65, reserveWeight 35, readyMin 70, borderBoost 0.8, keyCityBoost 0.5}
   +resolvePreparationLevel({ independenceDesire, relation, turnsPrepared, player })
-  +resolvePreparationBudget(level, cap) : { factor, reserve }
   +assessSecessionReadiness({ republicPoints, federalPoints, reserveTurns, turnsPrepared })
 }
 class SecessionPreparationRepository896 <<repository>> {
@@ -13316,7 +13239,6 @@ class GeneralSecessionPosts896 <<shared>> {
 SecessionPreparationService896 --> SecessionPreparationPolicy896
 SecessionPreparationService896 --> SecessionPreparationRepository896
 SecessionCoalitionService860 ..> SecessionPreparationService896 : coalition (snaga republike i KF)
-MilitaryBudgetDesire715 ..> SecessionPreparationService896 : preparationFactor, preparationReserve (mir)
 GeneralPeacePosts206 --> GeneralSecessionPosts896 : buildCityPosts (granica i kljucni gradovi)
 
 note bottom of SecessionCoalitionService860
@@ -13329,10 +13251,9 @@ end note
 
 ' REQ-SW-855..858 (Issue #337)
 class ConfederationFundingPolicy855 <<shared>> {
-  +CONFEDERATION_FUNDING {minDelegated 0.05, desireCut infra/industry 1.5 edu 0.8, desireFloor 0.1, weightShift mil +2 infra/industry -0.8 edu -0.3}
+  +CONFEDERATION_FUNDING {minDelegated 0.05, desireCut infra/industry 1.5 edu 0.8, desireFloor 0.1}
   +resolveConfederationFunding(members)
-  +resolveFundingScales(delegated)
-  +applyConfederationFunding(input, funding)
+  +resolveFundingScales(delegated) : { desire }
 }
 class BudgetRequestPolicy856 <<shared>> {
   +BUDGET_REQUEST_KIND = confederation_budget_request
@@ -13364,24 +13285,6 @@ ConfederationBudgetRequestService856 --> BudgetRequestRepository856
 note bottom of ConfederationFundingPolicy855
   Doprinos (REQ-SW-739) se ne mijenja; KF samo trosi drugacije.
 end note
-
-' REQ-SW-885 (Issue #360)
-class ConfederationMilitaryFloorPolicy885 <<shared>> {
-  +MILITARY_FLOOR {maxShare 50, cutOrder [infrastructure, industry] -> [education] -> [foreign]}
-  +resolveMilitaryFloorReference(previousCycle) : {amount, income} | null
-  +applyMilitaryFloor(plan, {reference, expectedIncome, cycleTurns}) : {shares, floor}
-  +describeMilitaryFloor(floor)
-}
-class ConfederationMilitaryFloor885 <<service>> {
-  +applyConfederationMilitaryFloor(stateId, input, plan)
-}
-ConfederationMilitaryFloor885 --> ConfederationMilitaryFloorPolicy885
-ConfederationMilitaryFloor885 --> ConfederationFundingPolicy855 : isti redoslijed rezova
-note bottom of ConfederationMilitaryFloorPolicy885
-  Samo kada priliv padne u odnosu na prethodni primijenjeni ciklus;
-  kase ne padaju ispod obaveza, namjenska rezerva se ne dira.
-end note
-
 
 ' REQ-SW-873..878 (Issue #345)
 class BudgetRequestPots873 <<shared>> {
@@ -13717,17 +13620,13 @@ IndependenceAidSupportRepository907 : listVolunteerCandidates -> samo resolveUni
 
 ' REQ-SW-926..929: jacanje vojske za oslobodjenje gradova i sporni gradovi (Issue #415)
 class ReclaimArmamentService926 <<module>> {
-  +loadReclaimArmament(simulationId, stateId, known?): { cityIds, holderIds, intensity, budgetFactor, desireFactor } | null
+  +loadReclaimArmament(simulationId, stateId, known?): { cityIds, holderIds, intensity, budgetFactor } | null
   +withArmamentGoal(goals, stateId, armament)
 }
 class ReclaimArmamentPolicy927 <<module>> {
   +RECLAIM_ARMAMENT
   +resolveReclaimArmament({ cities, heldCount })
-  +capReclaimDesire({ desired, mandatoryCycle, balanceCredit, incomeCycle })
   +resolveReclaimStrength(holderIds, strengthByState, ownStrength)
-}
-class ReclaimBudgetAdjust927 <<module>> {
-  +applyReclaimBudget(world, input, armament)
 }
 class TerritorialDisputeService928 <<module>> {
   +loadTerritorialDisputes(simulationId): [{ leftId, rightId, leftClaims, rightClaims }]
@@ -13742,7 +13641,6 @@ class TerritorialDisputePolicy929 <<module>> {
 }
 ReclaimArmamentService926 --> RevancheGoalService804
 ReclaimArmamentService926 ..> ReclaimArmamentPolicy927
-ReclaimBudgetAdjust927 ..> ReclaimArmamentPolicy927
 TerritorialDisputeService928 ..> TerritorialDisputePolicy929
 WarTensionService804 --> TerritorialDisputeService928 : kroz loadStateGoalBias
 
@@ -17275,4 +17173,75 @@ class UltimatumExecution1520 <<repository>> {
 }
 PremierWorld1520 ..> neighborPowers905
 UltimatumExecution1520 ..> neighborPowers905
+
+' REQ-SW-1521..1530: nova AI vlada, budžet po vrijednosti ponuda (#1163)
+class OfferCurve1521 <<shared>> {
+  +offerFromProjects(projects, budget) / offerFromFunction(valueOf, budget)
+  +bestReturn(offer, amount) / amountWorth(offer, perEuro)
+  +skipSpent(offer, amount) / describeBought(offer, amount)
+}
+class ValueRates1521 <<shared>> {
+  +VALUE_RATES
+  +resolveDiscount(riskPerTurn)
+  +resolveReserveValue(reserve, cycleObligations)
+}
+class NeighborThreat1522 <<shared>> {
+  +assessThreats(neighbors, own) : { rows, risk }
+  +expectedLoss(neighbors, own, income)
+  +hostilePressure(neighbors, own)
+  +resolveSharedThreat(powers, own, their)
+}
+class MinisterOffers1523 <<shared>> {
+  +planIndustryOffer(input)
+  +planInfrastructureOffer(input)
+  +planEducationOffer(input)
+  +planDefenseOffer(input) : { offer, goal }
+  +planForeignOffer(input) / resolveAid(offer, approved)
+}
+class ValueBudgetPlan1526 <<shared>> {
+  +planValueBudget(input) : { shares, lines, transfers, amounts, reserve, capital, notes }
+  +allocateByValue(input)
+}
+class OfferMemory1527 <<shared>> {
+  +resolveTrust(outcomes) / promiseOf(offer, amount)
+}
+class ValueBudgetService1526 <<service>> {
+  +planRegularBudget(world, base, turnNumber)
+  +applyRegularBudget({ simulationId, stateId, plan, turnNumber })
+}
+class SpecialBudgetService883 <<service>> {
+  +planSpecialBudget(base) : vlada u egzilu i ustanička vlada
+}
+class NeighborReportService1522 <<service>> {
+  +loadNeighborReport(world, turnNumber) : { neighbors, own, allied, rivals }
+  +buildThreatSnapshot(world)
+}
+class MinisterOfferService1523 <<service>> {
+  +loadMinisterOffers(input) : { offers, goal, kept, priorities, measures }
+}
+class OfferOutcomeService1527 <<service>> {
+  +loadMinisterTrust(stateId, previous, measures, turnNumber)
+  +saveClosedCycle({ simulationId, stateId, turnNumber, closed })
+}
+class BudgetDecisionRepository1526 <<repository>> {
+  +loadBudgetDecision(stateId) : { approved, reserve, aid, capital, defense } | null
+  +markAidPaid(cycleId, targetId)
+}
+class CapitalNeedService1529 <<service>> {
+  +loadCapitalNeed(stateId)
+  +resolveFreeForeign(finance, decision)
+}
+ValueBudgetService1526 --> NeighborReportService1522
+ValueBudgetService1526 --> MinisterOfferService1523
+ValueBudgetService1526 --> OfferOutcomeService1527
+ValueBudgetService1526 ..> ValueBudgetPlan1526
+SpecialBudgetService883 ..> ValueBudgetPlan1526
+MinisterOfferService1523 ..> MinisterOffers1523
+NeighborReportService1522 ..> SecessionPreparationService896 : priprema za nezavisnost (KF je suparnik)
+MinisterOffers1523 ..> OfferCurve1521
+MinisterOffers1523 ..> NeighborThreat1522
+MinisterOffers1523 ..> ValueRates1521
+OfferOutcomeService1527 ..> OfferMemory1527
+CapitalNeedService1529 --> BudgetDecisionRepository1526
+ValueBudgetPlan1526 ..> BudgetPriorityFloor736
 @enduml
