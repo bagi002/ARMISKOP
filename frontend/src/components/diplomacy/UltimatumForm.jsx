@@ -17,7 +17,7 @@ function UltimatumForm({ initialTargetId, stateId, states, options, limits, busy
   const [text, setText] = useState('');
   const target = Number(toStateId);
 
-  const cities = useMemo(() => (options?.cities ?? []).filter((city) => city.stateId === target), [options, target]);
+  const cities = useMemo(() => (options?.cities ?? []).filter((city) => [city.stateId, city.confederationId].includes(target)), [options, target]);
   const allies = useMemo(() => (options?.alliances ?? [])
     .filter((pair) => pair.includes(target))
     .map((pair) => (pair[0] === target ? pair[1] : pair[0])), [options, target]);

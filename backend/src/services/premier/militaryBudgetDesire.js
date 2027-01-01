@@ -1,3 +1,4 @@
+import { sumPowerPoints } from '../../../../shared/diplomacy/index.js';
 import { resolveMilitaryDesire, resolvePeaceThreat } from '../../../../shared/government/index.js';
 import { findMemberRules } from '../../repositories/confederation/confederationRulesRepository.js';
 import { loadDefenseBudgetInput } from '../defense/defenseBudgetInput.js';
@@ -11,7 +12,7 @@ import { loadSecessionMilitaryPressure } from '../confederation/confederationSec
 // a u miru prema prijetnji najjaceg neprijateljski raspolozenog susjeda (0.9x .. 1.4x).
 function peaceThreat(world) {
   if (!world?.neighborsOf || !world.armyPoints) return null;
-  const own = [...(world.ownStates ?? [world.stateId])].reduce((sum, id) => sum + (world.armyPoints.get(Number(id)) ?? 0), 0);
+  const own = sumPowerPoints(world.armyPoints, world.ownStates ?? [world.stateId], world.confederationOf);
   const neighbors = [...world.neighborsOf(world.stateId)]
     .filter((id) => !world.ownStates?.has(id) && !world.allies?.has(id))
     .map((id) => ({ stateId: id, relation: world.relationOf(world.stateId, id), points: world.armyPoints.get(id) ?? 0 }));

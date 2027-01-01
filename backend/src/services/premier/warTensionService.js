@@ -1,6 +1,7 @@
 import {
   REVANCHE, TERRITORIAL_DISPUTE, computeWarTension, findRevancheOpportunity, resolveSuperiority, sameConfederationBloc
 } from '../../../../shared/government/index.js';
+import { statesOfPower } from '../../../../shared/diplomacy/index.js';
 import { holdsClaimedCity } from '../../../../shared/military/claimGoalPlanner.js';
 import { loadTensionContext } from './warTensionContext.js';
 import { loadMilitaryFunds } from './warTensionFunds.js';
@@ -43,21 +44,23 @@ function hasMinority(world, context, targetId) {
   });
 }
 
+// Povod protiv članice je povod protiv cijele konfederacije, jer njene gradove i granicu drže članice (REQ-SW-1520).
 function collectCasusBelli(world, context, targetId) {
   const reasons = [];
-  if (hasMinority(world, context, targetId)) reasons.push('naša nacionalnost u njihovom gradu');
-  const holdsOurs = world.cities.some((city) => city.officialStateId === world.stateId && city.holderStateId === targetId);
-  if (holdsOurs || context.peaceReceivers.has(targetId)) reasons.push('naša teritorija');
-  if (holdsClaimedCity(world, context.claimCityIds, targetId)) reasons.push('teritorijalna pretenzija');
+  const states = statesOfPower(context.confederationOf, targetId);
+  const any = (test) => states.some(test);
+  if (any((id) => hasMinority(world, context, id))) reasons.push('naša nacionalnost u njihovom gradu');
+  const holdsOurs = world.cities.some((city) => world.ownStates.has(city.officialStateId) && states.includes(city.holderStateId));
+  if (holdsOurs || any((id) => context.peaceReceivers.has(id))) reasons.push('naša teritorija');
+  if (any((id) => holdsClaimedCity(world, context.claimCityIds, id))) reasons.push('teritorijalna pretenzija');
   // Prvi cilj drzave je dodatni povod uz pretenziju (REQ-SW-770).
-  if (holdsClaimedCity(world, context.reclaimCityIds, targetId)) reasons.push('teritorija izgubljena u ustanku');
-  if (context.wars.some((war) => [...world.allies].some((ally) => (war.sides.A.includes(ally) && war.sides.B.includes(targetId)) || (war.sides.B.includes(ally) && war.sides.A.includes(targetId))))) {
-    reasons.push('napali su saveznika');
-  }
-  if (context.revancheStateIds.has(targetId)) reasons.push(REVANCHE.casusBelli);
-  if (context.disputeStateIds?.has(targetId)) reasons.push(TERRITORIAL_DISPUTE.casusBelli);
-  if (context.casusBelli.some((entry) => entry.againstStateId === targetId)) reasons.push('odbijen ultimatum');
-  if (context.broken.some((event) => event.stateAId === targetId && event.stateBId === world.stateId)) reasons.push('prekršen sporazum');
+  if (any((id) => holdsClaimedCity(world, context.reclaimCityIds, id))) reasons.push('teritorija izgubljena u ustanku');
+  const attacked = (war, side, other) => [...world.allies].some((ally) => war.sides[side].includes(ally)) && any((id) => war.sides[other].includes(id));
+  if (context.wars.some((war) => attacked(war, 'A', 'B') || attacked(war, 'B', 'A'))) reasons.push('napali su saveznika');
+  if (any((id) => context.revancheStateIds.has(id))) reasons.push(REVANCHE.casusBelli);
+  if (any((id) => context.disputeStateIds?.has(id))) reasons.push(TERRITORIAL_DISPUTE.casusBelli);
+  if (any((id) => context.casusBelli.some((entry) => entry.againstStateId === id))) reasons.push('odbijen ultimatum');
+  if (any((id) => context.broken.some((event) => event.stateAId === id && event.stateBId === world.stateId))) reasons.push('prekršen sporazum');
   return reasons;
 }
 
@@ -69,8 +72,9 @@ function hasPact(world, context, targetId) {
 
 // Revansizam (REQ-SW-804) i sporni gradovi (REQ-SW-929): prilika kada je meta u drugom ratu ili nije bitno jaca; dok traje pakt prilike nema.
 function revancheOpportunity(world, context, targetId, superiority, pact) {
-  if (!context.revancheStateIds.has(targetId) && !context.disputeStateIds?.has(targetId)) return null;
-  const targetWars = context.wars.filter((war) => [...war.sides.A, ...war.sides.B].includes(targetId)
+  const states = statesOfPower(context.confederationOf, targetId);
+  if (!states.some((id) => context.revancheStateIds.has(id) || context.disputeStateIds?.has(id))) return null;
+  const targetWars = context.wars.filter((war) => [...war.sides.A, ...war.sides.B].some((id) => states.includes(id))
     && ![...war.sides.A, ...war.sides.B].includes(world.stateId));
   return findRevancheOpportunity({ targetWars, superiority, pact });
 }
@@ -81,12 +85,11 @@ function countActiveWars(world, context) {
 
 // Napetost za zadate mete; bez zajednicke granice nema fronta, pa se mapa ne pretrazuje (REQ-SW-932).
 function tensionsForTargets(world, context, profile, targetIds) {
-  const neighbors = world.neighborsOf(world.stateId);
   const remoteWorld = { ...world, grid: null };
   const poorFunds = context.funds.balance < POOR_FUNDS_TURNS * context.funds.mandatory;
   const activeWars = countActiveWars(world, context);
   return targetIds.map((targetId) => {
-    const superiority = resolveSuperiority(neighbors.has(targetId) ? world : remoteWorld, context, targetId, BORDER_RADIUS_KM);
+    const superiority = resolveSuperiority(statesOfPower(context.confederationOf, targetId).some(world.bordersWith) ? world : remoteWorld, context, targetId, BORDER_RADIUS_KM);
     const pact = hasPact(world, context, targetId);
     const diplomaticPenalty = Math.max(
       context.aggressionPenalty(targetId),

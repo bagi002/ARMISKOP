@@ -21809,3 +21809,21 @@
     potezu ulože u istu fabriku, grad ili univerzitet, oba ulaganja ostaju. U svakom ministarstvu konfederacija ulaže prva, a članica
     poslije nje planira nad već promijenjenim stanjem, pa ne plaća isto dvaput. Gradovi se ponovo učitavaju samo kad ih je u tom
     potezu već mijenjao drugi ministar, najviše jednom po konfederaciji i ministarstvu. Sačuvani podaci se ne mijenjaju.
+
+- id: REQ-SW-1520
+  name: Konfederacija je za druge države jedna država
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #1160. Dopuna REQ-SW-418, REQ-SW-435, REQ-SW-436, REQ-SW-438, REQ-SW-547, REQ-SW-718, REQ-SW-1122 i REQ-SW-1441. U svim
+    odlukama vlade susjed je konfederacija, a ne njena članica, i konfederacija ima za susjede sve strane države sa kojima graniče
+    njene članice. Važi za budžet, procjenu prijetnje, pomoć, sporazume, ultimatume, izbor ratne mete, prolaz vojske i kartu odnosa.
+    Članici ostaju susjedi i druge članice sa kojima graniči, pa odnosi unutar konfederacije, ustanak i otcjepljenje rade kao ranije.
+    Povod protiv članice (grad, manjina, pretenzija, prekršen sporazum) je povod protiv cijele konfederacije, a pakt i odnos se gledaju
+    sa njom. Priprema rata protiv konfederacije okuplja vojsku na granici njenih članica.
+    Snaga konfederacije je njena vojska zajedno sa vojskama članica, i svaka vojska se broji jednom: isti broj je u statistici, na
+    ekranu „Prijetnje i saveznici“, u uslovima rezolucija UN i u odnosu snaga kod rata, odbrane i ulaska u tuđi rat.
+    Druge države sporazum prvo nude konfederaciji. Članici ga nude samo ako njena spoljna autonomija to dozvoljava i ako je odnos sa
+    njom bolji nego sa konfederacijom. Članica i dalje sama pokreće sporazume koje joj autonomija dozvoljava.
+    Ultimatum konfederaciji može tražiti grad ili granične ćelije njenih članica: daje ih članica koja ih drži, a kad ih konfederacija
+    dobija, prima ih članica koja graniči. Kad članica napusti konfederaciju, opet je samostalan susjed. Važi za svaku konfederaciju.

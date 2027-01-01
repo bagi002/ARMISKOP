@@ -5283,4 +5283,14 @@ Target814 --> Guidance1505 : smjernica igrača KF po univerzitetu
 component "SkillWeightTrack.jsx\n(klizač, oznaka i opseg na skali 0-10)" as WeightTrack1513
 WeightFields1479 --> WeightTrack1513
 FocusApi1479 --> Target814 : guideline po univerzitetu članice
+
+' REQ-SW-1520: konfederacija je za druge države jedna država (#1160)
+component "Sile i njihova snaga\n(shared/diplomacy/neighborPowers)" as Powers1520
+component "Svijet premijera\n(premierWorldService)" as World1520
+component "Budžet, pomoć, sporazumi, ultimatumi,\nratna napetost, prolaz" as Decisions1520
+component "Snaga u UN i na ekranu prijetnji\n(UnMemberMetrics, threatService)" as Strength1520
+World1520 --> Powers1520 : susjedi
+Decisions1520 --> World1520 : neighborsOf, bordersWith
+Decisions1520 --> Powers1520 : sumPowerPoints
+Strength1520 --> Powers1520
 @enduml

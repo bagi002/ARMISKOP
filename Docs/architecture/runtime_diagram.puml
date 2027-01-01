@@ -9269,4 +9269,19 @@ loop industrija, infrastruktura, obrazovanje
   Input1519 --> Turn1519 : stanje sa saveznim ulaganjima
   Turn1519 -> Exec1519 : plan članice nad svježim stanjem
 end
+
+== REQ-SW-1520: susjed je konfederacija, ne njena republika ==
+participant "Ministri i premijer\nsusjedne države" as Gov1520
+participant "premierWorldService" as World1520
+participant "neighborPowers" as Powers1520
+participant "foreignTreatyHandler" as Treaty1520
+participant "warTensionService" as War1520
+Gov1520 -> World1520 : loadPremierWorld
+World1520 -> Powers1520 : createNeighborLookup(granice sa karte, članstva)
+World1520 --> Gov1520 : neighborsOf → konfederacija i njena ukupna snaga
+Gov1520 -> Treaty1520 : predlog sporazuma
+Treaty1520 -> Treaty1520 : prvo sile, pa članica sa kojom je odnos bolji nego sa konfederacijom
+Gov1520 -> War1520 : mete rata
+War1520 -> Powers1520 : sumPowerPoints (svaka vojska jednom)
+War1520 --> Gov1520 : napetost prema konfederaciji; povod daje i članica
 @enduml

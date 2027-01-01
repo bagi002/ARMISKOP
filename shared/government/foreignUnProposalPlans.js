@@ -42,7 +42,7 @@ function planWarMandate(world, snapshot, wars, points) {
   const enemySide = opposingSide(side);
   const aggressor = (war.sides[enemySide] ?? []).map((id) => nameOf(world.stateNames, id)).join(', ');
   const missionMode = canGrantOffensiveMandate(war, side)
-    ? pickMissionMode(sideForceRatio(war, side, points))
+    ? pickMissionMode(sideForceRatio(war, side, points, world.confederationOf))
     : 'defend_only';
   return {
     type: 'mandate',

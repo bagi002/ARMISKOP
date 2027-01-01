@@ -1,5 +1,6 @@
 import { armyPointsSql } from '../../../shared/weapons/weaponPoints.js';
 import { all } from '../config/database.js';
+import { loadConfederationMembers } from './confederationMembershipRepository.js';
 import { effectiveTerritoryKm2Sql } from '../models/stateTerritoryModel.js';
 
 function createEmptyMemberMetrics(stateRow = null) {
@@ -14,8 +15,15 @@ function createEmptyMemberMetrics(stateRow = null) {
   };
 }
 
+function addWeapons(metrics, { points, categoryQuantities }) {
+  metrics.armyPoints += points;
+  categoryQuantities.forEach((quantity, category) => {
+    metrics.categoryQuantities.set(category, (metrics.categoryQuantities.get(category) ?? 0) + quantity);
+  });
+}
+
 // Metrike koje UN koristi za uslove rezolucija: teritorija, ukupni poeni
-// vojski drzave i broj komada naoruzanja po kategoriji.
+// vojski drzave i broj komada naoruzanja po kategoriji. Konfederaciji se racunaju i vojske clanica (REQ-011, REQ-SW-1520).
 async function loadUnMemberMetrics(simulationId, stateId = null) {
   const stateRows = await all(
     `
@@ -38,23 +46,25 @@ async function loadUnMemberMetrics(simulationId, stateId = null) {
         ON aws.simulation_id = sa.simulation_id
         AND aws.army_id = sa.id
       WHERE sa.simulation_id = ?
-        AND (? IS NULL OR sa.state_id = ?)
+        AND (? IS NULL OR sa.state_id = ?
+          OR sa.state_id IN (SELECT member_state_id FROM simulation_confederation_members WHERE confederation_state_id = ?))
       GROUP BY sa.state_id, aws.category;
     `,
-    [simulationId, stateId, stateId]
+    [simulationId, stateId, stateId, stateId]
   );
   const metricsByStateId = new Map(stateRows.map((stateRow) => [Number(stateRow.id), createEmptyMemberMetrics(stateRow)]));
 
-  for (const weaponRow of weaponRows) {
-    const metrics = metricsByStateId.get(Number(weaponRow.state_id));
-
-    if (!metrics || !weaponRow.category) {
-      continue;
-    }
-
-    metrics.armyPoints += Number(weaponRow.points ?? 0);
-    metrics.categoryQuantities.set(weaponRow.category, Number(weaponRow.quantity ?? 0));
-  }
+  const armies = new Map();
+  weaponRows.filter((row) => row.category).forEach((row) => {
+    const army = armies.get(Number(row.state_id)) ?? { points: 0, categoryQuantities: new Map() };
+    army.points += Number(row.points ?? 0);
+    army.categoryQuantities.set(row.category, Number(row.quantity ?? 0));
+    armies.set(Number(row.state_id), army);
+  });
+  const membersOf = await loadConfederationMembers(simulationId);
+  metricsByStateId.forEach((metrics, id) => {
+    [id, ...(membersOf.get(id) ?? [])].filter((ownerId) => armies.has(ownerId)).forEach((ownerId) => addWeapons(metrics, armies.get(ownerId)));
+  });
 
   return metricsByStateId;
 }

@@ -16635,6 +16635,9 @@ class stateIndicatorRepository905 <<repository>> {
 class neighborPowers905 <<module>> {
   +resolvePowerOf(confederationOf)
   +collectNeighborPowers(input)
+  +createNeighborLookup(neighborsOf, confederationOf): susjedi za odluke vlade (REQ-SW-1520)
+  +statesOfPower(confederationOf, stateId): konfederacija i njene članice
+  +sumPowerPoints(points, stateIds, confederationOf): svaka vojska jednom
   +loadNeighborPowers(simulationId, stateId)
 }
 class stateIndicatorsUi905 <<module>> {
@@ -17260,4 +17263,16 @@ class ConcessionGainUi1517 <<module>> {
 }
 ConcessionGainService1517 ..> ConcessionGainPolicy1517
 ConcessionGainUi1517 ..> ConcessionGainPolicy1517
+
+' REQ-SW-1520: konfederacija je za druge države jedna država (#1160)
+class PremierWorld1520 <<service>> {
+  +neighborsOf(stateId): konfederacije i strane države
+  +bordersWith(stateId): stvarna granica na karti
+}
+class UltimatumExecution1520 <<repository>> {
+  +listLandholders(simulationId, stateId): članice koje drže teritoriju
+  +findBorderPair(simulationId, map, offer)
+}
+PremierWorld1520 ..> neighborPowers905
+UltimatumExecution1520 ..> neighborPowers905
 @enduml

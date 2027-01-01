@@ -18,11 +18,18 @@ import { loadPassageContext } from './passageContext.js';
 import { loadDiplomacyRestrictions } from '../diplomacy/diplomacyRestrictionService.js';
 import { COOLDOWN_TURNS, blockedKindsFor, enemyOfAlly, sharedEnemyCount } from './treatyCandidates.js';
 
-// Sporazumi i ultimatumi (REQ-SW-435, REQ-SW-436).
+// Sporazumi i ultimatumi (REQ-SW-435, REQ-SW-436). Druge države se obraćaju konfederaciji; republici samo kad su s njom
+// bliže nego sa konfederacijom, a ona ima svoju spoljnu politiku (REQ-SW-1520).
 const ULTIMATUM_DEADLINE = 2;
 
 function nameOf(world, id) {
   return world.stateNames.get(id) ?? `Država ${id}`;
+}
+
+// Članica tuđe konfederacije.
+function isForeignMember(world, id) {
+  const confederationId = world.confederationOf?.get(id);
+  return confederationId !== undefined && confederationId !== (world.confederationOf.get(world.stateId) ?? world.stateId);
 }
 
 async function planAnswers(world, params, pending) {
@@ -74,12 +81,15 @@ async function planProposal(world, params, pending, history, turnNumber, regular
     enemyOfAlly: enemyOfAlly(world, id),
     passageNeed: (await passage.needOf(world.stateId, id))?.reason ?? null
   })));
+  const powers = candidates.filter((entry) => !isForeignMember(world, entry.stateId));
+  const closerMembers = candidates.filter((entry) => isForeignMember(world, entry.stateId)
+    && entry.relation > world.relationOf(world.stateId, world.confederationOf.get(entry.stateId)));
   // Ciljna drzava nacionalnog cilja "Saveznistvo" ima prednost i blazi prag (REQ-SW-729).
   const goalPick = pickGoalAlliance(candidates, params, goalBias, await loadAllianceTargets(world.stateId));
   if (goalPick) {
     return { type: 'propose', toStateId: goalPick.stateId, kind: 'alliance', reason: `Predlog: ${TREATY_KINDS.alliance.label} državi ${goalPick.name} (nacionalni cilj, odnos ${Math.round(goalPick.relation)} >= ${goalPick.needed})` };
   }
-  const pick = pickTreatyProposal(candidates, params, goalBias);
+  const pick = pickTreatyProposal(powers, params, goalBias) ?? pickTreatyProposal(closerMembers, params, goalBias);
   if (!pick) return null;
   return { type: 'propose', toStateId: pick.stateId, kind: pick.kind, reason: `Predlog: ${TREATY_KINDS[pick.kind].label} državi ${pick.name} (odnos ${Math.round(pick.relation)}${pick.kind === 'passage' ? `; ${pick.passageNeed}` : ''})` };
 }

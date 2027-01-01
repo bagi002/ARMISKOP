@@ -1,3 +1,4 @@
+import { sumPowerPoints } from '../../../../shared/diplomacy/index.js';
 import { cachedInPhase } from '../../repositories/cache/phaseCache.js';
 import { listOpenDecisionsByKind } from '../../repositories/government/pendingDecisionRepository.js';
 import { listActiveWarSides, loadLatestArmyPoints } from '../../repositories/premier/premierWarRepository.js';
@@ -14,9 +15,8 @@ function hasNonAggression(world, otherId) {
 }
 
 function sideStrengthPercent(world, war, side, points) {
-  const sum = (ids) => ids.reduce((total, id) => total + (points.get(id) ?? 0), 0);
-  const ours = sum(war.sides[side]) + (points.get(world.stateId) ?? 0);
-  const theirs = sum(war.sides[OTHER_SIDE[side]]);
+  const ours = sumPowerPoints(points, [...war.sides[side], world.stateId], world.confederationOf);
+  const theirs = sumPowerPoints(points, war.sides[OTHER_SIDE[side]], world.confederationOf);
   return theirs > 0 ? (ours / theirs) * 100 : Infinity;
 }
 
