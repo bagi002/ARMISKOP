@@ -1,11 +1,10 @@
-import { resolveFactoryLevelThreshold } from '../../economy/factoryPolicy.js';
+import { FACTORY_XP_DECAY_RATE, resolveFactoryLevelThreshold } from '../../economy/factoryPolicy.js';
 import { resolveCityIncome } from '../../economy/employmentPolicy.js';
 import { ENGINEER_SKILLS, resolveSkillEffect } from '../../education/engineerSkillPolicy.js';
 import {
   UNIVERSITY_XP_DECAY_RATE, UNIVERSITY_XP_POINT_COST, resolveExpectedGraduates, resolveUniversityBuildCost, resolveUniversityUpkeep
 } from '../../education/universityPolicy.js';
 import { SURPLUS_UNIVERSITY_POPULATION } from '../educationMinisterSurplus.js';
-import { skillBases } from '../workplaceValuePolicy.js';
 import { buildOffer } from './offerCurve.js';
 
 // Ponuda ministra obrazovanja (REQ-SW-1523): koliko još inženjera vrijedi fabrikama koje država ima, minus trajno
@@ -14,6 +13,12 @@ const CAREER_TURNS = 40;
 const AVERAGE_ENGINEER_LEVEL = 6;
 const SLOTS_PER_SKILL = 8;
 const LEVEL_STEPS = 5;
+
+// Koliko po potezu vrijedi puna vještina u fabrici; razvoj i održavanje štede XP koji fabrika svakako mora da kupi.
+function skillBases(city, factory, profit, laborTight) {
+  const wear = (factory.xp ?? 0) * FACTORY_XP_DECAY_RATE * (factory.xpPointCost ?? 0);
+  return { productivity: profit, rationalization: laborTight ? profit : profit * 0.1, development: wear, maintenance: wear };
+}
 
 // Mjesta za nove inženjere po vještini, od najvrednijeg: inženjer ide u fabriku kojoj najviše koristi.
 function engineerSlots(cities, laborTight) {

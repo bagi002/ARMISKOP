@@ -111,3 +111,15 @@
 [data-ui-style='komanda'] .gov-decision-field { align-content: end; min-width: 0; }
 [data-ui-style='komanda'] .gov-decision-field :is(input, select) { width: 100%; min-width: 0; }
 [data-ui-style='komanda'] .gov-decision-check { min-height: 38px; font-size: calc(16px * var(--ks-slovo)); }
+
+/* Godišnji izvještaj vlade (REQ-SW-1668). */
+.ks-annual { display: flex; flex-direction: column; gap: 10px; }
+.ks-annual p, .ks-annual ul { margin: 0; }
+.ks-annual-value { font: 700 calc(24px * var(--ks-slovo))/1.2 var(--ks-naslovi); }
+.ks-annual ol { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ks-annual li { list-style-position: inside; }
+.ks-annual ol li { display: grid; grid-template-columns: 5ch minmax(0, 1fr) 9ch; align-items: center; gap: 10px; padding: 3px 8px; background: var(--ks-udubljeno); }
+.ks-annual ol i { height: 12px; min-width: 2px; background: var(--ks-akcija); }
+.ks-annual ol b { text-align: right; }
+.ks-annual section { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 14px; }
+.ks-annual h4 { margin: 0; }
