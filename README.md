@@ -125,7 +125,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   `npm --prefix backend run test:ui-release` iz root foldera. Prati [postupak provjere i povratka](Docs/stil/provjere-izdanja.md) (REQ-SW-1286).
 - **Država → Pregled i Teritorija (REQ-SW-1295):** Pregled otvara gradove, a kartica Narod prikazuje stanovništvo i obrazovanje izabrane države.
   U Teritoriji se biraju Gradovi ili Fabrike. Povratak iz dosijea zadržava državu, stavku i opseg registra.
-- **Narod → Gdje su inženjeri (REQ-SW-1448):** traka dijeli inženjere na vladu, fabrike, diplomate i slobodne. Klik otvara taj spisak, a „Rasporedi“ slobodne.
+- **Narod → Gdje su inženjeri (REQ-SW-1448):** traka dijeli inženjere na vladu, fabrike, diplomate i slobodne. Klik otvara taj spisak, a „Prikaži slobodne“ spisak slobodnih.
 - **Ekonomija → Novac (REQ-SW-1449):** grafikon pokazuje kasu kroz 12 poteza i procjenu sljedećeg. Ispod su do tri poteza koje možeš odmah platiti, sa dobitkom.
 - **Država → Odnosi (REQ-SW-1450):** dosije ima skalu od −100 do +100 sa nivoima i vrijednošću sljedećeg poteza. Republike su u registru jedan red koji se otvara.
 - **Vojska → Ratovi i bitke → rat (REQ-SW-1451):** pregled počinje tokom rata po bitkama i zemljom koju strane drže, a gubici obje strane su u jednoj tabeli.
@@ -1553,9 +1553,16 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
 - Vestine (efekat u fabrici = max x (1 - e^(-zbir nivoa / k)), bez ogranicenja broja inzenjera):
   racionalizacija (do 40% manje radnih mesta uz isti osnovni profit), produktivnost (do 60% veci profit),
   razvoj (do 50% jeftiniji XP poen fabrike, i u grupnom ulaganju drzave) i odrzavanje (do 80% manji pad XP-a).
-- Inzenjeri sami biraju fabriku u drzavi u kojoj rade (privlacnost raste sa nivoom i popunjenoscu, opada sa
-  brojem kolega, posebno iste vestine); posle 4 poteza mogu preci u bar 1,5 puta privlacniju fabriku. Kad grad
-  promeni vlasnika, ostaju samo drzavljani novog vlasnika. Iz drzave sa BDP po stanovniku ispod 75% svetskog
+- **Struka i sklonost (REQ-SW-1590).** Diplomom inzenjer dobija struku (industrija, gradnja, energetika, medicina,
+  racunarstvo, vojna tehnika) i sklonost (praksa, nauka, razvoj). U fabrici struka nije vazna. Univerzitet se usmjerava
+  na struke na istom mjestu kao na vjestine (prekidac „Vjestine / Struke“).
+- **Inzenjer sam bira posao (REQ-SW-1593, REQ-SW-1594).** Drzava ga ne moze premjestiti ni zakljucati, mijenja samo
+  uslove. `privlacnost = zarada x napredovanje x sklonost`: zarada je ono sto bi bas on dodao prihodu drzave uz ljude
+  koji su vec tu (isti racun kao obracun prihoda, uz usteden novac za odrzavanje fabrike), napredovanje +3% po nivou
+  mjesta, sklonost +20% na odgovarajucem mjestu (u fabrici praksa). Nezaposlen trazi svakog poteza, prvi bira visi nivo;
+  zaposlen mijenja posao poslije 4 poteza i samo za mjesto koje vrijedi bar 30% vise (sansa `min(30%, 20% x (odnos - 1))`).
+  Dosije inzenjera kaze zasto radi bas tu i zasto je promijenio posao. Kad grad
+  promijeni vlasnika, ostaju samo drzavljani novog vlasnika. Iz drzave sa BDP po stanovniku ispod 75% svetskog
   proseka ili indeksom znanja ispod 50% svetskog proseka inzenjeri mogu otici u bogatiju ili obrazovaniju
   drzavu (odliv mozgova).
 - Indeks znanja (REQ-SW-261) je faktor rangiranja drzava: svaki univerzitet koji radi donosi 10 + 5 x nivo

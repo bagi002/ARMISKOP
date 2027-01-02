@@ -19,7 +19,7 @@ const TASK_TYPES = {
   idle_money: { label: 'Rasporedi', symbol: 'raspored' },
   investment: { label: 'Uloži u školovanje', symbol: 'obrazovanje', consequence: 'Novac za razvoj bez dobrih ulaganja odlazi u uređenje gradova ili stoji.' },
   unemployment: { label: 'Uloži u fabrike', symbol: 'industrija' },
-  engineers: { label: 'Rasporedi', symbol: 'obrazovanje' },
+  engineers: { label: 'Pogledaj', symbol: 'obrazovanje' },
   war: { label: 'Otvori rat', symbol: 'vojska' }
 };
 

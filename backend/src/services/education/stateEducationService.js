@@ -5,7 +5,8 @@ import {
   isBrainDrainRisk,
   isKnowledgeDrainRisk,
   sumKnowledge,
-  resolveUniversityUpkeep
+  resolveUniversityUpkeep,
+  placeKeyOf
 } from '../../../../shared/education/index.js';
 import { isCityOccupied } from '../../models/simulationCityOccupationModel.js';
 import { scaleByBonus } from '../../../../shared/government/index.js';
@@ -67,7 +68,7 @@ async function buildStateEducation(simulationId, ownerIds, turnIncomes, turnNumb
     closedUniversityCount: universities.length - operating.length,
     upkeepPerTurn: operating.filter((university) => payers.has(university.upkeepStateId)).reduce((sum, university) => sum + upkeepOf(university), 0),
     engineerCount: engineers.length,
-    employedCount: engineers.filter((engineer) => engineer.factoryId !== null).length,
+    employedCount: engineers.filter((engineer) => placeKeyOf(engineer) !== null).length,
     foreignCount: engineers.filter((engineer) => engineer.homeStateId !== engineer.workStateId).length,
     abroadCount: allEngineers.filter((engineer) => owners.has(engineer.homeStateId) && !owners.has(engineer.workStateId)).length,
     bySkill: Object.fromEntries(ENGINEER_SKILL_KEYS.map((key) => [key, engineers.filter((engineer) => engineer.skill === key).length])),

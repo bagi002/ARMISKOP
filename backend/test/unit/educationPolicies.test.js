@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+const { factoryPlaces } = await import('../helpers/marketPlaces.js');
 const education = await import('../../../shared/education/index.js');
 const economy = await import('../../../shared/economy/index.js');
 
@@ -80,7 +81,7 @@ test('efekti na fabriku: manje radnika, veci profit, jeftinije ulaganje, sporiji
   assert.ok(economy.decayFactoryXp(1000, 0.5) > economy.decayFactoryXp(1000));
 });
 
-test('trziste inzenjera: najbolji biraju prvi, privlacnost opada sa brojem i istom vestinom', () => {
+test('trziste inzenjera: najbolji biraju prvi, okupirana fabrika se ne nudi', () => {
   const factories = [
     { id: 1, stateId: 1, level: 5, staffingPercent: 100, isOccupied: false },
     { id: 2, stateId: 1, level: 2, staffingPercent: 100, isOccupied: false },
@@ -90,36 +91,36 @@ test('trziste inzenjera: najbolji biraju prvi, privlacnost opada sa brojem i ist
     id, level, skill, graduatedTurn: 1, workStateId: 1, nationalityId: 101, factoryId: null, joinedFactoryTurn: null, ...extra
   });
   const engineers = [engineer(1, 2, 'productivity'), engineer(2, 6, 'productivity'), engineer(3, 4, 'productivity')];
-  const { changes } = education.runJobMarketRound({ engineers, factories, turnNumber: 2, random: () => 0 });
-  const placed = new Map(changes.map((change) => [change.engineerId, change.toFactoryId]));
+  const { changes } = education.runJobMarketRound({ engineers, places: factoryPlaces(factories), turnNumber: 2, random: () => 0 });
+  const placed = new Map(changes.map((change) => [change.engineerId, change.offer.place.id]));
   assert.equal(placed.get(2), 1);
-  assert.equal(placed.get(3), 2);
-  assert.equal(placed.get(1), 1);
+  assert.deepEqual(changes.map((change) => change.engineerId), [2, 3, 1]);
   assert.ok(![...placed.values()].includes(3));
 });
 
-test('prelazak: tek posle 4 poteza, uz G >= 1.5 i sansu min(30%, 20% x (G - 1))', () => {
-  assert.equal(education.resolveSwitchChance(1.4), 0);
-  assert.ok(Math.abs(education.resolveSwitchChance(1.5) - 0.1) < 1e-9);
+test('prelazak: tek posle 4 poteza, uz G >= 1.3 i sansu min(30%, 20% x (G - 1))', () => {
+  assert.equal(education.resolveSwitchChance(1.29), 0);
+  assert.ok(Math.abs(education.resolveSwitchChance(1.3) - 0.06) < 1e-9);
   assert.equal(education.resolveSwitchChance(4), 0.3);
   const factories = [
     { id: 1, stateId: 1, level: 1, staffingPercent: 0, isOccupied: false },
     { id: 2, stateId: 1, level: 8, staffingPercent: 100, isOccupied: false }
   ];
   const base = { level: 3, skill: 'development', graduatedTurn: 1, workStateId: 1, nationalityId: 101, factoryId: 1 };
-  const fresh = education.runJobMarketRound({ engineers: [{ id: 1, ...base, joinedFactoryTurn: 8 }], factories, turnNumber: 10, random: () => 0 });
+  const fresh = education.runJobMarketRound({ engineers: [{ id: 1, ...base, joinedFactoryTurn: 8 }], places: factoryPlaces(factories), turnNumber: 10, random: () => 0 });
   assert.equal(fresh.changes.length, 0);
-  const settled = education.runJobMarketRound({ engineers: [{ id: 1, ...base, joinedFactoryTurn: 2 }], factories, turnNumber: 10, random: () => 0 });
-  assert.deepEqual(settled.changes, [{ engineerId: 1, fromFactoryId: 1, toFactoryId: 2, toStateId: 1 }]);
+  const settled = education.runJobMarketRound({ engineers: [{ id: 1, ...base, joinedFactoryTurn: 2 }], places: factoryPlaces(factories), turnNumber: 10, random: () => 0 });
+  assert.deepEqual(settled.changes.map(({ engineerId, fromKey, toKey, toStateId }) => ({ engineerId, fromKey, toKey, toStateId })),
+    [{ engineerId: 1, fromKey: 'factory:1', toKey: 'factory:2', toStateId: 1 }]);
 });
 
 test('prinudni gubitak posla: zatvorena fabrika i promena vlasnika grada', () => {
-  const factoryById = new Map([[1, { id: 1, stateId: 2 }]]);
+  const placeByKey = new Map([['factory:1', { id: 1, stateId: 2 }]]);
   const result = education.resolveForcedJobLoss([
     { id: 1, factoryId: 1, workStateId: 1, nationalityId: 101 },
     { id: 2, factoryId: 1, workStateId: 1, nationalityId: 102 },
     { id: 3, factoryId: 9, workStateId: 1, nationalityId: 101 }
-  ], factoryById, undefined, (stateId) => 100 + stateId);
+  ], placeByKey, undefined, (stateId) => 100 + stateId);
   assert.equal(result[0].lostJob, true);
   assert.equal(result[1].lostJob, false);
   assert.equal(result[1].workStateId, 2);
@@ -133,11 +134,11 @@ test('seljenje: samo iz siromasne drzave u bogatiju sa bar duplo vecom privlacno
   ];
   const states = [{ id: 1, name: 'A', gdpPerCapita: 1 }, { id: 2, name: 'B', gdpPerCapita: 10 }];
   const engineer = { id: 1, level: 3, skill: 'productivity', graduatedTurn: 1, workStateId: 1, factoryId: 1, arrivedStateTurn: 1 };
-  const moves = education.planEngineerMigration({ engineers: [engineer], factories, states, worldGdpPerCapita: 5, turnNumber: 6, random: () => 0.05 });
-  assert.deepEqual(moves, [{ engineerId: 1, fromStateId: 1, toStateId: 2, fromFactoryId: 1, toFactoryId: 2 }]);
-  assert.equal(education.planEngineerMigration({ engineers: [engineer], factories, states, worldGdpPerCapita: 5, turnNumber: 6, random: () => 0.2 }).length, 0);
-  assert.equal(education.planEngineerMigration({ engineers: [engineer], factories, states, worldGdpPerCapita: 1.2, turnNumber: 6, random: () => 0 }).length, 0);
-  assert.equal(education.planEngineerMigration({ engineers: [engineer], factories, states, worldGdpPerCapita: 5, turnNumber: 3, random: () => 0 }).length, 0);
+  const moves = education.planEngineerMigration({ engineers: [engineer], places: factoryPlaces(factories), states, worldGdpPerCapita: 5, turnNumber: 6, random: () => 0.05 });
+  assert.deepEqual(moves.map(({ offer, gain, ...move }) => move), [{ engineerId: 1, fromStateId: 1, toStateId: 2, fromKey: 'factory:1', toKey: 'factory:2' }]);
+  assert.equal(education.planEngineerMigration({ engineers: [engineer], places: factoryPlaces(factories), states, worldGdpPerCapita: 5, turnNumber: 6, random: () => 0.2 }).length, 0);
+  assert.equal(education.planEngineerMigration({ engineers: [engineer], places: factoryPlaces(factories), states, worldGdpPerCapita: 1.2, turnNumber: 6, random: () => 0 }).length, 0);
+  assert.equal(education.planEngineerMigration({ engineers: [engineer], places: factoryPlaces(factories), states, worldGdpPerCapita: 5, turnNumber: 3, random: () => 0 }).length, 0);
   assert.equal(education.resolveWorldGdpPerCapita([{ turnIncome: 100, population: 10 }, { turnIncome: 300, population: 30 }]), 10);
 });
 
