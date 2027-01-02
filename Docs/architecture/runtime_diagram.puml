@@ -9340,4 +9340,16 @@ Finance1550 --> Desk1550 : ministerForecast.confederationKeep
 Desk1550 --> Player1550 : kartica i detalj, upozorenje samo kad nešto fali
 Player1550 -> Desk1550 : pomjeri udio Industrije
 Desk1550 --> Player1550 : iznosi iz byShare, bez novog zahtjeva
+== REQ-SW-1580: otvaranje grada po karticama ==
+actor "Igrač" as Player1580
+participant "SimulationCityPage" as Page1580
+participant "cityTabsUi" as Tabs1580
+participant "Backend" as Api1580
+Player1580 -> Page1580 : adresa grada (?tab=, ?factory=, ?university=)
+Page1580 -> Api1580 : GET /simulations/:id/cities/:cityId
+Api1580 --> Page1580 : grad, univerziteti, kase (nepromijenjeno)
+Page1580 -> Tabs1580 : resolveCityTab (factories -> economy,\nuniversities -> science, infrastructure -> population)
+Page1580 --> Player1580 : kartica sa izabranom stavkom
+Player1580 -> Page1580 : radnja sa Pregleda
+Page1580 --> Player1580 : druga kartica, fokus na njen panel
 @enduml

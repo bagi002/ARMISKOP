@@ -52,9 +52,6 @@
 .city-flow dd.positive { color: var(--ui-green); }
 .city-flow dd.negative { color: var(--ui-red); }
 
-.city-infra-tab { display: grid; gap: 1rem; max-width: 880px; }
-.city-infra-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-bottom: 0.7rem; }
-
 .city-infra-submit {
   display: flex;
   flex-wrap: wrap;
@@ -72,12 +69,4 @@
   padding-bottom: 0.25rem;
   font-size: 0.9rem;
   overflow-wrap: anywhere;
-}
-
-.city-infra-stats .ui-stat-value {
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 640px) {
-  .city-infra-stats { grid-template-columns: minmax(0, 1fr); }
 }

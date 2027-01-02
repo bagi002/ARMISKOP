@@ -23,8 +23,9 @@ function costText({ points, isValid, cost, max, fund }) {
 
 // Jedan klizač za ulaganje (REQ-SW-1453): od 0 do onoga što kasa plaća, uz upis broja, oznake ciljeva i prikaz učinka.
 // `fund` je kasa { label, amount, href }, `ticks` i `jumps` su ciljevi { points, label }, `goal` prvi cilj { label, points },
-// a `renderEffect(points, cost)` crta učinak. `stamp` je stanje objekta: poslije uloženog klizač se vraća na početni cilj.
-function InvestSlider({ label, unit, stamp, max: maxPoints, fund, costOf, ticks = [], jumps = [], goal = null, renderEffect, submitLabel = 'Uloži', isBusy, onSubmit }) {
+// a `renderEffect(points, cost)` crta učinak. Uz `outcomeTitle` (REQ-SW-1581) učinak ima naslov i prikazuje samo nove
+// vrijednosti, a bez unesenih poena pokazuje ishod prvog cilja. `stamp` je stanje objekta: poslije uloženog klizač se vraća na početni cilj.
+function InvestSlider({ label, unit, stamp, max: maxPoints, fund, costOf, ticks = [], jumps = [], goal = null, renderEffect, submitLabel = 'Uloži', outcomeTitle = null, isBusy, onSubmit }) {
   const inputId = useId();
   const max = Math.max(0, Number(maxPoints) || 0);
   const [draft, setDraft] = useState(null);
@@ -38,6 +39,7 @@ function InvestSlider({ label, unit, stamp, max: maxPoints, fund, costOf, ticks 
   const note = costText({ points, isValid, cost, max, fund });
   const canInvest = isValid && points > 0 && points <= affordable && !isBusy;
   const goalCost = goal ? costOf(goal.points) : 0;
+  const shown = isValid && points > 0 ? points : outcomeTitle && goal ? goal.points : 0;
   const targets = affordable > 0 ? [...jumps, { points: affordable, label: 'Najviše' }] : jumps;
 
   return (
@@ -70,17 +72,19 @@ function InvestSlider({ label, unit, stamp, max: maxPoints, fund, costOf, ticks 
         <span className={`ks-invest-cost${note.isBad ? ' is-bad' : ''}`} role="status">{note.text}</span>
         <GameButton variant="primary" type="submit" disabled={!canInvest}>{isBusy ? 'Ulaganje...' : submitLabel}</GameButton>
       </div>
-      {renderEffect ? <dl className="ks-invest-effect">{renderEffect(isValid ? points : 0, cost)}</dl> : null}
+      {renderEffect && outcomeTitle ? <p className="ks-invest-outcome">{outcomeTitle}{shown > 0 ? ` (+${shown.toLocaleString('sr-RS')}${unit === 'XP' ? ' XP' : ''})` : ''}</p> : null}
+      {renderEffect ? <dl className="ks-invest-effect">{renderEffect(shown, shown > 0 ? costOf(shown) : 0)}</dl> : null}
     </form>
   );
 }
 
 // Jedan podatak učinka: sada → poslije, sa napomenom.
-function InvestEffect({ label, before, after = null, note = null }) {
+function InvestEffect({ label, before, after = null, note = null, onlyAfter = false }) {
+  const plain = onlyAfter ? after ?? before : before;
   return (
     <div>
       <dt>{label}</dt>
-      <dd>{after === null || after === before ? before : <>{before} <span aria-label="na">→</span> <strong>{after}</strong></>}</dd>
+      <dd>{onlyAfter || after === null || after === before ? plain : <>{before} <span aria-label="na">→</span> <strong>{after}</strong></>}</dd>
       {note ? <small>{note}</small> : null}
     </div>
   );

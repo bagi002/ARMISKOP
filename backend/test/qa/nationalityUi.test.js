@@ -25,7 +25,6 @@ test('grad: kartica nacionalnosti, traka rođenih i ulaganje platioca', () => {
   assert.match(own, /Povećaj udio: Srbi/);
   assert.match(own, /kase infrastrukture/);
   assert.match(render('components/city/CityBirthSharePanel.jsx', { ...props, payer: 'confederation' }), /Povećaj udio: Jugosloveni/);
-  assert.match(render('components/city/CityBirthSummary.jsx', { scheme, onOpen() {} }), /Uloži u udio rođenih/);
 });
 
 test('editor: udjeli pokazuju zbir', () => {

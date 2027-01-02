@@ -4,20 +4,6 @@
   gap: 1rem;
 }
 
-.city-breadcrumb {
-  display: flex;
-  gap: 0.4rem;
-  font-size: 0.85rem;
-}
-
-.city-breadcrumb a {
-  color: var(--ui-dim);
-}
-
-.city-breadcrumb a:hover {
-  color: var(--ui-green);
-}
-
 .city-rename-form {
   display: flex;
   align-items: center;
@@ -25,26 +11,8 @@
   flex-wrap: wrap;
 }
 
-.city-page-message {
-  margin: 0;
-}
-
 .city-panel p {
   margin: 0;
-}
-
-.city-panel-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.8rem;
-  flex-wrap: wrap;
-}
-
-.city-level-value {
-  font-size: 1.6rem;
-  font-weight: 700;
-  color: var(--ui-green);
 }
 
 .city-invest-form {
@@ -109,10 +77,6 @@
   font-weight: 600;
 }
 
-.city-build-form .city-action-cost {
-  padding-bottom: 0.55rem;
-}
-
 .city-empty-note {
   padding: 1rem;
   border: 1px solid var(--ui-line);
@@ -161,9 +125,6 @@
   margin: 0;
   font-weight: 700;
 }
-
-.city-factory-unemployment strong { display: block; font-size: 1.35rem; line-height: 1.1; }
-.city-factory-unemployment span { display: block; font-weight: 600; }
 
 .city-factory-summary .warn dd,
 .city-factory-summary .warn dt {

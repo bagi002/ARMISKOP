@@ -1,4 +1,4 @@
-/* Ime fabrike, detalji reda, izgradnja i uski ekrani */
+/* Ime fabrike, univerziteta i red izgradnje */
 .city-factory-title {
   display: flex;
   align-items: center;
@@ -54,30 +54,6 @@
   gap: 0.3rem;
 }
 
-.city-factory-row-extra {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: 1rem;
-  padding: 0.3rem 0.8rem 0.8rem;
-}
-
-.city-factory-details {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.4rem 1rem;
-  margin: 0;
-  font-size: 0.84rem;
-}
-
-.city-factory-details dt {
-  color: var(--ui-dim);
-  font-size: 0.74rem;
-}
-
-.city-factory-details dd {
-  margin: 0;
-}
-
 .city-factory-build-row {
   display: flex;
   flex-wrap: wrap;
@@ -101,37 +77,3 @@
   flex-basis: 100%;
 }
 
-@media (max-width: 900px) {
-  .city-factory-list-head {
-    display: none;
-  }
-
-  .city-factory-row-main {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .city-factory-cell.name,
-  .city-factory-cell.level {
-    grid-column: 1 / -1;
-  }
-
-  .city-factory-cell[data-label]::before {
-    content: attr(data-label);
-    color: var(--ui-dim);
-    font-size: 0.7rem;
-    text-transform: uppercase;
-  }
-
-  .city-factory-cell.actions {
-    grid-column: 1 / -1;
-    justify-content: stretch;
-  }
-
-  .city-factory-level-up {
-    flex: 1;
-  }
-
-  .city-factory-row-extra {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}

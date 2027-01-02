@@ -99,10 +99,14 @@ test('stanje filtera najavljuje broj i nudi povratak samo kad je filter aktivan'
 });
 
 test('kartica univerziteta u gradu vraća na filtrirani imenik samo za adresu iste partije', () => {
-  const Tab = loadFrontendModule(fromFrontend('components/city/CityUniversitiesTab.jsx')).default;
+  const Tab = loadFrontendModule(fromFrontend('components/city/CityScienceTab.jsx')).default;
   const props = { simulationId: 1, universities: [], costs: { canBuild: false }, fund: { label: 'Budžet: Obrazovanje', amount: 0, href: null }, onSelect() {}, onBuild() {}, onInvest() {}, onUpdate() {} };
-  const back = renderInRouter(React.createElement(Tab, props), '/simulations/1/cities/3?tab=universities&from=%2Fsimulations%2F1%2Funiversities%3Fq%3Dx');
-  assert.match(back, /href="\/simulations\/1\/universities\?q=x"[^>]*>Nazad na univerzitete/);
+  // Povratak sa filterima je jednom, u drugoj traci (REQ-SW-1581); kartica tada ne nudi i vezu na sve univerzitete.
+  const Header = loadFrontendModule(fromFrontend('components/CityHeader.jsx')).default;
+  const path = '/simulations/1/cities/3?tab=universities&from=%2Fsimulations%2F1%2Funiversities%3Fq%3Dx';
+  const head = renderInRouter(React.createElement(Header, { simulationId: '1', city: { id: 3, name: 'Niš', stateId: 1, stateName: 'Srbija', factories: [] }, budget: null }), path);
+  assert.match(head, /href="\/simulations\/1\/universities\?q=x"[^>]*>Nazad na univerzitete/);
+  assert.doesNotMatch(renderInRouter(React.createElement(Tab, props), path), /Svi univerziteti|Nazad na univerzitete/);
   const plain = renderInRouter(React.createElement(Tab, props), '/simulations/1/cities/3?tab=universities&from=%2Fsimulations%2F2%2Funiversities');
   assert.doesNotMatch(plain, /Nazad na univerzitete/);
   assert.match(plain, /Svi univerziteti/);

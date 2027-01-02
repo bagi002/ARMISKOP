@@ -3,9 +3,10 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { React, loadFrontendModule, mount, requireFrontend } from '../helpers/frontendDomHarness.js';
 
-// Issue #792 (REQ-SW-1324): nezaposlenost grada se vidi na kartici Fabrike, i uz ulaganje i uz gradnju nove fabrike.
+// Issue #792 i #1187 (REQ-SW-1324): nezaposlenost grada je u stalnom zaglavlju, pa se vidi i uz ulaganje i uz gradnju
+// nove fabrike na kartici Privreda, a ne ponavlja se u samoj kartici.
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../../frontend/src/${path}`, import.meta.url)));
-const CityFactoriesTab = load('components/city/CityFactoriesTab.jsx').default;
+const CityEconomyTab = load('components/city/CityEconomyTab.jsx').default;
 const { NEW_ITEM } = load('hooks/useCityPageSelection.js');
 const { summarizeCityFactories } = load('utils/cityFactoryPanelUi.js');
 const { Route, Routes } = requireFrontend('react-router-dom');
@@ -22,7 +23,7 @@ const city = {
 const costs = { factoryBuildCost: 50000, factoryInvestCost: 10000, factoryXpPerInvestment: 100 };
 
 async function renderTab(selectedId) {
-  const tab = h(CityFactoriesTab, {
+  const tab = h(CityEconomyTab, {
     city, costs, fund: { label: 'Budžet: Industrija', amount: 900000, href: null }, isPayerOwner: true, busyAction: '', suggestedName: 'Fabrika 2', selectedId,
     onSelect() {}, onBuild() {}, onInvest() {}, onRename() {}
   });
@@ -40,16 +41,10 @@ test('zbir fabrika nosi nezaposlenost grada; bez podatka nula, ne NaN', () => {
 });
 
 for (const [label, selectedId] of [['uz ulaganje u fabriku', '5'], ['uz gradnju nove fabrike', NEW_ITEM]]) {
-  test(`kartica Fabrike prikazuje nezaposlenost grada ${label}`, async (t) => {
+  test(`kartica Privreda ne ponavlja nezaposlenost iz zaglavlja ${label}`, async (t) => {
     const view = await renderTab(selectedId);
     t.after(() => view.unmount());
-    const cell = view.container.querySelector('.city-factory-unemployment');
-    assert.ok(cell, 'nezaposlenost je u zbirnoj traci iznad liste i detalja');
-    assert.match(cell.textContent, /Nezaposlenost u gradu/);
-    assert.match(cell.textContent, /80,0%/);
-    assert.match(cell.textContent, /2\.400 bez posla/);
-    assert.ok(cell.querySelector('.negative'), 'visoka nezaposlenost je istaknuta');
-    assert.ok(cell.querySelector('strong'), 'procenat je glavni broj, ne sitni tekst');
+    assert.doesNotMatch(view.container.textContent, /Nezaposlenost|bez posla/);
   });
 }
 
