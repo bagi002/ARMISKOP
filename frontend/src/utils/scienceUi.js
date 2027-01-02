@@ -1,8 +1,8 @@
 import { formatEur } from './cityEconomyUi';
-import { formatRoundedNumber } from './displayNumber';
 
 // Tekstovi tehnologije i naučnih centara (REQ-SW-1624).
-const percent = (value) => `${formatRoundedNumber(value)} %`;
+// Jedna decimala: učinci po nivou su i 3,5 %.
+const percent = (value) => `${Number(value || 0).toLocaleString('sr-RS', { maximumFractionDigits: 1 })} %`;
 
 function describeBranchEffect(branch) {
   if (branch.isIdle) return `Djeluje samo na ${branch.affects}; bez toga ne donosi ništa.`;
