@@ -27,6 +27,7 @@ function presentDevelopmentCompany(company, { computing = 1, isOccupied = false,
   return {
     ...company,
     ...progress,
+    computing,
     typeLabel: type?.label ?? company.typeKey,
     profession: type?.profession ?? null,
     engineers,
