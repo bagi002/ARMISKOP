@@ -56,7 +56,7 @@ function buildNewFactories(plan) {
     .filter(({ city }) => !city.factories.some((factory) => factory.isNew))
     .sort((left, right) => Number(left.city.factories.length > 0) - Number(right.city.factories.length > 0))
     .forEach(({ city, unemployed, percent }) => {
-      const cost = resolveFactoryBuildCost(city.factories.length);
+      const cost = resolveFactoryBuildCost(city.factories.length) * (city.buildCostFactor ?? 1);
       if (cost > plan.directive.maxNewFactoryCost) return;
       const jobs = Math.min(FACTORY_BASE_WORKERS, unemployed);
       plan.build(city, cost, SURPLUS_GOAL, `${city.name}: višak kase, nezaposlenost ${percent.toFixed(1)}%, nova fabrika otvara ${jobs} mjesta`, { jobs });

@@ -19,7 +19,7 @@ function locate(entries, cityById, map) {
 function buildFactoryPlaces({ factories, cityById, map, bonusMap, engineers, seats }) {
   const occupied = new Map();
   engineers.forEach((engineer) => occupied.set(engineer.factoryId, (occupied.get(engineer.factoryId) ?? 0) + 1));
-  const known = locate(factories.map(({ id, name, cityId, level, xp }) => ({ id, name, cityId, level, xp })), cityById, map);
+  const known = locate(factories.map(({ id, name, cityId, level, xp, energyDecayFactor }) => ({ id, name, cityId, level, xp, energyDecayFactor })), cityById, map);
   // Limit fabrike (REQ-SW-1636): popunjeno mjesto se ne nudi, a višak poslije prelaza traži novo.
   return createFactoryPlaces(known, cityById, bonusMap).map((place) => ({
     ...place,

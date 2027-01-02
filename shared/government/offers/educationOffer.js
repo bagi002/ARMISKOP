@@ -20,7 +20,7 @@ const LEVEL_STEPS = 5;
 
 // Koliko po potezu vrijedi puna vještina u fabrici; razvoj i održavanje štede XP koji fabrika svakako mora da kupi.
 function skillBases(city, factory, profit, laborTight) {
-  const wear = (factory.xp ?? 0) * FACTORY_XP_DECAY_RATE * (factory.xpPointCost ?? 0);
+  const wear = (factory.xp ?? 0) * FACTORY_XP_DECAY_RATE * (factory.energyDecayFactor ?? 1) * (factory.xpPointCost ?? 0);
   return { productivity: profit, rationalization: laborTight ? profit : profit * 0.1, development: wear, maintenance: wear };
 }
 

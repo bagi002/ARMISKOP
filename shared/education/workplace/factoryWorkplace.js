@@ -1,5 +1,6 @@
 import { resolveCityIncome } from '../../economy/employmentPolicy.js';
 import { resolveFactoryInvestmentCost, resolveFactoryXpDecay } from '../../economy/factoryPolicy.js';
+import { combineDecayReduction } from '../../science/technologyEffects.js';
 import { applyGovernmentIncome } from '../../government/index.js';
 import { ENGINEER_SKILL_KEYS, resolveSkillEffect } from '../engineerSkillPolicy.js';
 import { resolveFactorySkillLevel } from '../engineerPerkEffects.js';
@@ -14,7 +15,7 @@ function valueOfCity(city, factoryKey, levelSumsOf) {
   const factories = city.factories.map((factory) => {
     const engineerEffects = effectsOf(levelSumsOf(factory.key));
     if (factory.key === factoryKey) {
-      upkeep = resolveFactoryInvestmentCost(resolveFactoryXpDecay(factory.xp, engineerEffects.maintenance), engineerEffects.development);
+      upkeep = resolveFactoryInvestmentCost(resolveFactoryXpDecay(factory.xp, combineDecayReduction(engineerEffects.maintenance, factory.energyDecayFactor)), engineerEffects.development);
     }
     return { level: factory.level, engineerEffects };
   });
@@ -41,7 +42,7 @@ function createFactoryPlaces(factories, cityById, bonusesByState = new Map()) {
       city = { population: cityById.get(factory.cityId)?.population ?? 0, bonuses: bonusesByState.get(Number(factory.stateId)) ?? {}, factories: [] };
       cities.set(factory.cityId, city);
     }
-    city.factories.push({ key: placeKey(FACTORY_TYPE, factory.id), level: factory.level, xp: factory.xp ?? 0 });
+    city.factories.push({ key: placeKey(FACTORY_TYPE, factory.id), level: factory.level, xp: factory.xp ?? 0, energyDecayFactor: factory.energyDecayFactor ?? 1 });
     return createPlace({ ...factory, type: FACTORY_TYPE, capacity: null, profession: null, data: { city } });
   });
 }

@@ -19,6 +19,7 @@ import {
 } from './simulationArmyStructureShared.js';
 import { resolveStackMergeSignature, upsertWeaponStackInGroup } from './simulationArmyStructureWriteHelpers.js';
 import { rememberWeaponModernizationPreset } from './simulationWeaponModernizationPresetRepository.js';
+import { loadTechnologyEffects } from './science/technologyRepository.js';
 import { ensureMilitaryBudget } from '../services/armyBudget/armyBudgetGuard.js';
 
 const MAX_MODERNIZATION_LEVEL = 3;
@@ -75,7 +76,7 @@ async function modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId,
 
   const quote = resolveBaseModernizationQuote(sourceStack);
   if (!quote.hasGain) throw new Error('Naoružanje je već na maksimumu svoje kategorije, pa modernizacija ne donosi ništa.');
-  const modernizationUnitCost = quote.unitCost;
+  const modernizationUnitCost = quote.unitCost * (await loadTechnologyEffects(Number(simulationId)))(armyRow.state_id).armyCostFactor;
   const modernizationCost = modernizationUnitCost * Number(payload.quantity);
   const stateBudget = Number(stateBudgetRow.starting_budget ?? 0);
 

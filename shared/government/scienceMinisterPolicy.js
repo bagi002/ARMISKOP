@@ -37,7 +37,8 @@ function netResearcherValue(science) {
   return (science?.wage ?? 0) - SCIENCE_EQUIPMENT_PER_RESEARCHER - (science?.waiting > 0 ? 0 : science?.factoryWage ?? 0);
 }
 
-const xpToReach = (level, xp) => Math.max(0, Math.ceil(resolveFactoryLevelThreshold(level) / (1 - SCIENCE_CENTER_XP_DECAY_RATE) - xp));
+const xpToReach = (level, xp, decayFactor = 1) =>
+  Math.max(0, Math.ceil(resolveFactoryLevelThreshold(level) / (1 - SCIENCE_CENTER_XP_DECAY_RATE * decayFactor) - xp));
 
 function project(type, city, xp, cost, places, extra) {
   return { type, cityId: city.id, cityName: city.name, xp, cost, places, value: places * netResearcherValue(city.science), ...extra };
@@ -54,9 +55,9 @@ function cityProjects(city, incoming) {
     const level = resolveFactoryLevel(center.xp);
     const ref = { centerId: center.id, centerName: center.name };
     const held = center.researchers - SCIENCE_CENTER_PLACES_PER_LEVEL * (level - 1);
-    const keepXp = level > 1 ? xpToReach(level, center.xp) : 0;
+    const keepXp = level > 1 ? xpToReach(level, center.xp, center.decayFactor) : 0;
     if (held > 0 && keepXp > 0) list.push(project('keep', city, keepXp, resolveScienceCenterInvestmentCost(keepXp), held, ref));
-    const raiseXp = xpToReach(level + 1, center.xp);
+    const raiseXp = xpToReach(level + 1, center.xp, center.decayFactor);
     const full = center.researchers >= center.places;
     if (full && added > 0 && raiseXp > 0 && raiseXp <= resolveScienceCenterXpRoom(center.xp, center.universityLevel)) {
       list.push(project('invest', city, raiseXp, resolveScienceCenterInvestmentCost(raiseXp), added, ref));

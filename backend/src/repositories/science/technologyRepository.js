@@ -1,5 +1,7 @@
 import { all, run } from '../../config/database.js';
-import { resolvePointsForLevel, resolveTechnologyFactor } from '../../../../shared/science/index.js';
+import {
+  NEUTRAL_TECHNOLOGY_EFFECTS, resolvePointsForLevel, resolveSavingFactor, resolveTechnologyEffects, resolveTechnologyFactor
+} from '../../../../shared/science/index.js';
 import { loadConfederationOfMembers } from '../confederationMembershipRepository.js';
 
 // Tehnologija države (REQ-SW-1614). Vlasnik je konfederacija za sebe i članice, inače sama država.
@@ -36,20 +38,36 @@ async function transferTechnologyLevels(simulationId, levels, toOwnerId, populat
   }
 }
 
-// Množilac industrije po fabrici: nivo vlasnika tehnologije države koja drži grad fabrike.
-const INDUSTRY_LEVEL_SQL = `
-  SELECT f.id AS factory_id, t.level
+// Map(ownerId -> učinci grana koje štede), pa lookup po državi (REQ-SW-1695).
+async function loadTechnologyEffects(simulationId) {
+  const ownerOf = await loadTechnologyOwners(simulationId);
+  const technology = await loadTechnology(simulationId);
+  const byOwner = new Map([...technology].map(([ownerId, branches]) => [
+    ownerId, resolveTechnologyEffects(Object.fromEntries(Object.entries(branches).map(([key, value]) => [key, value.level])))
+  ]));
+  return (stateId) => byOwner.get(ownerOf(stateId)) ?? NEUTRAL_TECHNOLOGY_EFFECTS;
+}
+
+// Industrija i energetika po fabrici: nivoi vlasnika tehnologije države koja drži grad fabrike.
+const FACTORY_LEVEL_SQL = `
+  SELECT f.id AS factory_id, t.branch, t.level
   FROM simulation_factories f
   INNER JOIN simulation_cities c ON c.id = f.city_id
   LEFT JOIN simulation_confederation_members link ON link.simulation_id = f.simulation_id AND link.member_state_id = c.state_id
   INNER JOIN simulation_technology t ON t.simulation_id = f.simulation_id
-    AND t.state_id = COALESCE(link.confederation_state_id, c.state_id) AND t.branch = 'industry'
+    AND t.state_id = COALESCE(link.confederation_state_id, c.state_id) AND t.branch IN ('industry', 'energy')
 `;
 
 async function attachFactoryTechnology(factories, where, value) {
-  const rows = await all(`${INDUSTRY_LEVEL_SQL} WHERE ${where === 'city' ? 'f.city_id' : 'f.simulation_id'} = ?;`, [value]);
-  const levels = new Map(rows.map((row) => [Number(row.factory_id), Number(row.level)]));
-  return factories.map((factory) => ({ ...factory, technologyFactor: resolveTechnologyFactor('industry', levels.get(factory.id) ?? 0) }));
+  const rows = await all(`${FACTORY_LEVEL_SQL} WHERE ${where === 'city' ? 'f.city_id' : 'f.simulation_id'} = ?;`, [value]);
+  const levelsOf = (branch) => new Map(rows.filter((row) => row.branch === branch).map((row) => [Number(row.factory_id), Number(row.level)]));
+  const industry = levelsOf('industry');
+  const energy = levelsOf('energy');
+  return factories.map((factory) => ({
+    ...factory,
+    technologyFactor: resolveTechnologyFactor('industry', industry.get(factory.id) ?? 0),
+    energyDecayFactor: resolveSavingFactor('energy', energy.get(factory.id) ?? 0)
+  }));
 }
 
-export { attachFactoryTechnology, loadTechnology, loadTechnologyOwners, saveTechnology, transferTechnologyLevels };
+export { attachFactoryTechnology, loadTechnology, loadTechnologyEffects, loadTechnologyOwners, saveTechnology, transferTechnologyLevels };

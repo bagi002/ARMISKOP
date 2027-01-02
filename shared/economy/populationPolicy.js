@@ -5,8 +5,10 @@ const WORLD_POPULATION_GROWTH_RATE = 0.001;
 const BIRTH_WEIGHT_MIN_POPULATION = 100;
 const UNEMPLOYMENT_ATTRACTION_PENALTY = 0.75;
 
-function resolveCityDeaths(population) {
-  return Math.min(Math.max(0, population), Math.round(Math.max(0, population) * DEATH_RATE_PER_TURN));
+// mortalityFactor: medicina (REQ-SW-1697). Broj rođenih se računa iz smrti bez medicine (resolveWorldBirths),
+// pa spašeni životi ne smanjuju rođene drugim državama.
+function resolveCityDeaths(population, mortalityFactor = 1) {
+  return Math.min(Math.max(0, population), Math.round(Math.max(0, population) * DEATH_RATE_PER_TURN * mortalityFactor));
 }
 
 function resolveWorldBirths(population, deaths) {

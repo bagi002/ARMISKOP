@@ -98,8 +98,8 @@ test('računarstvo zemlje diže prihod razvojne kompanije u obračunu, prikazu i
   assert.equal(await incomeNow(), 250);
 
   await run("INSERT INTO simulation_technology (simulation_id, state_id, branch, points, level) VALUES (?, ?, 'computing', 0, 2);", [simulationId, stateId]);
-  assert.equal(await incomeNow(), 250 * 1.12);
+  assert.ok(Math.abs((await incomeNow()) - 250 * 1.07) < 1e-9);
   const [place] = (await buildMarketPlaces({ simulationId, cityById: new Map([[cityId, { id: cityId, stateId }]]), map: null, engineers: [] }))
     .filter((entry) => entry.type === 'development');
-  assert.equal(place.data.computing, 1.12);
+  assert.ok(Math.abs(place.data.computing - 1.07) < 1e-9);
 });

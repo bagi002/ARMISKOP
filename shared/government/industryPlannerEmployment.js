@@ -20,7 +20,7 @@ function upgradeOptions(plan, city, unemployed) {
 function buildOption(plan, city, unemployed, percent, buildGoal) {
   if (!buildGoal || percent < buildGoal.threshold) return null;
   if (city.factories.some((factory) => factory.isNew)) return null;
-  const cost = resolveFactoryBuildCost(city.factories.length);
+  const cost = resolveFactoryBuildCost(city.factories.length) * (city.buildCostFactor ?? 1);
   if (cost > plan.directive.maxNewFactoryCost || cost > plan.remaining + 1e-6) return null;
   return { kind: 'build', cost, jobs: Math.min(FACTORY_BASE_WORKERS, unemployed) };
 }

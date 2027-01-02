@@ -5389,6 +5389,18 @@ Dev1635 --> DevDb1633
 Market1637 --> DevDb1633
 Turn1634 --> DevDb1633
 Minister1639 --> Dev1635
+' REQ-SW-1695..1702: svih šest grana (#1185)
+component "Učinci štednje i osnovice grana\n(shared/science: technologyEffects, branchBases)" as BranchRules1695
+component "Osnovice iz partije i knjige rashoda\n(branchBasesService)" as BranchBases1699
+component "Cijene, pad, smrtnost, održavanje\n(privreda grada, potez, vojska, ministri)" as BranchUse1696
+component "Alat grane.mjs\n(mjerač ekonomije)" as BranchTool1702
+BranchUse1696 --> BranchRules1695
+BranchUse1696 --> ScienceDb1613
+BranchBases1699 --> BranchRules1695
+BranchBases1699 --> ScienceDb1613
+ScienceTurn1618 --> BranchBases1699
+ScienceSvc1619 --> BranchBases1699
+BranchTool1702 --> BranchBases1699
 ' REQ-SW-1660..1662: perkovi u centrima i kompanijama (#1182)
 component "Istraživanje centra\n(scienceContext, scienceTurnService)" as PerkScience1660
 component "Prihod razvojnih kompanija\n(developmentCompanyPolicy)" as PerkCompany1660

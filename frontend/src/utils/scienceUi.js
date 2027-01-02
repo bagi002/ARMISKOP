@@ -1,12 +1,16 @@
 import { formatEur } from './cityEconomyUi';
-import { formatRoundedNumber } from './displayNumber';
 
 // Tekstovi tehnologije i naučnih centara (REQ-SW-1624).
-const percent = (value) => `${formatRoundedNumber(value)} %`;
+// Jedna decimala: učinci po nivou su i 3,5 %.
+const percent = (value) => `${Number(value || 0).toLocaleString('sr-RS', { maximumFractionDigits: 1 })} %`;
 
 function describeBranchEffect(branch) {
   if (branch.isIdle) return `Djeluje samo na ${branch.affects}; bez toga ne donosi ništa.`;
-  return `+${percent(branch.percent)} na ${branch.affects} (+${percent(branch.percentPerLevel)} po nivou, sljedeći nivo oko ${formatEur(branch.levelValue)} po potezu).`;
+  const worth = `sljedeći nivo vrijedi oko ${formatEur(branch.levelValue)} po potezu`
+    + (branch.proposedBy ? `, procjenjuje ${branch.proposedBy}` : '');
+  return branch.saves
+    ? `−${percent(branch.percent)} na ${branch.affects} (sljedeći nivo još −${percent(branch.percentPerLevel)}; ${worth}).`
+    : `+${percent(branch.percent)} na ${branch.affects} (+${percent(branch.percentPerLevel)} po nivou, ${worth}).`;
 }
 
 function describeKeepers(branch) {

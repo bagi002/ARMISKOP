@@ -26,12 +26,12 @@ function sumChannel(flows, key, index) {
 // Rat iz ustanka (insurgencies, REQ-SW-884) dodaje peti kanal: razmjena naroda izmedju ustanika i napadnute drzave.
 function resolveCityPopulationTurn({
   cities, incomes, occupations, births, compositionsByCityId, nationalityByState, birthSharesByCityId = new Map(), turnNumber = 0,
-  warStatuses = new Map(), governmentBonuses = new Map(), insurgencies = []
+  warStatuses = new Map(), governmentBonuses = new Map(), insurgencies = [], technologyEffects = null
 }) {
   const homes = cities.map((city, index) => occupations[index].officialStateId ?? city.stateId);
   const bonusesOf = (city) => governmentBonuses.get(Number(city.stateId)) ?? {};
   const rebels = rebelStateIdsOf(insurgencies);
-  const deaths = cities.map((city) => resolveCityDeaths(city.population));
+  const deaths = cities.map((city) => resolveCityDeaths(city.population, technologyEffects?.(city.stateId).mortalityFactor));
   const { worldAveragePercent, channels } = buildMigrationChannels(cities.map((city, index) => ({
     stateId: city.stateId,
     population: city.population,

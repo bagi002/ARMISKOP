@@ -82,7 +82,7 @@ function planCity(city, { discount, cycleTurns, newFactories, spare }) {
       const next = productOf([...now, factory]);
       const net = next - product;
       consider({
-        cost: resolveFactoryBuildCost(now.length), net, value: net / discount, what: 'nove fabrike', apply: () => { built.push(factory); product = next; }
+        cost: resolveFactoryBuildCost(now.length) * (city.buildCostFactor ?? 1), net, value: net / discount, what: 'nove fabrike', apply: () => { built.push(factory); product = next; }
       });
     }
     if (!best) break;
