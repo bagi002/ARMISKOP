@@ -63,4 +63,16 @@ function UniversityRules() {
 const FACTORY_EXPLANATIONS = Object.freeze([{ title: 'Kako rade fabrike', body: <FactoryRules /> }]);
 const UNIVERSITY_EXPLANATIONS = Object.freeze([{ title: 'Kako rade univerziteti', body: <UniversityRules /> }]);
 
-export { FACTORY_EXPLANATIONS, UNIVERSITY_EXPLANATIONS };
+function ScienceRules() {
+  return (
+    <>
+      <p>Istraživač daje nivo^0,75 poena po potezu, a van struke 60 % od toga. Znanje zastarijeva 1 % po potezu, pa nivo drže samo ljudi.</p>
+      <p>Od nivoa 8 svaki sljedeći nivo je još 35 % skuplji. Ko zaostaje za najboljom državom uči 30 % brže po nivou razlike.</p>
+      <p>Centar ima 3 mjesta po nivou, ne može preći nivo univerziteta i gubi 1,5 % XP-a po potezu. Inženjeri sami biraju hoće li u njemu raditi.</p>
+    </>
+  );
+}
+
+const SCIENCE_EXPLANATIONS = Object.freeze([{ title: 'Kako radi naučni centar', body: <ScienceRules /> }]);
+
+export { FACTORY_EXPLANATIONS, SCIENCE_EXPLANATIONS, UNIVERSITY_EXPLANATIONS };

@@ -8,6 +8,7 @@ import {
   setSimulationCityAsCapital
 } from '../api/simulationEconomyApi';
 import { buildCityUniversity, investInUniversity, updateUniversity } from '../api/simulationEducationApi';
+import { buildScienceCenter, investInScienceCenter, setScienceCenterBranch } from '../api/simulationScienceApi';
 import { formatEur, formatXp } from '../utils/cityEconomyUi';
 import { LATEST_ITEM } from './useCityPageSelection';
 
@@ -66,6 +67,21 @@ function useCityActions({ simulationId, cityId, record, runAction, selection, pa
       `invest-university-${universityId}`,
       () => investInUniversity(simulationId, cityId, universityId, points, payer),
       `Univerzitet je dobio ${formatXp(points)} (${formatEur(cost)}).${paidBy}`
+    ),
+    buildScienceCenter: (universityId) => runAction(
+      'build-center',
+      () => buildScienceCenter(simulationId, cityId, universityId, payer),
+      `Izgrađen je naučni centar (${formatEur(record.science.costs.buildCost)}).${paidBy}`
+    ),
+    investInScienceCenter: (centerId, points, cost) => runAction(
+      `invest-center-${centerId}`,
+      () => investInScienceCenter(simulationId, cityId, centerId, points, payer),
+      `Naučni centar je dobio ${formatXp(points)} (${formatEur(cost)}).${paidBy}`
+    ),
+    setScienceCenterBranch: (centerId, branch) => runAction(
+      `branch-center-${centerId}`,
+      () => setScienceCenterBranch(simulationId, cityId, centerId, branch, payer),
+      'Grana istraživanja je promijenjena.'
     ),
     updateUniversity: (universityId, changes, message) => runAction(
       `update-university-${universityId}`,

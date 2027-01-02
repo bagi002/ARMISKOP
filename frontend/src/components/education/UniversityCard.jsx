@@ -32,7 +32,7 @@ function RecentGraduates({ simulationId, graduates }) {
 
 // Detalj univerziteta na kartici "Nauka" stranice grada, istog oblika kao detalj fabrike (REQ-SW-1581).
 // managedByConfederation: grad članice otvoren kao grad konfederacije koju igrač vodi (REQ-SW-1322).
-function UniversityCard({ simulationId, university, otherNames, costs, fund, busyAction, onInvest, onUpdate, stateId, focusLocked = false, guidance = null, guidanceReference = null, managedByConfederation = false }) {
+function UniversityCard({ simulationId, university, otherNames, costs, fund, busyAction, onInvest, onUpdate, stateId, focusLocked = false, guidance = null, guidanceReference = null, managedByConfederation = false, centerBuild = null }) {
   const { ownsState } = useMultiplayer();
   const canEdit = managedByConfederation || (ownsState ? ownsState(Number(stateId ?? university.stateId)) : true);
   const isInvesting = busyAction === `invest-university-${university.id}`;
@@ -64,6 +64,7 @@ function UniversityCard({ simulationId, university, otherNames, costs, fund, bus
       ) : null}
       investment={<UniversityInvestSlider university={university} costs={costs} fund={fund} isBusy={isInvesting} onInvest={onInvest} outcomeOnly />}
       extra={(
+        <>
         <UniversityFocusEditor
           key={`${university.id}-${JSON.stringify([university.skillWeights, guidanceReference])}`}
           university={university}
@@ -73,6 +74,8 @@ function UniversityCard({ simulationId, university, otherNames, costs, fund, bus
           reference={guidanceReference}
           onSave={(skillWeights) => onUpdate(university.id, { skillWeights }, guidanceReference ? 'Smjernica za univerzitet je sačuvana.' : 'Usmjerenje univerziteta je sačuvano.')}
         />
+          {centerBuild}
+        </>
       )}
       state={(
         <>

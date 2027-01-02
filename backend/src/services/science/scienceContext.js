@@ -48,12 +48,13 @@ async function loadScienceContext(simulationId, { engineers = null } = {}) {
   const cities = await listSimulationCities(simulationId);
   const cityById = new Map(cities.map((city) => [city.id, city]));
   const map = await findSimulationMap(simulationId);
+  const listed = (await listSimulationScienceCenters(simulationId)).filter((center) => cityById.has(center.cityId));
   const byCenter = new Map();
-  (await listCenterResearchers(simulationId, engineers)).forEach((researcher) => {
+  (await listCenterResearchers(simulationId, new Map(listed.map((center) => [center.id, center])), engineers)).forEach((researcher) => {
     if (!byCenter.has(researcher.centerId)) byCenter.set(researcher.centerId, []);
     byCenter.get(researcher.centerId).push(researcher);
   });
-  const centers = (await listSimulationScienceCenters(simulationId)).filter((center) => cityById.has(center.cityId)).map((center) => {
+  const centers = listed.map((center) => {
     const isOccupied = isCityOccupied(map, cityById.get(center.cityId));
     const researchers = isOccupied ? [] : byCenter.get(center.id) ?? [];
     return {
