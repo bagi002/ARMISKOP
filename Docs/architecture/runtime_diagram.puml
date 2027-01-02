@@ -9379,4 +9379,18 @@ loop svako sjeme, paralelno
 end
 Meter1570 -> Report1570 : stanje.json svih sjemena
 Report1570 --> Owner1570 : sazetak.json, izvjestaj.md, razlika.md
+
+== Razvojne kompanije (REQ-SW-1634..1639, #1181) ==
+participant "Potez" as Turn1634
+participant "Tržište inženjera" as Market1637
+participant "Ministar industrije" as Minister1639
+database "SQLite" as Db1633
+Turn1634 -> Db1633 : kompanije sa inženjerima
+Turn1634 -> Db1633 : prihod development_company_income (okupiran grad: 0)
+Turn1634 -> Minister1639 : poslije priliva: gradovi i inženjeri koji čekaju
+Minister1639 -> Db1633 : otvaranje i ulaganje
+Turn1634 -> Db1633 : pad XP-a kompanija
+Turn1634 -> Db1633 : početak prelaza (samo prvi put)
+Turn1634 -> Market1637 : mjesta: fabrike (1 + nivo) i kompanije (5 x nivo)
+Market1637 -> Db1633 : novo zaposlenje inženjera
 @enduml
