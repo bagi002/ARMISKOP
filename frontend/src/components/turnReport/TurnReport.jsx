@@ -21,17 +21,24 @@ function ReportMetrics({ metrics }) {
   );
 }
 
-function ReportTechnology({ rows }) {
+function ReportTechnology({ rows, onOpen }) {
   if (!rows.length) return null;
   return (
     <section className="tr-plate" aria-label="Tehnologija">
       <h3>Tehnologija</h3>
-      <ul className="tr-list">{rows.map((row) => <li key={row.key} className={`tr-change is-${row.tone}`}>{row.text}</li>)}</ul>
+      <ul className="tr-list">
+        {rows.map((row) => (
+          <li key={row.key} className="tr-technology">
+            <div className={`tr-change is-${row.tone}`}>{row.text}</div>
+            <GameButton size="small" variant="ghost" onClick={() => onOpen(row.stateId)}>Otvori Nauku</GameButton>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
 
-function ReportBody({ view, tasks, onOpenTask }) {
+function ReportBody({ view, tasks, onOpenTask, onOpenScience }) {
   return (
     <div className="tr-grid">
       <ReportCash view={view} />
@@ -42,7 +49,7 @@ function ReportBody({ view, tasks, onOpenTask }) {
       </div>
       <div className="tr-column">
         <ReportMetrics metrics={view.metrics} />
-        <ReportTechnology rows={view.technology} />
+        <ReportTechnology rows={view.technology} onOpen={onOpenScience} />
         <ReportNews home={view.home} near={view.near} world={view.world} />
       </div>
     </div>
@@ -81,7 +88,8 @@ function TurnReport({ simulationId, turnNumber, record, onRetry, onClose }) {
     else requestOpenDispatch();
   };
   const goHome = () => go(`/simulations/${simulationId}`);
-  const body = view ? <ReportBody view={view} tasks={tasks} onOpenTask={openTask} /> : null;
+  const openScience = (stateId) => go(`/simulations/${simulationId}/states/${stateId}?tab=science`);
+  const body = view ? <ReportBody view={view} tasks={tasks} onOpenTask={openTask} onOpenScience={openScience} /> : null;
 
   return (
     <GameModal isOpen onClose={onClose} className="turn-report" title={report ? `Izvještaj poteza ${report.turnNumber}` : 'Izvještaj poteza'}

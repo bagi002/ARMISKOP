@@ -16,7 +16,8 @@ import {
 import { EMPTY_POINT as NO_MILITARY_SPENDING } from '../models/militarySpendingSeriesModel.js';
 import { loadMilitarySpendingByTurn } from './militarySpendingStatisticsService.js';
 import { findExpenseLedgerSinceTurn } from '../repositories/simulationStateExpenseRepository.js';
-import { loadStateTurnExpenseTotals } from '../repositories/simulationStatisticsExtrasRepository.js';
+import { loadStateTurnCategoryTotals, loadStateTurnExpenseTotals } from '../repositories/simulationStatisticsExtrasRepository.js';
+import { findIncomeLedgerSinceTurn } from '../repositories/simulationStateIncomeLedgerRepository.js';
 import { loadStatisticsEvents } from './statisticsEventsService.js';
 import { parsePositiveInteger } from './simulationEconomyValidation.js';
 import { notFoundError } from './warErrors.js';
@@ -32,6 +33,18 @@ function groupSeries(rows, keyOf, createEntry, mapPoint) {
 }
 
 const nullableNumber = (value) => (value === null || value === undefined ? null : Number(value));
+
+// Prihod razvojnih kompanija i trošak naučnih centara po potezu (REQ-SW-1746); prije evidencije nema vrijednosti.
+async function loadResearchLedgers(simulationId, currentTurn, expenseSince) {
+  const incomeSince = await findIncomeLedgerSinceTurn(simulationId);
+  const income = await loadStateTurnCategoryTotals(simulationId, 'simulation_state_turn_incomes', ['development_company_income'], currentTurn);
+  const science = await loadStateTurnCategoryTotals(simulationId, 'simulation_state_turn_expenses',
+    ['science_center_investment', 'science_equipment'], currentTurn);
+  return (key, turn) => ({
+    developmentIncome: turn >= incomeSince ? income.get(key) ?? 0 : null,
+    scienceSpending: turn >= expenseSince ? science.get(key) ?? 0 : null
+  });
+}
 
 // Dodatni pokazatelji (REQ-SW-510); rashod i saldo samo za poteze od pocetka knjige rashoda.
 function mapStateExtras(row, income, expenseTotals, ledgerSince) {
@@ -78,6 +91,7 @@ async function getSimulationStatisticsRecord(simulationIdValue, viewer = {}) {
   const titular = await loadStateNationalityMap(simulationId);
   const expenseTotals = await loadStateTurnExpenseTotals(simulationId, currentTurn);
   const ledgerSince = await findExpenseLedgerSinceTurn(simulationId);
+  const researchLedgers = await loadResearchLedgers(simulationId, currentTurn, ledgerSince);
   const militarySpending = await loadMilitarySpendingByTurn(simulationId, currentTurn, stateRows, ledgerSince);
   return {
     simulation,
@@ -100,6 +114,8 @@ async function getSimulationStatisticsRecord(simulationIdValue, viewer = {}) {
           gdpPerCapita: resolveGdpPerCapita(row.gdp, row.population),
           knowledgeIndex: row.knowledge_index === null || row.knowledge_index === undefined ? null : Number(row.knowledge_index),
           armyPoints: Number(row.army_points),
+          technologyLevels: nullableNumber(row.technology_levels),
+          ...researchLedgers(`${Number(row.state_id)}:${Number(row.turn_number)}`, Number(row.turn_number)),
           ...mapStateExtras(row, income, expenseTotals, ledgerSince),
           ...(militarySpending.get(`${Number(row.state_id)}:${Number(row.turn_number)}`) ?? NO_MILITARY_SPENDING),
           categories: parseCategoryStats(row.category_stats),

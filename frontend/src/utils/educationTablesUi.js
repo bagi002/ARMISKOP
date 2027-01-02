@@ -7,8 +7,9 @@ import { describeGraduateRate, formatShare } from './educationUi.js';
 const ENGINEER_TABLE_COLUMNS = Object.freeze([
   { key: 'fullName', label: 'Inženjer', sortable: true, sortKey: 'name', longText: true },
   { key: 'skill', label: 'Vještina', sortable: true, sortKey: 'skill' },
+  { key: 'profession', label: 'Struka i sklonost', sortable: true, sortKey: 'profession', longText: true },
   { key: 'level', label: 'Nivo i XP', sortable: true, sortKey: 'level', sortValue: (engineer) => Number(engineer.level ?? 0) * 100000 + Number(engineer.xpIntoLevel ?? 0) },
-  { key: 'perk', label: 'Perk' },
+  { key: 'perk', label: 'Perkovi', longText: true },
   { key: 'workStateName', label: 'Država', sortable: true, sortKey: 'state', longText: true },
   { key: 'workplace', label: 'Posao', sortable: true, sortKey: 'workplace', longText: true, sortValue: (engineer) => engineer.factoryName ?? engineer.centerName ?? engineer.governmentPostLabel ?? engineer.embassyHostStateName ?? '' },
   { key: 'remainingTurns', label: 'Do penzije', title: 'Preostala karijera u godinama (4 poteza = 1 godina)', sortable: true, sortKey: 'remaining', numeric: true }

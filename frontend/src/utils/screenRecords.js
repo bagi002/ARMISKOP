@@ -5,7 +5,7 @@ import { fetchConfederationBudgetRequests } from '../api/confederationBudgetRequ
 import { fetchDemandRules } from '../api/demandRulesApi.js';
 import { fetchDiplomacy, fetchStateComparison, fetchStateRelations, fetchStateThreats } from '../api/simulationDiplomacyApi.js';
 import { fetchSimulationCity, fetchSimulationEconomy, fetchSimulationFactories, fetchSimulationStateEconomy } from '../api/simulationEconomyApi.js';
-import { fetchSimulationEngineers, fetchSimulationUniversities } from '../api/simulationEducationApi.js';
+import { fetchSimulationEngineers, fetchDevelopmentCompanies, fetchSimulationUniversities } from '../api/simulationEducationApi.js';
 import { fetchEmbassy } from '../api/simulationEmbassyApi.js';
 import { fetchGeneral } from '../api/simulationGeneralApi.js';
 import { fetchMandate, fetchMinistryDirective, fetchStateGovernment, fetchStatePendingDecisions } from '../api/simulationGovernmentApi.js';
@@ -82,6 +82,7 @@ const screenRecords = Object.freeze({
   factories: define('fabrike', fetchSimulationFactories),
   engineers: define('inzenjeri', fetchSimulationEngineers),
   universities: define('univerziteti', fetchSimulationUniversities),
+  developmentCompanies: define('razvojne-kompanije', fetchDevelopmentCompanies),
   industry: define('industrija', fetchIndustry),
   company: define('kompanija', fetchCompany),
   kinSupport: define('sunarodnici', fetchKinSupport),

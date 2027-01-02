@@ -2,6 +2,7 @@ import { all } from '../config/database.js';
 import { resolveCityEconomy } from '../models/simulationCityEconomyModel.js';
 import { groupFactoriesByCity } from '../models/simulationCityModel.js';
 import { buildStateStatisticsExtras } from '../models/simulationStatisticsExtrasModel.js';
+import { loadTechnology, loadTechnologyOwners } from './science/technologyRepository.js';
 import { armySoldiersSql } from './simulationArmySoldiersSql.js';
 import { loadCityEconomyContext } from './simulationCityEconomyContextRepository.js';
 import { listSimulationCities, listSimulationFactories } from './simulationCityRepository.js';
@@ -52,4 +53,24 @@ async function loadStateTurnExpenseTotals(simulationId, beforeTurn) {
   return new Map(rows.map((row) => [`${Number(row.state_id)}:${Number(row.turn_number)}`, Number(row.amount ?? 0)]));
 }
 
-export { loadStateStatisticsExtras, loadStateTurnExpenseTotals };
+// Map(stateId -> zbir nivoa svih grana); članice konfederacije imaju njen zajednički zbir (REQ-SW-1746).
+async function loadTechnologyLevelSums(simulationId, stateIds) {
+  const ownerOf = await loadTechnologyOwners(simulationId);
+  const technology = await loadTechnology(simulationId);
+  return new Map(stateIds.map((stateId) => [
+    Number(stateId), Object.values(technology.get(ownerOf(stateId)) ?? {}).reduce((sum, branch) => sum + branch.level, 0)
+  ]));
+}
+
+// Zbirovi knjiga po državi i potezu za prihod razvojnih kompanija i trošak nauke (REQ-SW-1746).
+async function loadStateTurnCategoryTotals(simulationId, table, categories, beforeTurn) {
+  const rows = await all(
+    `SELECT state_id, turn_number, SUM(amount) AS amount FROM ${table}
+     WHERE simulation_id = ? AND turn_number < ? AND category IN (${categories.map(() => '?').join(', ')})
+     GROUP BY state_id, turn_number;`,
+    [simulationId, beforeTurn, ...categories]
+  );
+  return new Map(rows.map((row) => [`${Number(row.state_id)}:${Number(row.turn_number)}`, Number(row.amount ?? 0)]));
+}
+
+export { loadStateStatisticsExtras, loadStateTurnCategoryTotals, loadStateTurnExpenseTotals, loadTechnologyLevelSums };

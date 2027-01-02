@@ -34,7 +34,7 @@ function resolveDirectoryReturnPath(searchParams, simulationId, directory) {
 }
 
 const DIRECTORY_BACK_LABELS = {
-  universities: 'Nazad na univerzitete', factories: 'Nazad na fabrike', cities: 'Nazad na gradove',
+  universities: 'Nazad na univerzitete', 'development-companies': 'Nazad na razvojne kompanije', factories: 'Nazad na fabrike', cities: 'Nazad na gradove',
   states: 'Nazad na države', engineers: 'Nazad na inženjere', wars: 'Nazad na ratove'
 };
 

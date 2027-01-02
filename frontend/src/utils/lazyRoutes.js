@@ -10,6 +10,7 @@ const loadSimulationMapPage = () => import('../pages/SimulationMapPage');
 const loadSimulationCitiesPage = () => import('../pages/SimulationCitiesPage');
 const loadSimulationFactoriesPage = () => import('../pages/SimulationFactoriesPage');
 const loadSimulationEngineersPage = () => import('../pages/SimulationEngineersPage');
+const loadSimulationDevelopmentCompaniesPage = () => import('../pages/SimulationDevelopmentCompaniesPage');
 const loadSimulationUniversitiesPage = () => import('../pages/SimulationUniversitiesPage');
 const loadSimulationStatisticsPage = () => import('../pages/SimulationStatisticsPage');
 const loadSimulationChroniclePage = () => import('../pages/SimulationChroniclePage');
@@ -34,6 +35,7 @@ const SimulationMapPage = lazy(loadSimulationMapPage);
 const SimulationCitiesPage = lazy(loadSimulationCitiesPage);
 const SimulationFactoriesPage = lazy(loadSimulationFactoriesPage);
 const SimulationEngineersPage = lazy(loadSimulationEngineersPage);
+const SimulationDevelopmentCompaniesPage = lazy(loadSimulationDevelopmentCompaniesPage);
 const SimulationUniversitiesPage = lazy(loadSimulationUniversitiesPage);
 const SimulationStatisticsPage = lazy(loadSimulationStatisticsPage);
 const SimulationChroniclePage = lazy(loadSimulationChroniclePage);
@@ -63,6 +65,7 @@ const screenPages = Object.freeze({
   factories: loadSimulationFactoriesPage,
   universities: loadSimulationUniversitiesPage,
   engineers: loadSimulationEngineersPage,
+  'development-companies': loadSimulationDevelopmentCompaniesPage,
   companies: loadSimulationCompaniesPage,
   statistics: loadSimulationStatisticsPage,
   chronicle: loadSimulationChroniclePage,
@@ -102,6 +105,7 @@ export {
   SimulationCompaniesPage,
   SimulationDiplomacyPage,
   SimulationEngineersPage,
+  SimulationDevelopmentCompaniesPage,
   SimulationFactoriesPage,
   SimulationHomePage,
   SimulationMapPage,

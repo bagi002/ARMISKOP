@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
 import { ENGINEER_CAREER_TURNS } from '../../../../shared/education/index.js';
+import EngineerPerkChip from '../government/EngineerPerkChip';
 import useEngineerDirectoryLinks from '../../hooks/useEngineerDirectoryLinks';
 import OwnedLink from '../multiplayer/OwnedLink';
 import { RETIRING_TURNS } from '../../utils/engineerFilters';
 import { turnsToYears } from '../../utils/educationUi';
+import { workplaceKindOf } from '../../utils/engineerPlaceUi';
 import { FillBar } from '../ui';
 
 function EngineerWorkplace({ simulationId, engineer }) {
@@ -41,7 +43,34 @@ function EngineerWorkplace({ simulationId, engineer }) {
   return (
     <span className="engineer-workplace">
       <OwnedLink owned={canOpenFactory} to={factoryHref} onClick={(event) => event.stopPropagation()}>{engineer.factoryName}</OwnedLink>
-      <small className="ui-muted">{engineer.cityName} · fabrika nv. {engineer.factoryLevel}</small>
+      <small className="ui-muted">
+        {engineer.cityName} · {workplaceKindOf(engineer) === 'development' ? 'razvojna kompanija' : 'fabrika'} nv. {engineer.factoryLevel}
+      </small>
+    </span>
+  );
+}
+
+function EngineerProfessionCell({ engineer }) {
+  return (
+    <span className="engineer-profession-cell">
+      <span>{engineer.professionLabel ?? '—'}</span>
+      <small className="ui-muted">{engineer.preferenceLabel ? `sklonost: ${engineer.preferenceLabel.toLowerCase()}` : 'bez sklonosti'}</small>
+    </span>
+  );
+}
+
+// Perkovi sa posla koje je sam izabrao (diplomski je njegova vještina) i vladin perk; „miruje“ piše riječima.
+function EngineerPerkCell({ engineer }) {
+  const chosen = (engineer.perkDossier?.entries ?? []).filter((perk) => !perk.diploma);
+  return (
+    <span className="engineer-perk-cell">
+      {chosen.map((perk) => (
+        <span key={perk.key} className={perk.active ? 'engineer-work-perk' : 'engineer-work-perk is-dormant'} title={`${perk.effect} · ${perk.reason}`}>
+          {perk.label}{perk.active ? '' : ' (miruje)'}
+        </span>
+      ))}
+      {engineer.perkLabel ? <EngineerPerkChip engineer={engineer} /> : null}
+      {!chosen.length && !engineer.perkLabel ? <span className="ui-muted">-</span> : null}
     </span>
   );
 }
@@ -83,4 +112,4 @@ function EngineerLevelCell({ engineer }) {
   );
 }
 
-export { CareerMeter, EngineerLevelCell, EngineerStateCell, EngineerWorkplace };
+export { CareerMeter, EngineerLevelCell, EngineerPerkCell, EngineerProfessionCell, EngineerStateCell, EngineerWorkplace };

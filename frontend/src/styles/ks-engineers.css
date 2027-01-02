@@ -1,0 +1,30 @@
+/* Registar inženjera i otvaranje radnih mjesta (REQ-SW-1740..1743). */
+.engineer-profession-cell, .engineer-perk-cell { display: grid; gap: 2px; justify-items: start; min-width: 0; }
+.engineer-profession-cell small, .engineer-work-perk { font-size: calc(13px * var(--ks-slovo)); }
+.engineer-work-perk { white-space: nowrap; }
+.engineer-work-perk.is-dormant { color: var(--ks-tih); }
+.ks-engineers-side { display: grid; gap: 10px; }
+.ks-engineers-side h3 { margin: 0 0 4px; font: 700 calc(22px * var(--ks-slovo))/1.15 var(--ks-naslovi); }
+.ks-engineers-side p { margin: 4px 0 0; font-size: calc(14px * var(--ks-slovo)); }
+.ks-engineers-side button { border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: var(--ks-uzdignuto); color: var(--ks-tekst); font: inherit; cursor: pointer; }
+.ks-engineers-side button[aria-pressed='true'] { border-color: var(--ks-akcija); box-shadow: inset 3px 0 var(--ks-akcija); }
+.ks-engineers-side-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ks-engineers-side-kinds button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 5px 9px; text-align: left; font-size: calc(15px * var(--ks-slovo)); }
+.ks-engineers-side-professions { width: 100%; border-collapse: collapse; background: var(--ks-udubljeno); font-size: calc(14px * var(--ks-slovo)); }
+.ks-engineers-side-professions caption { margin-bottom: 4px; color: var(--ks-tih); text-align: left; }
+.ks-engineers-side-professions :is(th, td) { padding: 3px 6px; border-bottom: 1px solid var(--ks-linija); text-align: left; vertical-align: middle; }
+.ks-engineers-side-professions td:is(:nth-child(2), :nth-child(3)) { text-align: right; font-variant-numeric: tabular-nums; }
+.ks-engineers-side-professions td:last-child { font-size: calc(13px * var(--ks-slovo)); line-height: 1.2; }
+.ks-engineers-side-professions th button { padding: 1px 6px; text-align: left; }
+.ks-job-openings { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ks-job-openings li { display: grid; font-size: calc(15px * var(--ks-slovo)); }
+.ks-job-openings a { color: var(--ks-tekst); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.ks-job-openings small { color: var(--ks-tih); font-size: calc(13px * var(--ks-slovo)); }
+/* Spisak razvojnih kompanija (REQ-SW-1744, REQ-SW-1745). */
+.ks-development-staff, .ks-development-states ul { display: grid; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; }
+.ks-development-staff li { display: flex; justify-content: space-between; gap: 8px; }
+.ks-development-states li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 8px; padding: 4px 0; border-bottom: 1px solid var(--ks-linija); }
+.ks-development-states li small { grid-column: 2; grid-row: 2; color: var(--ks-tih); }
+.ks-development-states li strong { grid-column: 3; grid-row: 1 / span 2; font-variant-numeric: tabular-nums; }
+.ks-development-staff a, .ks-development-states a { color: var(--ks-tekst); text-decoration: underline; text-underline-offset: 3px; }
+.ks-development-staff small { color: var(--ks-tih); }

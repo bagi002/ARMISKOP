@@ -25,6 +25,12 @@ async function updateUniversity(simulationId, cityId, universityId, changes, pay
   });
 }
 
+async function fetchDevelopmentCompanies(simulationId) {
+  return requestWarApi(`/simulations/${simulationId}/development-companies`, {
+    fallbackMessage: 'Razvojne kompanije trenutno nisu dostupne.'
+  });
+}
+
 async function fetchSimulationEngineers(simulationId) {
   return requestWarApi(`/simulations/${simulationId}/engineers`, {
     fallbackMessage: 'Inženjeri trenutno nisu dostupni.'
@@ -58,6 +64,7 @@ async function saveStateUniversityFocus(simulationId, stateId, body) {
 }
 
 export {
+  fetchDevelopmentCompanies,
   buildCityUniversity,
   fetchSimulationEngineer,
   fetchSimulationEngineers,

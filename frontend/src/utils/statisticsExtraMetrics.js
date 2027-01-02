@@ -50,6 +50,31 @@ const EXTRA_STATE_METRICS = [
     note: `Broj fabrika u gradovima države.${LATER_NOTE}`
   },
   {
+    key: 'developmentIncome',
+    group: 'economy',
+    label: 'Prihod razvojnih kompanija',
+    unit: 'EUR',
+    format: (value) => formatRoundedCurrency(value),
+    note: 'Prihod svih razvojnih kompanija države u potezu. To nisu proizvođači oružja.'
+  },
+  {
+    key: 'scienceSpending',
+    group: 'economy',
+    label: 'Trošak naučnih centara',
+    unit: 'EUR',
+    lowerIsBetter: true,
+    format: (value) => formatRoundedCurrency(value),
+    note: 'Gradnja, čuvanje nivoa i oprema istraživača u potezu.'
+  },
+  {
+    key: 'technologyLevels',
+    group: 'society',
+    label: 'Tehnologija (zbir nivoa)',
+    unit: 'nivoa',
+    format: (value) => formatRoundedNumber(value),
+    note: `Zbir nivoa svih grana. Članice konfederacije imaju zajedničku tehnologiju.${LATER_NOTE}`
+  },
+  {
     key: 'universityCount',
     group: 'society',
     label: 'Univerziteti',

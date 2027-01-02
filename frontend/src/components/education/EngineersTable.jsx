@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { EngineerAvatar, SkillChip } from './EducationBadges';
-import { CareerMeter, EngineerLevelCell, EngineerStateCell, EngineerWorkplace } from './EngineerCells';
-import EngineerPerkChip from '../government/EngineerPerkChip';
+import {
+  CareerMeter, EngineerLevelCell, EngineerPerkCell, EngineerProfessionCell, EngineerStateCell, EngineerWorkplace
+} from './EngineerCells';
 import { ENGINEER_TABLE_COLUMNS, resolveTableSort, sortKeyOfColumn } from '../../utils/educationTablesUi';
 import { DataTable } from '../ui';
 
@@ -21,7 +22,8 @@ function EngineersTable({ simulationId, engineers, selectedId, onSelect, sort, d
       ),
       skill: (engineer) => <SkillChip skill={engineer.skill} />,
       level: (engineer) => <EngineerLevelCell engineer={engineer} />,
-      perk: (engineer) => <EngineerPerkChip engineer={engineer} />,
+      perk: (engineer) => <EngineerPerkCell engineer={engineer} />,
+      profession: (engineer) => <EngineerProfessionCell engineer={engineer} />,
       workStateName: (engineer) => <EngineerStateCell engineer={engineer} />,
       workplace: (engineer) => <EngineerWorkplace simulationId={simulationId} engineer={engineer} />,
       remainingTurns: (engineer) => <CareerMeter remainingTurns={engineer.remainingTurns} />
