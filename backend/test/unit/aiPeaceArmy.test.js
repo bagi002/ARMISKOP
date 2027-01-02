@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { planRecruit, resolveForceRifles, resolveForceTarget } from '../../../shared/military/index.js';
-import { resolveDesiredCap } from '../../../shared/government/budgetCyclePlanner.js';
 
 function world(ownUnits, foreignUnits) {
   return {
@@ -26,12 +25,6 @@ test('mirnodopska snaga prati prosjek drugih drzava, najvise 3 jedinice po potez
 test('drzava bez vojske trazi bar osnovnu odbranu', () => {
   assert.equal(resolveForceTarget(world(0, 0)).missingUnits, 2);
   assert.equal(resolveForceRifles(null), 0);
-});
-
-test('kasa sa 0% udjela smije da trazi dio ukupnog priliva', () => {
-  assert.equal(resolveDesiredCap(0, 0), 0);
-  assert.equal(resolveDesiredCap(0, 0, 1000000), 250000);
-  assert.equal(resolveDesiredCap(100000, 0, 100000), 300000);
 });
 
 test('regrutacija objasnjava cekanje na puske za mirnodopsku snagu', () => {

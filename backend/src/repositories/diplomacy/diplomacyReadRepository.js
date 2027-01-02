@@ -1,6 +1,8 @@
 import { all } from '../../config/database.js';
+import { createNeighborLookup } from '../../../../shared/diplomacy/index.js';
 import { collectOwnerNeighbors } from '../../../../shared/map/index.js';
 import { createMapDomain } from '../../models/simulationMapModel.js';
+import { loadConfederationOfMembers } from '../confederationMembershipRepository.js';
 import { findSimulationMap } from '../simulationMapRepository.js';
 import { listDiplomacyStates } from './diplomacyAccessRepository.js';
 import { ensureDiplomacySeeded } from './diplomacySeedRepository.js';
@@ -57,18 +59,23 @@ async function loadDiplomacyOverview(simulationId) {
   };
 }
 
-// Opcije forme ultimatuma: gradovi (bez glavnih) i savezi drugih drzava, i susjedi ove drzave.
+// Opcije forme ultimatuma: gradovi (bez glavnih) i savezi drugih drzava, i susjedi ove drzave. Susjed je konfederacija, a ne
+// njena članica, i od nje se mogu tražiti gradovi članica (REQ-SW-1520).
 async function loadUltimatumOptions(simulationId, stateId, treaties) {
   const cities = await all(
     'SELECT id, name, state_id FROM simulation_cities WHERE simulation_id = ? AND is_capital = 0 AND state_id != ? ORDER BY name COLLATE NOCASE;',
     [simulationId, stateId]
   );
   const map = await findSimulationMap(simulationId);
-  const neighbors = map ? collectOwnerNeighbors(createMapDomain(map), map.holders).get(stateId) : null;
+  const confederationOf = await loadConfederationOfMembers(simulationId);
+  const neighborsOf = map ? collectOwnerNeighbors(createMapDomain(map), map.holders) : new Map();
+  const neighbors = createNeighborLookup(neighborsOf, confederationOf)(stateId);
   return {
-    cities: cities.map((city) => ({ id: Number(city.id), name: city.name, stateId: Number(city.state_id) })),
+    cities: cities.map((city) => ({
+      id: Number(city.id), name: city.name, stateId: Number(city.state_id), confederationId: confederationOf.get(Number(city.state_id)) ?? null
+    })),
     alliances: treaties.filter((treaty) => treaty.kind === 'alliance').map((treaty) => [treaty.stateAId, treaty.stateBId]),
-    neighborStateIds: neighbors ? [...neighbors].map(Number) : []
+    neighborStateIds: [...neighbors]
   };
 }
 

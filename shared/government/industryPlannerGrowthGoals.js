@@ -1,6 +1,6 @@
 import { FACTORY_BASE_WORKERS, resolveFactoryBuildCost } from '../economy/factoryPolicy.js';
 import { allFactories, byPriority } from './industryPlannerLevelGoals.js';
-import { cityUnemployment, investmentCost, levelUpGain, levelUpJobs, xpToSafeLevelUp } from './industryPlannerMath.js';
+import { cityUnemployment, investmentCost, levelUpGain, levelUpJobs, levelUpNetGain, xpToSafeLevelUp } from './industryPlannerMath.js';
 
 // Ciljevi rasta (REQ-SW-312): najbolji povrat i nova fabrika; zaposljavanje je u industryPlannerEmployment.js.
 const MAX_STEPS = 60;
@@ -33,7 +33,7 @@ function runBestReturn(plan, goal) {
         const gain = levelUpGain(city, factory);
         return { city, factory, xp, gain, payback: gain > 0 ? investmentCost(factory, xp) / gain : Infinity };
       })
-      .filter((entry) => entry.payback <= goal.threshold && plan.canInvest(entry.factory, entry.xp))
+      .filter((entry) => entry.payback <= goal.threshold && plan.canInvest(entry.factory, entry.xp) && levelUpNetGain(entry.city, entry.factory) > 0)
       .sort((left, right) => byPriority(plan, left, right) || left.payback - right.payback)[0];
     if (!best) return;
     const reason = `povraćaj oko ${Math.ceil(best.payback)} poteza (+${Math.round(best.gain)} EUR po potezu)`;

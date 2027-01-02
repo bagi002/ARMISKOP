@@ -9,10 +9,11 @@ process.env.ARMISKOP_DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), '
 
 const { initializeDatabase, run } = await import('../../src/config/database.js');
 const { saveMandateOptionRow } = await import('../../src/repositories/government/mandateRepository.js');
-const { ministryDesire } = await import('../../src/services/premier/budgetProposalService.js');
+const { loadPremierWorld } = await import('../../src/services/premier/premierWorldService.js');
+const { loadMinisterOffers } = await import('../../src/services/premier/offers/ministerOfferService.js');
 const { BUDGET_KEYS } = await import('../../../shared/economy/index.js');
 const {
-  EDUCATION_DIRECTIVE_POLICY, planMinistry, planStateBudget, resolveFirstUniversityPriority
+  EDUCATION_DIRECTIVE_POLICY, EMPTY_OFFER, buildOffer, planMinistry, planValueBudget, resolveFirstUniversityPriority
 } = await import('../../../shared/government/index.js');
 
 const COST = 150_000;
@@ -26,31 +27,29 @@ const directive = (extra = {}) => EDUCATION_DIRECTIVE_POLICY.normalize({
 });
 const priorityAt = (spare, cities = [town()], mandate = directive()) => resolveFirstUniversityPriority({ cities, directive: mandate, spare });
 
-// SR Slovenija, potez 42: doprinos KF uzima 91% priliva, industrija ima tezinu 2.7, obrazovanje 0.92.
-function memberBudget({ foreign = 91, balance = 36_000, priority = priorityAt(balance), military = {}, inertia = false, shares } = {}) {
+const noOffers = () => Object.fromEntries(BUDGET_KEYS.map((key) => [key, EMPTY_OFFER]));
+
+// SR Slovenija: doprinos KF uzima 91% priliva, a industrija nudi mnogo vise nego sto ima novca.
+function memberBudget({ foreign = 91, balance = 36_000, priority = priorityAt(balance), shares, first = true } = {}) {
   const incomeCycle = 141_000;
-  return planStateBudget({
-    cycleTurns: 4, expectedIncome: incomeCycle / 4, profile: 'economic', inertia,
+  return planValueBudget({
+    cycleTurns: 4, expectedIncome: incomeCycle / 4, profile: 'economic', first,
     shares: shares ?? { ...zero, foreign: 93, industry: 5, education: 1, infrastructure: 1 },
     mandatoryNext: { ...zero, foreign: (incomeCycle / 4) * (foreign / 100) },
     balances: { ...zero, education: balance },
-    situation: { factors: { industry: 1.5, infrastructure: 0.65, education: 1.15 }, reasons: [] },
-    proposals: {
-      foreign: { desired: 0 },
-      military: { desired: 0, invests: false, ...military },
-      education: { desired: Math.max(0, incomeCycle - balance), invests: false, priority },
-      industry: { desired: 400_000, invests: true },
-      infrastructure: { desired: 100_000, invests: true }
-    }
+    offers: { ...noOffers(), industry: buildOffer([{ cost: 400_000, value: 2_000_000, what: 'fabrike' }]) },
+    priorities: { education: priority }
   });
 }
 
-test('clanica sa 95% doprinosa: obrazovanje dobija pola ostatka, ostali nisu na nuli', () => {
-  const before = memberBudget({ priority: null }).shares;
+test('clanica sa 91% doprinosa: obrazovanje cuva ustedu i dobija pola slobodnog novca', () => {
+  const before = memberBudget({ priority: null });
   const plan = memberBudget();
-  assert.ok(before.education <= 2, `bez prednosti ${before.education}%`);
+  assert.equal(before.shares.education, 0, 'bez prednosti novac ide najvrednijoj ponudi');
+  assert.ok(before.transfers.some((move) => move.from === 'education'), 'bez prednosti se i usteda prenosi');
   assert.ok(plan.shares.education >= 4, `obrazovanje ${plan.shares.education}%`);
-  assert.ok(plan.shares.industry >= 3 && plan.shares.infrastructure >= 1, JSON.stringify(plan.shares));
+  assert.ok(!plan.transfers.some((move) => move.from === 'education'), 'namjenska usteda ostaje');
+  assert.ok(plan.shares.industry >= 3, JSON.stringify(plan.shares));
   assert.ok(plan.shares.foreign >= 91, 'obavezno je pokriveno prvo');
   assert.equal(sumShares(plan.shares), 100);
   assert.ok(plan.notes.some((note) => note.includes('Prednost: Obrazovanje') && note.includes('prvi univerzitet')));
@@ -58,29 +57,21 @@ test('clanica sa 95% doprinosa: obrazovanje dobija pola ostatka, ostali nisu na 
 
 test('zbir je 100 i obavezno je netaknuto za svaki ostatak priliva, i najmanji', () => {
   for (let foreign = 0; foreign <= 100; foreign += 1) {
-    for (const inertia of [false, true]) {
-      const { shares, lines } = memberBudget({ foreign, inertia });
-      const mandatory = lines.find((line) => line.key === 'foreign').mandatory;
-      const remaining = 100 - Math.ceil((mandatory / 141_000) * 100);
-      assert.equal(sumShares(shares), 100, `doprinos ${foreign}%`);
-      assert.ok(lines.every((line) => Number.isInteger(line.share) && line.share >= 0));
-      assert.ok(shares.foreign >= foreign, `doprinos ${foreign}% dobio ${shares.foreign}%`);
-      if (remaining >= 2) assert.ok(shares.industry >= 1, `industrija na nuli pri ostatku ${remaining}%`);
-      assert.ok(shares.education >= remaining / 2, `obrazovanje ${shares.education}% od ${remaining}%, inercija ${inertia}`);
-      if (!inertia) assert.ok(shares.education <= Math.ceil(remaining / 2) + 1, `obrazovanje ${shares.education}% od ${remaining}%`);
-    }
+    const { shares, amounts, available } = memberBudget({ foreign });
+    assert.equal(sumShares(shares), 100, `doprinos ${foreign}%`);
+    assert.ok(BUDGET_KEYS.every((key) => Number.isInteger(shares[key]) && shares[key] >= 0));
+    assert.ok(shares.foreign >= foreign, `doprinos ${foreign}% dobio ${shares.foreign}%`);
+    assert.ok(amounts.education >= Math.min(200_000, 36_000 + (available - 36_000) / 2) - 1, `obrazovanje ${amounts.education} od ${available}`);
   }
 });
 
-test('redovni ciklus: inercija i korekcija minimuma ne spustaju dodijeljeni udio ispod prednosti', () => {
+test('prednost ne zavisi od ranijih procenata', () => {
   const starts = [{ foreign: 93, industry: 5, education: 1, infrastructure: 1 }, { foreign: 99, industry: 1 }, { industry: 100 }, { military: 100 }];
   for (const start of starts) {
-    const { shares, lines, notes } = memberBudget({ inertia: true, shares: { ...zero, ...start } });
-    assert.ok(shares.education >= 5, `obrazovanje ${shares.education}% iz ${JSON.stringify(start)}`);
-    assert.equal(lines.find((line) => line.key === 'education').share, shares.education);
-    assert.ok(shares.foreign >= 91 && shares.industry >= 1, JSON.stringify(shares));
+    const { shares } = memberBudget({ first: false, shares: { ...zero, ...start } });
+    assert.ok(shares.education >= 4, `obrazovanje ${shares.education}% iz ${JSON.stringify(start)}`);
+    assert.ok(shares.foreign >= 91, JSON.stringify(shares));
     assert.equal(sumShares(shares), 100);
-    assert.ok(notes.some((note) => note.includes('Prednost: Obrazovanje dobija najmanje 5%')));
   }
 });
 
@@ -98,11 +89,12 @@ test('prednost traje dok ministar stvarno ne moze platiti i prestaje kad skupi n
 });
 
 test('bogata drzava: prednost trazi samo koliko fali, ne pola budzeta', () => {
-  const plan = planStateBudget({
-    cycleTurns: 4, expectedIncome: 1_000_000, profile: 'economic', shares: { ...zero, industry: 100 },
-    mandatoryNext: zero, balances: { ...zero, education: 160_000 },
-    proposals: { education: { desired: 0, priority: priorityAt(160_000) }, industry: { desired: 9_000_000, invests: true } }
+  const plan = planValueBudget({
+    cycleTurns: 4, expectedIncome: 1_000_000, profile: 'economic', shares: { ...zero, industry: 100 }, mandatoryNext: zero,
+    balances: { ...zero, education: 160_000 }, offers: { ...noOffers(), industry: buildOffer([{ cost: 9_000_000, value: 30_000_000, what: 'fabrike' }]) },
+    priorities: { education: priorityAt(160_000) }
   });
+  assert.equal(plan.amounts.education, 200_000);
   assert.equal(plan.shares.education, 1);
   assert.equal(plan.shares.industry, 99);
 });
@@ -131,7 +123,10 @@ test('predlog ministra obrazovanja nosi prednost do odluke premijera', async () 
     presentedCities: [{ ...town(), stateId, factories: [] }],
     confederationMembers: new Map(), bonusMap: new Map(), compositions: new Map(), nationalityByState: new Map(), universities: []
   };
-  const desire = await ministryDesire('education', context, stateId, 35_000, 1_400, 36_000, 0, 4, 141_000);
-  assert.equal(desire.priority?.need, 164_000);
-  assert.ok(memberBudget({ priority: desire.priority }).shares.education >= 4);
+  const report = await loadMinisterOffers({
+    world: await loadPremierWorld(simulation, stateId), env: { neighbors: [], own: 0, allied: 0, rivals: [] }, context,
+    expectedIncome: 35_250, cycleTurns: 4, balances: { ...zero, education: 36_000 }, mandatoryNext: zero, incoming: zero, armyUpkeep: 0
+  });
+  assert.equal(report.priorities.education?.need, 164_000);
+  assert.ok(memberBudget({ priority: report.priorities.education }).shares.education >= 4);
 });

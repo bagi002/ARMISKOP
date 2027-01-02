@@ -6,12 +6,9 @@ const CONFEDERATION_FUNDING = Object.freeze({
   fullContributionPercent: 100,
   // Ispod ovog prenosa (5%) raspodjela ostaje kao ranije.
   minDelegated: 0.05,
-  // Zelja kase x max(floor, 1 - nagib x prenos): pri 50% doprinosa infrastruktura/industrija x0.25, obrazovanje x0.6.
+  // Vrijednost ponude x max(floor, 1 - nagib x prenos): pri 50% doprinosa infrastruktura/industrija x0.25, obrazovanje x0.6.
   desireCut: Object.freeze({ infrastructure: 1.5, industry: 1.5, education: 0.8 }),
-  desireFloor: 0.1,
-  // Situacioni faktor tezine x (1 + pomak x prenos): pri 50% vojska x2, infrastruktura/industrija x0.6,
-  // obrazovanje x0.85. Vojska tako zadrzava ~85% iznosa koji bi imala pri punom doprinosu.
-  weightShift: Object.freeze({ military: 2, infrastructure: -0.8, industry: -0.8, education: -0.3 })
+  desireFloor: 0.1
 });
 
 const clamp01 = (value) => Math.max(0, Math.min(1, value));
@@ -34,42 +31,10 @@ function resolveConfederationFunding(members = []) {
 
 function resolveFundingScales(delegated) {
   const desire = {};
-  const weight = {};
   Object.entries(CONFEDERATION_FUNDING.desireCut).forEach(([key, slope]) => {
     desire[key] = round2(Math.max(CONFEDERATION_FUNDING.desireFloor, 1 - slope * delegated));
   });
-  Object.entries(CONFEDERATION_FUNDING.weightShift).forEach(([key, shift]) => {
-    weight[key] = round2(Math.max(0.1, 1 + shift * delegated));
-  });
-  return { desire, weight };
+  return { desire };
 }
 
-const BASE_FACTORS = Object.freeze({ military: 1, education: 1, industry: 1, infrastructure: 1, foreign: 1 });
-
-// input = ulaz planStateBudget; vraca novi ulaz sa umanjenim civilnim zeljama i pomjerenim tezinama.
-// Zelja nikad ne pada ispod tekucih obaveza ciklusa, a namjenska rezerva (prvi univerzitet) se ne dira.
-function applyConfederationFunding(input, funding) {
-  if (!funding || funding.delegated < CONFEDERATION_FUNDING.minDelegated) return input;
-  const scales = resolveFundingScales(funding.delegated);
-  const proposals = { ...input.proposals };
-  Object.entries(scales.desire).forEach(([key, scale]) => {
-    const proposal = proposals[key];
-    if (!proposal || proposal.priority) return;
-    const running = money(input.mandatoryNext?.[key]) * (Number(input.cycleTurns) || 1);
-    const desired = Math.max(running, Math.round(money(proposal.desired) * scale));
-    proposals[key] = { ...proposal, desired, reasons: [`republike preuzimaju dio (želja x${scale})`, ...(proposal.reasons ?? [])].slice(0, 3) };
-  });
-  const situation = input.situation ?? { factors: { ...BASE_FACTORS }, reasons: [] };
-  const factors = { ...BASE_FACTORS, ...situation.factors };
-  Object.entries(scales.weight).forEach(([key, scale]) => { factors[key] = round2(factors[key] * scale); });
-  const reason = `članice daju ${funding.contributionPercent}% punog doprinosa: vojska x${scales.weight.military}, `
-    + `infrastruktura i industrija želja x${scales.desire.infrastructure}, obrazovanje x${scales.desire.education}`;
-  return {
-    ...input,
-    proposals,
-    situation: { factors, reasons: [...(situation.reasons ?? []), reason] },
-    confederationFunding: { ...funding, scales }
-  };
-}
-
-export { CONFEDERATION_FUNDING, applyConfederationFunding, resolveConfederationFunding, resolveFundingScales };
+export { CONFEDERATION_FUNDING, resolveConfederationFunding, resolveFundingScales };

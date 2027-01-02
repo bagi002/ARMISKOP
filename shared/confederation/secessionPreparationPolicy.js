@@ -13,9 +13,6 @@ const SECESSION_PREPARATION = Object.freeze({
   rampTurns: 8,
   // Najduze toliko poteza cekanja zbog nespremnosti; poslije toga proglasava (nema trajnog odlaganja).
   maxTurns: 6,
-  // Budzet za odbranu: zelja kase Vojska do +30%, a rezerva do 20% granice zelje (kasa se puni, ne trosi).
-  budgetBoost: 0.3,
-  reserveShare: 0.2,
   // Spremnost: 65% snaga republike prema KF (cilj 40% ukupne snage), 35% rezerva (cilj 1 prihod poteza).
   forceWeight: 65,
   reserveWeight: 35,
@@ -43,16 +40,6 @@ function resolvePreparationLevel({ independenceDesire, relation, turnsPrepared =
   return round2(desireScale * ramp);
 }
 
-// Zelja kase Vojska: faktor 1 + 0.3 * level i rezerva (iznos) koju kasa drzi i kada vojsci nista ne fali.
-function resolvePreparationBudget(level, cap = 0) {
-  const rules = SECESSION_PREPARATION;
-  const value = clamp01(Number(level) || 0);
-  return {
-    factor: round2(1 + rules.budgetBoost * value),
-    reserve: Math.round(Math.max(0, Number(cap) || 0) * rules.reserveShare * value)
-  };
-}
-
 /**
  * Spremnost 0..100: snaga republike prema KF (republicPoints, federalPoints) i finansijska rezerva izrazena u prihodima
  * poteza (reserveTurns). Dovoljna je od 70 ili kad istekne rok pripreme (maxTurns). Vraca { score, ready, expired, reason }.
@@ -69,4 +56,4 @@ function assessSecessionReadiness({ republicPoints = 0, federalPoints = 0, reser
   return { score, ready, expired, reason };
 }
 
-export { SECESSION_PREPARATION, assessSecessionReadiness, resolvePreparationBudget, resolvePreparationLevel };
+export { SECESSION_PREPARATION, assessSecessionReadiness, resolvePreparationLevel };

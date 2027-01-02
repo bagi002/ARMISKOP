@@ -12,7 +12,11 @@ async function ensureArmyMovementSchema(run, all) {
     ['move_progress', 'REAL NOT NULL DEFAULT 0'],
     ['map_order', 'TEXT']
   ]);
-  await addMissingColumns(run, all, 'simulation_armies', [['base_city_id', 'INTEGER']]);
+  await addMissingColumns(run, all, 'simulation_armies', [
+    ['base_city_id', 'INTEGER'],
+    // Posljednji potez u kojem je ministar odbrane reformisao vojsku (REQ-SW-1532).
+    ['reform_turn', 'INTEGER']
+  ]);
 }
 
 export { ensureArmyMovementSchema };

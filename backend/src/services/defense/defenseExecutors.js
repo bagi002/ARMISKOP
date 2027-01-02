@@ -13,6 +13,7 @@ import { loadMandateOptionState } from '../../repositories/government/mandateRep
 import { findSimulationTurnNumber } from '../../repositories/simulationArmyReserveRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { attempt } from '../general/generalReport.js';
+import { executeReform } from './armyReformExecutor.js';
 import { transferSimulationArmyGroupToArmyRecord, transferSimulationArmyWeaponStacksToArmyRecord } from '../simulationArmyCrossTransferService.js';
 import { deleteSimulationArmyRecord, renameSimulationArmyRecord } from '../simulationArmyService.js';
 import { resolveGoalParams } from '../general/generalGoalService.js';
@@ -133,6 +134,7 @@ const DEFENSE_EXECUTORS = Object.freeze({
   'defense.armyBalance': executeArmyBalance,
   'defense.generals': executeGenerals,
   'defense.airBases': executeAirBases,
+  'defense.reform': executeReform,
   'defense.armyBudgets': executeArmyBudgets
 });
 

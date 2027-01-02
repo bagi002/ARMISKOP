@@ -24,7 +24,6 @@ async function loadSecessionMilitaryPressure(simulationId, confederationStateId)
         threats: [],
         anyCombinedBehind: false,
         anyFederalBehind: false,
-        desireFactor: 1,
         forceTargetFactor: 1,
         active: false
       };

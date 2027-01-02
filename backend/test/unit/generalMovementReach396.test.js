@@ -150,8 +150,8 @@ test('ministar: najvise dvije ofanzive, zapoceti napad ima prednost (REQ-SW-901)
 });
 
 test('odnos snaga prema clanici KF racuna i vojsku KF (REQ-SW-901)', () => {
-  const world = defenseWorld({ enemies: [2, 6], points: { 1: 300, 2: 10, 6: 500 }, armies: [army()], confederationOf: new Map([[2, 6]]) });
-  assert.equal(forceRatioVersus(world, 2), 300 / 510);
+  const world = defenseWorld({ enemies: [2, 6], points: { 1: 300, 2: 10, 6: 510 }, armies: [army()], confederationOf: new Map([[2, 6]]) });
+  assert.equal(forceRatioVersus(world, 2), 300 / 510, 'poeni KF vec sadrze clanicu');
   const alone = defenseWorld({ enemies: [2], points: { 1: 300, 2: 10, 6: 500 }, armies: [army()], confederationOf: new Map([[2, 6]]) });
   assert.equal(forceRatioVersus(alone, 2), 30, 'KF van rata ne brani clanicu');
 });

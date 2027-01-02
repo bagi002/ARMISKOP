@@ -84,7 +84,7 @@ const FOREIGN_OPTION_SPECS = Object.freeze([
   {
     key: 'foreign.grants',
     label: 'Grantovi',
-    summary: 'Daje grant susjedu da popravi odnos, samo iz viška spoljne kase i najviše zadati % kase po potezu.',
+    summary: 'Daje pomoć susjedu da popravi odnos. Kad budžet vodi premijer, daje iznose koje je on odobrio; inače samo iz viška spoljne kase i najviše zadati % kase po potezu.',
     paramSpecs: [
       numberSpec('minRelation', 'Susjed sa odnosom bar', -100, 100, 5, -30),
       numberSpec('targetRelation', 'Dok odnos ne dođe do', -100, 100, 5, 50),

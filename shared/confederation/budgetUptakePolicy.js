@@ -51,7 +51,7 @@ function uptakeLimits({ will, raises, cuts, moved, wished, atWar }) {
   return limits;
 }
 
-// Pomjera raspodjelu vlade ka preporuci za onaj dio koji zeli i moze. plan = rezultat planStateBudget;
+// Pomjera raspodjelu vlade ka preporuci za onaj dio koji zeli i moze. plan = rezultat planValueBudget;
 // request = { payload, will, atWar }. Vraca plan sa uptake = { will, moved, wanted, limits } (moved i wanted su procentni poeni).
 function applyBudgetUptake(plan, request, { expectedIncome = 0, cycleTurns = 1, mandatoryNext = {}, balances = {} } = {}) {
   const incomeCycle = Math.max(0, Number(expectedIncome) || 0) * cycleTurns;

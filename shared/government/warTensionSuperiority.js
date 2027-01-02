@@ -1,3 +1,4 @@
+import { statesOfPower, sumPowerPoints } from '../diplomacy/neighborPowers.js';
 import { clusterSectors, resolveFrontCells, sumStrengthNear } from '../military/generalGeometry.js';
 import { resolveBlocStateIds, sameConfederationBloc } from './warTensionBloc.js';
 
@@ -25,14 +26,11 @@ function targetDefendersOf(world, context, targetId) {
   return [...new Set([...targetDiplomaticAlliesOf(world, targetId), ...bloc])];
 }
 
-function sumArmyPoints(armyPoints, stateIds) {
-  return [...new Set(stateIds.map(Number))].reduce((sum, id) => sum + (armyPoints.get(id) ?? 0), 0);
-}
-
 function coalitionRatio(world, context, targetId, defenders) {
   const ourIds = [world.stateId, ...world.allies, ...world.ownStates];
   const enemyIds = [...(world.enemies ?? [])].map(Number);
-  return ratioOf(sumArmyPoints(context.armyPoints, ourIds), sumArmyPoints(context.armyPoints, [targetId, ...defenders, ...enemyIds]));
+  const sum = (ids) => sumPowerPoints(context.armyPoints, ids, context.confederationOf);
+  return ratioOf(sum(ourIds), sum([targetId, ...defenders, ...enemyIds]));
 }
 
 function strengthNearFront(world, units, stateIds, centers, borderRadiusKm) {
@@ -43,13 +41,14 @@ function strengthNearFront(world, units, stateIds, centers, borderRadiusKm) {
 
 function resolveFrontRatio(world, context, targetId, borderRadiusKm) {
   const theirBloc = defendingBlocOf(world, context, targetId);
-  const front = world.grid ? resolveFrontCells(world, new Set([world.stateId]), new Set([targetId])) : [];
+  const ourIds = [world.stateId, ...world.ownStates];
+  const front = world.grid ? resolveFrontCells(world, new Set(ourIds), new Set(statesOfPower(context.confederationOf, targetId))) : [];
   if (!front.length) {
-    return ratioOf(context.armyPoints.get(world.stateId) ?? 0, sumArmyPoints(context.armyPoints, theirBloc));
+    return ratioOf(context.armyPoints.get(world.stateId) ?? 0, sumPowerPoints(context.armyPoints, theirBloc, context.confederationOf));
   }
   const centers = clusterSectors(world, front).map((sector) => sector.center);
   return ratioOf(
-    strengthNearFront(world, context.units, [world.stateId], centers, borderRadiusKm),
+    strengthNearFront(world, context.units, ourIds, centers, borderRadiusKm),
     strengthNearFront(world, context.units, theirBloc, centers, borderRadiusKm)
   );
 }
@@ -58,7 +57,8 @@ function resolveSuperiority(world, context, targetId, borderRadiusKm = 100) {
   const defenders = targetDefendersOf(world, context, targetId);
   return {
     value: Math.min(resolveFrontRatio(world, context, targetId, borderRadiusKm), coalitionRatio(world, context, targetId, defenders)),
-    allies: defenders.length
+    // Članice konfederacije koja je meta su ona sama, a ne njeni saveznici.
+    allies: defenders.filter((id) => context.confederationOf?.get(id) !== Number(targetId)).length
   };
 }
 
@@ -66,7 +66,6 @@ export {
   coalitionRatio,
   resolveFrontRatio,
   resolveSuperiority,
-  sumArmyPoints,
   targetDefendersOf,
   targetDiplomaticAlliesOf
 };

@@ -71,4 +71,4 @@ function planRetire(army, params) {
   };
 }
 
-export { planRetire };
+export { planObsolete, planRetire };

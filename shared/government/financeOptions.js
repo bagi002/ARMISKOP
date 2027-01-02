@@ -32,7 +32,7 @@ const FINANCE_OPTION_SPECS = Object.freeze([
   {
     key: 'finance.borrow',
     label: 'Uzimanje kredita',
-    summary: 'Kada kase ne pokrivaju obaveze, traži kredit od države sa najboljim odnosom i kamatom, inače od MMF-a.',
+    summary: 'Kada kase ne pokrivaju obaveze, traži kredit od države sa najboljim odnosom i kamatom, inače od MMF-a. Uz budžet premijera traži ga od država i za isplativa ulaganja.',
     paramSpecs: [
       numberSpec('coverTurns', 'Kase pokrivaju obaveze za', 1, 12, 1, 2, 'poteza'),
       numberSpec('maxIncomeTurns', 'Kredit najviše', 1, 20, 1, 4, 'poteza priliva'),
@@ -46,7 +46,7 @@ const FINANCE_OPTION_SPECS = Object.freeze([
   {
     key: 'finance.lend',
     label: 'Davanje kredita',
-    summary: 'Kada spoljna kasa ima višak, nudi kredit državi sa odnosom bar 0 kojoj kase ne pokrivaju obaveze.',
+    summary: 'Kada spoljna kasa ima višak, nudi kredit državi sa odnosom bar 0 kojoj kase ne pokrivaju obaveze ili koja ima isplativa ulaganja bez novca.',
     paramSpecs: [
       numberSpec('surplusTurns', 'Višak iznad obaveza za', 1, 40, 1, 4, 'poteza'),
       numberSpec('maxLendPercent', 'Najviše od viška', 5, 100, 5, 25, '%'),

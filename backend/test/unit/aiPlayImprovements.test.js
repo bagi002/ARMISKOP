@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import { createHexGrid } from '../../../shared/map/hexGrid.js';
 import {
   assessStalemate, buildStalemateTerms, buildVictoryTerms, computeWarTension,
-  decideCeasefireOffer, evaluatePeaceTerms, hasMeaningfulLead, planIdleInvestTransfers,
-  resolveMilitaryDesire
+  decideCeasefireOffer, evaluatePeaceTerms, hasMeaningfulLead, planIdleInvestTransfers
 } from '../../../shared/government/index.js';
 import { buildBudgetRequest, planMoveFight } from '../../../shared/military/index.js';
 
@@ -47,14 +46,7 @@ test('1 celija prednosti nije dovoljna da se odbije prekid vatre', () => {
   assert.equal(tiny.accept, true);
 });
 
-test('ratna zelja vojske + invests; odbrambeni sektori traze rast', () => {
-  const peace = resolveMilitaryDesire({ fill: 100, growth: 100, atWar: false, cap: 1000 });
-  assert.equal(peace.desired, 200);
-  assert.equal(peace.invests, false);
-  const war = resolveMilitaryDesire({ fill: 100, growth: 100, atWar: true, cap: 1000, surplus: 0 });
-  assert.equal(war.desired, 270);
-  assert.equal(war.invests, true);
-
+test('odbrambeni sektori traze rast', () => {
   const COLS = 10;
   const ROWS = 10;
   const cell = (col, row) => row * COLS + col;

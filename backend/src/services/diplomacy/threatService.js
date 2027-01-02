@@ -1,4 +1,4 @@
-import { EXPIRING_TURNS, assessThreat, compareThreats, suggestStep } from '../../../../shared/diplomacy/index.js';
+import { EXPIRING_TURNS, assessThreat, collectNeighborPowers, compareThreats, resolvePowerOf, suggestStep } from '../../../../shared/diplomacy/index.js';
 import { loadConfederationOfMembers } from '../../repositories/confederationMembershipRepository.js';
 import { findTurnNumber, listRelationRows } from '../../repositories/diplomacy/relationRepository.js';
 import { listActiveTreaties } from '../../repositories/diplomacy/treatyRepository.js';
@@ -6,18 +6,10 @@ import { listActiveWarSides } from '../../repositories/premier/premierWarReposit
 import { loadNeighbors } from '../premier/premierWorldService.js';
 import { notFoundError } from '../warErrors.js';
 import { parsePositiveInteger } from '../simulationWarValidation.js';
-import { collectNeighborPowers, resolvePowerOf } from './neighborPowers.js';
 import { loadStateProfiles } from './stateProfileService.js';
 
-// Prijetnje i saveznici u miru (REQ-SW-1441, Issue #893). Konfederacija je jedna sila: njena vojska i vojske članica
-// se sabiraju, a susjed je ona, ne članica koja drži granicu. Snaga je javni podatak iz profila države.
-const sumPoints = (profiles) => profiles.reduce((sum, { points }) => (sum === null || points === null ? null : sum + points), 0);
-
-function groupByPower(profiles, powerOf) {
-  const powers = new Map();
-  profiles.forEach((profile) => powers.set(powerOf(profile.stateId), [...(powers.get(powerOf(profile.stateId)) ?? []), profile]));
-  return powers;
-}
+// Prijetnje i saveznici u miru (REQ-SW-1441, Issue #893). Konfederacija je jedna sila, a susjed je ona, ne članica koja
+// drži granicu. Snaga je javni podatak iz profila države; poeni konfederacije već sadrže vojske članica (REQ-SW-1520).
 
 function listRelationsOf(rows, stateId) {
   return new Map(rows.filter((row) => [row.stateAId, row.stateBId].includes(stateId))
@@ -47,8 +39,7 @@ async function getStateThreatsRecord(simulationIdValue, stateIdValue) {
     listActiveWarSides(simulationId), listActiveTreaties(simulationId)
   ]);
   const powerOf = resolvePowerOf(confederationOf);
-  const powers = groupByPower(profiles, powerOf);
-  const pointsOf = (id) => sumPoints(powers.get(powerOf(id)) ?? []);
+  const pointsOf = (id) => profiles.get(powerOf(id))?.points ?? null;
   const ownPower = powerOf(stateId);
   const ownIds = [...new Set([stateId, ownPower])];
   const relations = listRelationsOf(relationRows, stateId);

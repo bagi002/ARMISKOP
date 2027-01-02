@@ -25,6 +25,11 @@ function resolveProfileWeight(profileKey, budgetKey) {
   return PROFILE_BY_KEY.get(normalizeStrategyProfile(profileKey)).weights[budgetKey] ?? 1;
 }
 
+// Profil samo pomjera vrijednost ponude (REQ-SW-1526): korijen težine, pa dobra ponuda prolazi kod svakog profila.
+function resolveProfileShift(profileKey, budgetKey) {
+  return Math.sqrt(resolveProfileWeight(profileKey, budgetKey));
+}
+
 // input = { profile, gmProfile, threatened, occupiedCities, reclaimCities?, calmSince, turnNumber, worstNeighborRelation }.
 // Vraca { profile, reason } kada profil treba promijeniti, inace { profile: null, reason }.
 function planStrategyProfile(input, params) {
@@ -55,5 +60,6 @@ export {
   normalizeStrategyProfile,
   planStrategyProfile,
   resolveProfileLabel,
+  resolveProfileShift,
   resolveProfileWeight
 };

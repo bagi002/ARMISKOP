@@ -16,7 +16,8 @@ export {
   AIR_CATEGORIES, AIR_UNIT_TYPES, LAND_PER_AIR_POINT, MIN_LAND_POINTS, canFormAirBranch, describeBranchBalance, resolveAirPointRoom
 } from './branchBalancePolicy.js';
 export { assignMobilizationCities } from './generalMobilizationCity.js';
-export { planRetire } from './generalRetirePlanner.js';
+export { planObsolete, planRetire } from './generalRetirePlanner.js';
+export { TURNS_PER_YEAR, planArmyReform, planObsoleteSales, resolvePeriodActivePercent, resolvePeriodOrganization, resolveSaleFactor } from './reform/index.js';
 export { explainHierarchy, explainRefill } from './generalPlanNotes.js';
 export { planReorganize } from './generalOrganizationPlanner.js';
 export { planReserveMoves } from './generalReservePlanner.js';

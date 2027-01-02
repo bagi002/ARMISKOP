@@ -59,6 +59,12 @@ function levelUpGain(city, factory) {
   return Math.max(0, after - before);
 }
 
+// Koliko potez donosi sljedeći nivo kad se oduzme trajno čuvanje XP-a (REQ-SW-1523); nivo koji se ne isplati ministar ne diže.
+function levelUpNetGain(city, factory) {
+  const step = resolveFactoryLevelThreshold(factory.level + 1) - resolveFactoryLevelThreshold(factory.level);
+  return levelUpGain(city, factory) - step * factory.xpPointCost * effectiveDecayRate(factory);
+}
+
 function levelUpJobs(factory) {
   return resolveFactoryJobs(withLevel(factory, factory.level + 1)) - resolveFactoryJobs(factory);
 }
@@ -76,10 +82,12 @@ export {
   applyXp,
   cityUnemployment,
   dropsThisTurn,
+  effectiveDecayRate,
   investmentCost,
   jobsLostOnDrop,
   levelUpGain,
   levelUpJobs,
+  levelUpNetGain,
   xpToKeepLevel,
   xpToSafeLevelUp
 };

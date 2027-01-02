@@ -10,10 +10,18 @@ const STANCE_DELTAS = Object.freeze({
   rights_accepted: Object.freeze({ powerBias: 4, independenceDesire: -3 }),
   rights_accepted_countered: Object.freeze({ powerBias: 2, independenceDesire: -1 }),
   rights_rejected: Object.freeze({ powerBias: -5, independenceDesire: 6 }),
-  contribution_raised: Object.freeze({ powerBias: -3, independenceDesire: 4 }),
-  contribution_lowered: Object.freeze({ powerBias: 3, independenceDesire: -2 }),
   rights_granted: Object.freeze({ powerBias: 3, independenceDesire: -2 })
 });
+
+// Promjena stava po poenu ustupka (REQ-SW-1517, REQ-SW-1531): procentni poen doprinosa vrijedi jedan poen.
+const STANCE_PER_POINT = Object.freeze({ powerBias: 0.3, independenceDesire: -0.2 });
+
+// Promjena stava između dva stanja ustupaka; zavisi samo od krajnjih stanja, pa je u više koraka ista kao odjednom.
+function resolveStanceShift(fromPoints, toPoints) {
+  const shift = (perPoint) => Math.round(toPoints * perPoint) - Math.round(fromPoints * perPoint) || 0;
+  const delta = { powerBias: shift(STANCE_PER_POINT.powerBias), independenceDesire: shift(STANCE_PER_POINT.independenceDesire) };
+  return delta.powerBias || delta.independenceDesire ? delta : null;
+}
 
 function clampBias(value) {
   return Math.max(POWER_BIAS.min, Math.min(POWER_BIAS.max, Math.round(Number(value) || 0)));
@@ -51,18 +59,18 @@ function deltaForRightsOutcome({ accepted, hadCounter = false, grantedRights = f
   return base;
 }
 
+// Manji doprinos je ustupak članici, veći ga oduzima (REQ-SW-1531).
 function deltaForContributionChange(beforePercent, afterPercent) {
   const before = Number(beforePercent);
   const after = Number(afterPercent);
-  if (!Number.isFinite(before) || !Number.isFinite(after) || before === after) return null;
-  return after > before
-    ? { ...STANCE_DELTAS.contribution_raised }
-    : { ...STANCE_DELTAS.contribution_lowered };
+  if (!Number.isFinite(before) || !Number.isFinite(after)) return null;
+  return resolveStanceShift(-before, -after);
 }
 
 export {
   STANCE_DELTAS,
   applyStanceDelta,
   deltaForContributionChange,
-  deltaForRightsOutcome
+  deltaForRightsOutcome,
+  resolveStanceShift
 };

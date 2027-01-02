@@ -3,12 +3,12 @@ import { DEFAULT_LABOR_TIGHT_PERCENT, describeLabor, isLaborTight } from './labo
 import { SURPLUS_GOAL } from './ministryDirectiveCore.js';
 import { MAX_STEPS, citiesByUnemployment } from './industryPlannerGrowthGoals.js';
 import { allFactories, byPriority } from './industryPlannerLevelGoals.js';
-import { investmentCost, levelUpGain, levelUpJobs, xpToSafeLevelUp } from './industryPlannerMath.js';
+import { investmentCost, levelUpGain, levelUpJobs, levelUpNetGain, xpToSafeLevelUp } from './industryPlannerMath.js';
 
 // Ulaganje viska ministra industrije (REQ-SW-506, REQ-SW-1121, REQ-SW-748): posle ciljeva mandata ostatak kase
 // prvo gradi prvu fabriku u gradovima bez fabrike sa visokom nezaposlenoscu, pa ide u nivoe fabrika po najboljem
 // povratu (bez praga povrata), pa u nove fabrike u ostalim gradovima sa nezaposlenima.
-// Dok je trziste zategnuto visak se ne trosi na sirenje kapaciteta.
+// Dok je trziste zategnuto visak ne otvara nove fabrike, ali i dalje dize nivoe koji se isplate sa postojecim radnicima.
 // Prva fabrika: grad sa bar cetvrtinom posade nove fabrike nezaposlenih (inace bi stajala poluprazna).
 const FIRST_FACTORY_MIN_CREW_SHARE = 0.25;
 const DEFAULT_FIRST_FACTORY_THRESHOLD = 10;
@@ -20,7 +20,7 @@ function investInFactories(plan) {
         const gain = levelUpGain(city, factory);
         return { city, factory, xp, gain, payback: gain > 0 ? investmentCost(factory, xp) / gain : Infinity };
       })
-      .filter((entry) => entry.gain > 0 && plan.canInvest(entry.factory, entry.xp))
+      .filter((entry) => entry.gain > 0 && plan.canInvest(entry.factory, entry.xp) && levelUpNetGain(entry.city, entry.factory) > 0)
       .sort((left, right) => byPriority(plan, left, right) || left.payback - right.payback)[0];
     if (!best) return;
     const reason = `višak kase: povraćaj oko ${Math.ceil(best.payback)} poteza (+${Math.round(best.gain)} EUR po potezu)`;
@@ -64,7 +64,8 @@ function buildNewFactories(plan) {
 
 function runIndustrySurplus(plan) {
   if (plan.labor && isLaborTight(plan.labor, DEFAULT_LABOR_TIGHT_PERCENT)) {
-    plan.skip(SURPLUS_GOAL, `Tržište rada zategnuto (${describeLabor(plan.labor)}): višak ne širi fabrike.`);
+    investInFactories(plan);
+    if (plan.remaining > 0) plan.skip(SURPLUS_GOAL, `Tržište rada zategnuto (${describeLabor(plan.labor)}): višak ne otvara nove fabrike.`);
     return;
   }
   buildFirstFactories(plan);

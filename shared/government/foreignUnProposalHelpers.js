@@ -1,3 +1,5 @@
+import { sumPowerPoints } from '../diplomacy/neighborPowers.js';
+
 // Predlozi UN rezolucija AI ministra spoljnih poslova (REQ-SW-565) — helperi.
 const HARMFUL_MEASURES = new Set(['war_neutrality', 'arms_trade_embargo', 'financial_sanctions']);
 
@@ -39,10 +41,10 @@ function hitsUs(world, resolution, wars) {
 }
 
 // Jacina nase strane vs protivnicke (poeni vojske); null bez podataka.
-function sideForceRatio(war, side, points) {
+function sideForceRatio(war, side, points, confederationOf) {
   if (!points?.size) return null;
-  const ours = (war.sides[side] ?? []).reduce((sum, id) => sum + (points.get(id) ?? 0), 0);
-  const theirs = (war.sides[opposingSide(side)] ?? []).reduce((sum, id) => sum + (points.get(id) ?? 0), 0);
+  const ours = sumPowerPoints(points, war.sides[side] ?? [], confederationOf);
+  const theirs = sumPowerPoints(points, war.sides[opposingSide(side)] ?? [], confederationOf);
   if (theirs <= 0) return ours > 0 ? 2 : 1;
   return ours / theirs;
 }

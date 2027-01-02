@@ -11,9 +11,8 @@ function pricePerPoint(offer) {
   return offer && offer.points > 0 ? offer.price / offer.points : null;
 }
 
-// Potreba po kategoriji: manjak formacijske tablice aktivnih jedinica; puske dobijaju i vojnike koje trazi tesko
-// naoruzanje iz Rezerve (nove jedinice, REQ-SW-397), a nove jedinice po sastavu vojske (army.forceWeapons,
-// REQ-SW-463, REQ-SW-498) traze naoruzanje svog roda.
+// Potreba po kategoriji: manjak formacijske tablice aktivnih jedinica; puske dobijaju i vojnike za tesko naoruzanje iz Rezerve
+// (REQ-SW-397; u reformi nema novih jedinica, REQ-SW-1532), a nove jedinice (army.forceWeapons, REQ-SW-463, REQ-SW-498) svoj rod.
 function resolveFormationNeeds(army) {
   const needs = Object.fromEntries(WEAPON_CATEGORY_ORDER.map((category) => [category, 0]));
   activeUnits(army).forEach((group) => {
@@ -22,7 +21,7 @@ function resolveFormationNeeds(army) {
       needs[category] += Math.max(0, (group.capacity[category] ?? 0) - (group.counts[category] ?? 0));
     });
   });
-  needs.small_arms += sumReserveSoldierNeeds(army.reserveCounts);
+  if (!army.reformHold) needs.small_arms += sumReserveSoldierNeeds(army.reserveCounts);
   if (army.forceWeapons) WEAPON_CATEGORY_ORDER.forEach((category) => { needs[category] += army.forceWeapons[category] ?? 0; });
   else needs.small_arms += army.forceRifles ?? 0;
   return needs;
