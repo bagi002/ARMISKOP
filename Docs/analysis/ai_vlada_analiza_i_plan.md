@@ -447,7 +447,7 @@ Odgovori su dati 1. 1. 2027. na stranici sa odlukama. Mehanike igre ostaju iste,
 |---|---|---|
 | Savezna ulaganja više ne nestaju | odobreno | |
 | Konfederacija je država kao i svaka druga (#1160) | odobreno | |
-| Profil pomjera odluku, ali je ne propisuje | odobreno | traži izmjenu teksta REQ-048 |
+| Profil pomjera odluku, ali je ne propisuje | odobreno | tekst REQ-048 izmijenjen |
 | Cilj vojske zavisi od opasnosti | odobreno, uz dopunu | ekonomski jaka država sa neprijateljskim susjedom smije ciljati da ga **pretekne**, ako to lako može da plati; sa saveznicima joj to treba manje |
 | AI sklapa saveze i popravlja odnose kad je ugrožen | odobreno | |
 | Vanredni budžet i zbog opasnosti | odobreno | |
@@ -569,6 +569,6 @@ Trka i dalje postoji, ali samo kad za nju ima razloga, i sve tri države je pla�
 
 ### Prijedlog teksta za REQ-048
 
-Sadržaj high-level zahtjeva mijenja samo vlasnik. Sadašnji tekst kaže da premijer „određuje procente kasa prema profilu“, što više nije tačno. Prijedlog:
+Vlasnik je prijedlog usvojio 2.1.2027. i tekst je upisan u `high_level_requirements.yaml`. Raniji tekst je govorio da premijer „određuje procente kasa prema profilu“, što više nije tačno.
 
 > Država ima strateški profil (Uravnotežen, Militaristički, Ekonomski, Razvojni). Premijer jednom u N poteza, i vanredno kada počne ili se završi rat, kasa ne pokriva obaveze, padne glavni grad, stignu UN sankcije, dođe novi premijer ili se opasnost od susjeda naglo promijeni, prikuplja ponude ministara i novac daje onima koje državi najviše vrijede. Profil pomjera vrijednost ponuda, ali ne propisuje procente. Odluka se primjenjuje odmah i ima izvještaj. GM je može pregaziti do sljedećeg ciklusa. Premijer imenuje ministre iz inženjera države i mijenja ih znatno boljim. Sve ovo su opcije mandata premijera.
