@@ -49,7 +49,8 @@ async function applyTurnScience(simulationId, { engineers = null } = {}) {
   await chooseGovernmentBranches(context);
   await chargeEquipment(context.centers);
   await advanceAll(simulationId, context);
-  for (const center of context.centers) await updateScienceCenterXp(center.id, decayScienceCenterXp(center.xp));
+  // Pad po energetici sa početka poteza, kao kod fabrika.
+  for (const center of context.centers) await updateScienceCenterXp(center.id, decayScienceCenterXp(center.xp, center.decayFactor));
 }
 
 export { applyTurnScience };

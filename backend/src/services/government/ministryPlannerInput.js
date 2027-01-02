@@ -44,6 +44,9 @@ function baseCity(city, context) {
     jobCapacity: Number(city.jobCapacity) || 0,
     infrastructure: Number(city.infrastructure) || 0,
     isOccupied: Boolean(city.isOccupied),
+    // Tehnologija (REQ-SW-1695): cijena nove fabrike i pad razvojnih kompanija u planovima ministara.
+    buildCostFactor: city.constructionCostFactor ?? 1,
+    decayFactor: city.decayFactor ?? 1,
     ownSharePercent: ownSharePercent(city, context, stateId)
   };
 }
@@ -56,8 +59,9 @@ const presentFactory = (factory, bonuses) => ({
   level: factory.level,
   engineerEffects: factory.engineerEffects ?? {},
   technologyFactor: factory.technologyFactor ?? 1,
+  energyDecayFactor: factory.energyDecayFactor ?? 1,
   xpPointCost: factory.xpPointCost,
-  decayReduction: resolveFactoryDecayReduction(factory.engineerEffects?.maintenance ?? 0, bonuses)
+  decayReduction: resolveFactoryDecayReduction(factory.engineerEffects?.maintenance ?? 0, bonuses, factory.energyDecayFactor)
 });
 
 const presentUniversity = (university) => ({ id: university.id, name: university.name, xp: university.xp, level: university.level });
@@ -127,7 +131,8 @@ async function buildMinistryInput(ministry, context, stateIdValue) {
   }
   if (ministry === 'infrastructure') {
     const costFactor = resolveGovernmentCostFactors(bonuses).infrastructure;
-    const input = { pot, cities: own.map((city) => ({ ...baseCity(city, context), costFactor })) };
+    // Gradnja snižava cijenu infrastrukture, ne i cijenu sheme rođenih (ta ostaje na costFactor vlade).
+    const input = { pot, cities: own.map((city) => ({ ...baseCity(city, context), costFactor: costFactor * (city.constructionCostFactor ?? 1) })) };
     return withNationInput(input, await loadNationGrowth(context.simulationId, stateId));
   }
   const science = await summarizeScience(context.science, stateId, own);

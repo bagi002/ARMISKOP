@@ -2,6 +2,7 @@ import { resolveStackUpkeep, summarizeArmyUpkeep } from '../../../shared/weapons
 import { armyCategoryLabelByValue } from '../models/armyWeaponStackModel.js';
 import { resolveWeaponPrice } from '../models/weaponPricingPolicy.js';
 import { listStackRowsWithReadiness } from './simulationArmyReadinessTurnRepository.js';
+import { loadTechnologyEffects } from './science/technologyRepository.js';
 import { bonusFactor } from '../../../shared/government/index.js';
 import { loadStateGovernmentBonuses } from './simulationGovernmentBonusRepository.js';
 
@@ -32,7 +33,9 @@ async function buildStateArmyUpkeepBreakdown(simulationId, stateId) {
   const byWeapon = new Map();
   const byCategory = new Map();
   const byArmy = new Map();
-  const governmentFactor = bonusFactor(await loadStateGovernmentBonuses(stateId), 'armyUpkeep');
+  // Faktor države: logističar u vladi i vojna tehnika, isto kao obračun.
+  const governmentFactor = bonusFactor(await loadStateGovernmentBonuses(stateId), 'armyUpkeep')
+    * (await loadTechnologyEffects(simulationId))(stateId).armyCostFactor;
   const priced = rows.map((row) => {
     const price = resolveWeaponPrice({ category: row.category, attack: row.attack, defense: row.defense, health: row.health });
     const quantity = Number(row.quantity);

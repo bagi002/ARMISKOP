@@ -50,7 +50,7 @@ function presentBranches(context, ownerId, bases) {
 async function presentCenter(center) {
   return {
     ...center,
-    ...resolveScienceCenterProgress(center.xp, center.universityLevel),
+    ...resolveScienceCenterProgress(center.xp, center.universityLevel, center.decayFactor),
     researcherCount: center.researchers.length,
     equipment: resolveScienceEquipmentCost(center.researchers.length),
     isGovernmentLed: await isGovernmentLed(center.upkeepStateId),

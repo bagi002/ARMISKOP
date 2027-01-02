@@ -28,8 +28,9 @@ function resolveScienceCenterInvestmentCost(points) {
   return Math.max(0, Number(points) || 0) * SCIENCE_CENTER_XP_POINT_COST;
 }
 
-function decayScienceCenterXp(xp) {
-  return Math.max(0, Number(xp) || 0) * (1 - SCIENCE_CENTER_XP_DECAY_RATE);
+// decayFactor: energetika usporava pad (REQ-SW-1696).
+function decayScienceCenterXp(xp, decayFactor = 1) {
+  return Math.max(0, Number(xp) || 0) * (1 - SCIENCE_CENTER_XP_DECAY_RATE * decayFactor);
 }
 
 function resolveScienceEquipmentCost(researchers) {
@@ -47,7 +48,7 @@ function resolveResearchersToKeep(level, population, engineerLevel = 6) {
   return Math.ceil((resolveTechnologyThreshold(level, population) * TECHNOLOGY_DECAY_RATE) / resolveResearchPoints(engineerLevel));
 }
 
-function resolveScienceCenterProgress(xp, universityLevel) {
+function resolveScienceCenterProgress(xp, universityLevel, decayFactor = 1) {
   const points = Math.max(0, Number(xp) || 0);
   const level = resolveScienceCenterLevel(points, universityLevel);
   const ownLevel = resolveFactoryLevel(points);
@@ -61,10 +62,10 @@ function resolveScienceCenterProgress(xp, universityLevel) {
     xpForNextLevel: nextLevelXp - levelXp,
     xpToNextLevel: Math.ceil(nextLevelXp - points),
     progressPercent: ((points - levelXp) / (nextLevelXp - levelXp)) * 100,
-    xpDecay: points * SCIENCE_CENTER_XP_DECAY_RATE,
+    xpDecay: points * SCIENCE_CENTER_XP_DECAY_RATE * decayFactor,
     xpRoom: resolveScienceCenterXpRoom(points, universityLevel),
     atUniversityLevel,
-    dropsNextTurn: ownLevel > 1 && points * (1 - SCIENCE_CENTER_XP_DECAY_RATE) < levelXp
+    dropsNextTurn: ownLevel > 1 && decayScienceCenterXp(points, decayFactor) < levelXp
   };
 }
 

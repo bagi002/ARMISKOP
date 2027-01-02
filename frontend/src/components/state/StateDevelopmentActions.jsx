@@ -12,7 +12,8 @@ function StateDevelopmentActions({ kind, state, cities = [], factories = [], lim
   const budget = resolveSpendBudget(state.budgetPots, kind, state.budget);
   const costOf = industry ? (points) => factoryInvestmentCost(state, factories, points)
     : (points) => (state.governmentCostFactors?.infrastructure ?? 1) * cities.reduce(
-      (sum, city) => sum + resolveInfrastructureInvestmentCost(city.infrastructure, city.population, points), 0
+      (sum, city) => sum + resolveInfrastructureInvestmentCost(city.infrastructure, city.population, points)
+        * (city.governmentCostFactors?.infrastructure ?? 1) * (city.constructionCostFactor ?? 1), 0
     );
   return (
     <GamePanel chamfered={false} eyebrow="Odluke" title={industry ? 'Ulaganje u sve fabrike' : 'Infrastruktura svih gradova'}>

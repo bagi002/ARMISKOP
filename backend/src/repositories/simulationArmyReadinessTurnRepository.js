@@ -18,6 +18,7 @@ import {
 } from './simulationArmySalaryRepository.js';
 import { applyAutoRefillTurn } from './simulationArmyRefillRepository.js';
 import { sendSimulationExcessToReserve } from './simulationArmyExcessRepository.js';
+import { loadTechnologyEffects } from './science/technologyRepository.js';
 import { cachedTurnLoad } from '../config/turnReadCache.js';
 
 function listGroupZonesBySimulation(simulationId) {
@@ -51,7 +52,8 @@ async function readStackRows(simulationId, stateId = null) {
 }
 
 // Logisticar u vladi drzave smanjuje odrzavanje (REQ-SW-308). Map armyId -> { stateId, amount } (REQ-SW-383).
-function sumUpkeepByArmy(stackRows, bonusMap = new Map()) {
+// Vojna tehnika države koja plaća dodatno snižava održavanje (REQ-SW-1698).
+function sumUpkeepByArmy(stackRows, bonusMap, effectsOf) {
   const byArmy = new Map();
   for (const row of stackRows) {
     const armyId = Number(row.payer_army_id);
@@ -62,7 +64,7 @@ function sumUpkeepByArmy(stackRows, bonusMap = new Map()) {
     byArmy.set(armyId, entry);
   }
   byArmy.forEach((entry) => {
-    entry.amount = scaleByBonus(entry.amount, bonusesOf(bonusMap, entry.stateId), 'armyUpkeep');
+    entry.amount = scaleByBonus(entry.amount, bonusesOf(bonusMap, entry.stateId), 'armyUpkeep') * effectsOf(entry.stateId).armyCostFactor;
   });
   return byArmy;
 }
@@ -82,7 +84,7 @@ function estimateArmyUpkeeps(simulationId, stateId) {
 async function readArmyUpkeeps(simulationId, stateId) {
   const rows = await listStackRowsWithReadiness(simulationId, stateId);
   const bonusMap = new Map([[Number(stateId), await loadStateGovernmentBonuses(stateId)]]);
-  return sumUpkeepByArmy(rows, bonusMap);
+  return sumUpkeepByArmy(rows, bonusMap, await loadTechnologyEffects(simulationId));
 }
 
 async function estimateStateArmyUpkeep(simulationId, stateId) {
@@ -90,8 +92,8 @@ async function estimateStateArmyUpkeep(simulationId, stateId) {
 }
 
 // Odrzavanje se placa pri obracunu poteza (budzet moze otici u minus) i knjizi kao rashod drzave i vojske.
-async function chargeArmyUpkeep(stackRows, bonusMap) {
-  const byArmy = sumUpkeepByArmy(stackRows, bonusMap);
+async function chargeArmyUpkeep(stackRows, bonusMap, effectsOf) {
+  const byArmy = sumUpkeepByArmy(stackRows, bonusMap, effectsOf);
   for (const [armyId, { stateId, amount: upkeep }] of byArmy) {
     const amount = Math.round(upkeep * 100) / 100;
     if (amount <= 0) continue;
@@ -150,7 +152,9 @@ async function estimateArmyTurnCosts(simulationId, stateId) {
 // kraj prebacivanja stackova i jedinica, zatim automatska popuna iz Rezerve.
 async function applyArmyReadinessTurnMutations(simulationId, nextTurnNumber, elapsedMonths) {
   const stackRows = await listStackRowsWithReadiness(simulationId);
-  const upkeepByState = await chargeArmyUpkeep(stackRows, await loadSimulationGovernmentBonuses(simulationId));
+  const upkeepByState = await chargeArmyUpkeep(
+    stackRows, await loadSimulationGovernmentBonuses(simulationId), await loadTechnologyEffects(simulationId)
+  );
   const salaryByState = await chargeSoldierSalaries(simulationId, await listGroupZonesBySimulation(simulationId));
   await addZoneWear(stackRows, elapsedMonths);
   const completedTransits = await completeReserveTransits(stackRows, simulationId, nextTurnNumber);

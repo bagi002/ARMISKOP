@@ -6,7 +6,7 @@ import { isCityOccupied } from '../../models/simulationCityOccupationModel.js';
 import { listSimulationCities, listSimulationFactories } from '../../repositories/simulationCityRepository.js';
 import { findSimulationMap } from '../../repositories/simulationMapRepository.js';
 import { listSimulationScienceCenters } from '../../repositories/science/scienceCenterRepository.js';
-import { loadTechnology, loadTechnologyOwners } from '../../repositories/science/technologyRepository.js';
+import { loadTechnology, loadTechnologyEffects, loadTechnologyOwners } from '../../repositories/science/technologyRepository.js';
 import { listCenterResearchers } from './researcherAssignments.js';
 
 // Sve što treba potezu, ekranima i ponudama: centri sa istraživačima, tehnologija i stanovništvo po vlasniku.
@@ -54,12 +54,14 @@ async function loadScienceContext(simulationId, { engineers = null } = {}) {
     if (!byCenter.has(researcher.centerId)) byCenter.set(researcher.centerId, []);
     byCenter.get(researcher.centerId).push(researcher);
   });
+  const effectsOf = await loadTechnologyEffects(simulationId);
   const centers = listed.map((center) => {
     const isOccupied = isCityOccupied(map, cityById.get(center.cityId));
     const researchers = isOccupied ? [] : byCenter.get(center.id) ?? [];
     return {
       ...center,
       ownerId: ownerOf(center.stateId),
+      decayFactor: effectsOf(center.stateId).decayFactor,
       isOccupied,
       places: resolveScienceCenterPlaces(center.level),
       researchers,

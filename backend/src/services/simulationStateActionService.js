@@ -24,6 +24,7 @@ import {
   parsePositiveInteger
 } from './simulationEconomyValidation.js';
 import { budgetShortageMessage } from '../repositories/simulationStateBudgetPotRepository.js';
+import { loadTechnologyEffects } from '../repositories/science/technologyRepository.js';
 import { resolveGovernmentCostFactors } from '../../../shared/government/index.js';
 import { loadStateGovernmentBonuses } from '../repositories/simulationGovernmentBonusRepository.js';
 
@@ -49,11 +50,13 @@ async function chargeState(stateId, amount, actionLabel, expenseCategory) {
 
 function investStateInfrastructure(simulationId, stateId, payload) {
   const points = normalizeInfrastructurePoints(payload, MAX_INFRASTRUCTURE_POINTS_PER_ACTION);
-  return runStateAction(simulationId, stateId, async (state, cities) => {
+  return runStateAction(simulationId, stateId, async (state, cities, simulation) => {
     if (cities.length === 0) throw conflictError('Država nema gradove.', 'state_has_no_cities');
     const factor = resolveGovernmentCostFactors(await loadStateGovernmentBonuses(state.id)).infrastructure;
+    const effectsOf = await loadTechnologyEffects(simulation.id);
     const cost = factor * cities.reduce(
-      (sum, city) => sum + resolveInfrastructureInvestmentCost(city.infrastructure, city.population, points),
+      (sum, city) => sum + resolveInfrastructureInvestmentCost(city.infrastructure, city.population, points)
+        * effectsOf(city.stateId).constructionCostFactor,
       0
     );
     await chargeState(state.id, cost, 'ulaganje u infrastrukturu svih gradova', STATE_EXPENSE.INFRASTRUCTURE_INVESTMENT);

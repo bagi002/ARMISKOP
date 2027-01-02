@@ -42,7 +42,7 @@ function runBestReturn(plan, goal) {
 }
 
 function isWorthBuilding(plan, city, unemployed) {
-  const cost = resolveFactoryBuildCost(city.factories.length);
+  const cost = resolveFactoryBuildCost(city.factories.length) * (city.buildCostFactor ?? 1);
   if (cost > plan.directive.maxNewFactoryCost) return false;
   // Poredi se samo sa dizanjem nivoa koje je u ovom potezu izvodljivo (novac i ogranicenje po fabrici).
   const existing = cheapestJobOption(city, unemployed).find((option) => plan.canInvest(option.factory, option.xp));
@@ -57,7 +57,7 @@ function runNewFactory(plan, goal) {
     .sort((left, right) => Number(left.city.factories.length > 0) - Number(right.city.factories.length > 0));
   let unaffordable = 0;
   candidates.forEach(({ city, unemployed, percent }) => {
-    const cost = resolveFactoryBuildCost(city.factories.length);
+    const cost = resolveFactoryBuildCost(city.factories.length) * (city.buildCostFactor ?? 1);
     const jobs = Math.min(FACTORY_BASE_WORKERS, unemployed);
     if (!plan.build(city, cost, 'new_factory', `${city.name}: nezaposlenost ${percent.toFixed(1)}%, nova fabrika otvara ${jobs} mjesta`, { jobs })) {
       unaffordable += 1;

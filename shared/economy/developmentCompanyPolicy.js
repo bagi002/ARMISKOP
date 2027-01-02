@@ -46,8 +46,8 @@ function resolveDevelopmentCompanyIncome(company, computing = 1) {
 }
 
 // Nivo, napredak i pad XP-a (isti kao fabrika) i mjesta za inženjere.
-function resolveDevelopmentCompanyProgress(xp) {
-  const progress = resolveFactoryProgress(xp);
+function resolveDevelopmentCompanyProgress(xp, decayFactor = 1) {
+  const progress = resolveFactoryProgress(xp, 1 - decayFactor);
   return { ...progress, seats: resolveDevelopmentCompanySeats(progress.level) };
 }
 

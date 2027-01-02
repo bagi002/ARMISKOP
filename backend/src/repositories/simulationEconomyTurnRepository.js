@@ -40,7 +40,7 @@ function resolveCityTurnResults(cities, factoriesByCity, turnNumber, context) {
   const population = resolveCityPopulationTurn({
     cities, incomes, occupations, births, compositionsByCityId, nationalityByState: context.nationalityByState,
     birthSharesByCityId: context.birthShares, turnNumber, warStatuses: context.warStatuses,
-    governmentBonuses: context.governmentBonuses, insurgencies: context.insurgencies
+    governmentBonuses: context.governmentBonuses, insurgencies: context.insurgencies, technologyEffects: context.technologyEffects
   });
 
   const results = cities.map((city, index) => ({
@@ -74,7 +74,7 @@ async function writeCityTurnResult(result, governmentBonuses) {
 
   const bonuses = governmentBonuses?.get(Number(city.stateId)) ?? {};
   for (const [index, factory] of result.factories.entries()) {
-    const decayReduction = resolveFactoryDecayReduction(factory.engineerEffects?.maintenance ?? 0, bonuses);
+    const decayReduction = resolveFactoryDecayReduction(factory.engineerEffects?.maintenance ?? 0, bonuses, factory.energyDecayFactor);
     await updateFactoryXp(factory.id, decayFactoryXp(factory.xp, decayReduction), income.workersByFactory[index]);
   }
 }
@@ -160,7 +160,7 @@ async function applyTurnEconomyMutations(simulationId, turnNumber, { afterIncome
   for (const result of results) {
     await writeCityTurnResult(result, context.governmentBonuses);
   }
-  await decayDevelopmentCompanies(simulationId);
+  await decayDevelopmentCompanies(simulationId, context.technologyEffects);
 
   await insertEconomyTurn(simulationId, turnNumber, {
     populationBefore,

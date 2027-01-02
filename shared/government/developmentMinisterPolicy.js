@@ -32,17 +32,17 @@ function bestFill(pool, { typeKey, level, computing, seats }) {
   return { engineers: scored.map((entry) => entry.engineer), income: scored.reduce((sum, entry) => sum + entry.income, 0) };
 }
 
-const upkeepOfXp = (xp) => resolveDevelopmentCompanyInvestmentCost(xp * FACTORY_XP_DECAY_RATE);
+const upkeepOfXp = (xp, decayFactor = 1) => resolveDevelopmentCompanyInvestmentCost(xp * FACTORY_XP_DECAY_RATE * decayFactor);
 
 function levelUpOption(city, company, pool) {
   const level = company.level + 1;
-  const xp = Math.max(1, Math.ceil(resolveFactoryLevelThreshold(level) / (1 - FACTORY_XP_DECAY_RATE) ** 2 - company.xp));
+  const xp = Math.max(1, Math.ceil(resolveFactoryLevelThreshold(level) / (1 - FACTORY_XP_DECAY_RATE * (city.decayFactor ?? 1)) ** 2 - company.xp));
   const seats = resolveDevelopmentCompanySeats(level) - Math.max(company.engineers.length, resolveDevelopmentCompanySeats(company.level));
   const fill = bestFill(pool, { typeKey: company.typeKey, level, computing: city.computing, seats });
   const raised = resolveDevelopmentCompanyIncome({ ...company, level }, city.computing)
     - resolveDevelopmentCompanyIncome(company, city.computing);
   const gain = raised + fill.income;
-  const upkeep = upkeepOfXp(resolveFactoryLevelThreshold(level) - resolveFactoryLevelThreshold(company.level));
+  const upkeep = upkeepOfXp(resolveFactoryLevelThreshold(level) - resolveFactoryLevelThreshold(company.level), city.decayFactor ?? 1);
   return {
     kind: 'invest', cityId: city.id, company, xp, cost: resolveDevelopmentCompanyInvestmentCost(xp), gain, net: gain - upkeep,
     engineers: fill.engineers, level

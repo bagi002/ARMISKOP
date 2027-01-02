@@ -23,6 +23,7 @@ import {
   resolveGovernmentCostFactors,
   scaleByBonus
 } from '../../../shared/government/index.js';
+import { NEUTRAL_TECHNOLOGY_EFFECTS } from '../../../shared/science/technologyEffects.js';
 import { resolveCityEconomy } from './simulationCityEconomyModel.js';
 import { presentDevelopmentCompany } from './developmentCompanyModel.js';
 import { resolveComputingIncomeMultiplier } from './developmentComputingModel.js';
@@ -76,7 +77,7 @@ function groupFactoriesByCity(factories) {
 // pojeftinjuje XP poen, a odrzavanje usporava pad XP-a. Vlada drzave (REQ-SW-308) dodaje svoje umanjenje.
 function presentFactory(factory, workers, profit, bonuses = {}) {
   const effects = factory.engineerEffects ?? {};
-  const progress = resolveFactoryProgress(factory.xp, resolveFactoryDecayReduction(effects.maintenance ?? 0, bonuses));
+  const progress = resolveFactoryProgress(factory.xp, resolveFactoryDecayReduction(effects.maintenance ?? 0, bonuses, factory.energyDecayFactor));
   const jobs = resolveFactoryJobs(factory);
   const costFactor = resolveGovernmentCostFactors(bonuses).factoryXp;
   return {
@@ -111,6 +112,7 @@ function presentCity(city, factories = [], context = {}) {
   const { occupation, income } = resolveCityEconomy(city, factories, context);
   const { isOccupied, penaltyApplied } = occupation;
   const bonuses = context.governmentBonuses?.get(Number(city.stateId)) ?? {};
+  const technology = context.technologyEffects?.(city.stateId) ?? NEUTRAL_TECHNOLOGY_EFFECTS;
   const presentedFactories = factories.map((factory, index) => ({
     ...presentFactory(factory, income.workersByFactory[index], income.profitByFactory[index], bonuses),
     ...presentFactorySeats(factory, context.seatTransition),
@@ -119,6 +121,8 @@ function presentCity(city, factories = [], context = {}) {
   return {
     ...city,
     governmentCostFactors: resolveGovernmentCostFactors(bonuses),
+    constructionCostFactor: technology.constructionCostFactor,
+    decayFactor: technology.decayFactor,
     governmentIncomeBonus: income.governmentBonus ?? 0,
     employed: income.employed,
     unemployed: income.unemployed,
@@ -142,7 +146,7 @@ function presentCity(city, factories = [], context = {}) {
     factoryXpDecay: presentedFactories.reduce((sum, factory) => sum + factory.xpDecay, 0),
     factories: presentedFactories,
     developmentCompanies: (context.developmentCompanies?.get(city.id) ?? []).map((company) => presentDevelopmentCompany(company, {
-      isOccupied, computing: resolveComputingIncomeMultiplier(Number(city.stateId), context)
+      isOccupied, computing: resolveComputingIncomeMultiplier(Number(city.stateId), context), decayFactor: technology.decayFactor
     }))
   };
 }
@@ -168,10 +172,11 @@ function presentFactoryLimits() {
 }
 
 function presentCityCosts(city, factoryCount = 0) {
-  const infrastructureFactor = city.governmentCostFactors?.infrastructure ?? 1;
+  const constructionFactor = city.constructionCostFactor ?? 1;
+  const infrastructureFactor = (city.governmentCostFactors?.infrastructure ?? 1) * constructionFactor;
   return {
     ...presentFactoryLimits(),
-    factoryBuildCost: resolveFactoryBuildCost(factoryCount),
+    factoryBuildCost: resolveFactoryBuildCost(factoryCount) * constructionFactor,
     maxInfrastructurePointsPerAction: MAX_INFRASTRUCTURE_POINTS_PER_ACTION,
     infrastructurePointCost: resolveInfrastructureInvestmentCost(city.infrastructure, city.population, 1) * infrastructureFactor
   };

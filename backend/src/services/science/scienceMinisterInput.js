@@ -15,7 +15,7 @@ async function loadScienceInput(simulationId) {
 function presentCenters(science, cityId) {
   return (science?.context.centers ?? []).filter((center) => center.cityId === cityId).map((center) => ({
     id: center.id, universityId: center.universityId, name: center.name, xp: center.xp, universityLevel: center.universityLevel,
-    places: center.places, researchers: center.researchers.length
+    places: center.places, researchers: center.researchers.length, decayFactor: center.decayFactor
   }));
 }
 
