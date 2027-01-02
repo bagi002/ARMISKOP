@@ -3,7 +3,7 @@ import test from 'node:test';
 import { listScienceProjects, resolveIncomingResearchers } from '../../../shared/government/scienceMinisterPolicy.js';
 import { planEducationMinister } from '../../../shared/government/educationMinisterPlanner.js';
 import { EDUCATION_DIRECTIVE_POLICY } from '../../../shared/government/educationDirectivePolicy.js';
-import { listTechnologyChanges } from '../../src/services/science/technologyChanges.js';
+import { listTechnologyChanges } from '../../../shared/science/technologyChanges.js';
 
 const science = (overrides = {}) => ({ wage: 3000, factoryWage: 800, waiting: 0, engineers: 30, ...overrides });
 const city = (overrides = {}) => ({

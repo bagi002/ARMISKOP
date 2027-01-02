@@ -9,7 +9,8 @@ import {
   completeTurnReportRow, deleteOlderTurnReports, listPlayedStates, listTurnReportRows, readLedgerSince, saveTurnBaseline
 } from '../../repositories/turnReport/turnReportRepository.js';
 import { loadEconomySimulation } from '../simulationEconomyService.js';
-import { loadTechnologyLevels, listTechnologyChanges } from '../science/technologyChanges.js';
+import { listTechnologyChanges } from '../../../../shared/science/index.js';
+import { loadTechnologyLevels } from '../science/technologyChanges.js';
 import { loadStateDebts } from '../stateFinance/stateDebtsLoader.js';
 import { buildLastTurnActions } from '../stateFinance/stateLastTurnActions.js';
 import { buildStateIncomeForecast, toAmounts } from '../stateFinance/stateIncomeForecast.js';
