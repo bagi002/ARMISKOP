@@ -30,13 +30,14 @@ const REASON_SOURCES = Object.freeze([
   }),
   Object.freeze({
     key: 'branch',
-    applies: ({ missingBranches = [] }) => missingBranches.length > 0,
-    text: ({ missingBranches }) => `Fali nova grana: niko ne istražuje ${missingBranches.join(' ni ')}. Otvori naučni centar ili mu promijeni granu.`,
+    // Dok postojeća mjesta stoje prazna, ne savjetuje se otvaranje novih.
+    applies: ({ missingBranches = [], emptyPlaces = 0, waiting = 0 }) => missingBranches.length > 0 && !(emptyPlaces > waiting),
+    text: ({ missingBranches }) => `Fali nova grana: niko ne istražuje ${missingBranches.join(' ni ')}. Otvori još jedan naučni centar ili mu promijeni granu.`,
     target: 'science'
   }),
   Object.freeze({
     key: 'company_type',
-    applies: ({ missingCompanyTypes = [] }) => missingCompanyTypes.length > 0,
+    applies: ({ missingCompanyTypes = [], emptyPlaces = 0, waiting = 0 }) => missingCompanyTypes.length > 0 && !(emptyPlaces > waiting),
     text: ({ missingCompanyTypes }) => `Fali nova vrsta kompanije: nemaš ${missingCompanyTypes.join(' ni ')}.`,
     target: 'industry'
   }),

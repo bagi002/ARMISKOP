@@ -22426,7 +22426,8 @@
   description: >
     Issue #1184. Premijer upozorava kad vrijednost pada tri godine zaredom ili dobrih ulaganja ima za manje od polovine
     novca za razvoj, i kaze sta fali. Razlozi su lista (REASON_SOURCES): prazna mjesta u centrima i kompanijama, grana
-    koju niko ne istrazuje, otvorena vrsta kompanije koje drzava nema, skolovanje i inzenjeri. Upozorenje je novo samo
+    koju nijedan centar ne istrazuje (dok centara ima manje od grana), otvorena vrsta kompanije koje drzava nema,
+    skolovanje i inzenjeri; dok prazna mjesta cekaju, grana i kompanija se ne predlazu. Upozorenje je novo samo
     ako ima okidac ili razlog kojeg prosle godine nije bilo; samo tada se, godinu dana, pojavljuje u spisku „Za ovaj
     potez“ (savjet), odakle jedan klik otvara ekran na kojem se rjesava (ministar prosvjete, ministar industrije ili
     Nauka).

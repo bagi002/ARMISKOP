@@ -79,12 +79,16 @@ test('prazna mjesta u kompaniji i fabrici do limita traze skolovanje (REQ-SW-162
 test('razlozi: prazna mjesta, nova grana i nova vrsta kompanije, svaki sa svojim ekranom (REQ-SW-1667)', () => {
   const context = { values: [1], goodAmount: 0, developmentMoney: 100, schoolingPays: true };
   const warning = resolveWarning({
-    ...context, emptyPlaces: 7, waiting: 2, missingBranches: ['Računarstvo'], missingCompanyTypes: ['Projektni biro']
+    ...context, emptyPlaces: 2, waiting: 2, missingBranches: ['Računarstvo'], missingCompanyTypes: ['Projektni biro']
   });
   assert.deepEqual(warning.reasons.map(({ key, target }) => [key, target]), [
-    ['empty_places', 'schooling'], ['branch', 'science'], ['company_type', 'industry']
+    ['branch', 'science'], ['company_type', 'industry'], ['schooling', 'schooling']
   ]);
-  assert.ok(warning.reasons[0].text.includes('(7)'));
+  const empty = resolveWarning({
+    ...context, emptyPlaces: 7, waiting: 2, missingBranches: ['Računarstvo'], missingCompanyTypes: ['Projektni biro']
+  });
+  assert.deepEqual(empty.reasons.map(({ key }) => key), ['empty_places'], 'prazna mjesta traze skolovanje, ne nova mjesta');
+  assert.ok(empty.reasons[0].text.includes('(7)'));
   assert.equal(isNewWarning(warning, warning), false);
   assert.deepEqual(resolveWarning({ ...context, schoolingPays: false }).reasons.map(({ key }) => key), ['engineers']);
 });

@@ -44,6 +44,12 @@ async function loadDevelopmentMoney(stateId, forecast) {
   return DEVELOPMENT_POTS.reduce((sum, key) => sum + Math.max(0, inflow[key] - resolved.plan.mandatory[key]), 0) * TURNS_PER_YEAR;
 }
 
+function resolveMissingBranches(centerCount, studied, companyCount) {
+  const useful = OPEN_TECHNOLOGY_BRANCHES.filter(({ key }) => key !== 'computing' || companyCount > 0);
+  if (!centerCount || centerCount >= useful.length) return [];
+  return useful.filter(({ key }) => !studied.has(key)).map(({ label }) => label);
+}
+
 // Čega u državi nema: prazna mjesta, grane bez istraživača i vrste kompanija koje država ne koristi.
 function resolveGaps(cities) {
   const open = cities.filter((city) => !city.isOccupied);
@@ -60,8 +66,9 @@ function resolveGaps(cities) {
   const techLevels = open[0]?.techLevels ?? {};
   return {
     emptyPlaces, waiting,
-    // Dok nema nijednog centra, ne fali grana nego centar, a njega nudi ministar.
-    missingBranches: centers.length ? OPEN_TECHNOLOGY_BRANCHES.filter(({ key }) => !studied.has(key)).map(({ label }) => label) : [],
+    // Grana fali samo kad za nju nema centra: uz dovoljno centara izbor grane je odluka, a bez ijednog fali centar,
+    // koji nudi ministar. Računarstvo bez razvojnih kompanija nema na šta djelovati.
+    missingBranches: resolveMissingBranches(centers.length, studied, companies.length),
     missingCompanyTypes: hasUniversity
       ? DEVELOPMENT_COMPANY_TYPES.filter((type) => !owned.has(type.key) && isDevelopmentCompanyTypeUnlocked(type, techLevels))
         .map(({ label }) => label) : []
