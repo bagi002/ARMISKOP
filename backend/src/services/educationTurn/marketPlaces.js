@@ -4,7 +4,6 @@ import { resolveFactoryEngineerSeats } from '../../../../shared/economy/index.js
 import { loadComputingFactors } from '../developmentCompany/computingFactors.js';
 import { loadSciencePlaces } from '../science/sciencePlaces.js';
 import { isCityOccupied } from '../../models/simulationCityOccupationModel.js';
-import { loadSciencePlaces } from '../science/sciencePlaces.js';
 import { listDevelopmentCompanies } from '../../repositories/developmentCompanyRepository.js';
 import { findSeatTransitionStart } from '../../repositories/engineerSeatTransitionRepository.js';
 import { findSimulationTurnNumber, listSimulationFactories } from '../../repositories/simulationCityRepository.js';
