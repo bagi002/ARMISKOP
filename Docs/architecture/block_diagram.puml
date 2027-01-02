@@ -5315,4 +5315,13 @@ RestrictionSvc910 --> Restriction908 : isConfederationPair (REQ-SW-1540)
 KinAlliance1540 --> RestrictionSvc910 : isto pravilo za savez
 Withdraw1541 --> Offers1541 : pokretanje servera, potez, prijem članice
 TreatyBlockUi1542 --> RestrictionSvc910 : diplomacyLimits.internalStateIds
+' REQ-SW-1570..1578: mjerač ekonomije (#1178)
+component "Mjerač ekonomije\n(tools/mjerac-ekonomije: mjeri, partija, snimak, izvještaj)" as Meter1570
+component "Workflow Mjerač ekonomije\n(.github/workflows/mjerac.yml, samo ručno)" as MeterCi1578
+component "Servisi igre iz izabranog stanja koda\n(backend/src, shared)" as MeterCore1577
+database "privremena partija.sqlite i stanje.json" as MeterDb1571
+MeterCi1578 --> Meter1570 : grana, potezi, sjemena; artefakt
+Meter1570 --> MeterCore1577 : potez i čitanje ponuda, bez servera
+Meter1570 --> MeterDb1571 : nikad backend/data
+MeterCore1577 --> MeterDb1571
 @enduml

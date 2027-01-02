@@ -21970,3 +21970,77 @@
     Issue #1168. Dopuna REQ-SW-1516 i REQ-SW-1550. Stavka „Za ovaj potez“ za konfederaciju koristi isti račun i iste iznose kao
     kartica kase: postoji samo kad fabrike ne pokrivaju ni konfederacija ni republike, a u opisu navodi šta plaća konfederacija,
     šta republike, koliko fali i koliko je radnih mjesta ugroženo.
+
+- id: REQ-SW-1570
+  name: "Mjerač ekonomije: partije bez servera"
+  status: In Review
+  refines: REQ-048
+  description: >
+    Issue #1178. `tools/mjerac-ekonomije/mjeri.mjs` odigra scenario Balkanika 1945 bez pokretanja servera, sa AI-jem u svim državama, istim
+    tokom poteza kao igra. Bitke se obračunavaju po predlogu igre. Partija koja stane čuva odigrane godine, a izvještaj navodi potez i razlog.
+
+- id: REQ-SW-1571
+  name: "Mjerač radi samo na svojoj bazi"
+  status: In Review
+  refines: REQ-048
+  description: >
+    Issue #1178. Svaka partija ima svoju bazu u izlaznom folderu (bez `--izlaz` u privremenom). Putanja u bilo kojem `backend/data`, i preko
+    prečice, se odbija prije otvaranja baze, kao i folder sa bazom koju mjerač nije napravio.
+
+- id: REQ-SW-1572
+  name: "Prihod po državi i izvoru i rast po periodima"
+  status: In Review
+  refines: REQ-048
+  description: >
+    Issue #1178. Po godini i državi (konfederacija sa članicama kao jedna) ispisuje prihod po izvoru i godišnji prihod (porez, fabrike,
+    kompanije i tehnologija, bez teritorije i prenosa među državama), rast po periodima i decenijama i prosjek svih sjemena.
+
+- id: REQ-SW-1573
+  name: "Jedno mjesto za nove izvore prihoda i vrste mjesta"
+  status: In Review
+  refines: REQ-048
+  description: >
+    Issue #1178. Izvori prihoda, vrste radnih mjesta inženjera, tabela tehnologije i ponude ministara zadaju se samo u `registar.mjs`.
+    Podaci kojih u igri još nema (centri, kompanije, tehnologija) ne prikazuju se ili piše da ih nema, a mjerenje radi bez greške.
+
+- id: REQ-SW-1574
+  name: "Vrijednost posljednjeg uloženog EUR"
+  status: In Review
+  refines: REQ-048
+  description: >
+    Issue #1178. Jednom godišnje ulaz ministara se čita istim upitima kao u potezu, ponude se računaju funkcijama iz
+    `shared/government/offers` (prosvjeta i industrija, mirnodopski popust), pa se koraci po vrijednosti po EUR troše do godišnjeg prihoda.
+    Ispisuje se vrijednost posljednjeg EUR po državi, prosjek i ponderisan prosjek i udio prihoda za koji postoji isplativo ulaganje.
+    Igra se pri tom ne mijenja i nema globalnih promjenljivih.
+
+- id: REQ-SW-1575
+  name: "Inženjeri, tehnologija i vojska"
+  status: In Review
+  refines: REQ-048
+  description: >
+    Issue #1178. Ispisuje inženjere po vrsti mjesta, slobodna mjesta (kad vrsta ima limit), inženjere bez posla, prosječan nivo, fabrike sa
+    i bez inženjera, nivo grana tehnologije i istraživače, vojne poene i godišnji trošak vojske po državi.
+
+- id: REQ-SW-1576
+  name: "Ponovljivost, nastavak i paralelna sjemena"
+  status: In Review
+  refines: REQ-048
+  description: >
+    Issue #1178. Isti kod, scenario i sjeme daju isti ishod. Isti folder nastavlja partiju do većeg broja poteza, a odbija drugo stanje koda
+    ili sjeme. Više sjemena ide paralelno. `--kratko` je provjera od 16 poteza sa jednim sjemenom, oko minut.
+
+- id: REQ-SW-1577
+  name: "Poređenje dva stanja koda"
+  status: In Review
+  refines: REQ-048
+  description: >
+    Issue #1178. `--kod` bira stanje koda (git worktree) koje se mjeri, a `--osnova` drugo stanje na istim sjemenima. `uporedi.mjs` poredi dva
+    sačuvana `sazetak.json` istog scenarija i sjemena i ispisuje razliku prihoda, rasta, posljednjeg EUR, inženjera i vojske.
+
+- id: REQ-SW-1578
+  name: "Mjerenje na GitHub Actions"
+  status: In Review
+  refines: REQ-048
+  description: >
+    Issue #1178. Workflow `Mjerač ekonomije` pokreće se samo ručno (`workflow_dispatch`: grana, osnova, potezi, sjemena), a izvještaj i JSON
+    čuva kao artefakt. Ne pokreće se na push ni na PR.
