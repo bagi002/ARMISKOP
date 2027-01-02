@@ -1,3 +1,4 @@
+import { placeKeyOf } from '../../../shared/education/workplace/workplaceModel.js';
 import {
   resolveEngineerProgress,
   preferenceLabel,
@@ -99,7 +100,9 @@ function attachFactoryEngineers(factories, engineerRows) {
 // context: { turnNumber, factoryById: Map, stateById: Map(id -> { name, color }), postByEngineerId?: Map(id -> post),
 //   nationalityById?: Map(id -> { name, color }), confederationOf?: Map(memberStateId -> confederationId) }.
 function presentEngineer(engineer, context) {
-  const factory = engineer.factoryId === null ? null : context.factoryById.get(engineer.factoryId) ?? null;
+  const factory = engineer.factoryId === null
+    ? context.workplaceByKey?.get(placeKeyOf(engineer)) ?? null
+    : context.factoryById.get(engineer.factoryId) ?? null;
   const state = (id) => context.stateById.get(id) ?? { name: 'Nepoznata država', color: null };
   const center = engineer.workplaceType === 'science' ? context.centerById?.get(Number(engineer.workplaceId)) ?? null : null;
   const governmentPost = context.postByEngineerId?.get(engineer.id) ?? null;

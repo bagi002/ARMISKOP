@@ -17,6 +17,7 @@ import { listNationalities } from '../../repositories/nationality/nationalityCat
 import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { parsePositiveInteger } from '../simulationEconomyValidation.js';
 import { notFoundError } from '../warErrors.js';
+import { loadDevelopmentWorkplaces } from '../developmentCompany/engineerWorkplaces.js';
 import { explainEngineerJob } from './engineerJobExplanation.js';
 import { listSimulationScienceCenters } from '../../repositories/science/scienceCenterRepository.js';
 
@@ -34,6 +35,7 @@ async function loadEngineerContext(simulationId) {
     turnNumber: await findSimulationTurnNumber(simulationId),
     factoryById: new Map(factories.map((factory) => [factory.id, factory])),
     centerById: new Map((await listSimulationScienceCenters(simulationId)).map((center) => [center.id, center])),
+    workplaceByKey: await loadDevelopmentWorkplaces(simulationId, cities),
     stateById: new Map(states.map((state) => [state.id, state])),
     postByEngineerId: new Map(posts.map((post) => [post.engineer.id, post.post])),
     governmentStateByEngineerId: new Map(posts.map((post) => [post.engineer.id, post.stateId])),
@@ -104,7 +106,7 @@ async function getSimulationEngineerRecord(simulationIdValue, engineerIdValue) {
       ...presented,
       contribution: resolveContribution(engineer, factory),
       jobExplanation: await explainEngineerJob(simulation.id, engineer, context),
-      projectedFinalLevel: projectEngineerFinalLevel(engineer.xp, presented.remainingTurns, factory?.level ?? presented.centerLevel)
+      projectedFinalLevel: projectEngineerFinalLevel(engineer.xp, presented.remainingTurns, presented.factoryLevel ?? presented.centerLevel)
     }
   };
 }

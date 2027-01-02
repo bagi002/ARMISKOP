@@ -89,6 +89,7 @@ async function buildStateRecord(simulation, state) {
         territoryIncome: incomeEntry.territoryIncome,
         taxIncome: incomeEntry.taxIncome,
         factoryIncome: incomeEntry.factoryIncome,
+        developmentIncome: incomeEntry.developmentIncome,
         diasporaIncome: incomeEntry.diasporaIncome,
         confederationIncome: incomeEntry.confederationIncome
       } : null,

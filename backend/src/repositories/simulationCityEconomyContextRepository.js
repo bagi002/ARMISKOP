@@ -8,6 +8,8 @@ import { loadMinistryFactoryInvestments } from './simulationMinistryDirectiveRep
 import { findSimulationTurnNumber } from './simulationCityRepository.js';
 import { loadExileJurisdictions } from './exile/exileJurisdictionRepository.js';
 import { cachedTurnLoad } from '../config/turnReadCache.js';
+import { findSeatTransitionStart } from './engineerSeatTransitionRepository.js';
+import { groupDevelopmentCompaniesByCity, listDevelopmentCompanies } from './developmentCompanyRepository.js';
 
 async function listExileStateIds(simulationId, map) {
   if (!map) return new Set();
@@ -39,6 +41,10 @@ async function readCityEconomyContext(simulationId, map, exileMap) {
     exilesByNationality: groupExilesByNationality(exileStateIds, nationalityByState),
     jurisdictionOf: (await loadExileJurisdictions(simulationId, exileMap)).jurisdictionOf,
     governmentBonuses: await loadSimulationGovernmentBonuses(simulationId),
+    developmentCompanies: groupDevelopmentCompaniesByCity(await listDevelopmentCompanies(simulationId)),
+    seatTransition: {
+      startTurn: await findSeatTransitionStart(simulationId), turnNumber: await findSimulationTurnNumber(simulationId)
+    },
     ministerInvestments: await loadMinistryFactoryInvestments(simulationId, (await findSimulationTurnNumber(simulationId)) - 1)
   };
 }
