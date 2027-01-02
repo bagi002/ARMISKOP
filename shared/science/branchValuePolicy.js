@@ -3,13 +3,19 @@ import {
   DEFAULT_TECHNOLOGY_BRANCH, OPEN_TECHNOLOGY_BRANCHES, TECHNOLOGY_DECAY_RATE, findTechnologyBranch,
   resolveCatchUpFactor, resolveTechnologyLevel, resolveTechnologyStep
 } from './technologyPolicy.js';
+import { resolveSavingFactor } from './technologyEffects.js';
 
 // Grana se mijenja tek kad je druga osjetno vrednija, da centri ne skaču iz poteza u potez.
 const BRANCH_SWITCH_MARGIN = 1.2;
 
-// EUR po potezu koje donosi jedan nivo grane; bases[grana] = prihod na koji grana djeluje, bez tehnologije.
-function resolveBranchLevelValue(branchKey, bases = {}) {
-  return (findTechnologyBranch(branchKey)?.perLevel ?? 0) * Math.max(0, Number(bases[branchKey]) || 0);
+// EUR po potezu koje donosi sljedeći nivo grane poslije `level`; bases[grana] = iznos na koji grana djeluje, bez
+// tehnologije. Grane koje štede (1 ÷ (1 + udio × nivo)) donose sa svakim nivoom manje.
+function resolveBranchLevelValue(branchKey, bases = {}, level = 0) {
+  const base = Math.max(0, Number(bases[branchKey]) || 0);
+  if (findTechnologyBranch(branchKey)?.saves) {
+    return base * (resolveSavingFactor(branchKey, level) - resolveSavingFactor(branchKey, level + 1));
+  }
+  return base * (findTechnologyBranch(branchKey)?.perLevel ?? 0);
 }
 
 // EUR po potezu za jedan poen istraživanja po potezu: stalni dotok od g poena drži g ÷ 1 % poena više,
@@ -17,7 +23,7 @@ function resolveBranchLevelValue(branchKey, bases = {}) {
 function resolvePointValue({ branch, points = 0, population, bestLevel = 0, bases }) {
   const level = resolveTechnologyLevel(points, population);
   const step = resolveTechnologyStep(level + 1, population);
-  return (resolveCatchUpFactor(level, bestLevel) * resolveBranchLevelValue(branch, bases)) / (step * TECHNOLOGY_DECAY_RATE);
+  return (resolveCatchUpFactor(level, bestLevel) * resolveBranchLevelValue(branch, bases, level)) / (step * TECHNOLOGY_DECAY_RATE);
 }
 
 // Grana za svaki centar, od najvećeg: ide tamo gdje njegovi poeni sada najviše vrijede. Poslije svakog centra

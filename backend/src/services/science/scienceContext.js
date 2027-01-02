@@ -1,12 +1,12 @@
 import {
   TECHNOLOGY_BRANCHES, resolveResearchPoints, resolveScienceCenterPlaces
 } from '../../../../shared/science/index.js';
-import { resolveCityIncome } from '../../../../shared/economy/employmentPolicy.js';
 import { isCityOccupied } from '../../models/simulationCityOccupationModel.js';
-import { listSimulationCities, listSimulationFactories } from '../../repositories/simulationCityRepository.js';
+import { listSimulationCities } from '../../repositories/simulationCityRepository.js';
 import { findSimulationMap } from '../../repositories/simulationMapRepository.js';
 import { listSimulationScienceCenters } from '../../repositories/science/scienceCenterRepository.js';
 import { loadTechnology, loadTechnologyEffects, loadTechnologyOwners } from '../../repositories/science/technologyRepository.js';
+import { loadOwnerBases } from './branchBasesService.js';
 import { listCenterResearchers } from './researcherAssignments.js';
 
 // Sve što treba potezu, ekranima i ponudama: centri sa istraživačima, tehnologija i stanovništvo po vlasniku.
@@ -26,15 +26,6 @@ function bestLevels(technology) {
   return Object.fromEntries(TECHNOLOGY_BRANCHES.map(({ key }) => [
     key, Math.max(0, ...[...technology.values()].map((branches) => branches[key]?.level ?? 0))
   ]));
-}
-
-// Prihod na koji grana djeluje, bez same tehnologije. Računarstvo dobija osnovu kad razvojne kompanije postoje (#1181).
-function branchBases(cities, factoriesByCity) {
-  const industry = cities.reduce((sum, city) => {
-    const factories = (factoriesByCity.get(city.id) ?? []).map((factory) => ({ ...factory, technologyFactor: 1 }));
-    return sum + resolveCityIncome(city.population, factories).factoryIncome;
-  }, 0);
-  return { industry, computing: 0 };
 }
 
 // Očekivani poeni centra: stvarni istraživači, a za prazan centar prosječni u svim mjestima.
@@ -69,15 +60,20 @@ async function loadScienceContext(simulationId, { engineers = null } = {}) {
     };
   });
   const technology = await loadTechnology(simulationId);
+  const bases = new Map();
   return {
     ownerOf, cities, map, centers, technology,
     population: populationByOwner(cities, ownerOf),
     bestLevels: bestLevels(technology),
-    async loadBases(ownerId) {
-      const factories = await listSimulationFactories(simulationId);
-      const byCity = new Map();
-      factories.forEach((factory) => byCity.set(factory.cityId, [...(byCity.get(factory.cityId) ?? []), factory]));
-      return branchBases(cities.filter((city) => ownerOf(city.stateId) === ownerId && !isCityOccupied(map, city)), byCity);
+    // Osnovice grana po vlasniku (REQ-SW-1699); jednom po kontekstu.
+    loadBases: (ownerId) => {
+      if (!bases.has(ownerId)) {
+        bases.set(ownerId, loadOwnerBases({
+          simulationId, ownerId, ownerOf, centers,
+          cities: cities.filter((city) => ownerOf(city.stateId) === ownerId && !isCityOccupied(map, city)), effects: effectsOf(ownerId)
+        }));
+      }
+      return bases.get(ownerId);
     }
   };
 }

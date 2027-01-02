@@ -1,11 +1,16 @@
 import {
   SCIENCE_CENTER_BUILD_COST, SCIENCE_CENTER_XP_POINT_COST, SCIENCE_EQUIPMENT_PER_RESEARCHER, TECHNOLOGY_BRANCHES,
-  resolveBranchLevelValue, resolveCatchUpFactor, resolveResearchPoints, resolveResearchersToKeep, resolveScienceCenterProgress,
+  resolveBranchLevelValue, resolveCatchUpFactor, resolveSavingFactor, resolveResearchPoints, resolveResearchersToKeep, resolveScienceCenterProgress,
   resolveScienceEquipmentCost, resolveTechnologyStep, resolveTechnologyThreshold, TECHNOLOGY_DECAY_RATE,
   TECHNOLOGY_PLATEAU_LEVEL, isNearPlateau
 } from '../../../../shared/science/index.js';
 import { isGovernmentLed } from './branchChoiceService.js';
 import { loadScienceContext } from './scienceContext.js';
+
+// Ministri koji prijavljuju vrijednost svoje grane (REQ-SW-1701).
+const MINISTRY_PROPOSERS = Object.freeze({
+  defense: 'ministar odbrane', infrastructure: 'ministar infrastrukture', interior: 'ministar unutrašnjih poslova'
+});
 
 // Podaci za stranicu grada i ekran Država → Nauka (REQ-SW-1620).
 function presentBranches(context, ownerId, bases) {
@@ -25,8 +30,12 @@ function presentBranches(context, ownerId, bases) {
       key: branch.key,
       label: branch.label,
       affects: branch.affects,
-      percentPerLevel: branch.perLevel * 100,
-      percent: branch.perLevel * level * 100,
+      // Grane koje štede prikazuju stvarno sniženje, i sadašnje i sljedećeg nivoa.
+      saves: Boolean(branch.saves),
+      percentPerLevel: branch.saves ? (1 - resolveSavingFactor(branch.key, level + 1) / resolveSavingFactor(branch.key, level)) * 100
+        : branch.perLevel * 100,
+      percent: branch.saves ? (1 - resolveSavingFactor(branch.key, level)) * 100 : branch.perLevel * level * 100,
+      proposedBy: MINISTRY_PROPOSERS[branch.ministry] ?? null,
       level,
       points,
       progressPercent: Math.max(0, Math.min(100, ((points - threshold) / step) * 100)),
@@ -40,7 +49,7 @@ function presentBranches(context, ownerId, bases) {
       catchUpPercent: Math.round((catchUp - 1) * 100),
       plateauLevel: TECHNOLOGY_PLATEAU_LEVEL,
       isNearPlateau: isNearPlateau(level),
-      levelValue: resolveBranchLevelValue(branch.key, bases),
+      levelValue: resolveBranchLevelValue(branch.key, bases, level),
       // Bez prihoda na koji djeluje grana ne donosi ništa.
       isIdle: !(bases[branch.key] > 0)
     };

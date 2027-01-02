@@ -6,7 +6,11 @@ const percent = (value) => `${formatRoundedNumber(value)} %`;
 
 function describeBranchEffect(branch) {
   if (branch.isIdle) return `Djeluje samo na ${branch.affects}; bez toga ne donosi ništa.`;
-  return `+${percent(branch.percent)} na ${branch.affects} (+${percent(branch.percentPerLevel)} po nivou, sljedeći nivo oko ${formatEur(branch.levelValue)} po potezu).`;
+  const worth = `sljedeći nivo vrijedi oko ${formatEur(branch.levelValue)} po potezu`
+    + (branch.proposedBy ? `, procjenjuje ${branch.proposedBy}` : '');
+  return branch.saves
+    ? `−${percent(branch.percent)} na ${branch.affects} (sljedeći nivo još −${percent(branch.percentPerLevel)}; ${worth}).`
+    : `+${percent(branch.percent)} na ${branch.affects} (+${percent(branch.percentPerLevel)} po nivou, ${worth}).`;
 }
 
 function describeKeepers(branch) {
