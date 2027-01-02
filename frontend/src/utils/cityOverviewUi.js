@@ -1,4 +1,5 @@
 import { formatEur, resolveFactoryTone } from './cityEconomyUi.js';
+import { countLabel } from '../../../shared/turnTasks/turnTaskPolicy.js';
 import { describeGraduateRate } from './educationUi.js';
 import { NEW_ITEM } from '../hooks/useCityPageSelection.js';
 
@@ -25,6 +26,7 @@ function buildUniversityOutcome(universities) {
   };
 }
 
+const describeFactoryCount = (count) => countLabel(count, ['fabrika', 'fabrike', 'fabrika']);
 const openFactory = (factory) => ({ tab: 'economy', params: { factory: factory.id }, label: 'Otvori fabriku' });
 
 function buildCityProblems(city, universities) {
@@ -34,12 +36,12 @@ function buildCityProblems(city, universities) {
   dropping.forEach((factory) => problems.push({ key: `drop-${factory.id}`, title: factory.name, text: 'Pada nivo sljedećeg poteza', action: openFactory(factory) }));
   const near = factories.filter((factory) => !factory.dropsNextTurn && resolveFactoryTone(factory) !== 'good');
   if (near.length > 0) {
-    problems.push({ key: 'near', title: near.length === 1 ? near[0].name : `${near.length} fabrika`, text: 'Blizu pada nivoa', action: openFactory(near[0]) });
+    problems.push({ key: 'near', title: near.length === 1 ? near[0].name : describeFactoryCount(near.length), text: 'Blizu pada nivoa', action: openFactory(near[0]) });
   }
   const understaffed = factories.filter((factory) => Number(factory.workers) < Number(factory.capacity));
   if (understaffed.length > 0) {
     problems.push({
-      key: 'staff', title: understaffed.length === 1 ? understaffed[0].name : `${understaffed.length} fabrika`,
+      key: 'staff', title: understaffed.length === 1 ? understaffed[0].name : describeFactoryCount(understaffed.length),
       text: 'Fale radnici, pa profit nije pun', action: openFactory(understaffed[0])
     });
   }

@@ -22002,7 +22002,8 @@
     stavke; tada je u traci i zbir. Bez stavki se odmah vidi gradnja, a pri gradnji uz jednu stavku postoji povratak na nju.
     Filter po vrsti vidi se tek kad su u spisku bar dvije vrste, pa razvojne kompanije (#1181) i naučni centri (#1180) ulaze u iste
     kartice. Nema praznih mjesta ni oznake „uskoro“. Detalj fabrike i univerziteta ima isti oblik: ime i status, jedno
-    ulaganje sa ishodom (REQ-SW-1453), stanje, inženjeri, a objašnjenja pravila na zahtjev ispod. Svaki podatak stoji jednom.
+    ulaganje sa ishodom (REQ-SW-1453), stanje, inženjeri, a ispod njih, u desnoj koloni, objašnjenja pravila na zahtjev (#1194).
+    Svaki podatak stoji jednom.
     Inženjeri se samo prikazuju; ograničenje broja mjesta se ne uvodi. Na 1920 × 1080 ulaganje i ishod vide se bez pomjeranja.
 
 - id: REQ-SW-1582
@@ -22012,8 +22013,8 @@
   description: >
     Issue #1187. Pregled ima tri ploče. „Grad donosi“: prihod po potezu sa porezom, fabrikama i vladama u egzilu, diplomci i
     održavanje univerziteta. „Traži pažnju“ (fabrika pada ili je blizu pada, fabrikama fale radnici, nema slobodnih radnih
-    mjesta, univerzitet zatvoren) i „Šta možeš sada“ (upravljanje i gradnja sa cijenom, infrastruktura, udio rođenih), uz
-    najviše jednu glavnu radnju. „Stanovništvo“: broj stanovnika i radna mjesta, sa vezom na karticu Stanovništvo.
+    mjesta, univerzitet zatvoren), sa brojem fabrika u pravilnom obliku, i „Šta možeš sada“ (upravljanje i gradnja sa cijenom,
+    infrastruktura, udio rođenih), uz najviše jednu glavnu radnju. „Stanovništvo“: broj stanovnika i radna mjesta, sa vezom na karticu Stanovništvo.
 
 - id: REQ-SW-1583
   name: Kartica Stanovništvo grada
