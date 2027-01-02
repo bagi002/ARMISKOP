@@ -79,7 +79,7 @@ function CityRecord({ simulationId, cityId }) {
   const payerId = asConfederation ? record.confederationPayer.id : city.stateId;
   const fundOf = (action) => resolveSpendFund({ pots: record.stateBudgetPots, action, total: record.stateBudget, simulationId, payerId });
   const universities = record.universities ?? [];
-  const tabs = toGameTabs(buildCityTabs(city, universities));
+  const tabs = toGameTabs(buildCityTabs(city, universities, record.science?.centers));
   const navigation = <GameTabs tabs={tabs} groupId={groupId} activeKey={selection.tab} onChange={selection.selectTab} label="Sekcije grada" />;
 
   return (
@@ -145,6 +145,10 @@ function CityRecord({ simulationId, cityId }) {
               onBuild={actions.buildUniversity}
               onInvest={actions.investInUniversity}
               onUpdate={actions.updateUniversity}
+              science={record.science}
+              onBuildCenter={actions.buildScienceCenter}
+              onInvestCenter={actions.investInScienceCenter}
+              onBranch={actions.setScienceCenterBranch}
               stateId={city.stateId}
               focusLock={resolveUniversityFocusLock(loadedRecord?.confederationPayer?.universityControl ?? null, asConfederation, loadedRecord?.confederationPayer?.universityGuidance ?? null)}
               managedByConfederation={asConfederation}

@@ -35,7 +35,7 @@ function RecentGraduates({ simulationId, graduates }) {
 
 // Detalj univerziteta na kartici "Nauka" stranice grada, istog oblika kao detalj fabrike (REQ-SW-1581).
 // managedByConfederation: grad članice otvoren kao grad konfederacije koju igrač vodi (REQ-SW-1322).
-function UniversityCard({ simulationId, university, otherNames, costs, fund, busyAction, onInvest, onUpdate, stateId, focusLocked = false, guidance = null, guidanceReference = null, managedByConfederation = false }) {
+function UniversityCard({ simulationId, university, otherNames, costs, fund, busyAction, onInvest, onUpdate, stateId, focusLocked = false, guidance = null, guidanceReference = null, managedByConfederation = false, centerBuild = null }) {
   const { ownsState } = useMultiplayer();
   const [focusKind, setFocusKind] = useState('skills');
   const canEdit = managedByConfederation || (ownsState ? ownsState(Number(stateId ?? university.stateId)) : true);
@@ -89,6 +89,7 @@ function UniversityCard({ simulationId, university, otherNames, costs, fund, bus
               onSave={(professionWeights) => onUpdate(university.id, { professionWeights }, 'Struke univerziteta su sačuvane.')}
             />
           )}
+          {centerBuild}
         </>
       )}
       state={(

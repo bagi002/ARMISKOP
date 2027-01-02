@@ -29,8 +29,14 @@ async function loadOfferCities(context, stateId) {
   const infrastructure = await buildMinistryInput('infrastructure', context, stateId);
   const education = await buildMinistryInput('education', context, stateId);
   const costFactors = new Map(infrastructure.cities.map((city) => [city.id, city.costFactor]));
-  const universities = new Map(education.cities.map((city) => [city.id, city.universities]));
-  return industry.cities.map((city) => ({ ...city, costFactor: costFactors.get(city.id) ?? 1, universities: universities.get(city.id) ?? [] }));
+  const schooling = new Map(education.cities.map((city) => [city.id, city]));
+  return industry.cities.map((city) => ({
+    ...city,
+    costFactor: costFactors.get(city.id) ?? 1,
+    universities: schooling.get(city.id)?.universities ?? [],
+    centers: schooling.get(city.id)?.centers ?? [],
+    science: schooling.get(city.id)?.science ?? null
+  }));
 }
 
 // Mjere na kojima se provjerava obećanje (REQ-SW-1527).

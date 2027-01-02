@@ -20,7 +20,7 @@ const describeIncome = (company) => (company.filledSeats === 0
 
 // Koliko bi postojeći inženjeri donijeli na novom nivou; bez inženjera ulaganje samo otvara mjesta.
 function resolveIncomeAtLevel(company, level) {
-  return resolveDevelopmentCompanyIncome({ ...company, level });
+  return resolveDevelopmentCompanyIncome({ ...company, level }, company.computing ?? 1);
 }
 
 const professionName = (key) => professionLabel(key)?.toLowerCase() ?? key;

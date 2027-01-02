@@ -1,13 +1,13 @@
 import { placeKeyOf } from '../../../../shared/education/workplace/workplaceModel.js';
 import { resolveFactoryEngineerSeats } from '../../../../shared/economy/index.js';
-import { resolveComputingIncomeMultiplier } from '../../models/developmentComputingModel.js';
 import { listDiplomats } from '../../repositories/embassy/embassyRepository.js';
 import { findSeatTransitionStart } from '../../repositories/engineerSeatTransitionRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 import { listSimulationEngineers } from '../../repositories/simulationEngineerRepository.js';
 import { listSimulationGovernmentPosts } from '../../repositories/simulationGovernmentRepository.js';
 import { listSimulationUniversities } from '../../repositories/simulationUniversityRepository.js';
-import { loadTechnologyLevels } from './technologyLevels.js';
+import { loadTechnologyLevels } from '../science/technologyChanges.js';
+import { loadComputingFactors } from './computingFactors.js';
 
 // Inženjeri koji čekaju posao (REQ-SW-1639): bez mjesta i oni preko limita fabrike. Nezaposleni države idu uz njen
 // glavni (ili prvi) otvoreni grad, a višak uz grad svoje fabrike.
@@ -41,11 +41,12 @@ async function loadWaitingByCity(simulationId, presentedCities) {
 async function withDevelopmentInput(simulationId, presentedCities, cities) {
   const waiting = await loadWaitingByCity(simulationId, presentedCities);
   const universityCities = new Set((await listSimulationUniversities(simulationId)).map((university) => university.cityId));
+  const computing = await loadComputingFactors(simulationId);
   const presentedById = new Map(presentedCities.map((city) => [city.id, city]));
   return Promise.all(cities.map(async (city) => ({
     ...city,
     hasUniversity: universityCities.has(city.id),
-    computing: resolveComputingIncomeMultiplier(city.stateId),
+    computing: computing.get(Number(city.stateId)) ?? 1,
     techLevels: await loadTechnologyLevels(simulationId, city.stateId),
     developmentCompanies: (presentedById.get(city.id)?.developmentCompanies ?? []).map(({ id, name, typeKey, level, xp, engineers }) => (
       { id, name, typeKey, level, xp, engineers }

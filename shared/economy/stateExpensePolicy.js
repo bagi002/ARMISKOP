@@ -14,6 +14,8 @@ const STATE_EXPENSE_CATEGORIES = Object.freeze([
   { key: 'development_company_investment', label: 'Razvojne kompanije (gradnja i ulaganja)', group: 'development' },
   { key: 'university_investment', label: 'Univerziteti (izgradnja i ulaganja)', group: 'development' },
   { key: 'university_upkeep', label: 'Održavanje univerziteta', group: 'development' },
+  { key: 'science_center_investment', label: 'Naučni centri (izgradnja i ulaganja)', group: 'development' },
+  { key: 'science_equipment', label: 'Oprema istraživača', group: 'development' },
   { key: 'un_tax', label: 'UN taksa', group: 'un' },
   { key: 'un_fine', label: 'UN kazne', group: 'un' },
   { key: 'un_contribution', label: 'Dobrovoljne uplate UN', group: 'un' },

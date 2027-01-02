@@ -9403,6 +9403,19 @@ end
 Market1590 -> Board1590 : seljenje po istoj privlačnosti
 Market1590 --> Turn1590 : iskustvo po nivou mjesta
 Turn1590 -> Db1590 : mjesto, razlog, XP
+newpage REQ-SW-1610..1626: istraživanje u potezu (#1180)
+participant "executeSimulationNextTurn" as Turn1618
+participant "Ministri (mandat)" as Minister1622
+participant "scienceTurnService" as Science1618
+database "Centri i tehnologija" as Db1613
+Turn1618 -> Turn1618 : prihod fabrika × (1 + 4 % × industrija)
+Turn1618 -> Minister1622 : gradnja, nivo i čuvanje centara
+Minister1622 -> Db1613 : centar
+Turn1618 -> Science1618 : inženjeri sa početka poteza
+Science1618 -> Db1613 : premijer bira grane
+Science1618 -> Science1618 : oprema 300 EUR po istraživaču
+Science1618 -> Db1613 : zastarijevanje 1 %, poeni, sustizanje, pad XP-a centra
+Turn1618 -> Turn1618 : izvještaj: nov i izgubljen nivo
 
 == Razvojne kompanije (REQ-SW-1634..1639, #1181) ==
 participant "Potez" as Turn1634

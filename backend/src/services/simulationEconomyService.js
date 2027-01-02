@@ -24,6 +24,7 @@ import { notFoundError } from './warErrors.js';
 import { buildCityEducation } from './education/universityReadService.js';
 import { parsePositiveInteger } from './simulationEconomyValidation.js';
 import { loadPotBalances } from '../repositories/simulationStateBudgetPotRepository.js';
+import { buildCityScience } from './science/scienceReadService.js';
 import { loadConfederationPayer } from './confederationInvestmentPayer.js';
 import { buildDevelopmentCompanyOptions } from './developmentCompany/developmentCompanyOptions.js';
 import { withConfederationFilterStates } from '../repositories/simulationConfederationFilterRepository.js';
@@ -157,7 +158,8 @@ async function buildCityRecord(simulation, cityId) {
     costs: presentCityCosts(presented, factories.length),
     developmentCompanyOptions: await buildDevelopmentCompanyOptions(simulation.id, city, presented),
     suggestedFactoryName: pickDefaultFactoryName(city.name, factories.length, await listSimulationFactoryNames(simulation.id)),
-    ...(await buildCityEducation(city, presented.isOccupied))
+    ...(await buildCityEducation(city, presented.isOccupied)),
+    science: await buildCityScience(simulation.id, city)
   };
 }
 

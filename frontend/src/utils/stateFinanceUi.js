@@ -10,6 +10,8 @@ const EXPENSE_COLORS = Object.freeze({
   university_investment: '#76a5af',
   development_company_investment: '#8e7cc3',
   university_upkeep: '#a4c2f4',
+  science_center_investment: '#674ea7',
+  science_equipment: '#d5a6bd',
   un_tax: '#3d85c6',
   un_fine: '#9900ff',
   un_contribution: '#8e7cc3',

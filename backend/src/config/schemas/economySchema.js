@@ -1,5 +1,6 @@
 import { ensureDevelopmentCompanySchema } from './developmentCompanySchema.js';
 import { ensureEducationSchema } from './educationSchema.js';
+import { ensureScienceSchema } from './scienceSchema.js';
 import { ensureNationalitySchema } from './nationalitySchema.js';
 
 async function ensureStateCitySeedColumn(run, all) {
@@ -115,6 +116,7 @@ async function ensureEconomySchema(run, all) {
   await ensureNationalitySchema(run, all);
   await ensureEducationSchema(run, all);
   await ensureDevelopmentCompanySchema(run, all);
+  await ensureScienceSchema(run);
 }
 
 export { ensureEconomySchema };

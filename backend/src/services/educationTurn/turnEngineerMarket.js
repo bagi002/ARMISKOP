@@ -16,7 +16,11 @@ function note(engineer, turnNumber, type, text) {
 }
 
 const PLACE_KINDS = Object.freeze({ factory: 'fabrika', development: 'razvojna kompanija' });
-const describePlace = (place) => (place ? `${PLACE_KINDS[place.type] ?? place.type} ${place.name}` : 'mjesto koje je zatvoreno');
+// Ime naučnog centra već kaže šta je.
+const describePlace = (place) => {
+  if (!place) return 'mjesto koje je zatvoreno';
+  return PLACE_KINDS[place.type] ? `${PLACE_KINDS[place.type]} ${place.name}` : place.name;
+};
 
 function hire(engineer, place, turnNumber) {
   assignPlace(engineer, place);
