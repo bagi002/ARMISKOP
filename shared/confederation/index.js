@@ -45,3 +45,5 @@ export * from './budgetUptakePolicy.js';
 export * from './budgetRecommendation.js';
 export * from './secessionPreparationPolicy.js';
 export * from './territorialDefenseGrant.js';
+export { isArmyLimitBlocking, resolveLimitStrength, resolvePreparationArmyNeed } from './memberArmyCapPolicy.js';
+export { buildArmyLimitRequest, countMissingRights, resolveDemandAggressiveness } from './rightsDemandRequest.js';

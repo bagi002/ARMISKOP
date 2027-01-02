@@ -20,6 +20,8 @@ const VALUE_RATES = Object.freeze({
   creditWorth: 1.5,
   // Prvi EUR rezerve vrijedi dvostruko: bez ikakve rezerve svaki loš potez znači neplaćene obaveze i hitne rezove.
   firstReserve: 2,
+  // Doprinos konfederaciji je procenat prihoda: kad prihod padne, padne i on, pa za njega treba manja rezerva (#1213).
+  contributionReserveWeight: 0.25,
   // Koliko godina obaveza država realno može morati platiti iz rezerve prije nego što stigne promijeniti budžet.
   reserveYears: 0.5
 });

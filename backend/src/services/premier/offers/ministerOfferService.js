@@ -10,10 +10,12 @@ import {
   EMPTY_OFFER, VALUE_RATES, assessThreats, planDefenseOffer, planEducationOffer, planForeignOffer, planIndustryOffer, planInfrastructureOffer, resolveDiscount, skipSpent
 } from '../../../../../shared/government/offers/index.js';
 import { ARMY_UPKEEP_RATE_PER_TURN } from '../../../../../shared/weapons/armyReadinessPolicy.js';
+import { resolvePreparationArmyNeed } from '../../../../../shared/confederation/index.js';
 import { findMemberRules } from '../../../repositories/confederation/confederationRulesRepository.js';
 import { loadMandateOptionState } from '../../../repositories/government/mandateRepository.js';
 import { loadLastAppliedBudgetCycle } from '../../../repositories/premier/budgetCycleRepository.js';
 import { loadStateGoalBias } from '../../government/nationalGoalBiasService.js';
+import { loadPreparationArmy } from '../../confederation/secessionArmyService.js';
 import { buildMinistryInput } from '../../government/ministryPlannerInput.js';
 import { loadGoalExileNames } from './goalExileService.js';
 
@@ -69,7 +71,7 @@ function resolvePointPrice(armyUpkeep, points) {
   return armyUpkeep > 0 && points > 0 ? Math.max(1, armyUpkeep / ARMY_UPKEEP_RATE_PER_TURN / points) : VALUE_RATES.armyPointPrice;
 }
 
-async function planMilitaryOffer({ world, env, income, cycleTurns, budget, pointPrice, keepCostPerPoint }) {
+async function planMilitaryOffer({ world, env, income, cycleTurns, budget, pointPrice, keepCostPerPoint, maxStrength }) {
   const rules = await findMemberRules(world.simulationId, world.stateId);
   const bias = await loadStateGoalBias(world.simulationId, world.stateId);
   const armament = bias?.reclaimArmament ?? null;
@@ -78,7 +80,7 @@ async function planMilitaryOffer({ world, env, income, cycleTurns, budget, point
   const factor = (bias?.militaryDesireFactor?.() ?? 1) * (armament?.budgetFactor ?? 1);
   return planDefenseOffer({
     env: { ...env, rivals }, income, cycleTurns, budget, goalFactor: factor,
-    pricePerPoint: pointPrice, keepCostPerPoint, allowed: rules?.armyAllowed !== false
+    pricePerPoint: pointPrice, keepCostPerPoint, maxStrength, allowed: rules?.armyAllowed !== false
   });
 }
 
@@ -100,8 +102,11 @@ async function loadMinisterOffers({ world, env, context, expectedIncome, cycleTu
   const { risk } = assessThreats(env.neighbors, env.own + env.allied);
   const common = { cities, discount: resolveDiscount(risk), cycleTurns, budget };
   const pointPrice = resolvePointPrice(armyUpkeep, env.own);
+  // Republika koja se priprema za izlazak ulaže u vojsku, ali najviše do limita KF (REQ-SW-1807, REQ-SW-1808).
+  const preparation = world.enemies.size ? null : await loadPreparationArmy(world.simulationId, world.stateId);
+  const maxStrength = preparation?.limitStrength ?? null;
   const defense = await planMilitaryOffer({
-    world, env, income, cycleTurns, budget, pointPrice,
+    world, env, income, cycleTurns, budget, pointPrice, maxStrength,
     keepCostPerPoint: env.own > 0 ? (armyUpkeep + salaries) / env.own : 0
   });
   const laborTight = isLaborTight(labor, DEFAULT_LABOR_TIGHT_PERCENT);
@@ -128,6 +133,14 @@ async function loadMinisterOffers({ world, env, context, expectedIncome, cycleTu
         priorities[key] = resolveFirstUniversityPriority({ cities, directive: option.params, spare: Math.max(0, balances[key] - running) });
       }
     }
+  }
+  if (preparation) {
+    const need = resolvePreparationArmyNeed({
+      level: preparation.level, share: VALUE_RATES.firstArmyShare, incomeCycle: income * cycleTurns,
+      unspent: Math.max(0, balances[STATE_BUDGET.MILITARY]) - Math.max(0, mandatoryNext[STATE_BUDGET.MILITARY]) * cycleTurns,
+      room: maxStrength === null ? Infinity : Math.max(0, maxStrength - env.own) * pointPrice
+    });
+    if (need >= 1) priorities[STATE_BUDGET.MILITARY] = { need, label: 'priprema za nezavisnost' };
   }
   return {
     offers, goal: defense.goal, keptStrength: defense.keptStrength, pointPrice, kept, priorities, measures: measureState(cities, env), laborTight, unemploymentPercent: labor.unemploymentPercent

@@ -18,10 +18,12 @@ function pickRival(rivals) {
 function resolveRivalGoal({ rivals, own, allied, income, pricePerPoint, factor = 1 }) {
   const rival = pickRival(rivals);
   if (!rival || !(income > 0)) return null;
-  const missing = Math.max(0, rival.strength * (1 + OVERTAKE_MARGIN) - own - allied) * pricePerPoint;
+  // Suparnik može biti i dio onih koje inače brojimo kao saveznike: konfederacija kad se republika priprema (REQ-SW-1806).
+  const excluded = rival.excludedAllied ?? 0;
+  const missing = Math.max(0, rival.strength * (1 + OVERTAKE_MARGIN) - own - (allied - excluded)) * pricePerPoint;
   const ease = income / (income + missing);
   return {
-    id: rival.id, name: rival.name, strength: rival.strength, rivalry: rival.rivalry, ease,
+    id: rival.id, name: rival.name, strength: rival.strength, rivalry: rival.rivalry, ease, excluded,
     target: rival.strength * (1 + OVERTAKE_MARGIN * ease),
     worth: VALUE_RATES.rivalGoalWorth * rival.rivalry * income * factor
   };
@@ -29,7 +31,7 @@ function resolveRivalGoal({ rivals, own, allied, income, pricePerPoint, factor =
 
 // Snaga saveznika se broji, pa država sa saveznicima manje ulaže u cilj.
 function goalValue(goal, strength) {
-  return goal ? goal.worth / (1 + Math.exp(-GOAL_SHARPNESS * (strength / goal.target - 1))) : 0;
+  return goal ? goal.worth / (1 + Math.exp(-GOAL_SHARPNESS * ((strength - goal.excluded) / goal.target - 1))) : 0;
 }
 
 // Koliko sopstvene vojske vrijedi održavati (REQ-SW-1532): manja vojska štedi održavanje i plate, a nosi veću opasnost i
@@ -55,7 +57,8 @@ function resolveKeptStrength({ env, goal, income, cycleTurns, pricePerPoint, kee
 }
 
 // env: { neighbors, own, allied, rivals }; income po potezu; budget: sav novac ciklusa.
-function planDefenseOffer({ env, income, cycleTurns, budget, pricePerPoint = VALUE_RATES.armyPointPrice, keepCostPerPoint = 0, goalFactor = 1, allowed = true }) {
+// maxStrength: najveća sopstvena snaga koju limit konfederacije dozvoljava (REQ-SW-1808).
+function planDefenseOffer({ env, income, cycleTurns, budget, pricePerPoint = VALUE_RATES.armyPointPrice, keepCostPerPoint = 0, goalFactor = 1, allowed = true, maxStrength = null }) {
   if (!allowed) return { offer: EMPTY_OFFER, goal: null, keptStrength: () => env.own };
   const base = env.own + env.allied;
   const goal = resolveRivalGoal({ ...env, income: income * cycleTurns, pricePerPoint, factor: goalFactor });
@@ -67,7 +70,8 @@ function planDefenseOffer({ env, income, cycleTurns, budget, pricePerPoint = VAL
     return (loss - expectedLoss(env.neighbors, own, income) + goalValue(goal, own) - goalValue(goal, base)) * lasting;
   };
   const what = goal && goal.rivalry > 0.5 ? `snaga prema državi ${goal.name}` : 'odvraćanje napada';
-  const offer = offerFromFunction(valueOf, budget, { what: () => what });
+  const spendable = maxStrength === null ? budget : Math.min(budget, Math.max(0, maxStrength - env.own) * pricePerPoint);
+  const offer = offerFromFunction(valueOf, spendable, { what: () => what });
   // Obećanje odbrane je kupljena snaga u vojnim poenima (REQ-SW-1527).
   return {
     offer: { ...offer, steps: offer.steps.map((step) => ({ ...step, gain: step.cost / pricePerPoint })) }, goal,
