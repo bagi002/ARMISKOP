@@ -21117,7 +21117,7 @@
   description: >
     Issue #1089. Dopuna REQ-SW-724. Testovi stoje u `backend/test/unit` (pravila bez baze i ekrana), `integration` (servisi,
     API i potez nad SQLite bazom) i `qa` (iscrtani ekrani, tokovi igrača, stilovi i tekst). Statička analiza obara test koji
-    stoji na pogrešnom nivou. PR u dev i main i svaka spojena izmjena pokreću workflow `CI`: plan, statičku analizu, testove
+    stoji na pogrešnom nivou i dva testa sa istim imenom fajla, jer dokumentacija od imena pravi oznaku. PR u dev i main i svaka spojena izmjena pokreću workflow `CI`: plan, statičku analizu, testove
     po nivoima, build i probu pokretanja izgrađene igre u pregledaču. Plan gradi graf od uvoza, pročitanih fajlova i pregledanih
     foldera i bira samo testove do kojih izmjena stiže. Obrisan fajl pogađa sve koji na njega još pokazuju. Izmjena u `ci/`,
     `.github/` ili u `package.json`/`package-lock.json` pokreće sve. Statička analiza gleda izmijenjene fajlove i one koji ih
