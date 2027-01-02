@@ -10,7 +10,7 @@ import { createNationStages } from './nationGrowthPolicy.js';
 
 // Planer ministra infrastrukture (REQ-SW-313). cities: [{ id, name, population, infrastructure, isOccupied,
 // ownSharePercent, costFactor }]. Cena poena kao rucno ulaganje: 0.1 * max(P, 1000) * (1 + L/100) * popust vlade.
-const KEEP = 1 - INFRASTRUCTURE_DECAY_RATE;
+const keepOf = (city) => 1 - INFRASTRUCTURE_DECAY_RATE * (city.infrastructureDecayFactor ?? 1);
 const BIRTH_STEP = 2;
 const MAX_BIRTH_STEPS = 400;
 const MIN_POINTS = 0.01;
@@ -48,7 +48,7 @@ function createPlan(cities, directive, available) {
 function runKeepLevel(plan, goal, directive) {
   [...plan.cities].sort(priorityFirst(directive, (l, r) => r.population - l.population)).forEach((city) => {
     if (plan.remaining <= 0) return;
-    plan.invest(city, resolveKeepPoints(city.infrastructure), goal.key, `Infrastruktura ne pada sa ${city.infrastructure.toFixed(1)}`);
+    plan.invest(city, resolveKeepPoints(city.infrastructure, city.infrastructureDecayFactor), goal.key, `Infrastruktura ne pada sa ${city.infrastructure.toFixed(1)}`);
   });
 }
 
@@ -69,28 +69,28 @@ const RAISE_FLOOR_LEVEL = 20;
 
 function runRaiseLow(plan, goal, directive) {
   const target = goal.threshold;
-  const below = plan.cities.filter((city) => city.infrastructure * KEEP < target);
+  const below = plan.cities.filter((city) => city.infrastructure * keepOf(city) < target);
   if (below.length === 0) plan.skip(goal.key, `Nijedan grad nema infrastrukturu ispod ${target}.`);
   // Redoslijed: vrijednost za rodjene po evru x zaostatak do cilja (REQ-SW-718), umjesto samo "najslabiji prvi".
   const score = (city) => birthValuePerEuro(city, RAISE_FLOOR_LEVEL) * (1 + (target - city.infrastructure) / Math.max(1, target));
   [...below].sort(priorityFirst(directive, (l, r) => score(r) - score(l))).forEach((city) => {
     if (plan.remaining <= 0) return;
-    plan.invest(city, target / KEEP - city.infrastructure, goal.key, `Diže sa ${city.infrastructure.toFixed(1)} ka cilju ${target}`);
+    plan.invest(city, target / keepOf(city) - city.infrastructure, goal.key, `Diže sa ${city.infrastructure.toFixed(1)} ka cilju ${target}`);
   });
 }
 
 // Privlacnost za rodjene raste sa (L/100)^2 * sqrt(P): bira grad sa najvecim prirastom tezine po evru.
 function runBirths(plan, goal) {
-  const cap = goal.threshold / KEEP;
+  const capOf = (city) => goal.threshold / keepOf(city);
   const blocked = new Set();
   const before = plan.actions.length;
   const value = (city) => birthValuePerEuro(city);
   for (let step = 0; step < MAX_BIRTH_STEPS && plan.remaining > 0; step += 1) {
     const best = plan.cities
-      .filter((city) => !blocked.has(city.id) && city.infrastructure < cap - MIN_POINTS && city.population > 0)
+      .filter((city) => !blocked.has(city.id) && city.infrastructure < capOf(city) - MIN_POINTS && city.population > 0)
       .sort((left, right) => value(right) - value(left))[0];
     if (!best) break;
-    if (plan.invest(best, Math.min(BIRTH_STEP, cap - best.infrastructure), goal.key, 'Najviše rođenih po uloženom evru') <= 0) blocked.add(best.id);
+    if (plan.invest(best, Math.min(BIRTH_STEP, capOf(best) - best.infrastructure), goal.key, 'Najviše rođenih po uloženom evru') <= 0) blocked.add(best.id);
   }
   if (plan.actions.length > before || plan.remaining <= 0) return;
   plan.skip(goal.key, blocked.size > 0

@@ -5401,6 +5401,20 @@ BranchBases1699 --> ScienceDb1613
 ScienceTurn1618 --> BranchBases1699
 ScienceSvc1619 --> BranchBases1699
 BranchTool1702 --> BranchBases1699
+' REQ-SW-1720..1727: vrste razvojnih kompanija i posebne koristi (#1186)
+component "Katalog i posebne koristi\n(developmentCompanyCatalog, developmentPerkPolicy)" as Perks1721
+component "Koristi grada\n(developmentCityPerkModel)" as CityPerks1721
+component "Koristi države\n(developmentStatePerks)" as StatePerks1724
+component "Vrijednost koristi za ministra\n(developmentPerkValue)" as PerkValue1727
+component "Prikaz vrsta i koristi\n(CityDevelopment*, developmentPerkUi)" as PerkUi1726
+CityPerks1721 --> Perks1721
+StatePerks1724 --> Perks1721
+PerkValue1727 --> Perks1721
+PerkUi1726 --> Perks1721
+Turn1634 --> CityPerks1721 : smrtnost, infrastruktura, automatizacija
+Dev1635 --> Perks1721 : otvorene i zaključane vrste
+Minister1639 --> PerkValue1727
+Turn1634 --> StatePerks1724 : modernizacija i razvoj na tenderu
 ' REQ-SW-1660..1662: perkovi u centrima i kompanijama (#1182)
 component "Istraživanje centra\n(scienceContext, scienceTurnService)" as PerkScience1660
 component "Prihod razvojnih kompanija\n(developmentCompanyPolicy)" as PerkCompany1660

@@ -5,8 +5,10 @@ import {
   resolveDevelopmentCompanyIncome,
   resolveDevelopmentCompanyInvestmentCost,
   resolveDevelopmentCompanySeats,
-  resolveDevelopmentEngineerIncome
+  resolveDevelopmentEngineerIncome,
+  withResearchNetwork
 } from '../economy/index.js';
+import { limitPerkGain, resolveDevelopmentPerkGain } from './developmentPerkValue.js';
 import { FACTORY_XP_DECAY_RATE, resolveFactoryLevelThreshold } from '../economy/factoryPolicy.js';
 
 // Projekti ministra industrije za razvojne kompanije (REQ-SW-1639). Otvara se samo onoliko mjesta koliko inženjera
@@ -22,11 +24,11 @@ function trimPool(cities, pool) {
 }
 
 // Koliko bi donijeli najbolji kandidati za `seats` novih mjesta.
-function bestFill(pool, { typeKey, level, computing, seats }) {
+function bestFill(pool, { typeKey, level, computing, seats, networkShare = 0 }) {
   const scored = pool.map((engineer) => ({
     engineer,
     income: resolveDevelopmentEngineerIncome({
-      typeKey, companyLevel: level, engineerLevel: engineer.level, profession: engineer.profession, computing
+      typeKey, companyLevel: level, engineerLevel: engineer.level, profession: engineer.profession, computing, networkShare
     })
   })).sort((left, right) => right.income - left.income).slice(0, seats);
   return { engineers: scored.map((entry) => entry.engineer), income: scored.reduce((sum, entry) => sum + entry.income, 0) };
@@ -38,10 +40,13 @@ function levelUpOption(city, company, pool) {
   const level = company.level + 1;
   const xp = Math.max(1, Math.ceil(resolveFactoryLevelThreshold(level) / (1 - FACTORY_XP_DECAY_RATE * (city.decayFactor ?? 1)) ** 2 - company.xp));
   const seats = resolveDevelopmentCompanySeats(level) - Math.max(company.engineers.length, resolveDevelopmentCompanySeats(company.level));
-  const fill = bestFill(pool, { typeKey: company.typeKey, level, computing: city.computing, seats });
+  const fill = bestFill(pool, { typeKey: company.typeKey, level, computing: city.computing, seats, networkShare: company.networkShare });
   const raised = resolveDevelopmentCompanyIncome({ ...company, level }, city.computing)
     - resolveDevelopmentCompanyIncome(company, city.computing);
-  const gain = raised + fill.income;
+  const after = city.developmentCompanies.map((entry) => (entry === company
+    ? { ...entry, level, engineers: [...entry.engineers, ...fill.engineers] } : entry));
+  const gain = raised + fill.income
+    + limitPerkGain(resolveDevelopmentPerkGain(city, city.developmentCompanies, after), raised + fill.income);
   const upkeep = upkeepOfXp(resolveFactoryLevelThreshold(level) - resolveFactoryLevelThreshold(company.level), city.decayFactor ?? 1);
   return {
     kind: 'invest', cityId: city.id, company, xp, cost: resolveDevelopmentCompanyInvestmentCost(xp), gain, net: gain - upkeep,
@@ -53,10 +58,17 @@ function buildOption(city, pool) {
   if (!city.hasUniversity) return null;
   const count = city.developmentCompanies.length;
   const options = DEVELOPMENT_COMPANY_TYPES.filter((type) => isDevelopmentCompanyTypeUnlocked(type, city.techLevels)).map((type) => {
-    const fill = bestFill(pool, { typeKey: type.key, level: 1, computing: city.computing, seats: resolveDevelopmentCompanySeats(1) });
+    const added = { typeKey: type.key, level: 1, engineers: [] };
+    const networkShare = withResearchNetwork([...city.developmentCompanies, added]).at(-1).networkShare;
+    const fill = bestFill(pool, { typeKey: type.key, level: 1, computing: city.computing, seats: resolveDevelopmentCompanySeats(1), networkShare });
+    const perkGain = limitPerkGain(
+      resolveDevelopmentPerkGain(city, city.developmentCompanies, [...city.developmentCompanies, { ...added, engineers: fill.engineers }]),
+      fill.income
+    );
     const cost = resolveDevelopmentCompanyBuildCost(type.key, count);
     return {
-      kind: 'build', cityId: city.id, typeKey: type.key, typeLabel: type.label, cost, gain: fill.income, net: fill.income,
+      kind: 'build', cityId: city.id, typeKey: type.key, typeLabel: type.label, cost, gain: fill.income + perkGain,
+      net: fill.income + perkGain,
       engineers: fill.engineers, level: 1
     };
   });
@@ -67,7 +79,7 @@ function buildOption(city, pool) {
 function planDevelopmentSteps(inputCities, inputPool, { maxSteps = 40, accept = () => true, onStep = () => {} } = {}) {
   const cities = inputCities.filter((city) => !city.isOccupied).map((city) => ({
     ...city,
-    developmentCompanies: (city.developmentCompanies ?? []).map((company) => ({ ...company, engineers: [...(company.engineers ?? [])] }))
+    developmentCompanies: withResearchNetwork((city.developmentCompanies ?? []).map((company) => ({ ...company, engineers: [...(company.engineers ?? [])] })))
   }));
   let pool = trimPool(cities, inputPool);
   const steps = [];
@@ -89,6 +101,7 @@ function planDevelopmentSteps(inputCities, inputPool, { maxSteps = 40, accept = 
       best.company.xp += best.xp;
       best.company.engineers.push(...best.engineers);
     }
+    city.developmentCompanies = withResearchNetwork(city.developmentCompanies);
     const used = new Set(best.engineers);
     pool = pool.filter((engineer) => !used.has(engineer));
     steps.push(best);

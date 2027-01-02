@@ -48,6 +48,7 @@ function baseCity(city, context) {
     // Tehnologija (REQ-SW-1695): cijena nove fabrike i pad razvojnih kompanija u planovima ministara.
     buildCostFactor: city.constructionCostFactor ?? 1,
     decayFactor: city.decayFactor ?? 1,
+    infrastructureDecayFactor: city.infrastructureDecayFactor ?? 1,
     ownSharePercent: ownSharePercent(city, context, stateId)
   };
 }
@@ -60,6 +61,7 @@ const presentFactory = (factory, bonuses) => ({
   level: factory.level,
   engineerEffects: factory.engineerEffects ?? {},
   technologyFactor: factory.technologyFactor ?? 1,
+  automationShare: factory.automationShare ?? 0,
   energyDecayFactor: factory.energyDecayFactor ?? 1,
   engineers: factory.engineers ?? [],
   xpPointCost: factory.xpPointCost,

@@ -17,6 +17,8 @@ function DevelopmentRules() {
         Prva u gradu košta {formatEur(DEVELOPMENT_COMPANY_BUILD_COST)}, svaka sljedeća{' '}
         {formatEur(DEVELOPMENT_COMPANY_BUILD_COST * DEVELOPMENT_COMPANY_BUILD_COST_STEP_RATIO)} više.
       </li>
+      <li>Vrste se otvaraju sa nivoom grane nauke države. Neke daju i posebnu korist, koja raste sa nivoom i ima gornju granicu.</li>
+      <li>Razvojne kompanije nisu proizvođači oružja: modeli naoružanja i njihova tehnologija ostaju kod „Kompanija“ iz menija.</li>
       <li>U okupiranom gradu ne radi. Prazna kompanija ne donosi ništa, a i dalje opada.</li>
     </ul>
   );

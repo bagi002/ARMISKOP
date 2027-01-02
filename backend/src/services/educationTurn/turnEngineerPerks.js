@@ -61,7 +61,7 @@ function resolveBenefits({ engineer, place, members, remaining }) {
     workPerks: member.workPerks,
     revenue: resolveDevelopmentEngineerIncome({
       typeKey: place.data.typeKey, companyLevel: place.level, engineerLevel: member.level,
-      profession: member.profession, computing: place.data.computing
+      profession: member.profession, computing: place.data.computing, networkShare: place.data.networkShare
     })
   });
   return resolveCompanyPerkBenefits({ engineer: revenueOf(engineer), members: members.map(revenueOf) });

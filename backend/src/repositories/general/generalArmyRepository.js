@@ -5,8 +5,8 @@ import { resolveWeaponUnitPoints } from '../../../../shared/weapons/weaponPoints
 import { resolveArmyStackCondition, resolveBaseStats } from '../../models/weaponAgingPolicy.js';
 import { resolveModernizationQuote, resolveWeaponPrice } from '../../models/weaponPricingPolicy.js';
 import { findSimulationCurrentDate } from '../simulationArmyStructureShared.js';
-import { loadTechnologyEffects } from '../science/technologyRepository.js';
 import { loadLateContracts, loadOpenTenderCategories } from './generalProcurementRepository.js';
+import { loadModernizationCostFactor } from '../../services/developmentCompany/developmentStatePerks.js';
 
 // Logisticki model vojske za planere generala (REQ-SW-395..397): grupe sa komadima i tablicom, stekovi sa
 // stanjem i ponudom modernizacije, Rezerva i neisporucene kolicine.
@@ -64,7 +64,7 @@ async function loadGeneralArmy(simulationId, armyId, knownEngaged = null) {
   const zones = resolveGroupZones(groupRows);
   const date = await findSimulationCurrentDate(simulationId);
   const [army] = await all('SELECT state_id FROM simulation_armies WHERE id = ?;', [armyId]);
-  const { armyCostFactor } = (await loadTechnologyEffects(Number(simulationId)))(army?.state_id);
+  const modernizationFactor = await loadModernizationCostFactor(Number(simulationId), army?.state_id);
   const countsByGroup = new Map();
   const reserveCounts = {};
   stackRows.forEach((stack) => {
@@ -88,7 +88,7 @@ async function loadGeneralArmy(simulationId, armyId, knownEngaged = null) {
   const stacks = stackRows.map((stack) => ({
     id: Number(stack.id), groupId: Number(stack.group_id), category: stack.category, name: stack.name, quantity: Number(stack.quantity) || 0,
     modernizationLevel: Number(stack.modernization_level ?? 0), inTransit: Boolean(stack.transit_kind),
-    condition: date ? resolveArmyStackCondition(stack, date) : 1, quote: modernizationQuote(stack, armyCostFactor),
+    condition: date ? resolveArmyStackCondition(stack, date) : 1, quote: modernizationQuote(stack, modernizationFactor),
     inReserve: resolveGroupZone(zones, Number(stack.group_id)).zone === ARMY_ZONE.RESERVE,
     unitPoints: resolveWeaponUnitPoints(resolveBaseStats(stack)),
     // Prodaja drugoj državi ide po sadašnjem stanju (REQ-SW-1534).
