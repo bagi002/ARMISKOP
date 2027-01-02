@@ -3,13 +3,15 @@
 Tiket: [#1161](https://github.com/bagi002/ARMISKOP/issues/1161). Verzija koda: 2.31.0. Scenario mjerenja: Balkanika 1945 (`balkan-1950`).
 Čitljivija verzija sa grafikonima i računicom koju možeš sam pomjerati: <https://bagi002.github.io/ARMISKOP/ekonomija/>.
 
-Ovo je analiza i plan. Kod igre, zahtjevi i dijagrami ovim tiketom nisu mijenjani.
+Ovo je analiza i plan. Kod igre nije mijenjan. Odluke vlasnika od 2.1.2027. unesene su tiketom [#1177](https://github.com/bagi002/ARMISKOP/issues/1177) (poglavlje 13), a uz njih je dodat zahtjev visokog nivoa REQ-052.
+
+**Važno za brojke.** Sva mjerenja u ovom dokumentu urađena su dok je inženjere raspoređivala država, po tome gdje joj najviše vrijede. Po odluci vlasnika inženjer posao bira sam. Da rast i popunjenost mjesta drže i tada, tek treba izmjeriti ([#1179](https://github.com/bagi002/ARMISKOP/issues/1179), [#1189](https://github.com/bagi002/ARMISKOP/issues/1189)). Brojke koje su dodate uz odluke (sklonost inženjera, mekani plafon, dodatne vrste kompanija) su predlozi i nisu mjerene.
 
 ## 1. Ukratko
 
 Vlasnik je 2.1.2027. odbacio raniji plan (sopstveno stanovništvo, selo, infrastruktura i fabrike, trgovina, ratna šteta, vojna industrija, podjela države i naroda). Reforma se gradi samo oko četiri stavke:
 
-1. **Inženjeri i perkovi.** Inženjer dobija struku, a perkove zarađuje radom na mjestu na koje ga pošalješ.
+1. **Inženjeri i perkovi.** Inženjer dobija struku, sam bira posao, a perkove zarađuje radom i sam ih bira.
 2. **Naučni centri pri univerzitetima.** Inženjeri u njima dižu tehnologiju zemlje u šest grana sa različitim učinkom.
 3. **Razvojne kompanije.** Biroi, laboratorije i računarske kuće u kojima rade samo inženjeri. Prihod zavisi od nivoa kompanije i od nivoa svakog inženjera.
 4. **Limit inženjera u fabrici** po njenom nivou.
@@ -26,6 +28,7 @@ Vlasnik je 2.1.2027. odbacio raniji plan (sopstveno stanovništvo, selo, infrast
 
 - **Danas:** dvije partije od 1945. do 1989, odnosno 1995, u kojima AI vodi sve države, kod verzije 2.31.0.
 - **Proba:** iste dvije partije u kopiji igre izvan projekta, sa ugrađenim centrima, kompanijama i limitom. AI ministri industrije i obrazovanja dobili su ponude za nova ulaganja i sami odlučuju.
+- **Inženjere je u probi raspoređivala država:** slala ih je tamo gdje joj najviše vrijede. Sopstveni izbor posla nije mjeren.
 - **U probi su** limit u fabrici, centri, kompanije, struke (samo odnos 100 % ili 60 %) i dvije grane tehnologije: industrija i računarstvo.
 - **U probi su i tri nova perka:** Konstruktor, Istraživač i Vođa tima.
 - **U probi nisu** ostale četiri grane, ostali perkovi, razlike među vrstama kompanija, prelaz u započetim partijama i ekrani.
@@ -54,7 +57,7 @@ Ispravka saveznih ulaganja (#1162), najteži nalaz prethodne analize, već je ob
 
 **Struka.** Dobija se diplomom i ne mijenja se: industrija, gradnja, energetika, medicina, računarstvo ili vojna tehnika. U centru i kompaniji svoje struke inženjer radi punom snagom, a u tuđoj 60 %. U fabrici struka nije važna. Univerzitet se usmjerava na struke istim ekranom kojim se danas usmjerava na vještine (REQ-SW-260, REQ-SW-1479).
 
-**Perkovi.** Do tri po inženjeru. Perk radi samo u svojoj vrsti mjesta, a drugdje miruje.
+**Perkovi.** Do tri po inženjeru. Inženjer perk bira sam, a igrač ga samo vidi. Perk radi samo u svojoj vrsti mjesta, a drugdje miruje.
 
 | Kad | Radi u | Perk | Šta donosi |
 |---|---|---|---|
@@ -68,7 +71,17 @@ Ispravka saveznih ulaganja (#1162), najteži nalaz prethodne analize, već je ob
 
 Nivoi 5 i 8 su izabrani prema mjerenju: 1967. nivo 5 ima 88 % inženjera, a nivo 8 samo 21 %. Vladin perk (REQ-SW-309) ostaje kakav jeste i ne troši nijedno od ova tri mjesta. U probi su radili Konstruktor, Istraživač i Vođa tima, a ostali nisu.
 
-**Radno mjesto.** Inženjer ima jedno: fabrika, centar, kompanija ili vlada. Raspored ga šalje tamo gdje državi najviše vrijedi, a mijenja mjesto samo ako novo vrijedi bar 30 % više. Igrač ga može premjestiti i zaključati.
+**Kako bira perk** (predlog, [#1182](https://github.com/bagi002/ARMISKOP/issues/1182)). Na nivou 5 i 8 bira perk mjesta na kojem tada radi, prema tome koji mu tu više donosi i prema sklonosti. Nezaposlen, ministar i ambasador biraju kad se vrate na posao. Isti perk se ne uzima dvaput.
+
+**Radno mjesto** ([#1179](https://github.com/bagi002/ARMISKOP/issues/1179)). Jedno po inženjeru: fabrika, naučni centar, razvojna kompanija, vlada ili ambasada. Posao bira sam, a država na njega ne utiče pojedinačno: gradi mjesta, diže im nivo i usmjerava univerzitete. Ministre i ambasadore i dalje imenuje država.
+
+**Kako bira posao** (predlog, potvrđuje se mjerenjem). `privlačnost = zarada × napredovanje × sklonost`
+
+- **Zarada** raste sa onim što bi baš on donio na tom mjestu, po istim formulama po kojima država dobija prihod. Služi samo za izbor i ne uvodi nov trošak.
+- **Napredovanje** je 3 % po nivou mjesta.
+- **Sklonost** ka praksi, nauci ili razvoju dobija se diplomom i vrijedi 20 % na odgovarajućem mjestu.
+
+Posao mijenja poslije najmanje 4 poteza na mjestu, ako drugo vrijedi bar 30 % više, uz šansu `min(30 %, 20 % × (odnos − 1))`. Nezaposlen traži svakog poteza. Prvi bira inženjer višeg nivoa, a popunjeno mjesto se ne nudi. Kad mjesto izgubi nivo, višak po najnižem nivou traži novi posao.
 
 **Održivost školovanja.** Jedan inženjer državu košta 18.000–35.000 EUR (održavanje i čuvanje nivoa univerziteta podijeljeno na diplomce), odnosno 457–882 EUR po potezu karijere na univerzitetima nivoa 1–10. Mjesto koje donosi manje od toga nije vrijedno školovanja. Danas je to slučaj sa većinom mjesta u punim fabrikama.
 
@@ -90,7 +103,20 @@ Nivoi 5 i 8 su izabrani prema mjerenju: 1967. nivo 5 ima 88 % inženjera, a nivo
 | Medicina | smrtnost ÷ (1 + 3 % × nivo) | farmaceutske laboratorije na nivou 3 | ne |
 | Vojna tehnika | održavanje i modernizacija vojske ÷ (1 + 3 % × nivo) | vojnotehničke biroe na nivou 3 | ne |
 
-Modeli oružja ostaju u rukama proizvođača oružja, koji imaju svoju tehnologiju (`backend/src/companies/technologyPolicy.js`). Sa šest grana isti broj istraživača daje niži nivo po grani, pa država mora da bira.
+Modeli oružja ostaju u rukama proizvođača oružja, koji imaju svoju tehnologiju (`backend/src/companies/technologyPolicy.js`). Sa šest grana isti broj istraživača daje niži nivo po grani, pa država mora da bira. Koristi grana treba ujednačiti ([#1185](https://github.com/bagi002/ARMISKOP/issues/1185)): po izmjerenim brojkama računarstvo je bar dvostruko jače od industrije, pa je prvi kandidat za ispravku 3–4 % umjesto 6 % po nivou. Vrste kompanija koje grane otvaraju na višim nivoima su u poglavlju 6.
+
+**Mekani plafon** (odluka vlasnika). Na visokom nivou grana ide teško dalje, pa se istraživanje svodi skoro na održavanje. Zabrane nema. Predlog ([#1180](https://github.com/bagi002/ARMISKOP/issues/1180)): od nivoa 8 svaki sljedeći nivo je još 35 % skuplji od prethodnog, preko običnog rasta cijene. Koliko istraživača nivoa 6, u struci, samo čuva nivo u državi od 900.000 ljudi (račun po formuli, nije mjereno):
+
+| Nivo grane | 6 | 8 | 10 | 12 | 14 |
+|---|---|---|---|---|---|
+| Bez plafona | 34 | 58 | 88 | 125 | 168 |
+| Sa plafonom | 34 | 58 | 106 | 213 | 441 |
+
+Na nivou 8 do 10 državi se zato više isplati druga grana nego ista.
+
+**Ko odlučuje.** Država bira koju granu centar istražuje, a inženjeri sami odlučuju hoće li tamo raditi. Kad vlada vodi, granu bira premijer. Centri zato mogu ostati prazni i kad državi trebaju. Ako mjerenje to pokaže, prije bilo kakvog podsticaja za istraživače pita se vlasnik.
+
+**Konfederacija** ima jednu zajedničku tehnologiju ([#1183](https://github.com/bagi002/ARMISKOP/issues/1183)). Predlog: pri izlasku članica nosi isti nivo svake grane, ne iste poene; pri ulasku zajednički nivo je prosjek prema broju stanovnika, ali nikad niži nego što je konfederacija imala. Centri i kompanije ostaju u gradu.
 
 ## 6. Razvojne kompanije
 
@@ -110,16 +136,24 @@ Modeli oružja ostaju u rukama proizvođača oružja, koji imaju svoju tehnologi
 
 Po potezu, bez perkova. Povrat je za punu kompaniju sa inženjerima nivoa 6, bez cijene školovanja. Sa školovanjem je 30–44 poteza, a fabrika se vraća za 16–18.
 
-| Vrsta | Struka | Kad se otvara | Osnova |
-|---|---|---|---|
-| Projektni biro | gradnja | odmah | 250 EUR |
-| Konstrukcioni biro | industrija | odmah | 250 EUR |
-| Energetski inženjering | energetika | energetika 2 | 275 EUR |
-| Farmaceutska laboratorija | medicina | medicina 3 | 300 EUR |
-| Računarska kuća | računarstvo | računarstvo 3 | 325 EUR |
-| Vojnotehnički biro | vojna tehnika | vojna tehnika 3 | 250 EUR, a modernizacija oružja je 1 % jeftinija po nivou |
+Vrsta je dvanaest ([#1186](https://github.com/bagi002/ARMISKOP/issues/1186)), i svaka se razlikuje po nečemu važnom, a ne samo po iznosu. Projektni i konstrukcioni biro ulaze u osnovnom koraku ([#1181](https://github.com/bagi002/ARMISKOP/issues/1181)).
 
-U probi su sve vrste imale istu osnovu i otvarale se odmah. Ime „razvojna kompanija“ ih odvaja od proizvođača oružja.
+| Vrsta | Struka | Kad se otvara | Osnova | Posebno |
+|---|---|---|---|---|
+| Projektni biro | gradnja | odmah | 250 EUR | |
+| Konstrukcioni biro | industrija | odmah | 250 EUR | |
+| Energetski inženjering | energetika | energetika 2 | 275 EUR | |
+| Farmaceutska laboratorija | medicina | medicina 3 | 300 EUR | |
+| Računarska kuća | računarstvo | računarstvo 3 | 325 EUR | |
+| Vojnotehnički biro | vojna tehnika | vojna tehnika 3 | 250 EUR | modernizacija oružja 1 % jeftinija po nivou |
+| Urbanistički zavod | gradnja | gradnja 4 | 200 EUR | infrastruktura grada sporije propada |
+| Zavod za automatizaciju | industrija | industrija 5 | 225 EUR | fabrikama u gradu treba manje radnika |
+| Zavod za medicinsku opremu | medicina | medicina 5 | 225 EUR | manja smrtnost u gradu |
+| Telekomunikaciona kuća | računarstvo | računarstvo 5 | 300 EUR | ostale razvojne kompanije u gradu donose malo više |
+| Institut za nuklearnu energetiku | energetika | energetika 6 | 350 EUR | dvostruko skuplje otvaranje |
+| Zavod za raketnu tehniku | vojna tehnika | vojna tehnika 5 | 225 EUR | jeftiniji razvoj novog naoružanja |
+
+Posebne koristi u gradu rastu sa nivoom kompanije, važe samo uz zaposlene inženjere i imaju gornju granicu. U probi su sve vrste imale osnovu 250 EUR i otvarale se odmah, pa su razlike među vrstama polazni predlog. Ime „razvojna kompanija“ ih odvaja od proizvođača oružja.
 
 ## 7. Limit inženjera u fabrici
 
@@ -138,9 +172,11 @@ Po potezu, inženjeri nivoa 6, vještine podjednako raspoređene.
 
 - U maloj fabrici inženjer vrijedi manje nego u kompaniji, u velikoj više. Zato država sa velikim fabrikama i država sa mnogo malih ne igraju isto.
 - **Limit sam šteti.** Bez centara i kompanija prihod šest država 1967. pada za 13 %. Zato mora izaći zajedno sa njima.
-- **Započete partije.** Ko je preko limita ostaje u fabrici još 8 poteza i radi kao danas. Poslije toga višak čeka novo mjesto. Niko ne gubi inženjere.
+- **Započete partije.** Ko je preko limita ostaje u fabrici još 8 poteza i radi kao danas. Poslije toga višak sam traži novo mjesto. Niko ne gubi inženjere.
 
 ## 8. Održivost: šta pokazuje proba
+
+**Kako čitati brojke.** U probi je inženjere raspoređivala država po vrijednosti, a ne oni sami.
 
 **Mjerilo.** Ako država uloži cijeli godišnji prihod u najbolje što joj ministri prosvjete i industrije nude, koliko vrati posljednji EUR. Poredi se do 1988, jer u nekim partijama poslije toga izbije rat, a mjerač ne vodi bitke.
 
@@ -199,13 +235,13 @@ Ranije kratke partije (do 1968) pokazale su još dvije stvari. Ako sve države p
 
 ## 9. Šta se mijenja u radu ministara i premijera
 
-Sistem ponuda i budžeta po vrijednosti ostaje (REQ-SW-1523–1527). Mijenja se samo ono bez čega AI ne bi znao koristiti centre i kompanije.
+Sistem ponuda i budžeta po vrijednosti ostaje (REQ-SW-1523–1527). Mijenja se samo ono bez čega AI ne bi znao koristiti centre i kompanije. Vlada odlučuje gdje će otvoriti mjesta, a ko će na njima raditi biraju inženjeri sami.
 
 | Ko | Danas | Po novom | Promjena |
 |---|---|---|---|
 | Ministar prosvjete | Broji mjesta samo u fabrikama, i to 32 po svakoj bez obzira na nivo (`educationOffer.js`). Zato traži novac i kad diplomci nemaju gdje. | Broji stvarno slobodna mjesta u fabrikama, centrima i kompanijama. Nudi i nove centre i čuvanje tehnologije. Univerzitete usmjerava na struke kojih fali. | potrebno |
-| Ministar industrije | Kad nema nezaposlenih, prestaje da nudi nove fabrike, pa njegova kasa ostaje bez posla. | Nudi razvojne kompanije, kojima radnici ne trebaju. U viši nivo fabrike računa i novo mjesto za inženjera. | potrebno |
-| Premijer | Svakoj kasi daje novac po vrijednosti posljednjeg EUR. Inženjere i znanje ne raspoređuje. | Novac dijeli isto kao danas. Novo: presuđuje kome idu inženjeri i koju granu država razvija, po vrijednosti koju ministri prijave. | potrebno |
+| Ministar industrije | Kad nema nezaposlenih, prestaje da nudi nove fabrike, pa njegova kasa ostaje bez posla. | Nudi razvojne kompanije, kojima radnici ne trebaju, i to onoliko mjesta koliko će inženjera stvarno doći. U viši nivo fabrike računa i novo mjesto za inženjera. | potrebno |
+| Premijer | Svakoj kasi daje novac po vrijednosti posljednjeg EUR. Inženjere i znanje ne raspoređuje. | Novac dijeli isto kao danas. Novo: bira koju granu država razvija, po vrijednosti koju ministri prijave. Inženjere ne raspoređuje. | potrebno |
 | Ministar odbrane | Nudi jačinu vojske po cijeni održavanja. | Kad se uvede vojna tehnika, prijavljuje koliko bi viši nivo uštedio vojsci. | uz granu |
 | Ministar infrastrukture | Nudi uređenje gradova radi rođenih i uzima ono što drugi ne mogu korisno da potroše. | Račun ostaje isti. Kad se uvede gradnja, prijavljuje koliko bi viši nivo pojeftinio njegove radove. | uz granu |
 | Unutrašnji poslovi | Ne ulaže u razvoj. | Kad se uvede medicina, prijavljuje koliko vrijedi manja smrtnost. | uz granu |
@@ -213,9 +249,9 @@ Sistem ponuda i budžeta po vrijednosti ostaje (REQ-SW-1523–1527). Mijenja se 
 
 **Nove odluke premijera:**
 
-- **Raspored inženjera.** Industrija i prosvjeta traže iste ljude. Svaki ministar prijavi koliko bi inženjer donio na njegovom mjestu, a premijer ga daje boljem. Igrač to može promijeniti ili zaključati.
-- **Izbor grane.** Ministri prijave koliko im vrijedi sljedeći nivo njihove grane. Centri idu na onu koja državi vrijedi najviše. Strategija vlade pomjera izbor, kao i kod budžeta.
-- **Upozorenje na plafon.** U godišnjem izvještaju piše koliko vrijedi posljednji uloženi EUR. Kad iz godine u godinu pada, premijer to javi i traži novu granu ili novu vrstu kompanije, umjesto da novac tiho ode u uređenje gradova.
+- **Izbor grane.** Ministri prijave koliko im vrijedi sljedeći nivo njihove grane. Centri idu na onu koja državi vrijedi najviše. U tu vrijednost ulazi i cijena mekog plafona. Strategija vlade pomjera izbor, kao i kod budžeta.
+- **Upozorenje na plafon.** U godišnjem izvještaju piše koliko vrijedi posljednji uloženi EUR. Kad iz godine u godinu pada, ili dobrih ponuda nema za bar polovinu budžeta za razvoj, premijer to javi i kaže šta fali: nova grana, nova vrsta kompanije ili više inženjera, umjesto da novac tiho ode u uređenje gradova.
+- **Prazna mjesta.** Kad centri ili kompanije stoje prazni, ministri nude više školovanja, a ne još praznih mjesta.
 - **Mjerenje ispunjenih obećanja.** Vlada pamti šta je ministar obećao i šta je ostvario. Istraživanje se vraća tek poslije više godina, pa se centri mjere po poenima istraživanja, a ne po prihodu i ne zajedno sa diplomcima.
 - **Izbor ministara.** Ministar se bira među inženjerima. Račun treba da oduzme ono što bi taj čovjek donio na svom mjestu. To najviše znači maloj državi: Albanija 1967. ima 35 inženjera, a 8 ih je u vladi.
 
@@ -223,27 +259,30 @@ Sistem ponuda i budžeta po vrijednosti ostaje (REQ-SW-1523–1527). Mijenja se 
 
 **Mijenjaju se:** REQ-SW-114 (prihod), 244, 245, 246, 247, 260 i 1479 (univerzitet, diplomci, vještine, tržište rada), 249, 250, 258 i 1448 (ekrani), 261 (indeks znanja), 309 (perk), 312, 314, 1523, 1526 i 1527 (ponude, budžet i pamćenje vlade), 308 (imenovanje ministara), 452, 522 i 553 (usmjerenje univerziteta), 512 i 1505 (konfederacija).
 
-**Novi softverski zahtjevi:** radno mjesto i struka, perkovi sa radnog mjesta, naučni centar, tehnologija zemlje, razvojna kompanija, limit u fabrici i prelaz, tri ekrana i ponude ministara za centre i kompanije.
+**Novi softverski zahtjevi:** struka i izbor posla, perkovi koje inženjer bira, naučni centar, tehnologija zemlje, razvojna kompanija, limit u fabrici i prelaz, tri ekrana i ponude ministara za centre i kompanije.
 
-**Zahtjev visokog nivoa.** Nijedan sadašnji ne pominje naučne centre ni razvojne kompanije, a njih piše samo čovjek. Predlog teksta:
+**Zahtjev visokog nivoa** je dodat kao REQ-052 u `Docs/requirements/high_level_requirements.yaml` (status Draft). Novi softverski zahtjevi ga navode u polju `refines`. Pišu ih tiketi koji implementiraju pravila.
 
-> **Inženjeri, nauka i razvojne kompanije.** Inženjer ima struku i radi u fabrici, naučnom centru, razvojnoj kompaniji ili vladi. Naučni centri pri univerzitetima dižu tehnologiju zemlje u više grana, a svaka ima svoj učinak. Razvojne kompanije zapošljavaju samo inženjere i donose prihod prema svom nivou i nivou inženjera. Broj inženjera u fabrici, centru i kompaniji zavisi od njihovog nivoa. Igrač bira gdje inženjeri rade, a AI države koriste ista pravila.
-
-**Novi podaci:** tabele naučnih centara, razvojnih kompanija i tehnologije zemlje, a kod inženjera struka, radno mjesto, zaključano mjesto i perkovi. Postojeći inženjeri dobijaju struku ravnomjerno.
+**Novi podaci:** tabele naučnih centara, razvojnih kompanija i tehnologije zemlje, a kod inženjera struka, sklonost, radno mjesto i perkovi. Postojeći inženjeri dobijaju struku i sklonost ravnomjerno.
 
 ## 11. Plan
 
-Svaki korak je zaseban tiket i zaseban PR sa svojim zahtjevima, dijagramima, ekranom, AI ponudom i mjerenjem. Koraci 2–4 izlaze u istom izdanju.
+Svaki korak je zaseban tiket i zaseban PR sa svojim zahtjevima, dijagramima, ekranom, AI ponudom i mjerenjem. Zajednički tiket je [#1161](https://github.com/bagi002/ARMISKOP/issues/1161). Koraci 4–6 izlaze u istom izdanju.
 
-| # | Korak | Sadržaj | Rizik |
-|---|---|---|---|
-| 1 | Mjerač ekonomije | Skripta koja odigra iste partije i ispiše tabele sa ove stranice. | Mali rizik. Koristi se poslije svakog koraka. |
-| 2 | Struka i radno mjesto | Inženjer dobija struku i jedno radno mjesto: fabrika, centar, kompanija ili vlada. Raspored ga šalje tamo gdje najviše vrijedi, a ti ga možeš premjestiti i zaključati. | Srednji rizik. Postojeći inženjeri dobijaju struku ravnomjerno. Učinak se još ne mijenja. |
-| 3 | Naučni centri | Centri, tehnologija zemlje sa granama industrija i računarstvo, ponude ministra prosvjete, premijerov izbor grane, ekran tehnologije. | Srednji rizik, dvije nove tabele. |
-| 4 | Razvojne kompanije i limit u fabrici | Projektni i konstrukcioni biro, ponude ministra industrije, premijerov raspored inženjera, limit 1 + nivo sa prelazom od 8 poteza. | Veliki rizik, jer mijenja prihod svih država. Limit ne smije izaći prije kompanija. |
-| 5 | Perkovi | Perkovi na nivoima 5 i 8, izbor perka, prikaz šta radi, a šta miruje. | Srednji rizik. Jači perkovi ubrzavaju rast cijele ekonomije, pa se mjere odmah. |
-| 6 | Premijer čuva od plafona | Vrijednost posljednjeg EUR u godišnjem izvještaju, upozorenje kad razvoj presuši, mjerenje obećanja centara po poenima i cijena odlaska inženjera u vladu. | Srednji rizik. Mjeri se cijelim partijama. |
-| 7 | Ostale grane i kompanije | Gradnja, energetika, medicina i vojna tehnika, pa energetski inženjering, farmaceutska laboratorija, računarska kuća i vojnotehnički biro. | Srednji rizik. Jedna po jedna grana, svaka sa mjerenjem. |
+| # | Tiket | Korak | Sadržaj | Poslije | Rizik |
+|---|---|---|---|---|---|
+| 1 | [#1178](https://github.com/bagi002/ARMISKOP/issues/1178) | Mjerač ekonomije | Skripta koja odigra iste partije i ispiše tabele iz ovog dokumenta. | može odmah | Mali. Koristi se poslije svakog koraka. |
+| 2 | [#1187](https://github.com/bagi002/ARMISKOP/issues/1187) | Stranica grada | Preuređenje stranice, da centri i kompanije imaju mjesto. | može odmah | Srednji: nijedna funkcija se ne smije izgubiti. |
+| 3 | [#1179](https://github.com/bagi002/ARMISKOP/issues/1179) | Inženjeri sami biraju posao | Struka, sklonost i jedno radno mjesto po inženjeru. Igrač ga ne raspoređuje. | #1177, #1178 | Srednji. Niko ne gubi posao zbog prelaska. |
+| 4 | [#1180](https://github.com/bagi002/ARMISKOP/issues/1180) | Naučni centri | Centri, grane industrija i računarstvo, mekani plafon, ponude ministra prosvjete. | #1179 | Srednji, nove tabele. |
+| 5 | [#1181](https://github.com/bagi002/ARMISKOP/issues/1181) | Razvojne kompanije i limit | Projektni i konstrukcioni biro, ponude ministra industrije, limit 1 + nivo sa prelazom od 8 poteza. | #1179 | Veliki, jer mijenja prihod svih država. Limit ne smije izaći prije kompanija. |
+| 6 | [#1183](https://github.com/bagi002/ARMISKOP/issues/1183) | Konfederacija | Zajednička tehnologija i pravila za ulazak i izlazak članice. | #1180, #1181 | Srednji: izlazak ne smije donijeti dobit. |
+| 7 | [#1182](https://github.com/bagi002/ARMISKOP/issues/1182) | Perkovi | Perkovi na nivoima 5 i 8, koje inženjer sam bira. | #1180, #1181 | Srednji. Jači perkovi ubrzavaju rast cijele ekonomije. |
+| 8 | [#1184](https://github.com/bagi002/ARMISKOP/issues/1184) | Premijer čuva od plafona | Vrijednost posljednjeg EUR u izvještaju, upozorenje, mjerenje obećanja, cijena odlaska inženjera u vladu. | #1180, #1181 | Srednji. Mjeri se cijelim partijama. |
+| 9 | [#1185](https://github.com/bagi002/ARMISKOP/issues/1185) | Svih šest grana | Gradnja, energetika, medicina i vojna tehnika, sa ujednačenim koristima. | #1180, #1181 | Srednji. Jedna po jedna grana, svaka sa mjerenjem. |
+| 10 | [#1186](https://github.com/bagi002/ARMISKOP/issues/1186) | Vrste kompanija | Ostalih deset vrsta, ukupno dvanaest u jednom katalogu. | #1181, #1185 | Srednji. Nijedna vrsta ne smije prevladati. |
+| 11 | [#1188](https://github.com/bagi002/ARMISKOP/issues/1188) | Ekrani | Nauka, inženjeri i razvojne kompanije. | #1180–#1182 | Mali. |
+| 12 | [#1189](https://github.com/bagi002/ARMISKOP/issues/1189) | Završno mjerenje | Zajedničko mjerenje i balans prije izdanja. | svi prethodni | Brojke pregleda vlasnik. |
 
 Promjene ministara iz poglavlja 9 idu u isti korak sa mehanikom na koju se odnose. Bez njih AI ne bi znao koristiti centre i kompanije.
 
@@ -252,14 +291,23 @@ Promjene ministara iz poglavlja 9 idu u isti korak sa mehanikom na koju se odnos
 - Mjeren je samo scenario Balkanika 1945 u kojem AI vodi sve države, po dvije partije. Razlike od nekoliko procenata po državi nisu dokaz.
 - Poredi se do 1988. U većini partija poslije toga izbije rat, a mjerač ne vodi bitke, pa partija tu staje.
 - Ostale četiri grane, polovina perkova i razlike među vrstama kompanija nisu isprobane, samo predložene.
+- Inženjere je u probi raspoređivala država. Sopstveni izbor posla, mekani plafon i dodatne vrste kompanija nisu mjereni.
 - Prihod konfederacije u probi je išao saveznoj kasi. Plan je da kompanija pripada članici u čijem je gradu.
 - U probi AI za kompanije i centre troši najviše 70 % kase svog ministra po potezu, pa bi igrač mogao brže.
 
-## 13. Čeka odluku vlasnika
+## 13. Donesene odluke
 
-1. **Koliko brzo ekonomija treba da raste?** Ovo određuje osnova po inženjeru. Preporuka: 250 EUR, oko 5 % godišnje, slično stvarnom Balkanu tog doba. Sa 200 EUR raste oko 4 % i fabrike duže ostaju glavne. Preko 300 EUR prihod ubrzava previše.
-2. **Limit u fabrici 1 + nivo ili 2 + nivo?** Preporuka: 1 + nivo. Jedno mjesto više gotovo ništa ne mijenja, pa je bolje pravilo koje se lakše pamti i jasnije tjera na izbor.
-3. **Da li inženjer van struke radi 60 %?** Preporuka: da. Dovoljno da struka bude važna, a da mala država ipak popuni mjesta.
-4. **Da li konfederacija ima jednu zajedničku tehnologiju?** Preporuka: da. Već ima zajedničko tržište inženjera. Centri i kompanije pripadaju članici u čijem su gradu. U probi je i prihod kompanija išao saveznoj kasi.
-5. **Da li karijera ostaje 40 poteza?** Preporuka: da, za početak. Uz 80 poteza i upola manje diplomaca bilo bi manje ljudi, a svaki bi bio važniji. To nije isprobano.
-6. **Hoćeš li dodati zahtjev visokog nivoa za ovo?** Nijedan sadašnji ne pominje naučne centre ni razvojne kompanije, a njih pišeš samo ti. Predlog teksta je u dokumentu, poglavlje 10.
+Odluke vlasnika od 2.1.2027:
+
+| Pitanje | Odluka |
+|---|---|
+| Ko bira posao i perkove | Inženjer sam. Država na njega ne utiče pojedinačno. |
+| Brzina rasta | Kao u analizi, oko 5 % godišnje. To je orijentir, ne propisan iznos: ratovi i ostalo smiju da ga pomjere. |
+| Tehnologija | Šest grana, uz provjeru da su koristi ujednačene. Na visokom nivou mekani plafon. |
+| Vrste razvojnih kompanija | Može ih biti i više od šest. Plan ih ima dvanaest. |
+| Limit u fabrici | 1 + nivo |
+| Inženjer van struke | radi 60 % |
+| Tehnologija konfederacije | zajednička, uz pravilo za ulazak i izlazak članice |
+| Karijera | ostaje 40 poteza |
+| Zahtjevi visokog nivoa | agent ih smije dodavati i mijenjati za ovu reformu |
+| Stranica grada | preuređuje se kao zaseban tiket (#1187) |
