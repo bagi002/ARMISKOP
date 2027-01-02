@@ -29,7 +29,7 @@ export default [
   { files: ['frontend/src/**'], languageOptions: { globals: globals.browser } },
   { files: ['frontend/src/workers/**'], languageOptions: { globals: globals.worker } },
   { files: ['backend/public/**'], languageOptions: { globals: globals.browser } },
-  { files: ['backend/{src,scripts,test}/**', 'ci/**', 'frontend/scripts/**', 'frontend/*.js'], languageOptions: { globals: globals.node } },
+  { files: ['backend/{src,scripts,test}/**', 'ci/**', 'tools/**', 'frontend/scripts/**', 'frontend/*.js'], languageOptions: { globals: globals.node } },
   // QA testovi iscrtavaju ekrane nad lažnim DOM-om, pa uz Node vide i globalne objekte pregledača.
   { files: ['backend/test/{qa,helpers}/**'], languageOptions: { globals: { ...globals.node, ...globals.browser } } }
 ];
