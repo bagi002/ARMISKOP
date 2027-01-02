@@ -26,6 +26,7 @@ function assertRequestPossible(world, state, kind, { targetStateId, war }) {
     if (!state.declareWar.targets.has(targetStateId)) throw validationError('Izaberi državu kojoj se objavljuje rat.', 'kin_request_target_invalid');
   }
   if (kind === 'alliance' && state.hasAlliance) throw conflictError('Savez sa ovom državom već postoji.', 'kin_request_impossible');
+  if (kind === 'alliance' && state.allianceBlocker) throw conflictError(state.allianceBlocker, 'kin_request_impossible');
   if (kind === 'military' && state.civilBalance <= 0) throw conflictError('Stvorena država nema civilnog novca za vojsku.', 'kin_request_impossible');
   if (kind === 'stance_hostile' || kind === 'stance_friendly') {
     const valid = world.states.some((entry) => entry.id === targetStateId)

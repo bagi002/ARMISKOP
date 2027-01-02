@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { describePotCard } from '../../../frontend/src/utils/stateMoneyStreamUi.js';
 import { React, loadFrontendModule, renderInRouter } from '../helpers/frontendRenderHarness.js';
 
@@ -9,7 +10,7 @@ const current = { total: 283733, federal: 15961, members: 0, missing: 267772, mi
 const ministerForecast = { items: [], factoryKeep: 283733, confederationKeep: { ...current, byShare: [], passiveMembers: ['Crna Gora'] } };
 
 test('detalj kase navodi ukupno, obje strane, manjak i članice čiji se dio ne procjenjuje', () => {
-  const { BudgetPotDetail } = loadFrontendModule('../frontend/src/components/state/economy/StateMoneyInspector.jsx');
+  const { BudgetPotDetail } = loadFrontendModule(fileURLToPath(new URL('../../../frontend/src/components/state/economy/StateMoneyInspector.jsx', import.meta.url)));
   const pot = describePotCard(row, ministerForecast);
   const markup = renderInRouter(React.createElement(BudgetPotDetail, { pot, canEdit: false }));
   for (const text of ['Treba ukupno', 'Plaća konfederacija', 'Očekuje se od republika', 'Fali', 'Republike ne pokrivaju ništa', 'Crna Gora', 'ne može se procijeniti']) {

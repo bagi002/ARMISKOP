@@ -17290,6 +17290,20 @@ ArmyOrganizationService1533 ..> PeriodOrganization1533
 GeneralPlanService391 --> ArmyOrganizationService1533
 DefenseAiBootstrap559 ..> DefenseOptions403 : enableLaterDefenseOptions (AI države u postojećim partijama)
 MinisterOffers1523 ..> NeighborThreat1522 : keptStrength, uncertaintyOver (REQ-SW-1532)
+' REQ-SW-1540..1542: članica i njena konfederacija bez međudržavnih sporazuma (#1169)
+class ConfederationPairRule1540 <<shared>> {
+  +isConfederationPair(left, right) : boolean
+  -confederationDenial(kind, from, to) : razlog | null
+}
+class ConfederationOfferWithdrawal1541 <<repository>> {
+  +withdrawConfederationOffers(run, { simulationId, turn }) : broj povučenih
+}
+class DiplomacyLimitsUi1542 <<frontend>> {
+  +confederationTreatyBlock(limits, toStateId) : razlog | null
+}
+DiplomacyRestrictionPolicy908 ..> ConfederationPairRule1540 : resolveOfferDenial
+DiplomacyRestrictionService910 ..> ConfederationPairRule1540 : internalStateIds
+DiplomacyLimitsUi1542 ..> DiplomacyRestrictionService910 : diplomacyLimits
 class ConfederationKeepForecast1550 <<service>> {
   +buildConfederationKeepForecast({simulation, stateId, context, directives, expectedIncome, shares, turnIncomes}) : split, byShare, passiveMembers
 }

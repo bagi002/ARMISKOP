@@ -126,6 +126,7 @@ async function buildKinRequestOptions(simulationId, sponsor, movements) {
       wars: state.wars.map((war) => ({ warId: war.warId, name: war.name })),
       declareWar: presentKinWarTargets(world, state.declareWar, (targetStateId) => presentOutlook(world, state, 'declare_war', { targetStateId })),
       hasAlliance: state.hasAlliance,
+      allianceBlocker: state.allianceBlocker,
       civilBalance: state.civilBalance,
       outlook: {
         alliance: presentOutlook(world, state, 'alliance'),

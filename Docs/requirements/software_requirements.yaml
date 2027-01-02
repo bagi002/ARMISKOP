@@ -16728,8 +16728,8 @@
     simulation_confederation_members.foreign_autonomy, pravilo republike foreignAutonomy):
     none - bez samostalne spoljne politike (nijedan sporazum ni ultimatum prema drzavama van KF);
     limited - ogranicena: samo trgovinski sporazum i pakt o nenapadanju;
-    full - puna: svi sporazumi i ultimatumi. Sporazumi sa sopstvenom KF i drugim clanicama iste KF su
-    uvijek dozvoljeni. Podrazumijevani nivo je limited (i za AI KF i za postojece clanice zive partije:
+    full - puna: svi sporazumi i ultimatumi. Sporazumi sa drugim clanicama iste KF su uvijek dozvoljeni,
+    a sa sopstvenom KF ih nema (REQ-SW-1540). Podrazumijevani nivo je limited (i za AI KF i za postojece clanice zive partije:
     migracija dodaje kolonu sa DEFAULT 'limited', bez rucne intervencije). Igrac koji vodi KF mijenja nivo
     u kartici "Pravila republika" (kolona "Spoljni poslovi", PUT pravila republika); izostavljen nivo se pri
     cuvanju ne mijenja. Clanica visi nivo trazi kroz zahtjev za prava (REQ-SW-931). Nivo ne
@@ -16748,7 +16748,8 @@
     dobija diplomacyLimits { summary, denials: { drugaDrzava: { vrsta: razlog } } }; forma "Ponudi sporazum"
     onemogucava zabranjene vrste ("nije dozvoljeno"), prikazuje opis ogranicenja i razlog, a forme sporazuma
     i ultimatuma ne salju zabranjenu ponudu. Postojeci sporazumi koji krse pravilo ostaju do isteka (savez do
-    najave raskida); nista se ne gasi automatski.
+    najave raskida); nista se ne gasi automatski. Ponude na cekanju izmedju clanice i njene KF povlaci
+    REQ-SW-1541.
 
 - id: REQ-SW-911
   name: AI ministar spoljnih poslova postuje ogranicenja sporazuma
@@ -21916,6 +21917,37 @@
     vodi AI, sa kojom odnos nije loš, kojoj ta kategorija nedostaje i kojoj je po vojnom poenu jeftinije od njene najbolje nove ponude. Cijena
     je u granicama prodaje drugoj državi (80–110 % tržišne), a kupac troši najviše polovinu novca vojske. Novac prelazi iz vojne kase kupca
     prodavcu i ne nastaje ni iz čega. Bez kupca oružje ostaje u Rezervi, a general ga otpisuje po svom pragu.
+
+- id: REQ-SW-1540
+  name: Članica i njena konfederacija ne sklapaju međudržavne sporazume
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #1169. Dopuna REQ-SW-909 i REQ-SW-910. Odnos članice i njene konfederacije uređuju prava i obaveze u konfederaciji, pa
+    jedna drugoj ne mogu ponuditi pakt o nenapadanju, pravo prolaza, savez ni trgovinski sporazum. Važi u oba smjera, za igrača i AI,
+    pri slanju i pri prihvatanju, i za savez koji matična država traži od države koju je stvorila. Server takvu ponudu odbija sa
+    razlogom, a ministar spoljnih poslova AI države je i ne predlaže. Pravilo je na jednom mjestu (`resolveOfferDenial`).
+    Ne mijenjaju se: zahtjevi republika, ustupci, prava, doprinosi, otcjepljenje, mir u ratu članice i konfederacije, ultimatum,
+    poziv saveznika u rat, sporazumi dvije članice iste konfederacije i sporazumi sa državama van konfederacije. Sporazum koji već važi
+    traje do isteka, a savez do raskida. Kad članica napusti konfederaciju, pravilo za nju prestaje.
+
+- id: REQ-SW-1541
+  name: Povlačenje zatečenih ponuda između članice i njene konfederacije
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #1169. Ponuda sporazuma iz REQ-SW-1540 koja čeka odgovor dobija stanje „Povučena“ i nestaje iz pregovora, depeša i odluka na
+    čekanju. Povlači se pri pokretanju servera za sve partije, u diplomatskom koraku svakog poteza i odmah kad država postane članica.
+    Povlačenje ne mijenja odnos i ne šalje depešu, a u arhivi ostaje razlog. Ostale ponude se ne diraju.
+
+- id: REQ-SW-1542
+  name: Ekran ne nudi sporazum članici i njenoj konfederaciji
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1169. Dopuna REQ-SW-1364 i REQ-SW-1391. Kad su strane članica i njena konfederacija, dosije u Odnosima i stranica druge države
+    nemaju „Ponudi sporazum“. Odjeljak Sporazumi umjesto spiska mogućih sporazuma kaže zašto ih nema i vodi na prava i doprinos, odnosno na
+    uslove članice. U obrascu ponude te države nisu na spisku. Važeći sporazumi, ujedinjenje, ambasada i ostale radnje ostaju vidljive.
 
 - id: REQ-SW-1550
   name: Ko plaća čuvanje fabrika u konfederaciji

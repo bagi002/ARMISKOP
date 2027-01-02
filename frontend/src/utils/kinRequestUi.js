@@ -61,6 +61,7 @@ function requestBlocker(option, action, choice = null) {
   if (action.kind === 'uprising') return option.uprisingBlocker;
   if (action.kind === 'war' && !choice) return option.declareWar?.blocker ?? 'Nema rata ni države za izbor.';
   if (action.kind === 'alliance' && option.hasAlliance) return 'Savez već postoji.';
+  if (action.kind === 'alliance' && option.allianceBlocker) return option.allianceBlocker;
   if (action.kind === 'military' && option.civilBalance <= 0) return 'Nema civilnog novca.';
   return null;
 }
