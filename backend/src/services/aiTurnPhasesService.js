@@ -9,6 +9,7 @@ import { applyGeneralTurns } from './general/generalTurnService.js';
 import { applyDefenseTurns } from './defense/defenseTurnService.js';
 import { applyExileBudgetTurn } from './exile/exileBudgetService.js';
 import { applyPremierTurns } from './premier/premierTurnService.js';
+import { applyInvestmentReviews } from './premier/investment/investmentReviewService.js';
 import { applyCabinetTurns } from './cabinet/cabinetTurnService.js';
 import { applyUnificationTurn } from './diplomacy/unificationTurnService.js';
 import { applyAiStateTurn } from './multiplayer/aiStateTurnService.js';
@@ -68,6 +69,8 @@ async function runAiTurnPhases(simulationId, reportPhase) {
   await runPhase('Nasljednik premijera nije izabran', () => applyCabinetTurns(simulationId, 'succession'));
   // Premijer prije ministra odbrane: imenovanja, profil, budzet vlade, mandati ministara (REQ-SW-410).
   await runPhase('Premijeri nisu odradili potez', () => applyPremierTurns(simulationId, 'before'));
+  // Godišnji pregled ulaganja poslije budžeta vlade: vrijednost posljednjeg EUR i upozorenje (REQ-SW-1665..1667).
+  await runPhase('Godišnji pregled ulaganja nije urađen', () => applyInvestmentReviews(simulationId));
   // Ministar finansija posle budzeta vlade: prenosi, otplata, krediti (REQ-SW-424).
   await runPhase('Ministri finansija nisu odradili potez', () => applyCabinetTurns(simulationId, 'finance'));
   // Vlada u egzilu: novac iz kasa bez namjene ide Vojsci prije podjele vojnog budzeta (REQ-SW-761).

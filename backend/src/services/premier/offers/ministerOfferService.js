@@ -124,4 +124,4 @@ async function loadMinisterOffers({ world, env, context, expectedIncome, cycleTu
   };
 }
 
-export { loadMinisterOffers };
+export { loadMemberSpending, loadMinisterOffers, loadOfferCities };

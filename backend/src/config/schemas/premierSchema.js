@@ -48,6 +48,24 @@ async function ensurePremierSchema(run, all) {
     );
   `);
   await run('CREATE INDEX IF NOT EXISTS idx_offer_outcomes_state ON simulation_offer_outcomes(state_id, budget_key);');
+  // Godišnji pregled ulaganja po državi (REQ-SW-1666).
+  await run(`
+    CREATE TABLE IF NOT EXISTS simulation_investment_reviews (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      simulation_id INTEGER NOT NULL,
+      state_id INTEGER NOT NULL,
+      year INTEGER NOT NULL,
+      turn_number INTEGER NOT NULL,
+      value REAL NOT NULL,
+      good_amount REAL NOT NULL,
+      development_money REAL NOT NULL,
+      warning_json TEXT,
+      is_new INTEGER NOT NULL DEFAULT 0,
+      UNIQUE (state_id, year),
+      FOREIGN KEY (simulation_id) REFERENCES simulations(id) ON DELETE CASCADE,
+      FOREIGN KEY (state_id) REFERENCES simulation_states(id) ON DELETE CASCADE
+    );
+  `);
 }
 
 export { ensurePremierSchema };
