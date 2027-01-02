@@ -9,6 +9,7 @@ import { listSimulationCities, listSimulationFactories } from '../../repositorie
 import { findSimulationMap } from '../../repositories/simulationMapRepository.js';
 import { listSimulationScienceCenters } from '../../repositories/science/scienceCenterRepository.js';
 import { loadTechnology, loadTechnologyOwners } from '../../repositories/science/technologyRepository.js';
+import { resolveResearcherPoints } from '../../../../shared/education/engineerPerkEffects.js';
 import { listCenterResearchers } from './researcherAssignments.js';
 
 // Sve što treba potezu, ekranima i ponudama: centri sa istraživačima, tehnologija i stanovništvo po vlasniku.
@@ -69,7 +70,7 @@ async function loadScienceContext(simulationId, { engineers = null } = {}) {
       isOccupied,
       places: resolveScienceCenterPlaces(center.level),
       researchers,
-      research: researchers.reduce((sum, entry) => sum + resolveResearchPoints(entry.level, entry.fit), 0)
+      research: researchers.reduce((sum, entry) => sum + resolveResearcherPoints(entry, resolveResearchPoints(entry.level, entry.fit)), 0)
     };
   });
   const technology = await loadTechnology(simulationId);

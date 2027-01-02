@@ -64,9 +64,9 @@ function isEngineerRetiring(graduatedTurn, turnNumber) {
 }
 
 // Procena nivoa na kraju radnog veka ako ostane u fabrici datog nivoa.
-function projectEngineerFinalLevel(xp, remainingTurns, factoryLevel) {
+function projectEngineerFinalLevel(xp, remainingTurns, factoryLevel, xpFactor = 1) {
   if (!factoryLevel) return resolveEngineerLevel(xp);
-  return resolveEngineerLevel(Number(xp) + remainingTurns * resolveEngineerXpGain(factoryLevel));
+  return resolveEngineerLevel(Number(xp) + remainingTurns * resolveEngineerXpGain(factoryLevel) * xpFactor);
 }
 
 function appendCareerEntry(career, entry) {

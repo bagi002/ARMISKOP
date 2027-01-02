@@ -1,3 +1,4 @@
+import { resolveCompanyRevenue } from '../education/engineerPerkEffects.js';
 import { findDevelopmentCompanyType } from './developmentCompanyCatalog.js';
 import { OFF_PROFESSION_FACTOR, resolveProfessionFactor } from '../education/engineerTraits.js';
 import { resolveFactoryLevel, resolveFactoryProgress } from './factoryPolicy.js';
@@ -37,12 +38,18 @@ function resolveDevelopmentEngineerIncome({ typeKey, companyLevel, engineerLevel
     * atLeastOne(engineerLevel) ** DEVELOPMENT_ENGINEER_LEVEL_POWER * match * computing;
 }
 
-// company: { typeKey, level, engineers: [{ level, profession }] }. Prazna kompanija ne donosi ništa.
+// company: { typeKey, level, engineers: [{ level, profession, workPerks? }] }. Prazna kompanija ne donosi ništa.
+// Perkovi Konstruktor i Vođa tima (REQ-SW-1660) djeluju među inženjerima iste kompanije.
 function resolveDevelopmentCompanyIncome(company, computing = 1) {
-  return (company.engineers ?? []).reduce((sum, engineer) => sum + resolveDevelopmentEngineerIncome({
-    typeKey: company.typeKey, companyLevel: company.level, engineerLevel: engineer.level,
-    profession: engineer.profession, computing
-  }), 0);
+  const members = (company.engineers ?? []).map((engineer, index) => ({
+    id: index,
+    workPerks: engineer.workPerks,
+    revenue: resolveDevelopmentEngineerIncome({
+      typeKey: company.typeKey, companyLevel: company.level, engineerLevel: engineer.level,
+      profession: engineer.profession, computing
+    })
+  }));
+  return [...resolveCompanyRevenue(members).values()].reduce((sum, value) => sum + value, 0);
 }
 
 // Nivo, napredak i pad XP-a (isti kao fabrika) i mjesta za inženjere.

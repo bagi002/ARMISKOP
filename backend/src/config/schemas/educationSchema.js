@@ -1,4 +1,5 @@
 import { ensureEngineerTraitsSchema } from './engineerTraitsSchema.js';
+import { ensureEngineerWorkPerks } from './engineerPerkSchema.js';
 
 // Univerziteti (nivo iz XP-a kao fabrike), zivi inzenjeri (penzionisani se brisu) i zbir po potezu.
 async function ensureEducationSchema(run, all) {
@@ -64,6 +65,7 @@ async function ensureEducationSchema(run, all) {
   await run('CREATE INDEX IF NOT EXISTS idx_simulation_engineers_factory ON simulation_engineers(factory_id);');
 
   await ensureEngineerTraitsSchema(run, all);
+  await ensureEngineerWorkPerks(run, all);
 
   await run(`
     CREATE TABLE IF NOT EXISTS simulation_education_turns (
