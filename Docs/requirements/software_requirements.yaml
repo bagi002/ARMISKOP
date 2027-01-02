@@ -22024,3 +22024,76 @@
     Issue #1187. Tri ploče: sastav po nacionalnosti; kretanje u prethodnom potezu, privlačnost za nove stanovnike, napomena o
     svjetskoj selidbi i udio rođenih sa ulaganjem; infrastruktura sa naslovom i nivoom, padom, cijenom poena, ulaganjem i
     objašnjenjem.
+
+- id: REQ-SW-1650
+  name: Katalog perkova koje inženjer zarađuje radom
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1182. Četiri perka sa diplome su današnje vještine (Racionalizator, Proizvođač, Razvojni, Održavalac), sa istim
+    formulama. Šest novih perkova su parovi po vrsti mjesta: fabrika (Majstor pogona, Poslovođa), naučni centar (Istraživač,
+    Mentor) i razvojna kompanija (Konstruktor, Vođa tima). Svaki ima vrstu mjesta u kojoj radi, učinak i nivo izbora 5 ili 8.
+    Vladin perk (REQ-SW-309) je zaseban i ne troši ta mjesta.
+
+- id: REQ-SW-1651
+  name: Inženjer sam bira perk
+  status: In Review
+  refines: REQ-052
+  description: >
+    Na nivou 5 i 8 inženjer bira perk vrste mjesta na kojem tada radi. Gleda korist koju bi mu perk tu donio i ličnu
+    sklonost (ista za istog inženjera kroz partiju), uz malu slučajnost iz determinističkog izvora poteza. Isti perk se ne
+    uzima dvaput. Nezaposlen, ministar i ambasador biraju kad se vrate na posao. Igrač nema nikakvu radnju izbora.
+
+- id: REQ-SW-1652
+  name: Majstor pogona
+  status: In Review
+  refines: REQ-052
+  description: >
+    U zbiru vještine fabrike nivo majstora pogona vrijedi 25 % više, u obračunu poteza i u procjeni sljedećeg poteza.
+
+- id: REQ-SW-1653
+  name: Poslovođa
+  status: In Review
+  refines: REQ-052
+  description: >
+    Ostali inženjeri u fabrici u kojoj radi poslovođa stiču 20 % više iskustva. Više poslovođa ne sabira učinak; poslovođa
+    dobija dodatak samo od drugog poslovođe.
+
+- id: REQ-SW-1654
+  name: Pravila za Istraživača i Mentora
+  status: In Review
+  refines: REQ-052
+  description: >
+    Istraživač daje 25 % više poena istraživanja. Uz bar jednog mentora u centru diplomci tog univerziteta kreću sa 10 % više
+    iskustva, a više mentora ne sabira učinak. Pravila su čiste funkcije; sa naučnim centrima se povezuju u nastavku #1182.
+
+- id: REQ-SW-1655
+  name: Pravila za Konstruktora i Vođu tima
+  status: In Review
+  refines: REQ-052
+  description: >
+    Konstruktor donosi 10 % više prihoda. Vođa tima daje 5 % više prihoda sebi i još dvoje kolega sa najvećim prihodom koje
+    drugi vođa ne pokriva. Pravila su čiste funkcije; sa razvojnim kompanijama se povezuju u nastavku #1182.
+
+- id: REQ-SW-1656
+  name: Čuvanje izabranih perkova
+  status: In Review
+  refines: REQ-052
+  description: >
+    Baza čuva izabrane perkove sa nivoom i potezom izbora (`work_perks`), a karijera bilježi izbor. Dopuna šeme je ponovljiva.
+
+- id: REQ-SW-1657
+  name: Postepen izbor u započetim partijama
+  status: In Review
+  refines: REQ-052
+  description: >
+    Postojeći inženjeri koji su pri dopuni šeme na nivou 5 ili višem biraju kroz sljedećih 8 poteza (`perk_ready_turn`).
+    Potez izbora zavisi od ID-a inženjera i poteza partije, pa je za istu partiju uvijek isti.
+
+- id: REQ-SW-1658
+  name: Perkovi u dosijeu inženjera
+  status: In Review
+  refines: REQ-052
+  description: >
+    Dosije pokazuje svaki perk, da li radi ili miruje i zašto, kada je izabran i kada se bira sljedeći. Vladin perk je
+    posebno imenovan.

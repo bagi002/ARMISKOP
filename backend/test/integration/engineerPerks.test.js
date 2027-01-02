@@ -17,7 +17,7 @@ async function setup(levels) {
   await setStateBudget(stateId, 100000000);
   const [capital] = await all('SELECT id FROM simulation_cities WHERE state_id = ? ORDER BY is_capital DESC, id;', [stateId]);
   await cityActions.buildCityFactory(simulationId, capital.id, { name: 'Kombinat' });
-  await run('UPDATE simulation_factories SET xp = ? WHERE city_id = ?;', [economy.resolveFactoryLevelThreshold(4), capital.id]);
+  await run('UPDATE simulation_factories SET xp = ? WHERE city_id = ?;', [economy.resolveFactoryLevelThreshold(4) + 100, capital.id]);
   const [factory] = await all('SELECT id FROM simulation_factories WHERE city_id = ?;', [capital.id]);
   const ids = [];
   for (const [index, level] of levels.entries()) {
