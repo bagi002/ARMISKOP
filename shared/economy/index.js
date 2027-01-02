@@ -149,3 +149,6 @@ export {
 export { applyMinimumShares, resolveBudgetPlan, resolveMinimumShares, sumMandatoryByBudget } from './stateBudgetMinimumPolicy.js';
 export * from './birthSharePolicy.js';
 export * from './kinSupportPolicy.js';
+export * from './developmentCompanyCatalog.js';
+export * from './developmentCompanyPolicy.js';
+export * from './developmentCompanyNamePolicy.js';

@@ -1,5 +1,6 @@
 import {
   isOccupationPenaltyApplied,
+  resolveDevelopmentCompanyIncome,
   resolveCityIncome,
   resolveNationalShare,
   resolveOccupiedCityIncome,
@@ -7,13 +8,22 @@ import {
 } from '../../../shared/economy/index.js';
 import { applyGovernmentIncome } from '../../../shared/government/index.js';
 import { resolveCityOccupation } from './simulationCityOccupationModel.js';
+import { resolveComputingIncomeMultiplier } from './developmentComputingModel.js';
+
+// Razvojne kompanije grada (REQ-SW-1634): u okupiranom gradu ne rade, bez obzira na naciju stanovnika.
+function developmentIncomeOf(city, occupation, context) {
+  if (occupation.isOccupied) return 0;
+  const computing = resolveComputingIncomeMultiplier(Number(city.stateId), context);
+  return (context.developmentCompanies?.get(city.id) ?? [])
+    .reduce((sum, company) => sum + resolveDevelopmentCompanyIncome(company, computing), 0);
+}
 
 // Prihod grada za drzavu koja ga drzi: kazna okupacije (REQ-SW-130) osim kada je vecina stanovnika
 // nacionalnosti okupatora (REQ-SW-215), pa porez dijaspore vladama u egzilu (REQ-SW-217).
 // Bonusi vlade drzave koja drzi grad (Poreznik, Industrijalac; REQ-SW-308) uvecavaju porez i prihod fabrika.
 // context: { map, compositions: Map(cityId -> Map(nationalityId -> broj)), nationalityByState: Map(stateId -> id),
 //            exilesByNationality: Map(nationalityId -> [stateId]), jurisdictionOf?: Map(exileId -> stateId),
-//            governmentBonuses?: Map(stateId -> bonusi) }.
+//            governmentBonuses?: Map(stateId -> bonusi), developmentCompanies?: Map(cityId -> [kompanije sa inženjerima]) }.
 function resolveCityEconomy(city, factories = [], context = {}) {
   const occupation = resolveCityOccupation(context.map ?? null, city);
   const composition = context.compositions?.get(city.id) ?? null;
@@ -26,7 +36,10 @@ function resolveCityEconomy(city, factories = [], context = {}) {
     : null);
   return {
     occupation: { ...occupation, penaltyApplied },
-    income: { ...income, taxIncome: split.hostTaxIncome, diasporaTax: split.diasporaTax },
+    income: {
+      ...income, taxIncome: split.hostTaxIncome, diasporaTax: split.diasporaTax,
+      developmentIncome: developmentIncomeOf(city, occupation, context)
+    },
     diaspora: split.shares
   };
 }

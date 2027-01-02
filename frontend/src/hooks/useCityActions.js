@@ -1,5 +1,8 @@
 import {
   buildCityFactory,
+  buildDevelopmentCompany,
+  investInDevelopmentCompany,
+  renameDevelopmentCompany,
   investInCityFactory,
   investInCityBirthShare,
   investInCityInfrastructure,
@@ -9,13 +12,15 @@ import {
 } from '../api/simulationEconomyApi';
 import { buildCityUniversity, investInUniversity, updateUniversity } from '../api/simulationEducationApi';
 import { formatEur, formatXp } from '../utils/cityEconomyUi';
-import { LATEST_ITEM } from './useCityPageSelection';
+import { LATEST_DEVELOPMENT_ITEM, LATEST_ITEM } from './useCityPageSelection';
 
 // Akcije stranice grada; nakon gradnje bira se novoizgradjeni objekat.
 function useCityActions({ simulationId, cityId, record, runAction, selection, payer }) {
   const city = record?.city;
   const paidBy = payer === 'confederation' && record?.confederationPayer ? ` Platila je ${record.confederationPayer.name}.` : '';
   const factoryName = (factoryId) => city?.factories.find((factory) => factory.id === factoryId)?.name ?? 'Fabrika';
+
+  const companyName = (companyId) => city?.developmentCompanies?.find((entry) => entry.id === companyId)?.name ?? 'Razvojna kompanija';
 
   return {
     renameCity: (name) => runAction('rename', () => renameSimulationCity(simulationId, cityId, name), `Grad je preimenovan u "${name}".`),
@@ -52,6 +57,25 @@ function useCityActions({ simulationId, cityId, record, runAction, selection, pa
       `rename-factory-${factoryId}`,
       () => renameCityFactory(simulationId, cityId, factoryId, name),
       `Fabrika "${factoryName(factoryId)}" je preimenovana u "${name}".`
+    ),
+    buildDevelopmentCompany: async (typeKey, name, cost) => {
+      const isBuilt = await runAction(
+        'build-development',
+        () => buildDevelopmentCompany(simulationId, cityId, typeKey, name, payer),
+        `Otvorena je razvojna kompanija "${name}" (${formatEur(cost)}).${paidBy}`
+      );
+      if (isBuilt) selection.selectFactory(LATEST_DEVELOPMENT_ITEM);
+      return isBuilt;
+    },
+    investInDevelopment: (companyId, points, cost) => runAction(
+      `invest-development-${companyId}`,
+      () => investInDevelopmentCompany(simulationId, cityId, companyId, points, payer),
+      `${companyName(companyId)} je dobila ${formatXp(points)} (${formatEur(cost)}).${paidBy}`
+    ),
+    renameDevelopment: (companyId, name) => runAction(
+      `rename-development-${companyId}`,
+      () => renameDevelopmentCompany(simulationId, cityId, companyId, name),
+      `Razvojna kompanija "${companyName(companyId)}" je preimenovana u "${name}".`
     ),
     buildUniversity: async (name, profile) => {
       const isBuilt = await runAction(

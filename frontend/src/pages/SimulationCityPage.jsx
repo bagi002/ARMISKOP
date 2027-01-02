@@ -124,6 +124,11 @@ function CityRecord({ simulationId, cityId }) {
               onBuild={actions.buildFactory}
               onInvest={actions.investInFactory}
               onRename={actions.renameFactory}
+              developmentOptions={record.developmentCompanyOptions}
+              developmentFund={fundOf('development')}
+              onBuildDevelopment={actions.buildDevelopmentCompany}
+              onInvestDevelopment={actions.investInDevelopment}
+              onRenameDevelopment={actions.renameDevelopment}
             />
           ) : null}
 

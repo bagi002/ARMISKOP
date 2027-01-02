@@ -39,6 +39,9 @@ import {
 import { createSimulationMap, getSimulationMap } from '../controllers/simulationMapController.js';
 import {
   createCityFactory,
+  createDevelopmentCompany,
+  investInDevelopmentCompany,
+  renameCityDevelopmentCompany,
   getSimulationCity,
   getSimulationEconomy,
   getSimulationFactories,
@@ -83,6 +86,9 @@ simulationRoutes.post('/:simulationId/cities/:cityId/capital', setCityAsCapital)
 simulationRoutes.post('/:simulationId/cities/:cityId/infrastructure', investInCityInfrastructure);
 simulationRoutes.post('/:simulationId/cities/:cityId/birth-share', investInCityBirthShare);
 simulationRoutes.post('/:simulationId/cities/:cityId/factories', createCityFactory);
+simulationRoutes.post('/:simulationId/cities/:cityId/development-companies', createDevelopmentCompany);
+simulationRoutes.patch('/:simulationId/cities/:cityId/development-companies/:companyId', renameCityDevelopmentCompany);
+simulationRoutes.post('/:simulationId/cities/:cityId/development-companies/:companyId/invest', investInDevelopmentCompany);
 simulationRoutes.patch('/:simulationId/cities/:cityId/factories/:factoryId', renameFactory);
 simulationRoutes.post('/:simulationId/cities/:cityId/factories/:factoryId/invest', investInFactory);simulationRoutes.get('/:simulationId/factories', getSimulationFactories);
 simulationRoutes.get('/:simulationId/chronicle/editions', listChronicle);

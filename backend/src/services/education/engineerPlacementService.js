@@ -18,7 +18,7 @@ function resolvePlace(engineer, { governmentIds, diplomatIds, factoryIds }) {
 
 const incomeOf = (city, factories, context) => {
   const { income } = resolveCityEconomy(city, factories, context);
-  return income.taxIncome + income.factoryIncome;
+  return income.taxIncome + income.factoryIncome + income.developmentIncome;
 };
 
 // Koliko bi prihod gradova države porastao kad slobodni uđu u fabrike, po istim pravilima kao u obračunu poteza.

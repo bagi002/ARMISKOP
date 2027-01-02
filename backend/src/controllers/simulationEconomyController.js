@@ -7,6 +7,11 @@ import {
   renameSimulationCity,
   setSimulationCityAsCapital
 } from '../services/simulationCityActionService.js';
+import {
+  buildDevelopmentCompany,
+  investDevelopmentCompany,
+  renameDevelopmentCompany
+} from '../services/developmentCompany/developmentCompanyActionService.js';
 import { investCityBirthShare } from '../services/nationality/birthShareActionService.js';
 import { getSimulationFactoriesRecord } from '../services/simulationFactoryService.js';
 import { getSimulationStateRecord } from '../services/simulationStateEconomyService.js';
@@ -50,6 +55,16 @@ const renameFactory = respond(
   ({ simulationId, cityId, factoryId }, body) => renameCityFactory(simulationId, cityId, factoryId, body)
 );
 
+const createDevelopmentCompany = respond(
+  ({ simulationId, cityId }, body) => buildDevelopmentCompany(simulationId, cityId, body), 201
+);
+const investInDevelopmentCompany = respond(
+  ({ simulationId, cityId, companyId }, body) => investDevelopmentCompany(simulationId, cityId, companyId, body)
+);
+const renameCityDevelopmentCompany = respond(
+  ({ simulationId, cityId, companyId }, body) => renameDevelopmentCompany(simulationId, cityId, companyId, body)
+);
+
 const getSimulationStateEconomy = respond(({ simulationId, stateId }) => getSimulationStateRecord(simulationId, stateId));
 const investInStateInfrastructure = respond(
   ({ simulationId, stateId }, body) => investStateInfrastructure(simulationId, stateId, body)
@@ -59,6 +74,9 @@ const investInStateFactories = respond(({ simulationId, stateId }, body) => inve
 
 export {
   createCityFactory,
+  createDevelopmentCompany,
+  investInDevelopmentCompany,
+  renameCityDevelopmentCompany,
   getSimulationCity,
   getSimulationEconomy,
   getSimulationFactories,
