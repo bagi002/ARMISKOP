@@ -12,10 +12,10 @@ const COLUMNS = [
 
 function Lines({ title, lines }) {
   return (
-    <>
+    <section className="independence-preview-lines">
       <h4>{title}</h4>
       <ul>{lines.map((line) => <li key={line}>{line}</li>)}</ul>
-    </>
+    </section>
   );
 }
 
