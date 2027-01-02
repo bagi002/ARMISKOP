@@ -5,6 +5,10 @@ import {
 import {
   goodAmount, lastEuroValue, planEducationOffer, planIndustryOffer, resolveDiscount
 } from '../../../../../shared/government/offers/index.js';
+import {
+  DEVELOPMENT_COMPANY_TYPES, isDevelopmentCompanyTypeUnlocked, resolveDevelopmentCompanySeats
+} from '../../../../../shared/economy/index.js';
+import { OPEN_TECHNOLOGY_BRANCHES } from '../../../../../shared/science/index.js';
 import { all } from '../../../config/database.js';
 import { withPhaseCache } from '../../../repositories/cache/phaseCache.js';
 import { insertInvestmentReview, listInvestmentReviews, listReviewedStateIds } from '../../../repositories/premier/investmentReviewRepository.js';
@@ -40,6 +44,30 @@ async function loadDevelopmentMoney(stateId, forecast) {
   return DEVELOPMENT_POTS.reduce((sum, key) => sum + Math.max(0, inflow[key] - resolved.plan.mandatory[key]), 0) * TURNS_PER_YEAR;
 }
 
+// Čega u državi nema: prazna mjesta, grane bez istraživača i vrste kompanija koje država ne koristi.
+function resolveGaps(cities) {
+  const open = cities.filter((city) => !city.isOccupied);
+  const centers = open.flatMap((city) => city.centers ?? []);
+  const companies = open.flatMap((city) => city.developmentCompanies ?? []);
+  const free = (seats, taken) => Math.max(0, seats - taken);
+  const emptyPlaces = centers.reduce((sum, center) => sum + free(center.places, center.researchers), 0)
+    + companies.reduce((sum, company) => sum + free(resolveDevelopmentCompanySeats(company.level), company.engineers?.length ?? 0), 0);
+  const waiting = [...new Map(open.map((city) => [city.stateId, city.science?.waiting ?? 0])).values()]
+    .reduce((sum, value) => sum + value, 0);
+  const hasUniversity = open.some((city) => (city.universities ?? []).length);
+  const studied = new Set(centers.map((center) => center.branch));
+  const owned = new Set(companies.map((company) => company.typeKey));
+  const techLevels = open[0]?.techLevels ?? {};
+  return {
+    emptyPlaces, waiting,
+    // Dok nema nijednog centra, ne fali grana nego centar, a njega nudi ministar.
+    missingBranches: centers.length ? OPEN_TECHNOLOGY_BRANCHES.filter(({ key }) => !studied.has(key)).map(({ label }) => label) : [],
+    missingCompanyTypes: hasUniversity
+      ? DEVELOPMENT_COMPANY_TYPES.filter((type) => !owned.has(type.key) && isDevelopmentCompanyTypeUnlocked(type, techLevels))
+        .map(({ label }) => label) : []
+  };
+}
+
 // Ponude industrije i obrazovanja za godinu dana, uz budžet od cijelog godišnjeg prihoda. null bez slobodnih gradova.
 async function loadDevelopmentOffers({ stateId, context, income }) {
   const cities = await loadOfferCities(context, stateId);
@@ -48,7 +76,7 @@ async function loadDevelopmentOffers({ stateId, context, income }) {
     cities, cycleTurns: TURNS_PER_YEAR, budget: income, discount: resolveDiscount(0),
     laborTight: isLaborTight(summarizeLaborMarket(cities), DEFAULT_LABOR_TIGHT_PERCENT)
   };
-  return { industry: planIndustryOffer(common), education: planEducationOffer(common) };
+  return { industry: planIndustryOffer(common), education: planEducationOffer(common), gaps: resolveGaps(cities) };
 }
 
 async function reviewState({ simulation, stateId, context, turnIncomes }) {
@@ -63,7 +91,7 @@ async function reviewState({ simulation, stateId, context, turnIncomes }) {
   const developmentMoney = await loadDevelopmentMoney(stateId, forecast);
   const warning = resolveWarning({
     values: [...history.map((entry) => entry.value), value], goodAmount: good, developmentMoney,
-    schoolingPays: goodAmount([offers.education]) > 0
+    ...offers.gaps, schoolingPays: goodAmount([offers.education]) > 0
   });
   await insertInvestmentReview({
     simulationId: simulation.id, stateId, year: simulation.currentYear, turnNumber: simulation.turnNumber,

@@ -5390,4 +5390,9 @@ Review1666 --> Offers1521 : ponude industrije i obrazovanja
 Review1666 --> Reviews1666
 Report1668 --> Reviews1666
 PremierTurn410 --> Work1669 : imenovanje ministara
+' #1184 drugi dio: vrijednost kandidata nad mjestima tržišta, obećanje istraživanja
+component "Radna mjesta tržišta\n(marketPlaces: fabrike, kompanije, centri)" as Places1184
+component "Obećanje istraživanja\n(offerOutcomeService, 12 poteza)" as Research1527
+Work1669 --> Places1184
+Value1526 --> Research1527
 @enduml

@@ -17,25 +17,47 @@ function resolveTriggers({ values, goodAmount, developmentMoney }) {
   return triggers;
 }
 
-// Šta fali. Novi razlozi (grana nauke, vrsta kompanije) dodaju se kao nova stavka: { key, applies(context), text, target }.
-// text i target mogu zavisiti od konteksta; target je vrsta ekrana na kojem se to rješava.
+// Šta fali. Novi razlozi dodaju se kao nova stavka: { key, applies(context), text, target }. text može zavisiti od
+// konteksta; target je vrsta ekrana na kojem se to rješava (schooling, science, industry).
+// context: { schoolingPays, emptyPlaces (slobodna mjesta u centrima i kompanijama), waiting (inženjeri bez posla),
+// missingBranches: [naziv], missingCompanyTypes: [naziv] }.
 const REASON_SOURCES = Object.freeze([
   Object.freeze({
+    key: 'empty_places',
+    applies: ({ emptyPlaces = 0, waiting = 0 }) => emptyPlaces > waiting,
+    text: ({ emptyPlaces }) => `Fale inženjeri: u centrima i razvojnim kompanijama ima praznih mjesta (${emptyPlaces}). Školuj više, a ne otvaraj nova mjesta.`,
+    target: 'schooling'
+  }),
+  Object.freeze({
+    key: 'branch',
+    applies: ({ missingBranches = [] }) => missingBranches.length > 0,
+    text: ({ missingBranches }) => `Fali nova grana: niko ne istražuje ${missingBranches.join(' ni ')}. Otvori naučni centar ili mu promijeni granu.`,
+    target: 'science'
+  }),
+  Object.freeze({
+    key: 'company_type',
+    applies: ({ missingCompanyTypes = [] }) => missingCompanyTypes.length > 0,
+    text: ({ missingCompanyTypes }) => `Fali nova vrsta kompanije: nemaš ${missingCompanyTypes.join(' ni ')}.`,
+    target: 'industry'
+  }),
+  Object.freeze({
     key: 'schooling',
-    applies: ({ schoolingPays }) => schoolingPays,
+    applies: ({ schoolingPays, emptyPlaces = 0, waiting = 0 }) => schoolingPays && !(emptyPlaces > waiting),
     text: 'Fali više inženjera: školovanje se još isplati. Digni nivo univerziteta ili otvori novi.',
     target: 'schooling'
   }),
   Object.freeze({
     key: 'engineers',
-    applies: ({ schoolingPays }) => !schoolingPays,
+    applies: ({ schoolingPays, emptyPlaces = 0, waiting = 0, missingBranches = [], missingCompanyTypes = [] }) =>
+      !schoolingPays && !(emptyPlaces > waiting) && !missingBranches.length && !missingCompanyTypes.length,
     text: 'Novi univerziteti i viši nivoi više ne vraćaju uloženo. Fale inženjeri prave struke: usmjeri studije na ono što fabrikama treba.',
     target: 'schooling'
   })
 ]);
 
 function resolveReasons(context, sources = REASON_SOURCES) {
-  return sources.filter((source) => source.applies(context)).map(({ key, text, target }) => ({ key, text, target }));
+  return sources.filter((source) => source.applies(context))
+    .map(({ key, text, target }) => ({ key, text: typeof text === 'function' ? text(context) : text, target }));
 }
 
 // null dok nema okidača; inače { triggers, reasons }.

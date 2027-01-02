@@ -44,6 +44,10 @@ function CabinetDesk({ government, cabinet, reshuffle, simulationId, stateId, ca
     if (reshuffle.active) setCandidatePost(key);
     else setSearch({ ...CLOSED, cabinetPost: key });
   };
+  const solveWarning = (target) => {
+    if (target === 'science') navigate(`/simulations/${simulationId}/states/${stateId}?tab=science`);
+    else setSearch({ ...CLOSED, cabinetPost: target === 'industry' ? 'industry' : 'education' });
+  };
   const openDefense = () => {
     const search = cabinetSearch(params, CLOSED);
     navigate(defenseDeskHref(simulationId, stateId, `${location.pathname}?${search}`));
@@ -85,7 +89,7 @@ function CabinetDesk({ government, cabinet, reshuffle, simulationId, stateId, ca
   return (
     <div className="ks-cabinet-desk">
       <ModuleBar title="Vlada" heading="h3" note={`${record.posts.filter(({ holder }) => holder).length} od ${record.posts.length} mjesta popunjeno`}>
-        <AnnualReport simulationId={simulationId} stateId={stateId} onSolve={() => setSearch({ ...CLOSED, cabinetPost: 'education' })} />
+        <AnnualReport simulationId={simulationId} stateId={stateId} onSolve={solveWarning} />
       </ModuleBar>
       {government.error && !actingPost && !windowPost && !reshuffle.active
         ? <ErrorState compact title="Radnja u vladi nije uspjela" message={government.error} onRetry={government.reload} /> : null}

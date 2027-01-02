@@ -123,3 +123,4 @@
 .ks-annual ol b { text-align: right; }
 .ks-annual section { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 14px; }
 .ks-annual h4 { margin: 0; }
+.ks-annual-actions { display: flex; flex-wrap: wrap; gap: 8px; }

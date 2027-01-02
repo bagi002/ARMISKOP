@@ -17538,4 +17538,14 @@ InvestmentTasks1667 --> InvestmentReviewRepository1666
 InvestmentReport1668 --> InvestmentReviewRepository1666
 AnnualReport1668 ..> InvestmentReport1668 : GET annual-report
 CandidateWorkValue1669 ..> WorkplaceValue1669
+' #1184 drugi dio: centri i kompanije (REQ-SW-1527, 1623, 1667, 1669)
+class ResearchPromise1527 <<service>> {
+  +buildPromises(offers, amounts, measures, ministers, previous)
+  +closeCycle(previous, measures, turnNumber)
+  RESEARCH_HORIZON_TURNS = 12
+}
+CandidateWorkValue1669 ..> MarketPlaces1184 : buildMarketPlaces
+class MarketPlaces1184 <<service>> {
+  +buildMarketPlaces(input) : fabrike, kompanije, centri
+}
 @enduml

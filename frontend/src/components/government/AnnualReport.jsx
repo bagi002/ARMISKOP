@@ -3,6 +3,7 @@ import { fetchAnnualReport } from '../../api/simulationGovernmentApi';
 import { GameButton, GameModal } from '../ui';
 
 const decimals = (value) => value.toFixed(2).replace('.', ',');
+const SOLVE_LABELS = { schooling: 'Otvori školovanje', science: 'Otvori Nauku', industry: 'Otvori industriju' };
 
 // Godišnji izvještaj vlade o ulaganjima (REQ-SW-1668): sadašnja vrijednost, kretanje po godinama i upozorenje premijera,
 // iz kojeg se jednim klikom otvara mjesto na kojem se rješava.
@@ -21,10 +22,11 @@ function AnnualReport({ simulationId, stateId, onSolve }) {
   const latest = report?.latest;
   if (!latest) return null;
   const top = Math.max(...report.years.map(({ value }) => value), 1);
-  const solve = () => {
+  const solve = (target) => {
     setOpen(false);
-    onSolve();
+    onSolve(target);
   };
+  const targets = [...new Set(latest.warning?.reasons.map((reason) => reason.target) ?? [])];
 
   return (
     <>
@@ -43,7 +45,11 @@ function AnnualReport({ simulationId, stateId, onSolve }) {
               <h4 className="ks-tone-warn">Premijer upozorava</h4>
               {latest.warning.messages.map((message) => <p key={message}>{message}</p>)}
               <ul>{latest.warning.reasons.map((reason) => <li key={reason.key}>{reason.text}</li>)}</ul>
-              <GameButton variant="primary" onClick={solve}>Otvori školovanje</GameButton>
+              <div className="ks-annual-actions">
+                {targets.map((target, index) => (
+                  <GameButton key={target} variant={index ? 'secondary' : 'primary'} onClick={() => solve(target)}>{SOLVE_LABELS[target]}</GameButton>
+                ))}
+              </div>
             </section>
           ) : null}
         </div>

@@ -9448,4 +9448,16 @@ Ui1668 -> Db1665 : GET .../government/annual-report
 Ui1668 --> Player1668 : vrijednost, kretanje, upozorenje
 Player1668 -> Ui1668 : Otvori školovanje
 Ui1668 --> Player1668 : prozor ministra prosvjete
+newpage Obećanje istraživanja (#1184, REQ-SW-1527)
+participant "valueBudgetService" as Budget1527
+participant "offerOutcomeService" as Outcome1527
+database "SQLite" as Db1527
+Budget1527 -> Outcome1527 : mjere (i poeni istraživanja), prethodni budžet
+alt prošlo 12 poteza od obećanja
+  Outcome1527 -> Db1527 : ishod „research“ za ministra prosvjete
+  Outcome1527 -> Outcome1527 : novo obećanje iz ponude
+else
+  Outcome1527 -> Outcome1527 : prenesi obećanje
+end
+Budget1527 -> Db1527 : obećanja uz odluku o budžetu
 @enduml

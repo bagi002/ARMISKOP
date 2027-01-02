@@ -14,6 +14,7 @@ const { applyInvestmentReviews } = await import('../../src/services/premier/inve
 const { getAnnualReportRecord } = await import('../../src/services/premier/investment/investmentReportService.js');
 const { listInvestmentReviews } = await import('../../src/repositories/premier/investmentReviewRepository.js');
 const { investmentTasks } = await import('../../src/services/turnTasks/investmentTasks.js');
+const { closeCycle, buildPromises } = await import('../../src/services/premier/offers/offerOutcomeService.js');
 const { loadCabinetCandidatePool } = await import('../../src/services/government/cabinetCandidateService.js');
 const { withWorkValues } = await import('../../src/services/government/candidateWorkValueService.js');
 
@@ -66,4 +67,18 @@ test('kandidat za vladu nosi vrijednost sadasnjeg mjesta', async () => {
   const engineers = await withWorkValues(id, pool.candidates);
   assert.ok(engineers.every((engineer) => (engineer.factoryId === null ? !(engineer.workValue > 0) : engineer.workValue >= 0)));
   assert.ok(!engineers.some((engineer) => engineer.factoryId !== null) || engineers.some((engineer) => engineer.workValue > 0));
+});
+
+test('istrazivanje se mjeri po poenima tek poslije vise godina (REQ-SW-1527)', () => {
+  const ministers = { education: 7, research: 7 };
+  const offers = { education: { spend: [0, 100], value: [0, 5], steps: [{ cost: 100, value: 5, gain: 0, research: 12 }] } };
+  const input = (previous, turnNumber) => buildPromises(offers, { education: 100 }, { education: 1, research: 4 }, ministers, { previous, turnNumber });
+  const first = input(null, 0);
+  assert.deepEqual(first.research, { gain: 12, from: 4, engineerId: 7, madeTurn: 0 });
+  const previous = (turnNumber) => ({ turnNumber, forecast: { cycleTurns: 4 }, decision: { promises: first } });
+  assert.equal(input(previous(0), 4).research, first.research);
+  assert.equal(closeCycle(previous(4), { research: 10 }, 8).filter((entry) => entry.budgetKey === 'research').length, 0);
+  assert.deepEqual(closeCycle(previous(8), { research: 10 }, 12).find((entry) => entry.budgetKey === 'research'),
+    { budgetKey: 'research', engineerId: 7, promised: 12, achieved: 6 });
+  assert.equal(input(previous(8), 12).research.madeTurn, 12);
 });

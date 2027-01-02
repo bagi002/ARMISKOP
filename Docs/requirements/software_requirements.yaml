@@ -21858,6 +21858,8 @@
     za rodjene, vojni poeni) i stanje od kog se mjeri. Sledeci budzet poredi obecano i ostvareno i upisuje ih u
     simulation_offer_outcomes po ministru i kasi (posljednjih 8). Povjerenje je prosjek ostvarenja sa blagim
     povratkom ka 1, pomjera vrijednost sledece ponude i vidi se u obrazlozenju; novi ministar pocinje od 1.
+    Issue #1184. Obecanje centara su novi poeni istrazivanja po potezu, a ne prihod ni diplomci. Cuva se odvojeno, nosi se
+    iz budzeta u budzet i provjerava poslije 12 poteza; ishod ulazi u povjerenje ministra prosvjete.
 
 - id: REQ-SW-1528
   name: "Vanredni budzet zbog opasnosti"
@@ -22282,6 +22284,8 @@
   refines: REQ-052
   description: >
     Issue #1180. Ponuda univerziteta računa slobodna mjesta u fabrikama i centrima, umanjena za inženjere koji već čekaju posao.
+    Issue #1184. U fabrici se broje mjesta do limita 1 + nivo, a uz centre i prazna mjesta razvojnih kompanija, pa prazno
+    mjesto trazi skolovanje, a ne novo mjesto.
 
 - id: REQ-SW-1624
   name: "Naučni centar na stranici grada"
@@ -22421,10 +22425,11 @@
   refines: REQ-052
   description: >
     Issue #1184. Premijer upozorava kad vrijednost pada tri godine zaredom ili dobrih ulaganja ima za manje od polovine
-    novca za razvoj, i kaze sta fali. Razlozi su lista (REASON_SOURCES) kojoj se novi dodaju bez izmjene ostatka; sada
-    navode samo skolovanje i inzenjere. Upozorenje je novo samo ako ima okidac ili razlog kojeg prosle godine nije bilo;
-    samo tada se, godinu dana, pojavljuje u spisku „Za ovaj potez“ (savjet), odakle jedan klik otvara prozor ministra
-    prosvjete.
+    novca za razvoj, i kaze sta fali. Razlozi su lista (REASON_SOURCES): prazna mjesta u centrima i kompanijama, grana
+    koju niko ne istrazuje, otvorena vrsta kompanije koje drzava nema, skolovanje i inzenjeri. Upozorenje je novo samo
+    ako ima okidac ili razlog kojeg prosle godine nije bilo; samo tada se, godinu dana, pojavljuje u spisku „Za ovaj
+    potez“ (savjet), odakle jedan klik otvara ekran na kojem se rjesava (ministar prosvjete, ministar industrije ili
+    Nauka).
 
 - id: REQ-SW-1668
   name: Godisnji izvjestaj vlade o ulaganjima
@@ -22432,8 +22437,8 @@
   refines: REQ-052
   description: >
     Issue #1184. Na ekranu Vlada dugme „Godisnji izvjestaj“ pokazuje sadasnju vrijednost, kretanje obicnim rijecima,
-    vrijednosti posljednjih sest godina i upozorenje sa razlozima i dugmetom „Otvori skolovanje“. Dugme nosi oznaku
-    upozorenja kad ono vazi. API: GET /api/simulations/:id/states/:stateId/government/annual-report.
+    vrijednosti posljednjih sest godina i upozorenje sa razlozima i po jednim dugmetom za svaki ekran na kojem se rjesava.
+    Dugme nosi oznaku upozorenja kad ono vazi. API: GET /api/simulations/:id/states/:stateId/government/annual-report.
 
 - id: REQ-SW-1669
   name: Vrijednost inzenjera na sadasnjem mjestu
@@ -22441,5 +22446,5 @@
   refines: REQ-052
   description: >
     Issue #1184. Vrijednost inzenjera na mjestu racuna procjena njegove vrste radnog mjesta iz modela radnog mjesta
-    (#1179, REQ-SW-1592), pa nova vrsta mjesta ulazi u racun cim drzavna mjesta udju u loadWorkBoard. Nezaposlen i
-    inzenjer u okupiranom gradu vrijede 0.
+    (#1179, REQ-SW-1592), nad istim mjestima kao trziste inzenjera (fabrike, razvojne kompanije, naucni centri).
+    Nezaposlen i inzenjer u okupiranom gradu vrijede 0.

@@ -371,7 +371,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   ministra, „Imenuj“ odmah daje kandidate (premijer pri izboru ministra oduzima ono što inženjer donosi na svom mjestu), a „Zamijeni ministre“ ispod stola uključuje izbor ministara na samom stolu.
 - **Godišnji izvještaj vlade** (REQ-SW-1665..1668): dugme na ekranu Vlada kaže koliko se vraća od posljednjeg uloženog EUR i
   kako se to mijenjalo. Kad vrijednost pada tri godine zaredom ili dobrih ulaganja nema za pola novca za razvoj, premijer
-  upozorava (i u spisku „Za ovaj potez“), a jedan klik vodi na školovanje.
+  upozorava (i u spisku „Za ovaj potez“) i kaže šta fali: inženjeri za prazna mjesta, grana ili vrsta razvojne kompanije.
+  Jedan klik vodi na mjesto rješenja. Naučne centre vlada mjeri po poenima istraživanja, tek poslije tri godine.
 - **Prozor ministra** (REQ-SW-1422): za svaku smjernicu piše šta je uradila i šta planira; prekidač se čuva odmah, parametri na
   „Sačuvaj smjernicu“, a zatvaranje sa nesačuvanom izmjenom prvo pita. Odbrana odatle ima ulaz u svoj puni ekran.
 - Vlada "Moje drzave" (REQ-SW-624; ovaj raspored ostaje u ranijem prikazu): odluke koje cekaju premijera kao kartice (ko predlaze, posljedica, rok) sa
