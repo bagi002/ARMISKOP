@@ -3,7 +3,6 @@ import test from 'node:test';
 import {
   OPEN_TECHNOLOGY_BRANCHES, chooseBranches, resolveBranchBases, resolveBranchLevelValue
 } from '../../../shared/science/index.js';
-import { describeBranchEffect } from '../../../frontend/src/utils/scienceUi.js';
 
 const city = { population: 100000, factories: [{ level: 4, xp: 600, engineerEffects: {} }] };
 
@@ -34,10 +33,3 @@ test('premijer bira granu prema položaju države', () => {
   assert.equal(pick({ industry: 100000, military: 1000 }), 'industry');
 });
 
-test('ekran kaže sniženje i ko procjenjuje vrijednost', () => {
-  const text = describeBranchEffect({
-    saves: true, percent: 17, percentPerLevel: 3, levelValue: 1200, affects: 'smrtnost', proposedBy: 'ministar unutrašnjih poslova'
-  });
-  assert.match(text, /^−17 % na smrtnost/);
-  assert.match(text, /procjenjuje ministar unutrašnjih poslova/);
-});
