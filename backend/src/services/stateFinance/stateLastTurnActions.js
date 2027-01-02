@@ -112,6 +112,8 @@ async function listMandateActions(simulationId, stateId, turnNumber) {
         kind: 'mandate',
         category: String(action.type).endsWith('_center')
           ? 'science_center_investment'
+          : String(action.type).endsWith('_development')
+          ? 'development_company_investment'
           : row.option_key?.startsWith('industry')
           ? 'factory_investment'
           : row.option_key?.startsWith('education')

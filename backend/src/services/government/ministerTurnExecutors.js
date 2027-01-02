@@ -14,6 +14,8 @@ import { insertUniversity, updateUniversityXp } from '../../repositories/simulat
 import { DEFAULT_TECHNOLOGY_BRANCH } from '../../../../shared/science/index.js';
 import { insertScienceCenter, updateScienceCenterXp } from '../../repositories/science/scienceCenterRepository.js';
 
+import { runDevelopmentAction } from '../developmentCompany/developmentMinisterActions.js';
+
 // Izvrsenje akcija iz plana ministra istim putem placanja kao rucno ulaganje (REQ-SW-312..314).
 // create(simulationId, stateId, input, turnNumber) vraca { expense, run(action) -> bool }.
 function industryExecutor(simulationId, stateId, input, turnNumber) {
@@ -21,7 +23,11 @@ function industryExecutor(simulationId, stateId, input, turnNumber) {
   const cityById = new Map(input.cities.map((city) => [city.id, city]));
   return {
     expense: STATE_EXPENSE.FACTORY_INVESTMENT,
+    expenseOf: (action) => (action.type.endsWith('_development') ? STATE_EXPENSE.DEVELOPMENT_COMPANY_INVESTMENT : STATE_EXPENSE.FACTORY_INVESTMENT),
     async run(action) {
+      if (action.type === 'build_development' || action.type === 'invest_development') {
+        return runDevelopmentAction(simulationId, action, turnNumber);
+      }
       if (action.type === 'build') {
         const city = cityById.get(action.cityId);
         const name = pickDefaultFactoryName(city.name, city.factories.length, await listSimulationFactoryNames(simulationId));

@@ -37,7 +37,7 @@ const CITY_SORTS = Object.freeze({
 function withIncome(city) {
   return {
     ...city,
-    projectedIncome: (city.projectedTaxIncome ?? 0) + (city.projectedFactoryIncome ?? 0),
+    projectedIncome: (city.projectedTaxIncome ?? 0) + (city.projectedFactoryIncome ?? 0) + (city.projectedDevelopmentIncome ?? 0),
     factoryLevelTotal: city.factoryLevelTotal ?? 0,
     universityCount: Number(city.universityCount ?? 0),
     universityLevelTotal: Number(city.universityLevelTotal ?? 0)

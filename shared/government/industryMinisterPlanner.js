@@ -6,6 +6,7 @@ import {
 import { SURPLUS_GOAL, isCityEligible, labelPlanEntries, resolveMinisterBudget, runSurplusStage } from './ministryDirectiveCore.js';
 import { runEngineerFactories, runFinishLevel, runKeepLevel } from './industryPlannerLevelGoals.js';
 import { runBestReturn, runNewFactory } from './industryPlannerGrowthGoals.js';
+import { runDevelopment } from './industryPlannerDevelopment.js';
 import { runEmployment } from './industryPlannerEmployment.js';
 import { runIndustrySurplus } from './industryPlannerSurplus.js';
 import { applyXp, investmentCost } from './industryPlannerMath.js';
@@ -15,6 +16,7 @@ import { applyXp, investmentCost } from './industryPlannerMath.js';
 // xpPointCost, decayReduction }] }]. Isti planer koriste potez (izvrsenje) i pregled u UI-u.
 const GOAL_RUNNERS = Object.freeze({
   keep_level: runKeepLevel,
+  development: runDevelopment,
   employment: runEmployment,
   best_return: runBestReturn,
   finish_level: runFinishLevel,
@@ -36,7 +38,12 @@ function resolveTightThreshold(directive) {
 }
 
 function cloneCity(city) {
-  return { ...city, factories: city.factories.map((factory) => ({ ...factory, spent: 0 })) };
+  return {
+    ...city,
+    factories: city.factories.map((factory) => ({ ...factory, spent: 0 })),
+    developmentCompanies: (city.developmentCompanies ?? []).map((company) => ({ ...company })),
+    spareEngineers: [...(city.waitingEngineers ?? [])].sort((left, right) => right.level - left.level)
+  };
 }
 
 function createPlan(cities, directive, available) {
