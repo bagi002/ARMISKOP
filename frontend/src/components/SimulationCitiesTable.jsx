@@ -75,7 +75,7 @@ function SimulationCitiesTable({ simulationId, cities, showState = true, showUni
         const penalized = city.isOccupied && !city.occupationPenaltyExempt;
         return (
           <span title={penalized ? `Kazna okupacije -${formatEur(city.occupationPenalty)}` : undefined}>
-            {formatEur(Number(city.projectedTaxIncome ?? 0) + Number(city.projectedFactoryIncome ?? 0))}
+            {formatEur(Number(city.projectedTaxIncome ?? 0) + Number(city.projectedFactoryIncome ?? 0) + Number(city.projectedDevelopmentIncome ?? 0))}
             {penalized ? <span className="is-negative"> -{OCCUPATION_PENALTY_PERCENT}%</span> : null}
             {city.isOccupied ? <small className="is-negative" title={occupationTitle(city)}> · {occupationBadgeLabel(city, { short: true })}</small> : null}
           </span>

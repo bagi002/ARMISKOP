@@ -65,7 +65,8 @@ function EngineerOutlook({ engineer }) {
       <div>
         <span className="ui-muted">Doprinos fabrici</span>
         <strong className={engineer.contribution ? 'positive' : ''}>
-          {engineer.contribution ? formatSkillEffect(engineer.skill, engineer.contribution) : 'nema (bez posla)'}
+          {engineer.contribution ? formatSkillEffect(engineer.skill, engineer.contribution)
+            : engineer.workplaceType === 'development' ? 'radi u razvojnoj kompaniji' : 'nema (bez posla)'}
         </strong>
         <small className="ui-muted">{meta.label}: {meta.effect}</small>
       </div>
@@ -74,7 +75,7 @@ function EngineerOutlook({ engineer }) {
         <strong>Nv. {engineer.projectedFinalLevel}</strong>
         <small className="ui-muted">
           {engineer.status === 'employed'
-            ? `za ${turnsToYears(engineer.remainingTurns)} ${engineer.centerId ? 'u sadašnjem centru' : 'u sadašnjoj fabrici'}`
+            ? `za ${turnsToYears(engineer.remainingTurns)} na sadašnjem mjestu`
             : 'bez posla ne skuplja iskustvo'}
         </small>
       </div>
@@ -99,7 +100,8 @@ function buildEngineerTiles(engineer) {
     {
       key: 'job',
       label: 'Posao',
-      value: engineer.status === 'government' ? 'Vlada' : engineer.status === 'diplomat' ? 'Ambasada' : engineer.status === 'employed' ? (engineer.centerId ? 'Naučni centar' : 'Fabrika') : 'Nezaposlen',
+      value: engineer.status === 'government' ? 'Vlada' : engineer.status === 'diplomat' ? 'Ambasada' : engineer.status !== 'employed' ? 'Nezaposlen'
+        : engineer.centerId ? 'Naučni centar' : engineer.workplaceType === 'development' ? 'Razvojna kompanija' : 'Fabrika',
       tone: engineer.status === 'unemployed' ? 'red' : undefined
     },
     {

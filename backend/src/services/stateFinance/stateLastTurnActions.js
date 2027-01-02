@@ -110,8 +110,10 @@ async function listMandateActions(simulationId, stateId, turnNumber) {
       actions.push({
         key: `mandate-${row.option_key}-${action.cityId ?? action.factoryId ?? index}`,
         kind: 'mandate',
-        category: String(action.type).endsWith('_center')
-          ? 'science_center_investment'
+        category: String(action.type).endsWith('_development')
+          ? 'development_company_investment'
+          : String(action.type).endsWith('_center')
+            ? 'science_center_investment'
           : row.option_key?.startsWith('industry')
           ? 'factory_investment'
           : row.option_key?.startsWith('education')

@@ -33,6 +33,7 @@ function createIncomeEntry(state) {
     territoryIncome: state.isConfederation ? 0 : resolveGrossTerritoryIncome(state.territories),
     taxIncome: 0,
     factoryIncome: 0,
+    developmentIncome: 0,
     diasporaIncome: 0,
     confederationIncome: 0,
     grossIncome: 0,
@@ -40,12 +41,12 @@ function createIncomeEntry(state) {
   };
 }
 
-// Bruto prihod poteza po drzavi: teritorija (2 x priznati km2) + porez gradova + profit fabrika
+// Bruto prihod poteza po drzavi: teritorija (2 x priznati km2) + porez gradova + profit fabrika + razvojne kompanije
 // + porez dijaspore (vlada u egzilu, REQ-SW-217).
 // Konfederacija nema sopstvenu teritoriju ni gradove; njen prihod su doprinosi clanica,
 // racunati kao procenat bruto prihoda clanice u tom potezu.
 // gdp je bruto prihod drzave, a kod konfederacije zbir cijelih bruto prihoda clanica, bez obzira na doprinos (REQ-SW-1508).
-// states: [{ id, isConfederation, territories }], cityIncomes: [{ stateId, taxIncome, factoryIncome }],
+// states: [{ id, isConfederation, territories }], cityIncomes: [{ stateId, taxIncome, factoryIncome, developmentIncome }],
 // diasporaIncomes: [{ stateId, amount }], memberships: [{ confederationStateId, memberStateId, contributionPercent }].
 function resolveStateTurnIncomes({ states = [], cityIncomes = [], diasporaIncomes = [], memberships = [] }) {
   const incomes = new Map(states.map((state) => [state.id, createIncomeEntry(state)]));
@@ -55,13 +56,15 @@ function resolveStateTurnIncomes({ states = [], cityIncomes = [], diasporaIncome
     if (!entry || entry.isConfederation) return;
     entry.taxIncome += Number(cityIncome.taxIncome) || 0;
     entry.factoryIncome += Number(cityIncome.factoryIncome) || 0;
+    entry.developmentIncome += Number(cityIncome.developmentIncome) || 0;
   });
   diasporaIncomes.forEach((share) => {
     const entry = incomes.get(share.stateId);
     if (entry && !entry.isConfederation) entry.diasporaIncome += Number(share.amount) || 0;
   });
   incomes.forEach((entry) => {
-    entry.grossIncome = entry.territoryIncome + entry.taxIncome + entry.factoryIncome + entry.diasporaIncome;
+    entry.grossIncome = entry.territoryIncome + entry.taxIncome + entry.factoryIncome + entry.developmentIncome
+      + entry.diasporaIncome;
     entry.gdp = entry.grossIncome;
   });
   memberships.forEach((membership) => {

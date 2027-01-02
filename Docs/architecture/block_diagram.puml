@@ -5377,4 +5377,16 @@ ScienceTurn1618 --> ScienceRules1610
 ScienceTurn1618 --> ScienceDb1613
 ScienceJob1621 --> ScienceRules1610 : vrijednost poena
 ScienceMinister1622 --> ScienceRules1610
+' REQ-SW-1630..1639: razvojne kompanije (#1181)
+component "Privreda grada\n(fabrike i razvojne kompanije)" as DevUi1638
+component "Radnje i pravila razvojnih kompanija\n(shared/economy, services/developmentCompany)" as Dev1635
+component "Tržište inženjera (#1179)\nmjesta: fabrike i razvojne kompanije" as Market1637
+component "Obračun poteza\nprihod, pad XP-a" as Turn1634
+component "Ministar industrije\nponuda i plan" as Minister1639
+database "simulation_development_companies\nsimulation_engineer_seat_transitions" as DevDb1633
+DevUi1638 --> Dev1635
+Dev1635 --> DevDb1633
+Market1637 --> DevDb1633
+Turn1634 --> DevDb1633
+Minister1639 --> Dev1635
 @enduml

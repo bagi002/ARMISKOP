@@ -4,6 +4,7 @@ import {
   resolveFactoryLevelThreshold
 } from '../economy/factoryPolicy.js';
 import { resolveCityIncome, resolveFactoryJobs } from '../economy/employmentPolicy.js';
+import { resolveFactoryEngineerEffects } from '../education/engineerSkillPolicy.js';
 
 // Racun planera ministra industrije (REQ-SW-312): XP za cuvanje/dizanje nivoa i dobit grada.
 function effectiveDecayRate(factory) {
@@ -49,12 +50,19 @@ function withLevel(factory, level) {
   return { ...factory, level };
 }
 
+// Viši nivo otvara jedno mjesto za inženjera (REQ-SW-1639): ako neko čeka posao, i on ulazi u procjenu.
+function withExtraEngineer(factory, engineer) {
+  if (!engineer) return factory;
+  const engineers = [...(factory.engineers ?? []), engineer];
+  return { ...factory, engineers, engineerEffects: resolveFactoryEngineerEffects(engineers) };
+}
+
 // Dodatni prihod grada po potezu kada fabrika dobije jos jedan nivo.
 function levelUpGain(city, factory) {
   const before = cityIncome(city);
   const after = cityIncome({
     ...city,
-    factories: city.factories.map((entry) => (entry === factory ? withLevel(entry, entry.level + 1) : entry))
+    factories: city.factories.map((entry) => (entry === factory ? withExtraEngineer(withLevel(entry, entry.level + 1), city.spareEngineers?.[0]) : entry))
   });
   return Math.max(0, after - before);
 }
@@ -88,6 +96,7 @@ export {
   levelUpGain,
   levelUpJobs,
   levelUpNetGain,
+  withExtraEngineer,
   xpToKeepLevel,
   xpToSafeLevelUp
 };
