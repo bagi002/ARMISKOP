@@ -5335,6 +5335,25 @@ MeterCi1578 --> Meter1570 : grana, potezi, sjemena; artefakt
 Meter1570 --> MeterCore1577 : potez i čitanje ponuda, bez servera
 Meter1570 --> MeterDb1571 : nikad backend/data
 MeterCore1577 --> MeterDb1571
+' REQ-SW-1590..1597: inženjeri sami biraju posao (#1179)
+component "Model radnog mjesta\n(shared/education/workplace)" as Workplace1592
+component "Vrste mjesta i procjena zarade\n(workplaceTypes, factoryWorkplace)" as WorkplaceTypes1593
+component "Tržište i seljenje inženjera\n(engineerJobBoard, JobMarket, Migration)" as JobMarket1595
+component "Potez: mjesta i tržište\n(marketPlaces, turnEngineerMarket)" as JobTurn1595
+component "Struke i razlog posla\n(engineerTraits, jobReasonPolicy)" as Traits1590
+component "Dosije inženjera\n(engineerJobExplanation, EngineerDetailPanel)" as Dossier1596
+component "Usmjerenje na struke\n(universityProfessionWeights, ProfessionWeightFields)" as Profession1591
+component "Dopuna šeme\n(engineerTraitsSchema)" as Schema1597
+database "simulation_engineers,\nsimulation_universities" as Db1597
+JobTurn1595 --> JobMarket1595
+JobMarket1595 --> WorkplaceTypes1593 : privlačnost (REQ-SW-1594)
+WorkplaceTypes1593 --> Workplace1592
+JobTurn1595 --> Traits1590 : razlog promjene
+Dossier1596 --> JobMarket1595 : sadašnje i najbolje drugo mjesto
+Dossier1596 --> Traits1590
+Profession1591 --> Db1597 : profession_weights
+Schema1597 --> Db1597 : struka, sklonost, mjesto, razlog
+JobTurn1595 --> Db1597
 ' REQ-SW-1630..1639: razvojne kompanije (#1181)
 component "Privreda grada\n(fabrike i razvojne kompanije)" as DevUi1638
 component "Radnje i pravila razvojnih kompanija\n(shared/economy, services/developmentCompany)" as Dev1635
