@@ -1145,3 +1145,11 @@ Softverski zahtjevi
    :pominje: REQ-SW-624, REQ-SW-1476
 
    Issue #1113. Dopuna REQ-SW-624 i REQ-SW-1476. Isti perk dva člana vlade se ne sabira, važi samo jači. Kad kandidat za premijera ili ministra daje bonus koji neko u vladi već daje, uz njega piše ko ga daje, na kojoj funkciji, koliki mu je nivo i bonus, i koliki bi bonus bio poslije imenovanja, ili da se neće povećati.
+
+.. sreq:: Ekran ne nudi sporazum članici i njenoj konfederaciji
+   :id: REQ-SW-1542
+   :status: In Review
+   :refines: REQ-002
+   :pominje: REQ-SW-1364, REQ-SW-1391
+
+   Issue #1169. Dopuna REQ-SW-1364 i REQ-SW-1391. Kad su strane članica i njena konfederacija, dosije u Odnosima i stranica druge države nemaju „Ponudi sporazum“. Odjeljak Sporazumi umjesto spiska mogućih sporazuma kaže zašto ih nema i vodi na prava i doprinos, odnosno na uslove članice. U obrascu ponude te države nisu na spisku. Važeći sporazumi, ujedinjenje, ambasada i ostale radnje ostaju vidljive.

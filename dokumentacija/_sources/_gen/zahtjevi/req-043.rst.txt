@@ -239,9 +239,9 @@ Softverski zahtjevi
    :id: REQ-SW-910
    :status: In Review
    :refines: REQ-043
-   :pominje: REQ-SW-908, REQ-SW-909
+   :pominje: REQ-SW-908, REQ-SW-909, REQ-SW-1541
 
-   Issue #393. diplomacyRestrictionPolicy.resolveOfferDenial(kind, from, to) vraca razlog zabrane ili null prema REQ-SW-908 i REQ-SW-909: kod sporazuma se provjeravaju obje strane, kod ultimatuma samo posiljalac. diplomacyOfferService poziva provjeru pri slanju sporazuma i ultimatuma i ponovo pri prihvatanju sporazuma (greska 409 diplomacy\_restricted sa razlogom na srpskom). Zapis kartice Odnosi dobija diplomacyLimits { summary, denials: { drugaDrzava: { vrsta: razlog } } }; forma "Ponudi sporazum" onemogucava zabranjene vrste ("nije dozvoljeno"), prikazuje opis ogranicenja i razlog, a forme sporazuma i ultimatuma ne salju zabranjenu ponudu. Postojeci sporazumi koji krse pravilo ostaju do isteka (savez do najave raskida); nista se ne gasi automatski.
+   Issue #393. diplomacyRestrictionPolicy.resolveOfferDenial(kind, from, to) vraca razlog zabrane ili null prema REQ-SW-908 i REQ-SW-909: kod sporazuma se provjeravaju obje strane, kod ultimatuma samo posiljalac. diplomacyOfferService poziva provjeru pri slanju sporazuma i ultimatuma i ponovo pri prihvatanju sporazuma (greska 409 diplomacy\_restricted sa razlogom na srpskom). Zapis kartice Odnosi dobija diplomacyLimits { summary, denials: { drugaDrzava: { vrsta: razlog } } }; forma "Ponudi sporazum" onemogucava zabranjene vrste ("nije dozvoljeno"), prikazuje opis ogranicenja i razlog, a forme sporazuma i ultimatuma ne salju zabranjenu ponudu. Postojeci sporazumi koji krse pravilo ostaju do isteka (savez do najave raskida); nista se ne gasi automatski. Ponude na cekanju izmedju clanice i njene KF povlaci REQ-SW-1541.
 
 .. sreq:: Akcije unutrasnje i spoljne politike stvorene drzave po zahtjevu
    :id: REQ-SW-913

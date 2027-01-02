@@ -281,122 +281,122 @@ Blok dijagram · 10. dio od 12
       :alt: Blok dijagram: dio od linije 4656
       :loading: lazy
 
+.. arh:: REQ-SW-1550/1551: ko plaća čuvanje fabrika u konfederaciji (#1168)
+   :id: ARH-BLOK-82D47EB1
+   :prikazuje: REQ-SW-1550, REQ-SW-1551
+
+   ``block_diagram.puml``, od linije 4661.
+
+   .. image:: slike/blok-0af9b2ba77e7.svg
+      :alt: Blok dijagram: dio od linije 4661
+      :loading: lazy
+
 .. arh:: REQ-SW-1402: privremena debug oznaka stranice (#991, uklanjanje #992)
    :id: ARH-BLOK-5F05F9B9
    :prikazuje: REQ-SW-1402
 
-   ``block_diagram.puml``, od linije 4661.
+   ``block_diagram.puml``, od linije 4668.
 
    .. image:: slike/blok-ddb700cdd173.svg
-      :alt: Blok dijagram: dio od linije 4661
+      :alt: Blok dijagram: dio od linije 4668
       :loading: lazy
 
 .. arh:: REQ-SW-1403: redoslijed scenarija i sklopljen red Uskoro (#936)
    :id: ARH-BLOK-CFF803E7
    :prikazuje: REQ-SW-1403
 
-   ``block_diagram.puml``, od linije 4665.
+   ``block_diagram.puml``, od linije 4672.
 
    .. image:: slike/blok-89b7fc7bc1f6.svg
-      :alt: Blok dijagram: dio od linije 4665
+      :alt: Blok dijagram: dio od linije 4672
       :loading: lazy
 
 .. arh:: REQ-SW-1404: podjela koda po ekranima (#925)
    :id: ARH-BLOK-5D49F806
    :prikazuje: REQ-SW-1404
 
-   ``block_diagram.puml``, od linije 4670.
+   ``block_diagram.puml``, od linije 4677.
 
    .. image:: slike/blok-6856bd002e14.svg
-      :alt: Blok dijagram: dio od linije 4670
+      :alt: Blok dijagram: dio od linije 4677
       :loading: lazy
 
 .. arh:: REQ-SW-1405: dijeljenje GET zahtjeva u toku i zajednički zapisi (#924)
    :id: ARH-BLOK-BAE630C1
    :prikazuje: REQ-SW-1405
 
-   ``block_diagram.puml``, od linije 4675.
+   ``block_diagram.puml``, od linije 4682.
 
    .. image:: slike/blok-025a339cc07a.svg
-      :alt: Blok dijagram: dio od linije 4675
+      :alt: Blok dijagram: dio od linije 4682
       :loading: lazy
 
 .. arh:: REQ-SW-1410: zajednička odluka o zahtjevima republika (#887)
    :id: ARH-BLOK-6815B2DD
    :prikazuje: REQ-SW-1410
 
-   ``block_diagram.puml``, od linije 4680.
+   ``block_diagram.puml``, od linije 4687.
 
    .. image:: slike/blok-698c5197d5eb.svg
-      :alt: Blok dijagram: dio od linije 4680
+      :alt: Blok dijagram: dio od linije 4687
       :loading: lazy
 
 .. arh:: REQ-SW-1411: Pregled Odbrane na jednom ekranu (#888)
    :id: ARH-BLOK-088D7779
    :prikazuje: REQ-SW-1411
 
-   ``block_diagram.puml``, od linije 4686.
+   ``block_diagram.puml``, od linije 4693.
 
    .. image:: slike/blok-2f31bfa03af9.svg
-      :alt: Blok dijagram: dio od linije 4686
+      :alt: Blok dijagram: dio od linije 4693
       :loading: lazy
 
 .. arh:: REQ-SW-1412: Ulazni ekran UN-a (#895)
    :id: ARH-BLOK-5C52C7D0
    :prikazuje: REQ-SW-1412
 
-   ``block_diagram.puml``, od linije 4693.
+   ``block_diagram.puml``, od linije 4700.
 
    .. image:: slike/blok-cf186c5ecfda.svg
-      :alt: Blok dijagram: dio od linije 4693
+      :alt: Blok dijagram: dio od linije 4700
       :loading: lazy
 
 .. arh:: REQ-SW-1413: Zvuk igre (#900)
    :id: ARH-BLOK-55742B10
    :prikazuje: REQ-SW-1413
 
-   ``block_diagram.puml``, od linije 4700.
+   ``block_diagram.puml``, od linije 4707.
 
    .. image:: slike/blok-aa013627266c.svg
-      :alt: Blok dijagram: dio od linije 4700
+      :alt: Blok dijagram: dio od linije 4707
       :loading: lazy
 
 .. arh:: REQ-SW-1429: muzika u pozadini (#1009)
    :id: ARH-BLOK-CB484439
    :prikazuje: REQ-SW-1429
 
-   ``block_diagram.puml``, od linije 4705.
+   ``block_diagram.puml``, od linije 4712.
 
    .. image:: slike/blok-9303da7de8eb.svg
-      :alt: Blok dijagram: dio od linije 4705
+      :alt: Blok dijagram: dio od linije 4712
       :loading: lazy
 
 .. arh:: REQ-SW-1414: Vidljiva promjena podataka (#903)
    :id: ARH-BLOK-543F6833
    :prikazuje: REQ-SW-1414
 
-   ``block_diagram.puml``, od linije 4713.
+   ``block_diagram.puml``, od linije 4720.
 
    .. image:: slike/blok-05452c9fc3c1.svg
-      :alt: Blok dijagram: dio od linije 4713
+      :alt: Blok dijagram: dio od linije 4720
       :loading: lazy
 
 .. arh:: REQ-SW-1415: Bogatiji prelazi (#1003)
    :id: ARH-BLOK-181D9F06
    :prikazuje: REQ-SW-1415
 
-   ``block_diagram.puml``, od linije 4720.
+   ``block_diagram.puml``, od linije 4727.
 
    .. image:: slike/blok-7769192997cc.svg
-      :alt: Blok dijagram: dio od linije 4720
-      :loading: lazy
-
-.. arh:: REQ-SW-1416: indeksi za kasnu partiju (#923)
-   :id: ARH-BLOK-862C2D27
-   :prikazuje: REQ-SW-1416
-
-   ``block_diagram.puml``, od linije 4726.
-
-   .. image:: slike/blok-21f42c3adce1.svg
-      :alt: Blok dijagram: dio od linije 4726
+      :alt: Blok dijagram: dio od linije 4727
       :loading: lazy

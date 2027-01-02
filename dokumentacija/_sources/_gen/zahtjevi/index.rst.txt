@@ -57,3 +57,4 @@ Svaka strana počinje high-level zahtjevom, a ispod njega su softverski zahtjevi
    req-049
    req-050
    req-051
+   req-052

@@ -6,7 +6,7 @@ REQ-048 · Premijer i godisnji budzet
    :status: In Review
    :layout: zahtjev
 
-   Drzava ima strateski profil (Uravnotezen, Militaristicki, Ekonomski, Razvojni). Premijer jednom u N poteza, i vanredno kada pocne ili se zavrsi rat, kasa ne pokriva obaveze, padne glavni grad, stignu UN sankcije ili dodje novi premijer, prikuplja predloge budzeta ministara i odredjuje procente kasa prema profilu. Odluka se primjenjuje odmah i ima izvjestaj. GM je moze pregaziti do sledeceg ciklusa. Premijer imenuje ministre iz inzenjera drzave i mijenja ih znatno boljim. Sve ovo su opcije mandata premijera.
+   Drzava ima strateski profil (Uravnotezen, Militaristicki, Ekonomski, Razvojni). Premijer jednom u N poteza, i vanredno kada pocne ili se zavrsi rat, kasa ne pokriva obaveze, padne glavni grad, stignu UN sankcije, dodje novi premijer ili se opasnost od susjeda naglo promijeni, prikuplja ponude ministara i novac daje onima koje drzavi najvise vrijede. Profil pomjera vrijednost ponuda, ali ne propisuje procente. Odluka se primjenjuje odmah i ima izvjestaj. GM je moze pregaziti do sljedeceg ciklusa. Premijer imenuje ministre iz inzenjera drzave i mijenja ih znatno boljim. Sve ovo su opcije mandata premijera.
 
 Softverski zahtjevi
 -------------------

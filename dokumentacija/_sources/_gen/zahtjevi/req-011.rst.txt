@@ -797,9 +797,9 @@ Softverski zahtjevi
    :id: REQ-SW-909
    :status: In Review
    :refines: REQ-011
-   :pominje: REQ-SW-931
+   :pominje: REQ-SW-1540, REQ-SW-931
 
-   Issue #393. KF svakoj clanici odobrava nivo autonomije u spoljnim poslovima (kolona simulation\_confederation\_members.foreign\_autonomy, pravilo republike foreignAutonomy): none - bez samostalne spoljne politike (nijedan sporazum ni ultimatum prema drzavama van KF); limited - ogranicena: samo trgovinski sporazum i pakt o nenapadanju; full - puna: svi sporazumi i ultimatumi. Sporazumi sa sopstvenom KF i drugim clanicama iste KF su uvijek dozvoljeni. Podrazumijevani nivo je limited (i za AI KF i za postojece clanice zive partije: migracija dodaje kolonu sa DEFAULT 'limited', bez rucne intervencije). Igrac koji vodi KF mijenja nivo u kartici "Pravila republika" (kolona "Spoljni poslovi", PUT pravila republika); izostavljen nivo se pri cuvanju ne mijenja. Clanica visi nivo trazi kroz zahtjev za prava (REQ-SW-931). Nivo ne mijenjaju scenario, reintegracija ni prijem ustanika. Nivo se prikazuje u ogranicenjima clanice (kartica Prava / lista clanica: red "Spoljni poslovi") i u opisu pravila na kartici Odnosi.
+   Issue #393. KF svakoj clanici odobrava nivo autonomije u spoljnim poslovima (kolona simulation\_confederation\_members.foreign\_autonomy, pravilo republike foreignAutonomy): none - bez samostalne spoljne politike (nijedan sporazum ni ultimatum prema drzavama van KF); limited - ogranicena: samo trgovinski sporazum i pakt o nenapadanju; full - puna: svi sporazumi i ultimatumi. Sporazumi sa drugim clanicama iste KF su uvijek dozvoljeni, a sa sopstvenom KF ih nema (REQ-SW-1540). Podrazumijevani nivo je limited (i za AI KF i za postojece clanice zive partije: migracija dodaje kolonu sa DEFAULT 'limited', bez rucne intervencije). Igrac koji vodi KF mijenja nivo u kartici "Pravila republika" (kolona "Spoljni poslovi", PUT pravila republika); izostavljen nivo se pri cuvanju ne mijenja. Clanica visi nivo trazi kroz zahtjev za prava (REQ-SW-931). Nivo ne mijenjaju scenario, reintegracija ni prijem ustanika. Nivo se prikazuje u ogranicenjima clanice (kartica Prava / lista clanica: red "Spoljni poslovi") i u opisu pravila na kartici Odnosi.
 
 .. sreq:: Zahtjev republike za visi nivo autonomije u spoljnim poslovima
    :id: REQ-SW-931
@@ -988,3 +988,19 @@ Softverski zahtjevi
    :pominje: REQ-SW-669, REQ-SW-1517
 
    Issue #1158. Zamjenjuje stalni pomak stava pri promjeni doprinosa iz REQ-SW-669. Svaki procentni poen manjeg doprinosa približava članicu konfederaciji za 0,3 (\ ``powerBias``\ ) i smanjuje želju za nezavisnošću za 0,2, a svaki poen većeg doprinosa djeluje isto toliko u drugom smjeru, kao što od REQ-SW-1517 važi za prava. Zaokruživanje zavisi samo od početnog i krajnjeg doprinosa: promjena u više koraka daje isti stav kao odjednom, a podizanje i vraćanje doprinosa ne ostavljaju trag. Isto važi za karticu „Doprinosi“ i za ustupak AI konfederacije po politici. Odgovor na zahtjev za prava zadržava pomake iz REQ-SW-669.
+
+.. sreq:: Članica i njena konfederacija ne sklapaju međudržavne sporazume
+   :id: REQ-SW-1540
+   :status: In Review
+   :refines: REQ-011
+   :pominje: REQ-SW-909, REQ-SW-910
+
+   Issue #1169. Dopuna REQ-SW-909 i REQ-SW-910. Odnos članice i njene konfederacije uređuju prava i obaveze u konfederaciji, pa jedna drugoj ne mogu ponuditi pakt o nenapadanju, pravo prolaza, savez ni trgovinski sporazum. Važi u oba smjera, za igrača i AI, pri slanju i pri prihvatanju, i za savez koji matična država traži od države koju je stvorila. Server takvu ponudu odbija sa razlogom, a ministar spoljnih poslova AI države je i ne predlaže. Pravilo je na jednom mjestu (\ ``resolveOfferDenial``\ ). Ne mijenjaju se: zahtjevi republika, ustupci, prava, doprinosi, otcjepljenje, mir u ratu članice i konfederacije, ultimatum, poziv saveznika u rat, sporazumi dvije članice iste konfederacije i sporazumi sa državama van konfederacije. Sporazum koji već važi traje do isteka, a savez do raskida. Kad članica napusti konfederaciju, pravilo za nju prestaje.
+
+.. sreq:: Povlačenje zatečenih ponuda između članice i njene konfederacije
+   :id: REQ-SW-1541
+   :status: In Review
+   :refines: REQ-011
+   :pominje: REQ-SW-1540
+
+   Issue #1169. Ponuda sporazuma iz REQ-SW-1540 koja čeka odgovor dobija stanje „Povučena“ i nestaje iz pregovora, depeša i odluka na čekanju. Povlači se pri pokretanju servera za sve partije, u diplomatskom koraku svakog poteza i odmah kad država postane članica. Povlačenje ne mijenja odnos i ne šalje depešu, a u arhivi ostaje razlog. Ostale ponude se ne diraju.

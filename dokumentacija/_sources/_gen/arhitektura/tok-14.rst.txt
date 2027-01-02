@@ -5,118 +5,138 @@ Dijagram toka · 14. dio od 14
    :id: ARH-TOK-66F2C592
    :prikazuje: REQ-SW-1498
 
-   ``runtime_diagram.puml``, od linije 9133.
+   ``runtime_diagram.puml``, od linije 9138.
 
    .. image:: slike/tok-fd2665c2a8ca.svg
-      :alt: Dijagram toka: dio od linije 9133
+      :alt: Dijagram toka: dio od linije 9138
       :loading: lazy
 
 .. arh:: REQ-SW-1500: zastarjelo i pohabano naoružanje
    :id: ARH-TOK-94E2E9E3
    :prikazuje: REQ-SW-1500, REQ-SW-1514, REQ-SW-1511, REQ-SW-1518
 
-   ``runtime_diagram.puml``, od linije 9159.
+   ``runtime_diagram.puml``, od linije 9164.
 
    .. image:: slike/tok-885c2b625b0a.svg
-      :alt: Dijagram toka: dio od linije 9159
+      :alt: Dijagram toka: dio od linije 9164
       :loading: lazy
 
 .. arh:: REQ-SW-1501: kontraponuda na zahtjev republike
    :id: ARH-TOK-E3A2787F
    :prikazuje: REQ-SW-1501
 
-   ``runtime_diagram.puml``, od linije 9174.
+   ``runtime_diagram.puml``, od linije 9179.
 
    .. image:: slike/tok-7c6fe69070fb.svg
-      :alt: Dijagram toka: dio od linije 9174
+      :alt: Dijagram toka: dio od linije 9179
       :loading: lazy
 
 .. arh:: REQ-SW-1505: članice u granici smjernica KF za univerzitete
    :id: ARH-TOK-EB2FAA62
    :prikazuje: REQ-SW-1505
 
-   ``runtime_diagram.puml``, od linije 9186.
+   ``runtime_diagram.puml``, od linije 9191.
 
    .. image:: slike/tok-84cf2e3b7e7a.svg
-      :alt: Dijagram toka: dio od linije 9186
+      :alt: Dijagram toka: dio od linije 9191
       :loading: lazy
 
 .. arh:: REQ-SW-1513: KF mijenja smjernicu, a stvarno usmjerenje vidi odvojeno
    :id: ARH-TOK-DE71D477
    :prikazuje: REQ-SW-1513
 
-   ``runtime_diagram.puml``, od linije 9203.
+   ``runtime_diagram.puml``, od linije 9208.
 
    .. image:: slike/tok-9e42cd8f079f.svg
-      :alt: Dijagram toka: dio od linije 9203
+      :alt: Dijagram toka: dio od linije 9208
       :loading: lazy
 
 .. arh:: REQ-SW-1519: savezna ulaganja ostaju kad ulaže i članica
    :id: ARH-TOK-E9100A5A
    :prikazuje: REQ-SW-1519
 
-   ``runtime_diagram.puml``, od linije 9214.
+   ``runtime_diagram.puml``, od linije 9219.
 
    .. image:: slike/tok-0fcd4a8e413c.svg
-      :alt: Dijagram toka: dio od linije 9214
+      :alt: Dijagram toka: dio od linije 9219
       :loading: lazy
 
 .. arh:: REQ-SW-1520: susjed je konfederacija, ne njena republika
    :id: ARH-TOK-99E19D60
    :prikazuje: REQ-SW-1520
 
-   ``runtime_diagram.puml``, od linije 9226.
+   ``runtime_diagram.puml``, od linije 9231.
 
    .. image:: slike/tok-4af38ecfc5a4.svg
-      :alt: Dijagram toka: dio od linije 9226
+      :alt: Dijagram toka: dio od linije 9231
       :loading: lazy
 
 .. arh:: REQ-SW-1521..1527: budžet vlade po vrijednosti ponuda (#1163)
    :id: ARH-TOK-CC2A3D95
    :prikazuje: REQ-SW-1521, REQ-SW-1522, REQ-SW-1523, REQ-SW-1524, REQ-SW-1525, REQ-SW-1526, REQ-SW-1527
 
-   ``runtime_diagram.puml``, od linije 9241.
+   ``runtime_diagram.puml``, od linije 9246.
 
    .. image:: slike/tok-4bdd1f209f14.svg
-      :alt: Dijagram toka: dio od linije 9241
+      :alt: Dijagram toka: dio od linije 9246
       :loading: lazy
 
 .. arh:: REQ-SW-1528: opasnost pokreće vanredni budžet
    :id: ARH-TOK-4DE4094F
    :prikazuje: REQ-SW-1528
 
-   ``runtime_diagram.puml``, od linije 9266.
+   ``runtime_diagram.puml``, od linije 9271.
 
    .. image:: slike/tok-9494f22700d1.svg
-      :alt: Dijagram toka: dio od linije 9266
+      :alt: Dijagram toka: dio od linije 9271
       :loading: lazy
 
 .. arh:: REQ-SW-1525, REQ-SW-1529: pomoć, rezerva i kredit za ulaganja
    :id: ARH-TOK-80D847F5
    :prikazuje: REQ-SW-1525, REQ-SW-1529
 
-   ``runtime_diagram.puml``, od linije 9272.
+   ``runtime_diagram.puml``, od linije 9277.
 
    .. image:: slike/tok-aa5ae48a34e2.svg
-      :alt: Dijagram toka: dio od linije 9272
+      :alt: Dijagram toka: dio od linije 9277
       :loading: lazy
 
 .. arh:: REQ-SW-1530: savez zbog zajedničke opasnosti
    :id: ARH-TOK-891805BB
    :prikazuje: REQ-SW-1530
 
-   ``runtime_diagram.puml``, od linije 9282.
+   ``runtime_diagram.puml``, od linije 9287.
 
    .. image:: slike/tok-26e641bb1685.svg
-      :alt: Dijagram toka: dio od linije 9282
+      :alt: Dijagram toka: dio od linije 9287
       :loading: lazy
 
 .. arh:: REQ-SW-1532..1534: reforma vojske (#1164)
    :id: ARH-TOK-F3D5CB7F
    :prikazuje: REQ-SW-1532, REQ-SW-1533, REQ-SW-1534
 
-   ``runtime_diagram.puml``, od linije 9287.
+   ``runtime_diagram.puml``, od linije 9292.
 
    .. image:: slike/tok-73bb06283e5b.svg
-      :alt: Dijagram toka: dio od linije 9287
+      :alt: Dijagram toka: dio od linije 9292
+      :loading: lazy
+
+.. arh:: REQ-SW-1540..1542: članica i njena konfederacija bez međudržavnih sporazuma (#1169)
+   :id: ARH-TOK-D510F7C6
+   :prikazuje: REQ-SW-1540, REQ-SW-1541, REQ-SW-1542
+
+   ``runtime_diagram.puml``, od linije 9312.
+
+   .. image:: slike/tok-a33716db23cb.svg
+      :alt: Dijagram toka: dio od linije 9312
+      :loading: lazy
+
+.. arh:: Ko plaća čuvanje fabrika u konfederaciji (#1168, REQ-SW-1550)
+   :id: ARH-TOK-663E7E68
+   :prikazuje: REQ-SW-1550
+
+   ``runtime_diagram.puml``, od linije 9326.
+
+   .. image:: slike/tok-ea59ba415f2c.svg
+      :alt: Dijagram toka: dio od linije 9326
       :loading: lazy

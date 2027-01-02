@@ -1,92 +1,112 @@
 Blok dijagram · 12. dio od 12
 =============================
 
+.. arh:: REQ-SW-1488..1496: rad kompanija i razvoj naoruzanja (#1115)
+   :id: ARH-BLOK-30CF2378
+   :prikazuje: REQ-SW-1488, REQ-SW-1489, REQ-SW-1490, REQ-SW-1491, REQ-SW-1492, REQ-SW-1493, REQ-SW-1494, REQ-SW-1495, REQ-SW-1496
+
+   ``block_diagram.puml``, od linije 5196.
+
+   .. image:: slike/blok-684d371323a8.svg
+      :alt: Blok dijagram: dio od linije 5196
+      :loading: lazy
+
 .. arh:: REQ-SW-1497: prostor jedinica RV i PVO bez formacije (#1118)
    :id: ARH-BLOK-67A8C708
    :prikazuje: REQ-SW-1497
 
-   ``block_diagram.puml``, od linije 5212.
+   ``block_diagram.puml``, od linije 5219.
 
    .. image:: slike/blok-1cfd65281a15.svg
-      :alt: Blok dijagram: dio od linije 5212
+      :alt: Blok dijagram: dio od linije 5219
       :loading: lazy
 
 .. arh:: REQ-SW-1498: koliko AI republika prati preporuku KF i procenat ispunjenja (#1120)
    :id: ARH-BLOK-ECCEE948
    :prikazuje: REQ-SW-1498, REQ-SW-1526, REQ-SW-548, REQ-SW-1122
 
-   ``block_diagram.puml``, od linije 5219.
+   ``block_diagram.puml``, od linije 5226.
 
    .. image:: slike/blok-08504e5ba371.svg
-      :alt: Blok dijagram: dio od linije 5219
+      :alt: Blok dijagram: dio od linije 5226
       :loading: lazy
 
 .. arh:: REQ-SW-1500: zastarjelo i pohabano naoružanje po kategorijama (#1124)
    :id: ARH-BLOK-45AE1029
    :prikazuje: REQ-SW-1500, REQ-SW-1514, REQ-SW-1503, REQ-SW-1518, REQ-SW-1511, REQ-SW-1502, REQ-SW-1506
 
-   ``block_diagram.puml``, od linije 5230.
+   ``block_diagram.puml``, od linije 5237.
 
    .. image:: slike/blok-8a7408fec2dd.svg
-      :alt: Blok dijagram: dio od linije 5230
+      :alt: Blok dijagram: dio od linije 5237
       :loading: lazy
 
 .. arh:: REQ-SW-1501: kontraponuda sa svim traženim uslovima (#1125)
    :id: ARH-BLOK-8D216F57
    :prikazuje: REQ-SW-1501
 
-   ``block_diagram.puml``, od linije 5242.
+   ``block_diagram.puml``, od linije 5249.
 
    .. image:: slike/blok-0e24c72e5b0f.svg
-      :alt: Blok dijagram: dio od linije 5242
+      :alt: Blok dijagram: dio od linije 5249
       :loading: lazy
 
 .. arh:: REQ-SW-1505: članice ostaju u granici smjernica KF za univerzitete (#1133)
    :id: ARH-BLOK-5FC19F29
    :prikazuje: REQ-SW-1505
 
-   ``block_diagram.puml``, od linije 5249.
+   ``block_diagram.puml``, od linije 5256.
 
    .. image:: slike/blok-593376420418.svg
-      :alt: Blok dijagram: dio od linije 5249
+      :alt: Blok dijagram: dio od linije 5256
       :loading: lazy
 
 .. arh:: REQ-SW-1513: smjernica KF, stvarno usmjerenje i opseg jasno odvojeni (#1145)
    :id: ARH-BLOK-CC740DD3
    :prikazuje: REQ-SW-1513
 
-   ``block_diagram.puml``, od linije 5255.
+   ``block_diagram.puml``, od linije 5262.
 
    .. image:: slike/blok-cdd4a93ea24c.svg
-      :alt: Blok dijagram: dio od linije 5255
+      :alt: Blok dijagram: dio od linije 5262
       :loading: lazy
 
 .. arh:: REQ-SW-1520: konfederacija je za druge države jedna država (#1160)
    :id: ARH-BLOK-927FBA3F
    :prikazuje: REQ-SW-1520
 
-   ``block_diagram.puml``, od linije 5260.
+   ``block_diagram.puml``, od linije 5267.
 
    .. image:: slike/blok-18d3699b5315.svg
-      :alt: Blok dijagram: dio od linije 5260
+      :alt: Blok dijagram: dio od linije 5267
       :loading: lazy
 
 .. arh:: REQ-SW-1521..1530: nova AI vlada (#1163)
    :id: ARH-BLOK-8CC67EBC
    :prikazuje: REQ-SW-1521, REQ-SW-1522, REQ-SW-1523, REQ-SW-1524, REQ-SW-1525, REQ-SW-1526, REQ-SW-1527, REQ-SW-1528, REQ-SW-1529, REQ-SW-1530, REQ-SW-548, REQ-SW-1122, REQ-SW-736
 
-   ``block_diagram.puml``, od linije 5270.
+   ``block_diagram.puml``, od linije 5277.
 
    .. image:: slike/blok-580e3a15d2c7.svg
-      :alt: Blok dijagram: dio od linije 5270
+      :alt: Blok dijagram: dio od linije 5277
       :loading: lazy
 
 .. arh:: REQ-SW-1532..1534: reforma vojske (#1164)
    :id: ARH-BLOK-F3D5CB7F
    :prikazuje: REQ-SW-1532, REQ-SW-1533, REQ-SW-1534, REQ-SW-566, REQ-SW-637, REQ-SW-560, REQ-SW-564
 
-   ``block_diagram.puml``, od linije 5290.
+   ``block_diagram.puml``, od linije 5297.
 
    .. image:: slike/blok-3dc7dac2bc36.svg
-      :alt: Blok dijagram: dio od linije 5290
+      :alt: Blok dijagram: dio od linije 5297
+      :loading: lazy
+
+.. arh:: REQ-SW-1540..1542: članica i njena konfederacija bez međudržavnih sporazuma (#1169)
+   :id: ARH-BLOK-D510F7C6
+   :prikazuje: REQ-SW-1540, REQ-SW-1541, REQ-SW-1542
+
+   ``block_diagram.puml``, od linije 5309.
+
+   .. image:: slike/blok-d5aca147f1b2.svg
+      :alt: Blok dijagram: dio od linije 5309
       :loading: lazy

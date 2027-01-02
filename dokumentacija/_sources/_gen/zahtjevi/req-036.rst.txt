@@ -429,3 +429,19 @@ Softverski zahtjevi
    :pominje: REQ-SW-312, REQ-SW-1401, REQ-SW-1419, REQ-SW-1425
 
    Issue #1154. Dopuna REQ-SW-312, REQ-SW-1401, REQ-SW-1419 i REQ-SW-1425. Država čiji ministar industrije ima uključen cilj „Čuvanje nivoa“, a kasa Industrija sa očekivanim prilivom ne pokriva sve fabrike koje bi u naredna dva poteza izgubile nivo, dobija u „Čeka odluku“ stavku sa brojem tih fabrika, iznosom koji fali i brojem ugroženih radnih mjesta. Stavka vodi na kasu Industrija. Račun i prednost su isti kao kod ministra. Za konfederaciju se odbiju fabrike koje iz svojih kasa čuvaju ministri članica. Kartica kase Industrija umjesto „Nema dospjelih obaveza“ kaže koliko sve fabrike traže po potezu i upozorava kad udio iz nacrta ne stiže za to; isti iznos je u detalju kase. Udio se ne mijenja sam. \ ``ministerForecast``\  dobija \ ``factoryKeep``\ .
+
+.. sreq:: Ko plaća čuvanje fabrika u konfederaciji
+   :id: REQ-SW-1550
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-1516
+
+   Issue #1168. Dopuna REQ-SW-1516. Kartica kase Industrija konfederacije ne poredi zbir svih fabrika sa novcem konfederacije, nego kaže šta u sljedećem potezu plaća konfederacija, a šta republike, i upozorava samo kad nešto fali. Račun prati potez: prvo ministar konfederacije iz svoje kase, pa ministar svake članice iz svoje, za ono što je ostalo. Detalj kase navodi koliko treba ukupno, koliko plaća konfederacija, koliko se očekuje od republika i koliko fali. Kad republike ne pokrivaju ništa, to piše. Članice bez uključenog cilja „Čuvanje nivoa“ navode se po imenu uz napomenu da se njihov dio ne može procijeniti i u računu ne plaćaju ništa. Iznosi prate udio iz nacrta raspodjele. \ ``ministerForecast``\  dobija \ ``confederationKeep``\  sa \ ``byShare``\  za udjele 0–100. Obična država zadržava prikaz iz REQ-SW-1516. Pravila plaćanja i obračun poteza se ne mijenjaju.
+
+.. sreq:: Stavka poteza o čuvanju fabrika konfederacije
+   :id: REQ-SW-1551
+   :status: In Review
+   :refines: REQ-036
+   :pominje: REQ-SW-1516, REQ-SW-1550
+
+   Issue #1168. Dopuna REQ-SW-1516 i REQ-SW-1550. Stavka „Za ovaj potez“ za konfederaciju koristi isti račun i iste iznose kao kartica kase: postoji samo kad fabrike ne pokrivaju ni konfederacija ni republike, a u opisu navodi šta plaća konfederacija, šta republike, koliko fali i koliko je radnih mjesta ugroženo.

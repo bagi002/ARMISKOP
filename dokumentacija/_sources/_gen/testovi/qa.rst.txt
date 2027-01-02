@@ -491,6 +491,15 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
    - aktivno glasanje zadržava radnje i ovlašćenja, a stara ponuda ostaje u izvještaju
    - primijenjeni zapis iz stare partije pokazuje datum ponude
 
+.. test:: confederationKeepDetail1168
+   :id: TEST-confederationKeepDetail1168
+   :nivo: qa
+   :provjerava: REQ-SW-1550
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/confederationKeepDetail1168.test.js>`__
+
+   - detalj kase navodi ukupno, obje strane, manjak i članice čiji se dio ne procjenjuje
+
 .. test:: confederationRightsAnswer
    :id: TEST-confederationRightsAnswer
    :nivo: qa
@@ -548,6 +557,18 @@ Ono što igrač vidi i radi: iscrtani ekrani, tokovi, stilovi i tekst.
    - resolveEffectiveTerritoryKm2 sabira članice za konfederaciju i ne dira obične države
    - backend vraća isti zbir teritorija članica na registru, stranici države i u UN snimku
    - StateTerritoryDesk i UnMemberCard prikazuju tačnu površinu konfederacije i obične države
+
+.. test:: confederationTreatyBlockUi
+   :id: TEST-confederationTreatyBlockUi
+   :nivo: qa
+   :provjerava: REQ-SW-1542
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/qa/confederationTreatyBlockUi.test.js>`__
+
+   - dosije konfederacije nema „Ponudi sporazum“, a odjeljak Sporazumi objašnjava i vodi na prava
+   - obrazac ponude ne nudi konfederaciju kao drugu državu
+   - stranica druge države: bez prijedloga sporazuma, sa razlogom
+   - zahtjev stvorenoj državi za savez ima isti razlog
 
 .. test:: currentMinisterCompare1094
    :id: TEST-currentMinisterCompare1094

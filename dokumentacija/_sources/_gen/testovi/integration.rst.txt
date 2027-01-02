@@ -615,6 +615,18 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
    - glas protiv obara prijem, a prisilna potvrda ne zaobilazi glasanje
    - bez odgovora igraca u sledecem potezu odlucuje ostatak i glasanje se zatvara
 
+.. test:: confederationKeepForecast1168
+   :id: TEST-confederationKeepForecast1168
+   :nivo: integration
+   :provjerava: REQ-SW-1550, REQ-SW-1551
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationKeepForecast1168.test.js>`__
+
+   - finansije konfederacije: republike pokrivaju sve kad ona sama ne daje ništa
+   - finansije konfederacije: konfederacija pokriva sve i od republika se ne očekuje ništa
+   - niko nema novca: fali sve, a spisak poteza to kaže istim iznosima
+   - članica bez cilja čuvanja nivoa je navedena po imenu, a obična država nema podjelu
+
 .. test:: confederationMemberDefense
    :id: TEST-confederationMemberDefense
    :nivo: integration
@@ -628,6 +640,19 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
    - sporazum sa KF krsi napadac, a KF ne gubi reputaciju
    - poziv saveznika se zatvara kada pozvana drzava vec udje u rat
    - mirovni pakt KF sa napadacem ne obara objavu rata, ali KF ostaje van
+
+.. test:: confederationMemberTreaties
+   :id: TEST-confederationMemberTreaties
+   :nivo: integration
+   :provjerava: REQ-SW-1540, REQ-SW-1541
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationMemberTreaties.test.js>`__
+
+   - pravilo: nijedan sporazum izmedju clanice i njene konfederacije, ostali odnosi kao ranije
+   - server odbija ponudu u oba smjera, a nezavisnoj drzavi i drugoj clanici prolazi
+   - zatecena ponuda: ne moze se prihvatiti, povlaci se pri pokretanju servera i u obracunu, ostale cekaju
+   - prijem u konfederaciju povlaci ponudu poslatu prije prijema
+   - AI ministar ne predlaze sporazum svojoj konfederaciji ni clanicama, a nezavisnoj drzavi predlaze
 
 .. test:: confederationMemberUniversity
    :id: TEST-confederationMemberUniversity
@@ -817,7 +842,7 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
 .. test:: diplomacyRestrictions
    :id: TEST-diplomacyRestrictions
    :nivo: integration
-   :provjerava: REQ-SW-908, REQ-SW-909, REQ-SW-910, REQ-SW-911
+   :provjerava: REQ-SW-908, REQ-SW-909, REQ-SW-910, REQ-SW-911, REQ-SW-1540
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/diplomacyRestrictions.test.js>`__
 
@@ -1317,7 +1342,7 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
 .. test:: kinRequests
    :id: TEST-kinRequests
    :nivo: integration
-   :provjerava: REQ-SW-912, REQ-SW-913, REQ-SW-914
+   :provjerava: REQ-SW-912, REQ-SW-913, REQ-SW-914, REQ-SW-1540
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/kinRequests.test.js>`__
 
@@ -1325,6 +1350,7 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
    - vojska: prihvacen zahtjev prebacuje civilni novac u vojsku, ide u istoriju, a isti zahtjev u potezu se odbija
    - ustanak: preslaba drzava odbija i odnos pada; jaka dize ustanak bez placanja sponzora
    - spoljna politika: stav prema trecoj drzavi mijenja njen odnos, savez stize kao ponuda maticnoj drzavi
+   - savez se ne trazi od stvorene drzave koja je clanica nase konfederacije (REQ-SW-1540)
    - drzavu koju vodi drugi igrac maticna drzava ne usmjerava, a tudja drzava ne salje zahtjeve
    - rat: stvorena drzava ulazi u rat maticne drzave na njenoj strani
 

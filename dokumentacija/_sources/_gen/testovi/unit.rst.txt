@@ -887,6 +887,18 @@ Pravila i funkcije bez baze i bez ekrana.
    - konfederacija: grad presao u drugu clanicu ne prekida posao
    - konfederacija: seljenje u drugu clanicu nije emigracija
 
+.. test:: confederationKeep1168
+   :id: TEST-confederationKeep1168
+   :nivo: unit
+   :provjerava: REQ-SW-1550
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/unit/confederationKeep1168.test.js>`__
+
+   - podjela čuvanja: republike pokrivaju sve, dio ili ništa, a konfederacija plaća prva
+   - članica bez uključenog čuvanja nivoa ne plaća ništa, koliko god novca imala
+   - kartica kase konfederacije kaže ko plaća i upozorava samo kad nešto fali
+   - nacrt raspodjele uzima podjelu za svoj udio, a obična država i druge kase zadržavaju stari prikaz
+
 .. test:: confederationRenameMembers
    :id: TEST-confederationRenameMembers
    :nivo: unit
