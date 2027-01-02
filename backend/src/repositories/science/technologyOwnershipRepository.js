@@ -1,6 +1,6 @@
 import { planMembershipRepatriation } from '../../../../shared/education/engineerRepatriationPolicy.js';
 import { decayDeparturePoints, planTechnologyTransfer } from '../../../../shared/science/index.js';
-import { all, run } from '../../config/database.js';
+import { all } from '../../config/database.js';
 import { listSimulationEngineers, updateEngineerState } from '../simulationEngineerRepository.js';
 import { findSimulationMap } from '../simulationMapRepository.js';
 import { loadTechnology, loadTechnologyOwners, saveTechnology } from './technologyRepository.js';
