@@ -7140,6 +7140,10 @@ class AlatIzdanja1468 <<ci/izdanje.mjs>> {
   +formatNotes(subjects, version)
 }
 AlatIzdanja1468 ..> DeliveryRecord724 : releaseTag
+class ObjavaGrana1468 <<ci/objavi-grane.sh>> {
+  +objavi(verzija)
+}
+ObjavaGrana1468 ..> AlatIzdanja1468 : podignuta verzija
 ' REQ-SW-1466: objekti dokumentacije
 class HighLevelZahtjev1466 <<req>> {
   +id, title, status

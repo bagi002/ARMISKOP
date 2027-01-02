@@ -2834,6 +2834,8 @@ Nightly1467 --> NightlyIssue1467
 NightlyIssue1467 --> GhIssues724 : otvara, dopunjava i zatvara jedan tiket
 ReleaseFlow1468 --> SharedChecks1467 : sve
 ReleaseFlow1468 --> ReleaseTool1468
+component "ci/objavi-grane.sh\n(dev, main i tag zajedno)" as ReleasePush1468
+ReleaseFlow1468 --> ReleasePush1468
 ReleaseFlow1468 --> Release724 : tag, bilješke i paketi
 ReleaseFlow1468 --> DocsPages1466
 note right of GhIssues724

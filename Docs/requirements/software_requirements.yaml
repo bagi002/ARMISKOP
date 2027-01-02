@@ -21148,8 +21148,9 @@
     objavljuje. Provjerava dev kroz sve korake, podiže verziju u `VERSION`, README-u i paketima, spaja dev u main i zajedno
     šalje obje grane i tag. Zatim pravi GitHub Release sa bilješkama iz naslova commit-a po tiketu, izgrađenim frontendom i
     dokumentacijom, i mijenja folder `dokumentacija/` na GitHub Pages. Kada PR iz dev u main donese nov `VERSION`, isti koraci
-    se pokreću sami, bez podizanja verzije i spajanja. Ništa se ne objavljuje ako provjera padne, ako tag već postoji ili ako se dev
-    promijenio dok su provjere trajale. Izmjene u `.github/workflows` stižu na main samo kroz PR, jer ih ugrađeni token ne smije
+    se pokreću sami, bez podizanja verzije i spajanja. Ništa se ne objavljuje ako provjera padne, ako tag već postoji ili ako se main
+    promijenio dok su provjere trajale. Ako se za to vrijeme promijeni dev, izdanje se ne prekida: objavljuje se provjereni commit,
+    a novije izmjene ostaju na dev-u za sljedeće izdanje (`ci/objavi-grane.sh`). Izmjene u `.github/workflows` stižu na main samo kroz PR, jer ih ugrađeni token ne smije
     upisati; ručno izdanje tada staje na početku i to objašnjava.
 
 - id: REQ-SW-1469
