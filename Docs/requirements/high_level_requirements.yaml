@@ -679,11 +679,12 @@
     Drzava ima strateski profil (Uravnotezen, Militaristicki, Ekonomski,
     Razvojni). Premijer jednom u N poteza, i vanredno kada pocne ili se
     zavrsi rat, kasa ne pokriva obaveze, padne glavni grad, stignu UN
-    sankcije ili dodje novi premijer, prikuplja predloge budzeta ministara i
-    odredjuje procente kasa prema profilu. Odluka se primjenjuje odmah i ima
-    izvjestaj. GM je moze pregaziti do sledeceg ciklusa. Premijer imenuje
-    ministre iz inzenjera drzave i mijenja ih znatno boljim. Sve ovo su
-    opcije mandata premijera.
+    sankcije, dodje novi premijer ili se opasnost od susjeda naglo
+    promijeni, prikuplja ponude ministara i novac daje onima koje drzavi
+    najvise vrijede. Profil pomjera vrijednost ponuda, ali ne propisuje
+    procente. Odluka se primjenjuje odmah i ima izvjestaj. GM je moze
+    pregaziti do sljedeceg ciklusa. Premijer imenuje ministre iz inzenjera
+    drzave i mijenja ih znatno boljim. Sve ovo su opcije mandata premijera.
 
 - id: REQ-049
   name: Rat i mir iz vlade
@@ -716,3 +717,16 @@
     jednostavne mirovne sporazume, odgovara na zahtjeve drugih država, daje
     grantove i vodi odnos prema konfederaciji. Svaka radnja je posebna
     opcija mandata.
+
+- id: REQ-052
+  name: Inženjeri, nauka i razvojne kompanije
+  status: Draft
+  description: >
+    Inženjer ima struku i radi u fabrici, naučnom centru, razvojnoj
+    kompaniji, vladi ili ambasadi. Posao i perkove poslije fakulteta bira
+    sam. Država na njega ne utiče pojedinačno, nego kroz univerzitete,
+    centre, kompanije i fabrike koje gradi. Naučni centri pri univerzitetima
+    dižu tehnologiju zemlje u šest grana, a svaka ima svoj učinak. Razvojne
+    kompanije zapošljavaju samo inženjere i donose prihod prema svom nivou i
+    nivou inženjera. Broj inženjera na svakom mjestu zavisi od nivoa tog
+    mjesta. AI države koriste ista pravila.

@@ -1,4 +1,5 @@
 import { resolveExpenseBudget } from '../../../shared/economy/stateBudgetPolicy.js';
+import { describeConfederationKeep, resolveConfederationKeep } from './confederationKeepUi.js';
 import { formatSettlementAmount } from './stateSettlementDeskUi.js';
 
 // Slika toka novca i kartice kasa u Novcu (REQ-SW-1425). Tok uvijek crta obračun iz zapisa: zbir traka lijevo su
@@ -104,12 +105,21 @@ function describePotCard(row, ministerForecast) {
   const current = settle(row.currentIncome);
   const preview = row.previewIncome === null ? current : settle(row.previewIncome);
   const income = row.previewIncome ?? row.currentIncome;
-  const factoryKeep = row.key === 'industry' ? Number(ministerForecast?.factoryKeep) || 0 : 0;
+  const confederationKeep = resolveConfederationKeep(row, ministerForecast);
+  // U konfederaciji jedan zbir ne kaže šta fali, jer dio plaćaju republike (REQ-SW-1550).
+  const factoryKeep = row.key === 'industry' && !confederationKeep ? Number(ministerForecast?.factoryKeep) || 0 : 0;
   return {
     ...row, planned: preview.planned, currentAfterPlan: current.after, after: preview.after, change: preview.after === null ? null : preview.after - row.balance,
-    isShort: preview.after !== null && preview.after < 0, factoryKeep,
-    cover: factoryKeep > 0 && !(row.mandatory > 0) && income !== null ? describeFactoryKeep(row.balance + income, factoryKeep) : describeCover(row, income)
+    isShort: preview.after !== null && preview.after < 0, factoryKeep, confederationKeep,
+    cover: describePotCover(row, income, factoryKeep, confederationKeep)
   };
+}
+
+// Dospjele obaveze imaju prednost; bez njih kasa Industrija govori o čuvanju fabrika.
+function describePotCover(row, income, factoryKeep, confederationKeep) {
+  if (row.mandatory > 0 || income === null) return describeCover(row, income);
+  if (confederationKeep) return describeConfederationKeep(confederationKeep);
+  return factoryKeep > 0 ? describeFactoryKeep(row.balance + income, factoryKeep) : describeCover(row, income);
 }
 
 // Fabrike bez ulaganja gube nivo (REQ-SW-1516), pa kasa Industrija ima trošak iako nema dospjelih obaveza.

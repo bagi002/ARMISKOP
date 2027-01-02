@@ -1,4 +1,5 @@
 import { all, run } from '../../config/database.js';
+import { withdrawConfederationOffers } from '../diplomacy/confederationOfferWithdrawal.js';
 
 // Upiti ministara finansija i spoljnih poslova (REQ-SW-427, REQ-SW-437, REQ-SW-441).
 async function listUnMemberIds(simulationId) {
@@ -57,6 +58,8 @@ async function insertConfederationMember(simulationId, confederationId, memberId
      VALUES (?, ?, ?, ?);`,
     [simulationId, confederationId, memberId, contributionPercent]
   );
+  // Ponuda poslata prije prijema vise nema smisla (REQ-SW-1541).
+  await withdrawConfederationOffers(run, { simulationId });
 }
 
 async function deleteConfederationMember(simulationId, memberId) {

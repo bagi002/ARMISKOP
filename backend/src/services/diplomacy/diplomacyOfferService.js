@@ -38,7 +38,7 @@ async function prepareTreatyOffer(simulationId, kind, fromStateId, toStateId, te
   if (await areStatesAtWar(simulationId, fromStateId, toStateId)) {
     throw conflictError('Države u međusobnom ratu ne mogu sklapati sporazume.', 'states_at_war');
   }
-  // Vlada van scene i autonomija clanice KF (REQ-SW-908 / REQ-SW-910): i pri slanju i pri prihvatanju.
+  // Vlada van scene i autonomija clanice KF (REQ-SW-908 / REQ-SW-910), clanica i njena KF (REQ-SW-1540): i pri slanju i pri prihvatanju.
   await assertOfferAllowed(simulationId, kind, fromStateId, toStateId);
   if (await findActiveTreaty(simulationId, kind, fromStateId, toStateId)) {
     throw conflictError(`${TREATY_KINDS[kind].label} između ovih država već postoji.`, 'treaty_exists');

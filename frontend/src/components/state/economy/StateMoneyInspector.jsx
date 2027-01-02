@@ -1,6 +1,7 @@
 import { resolvePotMeta } from '../../../utils/stateBudgetPotsUi';
 import { formatSettlementAmount, resolveEntryDestination } from '../../../utils/stateSettlementDeskUi';
 import { GameButton } from '../../ui';
+import ConfederationKeepDetail from './ConfederationKeepDetail';
 
 const percent = (value) => value == null ? '—' : `${value}%`;
 
@@ -17,6 +18,7 @@ function BudgetPotDetail({ pot, canEdit, onTransfer }) {
         {pot.planned > 0 ? <div><dt>Planirana ulaganja ministra</dt><dd>{formatSettlementAmount(pot.planned)}</dd></div> : null}
         <div><dt>Obavezni minimum</dt><dd>{percent(pot.minimumShare)}</dd></div>
       </dl>
+      {pot.confederationKeep ? <ConfederationKeepDetail keep={pot.confederationKeep} /> : null}
       <table className="ui-table ks-budget-pot-preview">
         <thead><tr><th scope="col">Sljedeći obračun</th><th scope="col">Važi sada</th>{canEdit ? <th scope="col">Ako sačuvaš</th> : null}</tr></thead>
         <tbody>

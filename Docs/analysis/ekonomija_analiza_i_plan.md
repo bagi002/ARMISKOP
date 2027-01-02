@@ -1,428 +1,313 @@
-# Ekonomija: analiza i plan refaktorisanja
+# Ekonomija: reforma oko inženjera
 
-Tiket: [#1161](https://github.com/bagi002/ARMISKOP/issues/1161). Verzija koda: 2.30.2. Scenario mjerenja: Balkanika 1945 (`balkan-1950`).
+Tiket: [#1161](https://github.com/bagi002/ARMISKOP/issues/1161). Verzija koda: 2.31.0. Scenario mjerenja: Balkanika 1945 (`balkan-1950`).
 Čitljivija verzija sa grafikonima i računicom koju možeš sam pomjerati: <https://bagi002.github.io/ARMISKOP/ekonomija/>.
 
-Ovo je analiza i plan. Kod igre, zahtjevi i dijagrami ovim tiketom nisu mijenjani.
+Ovo je analiza i plan. Kod igre nije mijenjan. Odluke vlasnika od 2.1.2027. unesene su tiketom [#1177](https://github.com/bagi002/ARMISKOP/issues/1177) (poglavlje 13), a uz njih je dodat zahtjev visokog nivoa REQ-052.
+
+**Važno za brojke.** Sva mjerenja u ovom dokumentu urađena su dok je inženjere raspoređivala država, po tome gdje joj najviše vrijede. Po odluci vlasnika inženjer posao bira sam. Da rast i popunjenost mjesta drže i tada, tek treba izmjeriti ([#1179](https://github.com/bagi002/ARMISKOP/issues/1179), [#1189](https://github.com/bagi002/ARMISKOP/issues/1189)). Brojke koje su dodate uz odluke (sklonost inženjera, mekani plafon, dodatne vrste kompanija) su predlozi i nisu mjerene.
 
 ## 1. Ukratko
 
-**U kodu postoji greška koja SFRJ oduzima skoro polovinu svega što zaradi.** Savezni ministar podigne fabriku, grad ili univerzitet, a republički ga u istom potezu vrati na staro stanje, jer piše preko zastarjelog broja. U tri izmjerene partije tako nestane 112–122 mil. EUR od oko 247 mil. EUR prihoda. Sa ispravkom je prihod SFRJ 1967. 52 % veći.
+Vlasnik je 2.1.2027. odbacio raniji plan (sopstveno stanovništvo, selo, infrastruktura i fabrike, trgovina, ratna šteta, vojna industrija, podjela države i naroda). Reforma se gradi samo oko četiri stavke:
 
-**Ekonomija ima jedan recept za sve.** Gradi fabrike dok svi ne rade, poslije toga sve daj univerzitetima. Kad radnika ponestane, rast stane: sa +77 % u prvih pet godina na +7 % u posljednjih.
+1. **Inženjeri i perkovi.** Inženjer dobija struku, sam bira posao, a perkove zarađuje radom i sam ih bira.
+2. **Naučni centri pri univerzitetima.** Inženjeri u njima dižu tehnologiju zemlje u šest grana sa različitim učinkom.
+3. **Razvojne kompanije.** Biroi, laboratorije i računarske kuće u kojima rade samo inženjeri. Prihod zavisi od nivoa kompanije i od nivoa svakog inženjera.
+4. **Limit inženjera u fabrici** po njenom nivou.
 
-**Države ne rastu, nego otimaju jedna od druge.** Broj rođenih je zajednički za cijeli svijet. Zato ispravka greške SFRJ donese prihod, a susjedi izgube gotovo isto toliko: zbir svih šest država ostane isti.
+**Cilj nije veći prihod, nego održivost.** Ulaganje mora imati smisla i poslije trideset godina, bez plafona na kojem država nema šta da radi sa novcem.
 
-**Mir, trgovina i znanje ne vrijede ništa trajno.** Trgovinski sporazum ne donosi nijedan EUR, a znanje nestaje kad inženjer ode u penziju.
+**Danas plafon postoji i traje trideset godina.** Od 1964. do 1995. posljednji EUR uloženog godišnjeg prihoda vrati oko 0,15 EUR, a isplativo novo ulaganje postoji za samo 1–4 % prihoda. Rast se ugasi sa oko 4 % godišnje na 0,7 %.
 
-**Šta se predlaže.** Pet pravila koja su isprobana: narod raste iz svoje države, selo umjesto nezaposlenih, infrastruktura pomaže fabrikama, tehnologija ostaje, trgovina donosi prihod objema stranama. Nijedno nema propisan udio ni gornju granicu.
+**Sa reformom ulaganje zadržava smisao.** Posljednji EUR 1988. vrijedi 0,55 i dalje raste, a rast ostaje ravnomjeran, oko 5 % godišnje. Stvarni BDP ovih država od 1952. do 1967. rastao je 4–7 % godišnje.
 
-**Da li to radi.** Isprobano na istim partijama u izdvojenoj kopiji:
-
-| 1967. | Danas | Samo ispravka | Svi prijedlozi | Stvarno |
-|---|---|---|---|---|
-| Godišnji prihod svih šest država | 64,4 mil. | 63,8 mil. | 128,9 mil. | |
-| Godišnji prihod SFRJ | 12,4 mil. | 18,9 mil. | 30,9 mil. | |
-| Stanovništvo SFRJ od 1952. | −10 % | +20 % | +18 % | +16 % |
-| Rast po stanovniku od 1952, prosjek država | +38 % | +32 % | +98 % | +107 % |
-| Zbir vojnih poena | 123.800 | 120.900 | 134.600 | |
-
-Vojska poraste oko 9 %, a prihod 100 %, i redoslijed vojski ostaje sličan. Ali proba nije gotovo rješenje: AI ministri ne znaju za nova pravila i previše daju univerzitetima, a Albanija i dalje zaostaje. Nalazi su u poglavlju 9.3.
+**Cijena toga.** Kompanije 1987. nose dvije trećine prihoda, Albanija i dalje zaostaje, a uticaj na vojsku još nije mjeren.
 
 ## 2. Kako je mjereno
 
-- **Danas:** tri cijele partije od po 100 poteza (1945–1970) u kojima AI vodi sve države, sadašnjim kodom.
-- **Proba:** iste partije u kopiji igre izvan projekta. Svaki prijedlog ima svoj prekidač, pa se može uključiti sam ili sa ostalima. Partija je ponovljiva: kopija sa isključenim prekidačima daje potpuno iste brojeve kao sadašnji kod.
-- **Stvarnost:** stanovništvo i BDP po stanovniku iz skupa podataka Gapminder za 1952. i 1967. Za Jugoslaviju je sabrano pet republika, jer Makedonije u tom skupu nema.
-- Sve je proračun bez servera. Aplikacija nije pokretana.
+- **Danas:** dvije partije od 1945. do 1989, odnosno 1995, u kojima AI vodi sve države, kod verzije 2.31.0.
+- **Proba:** iste dvije partije u kopiji igre izvan projekta, sa ugrađenim centrima, kompanijama i limitom. AI ministri industrije i obrazovanja dobili su ponude za nova ulaganja i sami odlučuju.
+- **Inženjere je u probi raspoređivala država:** slala ih je tamo gdje joj najviše vrijede. Sopstveni izbor posla nije mjeren.
+- **U probi su** limit u fabrici, centri, kompanije, struke (samo odnos 100 % ili 60 %) i dvije grane tehnologije: industrija i računarstvo.
+- **U probi su i tri nova perka:** Konstruktor, Istraživač i Vođa tima.
+- **U probi nisu** ostale četiri grane, ostali perkovi, razlike među vrstama kompanija, prelaz u započetim partijama i ekrani.
+- Prihod na svim tabelama je godišnji zbir poreza, fabrika, kompanija i tehnologije, u milionima EUR, bez prihoda od teritorije i umanjen za opremu istraživača.
 
-„BDP“ u igri je ono što država uplati u kasu u jednom potezu. Kad piše godišnji, to je zbir četiri poteza. Ograničenja mjerenja su u poglavlju 12.
+## 3. Šta danas ne valja
 
-## 3. Kako novac danas teče
+| 1967, prosjek dvije partije | Inženjera | U fabrikama | Fabrika sa inženjerima i bez njih |
+|---|---|---|---|
+| SFRJ | 798 | 742 | 162 |
+| Rumunija | 1.233 | 1.225 | 36 |
+| Grčka | 626 | 618 | 40 |
+| Bugarska | 684 | 676 | 34 |
+| Mađarska | 532 | 524 | 31 |
+| Albanija | 35 | 27 | 18 |
 
-| Dio prihoda svih država | 1945–50 | 1951–56 | 1957–62 | 1963–69 |
-|---|---|---|---|---|
-| Profit fabrika | 22 % | 40 % | 49 % | 56 % |
-| Porez gradova | 52 % | 44 % | 38 % | 34 % |
-| Teritorija | 26 % | 15 % | 13 % | 11 % |
-| Trgovina, krediti i pomoć zajedno | oko 0,1 % | oko 0,1 % | oko 0,1 % | oko 0,1 % |
-| **Ukupno, mil. EUR** | **154,8** | **257,0** | **316,7** | **423,1** |
+- **Nema limita.** Najpunija fabrika ima 88 inženjera, a polovina svih radi u fabrikama sa više od 20 njih.
+- **Svaki sljedeći donosi manje.** Učinak raste po krivoj max × (1 − e^(−zbir nivoa ÷ 30)) (`shared/education/engineerSkillPolicy.js`). U fabrici nivoa 8 deveti inženjer donosi 1.912 EUR po potezu, a četrdeseti 360.
+- **Perkovi uglavnom ne rade.** Svaki inženjer ima perk vezan za ministarstvo (`shared/government/governmentCatalog.js`), a država ima 8 funkcija. Više od 97 % perkova se nikad ne koristi. Inženjer u fabrici dobija 1 poen perka po potezu (`perkProgressPolicy.js`), pa za karijeru od 40 poteza ne pređe nivo 2.
+- **Znanje ne ostaje.** Kad inženjer ode u penziju, njegov učinak nestaje.
+- **Novac nema gdje.** Na univerzitete odlazi 30–40 % prihoda šest država od 1951, a rast padne sa oko 4 % godišnje u drugoj polovini pedesetih na 1–1,5 % poslije 1964.
 
-| Dio rashoda svih država | 1945–50 | 1951–56 | 1957–62 | 1963–69 |
-|---|---|---|---|---|
-| Ulaganje u univerzitete | 6,5 % | 36,3 % | 47,6 % | 52,3 % |
-| Održavanje univerziteta | 1,3 % | 4,1 % | 8,6 % | 10,8 % |
-| Fabrike | 60,2 % | 26,9 % | 17,8 % | 8,2 % |
-| Infrastruktura | 19,6 % | 21,0 % | 14,0 % | 15,2 % |
-| Nabavka oružja | 8,6 % | 5,1 % | 4,4 % | 4,7 % |
-| Održavanje vojske | 2,0 % | 3,9 % | 5,1 % | 6,2 % |
+Ispravka saveznih ulaganja (#1162), najteži nalaz prethodne analize, već je objavljena u verziji 2.31.0 i uključena je u sve brojke ovdje.
 
-Prihod ima tri izvora i svi su upisani kao fiksni iznosi:
+## 4. Inženjeri i perkovi
 
-| Izvor | Pravilo | Mjesto u kodu |
-|---|---|---|
-| Teritorija | 2 EUR po km², isto 1945. i 1970. | `backend/src/services/territoryIncomePolicy.js:1` |
-| Porez | 2 EUR po zaposlenom, 1 EUR po nezaposlenom | `shared/economy/employmentPolicy.js:3` |
-| Fabrika | 1,2 × nivo^0,25 EUR po radniku, sav profit ide državi | `shared/economy/factoryPolicy.js` |
+**Struka.** Dobija se diplomom i ne mijenja se: industrija, gradnja, energetika, medicina, računarstvo ili vojna tehnika. U centru i kompaniji svoje struke inženjer radi punom snagom, a u tuđoj 60 %. U fabrici struka nije važna. Univerzitet se usmjerava na struke istim ekranom kojim se danas usmjerava na vještine (REQ-SW-260, REQ-SW-1479).
 
-**Posljedica.** Jedini način da prihod raste jeste da neko dobije posao u fabrici ili da fabrika digne nivo. Kad svi rade, prihod stane. Zato rast po pet godina ide ovako: **+77 %, +39 %, +19 %, +18 %, +7 %**.
+**Perkovi.** Do tri po inženjeru. Inženjer perk bira sam, a igrač ga samo vidi. Perk radi samo u svojoj vrsti mjesta, a drugdje miruje.
 
-## 4. Greška: savezna ulaganja se brišu
+| Kad | Radi u | Perk | Šta donosi |
+|---|---|---|---|
+| diploma | fabrici | Racionalizator, Proizvođač, Razvojni, Održavalac | četiri današnje vještine, iste formule |
+| nivo 5 i 8 | fabrici | Majstor pogona | njegova vještina vrijedi 25 % više |
+| | | Poslovođa | ostali inženjeri u fabrici stiču 20 % više iskustva |
+| nivo 5 i 8 | naučnom centru | Istraživač | 25 % više poena istraživanja |
+| | | Mentor | diplomci tog univerziteta kreću sa 10 % više iskustva |
+| nivo 5 i 8 | razvojnoj kompaniji | Konstruktor | 10 % više prihoda od njega |
+| | | Vođa tima | 5 % više prihoda od njega i još dvoje kolega |
 
-Ovo nije pitanje balansa nego greška u kodu. Najviše pogađa SFRJ, jer je ona jedina konfederacija u scenariju.
+Nivoi 5 i 8 su izabrani prema mjerenju: 1967. nivo 5 ima 88 % inženjera, a nivo 8 samo 21 %. Vladin perk (REQ-SW-309) ostaje kakav jeste i ne troši nijedno od ova tri mjesta. U probi su radili Konstruktor, Istraživač i Vođa tima, a ostali nisu.
 
-**Šta se dešava.** Svi ministri industrije rade redom u istom potezu. Stanje fabrika se za sve njih učita **jednom, prije prvog** (`backend/src/services/government/ministerTurnService.js:38`). Ministar zatim upisuje cijeli novi iznos poena, a ne samo dodatak (`backend/src/services/government/ministerTurnExecutors.js:30–33`). Kad savezni ministar podigne fabriku, a poslije njega republički doda jedan poen, republički upiše svoj broj preko starog stanja i savezno ulaganje nestane. Novac je potrošen.
+**Kako bira perk** (predlog, [#1182](https://github.com/bagi002/ARMISKOP/issues/1182)). Na nivou 5 i 8 bira perk mjesta na kojem tada radi, prema tome koji mu tu više donosi i prema sklonosti. Nezaposlen, ministar i ambasador biraju kad se vrate na posao. Isti perk se ne uzima dvaput.
 
-Jedna ista fabrika u partiji 1:
+**Radno mjesto** ([#1179](https://github.com/bagi002/ARMISKOP/issues/1179)). Jedno po inženjeru: fabrika, naučni centar, razvojna kompanija, vlada ili ambasada. Posao bira sam, a država na njega ne utiče pojedinačno: gradi mjesta, diže im nivo i usmjerava univerzitete. Ministre i ambasadore i dalje imenuje država.
 
-| Potez | Ko ulaže | Plaćeno | Poeni prije | Poeni poslije |
-|---|---|---|---|---|
-| 13 | savezni ministar | 61.800 EUR | 104 | 310 |
-| 13 | republika | 600 EUR | **102** | **104** |
-| 14 | savezni ministar | 61.800 EUR | 103 | 309 |
-| 14 | republika | 300 EUR | **102** | **103** |
-| 15 | savezni ministar | 61.800 EUR | 104 | 310 |
-| 15 | republika | 600 EUR | **102** | **104** |
+**Kako bira posao** (predlog, potvrđuje se mjerenjem). `privlačnost = zarada × napredovanje × sklonost`
 
-**Fabrike.** Svako ulaganje je zabilježeno u bazi, pa je gubitak tačno izmjeren:
+- **Zarada** raste sa onim što bi baš on donio na tom mjestu, po istim formulama po kojima država dobija prihod. Služi samo za izbor i ne uvodi nov trošak.
+- **Napredovanje** je 3 % po nivou mjesta.
+- **Sklonost** ka praksi, nauci ili razvoju dobija se diplomom i vrijedi 20 % na odgovarajućem mjestu.
 
-| Partija | Uloženo u fabrike | Kupljeno poena | Poništeno | Izgubljen novac | Dio ukupnog prihoda SFRJ |
+Posao mijenja poslije najmanje 4 poteza na mjestu, ako drugo vrijedi bar 30 % više, uz šansu `min(30 %, 20 % × (odnos − 1))`. Nezaposlen traži svakog poteza. Prvi bira inženjer višeg nivoa, a popunjeno mjesto se ne nudi. Kad mjesto izgubi nivo, višak po najnižem nivou traži novi posao.
+
+**Održivost školovanja.** Jedan inženjer državu košta 18.000–35.000 EUR (održavanje i čuvanje nivoa univerziteta podijeljeno na diplomce), odnosno 457–882 EUR po potezu karijere na univerzitetima nivoa 1–10. Mjesto koje donosi manje od toga nije vrijedno školovanja. Danas je to slučaj sa većinom mjesta u punim fabrikama.
+
+## 5. Naučni centri i tehnologija zemlje
+
+- Jedan centar po univerzitetu, nivo ne može preći nivo univerziteta. Gradnja 80.000 EUR, poen nivoa 400 EUR, pad 1,5 % po potezu, isti pragovi nivoa kao kod fabrike.
+- 3 mjesta po nivou. Oprema košta 300 EUR po istraživaču i potezu.
+- Istraživač donosi nivo^0,75 poena, van struke 60 % od toga.
+- Nivo *n* grane traži ukupno 250·n·(n+1)·√(stanovnika ÷ 600.000) poena. Svaki sljedeći nivo je skuplji.
+- Znanje zastarijeva 1 % po potezu. Zato nema propisane gornje granice: broj istraživača određuje nivo koji država može da održi.
+- Ko zaostaje uči brže: 30 % po nivou razlike do najbolje države.
+
+| Grana | Po nivou daje | Otvara | Proba |
+|---|---|---|---|
+| Industrija | 4 % više profita svih fabrika | | da |
+| Računarstvo | 6 % više prihoda razvojnih kompanija | računarske kuće na nivou 3 | da |
+| Gradnja | cijena infrastrukture i nove fabrike ÷ (1 + 4 % × nivo) | | ne |
+| Energetika | pad poena fabrika, centara i kompanija ÷ (1 + 5 % × nivo) | energetski inženjering na nivou 2 | ne |
+| Medicina | smrtnost ÷ (1 + 3 % × nivo) | farmaceutske laboratorije na nivou 3 | ne |
+| Vojna tehnika | održavanje i modernizacija vojske ÷ (1 + 3 % × nivo) | vojnotehničke biroe na nivou 3 | ne |
+
+Modeli oružja ostaju u rukama proizvođača oružja, koji imaju svoju tehnologiju (`backend/src/companies/technologyPolicy.js`). Sa šest grana isti broj istraživača daje niži nivo po grani, pa država mora da bira. Koristi grana treba ujednačiti ([#1185](https://github.com/bagi002/ARMISKOP/issues/1185)): po izmjerenim brojkama računarstvo je bar dvostruko jače od industrije, pa je prvi kandidat za ispravku 3–4 % umjesto 6 % po nivou. Vrste kompanija koje grane otvaraju na višim nivoima su u poglavlju 6.
+
+**Mekani plafon** (odluka vlasnika). Na visokom nivou grana ide teško dalje, pa se istraživanje svodi skoro na održavanje. Zabrane nema. Predlog ([#1180](https://github.com/bagi002/ARMISKOP/issues/1180)): od nivoa 8 svaki sljedeći nivo je još 35 % skuplji od prethodnog, preko običnog rasta cijene. Koliko istraživača nivoa 6, u struci, samo čuva nivo u državi od 900.000 ljudi (račun po formuli, nije mjereno):
+
+| Nivo grane | 6 | 8 | 10 | 12 | 14 |
 |---|---|---|---|---|---|
-| 1 | 100,7 mil. EUR | 353.000 | 234.100 (66 %) | oko 67 mil. EUR | 27 % |
-| 2 | 100,9 mil. EUR | 343.100 | 216.400 (63 %) | oko 64 mil. EUR | 26 % |
-| 3 | 99,2 mil. EUR | 339.600 | 218.700 (64 %) | oko 64 mil. EUR | 26 % |
+| Bez plafona | 34 | 58 | 88 | 125 | 168 |
+| Sa plafonom | 34 | 58 | 106 | 213 | 441 |
 
-**Infrastruktura i univerziteti.** Isti obrazac upisa postoji i za njih (`ministerTurnExecutors.js:46–53` i `:59–74`), ali se ulaganja ne bilježe po gradu. Zato je poređeno koliko je država platila i koliko bi koštalo ono što stvarno ima. Kod svih drugih država te dvije brojke se slažu, kad se uračuna redovno propadanje. Kod SFRJ ne:
+Na nivou 8 do 10 državi se zato više isplati druga grana nego ista.
 
-| SFRJ, prosjek tri partije | Plaćeno | Ostalo | Nestalo |
-|---|---|---|---|
-| Fabrike (izmjereno) | 100 mil. EUR | 35 | **65** |
-| Infrastruktura (procjena) | 55 mil. EUR | 31 | **24** |
-| Univerziteti (procjena) | 37 mil. EUR | 10 | **27** |
+**Ko odlučuje.** Država bira koju granu centar istražuje, a inženjeri sami odlučuju hoće li tamo raditi. Kad vlada vodi, granu bira premijer. Centri zato mogu ostati prazni i kad državi trebaju. Ako mjerenje to pokaže, prije bilo kakvog podsticaja za istraživače pita se vlasnik.
 
-Zajedno je to **112–122 mil. EUR po partiji, odnosno 45–49 % svega što SFRJ zaradi za 25 godina.** Zato joj broj fabrika stoji, nezaposlenost ostaje oko 40 % do kraja pedesetih, a susjedi su za to vrijeme već zaposlili sve. U ispravljenoj partiji plaćeno i dobijeno se i kod SFRJ poklapa kao kod ostalih.
+**Konfederacija** ima jednu zajedničku tehnologiju ([#1183](https://github.com/bagi002/ARMISKOP/issues/1183)). Predlog: pri izlasku članica nosi isti nivo svake grane, ne iste poene; pri ulasku zajednički nivo je prosjek prema broju stanovnika, ali nikad niži nego što je konfederacija imala. Centri i kompanije ostaju u gradu.
 
-Ručno ulaganje igrača nije pogođeno, jer ono čita svježe stanje. Pogođen je ministar sa uključenim mandatom.
+## 6. Razvojne kompanije
 
-**Ispravka.** Stanje se učita ponovo za svakog ministra, pa drugi vidi šta je prvi uradio i ne plaća isto dvaput. U probi je to jedan red koda. Pravila se ne mijenjaju.
+- Otvaraju se u gradu sa univerzitetom. Gradnja 100.000 EUR, svaka sljedeća u istom gradu 50 % skuplja.
+- 5 mjesta za inženjere po nivou i nijedan radnik. Poen nivoa 300 EUR, pad 1,5 %, isti pragovi kao kod fabrike.
+- Prihod jednog inženjera = **250 EUR × nivo kompanije^0,25 × nivo inženjera^0,75 × struka × perk × (1 + 6 % × računarstvo)**. Prihod ide državi, kao kod fabrike.
+- Prazna kompanija ne donosi ništa, a i dalje propada.
 
-## 5. Nalazi po oblastima
+**Zašto 250 EUR.** Traženo je da inženjer vrijedi oko 100 radnika. Sto fabričkih radnika sa porezom državi donese oko 250 EUR po potezu. Toliko donosi inženjer nivoa 1 u kompaniji nivoa 1. Da se računao samo profit od radnika (120 EUR), kompanija ne bi vratila ni cijenu školovanja, i u toj probi AI nije otvorio nijednu.
 
-### 5.1 Fabrike i radnici
+| Nivo kompanije | Mjesta | Inženjer nivoa 3 | Inženjer nivoa 6 | Inženjer nivoa 10 | Ulaganje se vrati |
+|---|---|---|---|---|---|
+| 1 | 5 | 570 EUR | 958 EUR | 1.406 EUR | za 21 poteza |
+| 3 | 15 | 750 EUR | 1.261 EUR | 1.850 EUR | za 11 poteza |
+| 5 | 25 | 852 EUR | 1.433 EUR | 2.102 EUR | za 13 poteza |
+| 8 | 40 | 958 EUR | 1.612 EUR | 2.364 EUR | za 19 poteza |
 
-- Fabrika se isplati za **16–18 poteza na svakom nivou od 1 do 10**, dok u gradu ima nezaposlenih. Nije važno gdje se gradi i da li je velika ili mala.
-- Kad svi u gradu rade, viši nivo **ne vraća ništa**. Veća zarada po radniku je manja od skupljeg održavanja: fabrika nivoa 5 gubi oko 1.500 EUR po potezu, a nivoa 10 oko 2.700 EUR.
-- Zato ministar industrije staje čim nezaposlenost padne (`shared/government/industryMinisterPlanner.js`), a novac odlazi u univerzitete.
-- Cijena nove fabrike raste 50 % za svaku postojeću **u istom gradu**. Država sa mnogo malih gradova zato gradi mnogo jeftinih fabrika nivoa 1–3. SFRJ na kraju ima 128 gradova i 158–185 fabrika prosječnog nivoa 3, a Rumunija 28 gradova i 37–43 fabrike nivoa 8–9.
-- Ljudi bez posla u fabrici vode se kao nezaposleni: 1945. ih je 92 % u svakoj državi. U stvarnosti je većina tih ljudi radila na selu. U Jugoslaviji je od poljoprivrede živjelo [oko 61 % ljudi 1953, a 38 % 1971](https://src-h.slav.hokudai.ac.jp/publictn/acta/16/caslav/caslav-H.html).
+Po potezu, bez perkova. Povrat je za punu kompaniju sa inženjerima nivoa 6, bez cijene školovanja. Sa školovanjem je 30–44 poteza, a fabrika se vraća za 16–18.
 
-### 5.2 Stanovništvo
+Vrsta je dvanaest ([#1186](https://github.com/bagi002/ARMISKOP/issues/1186)), i svaka se razlikuje po nečemu važnom, a ne samo po iznosu. Projektni i konstrukcioni biro ulaze u osnovnom koraku ([#1181](https://github.com/bagi002/ARMISKOP/issues/1181)).
 
-- Broj rođenih se računa **za cijeli svijet odjednom**: umrli + 0,1 % (`shared/economy/populationPolicy.js:12`). Zatim se dijeli gradovima prema kvadratu infrastrukture i zaposlenosti.
-- Zato država može da raste samo na tuđi račun. Ako SFRJ 1951. podigne infrastrukturu za 10 poena u svim gradovima (1,46 mil. EUR), poslije 40 poteza ima **22.662 stanovnika više, a ostale države zajedno tačno 22.662 manje**.
-- SFRJ je u partijama od 1952. do 1967. izgubila **oko 10 %** stanovnika. Stvarna Jugoslavija je u istom razdoblju porasla oko 16 %.
-- Prihod po stanovniku, rat i životni standard ne utiču na rađanje. Smrtnost je ista u najbogatijoj i najsiromašnijoj državi (0,6 % po potezu).
-- Selidbe se brzo gase: 4 na 1000 ljudi po potezu do 1950, a 0,6 poslije 1960, jer zavise samo od razlike u nezaposlenosti. Kad svi imaju posao, niko se ne seli u bogatiju državu.
-
-### 5.3 Obrazovanje
-
-- Inženjeri fabrici dižu zaradu najviše za 60 % i štede najviše 40 % radnika, a svaki sljedeći donosi sve manje (`shared/education/engineerSkillPolicy.js`). Veličina fabrike nije važna, pa inženjer u fabrici nivoa 10 vrijedi oko 13 puta više nego u fabrici nivoa 3.
-- Kad se učinak popuni, novac i dalje ide u univerzitete. U 1969. svaki novi EUR uložen u obrazovanje vrati najviše 0,07 EUR (mjereno u analizi vlade, #1159), a na njih odlazi više od 60 % svih rashoda.
-- Znanje **ne ostaje**. Kad inženjer ode u penziju, njegov učinak nestaje. Država koja je 20 godina školovala ljude nema trajno bolju tehnologiju.
-- Znanje se ne širi. Albanija sa jednim univerzitetom nema načina da nešto nauči od razvijenijeg susjeda.
-
-| Cijela partija, prosjek tri | Školovano inženjera | Otišlo u drugu državu |
-|---|---|---|
-| Rumunija | 2.561 | 0 |
-| Grčka | 1.227 | 0 |
-| Bugarska | 1.222 | 0 |
-| Mađarska | 972 | 0 |
-| SFRJ | 399 | 0 |
-| Albanija | 93 | 2 |
-
-Odliv mozgova postoji u pravilima, ali se u 25 godina gotovo ne dešava.
-
-### 5.4 Infrastruktura
-
-- Služi samo za privlačenje rođenih. Ne utiče na fabrike, trgovinu, vojsku ni snabdijevanje.
-- Računica za SFRJ: 10 poena se vrati za oko 34 poteza ako svaki novi stanovnik nađe posao, a za oko 75 poteza pri sadašnjoj nezaposlenosti.
-- Kod ima propisanu granicu 150 (`shared/government/infrastructureCeilingPolicy.js`), upravo zato što je takmičenje u rađanju bez nje rasipanje novca. To je flaster na pravilu iz 5.2.
-
-### 5.5 Trgovina, pomoć i krediti
-
-- U svakoj partiji je sklopljeno 75–79 trgovinskih sporazuma između devet parova država. Njihova ekonomska vrijednost je **nula**: sporazum daje samo 5 % popusta kad jedna država drugoj prodaje oružje (`shared/diplomacy/treatyPolicy.js:33`), plus bolji odnos.
-- Transferi među državama su oko 1,2 mil. EUR po partiji, od ukupno oko 1.155 mil. EUR prihoda.
-- Posljedica je šira od ekonomije: **mir nema cijenu**. Država koja prekine odnose ili uđe u rat ne gubi nikakav prihod, pa ni AI ni igrač nemaju ekonomski razlog da čuvaju susjeda.
-
-### 5.6 Vojska i proizvođači oružja
-
-- Za vojsku se po partiji potroši 122–143 mil. EUR, odnosno 10–13 % prihoda. Od toga 52–67 mil. ode kompanijama za oružje.
-- Kompanije nemaju državu, radnike ni fabriku na mapi. Oko 76 % novca koji dobiju pretvori se u trošak proizvodnje i nestane iz svijeta. Nijedna država od proizvodnje oružja nema posao ni porez.
-- Stvarna Jugoslavija je na odbranu davala [oko 22 % nacionalnog dohotka 1952, a ispod 6 % do 1968](https://apps.dtic.mil/sti/pdfs/AD0742397.pdf). U igri je udio vojske 1969. isti kao 1945. (oko 11 % rashoda), jer ga država ne mjeri prema opasnosti. To rješava plan vlade (#1159).
-
-### 5.7 Rat
-
-- Okupirani grad daje 30 % prihoda (`shared/economy/occupationPolicy.js:1`), ljudi bježe, a vojnici nestaju iz stanovništva.
-- Fabrike, univerziteti i infrastruktura nikad ne stradaju. Poslije rata grad radi kao da ga nije ni bilo.
-- U tri partije nije bilo nijednog rata, pa su ovi nalazi iz koda, a ne iz mjerenja.
-
-### 5.8 Velike, male i konfederacija
-
-- Svaka država kreće sa 3 stanovnika po km² i istim prihodom po stanovniku (oko 7 EUR godišnje). Razlike prave samo greška iz poglavlja 4, broj gradova i sreća u rasporedu fabrika.
-- **Krajem 1956. SFRJ ima 41 % nezaposlenih, a svi ostali 3–5 %.** U partiji 1 broj fabrika joj je od 1947. do 1959. tačno isti: 127. Savezni ministar sve to vrijeme ulaže oko 1,4 mil. EUR po potezu u iste fabrike, a one ne rastu (poglavlje 4).
-- Republike daju saveznoj državi 84–99 % svega što potroše, pa same gotovo ništa ne grade.
-- Albanija dostigne puno zaposlenje do kraja 1956. i poslije toga raste oko 1 % godišnje. Ima jedan univerzitet i nijedan izvor rasta osim njega.
-
-### 5.9 Kasa i dugovi
-
-- Budžet smije u minus bez kamate. To je ranija odluka vlasnika i ovdje se ne mijenja.
-- „BDP“ je isto što i prihod države, jer privatnog dijela ekonomije nema. Zato procenti „vojska od BDP-a“ zvuče ogromno: to je procenat državne kase, a ne svega što narod napravi.
-
-## 6. Igra i stvarnost, 1952–1967.
-
-Igra ne mora da kopira istoriju. Poređenje služi da se vidi gdje pravilo daje pogrešan red veličine ili pogrešan smjer.
-
-| Država | Stanovništvo: igra | stvarno | BDP po stanovniku: igra | stvarno | Ukupan BDP: igra | stvarno |
-|---|---|---|---|---|---|---|
-| SFRJ | −10 % | +16 % | +52 % | +120 % | +37 % | +154 % |
-| Bugarska | +17 % | +14 % | +25 % | +128 % | +45 % | +160 % |
-| Grčka | +19 % | +13 % | +29 % | +141 % | +54 % | +172 % |
-| Albanija | +8 % | +55 % | +24 % | +72 % | +35 % | +162 % |
-| Rumunija | +6 % | +16 % | +69 % | +106 % | +79 % | +139 % |
-| Mađarska | +12 % | +8 % | +30 % | +77 % | +47 % | +91 % |
-
-- **Rast je prespor**, i to najviše kasnije. Stvarni BDP po stanovniku se u 15 godina uglavnom više nego udvostručio. U igri je porastao za četvrtinu do polovine, a samo u Rumuniji više.
-- **Stanovništvo ide u pogrešnom smjeru.** SFRJ, na početku najmnogoljudnija, smanjuje se, a stvarna je rasla kao i ostale. Albanija je stvarno rasla najbrže od svih, a u igri raste sporije od Grčke.
-- **Nema sustizanja.** U stvarnosti su Bugarska, Grčka, Rumunija i Jugoslavija po stanovniku rasle brže od bogatije Mađarske. U igri najbrže raste Rumunija, koja je već najbogatija, jer prva napuni univerzitete.
-- Stvarni podaci su procjene. Za Jugoslaviju je sabrano pet republika, bez Makedonije.
-
-## 7. Koje odluke igrač stvarno ima
-
-| Odluka | Izgleda kao izbor | Šta stvarno jeste |
-|---|---|---|
-| Koja fabrika | velika ili mnogo malih, koji grad | svejedno: sve se vraćaju za 16–18 poteza dok ima nezaposlenih |
-| Fabrika ili univerzitet | dva puta razvoja | redoslijed je zadat: fabrike do pune zaposlenosti, poslije toga univerziteti |
-| Koliko obrazovanja | dugoročno ulaganje | vrijedi dok se učinak ne popuni, a onda je novac bačen |
-| Infrastruktura | razvoj grada | takmičenje za iste bebe, dobitnik uzima od susjeda |
-| Trgovinski sporazum | partner i interes | potpiši sve, ne košta ništa i ne donosi ništa |
-| Rat ili mir | cijena rata | rat košta vojsku, ali ne i trgovinu, fabrike ili puteve |
-
-Ispravan recept je isti za svaku državu i svaku partiju. To je glavna slabost ekonomije kao igre: **nije preteška ni prelaka, nego nema razloga da dvije države igraju različito.**
-
-## 8. Prijedlozi
-
-Nijedan prijedlog nema propisan udio ni granicu. Svaki je pravilo po kojem rezultat slijedi iz stanja države. Brojevi u formulama su početne vrijednosti iz probe i mijenjaju se na jednom mjestu.
-
-### P0. Ispravka saveznih ulaganja
-
-Opisana u poglavlju 4. Sve ostalo se mjeri tek sa njom.
-
-### P1. Narod raste iz svoje države
-
-- **Pravilo.** Rođeni zavise od sopstvenog stanovništva i toga koliko ljudi živi na selu. Umrli zavise od infrastrukture, koja ovdje znači zdravstvo, vodu i puteve. Zajednička svjetska kasa rođenih se ukida.
-- **U probi.** Rođeni = stanovnici × (0,65 % + 0,15 % × udio sela). Umrli = stanovnici × 0,9 % ÷ (1 + infrastruktura ÷ 100).
-- **Igrač odlučuje.** Da li gradi život kod kuće ili pušta ljude da odlaze. Ulaganje koristi njemu, a ne šteti susjedu.
-- **Igrač vidi.** Jednu rečenicu uz stanovništvo: „+0,3 % po potezu: zdravlje diže, grad spušta rađanje“.
-- **U punoj izvedbi još.** Selidba prema višem prihodu po stanovniku, a ne samo prema poslu. Time odliv ljudi i inženjera postaje stvaran.
-- **Posljedica za kod.** Granica infrastrukture 150 više nije potrebna jer nestaje razlog zbog kojeg je uvedena.
-
-### P2. Selo umjesto nezaposlenih
-
-- **Pravilo.** Ko ne radi u fabrici, radi na zemlji. Zemlja donosi sve manje što je više ljudi na njoj, pa višak ljudi sa sela vrijedi više u fabrici.
-- **U probi.** Prihod sela = 5 EUR × km² × (seljaci ÷ 3 po km²)^0,4. To zamjenjuje i 2 EUR po km² i porez nezaposlenih, a zbir na početku partije je gotovo isti kao danas.
-- **Igrač odlučuje.** Koliko brzo prazni selo. Država sa mnogo zemlje i malo ljudi živi drugačije od guste države.
-- **Igrač vidi.** „Selo 41 %, fabrike 56 %, bez posla 3 %“ umjesto „nezaposlenost 92 %“. Nezaposleni su samo oni koji su izgubili posao u fabrici.
-- **U punoj izvedbi još.** Ljudi idu u fabriku samo dok tamo zarađuju više nego na zemlji, pa se selo nikad potpuno ne isprazni.
-
-### P3. Infrastruktura pomaže fabrikama
-
-- **Pravilo.** Fabrika u gradu sa boljim putevima i strujom daje više. Svaki sljedeći poen daje manje od prethodnog.
-- **U probi.** Množilac zarade = (infrastruktura ÷ 60)^0,25: na 30 je 0,84, na 60 je 1, na 150 je 1,26.
-- **Igrač odlučuje.** Nova fabrika ili bolji grad za postojeće. To je prvi stvarni izbor između te dvije kase.
-- **Veza.** Slaže se sa prijedlogom iz #1079 da infrastruktura služi i snabdijevanju vojske.
-
-### P4. Tehnologija koja ostaje
-
-- **Pravilo.** Država ima nivo tehnologije koji množi zaradu fabrika i sela. Raste od sopstvenih inženjera i od trgovine sa naprednijom državom. Ne pada kad inženjer ode u penziju i nema gornju granicu, ali je svaki sljedeći korak teži.
-- **U probi.** Po potezu raste za 0,01 × √(nivoi inženjera na 1000 ljudi ÷ 10) ÷ tehnologija, plus 2 % razlike do najnaprednijeg trgovinskog partnera. Ko nema nijednog inženjera ne može ništa preuzeti.
-- **Igrač odlučuje.** Sopstvena nauka ili oslonac na partnera. Mala država dobija put koji danas nema.
-- **Igrač vidi.** Jedan broj uz državu: „Tehnologija 1,42; Rumunija 1,67“, i od čega je porasla.
-- Postojeći učinak inženjera u fabrici ostaje kakav jeste.
-- Kompanije za oružje već imaju svoju tehnologiju izrade. Zato se ova u prikazu zove „tehnologija države“.
-
-### P5. Trgovina donosi prihod objema stranama
-
-- **Pravilo.** Svaki trgovinski sporazum donosi prihod prema veličini obje ekonomije i odnosu dvije države. Manja država dobija srazmjerno više. Sporazum, a time i prihod, prestaje ratom, sankcijama ili raskidom.
-- **U probi.** Svaka strana dobija 2 % × (2ab ÷ (a + b)) × (1 + odnos ÷ 100), gdje su a i b prihodi dvije države.
-- **Igrač odlučuje.** Koga čuva kao partnera i koliko ga košta da ga izgubi.
-- **Igrač vidi.** Red „Trgovina“ u prihodu, po partneru, i iznos koji nestaje ako objavi rat.
-- **Veza.** #1079 predlaže 5 % profita fabrika manje države za obje strane. Ovdje je osnovica cijeli prihod, a rezultat zavisi i od odnosa. Treba izabrati jedno pravilo, a ne uvesti oba.
-
-### P6. Rat ostavlja trag, a oružje negdje nastaje
-
-- Borba u gradu i okupacija spuštaju poene fabrika i infrastrukture, srazmjerno jačini borbi. Obnova je odluka igrača.
-- Kompanije proizvode u fabrikama država: dio cijene ugovora postaje posao i prihod grada u kojem se proizvodi. Država bez industrije kupuje u inostranstvu, a država sa njom dio novca zadržava.
-- **Nije isprobano.** U mjerenim partijama nema ratova, a drugi dio dira ranije odluke o kompanijama (`Docs/analysis/reforma_nabavke_i_proizvodjaci.md`: kompanije su samostalne i nisu državne). Traži odluku vlasnika.
-
-### P7. Različit početak
-
-Države danas počinju jednake. U Gapminderu je 1952. BDP po stanovniku bio od 1.601 (Albanija) do 5.264 (Mađarska), a Jugoslavija je imala oko 3.030.
-
-- Scenario dobija početne fabrike, infrastrukturu i tehnologiju po državi. To su podaci scenarija, a ne novo pravilo.
-- Mapa bez tih podataka radi kao danas.
-- **Nije isprobano.** Dira samo nove partije.
-
-### P8. Prihod države i životni standard
-
-- Danas država uzme sve što narod napravi. Prijedlog je da se razdvoji **proizvodnja** (BDP) od **prihoda države**, a igrač bira koliki dio uzima.
-- Veći dio znači više novca za fabrike i vojsku sada, a niži standard: sporiji rast naroda, više odlazaka i slabiju podršku.
-- To je najveća moguća dobit za igru, jer daje stalnu odluku bez tačnog odgovora. Istovremeno je i najveći zahvat, jer mijenja sve cijene.
-- **Nije isprobano.** Ima smisla tek poslije P1–P5 i nove vlade.
-
-## 9. Proba
-
-Tri kolone: **danas** (sadašnji kod), **ispravka** (samo P0) i **sve** (P0–P5 zajedno). Iste tri partije, prosjek. Prihod je godišnji, u milionima EUR.
-
-### 9.1 Sve zajedno
-
-| Država | Prihod 1967: danas | ispravka | sve | Vojska: danas | ispravka | sve |
-|---|---|---|---|---|---|---|
-| SFRJ | 12,4 | 18,9 | 30,9 | 32.300 | 31.800 | 35.200 |
-| Bugarska | 9,0 | 7,8 | 16,8 | 15.800 | 15.500 | 16.800 |
-| Grčka | 9,6 | 8,1 | 15,9 | 15.100 | 15.400 | 17.700 |
-| Albanija | 1,6 | 1,3 | 2,3 | 16.900 | 15.400 | 17.300 |
-| Rumunija | 23,9 | 20,8 | 47,9 | 26.000 | 25.200 | 27.300 |
-| Mađarska | 7,9 | 6,9 | 15,1 | 17.800 | 17.700 | 20.300 |
-
-| Država | Stanovništvo 1952–67: danas | ispravka | sve | stvarno | Po stanovniku: danas | ispravka | sve | stvarno |
-|---|---|---|---|---|---|---|---|---|
-| SFRJ | −10 % | +20 % | +18 % | +16 % | +52 % | +11 % | +77 % | +120 % |
-| Bugarska | +17 % | +1 % | +18 % | +14 % | +25 % | +28 % | +96 % | +128 % |
-| Grčka | +19 % | +2 % | +18 % | +13 % | +29 % | +29 % | +98 % | +141 % |
-| Albanija | +8 % | −7 % | +10 % | +55 % | +24 % | +25 % | +39 % | +72 % |
-| Rumunija | +6 % | −6 % | +18 % | +16 % | +69 % | +67 % | +158 % | +106 % |
-| Mađarska | +12 % | −1 % | +17 % | +8 % | +30 % | +31 % | +120 % | +77 % |
-
-**Šta se promijenilo:**
-
-- **Sama ispravka samo premjesti novac.** SFRJ dobije 52 %, a svih pet susjeda izgubi 12–16 %, jer se bore za isti broj rođenih. Zbir ostane isti. SFRJ sa njom naraste uglavnom do 1953, pa od 1952. do 1967. po stanovniku dobije samo 11 %.
-- **Sa svim prijedlozima zbir prihoda je dvaput veći**, i nijedna država ne gubi.
-- **Stanovništvo raste svuda**, a ne na račun druge države. SFRJ ide sa −10 % na +18 %, a stvarna je imala +16 %.
-- **Rast se sporije gasi.** Zbir prihoda po razdobljima 1945–49, 1949–54, 1954–59, 1959–64. i 1964–67. danas raste +77, +39, +19, +18 i +6 %. Sa prijedlozima raste +107, +58, +37, +39 i +16 %.
-- **Redoslijed vojski ostaje sličan.** SFRJ i Rumunija su i dalje na vrhu, a pojedine države imaju 2–17 % više poena. Dodatni novac uglavnom ide u razvoj: vojska uzima oko 7 % rashoda u posljednjih pet godina, a danas oko 11 %.
-
-### 9.2 Svaki prijedlog sam
-
-Prihod 1967. u odnosu na partiju u kojoj je popravljena samo greška. Partija 1, po jedno igranje.
-
-| Prijedlog | SFRJ | Bugarska | Grčka | Albanija | Rumunija | Mađarska |
-|---|---|---|---|---|---|---|
-| P1 sopstveno stanovništvo | +5 % | +21 % | +28 % | +21 % | +39 % | +40 % |
-| P2 selo | −3 % | −10 % | −4 % | −3 % | −7 % | +1 % |
-| P3 infrastruktura i fabrike | +20 % | +25 % | +22 % | +18 % | +13 % | +32 % |
-| P4 tehnologija | +17 % | +23 % | +30 % | +10 % | +22 % | +32 % |
-| P5 trgovina | +9 % | +10 % | +8 % | +16 % | +3 % | +16 % |
-| sve zajedno | +65 % | +110 % | +96 % | +73 % | +122 % | +119 % |
-
-- **P3 (infrastruktura) i P4 (tehnologija)** dižu sve države, a najviše Mađarsku.
-- **P5 (trgovina)** najviše vrijedi manjima: Albanija i Mađarska dobiju +16 %, a Rumunija +3 %.
-- **P1 (stanovništvo)** najviše pomaže onima koji danas gube rođene u korist SFRJ.
-- **P2 (selo)** sam spušta prihod razvijene države, jer su joj sela prazna, a danas ipak dobija 2 EUR po km². Zato u planu ide poslije infrastrukture i trgovine.
-- Zajedno daju više nego pojedinačno, jer se množe: više ljudi radi u boljim gradovima sa boljom tehnologijom.
-
-### 9.3 Šta proba još ne rješava
-
-- **Univerziteti uzimaju oko 80 % rashoda** od 1963. do 1967. (danas 61–64 %). Ministar obrazovanja ne zna za novu tehnologiju, pa ulaže i kad mu se ne vraća. To rješava nova računica ministra, korak 7 i plan vlade (#1159).
-- **Albanija i dalje zaostaje.** Po stanovniku raste 39 %, a stvarna je 72 %. Razlika između najbogatije i najsiromašnije države raste sa 1,9 na 2,2 puta. Tome treba različit početak (P7) i jače učenje od partnera.
-- **Rumunija i Mađarska rastu brže od stvarnih**: +158 % i +120 % po stanovniku, a stvarno je bilo +106 % i +77 %. Brojevi u formulama još nisu konačni.
-- **Ministar infrastrukture i dalje staje na 150**, pa proba ne pokazuje šta bi bilo bez te granice.
-- **Selo se u probi potpuno isprazni.** Puna izvedba mora pustiti ljude da ostanu na zemlji dok im je to bolje.
-- **Nije bilo ratova**, pa prekid trgovine i ratna šteta nisu izmjereni.
-
-## 10. Plan
-
-Svaki korak je zaseban tiket i zaseban PR, i igra poslije svakog radi. Fajlovi ostaju ispod 200 linija.
-
-| Korak | Šta | Glavna mjesta | Rizik | Zavisi od |
+| Vrsta | Struka | Kad se otvara | Osnova | Posebno |
 |---|---|---|---|---|
-| **1. Ispravka saveznih ulaganja** (P0) | svaki ministar vidi svježe stanje; test sa konfederacijom i republikom koje ulažu u istu fabriku, grad i univerzitet | `ministerTurnService.js`, `ministerTurnExecutors.js` | mali | – |
-| **2. Mjerač ekonomije** | skripta koja odigra iste partije i ispiše tabelu iz poglavlja 9; koristi se poslije svakog koraka | `backend/scripts/` | mali | – |
-| **3. Sopstveno stanovništvo** (P1) | rođeni i umrli po državi, selidba prema standardu, uklanjanje granice infrastrukture | `populationPolicy.js`, `worldMigrationPolicy.js`, `simulationCityPopulationTurnModel.js`, `infrastructureCeilingPolicy.js` | srednji | 1, 2 |
-| **4. Infrastruktura i fabrike** (P3) | množilac zarade, nova računica ministra infrastrukture | `infrastructurePolicy.js`, `simulationCityEconomyModel.js`, `infrastructureMinisterPlanner.js` | srednji | 2 |
-| **5. Trgovina** (P5) | prihod po partneru, prikaz gubitka pri objavi rata, AI ga računa u odluci o ratu i sporazumu | `treatyPolicy.js`, `territoryIncomePolicy.js`, `stateIncomePolicy.js`, `foreignTreatyPolicy.js` | srednji | 2 |
-| **6. Selo** (P2) | prihod sela, raspodjela rada, prikaz umjesto nezaposlenosti | `employmentPolicy.js`, `territoryIncomePolicy.js`, `laborMarketPolicy.js`, ekrani Narod i Ekonomija | veliki | 3, 4, 5 |
-| **7. Tehnologija** (P4) | nivo po državi, rast, preuzimanje od partnera, nova računica ministra obrazovanja | nova `shared/education/stateTechnologyPolicy.js`, `educationTurnService.js`, nova tabela | srednji; nova tabela | 5 |
-| **8. Različit početak** (P7) | podaci po državi u scenariju Balkanika 1945 | `backend/src/presets/maps/balkan-1950.json` i stvaranje partije | mali; samo nove partije | 7 |
-| **9. Rat ostavlja trag** (P6, prvi dio) | šteta na fabrikama i infrastrukturi, obnova | `occupationPolicy.js`, obračun bitaka | srednji | 4 |
-| **10. Vojna industrija** (P6, drugi dio) | tek poslije odluke vlasnika | kompanije i nabavka | veliki | odluka, 6 |
-| **11. Država i standard** (P8) | tek poslije odluke vlasnika; posebna analiza brojeva | cijela ekonomija | veliki | 3–7, #1159 |
+| Projektni biro | gradnja | odmah | 250 EUR | |
+| Konstrukcioni biro | industrija | odmah | 250 EUR | |
+| Energetski inženjering | energetika | energetika 2 | 275 EUR | |
+| Farmaceutska laboratorija | medicina | medicina 3 | 300 EUR | |
+| Računarska kuća | računarstvo | računarstvo 3 | 325 EUR | |
+| Vojnotehnički biro | vojna tehnika | vojna tehnika 3 | 250 EUR | modernizacija oružja 1 % jeftinija po nivou |
+| Urbanistički zavod | gradnja | gradnja 4 | 200 EUR | infrastruktura grada sporije propada |
+| Zavod za automatizaciju | industrija | industrija 5 | 225 EUR | fabrikama u gradu treba manje radnika |
+| Zavod za medicinsku opremu | medicina | medicina 5 | 225 EUR | manja smrtnost u gradu |
+| Telekomunikaciona kuća | računarstvo | računarstvo 5 | 300 EUR | ostale razvojne kompanije u gradu donose malo više |
+| Institut za nuklearnu energetiku | energetika | energetika 6 | 350 EUR | dvostruko skuplje otvaranje |
+| Zavod za raketnu tehniku | vojna tehnika | vojna tehnika 5 | 225 EUR | jeftiniji razvoj novog naoružanja |
 
-Korak 1 vrijedi uraditi odmah i nezavisno od svega ostalog.
+Posebne koristi u gradu rastu sa nivoom kompanije, važe samo uz zaposlene inženjere i imaju gornju granicu. U probi su sve vrste imale osnovu 250 EUR i otvarale se odmah, pa su razlike među vrstama polazni predlog. Ime „razvojna kompanija“ ih odvaja od proizvođača oružja.
 
-### Kako se slaže sa planom AI vlade (#1159)
+## 7. Limit inženjera u fabrici
 
-| Ekonomija | Veza sa vladom |
-|---|---|
-| Korak 1 | Uraditi **prije** svakog novog mjerenja vlade. Brojke SFRJ u analizi #1159 mjerene su sa ovom greškom, pa ih treba ponoviti. |
-| Korak 3 | Rješava „trku za stanovnike“ iz poglavlja 9.3 te analize. Uraditi prije njenog koraka 4. |
-| Koraci 4, 5 i 7 | Svaki dodaje i funkciju „koliko donosi sljedeći EUR“, koju ministar koristi u svojoj ponudi. Ako se vlada radi prva, korist ministara bi se pisala dvaput. |
-| Korak 7 | Daje obrazovanju trajnu vrijednost, pa premijer dobija smislenu ponudu za višak novca. |
-| Korak 5 | Daje ministru spoljnih poslova mjerljivu korist mira. |
-| Nezavisni od vlade | 1, 2, 8 i 9 |
+Fabrika prima **1 + nivo fabrike** inženjera.
 
-Predloženi zajednički redoslijed: ekonomija 1 → vlada 1 i 2 → ekonomija 2–7 → vlada 3–10 → ekonomija 8–11.
+| Nivo fabrike | Radnika | Mjesta | Svi zajedno donose | Posljednji donosi | 40. inženjer danas |
+|---|---|---|---|---|---|
+| 1 | 1.500 | 2 | 151 EUR | 73 EUR | 11 EUR |
+| 3 | 3.750 | 4 | 1.347 EUR | 309 EUR | 45 EUR |
+| 5 | 9.000 | 6 | 5.571 EUR | 804 EUR | 128 EUR |
+| 8 | 22.500 | 9 | 21.711 EUR | 1.912 EUR | 360 EUR |
+| 10 | 35.250 | 11 | 41.388 EUR | 2.811 EUR | 592 EUR |
+| 12 | 51.000 | 13 | 69.804 EUR | 3.778 EUR | 891 EUR |
 
-### Zahtjevi i dijagrami po koracima
+Po potezu, inženjeri nivoa 6, vještine podjednako raspoređene.
 
-| Korak | Novi softverski zahtjevi | Mijenjaju se | Nasljeđuje |
+- U maloj fabrici inženjer vrijedi manje nego u kompaniji, u velikoj više. Zato država sa velikim fabrikama i država sa mnogo malih ne igraju isto.
+- **Limit sam šteti.** Bez centara i kompanija prihod šest država 1967. pada za 13 %. Zato mora izaći zajedno sa njima.
+- **Započete partije.** Ko je preko limita ostaje u fabrici još 8 poteza i radi kao danas. Poslije toga višak sam traži novo mjesto. Niko ne gubi inženjere.
+
+## 8. Održivost: šta pokazuje proba
+
+**Kako čitati brojke.** U probi je inženjere raspoređivala država po vrijednosti, a ne oni sami.
+
+**Mjerilo.** Ako država uloži cijeli godišnji prihod u najbolje što joj ministri prosvjete i industrije nude, koliko vrati posljednji EUR. Poredi se do 1988, jer u nekim partijama poslije toga izbije rat, a mjerač ne vodi bitke.
+
+| Vrijednost posljednjeg EUR | 1950 | 1960 | 1970 | 1980 | 1988 |
+|---|---|---|---|---|---|
+| Danas | 0,19 | 0,17 | 0,16 | 0,14 | 0,15 |
+| **Reforma** | 0,12 | 0,11 | 0,21 | 0,35 | 0,55 |
+
+Do 1964. je sa reformom niža nego danas, jer se centri i kompanije tek grade.
+
+| Godišnji rast prihoda | 1954–1960 | 1960–1968 | 1968–1978 | 1978–1988 |
+|---|---|---|---|---|
+| Danas | 4,1 % | 2,1 % | 1,2 % | 0,7 % |
+| **Reforma** | 3,7 % | 4,2 % | 5,3 % | 5,3 % |
+
+**Isti račun za jedan univerzitet.** Danas posljednji EUR u viši nivo univerziteta vrati 0,42 na nivou 8, 0,15 na nivou 11 i ništa poslije nivoa 20. Sa reformom vrati 0,7–1,0 na svakom nivou do 30, a korist od istraživanja tu još nije uračunata.
+
+**Šta drži ravnotežu:**
+
+- Mjesta u fabrici, centru i kompaniji zavise od nivoa, pa je uvijek izbor: viši nivo ili novo mjesto.
+- Znanje zastarijeva, a nivoi propadaju. Dio novca uvijek ide na čuvanje.
+- Kompanija bez inženjera ne donosi ništa, a školovanje košta. Brzina rasta zavisi od toga koliko ljudi država iškoluje.
+- Sljedeći nivo je uvijek skuplji, ali inženjer, kompanija i tehnologija jedno drugom dižu vrijednost. Zato rast ne stane, a i ne eksplodira.
+- Nigdje nema upisane gornje granice.
+
+**Po državama 1987,** godišnji prihod u milionima EUR. To nije cilj, ali pokazuje ko ostaje iza.
+
+| Država | Danas | Reforma | Od toga kompanije | Tehnologija (industrija) | Inženjera | U fabrikama | U centrima | U kompanijama |
+|---|---|---|---|---|---|---|---|---|
+| SFRJ | 22,0 | 51,0 | 31,6 | 9,6 | 1.903 | 328 | 419 | 1.101 |
+| Rumunija | 21,6 | 66,8 | 43,8 | 9,5 | 2.587 | 296 | 338 | 1.946 |
+| Grčka | 10,6 | 28,3 | 21,4 | 8,4 | 1.396 | 50 | 212 | 1.125 |
+| Bugarska | 9,9 | 23,4 | 16,5 | 8,2 | 1.270 | 60 | 190 | 1.011 |
+| Mađarska | 9,0 | 20,7 | 13,0 | 8,5 | 1.136 | 95 | 182 | 850 |
+| Albanija | 1,5 | 1,9 | 0,1 | 4,8 | 52 | 11 | 6 | 27 |
+
+**Kako su izabrani brojevi.** Rast je od 1967. do 1987.
+
+| Osnova i perkovi | Rast godišnje | Posljednji EUR 1988. | Prihod od kompanija 1987. | Ocjena |
+|---|---|---|---|---|
+| Današnja igra | 1,0 % | 0,15 EUR | 0 % | plafon: ulaže se, a ne raste |
+| 200 EUR, blaži perkovi | 3,9 % | 0,32 EUR | 52 % | najmirnije, fabrike najduže ostaju glavne |
+| **250 EUR, blaži perkovi** | 5,3 % | 0,55 EUR | 66 % | **predlog** |
+| 300 EUR, bez perkova | 5,0 % | 0,42 EUR | 65 % | isti tempo, ali bez izbora perkova |
+| 300 EUR, blaži perkovi | 6,7 % | 0,72 EUR | 76 % | prebrzo |
+| 300 EUR, jači perkovi | 8,1 % | 0,89 EUR | 84 % | prebrzo, kompanije progutaju ostalo |
+
+Ranije kratke partije (do 1968) pokazale su još dvije stvari. Ako sve države plaćaju jednak broj poena za tehnologiju, dobiju samo SFRJ i Rumunija, pa prag zato zavisi od broja stanovnika. Limit 2 + nivo umjesto 1 + nivo gotovo ništa ne mijenja.
+
+**Šta proba još ne rješava:**
+
+- **Kompanije vremenom postanu glavne.** Donose 22 % prihoda 1967, a 66 % 1987. Ostale četiri grane tehnologije treba da vrate dio težine fabrikama i gradovima.
+- **Albanija i dalje stoji.** Ima jedan univerzitet, pa 1987. ima prihod 1,9 miliona, a danas bi imala 1,5. Treba joj lakši početak ili učenje od susjeda.
+- **Vojska nije mjerena.** Cijene oružja su stalne, a prihod raste, pa će države kasnije lakše kupovati. To treba provjeriti prije izdanja.
+- **Posljednji EUR ni sa reformom ne vrati cijeli uloženi iznos.** Dobrih ulaganja uvijek ima, ali ne za cijeli budžet. Ostatak i dalje ide u vojsku, gradove i rezervu.
+
+## 9. Šta se mijenja u radu ministara i premijera
+
+Sistem ponuda i budžeta po vrijednosti ostaje (REQ-SW-1523–1527). Mijenja se samo ono bez čega AI ne bi znao koristiti centre i kompanije. Vlada odlučuje gdje će otvoriti mjesta, a ko će na njima raditi biraju inženjeri sami.
+
+| Ko | Danas | Po novom | Promjena |
 |---|---|---|---|
-| 1 | svježe stanje za svakog ministra | REQ-SW-312, REQ-SW-461 | REQ-003, REQ-011 |
-| 3 | rođeni i umrli po državi | REQ-SW-115, REQ-SW-210, REQ-SW-759 | REQ-007, REQ-034 |
-| 4 | uticaj infrastrukture na fabrike | REQ-SW-112, REQ-SW-114 | REQ-003, REQ-007 |
-| 5 | prihod od trgovine, cijena rata | REQ-SW-365, REQ-SW-124 | REQ-043 |
-| 6 | selo i raspodjela rada | REQ-SW-114, REQ-SW-216, REQ-SW-713 | REQ-007, REQ-003 |
-| 7 | tehnologija države | REQ-SW-244 | REQ-003 |
-| 8 | početno stanje po državi | – | REQ-003 |
-| 9 | ratna šteta | REQ-SW-130 | REQ-032 |
+| Ministar prosvjete | Broji mjesta samo u fabrikama, i to 32 po svakoj bez obzira na nivo (`educationOffer.js`). Zato traži novac i kad diplomci nemaju gdje. | Broji stvarno slobodna mjesta u fabrikama, centrima i kompanijama. Nudi i nove centre i čuvanje tehnologije. Univerzitete usmjerava na struke kojih fali. | potrebno |
+| Ministar industrije | Kad nema nezaposlenih, prestaje da nudi nove fabrike, pa njegova kasa ostaje bez posla. | Nudi razvojne kompanije, kojima radnici ne trebaju, i to onoliko mjesta koliko će inženjera stvarno doći. U viši nivo fabrike računa i novo mjesto za inženjera. | potrebno |
+| Premijer | Svakoj kasi daje novac po vrijednosti posljednjeg EUR. Inženjere i znanje ne raspoređuje. | Novac dijeli isto kao danas. Novo: bira koju granu država razvija, po vrijednosti koju ministri prijave. Inženjere ne raspoređuje. | potrebno |
+| Ministar odbrane | Nudi jačinu vojske po cijeni održavanja. | Kad se uvede vojna tehnika, prijavljuje koliko bi viši nivo uštedio vojsci. | uz granu |
+| Ministar infrastrukture | Nudi uređenje gradova radi rođenih i uzima ono što drugi ne mogu korisno da potroše. | Račun ostaje isti. Kad se uvede gradnja, prijavljuje koliko bi viši nivo pojeftinio njegove radove. | uz granu |
+| Unutrašnji poslovi | Ne ulaže u razvoj. | Kad se uvede medicina, prijavljuje koliko vrijedi manja smrtnost. | uz granu |
+| Finansije i spoljni poslovi | Krediti se uzimaju za ulaganja koja vrijede bar 1,5 puta više. | Bez promjene. Centri i kompanije ulaze u isti račun. | ne treba |
 
-REQ-034 danas kaže da svjetska selidba slijedi nezaposlenost i da je najviše 0,5 % stanovnika grada po potezu. REQ-007 kaže da budžet raste za 2 × broj teritorija. Sadržaj ta dva zahtjeva mijenja samo vlasnik, pa koraci 3 i 6 traže njegovu potvrdu. Uz svaki korak ažuriraju se runtime, class i block dijagram.
+**Nove odluke premijera:**
 
-### Kako se svaki korak provjerava
+- **Izbor grane.** Ministri prijave koliko im vrijedi sljedeći nivo njihove grane. Centri idu na onu koja državi vrijedi najviše. U tu vrijednost ulazi i cijena mekog plafona. Strategija vlade pomjera izbor, kao i kod budžeta.
+- **Upozorenje na plafon.** U godišnjem izvještaju piše koliko vrijedi posljednji uloženi EUR. Kad iz godine u godinu pada, ili dobrih ponuda nema za bar polovinu budžeta za razvoj, premijer to javi i kaže šta fali: nova grana, nova vrsta kompanije ili više inženjera, umjesto da novac tiho ode u uređenje gradova.
+- **Prazna mjesta.** Kad centri ili kompanije stoje prazni, ministri nude više školovanja, a ne još praznih mjesta.
+- **Mjerenje ispunjenih obećanja.** Vlada pamti šta je ministar obećao i šta je ostvario. Istraživanje se vraća tek poslije više godina, pa se centri mjere po poenima istraživanja, a ne po prihodu i ne zajedno sa diplomcima.
+- **Izbor ministara.** Ministar se bira među inženjerima. Račun treba da oduzme ono što bi taj čovjek donio na svom mjestu. To najviše znači maloj državi: Albanija 1967. ima 35 inženjera, a 8 ih je u vladi.
 
-1. Jedinični testovi za pravilo: više infrastrukture ne uzima stanovnike susjedu, bolji odnos daje više trgovine, država bez inženjera ne preuzima tehnologiju.
-2. Mjerač iz koraka 2: iste tri partije prije i poslije.
-3. Sačuvana partija: učita se, odigra se potez i prihod nijedne države ne padne samo zbog novog pravila.
-4. Vojna ravnoteža: odnos vojski prije i poslije. Ako svi zarađuju više, svi imaju i veće vojske, pa se provjerava odnos, a ne ukupan broj.
+## 10. Zahtjevi koje reforma dira
 
-### Uticaj na postojeće partije
+**Mijenjaju se:** REQ-SW-114 (prihod), 244, 245, 246, 247, 260 i 1479 (univerzitet, diplomci, vještine, tržište rada), 249, 250, 258 i 1448 (ekrani), 261 (indeks znanja), 309 (perk), 312, 314, 1523, 1526 i 1527 (ponude, budžet i pamćenje vlade), 308 (imenovanje ministara), 452, 522 i 553 (usmjerenje univerziteta), 512 i 1505 (konfederacija).
 
-- **Korak 1** ne mijenja sačuvane podatke. Ako u tvojoj partiji savezna industrija ima uključen mandat, od sljedećeg poteza ulaganja počinju da ostaju i SFRJ počinje brže da raste.
-- **Koraci 3–7** važe od prvog sljedećeg poteza. Tehnologija kreće od 1. Trgovina i infrastruktura odmah povećaju prihod.
-- **Selo (korak 6) samo za sebe spušta prihod** razvijene države, jer su joj sela prazna, a danas ipak dobija 2 EUR po km². Zato ide tek poslije infrastrukture i trgovine, koje to nadoknade.
-- **Korak 8** ne dira postojeće partije.
+**Novi softverski zahtjevi:** struka i izbor posla, perkovi koje inženjer bira, naučni centar, tehnologija zemlje, razvojna kompanija, limit u fabrici i prelaz, tri ekrana i ponude ministara za centre i kompanije.
 
-## 11. Šta ne raditi
+**Zahtjev visokog nivoa** je dodat kao REQ-052 u `Docs/requirements/high_level_requirements.yaml` (status Draft). Novi softverski zahtjevi ga navode u polju `refines`. Pišu ih tiketi koji implementiraju pravila.
 
-- **Hranu, robu i zalihe po gradu.** Mnogo klikova, malo odluka. Selo iz P2 daje isti smisao jednim brojem.
-- **Propisane udjele i gornje granice** za rast, trgovinu ili vojsku. Ako nešto raste previše, mijenja se pravilo koje ga pravi.
-- **Podizanje iznosa bez promjene pravila**, na primjer 3 umjesto 2 EUR po radniku. Svi bi bili bogatiji, a igra bi imala isti recept.
-- **Sve odjednom.** Svaki korak mijenja računicu ministara, pa se mora mjeriti posebno.
+**Novi podaci:** tabele naučnih centara, razvojnih kompanija i tehnologije zemlje, a kod inženjera struka, sklonost, radno mjesto i perkovi. Postojeći inženjeri dobijaju struku i sklonost ravnomjerno.
+
+## 11. Plan
+
+Svaki korak je zaseban tiket i zaseban PR sa svojim zahtjevima, dijagramima, ekranom, AI ponudom i mjerenjem. Zajednički tiket je [#1161](https://github.com/bagi002/ARMISKOP/issues/1161). Koraci 4–6 izlaze u istom izdanju.
+
+| # | Tiket | Korak | Sadržaj | Poslije | Rizik |
+|---|---|---|---|---|---|
+| 1 | [#1178](https://github.com/bagi002/ARMISKOP/issues/1178) | Mjerač ekonomije | Skripta koja odigra iste partije i ispiše tabele iz ovog dokumenta. | može odmah | Mali. Koristi se poslije svakog koraka. |
+| 2 | [#1187](https://github.com/bagi002/ARMISKOP/issues/1187) | Stranica grada | Preuređenje stranice, da centri i kompanije imaju mjesto. | može odmah | Srednji: nijedna funkcija se ne smije izgubiti. |
+| 3 | [#1179](https://github.com/bagi002/ARMISKOP/issues/1179) | Inženjeri sami biraju posao | Struka, sklonost i jedno radno mjesto po inženjeru. Igrač ga ne raspoređuje. | #1177, #1178 | Srednji. Niko ne gubi posao zbog prelaska. |
+| 4 | [#1180](https://github.com/bagi002/ARMISKOP/issues/1180) | Naučni centri | Centri, grane industrija i računarstvo, mekani plafon, ponude ministra prosvjete. | #1179 | Srednji, nove tabele. |
+| 5 | [#1181](https://github.com/bagi002/ARMISKOP/issues/1181) | Razvojne kompanije i limit | Projektni i konstrukcioni biro, ponude ministra industrije, limit 1 + nivo sa prelazom od 8 poteza. | #1179 | Veliki, jer mijenja prihod svih država. Limit ne smije izaći prije kompanija. |
+| 6 | [#1183](https://github.com/bagi002/ARMISKOP/issues/1183) | Konfederacija | Zajednička tehnologija i pravila za ulazak i izlazak članice. | #1180, #1181 | Srednji: izlazak ne smije donijeti dobit. |
+| 7 | [#1182](https://github.com/bagi002/ARMISKOP/issues/1182) | Perkovi | Perkovi na nivoima 5 i 8, koje inženjer sam bira. | #1180, #1181 | Srednji. Jači perkovi ubrzavaju rast cijele ekonomije. |
+| 8 | [#1184](https://github.com/bagi002/ARMISKOP/issues/1184) | Premijer čuva od plafona | Vrijednost posljednjeg EUR u izvještaju, upozorenje, mjerenje obećanja, cijena odlaska inženjera u vladu. | #1180, #1181 | Srednji. Mjeri se cijelim partijama. |
+| 9 | [#1185](https://github.com/bagi002/ARMISKOP/issues/1185) | Svih šest grana | Gradnja, energetika, medicina i vojna tehnika, sa ujednačenim koristima. | #1180, #1181 | Srednji. Jedna po jedna grana, svaka sa mjerenjem. |
+| 10 | [#1186](https://github.com/bagi002/ARMISKOP/issues/1186) | Vrste kompanija | Ostalih deset vrsta, ukupno dvanaest u jednom katalogu. | #1181, #1185 | Srednji. Nijedna vrsta ne smije prevladati. |
+| 11 | [#1188](https://github.com/bagi002/ARMISKOP/issues/1188) | Ekrani | Nauka, inženjeri i razvojne kompanije. | #1180–#1182 | Mali. |
+| 12 | [#1189](https://github.com/bagi002/ARMISKOP/issues/1189) | Završno mjerenje | Zajedničko mjerenje i balans prije izdanja. | svi prethodni | Brojke pregleda vlasnik. |
+
+Promjene ministara iz poglavlja 9 idu u isti korak sa mehanikom na koju se odnose. Bez njih AI ne bi znao koristiti centre i kompanije.
 
 ## 12. Ograničenja
 
-- Mjeren je samo scenario Balkanika 1945 u kojem AI vodi sve države, bez rata. Igrač mijenja sliku.
-- AI ministri u probi ne znaju za nove koristi. Ministar infrastrukture i dalje staje na 150, a ministar obrazovanja ne računa tehnologiju. Prava izvedba zato može dati i drugačiji raspored novca.
-- Pojedinačni prijedlozi su odigrani po jednom, a zbir i ispravka po tri puta. Razlike od nekoliko procenata ne treba čitati kao dokaz.
-- Brojevi u formulama su podešeni prema redu veličine stvarnog rasta, ne prema pojedinačnim državama.
-- Gapminder daje procjene BDP-a, a one su za socijalističke zemlje nesigurne. Služe kao mjera reda veličine.
-- P6, P7 i P8 nisu isprobani.
-- Probni kod nije dio projekta i ne treba ga prenositi.
+- Mjeren je samo scenario Balkanika 1945 u kojem AI vodi sve države, po dvije partije. Razlike od nekoliko procenata po državi nisu dokaz.
+- Poredi se do 1988. U većini partija poslije toga izbije rat, a mjerač ne vodi bitke, pa partija tu staje.
+- Ostale četiri grane, polovina perkova i razlike među vrstama kompanija nisu isprobane, samo predložene.
+- Inženjere je u probi raspoređivala država. Sopstveni izbor posla, mekani plafon i dodatne vrste kompanija nisu mjereni.
+- Prihod konfederacije u probi je išao saveznoj kasi. Plan je da kompanija pripada članici u čijem je gradu.
+- U probi AI za kompanije i centre troši najviše 70 % kase svog ministra po potezu, pa bi igrač mogao brže.
 
-## 13. Otvorena pitanja za vlasnika
+## 13. Donesene odluke
 
-1. **Da li da ispravku saveznih ulaganja uradimo odmah, kao poseban bug?** Preporuka: da. Mala je i najviše pomaže upravo SFRJ.
-2. **Da li prihvataš da stanovništvo raste po državi, a ne iz zajedničke svjetske kase?** Preporuka: da. Selidba prema standardu traži i tvoju izmjenu REQ-034.
-3. **Da li „nezaposlene“ u prikazu zamjenjuje „selo“?** Preporuka: da, jer 92 % nezaposlenih 1945. nije tačna slika. Prihod sela zamjenjuje „2 × broj teritorija“ iz REQ-007, pa i taj zahtjev treba izmijeniti.
-4. **Smiju li kompanije za oružje proizvoditi u fabrikama država?** Preporuka: da, uz to da kompanija ostaje samostalna i da je država samo domaćin.
-5. **Da li želiš odluku „koliko država uzima“ (P8)?** Preporuka: da, ali kao zasebnu veliku cjelinu poslije nove vlade.
-6. **Da li države u Balkaniki 1945 kreću različito razvijene?** Preporuka: da, za nove partije.
+Odluke vlasnika od 2.1.2027:
+
+| Pitanje | Odluka |
+|---|---|
+| Ko bira posao i perkove | Inženjer sam. Država na njega ne utiče pojedinačno. |
+| Brzina rasta | Kao u analizi, oko 5 % godišnje. To je orijentir, ne propisan iznos: ratovi i ostalo smiju da ga pomjere. |
+| Tehnologija | Šest grana, uz provjeru da su koristi ujednačene. Na visokom nivou mekani plafon. |
+| Vrste razvojnih kompanija | Može ih biti i više od šest. Plan ih ima dvanaest. |
+| Limit u fabrici | 1 + nivo |
+| Inženjer van struke | radi 60 % |
+| Tehnologija konfederacije | zajednička, uz pravilo za ulazak i izlazak članice |
+| Karijera | ostaje 40 poteza |
+| Zahtjevi visokog nivoa | agent ih smije dodavati i mijenjati za ovu reformu |
+| Stranica grada | preuređuje se kao zaseban tiket (#1187) |

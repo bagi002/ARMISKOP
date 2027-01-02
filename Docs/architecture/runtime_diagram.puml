@@ -8285,7 +8285,12 @@ loop svaki izvor
   end
 end
 opt kasa Industrija ne pokriva čuvanje nivoa fabrika (REQ-SW-1516)
-  Tasks879 -> Db879 : fabrike i kase ministara članica
+  alt konfederacija (REQ-SW-1551)
+    Tasks879 -> Db879 : fabrike, kase i prihodi konfederacije i članica
+    Tasks879 -> Tasks879 : ko plaća (isti račun kao kartica kase)
+  else obična država
+    Tasks879 -> Db879 : fabrike i kasa države
+  end
   Tasks879 -> Tasks879 : stavka sa brojem fabrika i iznosom koji fali
 end
 Tasks879 --> View879 : stavke po hitnosti i roku
@@ -9304,4 +9309,35 @@ else mir
   ReformExec1532 -> ReformExec1532 : disbandArmyUnit | sellSimulationArmyWeaponStack | saveReformTurn
 end
 General1532 -> General1532 : applyReformState (organizacija po dobu, čekanje sa novim jedinicama)
+== REQ-SW-1540..1542: članica i njena konfederacija bez međudržavnih sporazuma (#1169) ==
+participant "confederationOfferWithdrawal" as Withdraw1541
+participant "Odnosi / stranica druge države" as TreatyUi1542
+Actor908 -> Offer908 : ponuda sporazuma članica <-> njena konfederacija
+Offer908 -> Restrict908 : assertOfferAllowed
+Restrict908 --> Actor908 : 409 diplomacy_restricted (uređuju je prava i obaveze)
+note over Actor908 : AI ministar istu zabranu dobija u blockedKinds, pa ponudu i ne predlaže
+TreatyUi1542 -> Restrict908 : loadStateDiplomacyLimits
+Restrict908 --> TreatyUi1542 : denials, internalStateIds
+TreatyUi1542 -> TreatyUi1542 : bez „Ponudi sporazum“, razlog i veza na prava i uslove
+alt pokretanje servera | diplomatski korak poteza | prijem članice
+  Withdraw1541 -> Withdraw1541 : ponude na čekanju tog para -> withdrawn, sa razlogom
+end
+
+newpage Ko plaća čuvanje fabrika u konfederaciji (#1168, REQ-SW-1550)
+actor "Igrač" as Player1550
+participant "StateMoneyDesk" as Desk1550
+participant "stateFinanceService" as Finance1550
+participant "confederationKeepForecast" as Keep1550
+database "SQLite" as Db1550
+Player1550 -> Desk1550 : Novac konfederacije
+Desk1550 -> Finance1550 : GET finansije države
+Finance1550 -> Keep1550 : očekivani prihod, udjeli, mandati industrije
+loop svaka članica
+  Keep1550 -> Db1550 : fabrike, mandat, kasa i prihod
+end
+Keep1550 -> Keep1550 : prvo konfederacija, pa republike (udjeli 0–100)
+Finance1550 --> Desk1550 : ministerForecast.confederationKeep
+Desk1550 --> Player1550 : kartica i detalj, upozorenje samo kad nešto fali
+Player1550 -> Desk1550 : pomjeri udio Industrije
+Desk1550 --> Player1550 : iznosi iz byShare, bez novog zahtjeva
 @enduml

@@ -4658,6 +4658,13 @@ component "Čuvanje nivoa fabrika\n(shared: factoryKeepPolicy; factoryKeepTasks)
 TurnTasks879 --> FactoryKeep1154 : fabrike koje kasa Industrija ne pokriva
 FactoryKeep1154 --> DB : mandati, kase i gradovi države i članica
 
+' REQ-SW-1550/1551: ko plaća čuvanje fabrika u konfederaciji (#1168)
+component "Podjela čuvanja u konfederaciji\n(confederationKeepForecast, shared:\nconfederationFactoryKeep)" as ConfKeep1168
+component "Kartica i detalj kase Industrija\n(confederationKeepUi, ConfederationKeepDetail)" as ConfKeepUi1168
+ConfKeepUi1168 --> ConfKeep1168 : ministerForecast.confederationKeep
+FactoryKeep1154 --> ConfKeep1168 : stavka za konfederaciju
+ConfKeep1168 --> DB : članice, mandati, kase i prihodi
+
 ' REQ-SW-1402: privremena debug oznaka stranice (#991, uklanjanje #992)
 component "PausePageLabel\n(oznaka stranice, Kopiraj)" as PausePageLabel1402
 PauseMenu572 --> PausePageLabel1402 : pagePath
@@ -5299,4 +5306,13 @@ Reform1532 --> ReformTurn1532
 ReformState1533 --> ReformTurn1532
 ReformState1533 --> ReformPlan1532 : organizacija po godini
 ReformState1533 --> GeneralPlanners765 : sastav, veličina i čekanje sa novim jedinicama
+' REQ-SW-1540..1542: članica i njena konfederacija bez međudržavnih sporazuma (#1169)
+component "Povlačenje ponuda članice i konfederacije\n(confederationOfferWithdrawal)" as Withdraw1541
+component "Odnosi i stranica druge države\n(diplomacyLimitsUi: confederationTreatyBlock)" as TreatyBlockUi1542
+component "Zahtjev za savez stvorenoj državi\n(kinRequestContext)" as KinAlliance1540
+database "simulation_treaty_offers" as Offers1541
+RestrictionSvc910 --> Restriction908 : isConfederationPair (REQ-SW-1540)
+KinAlliance1540 --> RestrictionSvc910 : isto pravilo za savez
+Withdraw1541 --> Offers1541 : pokretanje servera, potez, prijem članice
+TreatyBlockUi1542 --> RestrictionSvc910 : diplomacyLimits.internalStateIds
 @enduml
