@@ -9355,4 +9355,28 @@ Page1580 -> Tabs1580 : resolveCityTab (factories -> economy,\nuniversities -> sc
 Page1580 --> Player1580 : kartica sa izabranom stavkom
 Player1580 -> Page1580 : radnja sa Pregleda
 Page1580 --> Player1580 : druga kartica, fokus na njen panel
+newpage REQ-SW-1570..1578: mjerač ekonomije (#1178)
+actor "Vlasnik / agent" as Owner1570
+participant "mjeri.mjs / workflow Mjerač ekonomije" as Meter1570
+participant "partija.mjs (proces po sjemenu)" as Game1570
+participant "Servisi igre iz --kod" as Core1570
+database "partija.sqlite u izlaznom folderu" as Db1570
+participant "sazetak, ispis, uporedi" as Report1570
+Owner1570 -> Meter1570 : potezi, sjemena, --kod, --osnova
+loop svako sjeme, paralelno
+  Meter1570 -> Game1570 : folder i sjeme
+  Game1570 -> Game1570 : odbij backend/data i tuđu bazu
+  Game1570 -> Core1570 : nova partija (ili nastavak), AI u svim državama
+  loop potez
+    Game1570 -> Core1570 : predlozi bitaka, pa sljedeći potez
+    Core1570 -> Db1570 : stanje partije
+    alt puna godina
+      Game1570 -> Db1570 : prihod, rashod vojske, poeni, inženjeri (čitanje)
+      Game1570 -> Core1570 : ulaz ministara i ponude (čitanje)
+      Game1570 -> Game1570 : posljednji EUR, upis u stanje.json
+    end
+  end
+end
+Meter1570 -> Report1570 : stanje.json svih sjemena
+Report1570 --> Owner1570 : sazetak.json, izvjestaj.md, razlika.md
 @enduml
