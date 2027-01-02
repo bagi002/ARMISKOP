@@ -6,10 +6,11 @@ import { resolveMinistryPotKey } from './ministryPlannerInput.js';
 
 // Ministar ulaze cim prilivi poteza stignu u kasu (REQ-SW-312), pa pregled u UI-u racuna sa kasom posle priliva:
 // sadasnje stanje + deo ocekivanog prihoda koji pripada kasi ministarstva.
-async function projectMinistryInput(simulation, stateId, ministry, input) {
+// turnIncomes se prosljeđuje kad se računa više država odjednom, da se prihodi ne čitaju ponovo za svaku.
+async function projectMinistryInput(simulation, stateId, ministry, input, turnIncomes = null) {
   const balances = await loadPotBalances(stateId);
   if (!balances) return { ...input, potNow: input.pot, potIncoming: 0 };
-  const forecast = await loadStateBudgetForecast(simulation, stateId, await loadStateTurnIncomes(simulation.id));
+  const forecast = await loadStateBudgetForecast(simulation, stateId, turnIncomes ?? await loadStateTurnIncomes(simulation.id));
   const potKey = resolveMinistryPotKey(ministry);
   const incoming = Math.max(0, splitIncomeByShares(forecast.expectedIncome, await loadBudgetShares(stateId))[potKey] ?? 0);
   return { ...input, potNow: input.pot, potIncoming: incoming, pot: Math.max(0, balances[potKey] + incoming) };

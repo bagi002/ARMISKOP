@@ -48,7 +48,7 @@ async function getStateFinanceRecord(simulationIdValue, stateIdValue) {
   const owed = [...debts.imf, ...debts.creditsTaken, ...debts.reparationsOwed];
   const obligations = await buildStateObligationForecast({ simulation, stateId: state.id, turnIncomes, debts, unStatus });
   const incomeForecast = await buildStateIncomeForecast({ simulation, stateId: state.id, turnIncomes, debts });
-  const ministerForecast = await buildMinisterInvestmentForecast({ simulationId: simulation.id, stateId: state.id, expectedIncome: incomeForecast.total });
+  const ministerForecast = await buildMinisterInvestmentForecast({ simulationId: simulation.id, stateId: state.id, expectedIncome: incomeForecast.total, simulation, turnIncomes });
   // Rate ugovora o nabavci dospevaju na pocetku sledeceg poteza i knjize se u njega, ne u potez u toku.
   const expenseForecastAmounts = toAmounts(obligations.items, [STATE_EXPENSE.WEAPON_PROCUREMENT]);
   const incomeForecastAmounts = toAmounts(incomeForecast.items);
