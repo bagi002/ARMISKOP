@@ -105,12 +105,14 @@ async function listMandateActions(simulationId, stateId, turnNumber) {
       if (amount <= 0) return;
       const cityId = action.cityId == null ? null : Number(action.cityId);
       const cityName = action.cityName ?? (cityId != null ? cityNames.get(cityId) ?? `grad #${cityId}` : null);
-      const target = action.factoryName || action.universityName || cityName;
-      const verb = action.type === 'build' ? 'Izgradnja' : 'Ulaganje';
+      const target = action.factoryName || action.universityName || action.centerName || cityName;
+      const verb = String(action.type).startsWith('build') ? 'Izgradnja' : 'Ulaganje';
       actions.push({
         key: `mandate-${row.option_key}-${action.cityId ?? action.factoryId ?? index}`,
         kind: 'mandate',
-        category: row.option_key?.startsWith('industry')
+        category: String(action.type).endsWith('_center')
+          ? 'science_center_investment'
+          : row.option_key?.startsWith('industry')
           ? 'factory_investment'
           : row.option_key?.startsWith('education')
             ? 'university_investment'

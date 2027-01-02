@@ -4,7 +4,7 @@ import { economyViewSearch, resolveEconomyView, resolveLedgerKind } from '../uti
 import { gameTabIds } from '../utils/uiKit';
 
 // Kasa iz koje se plaća stavka obračuna, za prelaz sa stavke na raspodjelu.
-const ENTRY_POTS = Object.freeze({ university_upkeep: 'education' });
+const ENTRY_POTS = Object.freeze({ university_upkeep: 'education', science_equipment: 'education' });
 const DUTY_ITEM_VIEWS = new Set(['upkeep', 'un']);
 
 function patchSearch(current, changes) {

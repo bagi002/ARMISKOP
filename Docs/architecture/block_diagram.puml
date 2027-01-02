@@ -5354,4 +5354,19 @@ Dossier1596 --> Traits1590
 Profession1591 --> Db1597 : profession_weights
 Schema1597 --> Db1597 : struka, sklonost, mjesto, razlog
 JobTurn1595 --> Db1597
+' REQ-SW-1610..1626: naučni centri i tehnologija (#1180)
+component "Pravila nauke\n(shared/science)" as ScienceRules1610
+component "Radnje i čitanje centara\n(services/science, scienceRoutes)" as ScienceSvc1619
+component "Istraživanje u potezu\n(scienceTurnService, branchChoiceService)" as ScienceTurn1618
+component "Centar kao radno mjesto\n(workplace/scienceWorkplace)" as ScienceJob1621
+component "Ministar prosvjete\n(scienceMinisterPolicy, educationOffer)" as ScienceMinister1622
+component "Ekrani\n(Grad: Nauka; Država: Nauka; izvještaj)" as ScienceUi1624
+database "simulation_science_centers\nsimulation_technology" as ScienceDb1613
+ScienceUi1624 --> ScienceSvc1619
+ScienceSvc1619 --> ScienceRules1610
+ScienceSvc1619 --> ScienceDb1613
+ScienceTurn1618 --> ScienceRules1610
+ScienceTurn1618 --> ScienceDb1613
+ScienceJob1621 --> ScienceRules1610 : vrijednost poena
+ScienceMinister1622 --> ScienceRules1610
 @enduml

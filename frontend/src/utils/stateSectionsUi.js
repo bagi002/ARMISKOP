@@ -41,6 +41,7 @@ function buildStateSections({
     { key: 'economy', group: 'state', label: 'Ekonomija', icon: 'coins', alert: settlementAfter !== null && settlementAfter < 0 ? 'Budžet poslije obračuna je u minusu' : '' },
     isUn ? null : { key: 'government', group: 'state', label: 'Vlada', icon: 'government' },
     { key: 'people', group: 'state', label: 'Narod', icon: 'people', alert: educationRisk ? 'Rizik odliva mozgova' : '' },
+    isUn ? null : { key: 'science', group: 'state', label: 'Nauka', icon: 'universities' },
     { key: 'cities', group: 'territory', label: 'Gradovi', icon: 'cities', badge: count(cities), alert: Number(state?.occupiedCityCount) > 0 ? 'Ima okupiranih gradova' : '' },
     { key: 'factories', group: 'territory', label: 'Fabrike', icon: 'factories', badge: count(factories), alert: Number(state?.decliningFactoryCount) > 0 ? 'Neke fabrike padaju nivo' : '' },
     canManage ? { key: 'manage', group: 'territory', label: 'Upravljanje', icon: 'manage' } : null,

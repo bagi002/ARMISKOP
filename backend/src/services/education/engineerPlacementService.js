@@ -8,12 +8,14 @@ import { listSimulationFactories } from '../../repositories/simulationCityReposi
 import { listStateLabels } from '../../repositories/simulationEducationStatsRepository.js';
 import { listSimulationGovernmentPosts } from '../../repositories/simulationGovernmentRepository.js';
 import { buildMarketPlaces } from '../educationTurn/marketPlaces.js';
+import { listSimulationScienceCenters } from '../../repositories/science/scienceCenterRepository.js';
 
 // Raspored inženjera države (REQ-SW-1448): svako je tačno na jednom mjestu, istim redom kao u registru inženjera.
-function resolvePlace(engineer, { governmentIds, diplomatIds, factoryIds }) {
+function resolvePlace(engineer, { governmentIds, diplomatIds, factoryIds, centerIds }) {
   if (governmentIds.has(engineer.id)) return 'government';
   if (diplomatIds.has(engineer.id)) return 'diplomat';
-  return factoryIds.has(engineer.factoryId) ? 'employed' : 'unemployed';
+  const inCenter = engineer.workplaceType === 'science' && centerIds.has(Number(engineer.workplaceId));
+  return factoryIds.has(engineer.factoryId) || inCenter ? 'employed' : 'unemployed';
 }
 
 const factoryIdOf = (change) => change.offer.place.id;
@@ -57,7 +59,8 @@ async function buildEngineerPlacement({ simulationId, ownerIds, engineers, citie
   const places = {
     governmentIds: new Set((await listSimulationGovernmentPosts(simulationId)).map((post) => post.engineer.id)),
     diplomatIds: new Set((await listDiplomats(simulationId)).map((entry) => entry.engineer.id)),
-    factoryIds: new Set(factories.map((factory) => factory.id))
+    factoryIds: new Set(factories.map((factory) => factory.id)),
+    centerIds: new Set((await listSimulationScienceCenters(simulationId)).map((center) => center.id))
   };
   const placeOf = new Map(engineers.map((engineer) => [engineer.id, resolvePlace(engineer, places)]));
   const own = engineers.filter((engineer) => owners.has(engineer.workStateId));
