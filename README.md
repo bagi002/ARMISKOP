@@ -137,6 +137,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Narod (REQ-SW-1457):** red u tabeli gradova bira grad, a panel na ploči Obrazovanje pokazuje njegove podatke i radnju „Izgradi univerzitet“ sa cijenom. Okupiran grad pokazuje razlog.
 - **Nabavka (REQ-SW-1458):** kartica „U toku“ spaja pregovore i tendere po roku, a izabrani red desno otvara detalj sa svim radnjama. Broj na kartici je ono što čeka odgovor. Adrese `?tab=negotiations` i `?tab=tenders` otvaraju isti spisak sa filterom.
 - **Statistika (REQ-SW-1459):** početni izbor su moja država i pet najjačih suparnika po pokazatelju; sačuvan izbor ima prednost. Oznake na grafikonu pokazuju početak i kraj rata i nezavisnost iz objavljene Hronike i mogu se isključiti.
+- **Statistika (REQ-SW-1780):** uz ekonomiju i drustvo prikazuje i broj razvojnih kompanija, naucnih centara i inzenjera po potezima; potezi prije uvodjenja nemaju vrijednost.
 - **Biblioteka partija (REQ-SW-1460):** uz svaku partiju stoje moja država, kasa, potez, datum i vrijeme igranja, a izabrana pokazuje sadašnju kartu. Nova Samostalna igra predlaže ime po državi i godini, npr. „Jugoslavija 1945“.
 - **Editor mapa (REQ-SW-1461):** lijevo su koraci i svojstva mape, u sredini karta, desno alati ili izabrani predmet. U koracima Države, Nacionalnosti i Scenario uređuje se samo izabrana država, a izbor ostaje isti kroz korake. Popis alata i prečica je u [16-editor-mapa.md](Docs/analysis/ui-ux-2.18/16-editor-mapa.md).
 - Stilovi (REQ-SW-593, REQ-SW-620): sve boje su tokeni u `frontend/src/styles/ui-tokens.css`, tema "Roza" je
@@ -1661,14 +1662,16 @@ imajući u vidu svoje perkove. Vladin perk je zaseban.
   kartica "Novac" pokazuje stanje sada, procenu priliva i koliko sme ovog poteza),
   istim putem placanja kao rucno ulaganje. Perk ministra ne menja nacin rada. Redosled u potezu: industrija,
   infrastruktura, obrazovanje.
-- **Industrija**: stilovi Uravnotezen, Cuvar, Zaposljavac, Profiter; ciljevi Cuvanje nivoa, Zaposljavanje, Najbolji
-  povrat, Zavrsavanje nivoa, Fabrike sa inzenjerima i Nova fabrika (podrazumevano iskljucen, najvise jedna po potezu).
+- **Industrija**: stilovi Uravnotezen, Cuvar, Zaposljavac, Profiter; ciljevi Cuvanje nivoa, Razvojne kompanije,
+  Zaposljavanje, Najbolji povrat, Zavrsavanje nivoa, Fabrike sa inzenjerima i Nova fabrika (ukljuceni ciljevi zavise od
+  stila). Poslije ciljeva ministar trosi i do cetvrtine kase na visak (prekidac "Trosi i visak" na kartici Novac).
   Cuvanje nivoa ulaze toliko da fabrika posle poteza uopste nije u fazi "Pada nivo", ne samo da ne padne nivo.
-- **Infrastruktura**: stilovi Uravnotezen, Cuvar, Graditelj; ciljevi Cuvanje infrastrukture (nadoknadi pad od 2%),
-  Podizanje zaostalih (do cilja, podrazumevano 50) i Vise rodjenih (gde evro najvise povecava privlacnost za rodjene,
+- **Infrastruktura**: stilovi Uravnotezen, Cuvar, Graditelj; ciljevi Cuvanje infrastrukture (nadoknadi pad do 2%),
+  Podizanje zaostalih (do cilja, podrazumevano 90) i Vise rodjenih (gde evro najvise povecava privlacnost za rodjene,
   do zadatog nivoa); najvise po gradu u potezu.
-- **Obrazovanje**: stilovi Uravnotezen, Cuvar, Razvoj; ciljevi Cuvanje nivoa, Zavrsavanje nivoa, Vise diplomaca i Novi
-  univerzitet (podrazumevano iskljucen, najvise jedan po potezu, u najvecem gradu bez univerziteta). Ministar uvek
+- **Obrazovanje**: stilovi Uravnotezen, Cuvar, Razvoj; ciljevi Cuvanje nivoa, Naucni centri, Zavrsavanje nivoa, Vise
+  diplomaca, Manjak radnika i Novi univerzitet (najvise jedan po potezu, u najvecem gradu bez univerziteta). U okupiranim
+  gradovima ministar ne ulaze. Ministar uvek
   ostavlja u kasi novac za odrzavanje univerziteta u tom potezu; zatvoreni univerziteti (okupirani gradovi) se preskacu.
   Kada "Novi univerzitet" fali samo novac, ministar stedi kasu do cijene (samo cuvanje nivoa smije trositi; bez faze
   viska) i u izvjestaju pise "Stedi za univerzitet u gradu X: imamo A od B EUR" (REQ-SW-717).
@@ -1688,8 +1691,9 @@ imajući u vidu svoje perkove. Vladin perk je zaseban.
   posebno ukljucuje i podesava. Klik na bilo koju funkciju na kartici Vlada otvara panel sa karticom "Upravljanje":
   opcije kao kartice (prekidac, "sta radi", prosli potez, "Podesi" za opcije ulaganja), prekidac **Premijer smije
   mijenjati** (samo kod ministara) i **Istorija izmjena** (ko: GM, igrac ili premijer; potez; sta je promijenjeno).
-- Opcije sada: `premier.tuneMinisters` (premijer smije mijenjati mandate ministara kojima je to dozvoljeno),
-  `industry.invest`, `infrastructure.build`, `education.invest`. Ostale funkcije opcije dobijaju sa paketima B-I.
+- Opcije ulaganja su `industry.invest` (fabrike i razvojne kompanije), `infrastructure.build` i `education.invest`
+  (univerziteti i naucni centri; dok je ukljucena, granu centara bira vlada). Ostale funkcije imaju svoje opcije.
+  `premier.tuneMinisters` podesava samo vec ukljucene smjernice.
 - GM (u multiplayeru vlasnik drzave) uvijek moze sve. Premijer mijenja opcije nekog ministra samo dok su ukljuceni
   i njegova opcija `premier.tuneMinisters` i zastavica te funkcije; samu automatiku premijera donosi paket B.
 - **Vrsilac duznosti:** ukljucena opcija radi i kada funkcija nema nosioca, bez perka; izvjestaj tada nosi oznaku v.d.

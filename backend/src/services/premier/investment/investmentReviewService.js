@@ -8,6 +8,7 @@ import {
 import {
   DEVELOPMENT_COMPANY_TYPES, isDevelopmentCompanyTypeUnlocked, resolveDevelopmentCompanySeats
 } from '../../../../../shared/economy/index.js';
+import { sharedScience } from '../../../../../shared/government/scienceMinisterPolicy.js';
 import { OPEN_TECHNOLOGY_BRANCHES } from '../../../../../shared/science/index.js';
 import { all } from '../../../config/database.js';
 import { withPhaseCache } from '../../../repositories/cache/phaseCache.js';
@@ -58,8 +59,7 @@ function resolveGaps(cities) {
   const free = (seats, taken) => Math.max(0, seats - taken);
   const emptyPlaces = centers.reduce((sum, center) => sum + free(center.places, center.researchers), 0)
     + companies.reduce((sum, company) => sum + free(resolveDevelopmentCompanySeats(company.level), company.engineers?.length ?? 0), 0);
-  const waiting = [...new Map(open.map((city) => [city.stateId, city.science?.waiting ?? 0])).values()]
-    .reduce((sum, value) => sum + value, 0);
+  const waiting = sharedScience(open).reduce((sum, science) => sum + (science.waiting ?? 0), 0);
   const hasUniversity = open.some((city) => (city.universities ?? []).length);
   const studied = new Set(centers.map((center) => center.branch));
   const owned = new Set(companies.map((company) => company.typeKey));

@@ -28,6 +28,13 @@ async function loadStateStatisticsExtras(simulationId) {
      WHERE a.simulation_id = ? GROUP BY a.state_id;`,
     [simulationId]
   );
+  const countCity = async (table) => countByCity(await all(
+    `SELECT city_id, COUNT(*) AS count FROM ${table} WHERE simulation_id = ? GROUP BY city_id;`, [simulationId]
+  ));
+  const engineerRows = await all(
+    'SELECT work_state_id, COUNT(*) AS count FROM simulation_engineers WHERE simulation_id = ? GROUP BY work_state_id;',
+    [simulationId]
+  );
   const memberships = await all(
     'SELECT confederation_state_id, member_state_id FROM simulation_confederation_members WHERE simulation_id = ?;',
     [simulationId]
@@ -38,6 +45,9 @@ async function loadStateStatisticsExtras(simulationId) {
     employment,
     factoryCounts: new Map([...factoriesByCity].map(([cityId, list]) => [Number(cityId), list.length])),
     universityCounts: countByCity(universityRows),
+    companyCounts: await countCity('simulation_development_companies'),
+    centerCounts: await countCity('simulation_science_centers'),
+    engineersByState: new Map(engineerRows.map((row) => [Number(row.work_state_id), Number(row.count)])),
     soldiersByState: new Map(soldierRows.map((row) => [Number(row.state_id), Number(row.soldiers ?? 0)])),
     memberships
   });

@@ -63,12 +63,12 @@ function specOption(post, spec) {
 
 const MANDATE_OPTIONS = Object.freeze([
   ...PREMIER_OPTION_SPECS.map((spec) => specOption(PREMIER_POST, spec)),
-  directiveOption('industry.invest', 'industry', 'Ulaganje u fabrike',
-    'Svakog poteza troši kasu Industrija na nivoe fabrika i nove fabrike po ciljevima.'),
+  directiveOption('industry.invest', 'industry', 'Ulaganje u fabrike i kompanije',
+    'Svakog poteza troši kasu Industrija na fabrike i razvojne kompanije po ciljevima.'),
   directiveOption('infrastructure.build', 'infrastructure', 'Ulaganje u infrastrukturu',
     'Svakog poteza troši kasu Infrastruktura na infrastrukturu gradova po ciljevima.'),
-  directiveOption('education.invest', 'education', 'Ulaganje u univerzitete',
-    'Svakog poteza troši kasu Obrazovanje na nivoe univerziteta i nove univerzitete po ciljevima.'),
+  directiveOption('education.invest', 'education', 'Ulaganje u univerzitete i centre',
+    'Svakog poteza troši kasu Obrazovanje na univerzitete i naučne centre po ciljevima. Dok je uključeno, granu centara bira vlada.'),
   ...EDUCATION_OPTION_SPECS.map((spec) => specOption('education', spec)),
   ...DEFENSE_OPTION_SPECS.map((spec) => specOption('defense', spec)),
   ...FINANCE_OPTION_SPECS.map((spec) => specOption('finance', spec)),

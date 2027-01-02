@@ -40,7 +40,7 @@ function describeDirective(ministry, directive, input) {
   does.push(normalized.reserve > 0 ? `${money}, a ${formatEur(normalized.reserve)} ostavlja u rezervi` : money);
   if (ministry === 'education' && input.upkeep > 0) does.push(`Uvijek ostavlja ${formatEur(input.upkeep)} za održavanje univerziteta`);
   if (input.nation) does.push(`Do ${Math.round(input.nation.potShare * 100)}% tog iznosa prvo ulaže u rođene svoje nacije, dok nije većina u gradovima države (sada ${input.nation.sharePercent.toFixed(1)}%)`);
-  if (normalized.skipOccupied) doesNot.push('Ne ulaže u okupirane gradove');
+  if (normalized.skipOccupied || ministry === 'education') doesNot.push('Ne ulaže u okupirane gradove');
   if (normalized.skipUprisingRisk) doesNot.push(`Ne ulaže gdje je naših manje od ${normalized.uprisingRiskPercent}%`);
   if (normalized.excludedCityIds.length) doesNot.push(`Ne ulaze u ${normalized.excludedCityIds.length} isključena grada`);
   return { does, doesNot };
@@ -76,6 +76,8 @@ function describeAction(ministry, action) {
     return { title: action.cityName, detail: `+${action.points.toFixed(1)} (${action.levelBefore.toFixed(1)} → ${action.levelAfter.toFixed(1)})` };
   }
   if (ministry === 'education') {
+    if (action.type === 'build_center') return { title: `${action.centerName} (${action.cityName})`, detail: 'gradnja naučnog centra' };
+    if (action.type === 'invest_center') return { title: `${action.centerName} (${action.cityName})`, detail: `${action.xp} XP` };
     if (action.type === 'build') return { title: `Novi univerzitet u gradu ${action.cityName}`, detail: 'gradnja' };
     return { title: `${action.universityName} (${action.cityName})`, detail: `${action.xp} XP${level}` };
   }

@@ -12,9 +12,9 @@ import DirectiveSwitch from './DirectiveSwitch';
 import { ErrorState, GameTabPanels, GameTabs, LoadingState } from '../../ui';
 
 const TOGGLE_TEXT = Object.freeze({
-  industry: 'Ministar sam ulaže u fabrike',
+  industry: 'Ministar sam ulaže u fabrike i kompanije',
   infrastructure: 'Ministar sam gradi infrastrukturu',
-  education: 'Ministar sam ulaže u univerzitete'
+  education: 'Ministar sam ulaže u univerzitete i naučne centre'
 });
 
 function buildTabs(draft, plan, cityCount) {

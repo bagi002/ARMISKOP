@@ -1,9 +1,9 @@
 import { GameButton } from '../ui';
 
-// Izbor grane centra (REQ-SW-1624). Kad vlada vodi, granu bira premijer.
+// Izbor grane centra (REQ-SW-1624). Kad vlada vodi budžet ili ulaganja prosvjete, granu bira vlada.
 function BranchPicker({ center, branches, isBusy, canEdit, onSelect }) {
   if (center.isGovernmentLed) {
-    return <p className="ui-muted">Granu bira premijer: {branches.find((branch) => branch.key === center.branch)?.label}.</p>;
+    return <p className="ui-muted">Granu bira vlada: {branches.find((branch) => branch.key === center.branch)?.label}.</p>;
   }
   return (
     <div className="science-branch-picker" role="group" aria-label={`Grana: ${center.name}`}>

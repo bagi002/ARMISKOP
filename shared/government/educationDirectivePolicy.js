@@ -5,7 +5,7 @@ const EDUCATION_GOALS = Object.freeze([
   {
     key: 'keep_level',
     label: 'Čuvanje nivoa',
-    description: 'Ulaže tačno onoliko XP-a koliko treba da univerzitet ne padne nivo (prvo najjači), a onda čuva centre u kojima ljudi rade.'
+    description: 'Ulaže tačno onoliko XP-a koliko treba da univerzitet ne padne nivo (prvo najjači), a onda naučne centre u kojima ljudi rade i koji se isplate.'
   },
   {
     key: 'science_centers',

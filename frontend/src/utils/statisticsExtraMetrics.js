@@ -50,6 +50,14 @@ const EXTRA_STATE_METRICS = [
     note: `Broj fabrika u gradovima države.${LATER_NOTE}`
   },
   {
+    key: 'developmentCompanyCount',
+    group: 'economy',
+    label: 'Razvojne kompanije',
+    unit: 'kompanija',
+    format: (value) => formatRoundedNumber(value),
+    note: `Broj razvojnih kompanija u gradovima države (konfederacija: sve članice).${LATER_NOTE}`
+  },
+  {
     key: 'developmentIncome',
     group: 'economy',
     label: 'Prihod razvojnih kompanija',
@@ -73,6 +81,22 @@ const EXTRA_STATE_METRICS = [
     unit: 'nivoa',
     format: (value) => formatRoundedNumber(value),
     note: `Zbir nivoa svih grana. Članice konfederacije imaju zajedničku tehnologiju.${LATER_NOTE}`
+  },
+  {
+    key: 'engineerCount',
+    group: 'society',
+    label: 'Inženjeri',
+    unit: 'inženjera',
+    format: (value) => formatRoundedNumber(value),
+    note: `Svi inženjeri koji žive i rade u državi, i bez posla (konfederacija: sve članice).${LATER_NOTE}`
+  },
+  {
+    key: 'scienceCenterCount',
+    group: 'society',
+    label: 'Naučni centri',
+    unit: 'centara',
+    format: (value) => formatRoundedNumber(value),
+    note: `Broj naučnih centara u gradovima države.${LATER_NOTE}`
   },
   {
     key: 'universityCount',

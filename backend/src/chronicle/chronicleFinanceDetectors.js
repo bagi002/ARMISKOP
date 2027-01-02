@@ -3,6 +3,8 @@ const LEDGER_TOP = 3;
 const MODERNIZATION_BUDGET_SHARE = 0.1;
 const INVESTMENT_CATEGORIES = {
   factory_investment: { type: 'factory_investment_leaders', category: 'industry', importance: 30 },
+  development_company_investment: { type: 'company_investment_leaders', category: 'industry', importance: 28 },
+  science_center_investment: { type: 'science_investment_leaders', category: 'economy', importance: 25 },
   infrastructure_investment: { type: 'infrastructure_investment_leaders', category: 'economy', importance: 25 },
   university_investment: { type: 'university_investment_leaders', category: 'economy', importance: 25 },
   weapon_modernization: { type: 'modernization_leaders', category: 'war', importance: 32 }

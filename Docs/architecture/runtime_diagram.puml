@@ -9545,4 +9545,13 @@ participant "GET states/:id/science" as Api1750
 Player1750 -> Window1750 : otvara mjesto za stolom
 Window1750 -> Api1750 : grane i centri
 Window1750 --> Player1750 : ko bira granu, upozorenja, Otvori Nauku
+newpage REQ-SW-1780..1788: potez ministara i snimak (#1214)
+participant "Obračun poteza" as Turn1780
+participant "Planovi ministara" as Plans1781r
+participant "Snimak statistike" as Snap1780
+participant "Hronika" as Chr1788
+Turn1780 -> Plans1781r : gradovi sa zajedničkim zbirom inženjera
+Plans1781r -> Plans1781r : zbir jednom, Prvo ovdje, popusti tehnologije
+Turn1780 -> Snap1780 : kompanije, centri, inženjeri po državi
+Turn1780 -> Chr1788 : knjiga rashoda (i kompanije i centri)
 @enduml

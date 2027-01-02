@@ -54,7 +54,14 @@ function resolveTuning(profile, labor, universities = null) {
     styles = { ...styles, industry: 'employer' };
   }
   if (universities === 0 && styles.education === 'keeper') styles = { ...styles, education: 'balanced' };
-  return { styles, params: base.params };
+  // Razvojne kompanije zapošljavaju inženjere koji čekaju, pa rade i kad nema slobodnih radnika (REQ-SW-1639).
+  const extraGoals = styles.industry === 'keeper' ? { industry: ['development'] } : {};
+  return { styles, params: base.params, extraGoals };
+}
+
+function withExtraGoals(params, keys = []) {
+  if (!keys.length) return params;
+  return { ...params, goals: (params.goals ?? []).map((goal) => (keys.includes(goal.key) ? { ...goal, enabled: true } : goal)) };
 }
 
 const enabledGoalKeys = (params) => (params.goals ?? []).filter((goal) => goal.enabled).map((goal) => goal.key).join(',');
@@ -105,7 +112,8 @@ function tuneOption(option, tuning, infrastructure) {
     if (option.directiveMinistry === 'infrastructure') {
       return tuneInfrastructureParams(option.params, policy, style, infrastructure);
     }
-    const { params, changed } = liftCaps(policy.applyStyle(option.params, style), policy.defaultDirective());
+    const styled = withExtraGoals(policy.applyStyle(option.params, style), tuning.extraGoals?.[option.directiveMinistry]);
+    const { params, changed } = liftCaps(styled, policy.defaultDirective());
     const sameStyle = option.params.style === style && option.params.budgetSharePercent === params.budgetSharePercent;
     if (!changed && sameStyle && enabledGoalKeys(option.params) === enabledGoalKeys(params)) return null;
     return { params, what: `stil "${policy.styles[style]?.label ?? style}"${changed ? ', podignuta ograničenja ulaganja' : ''}` };

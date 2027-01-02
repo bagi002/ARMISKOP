@@ -5463,4 +5463,12 @@ Read1744 --> Db1744
 ' REQ-SW-1750: nauka na ekranu Vlada (#1188)
 component "Prozor premijera i ministra prosvjete\n(ScienceBrief)" as ScienceBrief1750
 ScienceBrief1750 --> ScienceSvc1619
+' REQ-SW-1780..1788: usklađivanje sa reformom (#1214)
+component "Planovi ministara\n(inženjeri jednom, cijene po tehnologiji)" as Plans1781
+component "Snimak poteza\n(kompanije, centri, inženjeri)" as Snapshot1780
+component "Hronika ulaganja" as Chronicle1788
+database "inženjeri, kompanije, centri,\nknjiga rashoda" as Db1780
+Plans1781 --> Db1780
+Snapshot1780 --> Db1780
+Chronicle1788 --> Db1780
 @enduml

@@ -12,6 +12,7 @@ const REGULAR_DETAILS = Object.freeze({
   [STATE_INCOME.TERRITORY_INCOME]: 'po km² teritorije',
   [STATE_INCOME.CITY_TAX]: 'porez stanovništva gradova',
   [STATE_INCOME.FACTORY_PROFIT]: 'profit državnih fabrika',
+  [STATE_INCOME.DEVELOPMENT_COMPANY_INCOME]: 'prihod razvojnih kompanija',
   [STATE_INCOME.DIASPORA_TAX]: 'naša nacionalnost u drugim državama',
   [STATE_INCOME.CONFEDERATION_CONTRIBUTION]: 'doprinosi članica'
 });

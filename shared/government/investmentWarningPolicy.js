@@ -32,7 +32,7 @@ const REASON_SOURCES = Object.freeze([
     key: 'branch',
     // Dok postojeća mjesta stoje prazna, ne savjetuje se otvaranje novih.
     applies: ({ missingBranches = [], emptyPlaces = 0, waiting = 0 }) => missingBranches.length > 0 && !(emptyPlaces > waiting),
-    text: ({ missingBranches }) => `Fali nova grana: niko ne istražuje ${missingBranches.join(' ni ')}. Otvori još jedan naučni centar ili mu promijeni granu.`,
+    text: ({ missingBranches }) => `Fali nova grana: niko ne istražuje ${missingBranches.join(' ni ')}. Otvori još jedan naučni centar za tu granu.`,
     target: 'science'
   }),
   Object.freeze({
