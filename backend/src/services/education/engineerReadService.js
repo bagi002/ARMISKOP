@@ -34,8 +34,8 @@ async function loadEngineerContext(simulationId) {
   return {
     turnNumber: await findSimulationTurnNumber(simulationId),
     factoryById: new Map(factories.map((factory) => [factory.id, factory])),
-    centerById: new Map((await listSimulationScienceCenters(simulationId)).map((center) => [center.id, center])),
     workplaceByKey: await loadDevelopmentWorkplaces(simulationId, cities),
+    centerById: new Map((await listSimulationScienceCenters(simulationId)).map((center) => [center.id, center])),
     stateById: new Map(states.map((state) => [state.id, state])),
     postByEngineerId: new Map(posts.map((post) => [post.engineer.id, post.post])),
     governmentStateByEngineerId: new Map(posts.map((post) => [post.engineer.id, post.stateId])),

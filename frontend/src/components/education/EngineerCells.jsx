@@ -41,7 +41,7 @@ function EngineerWorkplace({ simulationId, engineer }) {
   return (
     <span className="engineer-workplace">
       <OwnedLink owned={canOpenFactory} to={factoryHref} onClick={(event) => event.stopPropagation()}>{engineer.factoryName}</OwnedLink>
-      <small className="ui-muted">{engineer.cityName} · fabrika nv. {engineer.factoryLevel}</small>
+      <small className="ui-muted">{engineer.cityName} · {engineer.workplaceType === 'development' ? 'razvojna kompanija' : 'fabrika'} nv. {engineer.factoryLevel}</small>
     </span>
   );
 }

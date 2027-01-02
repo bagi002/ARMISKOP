@@ -10,6 +10,7 @@ const { insertFactory } = await import('../../src/repositories/simulationCityRep
 const { insertEngineer } = await import('../../src/repositories/simulationEngineerRepository.js');
 const { applyTurnEducationMutations } = await import('../../src/services/educationTurn/educationTurnService.js');
 const { loadStateTurnIncomes } = await import('../../src/repositories/simulationStateIncomeRepository.js');
+const { buildMarketPlaces } = await import('../../src/services/educationTurn/marketPlaces.js');
 
 async function setup() {
   const simulationId = await createEconomySimulation();
@@ -80,4 +81,25 @@ test('inženjeri sami pune kompaniju, fabrika poslije prelaza prima 1 + nivo, a 
     [stateId]
   );
   assert.ok(Math.abs(Number(row.total) - expected) < 0.01);
+});
+
+test('računarstvo zemlje diže prihod razvojne kompanije u obračunu, prikazu i na tržištu', async () => {
+  const { simulationId, stateId, cityId } = await setup();
+  await insertUniversity(simulationId, cityId, { name: 'U', skillWeights: {}, turnNumber: 0, builderStateId: stateId });
+  const opened = await buildDevelopmentCompany(simulationId, cityId, { typeKey: 'design_bureau' });
+  const companyId = opened.city.developmentCompanies[0].id;
+  const id = await insertEngineer(simulationId, {
+    firstName: 'A', lastName: 'R', skill: 'development', level: 1, xp: 0, homeStateId: stateId, workStateId: stateId,
+    universityId: null, universityName: '', graduatedTurn: 0, arrivedStateTurn: 0, unemployedSince: null,
+    profession: 'construction', preference: 'development'
+  });
+  await run("UPDATE simulation_engineers SET workplace_type = 'development', workplace_id = ? WHERE id = ?;", [companyId, id]);
+  const incomeNow = async () => (await loadStateTurnIncomes(simulationId)).incomes.get(stateId).developmentIncome;
+  assert.equal(await incomeNow(), 250);
+
+  await run("INSERT INTO simulation_technology (simulation_id, state_id, branch, points, level) VALUES (?, ?, 'computing', 0, 2);", [simulationId, stateId]);
+  assert.equal(await incomeNow(), 250 * 1.12);
+  const [place] = (await buildMarketPlaces({ simulationId, cityById: new Map([[cityId, { id: cityId, stateId }]]), map: null, engineers: [] }))
+    .filter((entry) => entry.type === 'development');
+  assert.equal(place.data.computing, 1.12);
 });

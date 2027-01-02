@@ -8,6 +8,7 @@ import { loadMinistryFactoryInvestments } from './simulationMinistryDirectiveRep
 import { findSimulationTurnNumber } from './simulationCityRepository.js';
 import { loadExileJurisdictions } from './exile/exileJurisdictionRepository.js';
 import { cachedTurnLoad } from '../config/turnReadCache.js';
+import { loadComputingFactors } from '../services/developmentCompany/computingFactors.js';
 import { findSeatTransitionStart } from './engineerSeatTransitionRepository.js';
 import { groupDevelopmentCompaniesByCity, listDevelopmentCompanies } from './developmentCompanyRepository.js';
 
@@ -41,6 +42,7 @@ async function readCityEconomyContext(simulationId, map, exileMap) {
     exilesByNationality: groupExilesByNationality(exileStateIds, nationalityByState),
     jurisdictionOf: (await loadExileJurisdictions(simulationId, exileMap)).jurisdictionOf,
     governmentBonuses: await loadSimulationGovernmentBonuses(simulationId),
+    computingFactors: await loadComputingFactors(simulationId),
     developmentCompanies: groupDevelopmentCompaniesByCity(await listDevelopmentCompanies(simulationId)),
     seatTransition: {
       startTurn: await findSeatTransitionStart(simulationId), turnNumber: await findSimulationTurnNumber(simulationId)

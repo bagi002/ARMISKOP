@@ -2,7 +2,6 @@ import { createRandom } from '../../../../shared/map/prng.js';
 import { resolveGdpPerCapita } from '../../../../shared/economy/index.js';
 import { isEngineerRetiring, resolveWorldGdpPerCapita, resolveWorldKnowledgeAverage } from '../../../../shared/education/index.js';
 import { buildMarketPlaces } from './marketPlaces.js';
-import { loadSciencePlaces } from '../science/sciencePlaces.js';
 import { loadConfederationOfMembers } from '../../repositories/confederationMembershipRepository.js';
 import { listSimulationCities } from '../../repositories/simulationCityRepository.js';
 import {
@@ -85,10 +84,7 @@ async function applyTurnEducationMutations(simulationId, turnNumber, turnIncomes
   const marketEngineers = engineers.filter((engineer) => !postByEngineerId.has(engineer.id) && !diplomatIds.has(engineer.id));
 
   await ensureSeatTransitionStart(simulationId, turnNumber);
-  const places = [
-    ...await buildMarketPlaces({ simulationId, cityById, map, bonusMap, engineers: marketEngineers }),
-    ...await loadSciencePlaces(simulationId)
-  ];
+  const places = await buildMarketPlaces({ simulationId, cityById, map, bonusMap, engineers: marketEngineers });
   const knowledgeByState = computeKnowledgeByState({ universities, engineers, cityById, map });
   const { states, worldGdpPerCapita, worldKnowledge } = buildMigrationStates(turnIncomes, cities, await listStateNamesById(simulationId), knowledgeByState);
   const confederationOf = await loadConfederationOfMembers(simulationId);
