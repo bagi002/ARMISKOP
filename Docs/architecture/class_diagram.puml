@@ -17346,6 +17346,41 @@ CityEconomyTab1581 --> CityAssetLayout1581
 CityScienceTab1581 --> CityAssetLayout1581
 CityEconomyTab1581 --> CityAssetDetail1581 : CityFactoryDetail
 CityScienceTab1581 --> CityAssetDetail1581 : UniversityCard
+' REQ-SW-1650: perkovi koje inženjer sam bira (#1182)
+class EngineerPerkCatalog1650 <<shared>> {
+  ENGINEER_PERKS, PERK_CHOICE_LEVELS
+  +choicePerksForPlace(place) : perk[]
+}
+class EngineerPerkChoice1651 <<shared>> {
+  +resolveDuePerkChoices(engineer)
+  +chooseEngineerPerk({engineer, place, benefits, random}) : key
+  +addWorkPerk(engineer, key, turn)
+}
+class EngineerPerkBenefits1651 <<shared>> {
+  +resolveFactoryPerkBenefits(input)
+  +resolveCenterPerkBenefits(input)
+  +resolveCompanyPerkBenefits(input)
+}
+class EngineerPerkEffects1652 <<shared>> {
+  +resolveFactorySkillLevel(engineer)
+  +resolveForemanXpFactor(engineer, colleagues)
+  +resolveResearcherPoints(engineer, basePoints)
+  +resolveMentoredStartXp(xp, centerEngineers)
+  +resolveCompanyRevenue(members) : Map
+}
+class EngineerPerkTurn1656 <<service>> {
+  +applyEngineerPerkChoices({engineers, factories, turnNumber, random})
+}
+class EngineerPerkDossier1658 <<shared>> {
+  +describeEngineerPerks(engineer, status, turn) : entries, nextChoice
+}
+class EngineerWorkPerks1658 <<component>>
+EngineerPerkTurn1656 --> EngineerPerkChoice1651
+EngineerPerkTurn1656 --> EngineerPerkBenefits1651
+EngineerPerkChoice1651 ..> EngineerPerkCatalog1650
+EngineerPerkBenefits1651 ..> EngineerPerkEffects1652
+EngineerPerkDossier1658 ..> EngineerPerkCatalog1650
+EngineerWorkPerks1658 ..> EngineerPerkDossier1658 : perkDossier
 ' REQ-SW-1570..1578: mjerač ekonomije (#1178)
 class MeterCli1570 <<tool>> {
   +mjeri.mjs(kod, osnova, potezi, sjemena, izlaz, paralelno)
@@ -17516,6 +17551,15 @@ BranchBasesService1699 ..> BranchBases1699
 BranchBases1699 ..> ScienceCenterPolicy1611
 BranchValuePolicy1612 ..> TechnologyEffects1695
 TechnologyEffects1695 ..> TechnologyPolicy1610
+' REQ-SW-1659..1662: perkovi u centrima i kompanijama (#1182)
+EngineerPerkTurn1656 --> EngineerPerkEffects1652 : groupByUniversity za Mentora
+class EngineerPerkPlaces1660 <<integration>> {
+  loadScienceContext : resolveResearcherPoints
+  resolveDevelopmentCompanyIncome : resolveCompanyRevenue
+  graduateEngineers : resolveMentoredStartXp
+  engineerJobBoard : resolvePerkPull, resolvePerkSignature
+}
+EngineerPerkPlaces1660 ..> EngineerPerkEffects1652
 ' REQ-SW-1680..1687: tehnologija i inženjeri pri ulasku i izlasku iz konfederacije (#1183)
 class TechnologyTransferPolicy1680 <<module>> {
   +resolveTechnologyProgress(points, population)

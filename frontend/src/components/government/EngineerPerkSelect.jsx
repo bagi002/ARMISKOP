@@ -4,7 +4,7 @@ import { MINISTRIES } from '../../utils/governmentEngine';
 function EngineerPerkSelect({ perks, value, onChange }) {
   return (
     <select value={value} aria-label="Filter po perku" onChange={(event) => onChange(event.target.value)}>
-      <option value="">Svi perkovi</option>
+      <option value="">Svi vladini perkovi</option>
       {MINISTRIES.map((ministry) => (
         <optgroup key={ministry.key} label={ministry.label}>
           <option value={`ministry:${ministry.key}`}>Svi perkovi: {ministry.short}</option>

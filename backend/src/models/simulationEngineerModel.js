@@ -1,5 +1,6 @@
 import { placeKeyOf } from '../../../shared/education/workplace/workplaceModel.js';
 import {
+  describeEngineerPerks,
   resolveEngineerProgress,
   preferenceLabel,
   professionLabel,
@@ -61,6 +62,8 @@ function mapEngineerRow(row) {
     unemployedSince: nullableNumber(row.unemployed_since),
     migrations: Number(row.migrations ?? 0),
     career: parseCareer(row.career),
+    workPerks: parseCareer(row.work_perks),
+    perkReadyTurn: nullableNumber(row.perk_ready_turn),
     perkKey: row.perk_key ?? null,
     perkXp: Number(row.perk_xp ?? 0)
   };
@@ -88,7 +91,8 @@ function attachFactoryEngineers(factories, engineerRows) {
       firstName: row.first_name,
       lastName: row.last_name,
       skill: row.skill,
-      level: Number(row.level)
+      level: Number(row.level),
+      workPerks: parseCareer(row.work_perks)
     });
   });
   return factories.map((factory) => {
@@ -110,13 +114,15 @@ function presentEngineer(engineer, context) {
   const confederationId = context.confederationOf?.get(engineer.workStateId) ?? null;
   const diplomat = context.diplomatByEngineerId?.get(engineer.id) ?? null;
   const governmentStateId = governmentPost ? context.governmentStateByEngineerId?.get(engineer.id) ?? engineer.workStateId : null;
+  const status = governmentPost ? 'government' : diplomat ? 'diplomat' : factory || center ? 'employed' : 'unemployed';
   return {
     ...engineer,
     ...presentEngineerPerk(engineer),
+    perkDossier: describeEngineerPerks(engineer, status, context.turnNumber),
     professionLabel: professionLabel(engineer.profession),
     preferenceLabel: preferenceLabel(engineer.preference),
     fullName: `${engineer.firstName} ${engineer.lastName}`,
-    status: governmentPost ? 'government' : diplomat ? 'diplomat' : factory || center ? 'employed' : 'unemployed',
+    status,
     embassyHostStateId: diplomat?.hostStateId ?? null,
     embassyHostStateName: diplomat ? state(diplomat.hostStateId).name : null,
     governmentPost,
