@@ -8,6 +8,7 @@ import { insertCity } from './simulationCityRepository.js';
 import { reconcileCityNationalities } from './simulationCityNationalityRepository.js';
 import { ensureStateCapitals, rememberDisplacedCapital } from './simulationStateCapitalRepository.js';
 import { withTransaction } from './simulationWarWriteHelpers.js';
+import { syncTechnologyOwnership } from './science/technologyOwnershipRepository.js';
 
 async function markStatesSeeded(stateIds) {
   for (const stateId of stateIds) {
@@ -104,6 +105,7 @@ async function syncSimulationCities(simulationId) {
   await ensureStateCapitals(simulationId, map);
   await seedMissingStateCities(simulationId, map);
   await reconcileCityNationalities(simulationId, map);
+  await syncTechnologyOwnership(simulationId);
 }
 
 // U potezu se uskladjivanje koje nije nista upisalo ne ponavlja dok se ne promijeni neka od tabela koje cita (REQ-SW-792).
