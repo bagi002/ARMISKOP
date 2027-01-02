@@ -48,7 +48,9 @@ function measureState(cities, env) {
       + (city.developmentCompanies ?? []).reduce((total, company) => total + resolveDevelopmentCompanyIncome(company, city.computing), 0)),
     [STATE_BUDGET.EDUCATION]: sum((city) => city.universities.reduce((total, uni) => total + resolveExpectedGraduates(uni.level), 0)),
     [STATE_BUDGET.INFRASTRUCTURE]: sum(resolveBirthWeight),
-    [STATE_BUDGET.MILITARY]: env.own
+    [STATE_BUDGET.MILITARY]: env.own,
+    // Poeni istraživanja po potezu, odvojeno od diplomaca.
+    research: sum((city) => (city.centers ?? []).reduce((total, center) => total + (center.research ?? 0), 0))
   };
 }
 
@@ -132,4 +134,4 @@ async function loadMinisterOffers({ world, env, context, expectedIncome, cycleTu
   };
 }
 
-export { loadMinisterOffers };
+export { loadMinisterOffers, loadOfferCities };

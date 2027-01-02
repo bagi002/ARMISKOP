@@ -17566,6 +17566,54 @@ TechnologyOwnership1685 ..> TechnologySnapshot1685
 TechnologyOwnership1685 ..> EngineerRepatriationPolicy819 : planMembershipRepatriation
 IndependencePreview1687 ..> TechnologyTransferPolicy1680
 IndependencePreview1687 ..> EngineerRepatriationPolicy819
+' REQ-SW-1665..1669: premijer prati kada ulaganje gubi smisao (#1184)
+class InvestmentValue1665 <<shared>> {
+  +lastEuroValue(offers, money)
+  +goodAmount(offers)
+}
+class InvestmentWarning1667 <<shared>> {
+  +resolveWarning(context, sources)
+  +isNewWarning(current, previous)
+  +describeTrend(values)
+  REASON_SOURCES
+}
+class InvestmentReview1666 <<service>> {
+  +applyInvestmentReviews(simulationId)
+}
+class InvestmentReviewRepository1666 <<repository>> {
+  +insertInvestmentReview(entry)
+  +listInvestmentReviews(stateId, limit)
+}
+class InvestmentTasks1667 <<service>> {
+  +investmentTasks(context) : items
+}
+class InvestmentReport1668 <<service>> {
+  +getAnnualReportRecord(simulationId, stateId)
+}
+class AnnualReport1668 <<component>>
+class WorkplaceValue1669 <<shared>> {
+  +resolveWorkplaceValue(engineer, board)
+}
+class CandidateWorkValue1669 <<service>> {
+  +withWorkValues(simulationId, engineers)
+}
+InvestmentReview1666 ..> InvestmentValue1665
+InvestmentReview1666 ..> InvestmentWarning1667
+InvestmentReview1666 --> InvestmentReviewRepository1666
+InvestmentTasks1667 --> InvestmentReviewRepository1666
+InvestmentReport1668 --> InvestmentReviewRepository1666
+AnnualReport1668 ..> InvestmentReport1668 : GET annual-report
+CandidateWorkValue1669 ..> WorkplaceValue1669
+' #1184 drugi dio: centri i kompanije (REQ-SW-1527, 1623, 1667, 1669)
+class ResearchPromise1527 <<service>> {
+  +buildPromises(offers, amounts, measures, ministers, previous)
+  +closeCycle(previous, measures, turnNumber)
+  RESEARCH_HORIZON_TURNS = 12
+}
+CandidateWorkValue1669 ..> MarketPlaces1184 : buildMarketPlaces
+class MarketPlaces1184 <<service>> {
+  +buildMarketPlaces(input) : fabrike, kompanije, centri
+}
 ' REQ-SW-1740..1749: ekrani nauke, inženjera i razvojnih kompanija (#1188)
 class EngineerPlaceUi1740 <<module>> {
   +workplaceKindOf(engineer)

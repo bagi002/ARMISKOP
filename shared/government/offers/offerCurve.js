@@ -66,7 +66,7 @@ function skipSpent(offer, amount) {
     const paid = Math.min(step.cost, left);
     left -= paid;
     const part = 1 - paid / step.cost;
-    if (part > 1e-6) rest.push({ ...step, cost: step.cost * part, value: step.value * part, gain: (step.gain ?? 0) * part });
+    if (part > 1e-6) rest.push({ ...step, cost: step.cost * part, value: step.value * part, gain: (step.gain ?? 0) * part, research: (step.research ?? 0) * part });
   });
   return buildOffer(rest);
 }

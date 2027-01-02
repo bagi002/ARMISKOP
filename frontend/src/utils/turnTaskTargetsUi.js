@@ -17,6 +17,7 @@ const TASK_TYPES = {
   pot_deficit: { label: 'Rasporedi', symbol: 'raspored' },
   factory_keep: { label: 'Rasporedi', symbol: 'industrija', consequence: 'Fabrika nižeg nivoa zapošljava manje ljudi, pa padaju prihod i BDP.' },
   idle_money: { label: 'Rasporedi', symbol: 'raspored' },
+  investment: { label: 'Riješi', symbol: 'obrazovanje', consequence: 'Novac za razvoj bez dobrih ulaganja odlazi u uređenje gradova ili stoji.' },
   unemployment: { label: 'Uloži u fabrike', symbol: 'industrija' },
   engineers: { label: 'Pogledaj', symbol: 'obrazovanje' },
   war: { label: 'Otvori rat', symbol: 'vojska' }
@@ -41,6 +42,9 @@ function resolvePath({ target, stateId }, simulationId) {
     case 'factories': return `${base}/states/${target.id}?tab=factories`;
     case 'engineers': return `${base}/engineers?state=${target.id}&status=unemployed`;
     case 'war': return `${base}/wars/${target.id}`;
+    case 'schooling': return `${base}/states/${target.id}?tab=government&cabinetPost=education`;
+    case 'industry': return `${base}/states/${target.id}?tab=government&cabinetPost=industry`;
+    case 'science': return `${base}/states/${target.id}?tab=science`;
     default: return null;
   }
 }
