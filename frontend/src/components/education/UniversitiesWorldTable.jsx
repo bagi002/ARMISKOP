@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { withReturnPath } from '../../utils/cityReturnPath';
 import { formatEur, statePath } from '../../utils/cityEconomyUi';
-import { describeGraduateRate, profileIcon, profileLabel } from '../../utils/educationUi';
+import { describeCenter, describeGraduateRate, describeProfessionFocus, profileIcon, profileLabel } from '../../utils/educationUi';
 import { UNIVERSITY_TABLE_COLUMNS, resolveTableSort, sortKeyOfColumn } from '../../utils/educationTablesUi';
 import useUniversityLinks from '../../hooks/useUniversityLinks';
 import OwnedLink from '../multiplayer/OwnedLink';
@@ -45,7 +45,13 @@ function UniversitiesWorldTable({ simulationId, universities, sort, direction, r
           />
         </span>
       ),
-      profile: (university) => <span className={`university-card-profile skill-${university.profile}`}><span aria-hidden="true">{profileIcon(university.profile)}</span> {profileLabel(university.profile)}</span>,
+      profile: (university) => (
+        <span className="engineer-profession-cell">
+          <span className={`university-card-profile skill-${university.profile}`}><span aria-hidden="true">{profileIcon(university.profile)}</span> {profileLabel(university.profile)}</span>
+          <small className="ui-muted">{describeProfessionFocus(university.professionShares)}</small>
+        </span>
+      ),
+      center: (university) => describeCenter(university.center),
       expectedGraduates: (university) => (university.isClosed ? 'zatvoren (okupacija)' : describeGraduateRate(university.expectedGraduates)),
       activeGraduates: (university) => university.activeGraduates,
       upkeep: (university) => (university.isClosed ? '—' : `−${formatEur(university.upkeep)}`)

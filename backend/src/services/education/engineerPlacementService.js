@@ -11,6 +11,8 @@ import { listStateLabels } from '../../repositories/simulationEducationStatsRepo
 import { listSimulationGovernmentPosts } from '../../repositories/simulationGovernmentRepository.js';
 import { buildMarketPlaces } from '../educationTurn/marketPlaces.js';
 import { listSimulationScienceCenters } from '../../repositories/science/scienceCenterRepository.js';
+import { loadSciencePlaces } from '../science/sciencePlaces.js';
+import { summarizeEmployedKinds, summarizeOpenSeats } from './engineerOpenings.js';
 
 // Raspored inženjera države (REQ-SW-1448): svako je tačno na jednom mjestu, istim redom kao u registru inženjera.
 function resolvePlace(engineer, { governmentIds, diplomatIds, factoryIds, centerIds, companyKeys }) {
@@ -28,16 +30,14 @@ const incomeOf = (city, factories, context) => {
 };
 
 // Koliko bi prihod gradova države porastao kad slobodni uđu u fabrike, po istim pravilima kao u obračunu poteza.
-async function resolveFactoryOffer({ simulationId, engineers, placeOf, owners, cities, map, factories }) {
-  const market = engineers.filter((engineer) => ['employed', 'unemployed'].includes(placeOf.get(engineer.id)));
+async function resolveFactoryOffer({ simulationId, market, places, placeOf, owners, cities, context, factories }) {
   const confederationOf = await loadConfederationOfMembers(simulationId);
   const cityById = new Map(cities.map((city) => [city.id, city]));
-  const context = await loadCityEconomyContext(simulationId);
   // random 1: računa se samo zapošljavanje slobodnih, bez slučajnih prelazaka zaposlenih.
   const { changes } = runJobMarketRound({
     engineers: market.map((engineer) => (placeOf.get(engineer.id) === 'unemployed'
       ? { ...engineer, factoryId: null, workplaceType: null, workplaceId: null } : engineer)),
-    places: await buildMarketPlaces({ simulationId, cityById, map, bonusMap: context.governmentBonuses, engineers: market }),
+    places,
     turnNumber: 0, random: () => 1,
     scopeOf: (stateId) => confederationOf.get(Number(stateId)) ?? Number(stateId)
   });
@@ -48,7 +48,7 @@ async function resolveFactoryOffer({ simulationId, engineers, placeOf, owners, c
   hired.filter((change) => change.offer.place.type === FACTORY_TYPE)
     .forEach((change) => newcomers.set(factoryIdOf(change), [...(newcomers.get(factoryIdOf(change)) ?? []), byId.get(change.engineerId)]));
   // Novi u razvojnoj kompaniji donose upravo ono što je procijenjeno za to mjesto.
-  let incomeGain = hired.filter((change) => change.offer.place.type !== FACTORY_TYPE)
+  let incomeGain = hired.filter((change) => change.offer.place.type === 'development')
     .reduce((sum, change) => sum + change.offer.earnings, 0);
   for (const [cityId, before] of groupFactoriesByCity(factories)) {
     const city = cityById.get(cityId);
@@ -57,7 +57,9 @@ async function resolveFactoryOffer({ simulationId, engineers, placeOf, owners, c
       ? { ...factory, engineerEffects: resolveFactoryEngineerEffects([...factory.engineers, ...newcomers.get(factory.id)]) } : factory));
     incomeGain += incomeOf(city, after, context) - incomeOf(city, before, context);
   }
-  return { count: hired.length, incomeGain };
+  // `elsewhere`: koliko ih ne ide u fabriku, nego u centar ili razvojnu kompaniju.
+  const elsewhere = hired.filter((change) => change.offer.place.type !== FACTORY_TYPE).length;
+  return { count: hired.length, incomeGain, ...(elsewhere ? { elsewhere } : null) };
 }
 
 async function buildEngineerPlacement({ simulationId, ownerIds, engineers, cities, map }) {
@@ -75,10 +77,22 @@ async function buildEngineerPlacement({ simulationId, ownerIds, engineers, citie
   const count = (place) => own.filter((engineer) => placeOf.get(engineer.id) === place).length;
   const counts = { government: count('government'), employed: count('employed'), diplomat: count('diplomat'), unemployed: count('unemployed') };
   const nameOf = new Map((await listStateLabels(simulationId)).map((state) => [state.id, state.name]));
+  const market = engineers.filter((engineer) => ['employed', 'unemployed'].includes(placeOf.get(engineer.id)));
+  const context = await loadCityEconomyContext(simulationId);
+  const cityById = new Map(cities.map((city) => [city.id, city]));
+  const workPlaces = [
+    ...await buildMarketPlaces({ simulationId, cityById, map, bonusMap: context.governmentBonuses, engineers: market }),
+    ...await loadSciencePlaces(simulationId)
+  ];
+  const free = own.filter((engineer) => placeOf.get(engineer.id) === 'unemployed');
   return {
     ...counts,
+    byKind: summarizeEmployedKinds(own.filter((engineer) => placeOf.get(engineer.id) === 'employed')),
+    openSeats: summarizeOpenSeats(workPlaces, market.filter((engineer) => placeOf.get(engineer.id) === 'employed'), owners),
+    freeByProfession: free.reduce((sum, engineer) => (engineer.profession
+      ? { ...sum, [engineer.profession]: (sum[engineer.profession] ?? 0) + 1 } : sum), {}),
     offer: counts.unemployed > 0
-      ? await resolveFactoryOffer({ simulationId, engineers, placeOf, owners, cities, map, factories })
+      ? await resolveFactoryOffer({ simulationId, market, places: workPlaces, placeOf, owners, cities, context, factories })
       : { count: 0, incomeGain: 0 },
     byState: ownerIds.length > 1
       ? ownerIds.map((stateId) => ({ stateId, name: nameOf.get(stateId) ?? '', count: own.filter((engineer) => engineer.workStateId === stateId).length }))

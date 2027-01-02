@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
-import { buildPlacement, describeOffer } from '../../utils/engineerPlacementUi';
+import { buildPlacement, describeFreeByProfession, describeOffer, describeOpenSeats } from '../../utils/engineerPlacementUi';
+import JobOpeningRules from './JobOpeningRules';
 import { EmptyState, GameButton } from '../ui';
 
 // Gdje su inženjeri države i šta donose slobodni (REQ-SW-1448). Svaki dio otvara svoj spisak u registru.
@@ -9,6 +10,8 @@ function EngineerPlacement({ simulationId, state, placement }) {
   if (!placement) return null;
   const isMine = ownsState(state.id);
   const { total, parts, republics } = buildPlacement({ simulationId, stateId: state.id, placement, isMine });
+  const territory = `/simulations/${simulationId}/states/${state.id}?tab=cities`;
+  const openingLinks = { factory: territory, science: territory, development: territory };
   if (!total) {
     return <EmptyState title="Još nema inženjera"
       message="Inženjere školuju univerziteti. Izgradi univerzitet u gradu: već od prvog nivoa povremeno daje diplomca, a viši nivo daje više inženjera." />;
@@ -36,6 +39,14 @@ function EngineerPlacement({ simulationId, state, placement }) {
         <div className="ks-people-offer">
           <p>{describeOffer(placement)}</p>
           <GameButton size="small" to={parts.find((part) => part.key === 'unemployed').href}>Prikaži slobodne</GameButton>
+        </div>
+      ) : null}
+      {isMine && placement.unemployed > 0 && placement.openSeats ? (
+        <div className="ks-people-openings">
+          {describeFreeByProfession(placement.freeByProfession)
+            ? <p>Slobodni po struci: {describeFreeByProfession(placement.freeByProfession)}.</p> : null}
+          <p>{describeOpenSeats(placement.openSeats)}</p>
+          <JobOpeningRules links={openingLinks} />
         </div>
       ) : null}
       {republics.length ? (

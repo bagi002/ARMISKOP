@@ -20,7 +20,8 @@ const UNIVERSITY_TABLE_COLUMNS = Object.freeze([
   { key: 'cityName', label: 'Grad', sortable: true, sortKey: 'city', longText: true },
   { key: 'stateName', label: 'Država', sortable: true, sortKey: 'state', longText: true },
   { key: 'level', label: 'Nivo', sortable: true, sortKey: 'level', sortValue: (university) => Number(university.level ?? 0) * 1000 + Number(university.progressPercent ?? 0) },
-  { key: 'profile', label: 'Profil' },
+  { key: 'profile', label: 'Profil i struke', longText: true },
+  { key: 'center', label: 'Naučni centar', longText: true },
   { key: 'expectedGraduates', label: 'Diplomci po potezu', sortable: true, sortKey: 'graduates', numeric: true },
   { key: 'activeGraduates', label: 'Aktivni diplomci', title: 'Inženjeri ovog univerziteta koji su još u karijeri', sortable: true, sortKey: 'active', numeric: true },
   { key: 'upkeep', label: 'Održavanje (€ po potezu)', sortable: true, sortKey: 'upkeep', numeric: true }

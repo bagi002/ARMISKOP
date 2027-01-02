@@ -21,6 +21,7 @@ import { parsePositiveInteger } from '../simulationEconomyValidation.js';
 import { notFoundError } from '../warErrors.js';
 import { loadDevelopmentWorkplaces } from '../developmentCompany/engineerWorkplaces.js';
 import { explainEngineerJob } from './engineerJobExplanation.js';
+import { resolveWorkOutput } from './engineerWorkOutput.js';
 import { listSimulationScienceCenters } from '../../repositories/science/scienceCenterRepository.js';
 
 const FLOW_WINDOW_TURNS = 4;
@@ -111,6 +112,7 @@ async function getSimulationEngineerRecord(simulationIdValue, engineerIdValue) {
     engineer: {
       ...presented,
       contribution: resolveContribution(engineer, factory),
+      workOutput: resolveWorkOutput(presented, context),
       jobExplanation: await explainEngineerJob(simulation.id, engineer, context),
       projectedFinalLevel: projectEngineerFinalLevel(
         engineer.xp, presented.remainingTurns, presented.factoryLevel ?? presented.centerLevel,
