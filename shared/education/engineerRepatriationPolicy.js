@@ -1,4 +1,5 @@
 import { appendCareerEntry } from './engineerPolicy.js';
+import { leavePlace } from './workplace/workplaceModel.js';
 
 // Povratak inzenjera kada drzava napusti konfederaciju (REQ-SW-819).
 // U konfederaciji je trziste rada zajednicko, pa inzenjeri rade i u drugim clanicama. Poslije izlaska:
@@ -19,21 +20,17 @@ function planConfederationExitRepatriation(engineers, { leavingStateId, remainin
     const text = outgoing
       ? `Napustio ${from} poslije izlaska iz konfederacije; vratio se u ${to}`
       : `Vratio se iz ${from} u ${to} poslije izlaska iz konfederacije`;
-    return [{
-      engineerId: engineer.id,
-      fromStateId: work,
-      toStateId: home,
-      direction: outgoing ? 'outgoing' : 'returning',
-      engineer: {
-        ...engineer,
-        workStateId: home,
-        factoryId: null,
-        joinedFactoryTurn: null,
-        arrivedStateTurn: turnNumber,
-        unemployedSince: turnNumber,
-        career: appendCareerEntry(engineer.career, { turn: turnNumber, type: 'repatriated', text })
-      }
-    }];
+    const moved = {
+      ...engineer,
+      workStateId: home,
+      joinedFactoryTurn: null,
+      jobNote: { code: 'repatriated', turn: turnNumber },
+      arrivedStateTurn: turnNumber,
+      unemployedSince: turnNumber,
+      career: appendCareerEntry(engineer.career, { turn: turnNumber, type: 'repatriated', text })
+    };
+    leavePlace(moved);
+    return [{ engineerId: engineer.id, fromStateId: work, toStateId: home, direction: outgoing ? 'outgoing' : 'returning', engineer: moved }];
   });
 }
 

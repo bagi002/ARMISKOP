@@ -1,12 +1,12 @@
 import {
   addToBoard,
-  compareEngineerPriority,
   createJobBoard,
   currentAttraction,
-  findBestFactory,
+  findBestPlace,
   ownScope,
   removeFromBoard
 } from './engineerJobBoard.js';
+import { compareEngineerPriority, placeKeyOf } from './workplace/workplaceModel.js';
 import { isKnowledgeDrainRisk, resolveKnowledgePull } from './knowledgeIndexPolicy.js';
 
 const MIGRATION_GDP_THRESHOLD = 0.75;
@@ -33,7 +33,7 @@ function isBrainDrainRisk(gdpPerCapita, worldGdpPerCapita) {
 // (0,75-1,5) i mora biti bar 2 x privlacnost posla kod kuce (REQ-SW-261).
 // Drzave iste konfederacije (scopeOf, REQ-SW-512) nisu cilj seljenja: to je isto trziste rada.
 function findMigrationTarget(board, engineer, home, states, worldKnowledge, scopeOf) {
-  const homeAttraction = currentAttraction(board, engineer);
+  const homeAttraction = currentAttraction(board, engineer)?.score ?? 0;
   const homeKnowledge = home.knowledgeIndex ?? 0;
   let best = null;
   states.forEach((state) => {
@@ -41,13 +41,13 @@ function findMigrationTarget(board, engineer, home, states, worldKnowledge, scop
     const richer = state.gdpPerCapita !== null && home.gdpPerCapita !== null && state.gdpPerCapita > home.gdpPerCapita;
     const smarter = (state.knowledgeIndex ?? 0) > homeKnowledge;
     if (!richer && !smarter) return;
-    const offer = findBestFactory(board, engineer, scopeOf(state.id));
+    const offer = findBestPlace(board, engineer, scopeOf(state.id));
     if (!offer || offer.score <= 0) return;
     const score = offer.score * resolveKnowledgePull(state.knowledgeIndex ?? 0, worldKnowledge);
     if (score < MIGRATION_MIN_ATTRACTION_RATIO * homeAttraction) return;
     const better = !best || score > best.score
       || (score === best.score && (state.knowledgeIndex ?? 0) > (best.state.knowledgeIndex ?? 0));
-    if (better) best = { state, factory: offer.factory, score };
+    if (better) best = { state, offer, score, gain: homeAttraction > 0 ? score / homeAttraction : null };
   });
   return best;
 }
@@ -60,11 +60,11 @@ function isHomeAtRisk(home, worldGdpPerCapita, worldKnowledge) {
 
 // engineers: posle kruga zaposljavanja (sa arrivedStateTurn); states: [{ id, gdpPerCapita, knowledgeIndex }].
 // emigrationFactors (opciono): Map(stateId -> mnozilac sanse odlaska), npr. Cuvar kadrova u vladi (REQ-SW-308).
-// Vraca [{ engineerId, fromStateId, toStateId, fromFactoryId, toFactoryId }].
+// Vraća [{ engineerId, fromStateId, toStateId, fromKey, toKey, offer, gain }].
 function planEngineerMigration({
-  engineers, factories, states, worldGdpPerCapita, worldKnowledge = null, turnNumber, random, emigrationFactors = null, scopeOf = ownScope
+  engineers, places, states, worldGdpPerCapita, worldKnowledge = null, turnNumber, random, emigrationFactors = null, scopeOf = ownScope
 }) {
-  const board = createJobBoard(factories, engineers, scopeOf);
+  const board = createJobBoard(places, engineers, scopeOf);
   const stateById = new Map(states.map((state) => [state.id, state]));
   const moves = [];
   [...engineers].sort(compareEngineerPriority).forEach((original) => {
@@ -73,17 +73,21 @@ function planEngineerMigration({
     if (turnNumber - original.arrivedStateTurn < MIGRATION_MIN_TURNS_IN_STATE) return;
     const target = findMigrationTarget(board, original, home, states, worldKnowledge, scopeOf);
     if (!target) return;
-    const baseChance = original.factoryId === null ? MIGRATION_CHANCE_UNEMPLOYED : MIGRATION_CHANCE_EMPLOYED;
+    const fromKey = placeKeyOf(original);
+    const baseChance = fromKey === null ? MIGRATION_CHANCE_UNEMPLOYED : MIGRATION_CHANCE_EMPLOYED;
     const chance = baseChance * (emigrationFactors?.get(home.id) ?? 1);
     if (random() >= chance) return;
-    if (original.factoryId !== null) removeFromBoard(board, original, original.factoryId);
-    addToBoard(board, { ...original, factoryId: target.factory.id }, target.factory.id);
+    const toKey = target.offer.place.key;
+    if (fromKey !== null) removeFromBoard(board, original, fromKey);
+    addToBoard(board, original, toKey);
     moves.push({
       engineerId: original.id,
       fromStateId: home.id,
-      toStateId: target.factory.stateId,
-      fromFactoryId: original.factoryId,
-      toFactoryId: target.factory.id
+      toStateId: target.offer.place.stateId,
+      fromKey,
+      toKey,
+      offer: target.offer,
+      gain: target.gain
     });
   });
   return moves;

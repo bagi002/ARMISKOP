@@ -35,7 +35,7 @@ function EngineerPlacement({ simulationId, state, placement }) {
       {isMine && placement.unemployed > 0 ? (
         <div className="ks-people-offer">
           <p>{describeOffer(placement)}</p>
-          <GameButton size="small" to={parts.find((part) => part.key === 'unemployed').href}>Rasporedi</GameButton>
+          <GameButton size="small" to={parts.find((part) => part.key === 'unemployed').href}>Prikaži slobodne</GameButton>
         </div>
       ) : null}
       {republics.length ? (

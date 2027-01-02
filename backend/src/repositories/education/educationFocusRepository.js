@@ -8,7 +8,7 @@ async function loadStateSkillLevels(simulationId, coveredStateIds, includeUnempl
     `SELECT e.skill, SUM(e.level) AS levels FROM simulation_engineers e
      LEFT JOIN simulation_factories f ON f.id = e.factory_id
      LEFT JOIN simulation_cities c ON c.id = f.city_id
-     WHERE e.simulation_id = ? AND (c.state_id IN (${placeholders}) OR (? = 1 AND e.factory_id IS NULL AND e.work_state_id IN (${placeholders})))
+     WHERE e.simulation_id = ? AND (c.state_id IN (${placeholders}) OR (? = 1 AND e.factory_id IS NULL AND e.workplace_type IS NULL AND e.work_state_id IN (${placeholders})))
      GROUP BY e.skill;`,
     [simulationId, ...coveredStateIds, includeUnemployed ? 1 : 0, ...coveredStateIds]
   );

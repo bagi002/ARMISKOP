@@ -27,7 +27,7 @@ test('svaka vrsta stavke vodi tačno na svoje rješenje', () => {
     ['shortage', { type: 'shortage', id: 30, category: 'tanks' }, 'Naruči', 'market?state=5&army=30&category=tanks'],
     ['pot_deficit', { type: 'budgets', id: 5, pot: 'foreign' }, 'Rasporedi', 'states/5?tab=economy&view=budgets&pot=foreign'],
     ['unemployment', { type: 'factories', id: 5 }, 'Uloži u fabrike', 'states/5?tab=factories'],
-    ['engineers', { type: 'engineers', id: 5 }, 'Rasporedi', 'engineers?state=5&status=unemployed'],
+    ['engineers', { type: 'engineers', id: 5 }, 'Pogledaj', 'engineers?state=5&status=unemployed'],
     ['un_vote', { type: 'un_vote', id: 2 }, 'Glasaj', 'un?tab=resolutions&section=votes&resolution=2']
   ];
   for (const [source, target, label, path] of cases) {
