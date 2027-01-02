@@ -12,6 +12,7 @@ import { OBLIGATION_CLAUSE_HANDLERS } from './simulationWarPeaceObligationClause
 import { applyStateRestorationClause } from './simulationWarPeaceStateRestorationRepository.js';
 import { assignConfederationTerritory } from './confederation/confederationRepublicRepository.js';
 import { repatriateEngineersOnConfederationExit } from '../services/confederation/confederationEngineerRepatriation.js';
+import { withTechnologyTransfer } from './science/technologyOwnershipRepository.js';
 
 async function applyReparationClause(context, clause, sequenceNumber) {
   const debtor = resolveBoundParticipant(context.participantRowById, context.signatoryIds, clause.debtorParticipantId, 'Dužnik reparacije');
@@ -128,7 +129,12 @@ async function applyConfederationTerritoryAssignClause(context, clause, sequence
   });
 }
 
-async function applyPeaceClauses(context, clauses) {
+function applyPeaceClauses(context, clauses) {
+  // Oslobađanje članice i obnova države prenose tehnologiju (REQ-SW-1681, 1684).
+  return withTechnologyTransfer(context.simulationId, () => applyClauses(context, clauses));
+}
+
+async function applyClauses(context, clauses) {
   for (const [index, clause] of clauses.entries()) {
     const sequenceNumber = index + 1;
     if (OBLIGATION_CLAUSE_HANDLERS[clause.type]) {

@@ -2609,6 +2609,15 @@ Duga mjerenja mogu na GitHubu: Actions → **Mjerač ekonomije** → *Run workfl
 - Zapošljava samo inženjere, 5 po nivou; XP poen 300 EUR, pad 1,5 % po potezu. Inženjer donosi 250 EUR x nivo kompanije^0,25 x nivo inženjera^0,75 (van struke 60 %). U okupiranom gradu ne radi.
 - Fabrika prima 1 + nivo inženjera. U započetoj partiji višak ostaje još 8 poteza, pa sam traži novo mjesto.
 
+## Tehnologija pri ulasku u konfederaciju i izlasku (REQ-SW-1680..1687, #1183)
+
+- Prenosi se **nivo** svake grane, a poeni se računaju iznova po stanovništvu, pa manja država izlaskom ne dobija viši nivo.
+- **Izlazak i raspad:** svaka bivša članica nosi isti nivo. **Ulazak:** po grani prosjek po stanovništvu, ali ne niže nego
+  što je konfederacija imala. **Obnovljena ili ustanička država** kreće sa nivoom države od koje se odvojila.
+- Izlazak pa povratak ne daje dobit: vraćaju se poeni koji su pri izlasku skinuti, umanjeni za zastarijevanje.
+- Centri i kompanije ostaju u gradu i pripadaju onome ko grad drži. Inženjeri iz drugih članica vraćaju se kući.
+- Prije potvrde izlaska igrač vidi šta nosi i šta gubi.
+
 ## Struktura repozitorijuma
 - `frontend/` - React SPA (Vite)
 - `backend/` - Express API + SQLite sloj

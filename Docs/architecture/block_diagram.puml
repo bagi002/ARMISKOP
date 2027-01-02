@@ -5398,4 +5398,14 @@ PerkScience1660 --> Perks1650 : Istraživač
 PerkCompany1660 --> Perks1650 : Konstruktor, Vođa tima
 PerkGraduates1661 --> Perks1650 : Mentor
 PerkJobs1662 --> Perks1650 : perkovi u procjeni mjesta
+' REQ-SW-1680..1687: konfederacija, tehnologija i inženjeri (#1183)
+component "Putevi članstva i gradova\n(nezavisnost, mir, raspad, prijem,\nobnova, usklađivanje gradova)" as Paths1685
+component "Usklađivanje tehnologije\n(technologyOwnershipRepository)" as Ownership1685
+component "Pravilo prenosa\n(shared/science)" as Transfer1680
+component "Pregled izlaska\n(IndependencePreview)" as Preview1687
+database "simulation_technology_members\n_cities, _departures" as Db1685
+Paths1685 --> Ownership1685
+Ownership1685 --> Transfer1680
+Ownership1685 --> Db1685
+Preview1687 --> Transfer1680
 @enduml
