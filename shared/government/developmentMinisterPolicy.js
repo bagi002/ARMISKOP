@@ -64,7 +64,7 @@ function buildOption(city, pool) {
 }
 
 // Redom najisplativiji korak; primijenjeni korak mijenja gradove i skida inženjere koje je uzeo.
-function planDevelopmentSteps(inputCities, inputPool, { maxSteps = 40, accept = () => true } = {}) {
+function planDevelopmentSteps(inputCities, inputPool, { maxSteps = 40, accept = () => true, onStep = () => {} } = {}) {
   const cities = inputCities.filter((city) => !city.isOccupied).map((city) => ({
     ...city,
     developmentCompanies: (city.developmentCompanies ?? []).map((company) => ({ ...company, engineers: [...(company.engineers ?? [])] }))
@@ -73,7 +73,8 @@ function planDevelopmentSteps(inputCities, inputPool, { maxSteps = 40, accept = 
   const steps = [];
   while (pool.length > 0 && steps.length < maxSteps) {
     const options = cities.flatMap((city) => [
-      ...city.developmentCompanies.map((company) => levelUpOption(city, company, pool)),
+      // Tek otvorena kompanija nema ID, pa se u istom potezu ne ulaže u nju.
+      ...city.developmentCompanies.filter((company) => !company.isNew).map((company) => levelUpOption(city, company, pool)),
       buildOption(city, pool)
     ]).filter((option) => option && option.net > 0 && option.engineers.length > 0 && accept(option));
     const best = options.sort((left, right) => right.net / right.cost - left.net / left.cost)[0];
@@ -91,6 +92,7 @@ function planDevelopmentSteps(inputCities, inputPool, { maxSteps = 40, accept = 
     const used = new Set(best.engineers);
     pool = pool.filter((engineer) => !used.has(engineer));
     steps.push(best);
+    onStep(best);
   }
   return steps;
 }

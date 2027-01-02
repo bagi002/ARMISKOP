@@ -2,6 +2,7 @@ import { FACTORY_BASE_WORKERS, resolveFactoryBuildCost } from '../economy/factor
 import { DEFAULT_LABOR_TIGHT_PERCENT, describeLabor, isLaborTight } from './laborMarketPolicy.js';
 import { SURPLUS_GOAL } from './ministryDirectiveCore.js';
 import { MAX_STEPS, citiesByUnemployment } from './industryPlannerGrowthGoals.js';
+import { runDevelopment } from './industryPlannerDevelopment.js';
 import { allFactories, byPriority } from './industryPlannerLevelGoals.js';
 import { investmentCost, levelUpGain, levelUpJobs, levelUpNetGain, xpToSafeLevelUp } from './industryPlannerMath.js';
 
@@ -63,6 +64,7 @@ function buildNewFactories(plan) {
 }
 
 function runIndustrySurplus(plan) {
+  runDevelopment(plan, { threshold: Infinity }, SURPLUS_GOAL);
   if (plan.labor && isLaborTight(plan.labor, DEFAULT_LABOR_TIGHT_PERCENT)) {
     investInFactories(plan);
     if (plan.remaining > 0) plan.skip(SURPLUS_GOAL, `Tržište rada zategnuto (${describeLabor(plan.labor)}): višak ne otvara nove fabrike.`);

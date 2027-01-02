@@ -16,7 +16,7 @@ function countFactoriesAtRisk(city) {
 // Traka kljucnih pokazatelja u zaglavlju grada (REQ-SW-214).
 function buildCityKpis(city, budget) {
   const atRisk = countFactoriesAtRisk(city);
-  const income = Number(city.projectedTaxIncome ?? 0) + Number(city.projectedFactoryIncome ?? 0);
+  const income = Number(city.projectedTaxIncome ?? 0) + Number(city.projectedFactoryIncome ?? 0) + Number(city.projectedDevelopmentIncome ?? 0);
   return [
     { key: 'budget', label: budget?.label ?? 'Budžet države', value: formatEur(budget?.amount ?? 0), tone: 'accent', hint: 'raspoloživo za ulaganja na ovoj kartici' },
     {
@@ -45,6 +45,7 @@ function buildCityKpis(city, budget) {
       value: formatEur(income),
       tone: city.isOccupied && !city.occupationPenaltyExempt ? 'negative' : '',
       hint: `porez ${formatEur(city.projectedTaxIncome)} · fabrike ${formatEur(city.projectedFactoryIncome)}`
+        + (city.projectedDevelopmentIncome > 0 ? ` · razvojne kompanije ${formatEur(city.projectedDevelopmentIncome)}` : '')
         + (city.diasporaTaxIncome > 0 ? ` · vladama u egzilu ${formatEur(city.diasporaTaxIncome)}` : '')
     },
     {

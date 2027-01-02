@@ -10,6 +10,7 @@ import { loadConfederationMembers } from '../../repositories/confederationMember
 import { bonusesOf, loadSimulationGovernmentBonuses } from '../../repositories/simulationGovernmentBonusRepository.js';
 import { loadPotBalances } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { listSimulationUniversities } from '../../repositories/simulationUniversityRepository.js';
+import { withDevelopmentInput } from '../developmentCompany/developmentPlannerInput.js';
 import { loadNationGrowth, withNationInput } from '../nationality/nationGrowthService.js';
 import { listPresentedCities } from '../simulationEconomyService.js';
 import { loadScienceInput, presentCenters, summarizeScience } from '../science/scienceMinisterInput.js';
@@ -60,6 +61,7 @@ const presentFactory = (factory, bonuses) => ({
   engineerEffects: factory.engineerEffects ?? {},
   technologyFactor: factory.technologyFactor ?? 1,
   energyDecayFactor: factory.energyDecayFactor ?? 1,
+  engineers: factory.engineers ?? [],
   xpPointCost: factory.xpPointCost,
   decayReduction: resolveFactoryDecayReduction(factory.engineerEffects?.maintenance ?? 0, bonuses, factory.energyDecayFactor)
 });
@@ -127,7 +129,8 @@ async function buildMinistryInput(ministry, context, stateIdValue) {
   const own = coveredCities(context, stateId);
   const pot = await loadMinistryPot(stateId, ministry);
   if (ministry === 'industry') {
-    return { pot, cities: own.map((city) => ({ ...baseCity(city, context), factories: city.factories.map((factory) => presentFactory(factory, bonuses)) })) };
+    const cities = own.map((city) => ({ ...baseCity(city, context), factories: city.factories.map((factory) => presentFactory(factory, bonuses)) }));
+    return { pot, cities: await withDevelopmentInput(context.simulationId, own, cities) };
   }
   if (ministry === 'infrastructure') {
     const costFactor = resolveGovernmentCostFactors(bonuses).infrastructure;
