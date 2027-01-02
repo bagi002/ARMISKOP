@@ -23,6 +23,28 @@ function skillBases(city, factory, profit, laborTight) {
   return { productivity: profit, rationalization: laborTight ? profit : profit * 0.1, development: wear, maintenance: wear };
 }
 
+// Koliko po potezu stvarno donosi prosječan zaposleni inženjer: ono što bi država izgubila da pređe u centar.
+// Doprinos zadnjih ljudi u punoj fabrici je mnogo manji od prvog u praznoj, pa se ne mjeri najboljim slobodnim mjestom.
+function averageEngineerValue(cities, laborTight = false) {
+  let value = 0;
+  let engineers = 0;
+  cities.filter((city) => !city.isOccupied).forEach((city) => {
+    const profits = resolveCityIncome(city.population, city.factories).profitByFactory ?? [];
+    city.factories.forEach((factory, index) => {
+      const bases = skillBases(city, factory, profits[index] ?? 0, laborTight);
+      ENGINEER_SKILLS.forEach(({ key }) => {
+        const held = factory.engineerEffects?.levelSums?.[key] ?? 0;
+        if (held <= 0) return;
+        const count = held / AVERAGE_ENGINEER_LEVEL;
+        const last = Math.min(held, AVERAGE_ENGINEER_LEVEL);
+        value += count * bases[key] * (resolveSkillEffect(key, held) - resolveSkillEffect(key, held - last)) * (AVERAGE_ENGINEER_LEVEL / last);
+        engineers += count;
+      });
+    });
+  });
+  return engineers > 0 ? value / engineers : 0;
+}
+
 // Slobodna mjesta za nove inženjere po vještini, od najvrednijeg: fabrike primaju koliko im je ostalo, a centri
 // svoja prazna mjesta. Prva već čekaju inženjeri bez posla (REQ-SW-1623).
 function engineerSlots(cities, laborTight) {
@@ -117,4 +139,4 @@ function planEducationOffer({ cities = [], laborTight = false, discount, cycleTu
   return buildOffer([...merged, ...steps.slice(next)]);
 }
 
-export { engineerSlots, engineersWorth, planEducationOffer };
+export { averageEngineerValue, engineerSlots, engineersWorth, planEducationOffer };
