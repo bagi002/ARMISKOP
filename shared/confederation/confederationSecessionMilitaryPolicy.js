@@ -49,13 +49,10 @@ function assessSecessionMilitaryPressure({
   const anyCombinedBehind = threats.some((entry) => entry.combinedBehind);
   const anyFederalBehind = threats.some((entry) => entry.federalBehind);
   // Prioritet B pa A: jaci boost dok kombinovana snaga zaostaje.
-  let desireFactor = 1;
   let forceTargetFactor = 1;
   if (anyCombinedBehind) {
-    desireFactor = 1.65;
     forceTargetFactor = 1.55;
   } else if (anyFederalBehind) {
-    desireFactor = 1.35;
     forceTargetFactor = 1.3;
   }
 
@@ -63,7 +60,6 @@ function assessSecessionMilitaryPressure({
     threats,
     anyCombinedBehind,
     anyFederalBehind,
-    desireFactor,
     forceTargetFactor,
     active: threats.length > 0 && (anyCombinedBehind || anyFederalBehind)
   };

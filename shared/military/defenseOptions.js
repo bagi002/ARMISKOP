@@ -48,6 +48,17 @@ const DEFENSE_OPTION_SPECS = Object.freeze([
     ]
   },
   {
+    key: 'defense.reform',
+    label: 'Reforma vojske',
+    summary: 'U miru rasformira najslabije jedinice kad ih država ne može popuniti za godinu dana ili kad je vojska veća od snage koju je odobrio premijer, i njihovim naoružanjem popunjava ostale. Zastarjelo prodaje državama kojima treba, a veličinu i sastav novih jedinica prilagođava dobu (1940–60, 1980–2000, 2000–2020).',
+    paramSpecs: [
+      flagSpec('disband', 'Rasformira slabe jedinice', true),
+      flagSpec('sellObsolete', 'Prodaje zastarjelo drugim državama', true),
+      numberSpec('obsoletePercent', 'Zastarjelo ispod', 10, 90, 5, 55, '% poena najbolje ponude'),
+      flagSpec('periodOrganization', 'Organizacija vojske po dobu', true)
+    ]
+  },
+  {
     key: 'defense.armyBudgets',
     label: 'Raspodjela budžeta vojski',
     summary: 'Jednom u ciklusu i pri rebalansu dijeli priliv kase Vojska na vojske po zahtjevima (obavezno, popuna, rast) i prenosi višak neraspoređenog.',
@@ -64,8 +75,9 @@ const DEFENSE_OPTION_SPECS = Object.freeze([
 
 const SPEC_BY_KEY = new Map(DEFENSE_OPTION_SPECS.map((spec) => [spec.key, spec]));
 
-// Redoslijed u obracunu: vojska i generali prije baza, raspodjela na kraju (zna za novu vojsku i cijenu baze).
-const DEFENSE_RUN_ORDER = Object.freeze(['defense.createArmy', 'defense.armyBalance', 'defense.generals', 'defense.airBases', 'defense.armyBudgets']);
+// Redoslijed u obracunu: vojska i generali prije baza i reforme, raspodjela na kraju (zna za novu vojsku, cijenu baze i
+// rasformirane jedinice).
+const DEFENSE_RUN_ORDER = Object.freeze(['defense.createArmy', 'defense.armyBalance', 'defense.generals', 'defense.airBases', 'defense.reform', 'defense.armyBudgets']);
 
 function defaultDefenseParams(optionKey) {
   return defaultSpecParams(SPEC_BY_KEY.get(optionKey));

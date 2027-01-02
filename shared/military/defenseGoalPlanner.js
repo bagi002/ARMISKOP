@@ -1,3 +1,4 @@
+import { statesOfPower, sumPowerPoints } from '../diplomacy/neighborPowers.js';
 import { priorityCaptureGoal, withClaimCaptures } from './claimGoalPlanner.js';
 import { resolveAttackReach } from './generalAttackReach.js';
 import { distanceKm } from './generalGeometry.js';
@@ -15,9 +16,9 @@ function isManaged(army) {
 }
 
 function forceRatioVersus(world, enemyId) {
-  const own = [...world.ownStates].reduce((total, id) => total + (world.armyPoints?.get(Number(id)) ?? 0), 0);
+  const own = sumPowerPoints(world.armyPoints, world.ownStates, world.confederationOf);
   const bloc = enemyBlocIds(world, enemyId);
-  const enemyPoints = bloc.reduce((total, id) => total + (world.armyPoints?.get(id) ?? 0), 0);
+  const enemyPoints = sumPowerPoints(world.armyPoints, bloc, world.confederationOf);
   const points = enemyPoints > 0 ? own / enemyPoints : (own > 0 ? Infinity : 1);
   if (!world.armyPersonnel) return points;
   const ownMen = [...world.ownStates].reduce((total, id) => total + (world.armyPersonnel.get(Number(id)) ?? 0), 0);
@@ -28,7 +29,8 @@ function forceRatioVersus(world, enemyId) {
 
 function enemyDistance(world, army, enemyId) {
   if (army.baseCell === null || army.baseCell === undefined) return Infinity;
-  const cells = world.cities.filter((city) => city.holderStateId === enemyId).map((city) => city.cell);
+  const holders = new Set(statesOfPower(world.confederationOf, enemyId));
+  const cells = world.cities.filter((city) => holders.has(city.holderStateId)).map((city) => city.cell);
   return cells.reduce((best, cell) => Math.min(best, distanceKm(world, army.baseCell, cell)), Infinity);
 }
 
@@ -46,10 +48,10 @@ function nearestArmyTo(world, managed, cells) {
   return [...managed].sort((left, right) => km(left) - km(right) || left.armyId - right.armyId)[0] ?? null;
 }
 
-function ratioOf(world, values) {
-  const sum = (ids) => [...ids].reduce((total, id) => total + (values.get(Number(id)) ?? 0), 0);
-  const enemy = sum(world.enemies);
-  const own = sum(world.ownStates);
+// Ljudstvo je po državi, a poeni konfederacije već sadrže članice (REQ-SW-1520).
+function ratioOf(world, values, confederationOf = null) {
+  const enemy = sumPowerPoints(values, world.enemies, confederationOf);
+  const own = sumPowerPoints(values, world.ownStates, confederationOf);
   if (enemy > 0) return own / enemy;
   return own > 0 ? Infinity : 1;
 }
@@ -57,7 +59,7 @@ function ratioOf(world, values) {
 // Odnos svojih drzava prema svim neprijateljima po vojnim poenima (REQ-SW-475) i po ljudstvu (REQ-SW-505);
 // bez neprijateljske vojske Infinity. Bez podataka o ljudstvu vazi samo odnos poena.
 function resolveForceRatios(world) {
-  const points = ratioOf(world, world.armyPoints ?? new Map());
+  const points = ratioOf(world, world.armyPoints ?? new Map(), world.confederationOf);
   const personnel = world.armyPersonnel ? ratioOf(world, world.armyPersonnel) : null;
   return { points, personnel, combined: personnel === null ? points : Math.min(points, personnel) };
 }

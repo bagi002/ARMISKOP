@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHexGrid } from '../../../shared/map/hexGrid.js';
 import {
-  buildUnResolutionPayload, decideResolutionVote, planImfBundle, planMinistry, resolveForeignDesire, summarizeResolution,
+  buildUnResolutionPayload, decideResolutionVote, planImfBundle, planMinistry, summarizeResolution,
   MINISTRY_DIRECTIVES
 } from '../../../shared/government/index.js';
 import { planPeaceDeployment } from '../../../shared/military/generalPeacePlanner.js';
@@ -53,13 +53,6 @@ test('tekst usvojene MMF rezolucije navodi kredite kao odredbe', () => {
   });
   assert.equal(document.sections.length, 1);
   assert.match(document.sections[0].articles[0], /NR Bugarska/);
-});
-
-test('kasa spoljnih poslova trazi novac za grantove kada ima susjeda sa slabim odnosom', () => {
-  const grants = { enabled: true, params: { minRelation: -30, targetRelation: 50 } };
-  const desire = resolveForeignDesire({ cap: 1_000_000, grants, neighbors: [{ name: 'A', relation: 10 }, { name: 'B', relation: 80 }] });
-  assert.equal(desire.desired, 20_000);
-  assert.equal(resolveForeignDesire({ cap: 1_000_000, grants, neighbors: [{ name: 'B', relation: 80 }] }).desired, 0);
 });
 
 test('ministar industrije: novac ne ide samo u najveci grad, gradovi bez fabrike dobijaju fabriku', () => {

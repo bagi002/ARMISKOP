@@ -7,7 +7,6 @@ import {
   resolveMemberWarJoin,
   SECESSION_DESIRE_MIN
 } from '../../../shared/confederation/index.js';
-import { resolveMilitaryDesire } from '../../../shared/government/militaryDesirePolicy.js';
 import { resolveForceTarget } from '../../../shared/military/generalForceTarget.js';
 
 test('pro jaku KF: bias >= 1 i desire < 60', () => {
@@ -70,7 +69,6 @@ test('vojna utrka: prvo B (kombinovano) pa A (federalno)', () => {
     pointsByStateId: new Map([[1, 10], [2, 100], [3, 5]])
   });
   assert.equal(behindBoth.anyCombinedBehind, true);
-  assert.equal(behindBoth.desireFactor, 1.65);
   assert.equal(behindBoth.forceTargetFactor, 1.55);
 
   const onlyFederal = assessSecessionMilitaryPressure({
@@ -80,7 +78,6 @@ test('vojna utrka: prvo B (kombinovano) pa A (federalno)', () => {
   });
   assert.equal(onlyFederal.anyCombinedBehind, false);
   assert.equal(onlyFederal.anyFederalBehind, true);
-  assert.equal(onlyFederal.desireFactor, 1.35);
   assert.equal(onlyFederal.forceTargetFactor, 1.3);
 
   const ahead = assessSecessionMilitaryPressure({
@@ -89,16 +86,7 @@ test('vojna utrka: prvo B (kombinovano) pa A (federalno)', () => {
     pointsByStateId: new Map([[1, 80], [2, 50], [3, 20]])
   });
   assert.equal(ahead.active, false);
-  assert.equal(ahead.desireFactor, 1);
-});
-
-test('militaryDesire prima secessionDesireFactor izvan goalLean plafona', () => {
-  const base = resolveMilitaryDesire({ fill: 1000, growth: 0, atWar: false, cap: 10000, surplus: 0 });
-  const boosted = resolveMilitaryDesire({
-    fill: 1000, growth: 0, atWar: false, cap: 10000, surplus: 0, secessionDesireFactor: 1.65
-  });
-  assert.ok(boosted.desired > base.desired);
-  assert.equal(boosted.secessionBoosted, true);
+  assert.equal(ahead.forceTargetFactor, 1);
 });
 
 test('forceTarget skalira missingUnits sa forceTargetFactor', () => {

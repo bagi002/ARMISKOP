@@ -1,6 +1,6 @@
 import { all, run } from '../../config/database.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationArmyReserveRepository.js';
-import { bootstrapStateMilitaryAi } from '../defense/defenseAiBootstrapService.js';
+import { bootstrapStateMilitaryAi, enableLaterDefenseOptions } from '../defense/defenseAiBootstrapService.js';
 import { listAiControlledStateIds } from '../multiplayer/aiStateControl.js';
 
 // Oporka AI vlade i generala (REQ-SW-689): posle gubitka mandata KF i dalje prima doprinose i gomila novac;
@@ -125,6 +125,8 @@ async function restoreOrphanAiGovernments(simulationId) {
 async function repairAiGovernance(simulationId) {
   const generals = await repairMismatchedGeneralMandates(simulationId);
   const governments = await restoreOrphanAiGovernments(simulationId);
+  const aiStates = await listAiControlledStateIds(simulationId);
+  if (aiStates.size) await enableLaterDefenseOptions(simulationId, aiStates, await findSimulationTurnNumber(simulationId));
   return { generals, governments };
 }
 

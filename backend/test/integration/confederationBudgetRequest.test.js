@@ -11,14 +11,12 @@ const { all, initializeDatabase, run } = await import('../../src/config/database
 const { createSimulationFromTemplate } = await import('../../src/services/maps/templateCreationService.js');
 const { saveMemberStance } = await import('../../src/repositories/confederation/confederationRulesRepository.js');
 const { sendConfederationBudgetRequests } = await import('../../src/services/confederation/confederationBudgetRequestService.js');
-const { adjustConfederationBudgetInput } = await import('../../src/services/premier/confederationBudgetAdjust.js');
+const { loadConfederationTerms } = await import('../../src/services/premier/confederationBudgetAdjust.js');
 const { applyPremierTurns } = await import('../../src/services/premier/premierTurnService.js');
 const { checkBudgetRequestCompliance } = await import('../../src/services/confederation/budgetRequestComplianceService.js');
 const { getConfederationBudgetRequestsRecord, getMemberBudgetRecommendationRecord } = await import('../../src/services/confederation/budgetRequestRecordService.js');
 
 await initializeDatabase();
-
-const situation = () => ({ factors: { military: 1, education: 1, industry: 1, infrastructure: 1, foreign: 1 }, reasons: [] });
 
 test('KF salje preporuke republikama koje zadrzavaju dio prihoda; bez odluke i bez posljedica na odnos (#351)', async () => {
   const { id, states } = await createSimulationFromTemplate({
@@ -51,11 +49,11 @@ test('KF salje preporuke republikama koje zadrzavaju dio prihoda; bez odluke i b
   const world = (stateId) => ({ simulationId: id, stateId });
   const context = { confederationMembers: new Map([[federation, [loyal, separatist, player]]]) };
   await saveMemberStance(id, loyal, { powerBias: 40, independenceDesire: 5 });
-  const inputOf = (stateId) => adjustConfederationBudgetInput(world(stateId), { situation: situation() }, context, null);
+  const inputOf = (stateId) => loadConfederationTerms(world(stateId), context, null);
   const wills = [(await inputOf(loyal)).confederationRequest.will, (await inputOf(player)).confederationRequest.will, (await inputOf(separatist)).confederationRequest.will];
   assert.ok(wills[0] >= 80 && wills[1] > 0 && wills[1] < wills[0], `volja ${wills.join(', ')}`);
   assert.equal(wills[2], 0);
-  assert.deepEqual((await inputOf(loyal)).situation, situation(), 'tezine vlade ostaju njene');
+  assert.equal((await inputOf(loyal)).shift, undefined, 'vrijednost ponuda vlade ostaje njena');
 
   // Republika vidi posljednju preporuku na svojoj Ekonomiji.
   const member = await getMemberBudgetRecommendationRecord(id, player);

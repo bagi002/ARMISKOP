@@ -7,7 +7,7 @@ import { React, loadFrontendModule, renderInRouter } from '../helpers/frontendRe
 
 // REQ-SW-1445 (Issue #905): „Stanje države“ na Središtu.
 const { getStateIndicatorsRecord } = await import('../../src/services/stateIndicators/stateIndicatorService.js');
-const { collectNeighborPowers } = await import('../../src/services/diplomacy/neighborPowers.js');
+const { collectNeighborPowers } = await import('../../../shared/diplomacy/index.js');
 const { getSimulationStatisticsRecord } = await import('../../src/services/simulationStatisticsService.js');
 const { listIndicatorHistory } = await import('../../src/repositories/stateIndicatorRepository.js');
 const { recordTurnSnapshot } = await import('../../src/repositories/simulationStatisticsRepository.js');

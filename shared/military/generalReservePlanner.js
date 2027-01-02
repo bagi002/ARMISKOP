@@ -1,6 +1,7 @@
 import { resolveFreeBlocks } from './generalBlocks.js';
 import { distanceKm, resolveFrontCells } from './generalGeometry.js';
 import { resolveActiveTarget } from './generalNeighborThreat.js';
+import { resolvePeriodActivePercent } from './reform/periodOrganization.js';
 import { borderCellsByNeighbor, friendlyStates } from './generalPeacePlanner.js';
 
 // Rezervni sastav (REQ-SW-398, REQ-SW-521): vojska drzi spremnu (aktivnu i u aktivaciji) bar ciljnu snagu
@@ -70,7 +71,9 @@ function planReserveEntries(world, params, borderCells, readiness) {
 function planReserveMoves(army, world, params) {
   const byNeighbor = borderCellsByNeighbor(world, friendlyStates(world));
   const borderCells = [...byNeighbor.values()].flatMap((cells) => [...cells]);
-  const readiness = resolveActiveTarget(world, [...byNeighbor.keys()], params);
+  // U doba masovnih vojski više snage čeka u rezervnom sastavu, a kasnije je vojska manja i spremnija (REQ-SW-1533).
+  const keepActivePercent = resolvePeriodActivePercent(params.keepActivePercent, army.organization);
+  const readiness = resolveActiveTarget(world, [...byNeighbor.keys()], { ...params, keepActivePercent });
   const notes = [
     `Spremna snaga ${formatStrength(readiness.ready)} od ${formatStrength(readiness.total)}, cilj ${formatStrength(readiness.target)}`
     + (readiness.threat ? ` (najjači susjed ${readiness.threat.name}: ${formatStrength(readiness.threat.strength)} spremno).` : '.')

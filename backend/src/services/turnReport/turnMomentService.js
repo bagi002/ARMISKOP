@@ -1,3 +1,4 @@
+import { resolvePowerOf } from '../../../../shared/diplomacy/index.js';
 import { all } from '../../config/database.js';
 import { loadConfederationMembers, loadConfederationOfMembers } from '../../repositories/confederationMembershipRepository.js';
 import { listChronicleEvents } from '../../repositories/simulationChronicleRepository.js';
@@ -30,9 +31,11 @@ async function loadOwnScope(simulationId, stateIds) {
   return new Set(stateIds.flatMap((id) => [id, ...(members.get(id) ?? []), parents.get(id)]).filter(Boolean).map(Number));
 }
 
+// Susjed je i konfederacija čija članica graniči sa nama (REQ-SW-1520).
 async function loadNeighborIds(simulationId, ownIds) {
   const neighbors = await loadNeighbors(simulationId);
-  return new Set([...ownIds].flatMap((id) => [...(neighbors.get(id) ?? [])].map(Number)).filter((id) => !ownIds.has(id)));
+  const powerOf = resolvePowerOf(await loadConfederationOfMembers(simulationId));
+  return new Set([...ownIds].flatMap((id) => [...(neighbors.get(id) ?? [])].map(Number)).filter((id) => !ownIds.has(id)).flatMap((id) => [powerOf(id), id]));
 }
 
 // Pripojena država nije postala nezavisna, iako je i ona izašla iz konfederacije.

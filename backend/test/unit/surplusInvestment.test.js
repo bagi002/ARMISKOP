@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BUDGET_KEYS } from '../../../shared/economy/index.js';
 import { createHexGrid } from '../../../shared/map/hexGrid.js';
-import { MINISTRY_DIRECTIVES, SURPLUS_GOAL, SURPLUS_TURN_SHARE, planMinistry, planStateBudget } from '../../../shared/government/index.js';
+import { MINISTRY_DIRECTIVES, SURPLUS_GOAL, SURPLUS_TURN_SHARE, planMinistry } from '../../../shared/government/index.js';
 import { planArmyBudgets, resolveArmsRace } from '../../../shared/military/index.js';
 
 // Ulaganje viska kase ministara (REQ-SW-506) i vodstvo vojske (REQ-SW-507).
@@ -70,36 +69,6 @@ test('visak infrastrukture nije zarobljen maxPerCity kada su gradovi vec iznad r
   assert.ok(plan.spent > cities.length * 50000, `spent ${Math.round(plan.spent)} mora preći ${cities.length * 50000}`);
   assert.ok(surplusCost(plan) > 100000);
   assert.ok(Math.abs(surplusCost(plan) - pot * SURPLUS_TURN_SHARE) < 1, 'višak troši do 25% kase');
-});
-
-test('kasa sa viskom dobija manji udio novog priliva', () => {
-  const zero = Object.fromEntries(BUDGET_KEYS.map((key) => [key, 0]));
-  const input = {
-    cycleTurns: 4, expectedIncome: 1000, profile: 'balanced', shares: Object.fromEntries(BUDGET_KEYS.map((key) => [key, 20])),
-    mandatoryNext: zero, balances: { ...zero, industry: 50000 },
-    proposals: Object.fromEntries(BUDGET_KEYS.map((key) => [key, { desired: 2000, reasons: [] }]))
-  };
-  const plan = planStateBudget(input);
-  assert.ok(plan.shares.industry < plan.shares.education);
-  assert.ok(plan.notes.some((note) => note.includes('višak u kasi')));
-});
-
-test('priliv preko svih zelja ide ministarstvima koja ulazu, ne vojsci', () => {
-  const zero = Object.fromEntries(BUDGET_KEYS.map((key) => [key, 0]));
-  const plan = planStateBudget({
-    cycleTurns: 4, expectedIncome: 25000, profile: 'balanced', shares: { ...zero, military: 100 },
-    mandatoryNext: zero, balances: zero,
-    proposals: {
-      ...Object.fromEntries(BUDGET_KEYS.map((key) => [key, { desired: 0, reasons: [] }])),
-      military: { desired: 10000, reasons: [] },
-      industry: { desired: 10000, reasons: [], invests: true },
-      education: { desired: 0, reasons: [], invests: true }
-    }
-  });
-  assert.equal(plan.shares.military, 10);
-  assert.ok(plan.shares.industry > plan.shares.education);
-  assert.ok(plan.shares.education >= 40);
-  assert.ok(plan.notes.some((note) => note.includes('ministarstvima koja ga ulažu')));
 });
 
 test('ministar odbrane prenosi ostatak nerasporedjenog vojskama po tezini', () => {

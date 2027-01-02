@@ -16,13 +16,22 @@ import { listPendingUnifications } from '../../repositories/unification/unificat
 import { listActiveStateGoals } from '../../repositories/government/nationalGoalRepository.js';
 import { loadPassageContext } from './passageContext.js';
 import { loadDiplomacyRestrictions } from '../diplomacy/diplomacyRestrictionService.js';
-import { COOLDOWN_TURNS, blockedKindsFor, enemyOfAlly, sharedEnemyCount } from './treatyCandidates.js';
+import { COOLDOWN_TURNS, blockedKindsFor, enemyOfAlly, sharedEnemyCount, sharedThreat } from './treatyCandidates.js';
 
-// Sporazumi i ultimatumi (REQ-SW-435, REQ-SW-436).
+// Sporazumi i ultimatumi (REQ-SW-435, REQ-SW-436). Druge države se obraćaju konfederaciji; republici samo kad su s njom
+// bliže nego sa konfederacijom, a ona ima svoju spoljnu politiku (REQ-SW-1520).
 const ULTIMATUM_DEADLINE = 2;
+// Dok obje države ugrožava ista jača sila, savez se ne raskida zbog hladnijeg odnosa.
+const KEEP_ALLY_THREAT = 0.3;
 
 function nameOf(world, id) {
   return world.stateNames.get(id) ?? `Država ${id}`;
+}
+
+// Članica tuđe konfederacije.
+function isForeignMember(world, id) {
+  const confederationId = world.confederationOf?.get(id);
+  return confederationId !== undefined && confederationId !== (world.confederationOf.get(world.stateId) ?? world.stateId);
 }
 
 async function planAnswers(world, params, pending) {
@@ -39,7 +48,7 @@ async function planAnswers(world, params, pending) {
     if (restricted) {
       actions.push({ type: 'answer', offerId: offer.id, answer: 'reject', reason: `${OFFER_KIND_LABELS[offer.kind]} od ${from}: odbijen (${restricted})` });
     } else if (isTreatyKind(offer.kind)) {
-      const context = { isEnemy: world.enemies.has(offer.fromStateId), enemyOfAlly: enemyOfAlly(world, offer.fromStateId) };
+      const context = { isEnemy: world.enemies.has(offer.fromStateId), enemyOfAlly: enemyOfAlly(world, offer.fromStateId), sharedThreat: sharedThreat(world, offer.fromStateId) };
       const verdict = offer.kind === 'passage'
         ? await passage.decideOffer(offer, params)
         : decideTreatyOffer(offer.kind, world.relationOf(world.stateId, offer.fromStateId), params, context);
@@ -70,16 +79,20 @@ async function planProposal(world, params, pending, history, turnNumber, regular
     blockedKinds: blockedKindsFor(world, id, pending, history, turnNumber, (kind) => denial(kind, world.stateId, id)),
     sharesBorder: neighbors.has?.(id) || neighbors.has(id),
     sharedEnemyCount: sharedEnemyCount(world, id),
+    sharedThreat: sharedThreat(world, id),
     isEnemy: false,
     enemyOfAlly: enemyOfAlly(world, id),
     passageNeed: (await passage.needOf(world.stateId, id))?.reason ?? null
   })));
+  const powers = candidates.filter((entry) => !isForeignMember(world, entry.stateId));
+  const closerMembers = candidates.filter((entry) => isForeignMember(world, entry.stateId)
+    && entry.relation > world.relationOf(world.stateId, world.confederationOf.get(entry.stateId)));
   // Ciljna drzava nacionalnog cilja "Saveznistvo" ima prednost i blazi prag (REQ-SW-729).
   const goalPick = pickGoalAlliance(candidates, params, goalBias, await loadAllianceTargets(world.stateId));
   if (goalPick) {
     return { type: 'propose', toStateId: goalPick.stateId, kind: 'alliance', reason: `Predlog: ${TREATY_KINDS.alliance.label} državi ${goalPick.name} (nacionalni cilj, odnos ${Math.round(goalPick.relation)} >= ${goalPick.needed})` };
   }
-  const pick = pickTreatyProposal(candidates, params, goalBias);
+  const pick = pickTreatyProposal(powers, params, goalBias) ?? pickTreatyProposal(closerMembers, params, goalBias);
   if (!pick) return null;
   return { type: 'propose', toStateId: pick.stateId, kind: pick.kind, reason: `Predlog: ${TREATY_KINDS[pick.kind].label} državi ${pick.name} (odnos ${Math.round(pick.relation)}${pick.kind === 'passage' ? `; ${pick.passageNeed}` : ''})` };
 }
@@ -108,7 +121,7 @@ function planCancellations(world, params) {
   return world.treaties.filter((treaty) => treaty.kind === 'alliance' && treaty.noticeTurn === null
     && [treaty.stateAId, treaty.stateBId].includes(world.stateId))
     .map((treaty) => ({ treaty, otherId: treaty.stateAId === world.stateId ? treaty.stateBId : treaty.stateAId }))
-    .filter(({ otherId }) => world.relationOf(world.stateId, otherId) < params.cancelAllianceRelation)
+    .filter(({ otherId }) => world.relationOf(world.stateId, otherId) < params.cancelAllianceRelation && sharedThreat(world, otherId) < KEEP_ALLY_THREAT)
     .map(({ treaty, otherId }) => ({
       type: 'cancel', treatyId: treaty.id,
       reason: `Najava raskida saveza sa državom ${nameOf(world, otherId)} (odnos ${Math.round(world.relationOf(world.stateId, otherId))} < ${params.cancelAllianceRelation})`

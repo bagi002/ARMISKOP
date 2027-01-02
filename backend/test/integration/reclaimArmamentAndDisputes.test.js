@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  RECLAIM_ARMAMENT, capReclaimDesire, disputeRelationDelta, planStateBudget, planStrategyProfile, resolveMilitaryDesire,
-  resolveReclaimArmament, resolveReclaimStrength, sharesActiveEnemy
+  RECLAIM_ARMAMENT, disputeRelationDelta, planDefenseOffer, planStrategyProfile, resolveReclaimArmament, resolveReclaimStrength,
+  sharesActiveEnemy
 } from '../../../shared/government/index.js';
 import { all, createEconomySimulation, run, stateIdByName } from '../helpers/economyTestHarness.js';
 
@@ -10,24 +10,11 @@ const { insertUprising } = await import('../../src/repositories/simulationUprisi
 const { insertSimulationWar } = await import('../../src/repositories/simulationWarRepository.js');
 const { loadStateGoalBias, presentStateGoalsForViewer } = await import('../../src/services/government/nationalGoalBiasService.js');
 const { loadTerritorialDisputes } = await import('../../src/services/government/territorialDisputeService.js');
-const { applyReclaimBudget } = await import('../../src/services/premier/reclaimBudgetAdjust.js');
 const { applyDiplomacyTurn } = await import('../../src/repositories/diplomacy/diplomacyTurnRepository.js');
 const { loadRelationForecaster } = await import('../../src/services/embassy/relationForecastService.js');
 const { nationalityOf } = await import('../helpers/nationalityTestFactory.js');
 
 // Jacanje vojske za oslobodjenje gradova i sporovi ustanickih drzava (REQ-SW-926..930, Issue #415).
-
-const SHARES = { military: 40, education: 20, industry: 20, infrastructure: 20, foreign: 0 };
-const ZERO = { military: 0, education: 0, industry: 0, infrastructure: 0, foreign: 0 };
-
-function budgetInput(overrides = {}) {
-  const proposal = (desired) => ({ desired, invests: false, reasons: [] });
-  return {
-    cycleTurns: 4, expectedIncome: 1000, shares: SHARES, balances: ZERO, mandatoryNext: ZERO, profile: 'militaristic',
-    proposals: { military: proposal(9000), education: proposal(2000), industry: proposal(2000), infrastructure: proposal(2000), foreign: proposal(0) },
-    situation: { factors: { military: 1, education: 1, industry: 1, infrastructure: 1, foreign: 1 }, reasons: [] }, ...overrides
-  };
-}
 
 async function setShare(simulationId, cityId, nationalityId, share) {
   const [city] = await all('SELECT population FROM simulation_cities WHERE id = ?;', [cityId]);
@@ -68,33 +55,20 @@ test('jacina cilja prati udio izgubljenih gradova i ima gornju granicu', () => {
   const all21 = resolveReclaimArmament({ cities: [{ cityId: 1, holderId: 9 }, { cityId: 2, holderId: 8 }], heldCount: 0 });
   assert.ok(part.budgetFactor > 1.2 && part.budgetFactor < all21.budgetFactor);
   assert.equal(all21.budgetFactor, 1.5);
-  assert.equal(all21.desireFactor, 1.3);
   assert.deepEqual(all21.holderIds, [9, 8]);
 });
 
-test('udio vojske raste, ali u miru ne prelazi 80% i obavezno drugih kasa ostaje pokriveno', () => {
+test('cilj oslobodjenja dize vrijednost ponude ministra odbrane, a drzalac gradova postaje suparnik', () => {
   const armament = resolveReclaimArmament({ cities: [{ cityId: 1, holderId: 9 }], heldCount: 0 });
-  const plan = (input) => planStateBudget(input).shares;
-  const before = plan(budgetInput());
-  const after = plan(applyReclaimBudget({ enemies: new Set() }, budgetInput(), armament));
-  assert.ok(after.military > before.military, `${before.military} -> ${after.military}`);
-  // Bez ijedne civilne zelje prednost i dalje ne prelazi granicu zelje.
-  const capped = applyReclaimBudget({ enemies: new Set() }, budgetInput(), armament);
-  assert.equal(capped.proposals.military.desired, 4000 * RECLAIM_ARMAMENT.maxMilitarySharePercent / 100);
-  const upkeep = { ...ZERO, education: 400 };
-  assert.ok(plan(applyReclaimBudget({ enemies: new Set() }, budgetInput({ mandatoryNext: upkeep }), armament)).education >= 40);
-  // U ratu vaze ratne zelje bez mirnodopske granice; bez cilja ulaz ostaje isti.
-  assert.equal(applyReclaimBudget({ enemies: new Set([9]) }, budgetInput(), armament).proposals.military.desired, 9000);
-  const input = budgetInput();
-  assert.equal(applyReclaimBudget({ enemies: new Set() }, input, null), input);
-  assert.equal(capReclaimDesire({ desired: 9000, mandatoryCycle: 3500, incomeCycle: 4000 }), 0);
+  const holder = { id: 9, name: 'Ustanici', strength: 800 };
+  const worth = (rivalry, goalFactor) => planDefenseOffer({
+    env: { neighbors: [], own: 500, allied: 0, rivals: [{ ...holder, rivalry }] }, income: 50_000, cycleTurns: 4, budget: 200_000, goalFactor
+  }).offer.value.at(-1);
+  assert.ok(worth(armament.intensity, armament.budgetFactor) > worth(armament.intensity, 1));
+  assert.ok(worth(armament.intensity, 1) > worth(0.1, 1), 'bez cilja dobri odnosi ne traže trku');
 });
 
-test('zelja u miru, profil i cilj snage prate gradove koje drzi protivnik', () => {
-  const base = { fill: 1000, cap: 1e6 };
-  assert.equal(resolveMilitaryDesire({ ...base, reclaimFactor: 1.3 }).desired, 1300);
-  assert.equal(resolveMilitaryDesire({ ...base, reclaimFactor: 9 }).desired, 1300);
-  assert.equal(resolveMilitaryDesire({ ...base, atWar: true, reclaimFactor: 1.3 }).desired, 1350);
+test('profil i cilj snage prate gradove koje drzi protivnik', () => {
   const calm = { profile: 'militaristic', gmProfile: 'balanced', threatened: false, occupiedCities: 0, calmSince: 1, turnNumber: 50, worstNeighborRelation: 0 };
   const params = { calmTurns: 8, relationFloor: -50 };
   assert.equal(planStrategyProfile(calm, params).profile, 'balanced');

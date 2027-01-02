@@ -4,11 +4,8 @@ const RECLAIM_ARMAMENT = Object.freeze({
   label: 'Jačanje vojske za oslobođenje gradova',
   // Jacina cilja 0.4..1 prema udjelu izgubljenih gradova u svim nasim gradovima (drzani + izgubljeni).
   baseIntensity: 0.4,
-  // Tezina kase Vojska u budzetu najvise x1.5, zelja za vojsku u miru najvise x1.3.
+  // Vrijednost cilja snage u ponudi ministra odbrane najvise x1.5 (REQ-SW-1524).
   budgetBoost: 0.5,
-  desireBoost: 0.3,
-  // U miru vojska sa obaveznim izdacima ne prelazi ovaj dio priliva zbog cilja.
-  maxMilitarySharePercent: 80,
   // Cilj snage: 1.1x najjaceg drzaoca gradova, u koraku najvise 1.5x sadasnje snage.
   holderMargin: 1.1,
   maxStep: 1.5
@@ -17,7 +14,7 @@ const RECLAIM_ARMAMENT = Object.freeze({
 const round2 = (value) => Math.round(value * 100) / 100;
 
 // cities: [{ cityId, holderId }] koje drzi protivnik; heldCount: broj gradova koje drzava drzi.
-// Vraca { cityIds, holderIds, intensity, budgetFactor, desireFactor } ili null.
+// Vraca { cityIds, holderIds, intensity, budgetFactor } ili null.
 function resolveReclaimArmament({ cities = [], heldCount = 0 } = {}) {
   const cityIds = [...new Set(cities.map((city) => Number(city.cityId)))];
   if (!cityIds.length) return null;
@@ -27,15 +24,8 @@ function resolveReclaimArmament({ cities = [], heldCount = 0 } = {}) {
     cityIds,
     holderIds: [...new Set(cities.map((city) => Number(city.holderId)))],
     intensity: round2(intensity),
-    budgetFactor: round2(1 + RECLAIM_ARMAMENT.budgetBoost * intensity),
-    desireFactor: round2(1 + RECLAIM_ARMAMENT.desireBoost * intensity)
+    budgetFactor: round2(1 + RECLAIM_ARMAMENT.budgetBoost * intensity)
   };
-}
-
-// Najveca zelja kase Vojska: obavezno + zelja iznad viska kase staje u maxMilitarySharePercent priliva ciklusa.
-function capReclaimDesire({ desired, mandatoryCycle = 0, balanceCredit = 0, incomeCycle = 0 }) {
-  const room = Math.max(0, (incomeCycle * RECLAIM_ARMAMENT.maxMilitarySharePercent) / 100 - mandatoryCycle);
-  return Math.min(desired, Math.round(room + Math.max(0, balanceCredit)));
 }
 
 // Ciljna snaga za trku (resolveArmsRace): strengthByState je Map(drzava -> snaga jedinica).
@@ -44,4 +34,4 @@ function resolveReclaimStrength(holderIds, strengthByState, ownStrength) {
   return Math.min(strongest * RECLAIM_ARMAMENT.holderMargin, Math.max(ownStrength, 1) * RECLAIM_ARMAMENT.maxStep);
 }
 
-export { RECLAIM_ARMAMENT, capReclaimDesire, resolveReclaimArmament, resolveReclaimStrength };
+export { RECLAIM_ARMAMENT, resolveReclaimArmament, resolveReclaimStrength };

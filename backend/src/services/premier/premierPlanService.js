@@ -28,9 +28,9 @@ async function loadPremierOptions(stateId) {
   return options;
 }
 
-async function planPremierOption(key, world, options, turnNumber) {
+async function planPremierOption(key, world, options, turnNumber, context = {}) {
   if (!world) return { actions: [], skipped: ['UN nema premijera.'], notes: [] };
-  return PREMIER_HANDLERS[key].plan(world, options[key].params, turnNumber);
+  return PREMIER_HANDLERS[key].plan(world, options[key].params, turnNumber, context);
 }
 
 // Pregled "sta bih uradio sledeceg poteza" za panel mandata premijera (REQ-SW-417, REQ-SW-423).
@@ -41,7 +41,7 @@ async function buildPremierPreview(simulationId, stateId) {
   const preview = {};
   for (const key of PREMIER_RUN_ORDER) {
     try {
-      const plan = await planPremierOption(key, world, options, turnNumber);
+      const plan = await planPremierOption(key, world, options, turnNumber, { preview: true });
       preview[key] = {
         actions: plan.actions.map((action) => ({ text: action.reason })),
         skipped: (plan.skipped ?? []).map((entry) => (typeof entry === 'string' ? entry : entry.text)),

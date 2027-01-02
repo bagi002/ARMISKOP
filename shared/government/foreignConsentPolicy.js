@@ -33,8 +33,8 @@ function decideCreditOffer({ interestPercent, needsMoney }, params) {
   if (interestPercent > params.maxCreditInterestPercent) {
     return verdict(false, `kamata ${interestPercent}% > ${params.maxCreditInterestPercent}%`);
   }
-  if (!needsMoney) return verdict(false, 'kase pokrivaju obaveze, kredit nije potreban');
-  return verdict(true, `kamata ${interestPercent}%, kase ne pokrivaju obaveze`);
+  if (!needsMoney) return verdict(false, 'kase pokrivaju obaveze i nema ulaganja koje čeka novac');
+  return verdict(true, `kamata ${interestPercent}%, novac je potreban`);
 }
 
 // Pristup konfederaciji (REQ-SW-720, REQ-SW-733): odnos iznad praga, ista nacija (ili zastita u ratu / idealni

@@ -5,6 +5,7 @@ import {
 import { adaptGuerrillaRecruit, findMandateOption, generalPost } from '../../../../shared/government/index.js';
 import { resolveUnitTypeLabel } from '../../../../shared/weapons/unitFormationPolicy.js';
 import { cachedInPhase } from '../../repositories/cache/phaseCache.js';
+import { applyReformState } from '../defense/armyOrganizationService.js';
 import { loadPlanningWeaponRoom } from '../exile/guerrillaWeaponRoom.js';
 import { listPostMandateRows } from '../../repositories/government/mandateRepository.js';
 import { loadGeneralWorld } from '../../repositories/general/generalWorldRepository.js';
@@ -62,6 +63,8 @@ async function loadGeneralContext(simulationId, armyId, stateId, { offers = fals
   }
   // Clanica KF planira samo dozvoljeno naoruzanje (REQ-SW-756), a gerila samo puske (REQ-SW-764).
   Object.assign(army, await loadPlanningWeaponRoom(simulationId, stateId));
+  // Reforma vojske: organizacija po dobu i čekanje sa novim jedinicama (REQ-SW-1532, REQ-SW-1533).
+  await applyReformState(army, { simulationId, stateId, armyId });
   applyForcePlan(army, worldData, { growth: growth && { ...growth, obligations: Number(budget?.obligations?.total ?? 0) } });
   return { world: worldData, army, budget };
 }
@@ -69,7 +72,8 @@ async function loadGeneralContext(simulationId, armyId, stateId, { offers = fals
 // Trka u naoruzanju (REQ-SW-503): mjere u kojima drzava zaostaje i plan rodova koji ih sustize.
 function raceNotes(army) {
   const balance = describeBranchBalance(army.branchPoints);
-  return [...(balance ? [balance] : []), ...forceNotes(army)];
+  const period = army.organization ? [`Organizacija vojske: ${army.organization.label}.`] : [];
+  return [...(balance ? [balance] : []), ...period, ...forceNotes(army)];
 }
 
 function forceNotes(army) {

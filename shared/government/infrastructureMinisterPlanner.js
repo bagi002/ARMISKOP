@@ -1,10 +1,11 @@
 import { INFRASTRUCTURE_DECAY_RATE } from '../economy/infrastructurePolicy.js';
 import { resolveEmploymentAttraction } from '../economy/populationPolicy.js';
-import { isAtInfrastructureCeiling, resolveInfrastructureCeiling, resolveKeepPoints } from './infrastructureCeilingPolicy.js';
+import { resolveKeepPoints } from './infrastructureCeilingPolicy.js';
 import { INFRASTRUCTURE_DIRECTIVE_POLICY } from './infrastructureDirectivePolicy.js';
 import {
   SURPLUS_GOAL, isCityEligible, labelPlanEntries, priorityFirst, resolveMinisterBudget, runSurplusStage
 } from './ministryDirectiveCore.js';
+import { affordablePoints, pointsCost } from './infrastructurePlannerMath.js';
 import { createNationStages } from './nationGrowthPolicy.js';
 
 // Planer ministra infrastrukture (REQ-SW-313). cities: [{ id, name, population, infrastructure, isOccupied,
@@ -13,24 +14,6 @@ const KEEP = 1 - INFRASTRUCTURE_DECAY_RATE;
 const BIRTH_STEP = 2;
 const MAX_BIRTH_STEPS = 400;
 const MIN_POINTS = 0.01;
-
-function baseCost(city) {
-  return 0.1 * Math.max(1000, Number(city.population) || 0) * (Number(city.costFactor) || 1);
-}
-
-function pointsCost(city, points) {
-  const level = city.infrastructure;
-  return baseCost(city) * (points + (points * level + (points * (points - 1)) / 2) / 100);
-}
-
-// Najvise poena za zadati iznos (inverz kvadratne cene).
-function affordablePoints(city, amount) {
-  if (amount <= 0) return 0;
-  const base = baseCost(city);
-  const a = base / 200;
-  const b = base * (1 + (city.infrastructure - 0.5) / 100);
-  return Math.max(0, (-b + Math.sqrt(b * b + 4 * a * amount)) / (2 * a));
-}
 
 function createPlan(cities, directive, available) {
   const plan = {
@@ -62,14 +45,10 @@ function createPlan(cities, directive, available) {
   return plan;
 }
 
-// Iznad granice mandata se ne cuva: nivo sam opada 2% po potezu dok ne stigne do nje (REQ-SW-759).
 function runKeepLevel(plan, goal, directive) {
-  const ceiling = resolveInfrastructureCeiling(directive);
-  const above = plan.cities.filter((city) => city.infrastructure >= ceiling + 1).length;
-  if (above > 0) plan.skip(goal.key, `Gradovi iznad racionalne granice ${ceiling} (${above}): infrastruktura se pušta da opadne.`);
   [...plan.cities].sort(priorityFirst(directive, (l, r) => r.population - l.population)).forEach((city) => {
     if (plan.remaining <= 0) return;
-    plan.invest(city, resolveKeepPoints(city.infrastructure, ceiling), goal.key, `Infrastruktura ne pada sa ${city.infrastructure.toFixed(1)}`);
+    plan.invest(city, resolveKeepPoints(city.infrastructure), goal.key, `Infrastruktura ne pada sa ${city.infrastructure.toFixed(1)}`);
   });
 }
 
@@ -125,24 +104,20 @@ const GOAL_RUNNERS = Object.freeze({ keep_level: runKeepLevel, raise_low: runRai
 function planInfrastructureMinister({ cities = [], pot = 0, nation = null, directive }) {
   const available = resolveMinisterBudget(directive, pot);
   const plan = createPlan(cities, directive, available);
-  const ceiling = resolveInfrastructureCeiling(directive);
-  // Svi gradovi na granici: ministar samo cuva nivo i ne trazi priliv preko zelje.
-  const saturated = plan.cities.length > 0 && plan.cities.every((city) => isAtInfrastructureCeiling(city.infrastructure, ceiling));
   const nationStages = createNationStages(plan, nation, cities, directive, available);
   nationStages.first();
   directive.goals.filter((goal) => goal.enabled && GOAL_RUNNERS[goal.key]).forEach((goal) => {
     if (plan.remaining > 0) GOAL_RUNNERS[goal.key](plan, goal, directive);
   });
   nationStages.rest();
-  // Ulaganje viska (REQ-SW-506): infrastruktura po najvise rodjenih po evru, najvise do granice mandata (REQ-SW-759).
-  runSurplusStage(plan, pot, directive, (stage) => runBirths(stage, { key: SURPLUS_GOAL, threshold: ceiling }));
+  // Ulaganje viska (REQ-SW-506): infrastruktura po najvise rodjenih po evru, bez najviseg nivoa (REQ-SW-759).
+  runSurplusStage(plan, pot, directive, (stage) => runBirths(stage, { key: SURPLUS_GOAL, threshold: Infinity }));
   const spent = available - plan.remaining;
   return {
     pot,
     available,
     spent,
     remaining: plan.remaining,
-    saturated,
     eligibleCityCount: plan.cities.length,
     excludedCityCount: cities.length - plan.cities.length,
     actions: labelPlanEntries(plan.actions, INFRASTRUCTURE_DIRECTIVE_POLICY.findGoal),

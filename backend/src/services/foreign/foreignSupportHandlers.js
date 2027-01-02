@@ -12,6 +12,8 @@ import { eur } from '../defense/defensePlanService.js';
 import { attempt } from '../general/generalReport.js';
 import { createPendingDecision } from '../government/pendingDecisionService.js';
 import { loadFinanceState } from '../finance/financeContext.js';
+import { planApprovedAid } from './approvedAidService.js';
+import { loadBudgetDecision, markAidPaid } from '../../repositories/premier/budgetDecisionRepository.js';
 import { createSimulationStateBudgetTransferRecord } from '../simulationStateBudgetTransferService.js';
 import { declareIndependence } from '../confederation/independenceService.js';
 import { planOpportuneSecession } from '../confederation/secessionOpportunityService.js';
@@ -29,6 +31,8 @@ import { planRightsDemand, sendAiRightsDemand } from '../confederation/aiRightsD
 async function planGrants(world, params) {
   const finance = await loadFinanceState(world.simulationId, world.stateId);
   if (!finance) return { actions: [], skipped: ['Država nema podijeljen budžet.'], notes: [] };
+  const decision = await loadBudgetDecision(world.stateId);
+  if (decision) return planApprovedAid(world, finance, decision);
   const surplus = resolveSurplus(finance.foreignBalance, finance.foreignMandatory, params.keepTurns);
   const amount = roundDown(Math.min(surplus, Math.max(0, finance.foreignBalance) * params.maxPercent / 100));
   if (amount <= 0) return { actions: [], skipped: [], notes: [`Spoljna kasa nema višak iznad obaveza za ${params.keepTurns} poteza.`] };
@@ -52,9 +56,12 @@ async function planGrants(world, params) {
 
 async function executeGrants({ simulationId, world, plan, report }) {
   for (const action of plan.actions) {
-    await attempt(report, action.reason, () => createSimulationStateBudgetTransferRecord(simulationId, {
-      mode: 'grant', amount: action.amount, fromStateId: world.stateId, toStateId: action.target.stateId
-    }));
+    await attempt(report, action.reason, async () => {
+      await createSimulationStateBudgetTransferRecord(simulationId, {
+        mode: 'grant', amount: action.amount, fromStateId: world.stateId, toStateId: action.target.stateId
+      });
+      if (action.cycleId) await markAidPaid(action.cycleId, action.target.stateId);
+    });
   }
 }
 

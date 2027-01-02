@@ -1,4 +1,5 @@
 import { FOREIGN_AUTONOMY_ORDER, resolveForeignAutonomy } from './foreignAutonomyPolicy.js';
+import { resolveStanceShift } from './memberStanceDriftPolicy.js';
 import { expandsRights } from './rightsExpansionPolicy.js';
 import { UNIVERSITY_CONTROL_ORDER, resolveUniversityControl } from './universityControlPolicy.js';
 import { WEAPON_LIMIT_CATEGORIES, effectiveWeaponLimits } from './weaponLimitPolicy.js';
@@ -11,8 +12,6 @@ const CONCESSION_POINTS = Object.freeze({
 });
 // Prihvacen zahtjev i ustupak po politici KF popravljaju odnos bar ovoliko (REQ-SW-745).
 const MIN_DEMANDED_GAIN = 3;
-// Prava mijenjaju i stav clanice, po poenu prava; doprinos ima svoj pomak stava (REQ-SW-669).
-const RIGHTS_STANCE_PER_POINT = Object.freeze({ powerBias: 0.3, independenceDesire: -0.2 });
 
 const round = (value) => Math.round(value * 100) / 100 || 0;
 // Limit bez granice vrijedi punu vrijednost, a svaki sljedeci komad sve manje.
@@ -45,13 +44,10 @@ function resolveConcession(before, after, { balance = 0, isDemanded = false } = 
   return { gain, balance: next, relationDelta: isDemanded && isConcession ? Math.max(MIN_DEMANDED_GAIN, change) : change, isConcession };
 }
 
-// Isti put uvijek daje isti zbir, pa ukljucivanje i iskljucivanje prava ne moze da skuplja pomak stava.
+// Prava mijenjaju i stav clanice, po poenu prava; doprinos ima svoj pomak stava (REQ-SW-1531). Isti put uvijek daje isti
+// zbir, pa ukljucivanje i iskljucivanje prava ne moze da skuplja pomak stava.
 function rightsStanceDelta(before, after) {
-  const from = rightsScore(before);
-  const to = rightsScore(after);
-  const delta = (perPoint) => Math.round(to * perPoint) - Math.round(from * perPoint) || 0;
-  const result = { powerBias: delta(RIGHTS_STANCE_PER_POINT.powerBias), independenceDesire: delta(RIGHTS_STANCE_PER_POINT.independenceDesire) };
-  return result.powerBias || result.independenceDesire ? result : null;
+  return resolveStanceShift(rightsScore(before), rightsScore(after));
 }
 
 export { CONCESSION_POINTS, MIN_DEMANDED_GAIN, resolveConcession, rightsScore, rightsStanceDelta };

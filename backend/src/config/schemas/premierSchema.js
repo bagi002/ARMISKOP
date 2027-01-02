@@ -32,6 +32,22 @@ async function ensurePremierSchema(run, all) {
     );
   `);
   await run('CREATE INDEX IF NOT EXISTS idx_budget_cycles_state ON simulation_budget_cycles(state_id, turn_number);');
+  // Obećano i ostvareno po ministru (REQ-SW-1527).
+  await run(`
+    CREATE TABLE IF NOT EXISTS simulation_offer_outcomes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      simulation_id INTEGER NOT NULL,
+      state_id INTEGER NOT NULL,
+      budget_key TEXT NOT NULL,
+      engineer_id INTEGER NOT NULL DEFAULT 0,
+      turn_number INTEGER NOT NULL,
+      promised REAL NOT NULL,
+      achieved REAL NOT NULL,
+      FOREIGN KEY (simulation_id) REFERENCES simulations(id) ON DELETE CASCADE,
+      FOREIGN KEY (state_id) REFERENCES simulation_states(id) ON DELETE CASCADE
+    );
+  `);
+  await run('CREATE INDEX IF NOT EXISTS idx_offer_outcomes_state ON simulation_offer_outcomes(state_id, budget_key);');
 }
 
 export { ensurePremierSchema };

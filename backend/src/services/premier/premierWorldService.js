@@ -1,4 +1,5 @@
 import { all } from '../../config/database.js';
+import { createNeighborLookup } from '../../../../shared/diplomacy/index.js';
 import { collectOwnerNeighbors } from '../../../../shared/map/index.js';
 import { createMapDomain } from '../../models/simulationMapModel.js';
 import { cachedInPhase } from '../../repositories/cache/phaseCache.js';
@@ -61,10 +62,12 @@ async function loadPremierWorld(simulationId, stateId) {
   const treaties = await listActiveTreaties(simulationId);
   const capital = await findCapital(simulationId, world.stateId);
   const premier = (await listStateGovernmentPosts(world.stateId)).find((entry) => entry.post === 'premier');
-  const occupied = world.cities.filter((city) => city.officialStateId === world.stateId && city.holderStateId !== null && !world.ownStates.has(city.holderStateId));
+  const occupied = world.cities.filter((city) => world.ownStates.has(city.officialStateId) && city.holderStateId !== null && !world.ownStates.has(city.holderStateId));
   return {
     ...world,
-    neighborsOf: (id) => new Set([...(neighbors.get(Number(id)) ?? [])].map(Number)),
+    // Susjed je konfederacija, ne njena članica (REQ-SW-1520); bordersWith je stvarna granica na karti.
+    neighborsOf: createNeighborLookup(neighbors, world.confederationOf),
+    bordersWith: (id) => [...world.ownStates].some((ownId) => neighbors.get(Number(ownId))?.has(Number(id))),
     relationOf: relationLookup(await listRelationRows(simulationId)),
     treaties,
     allies: new Set(treaties.filter((treaty) => treaty.kind === 'alliance' && (treaty.stateAId === world.stateId || treaty.stateBId === world.stateId))

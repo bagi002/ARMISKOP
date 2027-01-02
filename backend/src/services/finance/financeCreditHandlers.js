@@ -3,6 +3,7 @@ import {
   resolveBorrowAmount, resolveCreditInterest, resolveShortfall, resolveSurplus, roundDown
 } from '../../../../shared/government/index.js';
 import { findProposedImfLoanId, listUnMemberIds } from '../../repositories/cabinet/cabinetLookupRepository.js';
+import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
 import { listDecisionsByKindSince, listOpenDecisionsByKind } from '../../repositories/government/pendingDecisionRepository.js';
 import { listRegularStateIds } from '../../repositories/premier/premierWarRepository.js';
 import { loadStateTurnIncomes } from '../../repositories/simulationStateIncomeRepository.js';
@@ -11,6 +12,7 @@ import { eur } from '../defense/defensePlanService.js';
 import { attempt } from '../general/generalReport.js';
 import { createPendingDecision } from '../government/pendingDecisionService.js';
 import { createUnImfLoanRecord } from '../simulationUnService.js';
+import { loadCapitalNeed } from './capitalNeedService.js';
 import { loadFinanceState } from './financeContext.js';
 import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
 
@@ -43,8 +45,11 @@ async function planBorrow(world, params) {
   const turnIncomes = await loadStateTurnIncomes(world.simulationId);
   const finance = await loadFinanceState(world.simulationId, world.stateId, turnIncomes);
   if (!finance) return { actions: [], skipped: ['Država nema podijeljen budžet.'], notes: [] };
-  const shortfall = resolveShortfall(finance, params.coverTurns);
+  // Kredit pokriva manjak za obaveze, a bez manjka ulaganje koje vrijedi više od kredita (REQ-SW-1529).
+  const missing = resolveShortfall(finance, params.coverTurns);
+  const shortfall = missing > 0 ? missing : await loadCapitalNeed(world.stateId);
   if (shortfall <= 0) return { actions: [], skipped: [], notes: [`Kase pokrivaju obaveze za ${params.coverTurns} poteza.`] };
+  const purpose = missing > 0 ? `Manjak kasa za ${params.coverTurns} poteza` : 'Isplativa ulaganja koja čekaju novac';
   if (openFor(await listOpenDecisionsByKind(world.simulationId, 'credit_request'), 'borrowerId', world.stateId)) {
     return { actions: [], skipped: ['Zahtjev za kredit već čeka odgovor.'], notes: [] };
   }
@@ -54,9 +59,11 @@ async function planBorrow(world, params) {
   if (lender) {
     return {
       actions: [{ type: 'request', lender, amount, reason: `Zahtjev za kredit ${eur(amount)} državi ${lender.name} (odnos ${Math.round(lender.relation)}, kamata ${lender.interestPercent}%, ${params.installmentCount} rata)` }],
-      skipped: [], notes: [`Manjak kasa za ${params.coverTurns} poteza: ${eur(shortfall)}.`]
+      skipped: [], notes: [`${purpose}: ${eur(shortfall)}.`]
     };
   }
+  // MMF daje samo za manjak obaveza, ne za ulaganja.
+  if (missing <= 0) return { actions: [], skipped: [], notes: [`${purpose} (${eur(shortfall)}), ali nijedna država ne može dati kredit.`] };
   if (!params.useImf) return { actions: [], skipped: ['Nijedna država ne može dati kredit, a MMF nije uključen.'], notes: [] };
   if (await findProposedImfLoanId(world.simulationId, world.stateId)) return { actions: [], skipped: ['MMF predlog već čeka rezoluciju.'], notes: [] };
   // MMF kredit traze i dobijaju samo clanice UN (REQ-SW-719).
@@ -94,6 +101,14 @@ async function executeBorrow({ simulationId, world, plan, params, report, turnNu
   }
 }
 
+// Koliko država može uzeti za ulaganja, a da joj rate ne pritisnu budžet.
+async function resolveInvestmentLoan(finance, stateId) {
+  const capital = await loadCapitalNeed(stateId);
+  if (capital <= 0) return 0;
+  const { params } = await loadMandateOptionState(stateId, 'finance.borrow', 'finance');
+  return resolveBorrowAmount({ shortfall: capital, expectedIncome: finance.expectedIncome, debtService: finance.debtService }, params);
+}
+
 async function planLend(world, params, turnNumber) {
   const turnIncomes = await loadStateTurnIncomes(world.simulationId);
   const finance = await loadFinanceState(world.simulationId, world.stateId, turnIncomes);
@@ -109,10 +124,10 @@ async function planLend(world, params, turnNumber) {
     const relation = world.relationOf(world.stateId, id);
     if (relation < params.minRelation) continue;
     const other = await loadFinanceState(world.simulationId, id, turnIncomes);
-    const need = other ? resolveShortfall(other, NEED_TURNS) : 0;
+    const need = other ? resolveShortfall(other, NEED_TURNS) || await resolveInvestmentLoan(other, id) : 0;
     if (need > 0) needy.push({ id, name: world.stateNames.get(id) ?? `Država ${id}`, relation, need });
   }
-  if (!needy.length) return { actions: [], skipped: [], notes: [`Nijedna država sa odnosom bar ${params.minRelation} nema manjak kasa.`] };
+  if (!needy.length) return { actions: [], skipped: [], notes: [`Nijedna država sa odnosom bar ${params.minRelation} ne traži novac.`] };
   // Jedna ponuda po primaocu (REQ-SW-674): zajmodavci idu redom, pa vide ponude koje su vec poslate u ovom potezu.
   const turn = Number(turnNumber ?? world.turnNumber) || 0;
   const goalBias = await loadStateGoalBias(world.simulationId, world.stateId);

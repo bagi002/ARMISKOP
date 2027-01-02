@@ -59,7 +59,7 @@ async function loadKinWarState(world, state) {
     tensionParts: entry.tension.parts,
     superiority: entry.superiority,
     targetRelation: world.relationOf(movementId, entry.targetId),
-    hasBorder: neighbors.has(entry.targetId),
+    hasBorder: neighbors.has(entry.targetId) || premierWorld.bordersWith(entry.targetId),
     ownPoints: world.pointsOf(movementId),
     sponsorAtWar: sponsorEnemies.has(entry.targetId)
   }]));

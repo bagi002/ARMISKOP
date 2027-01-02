@@ -10,11 +10,10 @@ process.env.ARMISKOP_DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), '
 const { initializeDatabase, run } = await import('../../src/config/database.js');
 const { createSimulationFromTemplate } = await import('../../src/services/maps/templateCreationService.js');
 const { saveMandateOptionRow } = await import('../../src/repositories/government/mandateRepository.js');
-const { ministryDesire } = await import('../../src/services/premier/budgetProposalService.js');
 const { withFirstUniversityReserve } = await import('../../src/services/premier/firstUniversityReserveService.js');
 const { BUDGET_KEYS } = await import('../../../shared/economy/index.js');
 const {
-  EDUCATION_DIRECTIVE_POLICY, planStateBudget, resolveFirstUniversityPriority, resolveFirstUniversityReserve
+  EDUCATION_DIRECTIVE_POLICY, EMPTY_OFFER, buildOffer, planValueBudget, resolveFirstUniversityPriority, resolveFirstUniversityReserve
 } = await import('../../../shared/government/index.js');
 
 await initializeDatabase();
@@ -27,36 +26,33 @@ const directive = (extra = {}) => EDUCATION_DIRECTIVE_POLICY.normalize({
 });
 const reserveAt = (spare, mandate = directive(), cities = [town()]) => resolveFirstUniversityReserve({ cities, directive: mandate, spare });
 
-function budget({ balance = 39_675, foreign = 0, military = {}, income = 141_000 } = {}) {
+function budget({ balance = 39_675, foreign = 0, military = 0, income = 141_000 } = {}) {
   const priority = resolveFirstUniversityPriority({ cities: [town()], directive: directive(), spare: balance });
-  return planStateBudget({
-    cycleTurns: 4, expectedIncome: income / 4, profile: 'economic', shares: { ...zero, industry: 100 },
-    mandatoryNext: { ...zero, foreign: (income / 4) * (foreign / 100) }, balances: { ...zero, education: balance },
-    proposals: {
-      foreign: { desired: 0 }, military: { desired: 0, ...military },
-      education: { desired: priority?.need ?? 0, priority }, industry: { desired: 400_000, invests: true }
-    }
+  const offers = Object.fromEntries(BUDGET_KEYS.map((key) => [key, EMPTY_OFFER]));
+  offers.industry = buildOffer([{ cost: 400_000, value: 800_000, what: 'fabrike' }]);
+  if (military > 0) offers.military = buildOffer([{ cost: military, value: military * 10, what: 'rat' }]);
+  return planValueBudget({
+    cycleTurns: 4, expectedIncome: income / 4, profile: 'economic', shares: { ...zero, industry: 100 }, first: true, offers,
+    mandatoryNext: { ...zero, foreign: (income / 4) * (foreign / 100) }, balances: { ...zero, education: balance }, priorities: { education: priority }
   });
 }
 
-test('rezerva usred stednje nije visak koji pokriva zelju', () => {
+test('rezerva usred stednje ostaje namjenska i dobija novu uplatu', () => {
   const plan = budget();
-  const education = plan.lines.find((line) => line.key === 'education');
-  assert.equal(education.fromBalance, 0);
-  assert.equal(education.desired, 160_325);
+  assert.ok(plan.amounts.education >= 39_675 + 141_000 / 2 - 1, `obrazovanje ${plan.amounts.education}`);
   assert.ok(plan.shares.education >= 50, `obrazovanje ${plan.shares.education}%`);
-  assert.ok(!plan.notes.some((note) => note.startsWith('Želju već pokriva')));
   assert.ok(plan.notes.some((note) => note.includes('rezervisano 39.675 EUR od 200.000 EUR') && note.includes('fali još 160.325 EUR')));
 });
 
 test('u ratu obrazovanje zadrzava prednost, a vojska dobija ostatak', () => {
-  const { shares } = budget({ military: { desired: 900_000, invests: true } });
+  const { shares } = budget({ military: 900_000 });
   assert.ok(shares.education >= 50 && shares.military > 0, JSON.stringify(shares));
 });
 
 test('bez raspolozivog priliva rezerva se prenosi uz razlog', () => {
   assert.ok(budget({ foreign: 100 }).notes.some((note) => note.includes('bez nove uplate, priliv ide na obaveze; rezerva se prenosi')));
-  assert.ok(budget({ income: 0 }).notes.some((note) => note.includes('bez nove uplate, nema priliva')));
+  assert.ok(budget({ income: 0 }).notes.some((note) => note.includes('bez nove uplate')));
+  assert.deepEqual(budget({ income: 0 }).transfers, [], 'usteda se ne prenosi');
 });
 
 test('cilj prati mandat; mandat koji ne moze graditi daje razlog, a univerzitet gasi rezervu', () => {
@@ -66,23 +62,6 @@ test('cilj prati mandat; mandat koji ne moze graditi daje razlog, a univerzitet 
   assert.match(reserveAt(10, directive({ budgetSharePercent: 0 })).blockedReason, /ne dozvoljava trošenje/);
   assert.match(reserveAt(10, { ...directive(), enabled: false }).blockedReason, /nema mandat/);
   assert.equal(reserveAt(10, directive(), [town([{ id: 1, name: 'U', level: 1, xp: 0 }])]), null);
-});
-
-test('zelja ministra je ono sto fali i kad kasa predje priliv ciklusa', async () => {
-  const { lastID: simulationId } = await run(
-    "INSERT INTO simulations (name, start_year, current_year, current_month, turn_number, mode) VALUES ('U', 1967, 1967, 1, 4, 'single');"
-  );
-  const { lastID: stateId } = await run(
-    "INSERT INTO simulation_states (simulation_id, name, color, starting_budget, territories) VALUES (?, 'SR BiH', '#112233', 0, 10);", [simulationId]
-  );
-  await saveMandateOptionRow({ simulationId, stateId, post: 'education', optionKey: 'education.invest', enabled: true, params: directive(), turnNumber: 4 });
-  const context = {
-    presentedCities: [{ ...town(), stateId, factories: [] }],
-    confederationMembers: new Map(), bonusMap: new Map(), compositions: new Map(), nationalityByState: new Map(), universities: []
-  };
-  const desire = await ministryDesire('education', context, stateId, 35_000, 1_400, 120_000, 0, 4, 60_000);
-  assert.equal(desire.desired, 80_000);
-  assert.ok(!desire.reasons.some((reason) => reason.includes('već pokriva')));
 });
 
 test('prikaz budzeta: rezervisano, fali i razlog; nestaje sa prvim univerzitetom', async () => {

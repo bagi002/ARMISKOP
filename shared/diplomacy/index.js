@@ -9,3 +9,4 @@ export * from './offerAnswerPolicy.js';
 export * from './diplomacyRestrictionPolicy.js';
 export * from './alliedDeploymentPolicy.js';
 export * from './threatPolicy.js';
+export * from './neighborPowers.js';

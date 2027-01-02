@@ -6,6 +6,8 @@ import { getSimulationUnSnapshot } from '../../repositories/simulationUnReadRepo
 import { listActiveWarSides } from '../../repositories/premier/premierWarRepository.js';
 import { eur } from '../defense/defensePlanService.js';
 import { attempt } from '../general/generalReport.js';
+import { loadBudgetDecision } from '../../repositories/premier/budgetDecisionRepository.js';
+import { resolveFreeForeign } from '../finance/capitalNeedService.js';
 import { loadFinanceState } from '../finance/financeContext.js';
 import {
   createUnBudgetTransferRecord, createUnMembershipRequestRecord, createUnResolutionRecord, endUnMembershipRecord, voteUnMembershipRequestRecord,
@@ -95,7 +97,8 @@ async function planUnPolicy(world, params) {
   if (proposal) actions.push(proposal);
   if (params.contributionPercent > 0) {
     const finance = await loadFinanceState(world.simulationId, world.stateId);
-    const amount = finance ? roundDown(resolveSurplus(finance.foreignBalance, finance.foreignMandatory, params.contributionKeepTurns) * params.contributionPercent / 100) : 0;
+    const free = finance ? resolveFreeForeign(finance, await loadBudgetDecision(world.stateId)) : 0;
+    const amount = finance ? roundDown(resolveSurplus(free, finance.foreignMandatory, params.contributionKeepTurns) * params.contributionPercent / 100) : 0;
     if (amount > 0) actions.push({ type: 'contribution', amount, reason: `Dobrovoljna uplata UN ${eur(amount)}` });
     else notes.push(`Spoljna kasa nema višak iznad obaveza za ${params.contributionKeepTurns} poteza za uplatu UN.`);
   }

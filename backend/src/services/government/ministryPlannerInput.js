@@ -59,16 +59,28 @@ const presentFactory = (factory, bonuses) => ({
 
 const presentUniversity = (university) => ({ id: university.id, name: university.name, xp: university.xp, level: university.level });
 
+// Ono sto ministri u potezu mijenjaju: fabrike, infrastruktura i univerziteti gradova.
+async function loadInvestedAssets(simulationId, ministry) {
+  return {
+    presentedCities: await listPresentedCities(simulationId),
+    universities: ministry === 'education' ? await listSimulationUniversities(simulationId) : []
+  };
+}
+
 async function loadMinistryContext(simulationId, ministry) {
   return {
     simulationId,
-    presentedCities: await listPresentedCities(simulationId),
+    ...(await loadInvestedAssets(simulationId, ministry)),
     compositions: await loadCityCompositions(simulationId),
     nationalityByState: await loadStateNationalityMap(simulationId),
     confederationMembers: await loadConfederationMembers(simulationId),
-    bonusMap: await loadSimulationGovernmentBonuses(simulationId),
-    universities: ministry === 'education' ? await listSimulationUniversities(simulationId) : []
+    bonusMap: await loadSimulationGovernmentBonuses(simulationId)
   };
+}
+
+// Ponovo ucitava gradove koje je prethodni ministar u istom potezu vec mijenjao (REQ-SW-1519).
+async function refreshMinistryContext(context, ministry) {
+  return { ...context, ...(await loadInvestedAssets(context.simulationId, ministry)) };
 }
 
 // Ministri konfederacije ulazu u gradove svih clanica iz kasa konfederacije (REQ-SW-461).
@@ -127,5 +139,6 @@ async function buildMinistryInput(ministry, context, stateIdValue) {
 }
 
 export {
-  buildMinistryInput, loadMinistryContext, loadStateInfrastructureLevels, loadStateLaborMarket, resolveMinistryPotKey
+  buildMinistryInput, coveredCities, loadMinistryContext, loadStateInfrastructureLevels, loadStateLaborMarket,
+  refreshMinistryContext, resolveMinistryPotKey
 };

@@ -76,4 +76,14 @@ async function sendSimulationExcessToReserve(simulationId) {
   return moved;
 }
 
-export { sendExcessAfterRiflesLeft, sendGroupExcessToReserve, sendSimulationExcessToReserve };
+// Cijelo naoružanje jedinice u Rezervu (REQ-SW-1532); prelaz u rezervu važi kao i za višak.
+async function moveGroupToReserve(simulationId, armyId, groupId) {
+  const reserve = await findExcessReserve(simulationId, armyId, groupId);
+  if (!reserve) throw new Error('Vojska nema grupu Rezerva.');
+  const zone = resolveGroupZone(resolveGroupZones(await listCapacityGroupRows(simulationId, armyId)), groupId);
+  const transitSource = { zone: { ...zone, phase: null }, currentTurn: await findSimulationTurnNumber(simulationId) };
+  const stacks = await all('SELECT * FROM simulation_army_weapon_stacks WHERE group_id = ? ORDER BY id ASC;', [groupId]);
+  for (const stack of stacks) await moveQuantityToReserve(simulationId, stack, reserve, Number(stack.quantity), transitSource);
+}
+
+export { moveGroupToReserve, sendExcessAfterRiflesLeft, sendGroupExcessToReserve, sendSimulationExcessToReserve };
