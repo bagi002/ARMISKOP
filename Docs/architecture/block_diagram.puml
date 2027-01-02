@@ -5434,4 +5434,19 @@ component "Radna mjesta tržišta\n(marketPlaces: fabrike, kompanije, centri)" a
 component "Obećanje istraživanja\n(offerOutcomeService, 12 poteza)" as Research1527
 Work1669 --> Places1184
 Value1526 --> Research1527
+' REQ-SW-1740..1749: ekrani nauke, inženjera i razvojnih kompanija (#1188)
+component "Svijet → Inženjeri\n(registar, desna ploča, dosije)" as EngUi1740
+component "Svijet → Razvojne kompanije" as DevWorldUi1744
+component "Država → Narod\nraspored i otvaranje posla" as PeopleUi1747
+component "Univerziteti, statistika,\nizvještaj poteza" as OtherUi1746
+component "Čitanja (services/education,\ndevelopmentCompany, statistika)" as Read1744
+database "inženjeri, centri, kompanije,\ntehnologija, knjige po potezu" as Db1744
+EngUi1740 --> Read1744
+DevWorldUi1744 --> Read1744
+PeopleUi1747 --> Read1744
+OtherUi1746 --> Read1744
+Read1744 --> Db1744
+' REQ-SW-1750: nauka na ekranu Vlada (#1188)
+component "Prozor premijera i ministra prosvjete\n(ScienceBrief)" as ScienceBrief1750
+ScienceBrief1750 --> ScienceSvc1619
 @enduml

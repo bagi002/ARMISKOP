@@ -1,4 +1,4 @@
-import { formatEur } from './cityEconomyUi';
+import { formatEur } from './cityEconomyUi.js';
 
 // Tekstovi tehnologije i naučnih centara (REQ-SW-1624).
 // Jedna decimala: učinci po nivou su i 3,5 %.

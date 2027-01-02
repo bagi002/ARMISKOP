@@ -35,6 +35,7 @@ const SCREENS = [
   ['/factories', 'factories', (id) => [records.factories(id)]],
   ['/universities', 'universities', (id) => [records.universities(id)]],
   ['/engineers', 'engineers', (id) => [records.engineers(id)]],
+  ['/development-companies', 'development-companies', (id) => [records.developmentCompanies(id)]],
   ['/companies', 'companies', (id) => [records.industry(id)]],
   [`/companies/${ID}(?:/.*)?`, 'companies', (id, companyId) => [records.industry(id), records.company(id, companyId)]],
   ['/statistics', 'statistics', (id) => [records.statistics(id)]],

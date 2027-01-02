@@ -1,7 +1,8 @@
 import { skillMeta } from '../../utils/educationUi';
 import { EngineerAvatar, SkillChip } from './EducationBadges';
-import { CareerMeter, EngineerLevelCell, EngineerStateCell, EngineerWorkplace } from './EngineerCells';
-import EngineerPerkChip from '../government/EngineerPerkChip';
+import {
+  CareerMeter, EngineerLevelCell, EngineerPerkCell, EngineerProfessionCell, EngineerStateCell, EngineerWorkplace
+} from './EngineerCells';
 
 function EngineerCardsGrid({ simulationId, engineers, selectedId, onSelect }) {
   return (
@@ -32,7 +33,8 @@ function EngineerCardsGrid({ simulationId, engineers, selectedId, onSelect }) {
                 </span>
               </span>
               <EngineerLevelCell engineer={engineer} />
-              <EngineerPerkChip engineer={engineer} />
+              <EngineerProfessionCell engineer={engineer} />
+              <EngineerPerkCell engineer={engineer} />
               <EngineerStateCell engineer={engineer} />
               <EngineerWorkplace simulationId={simulationId} engineer={engineer} />
               <CareerMeter remainingTurns={engineer.remainingTurns} />

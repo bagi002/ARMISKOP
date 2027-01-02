@@ -1,4 +1,5 @@
 import { buildCityUniversity, investCityUniversity, updateCityUniversity } from '../services/education/universityActionService.js';
+import { getSimulationDevelopmentCompaniesRecord } from '../services/developmentCompany/developmentWorldService.js';
 import { getSimulationEngineerRecord, getSimulationEngineersRecord } from '../services/education/engineerReadService.js';
 import { getStateUniversityFocus, saveStateUniversityFocus } from '../services/education/universityFocusService.js';
 import { getSimulationUniversitiesRecord } from '../services/education/universityWorldService.js';
@@ -28,7 +29,8 @@ const updateUniversity = respond(
 const getEngineers = respond(({ simulationId }) => getSimulationEngineersRecord(simulationId));
 const getEngineer = respond(({ simulationId, engineerId }) => getSimulationEngineerRecord(simulationId, engineerId));
 const getUniversities = respond(({ simulationId }) => getSimulationUniversitiesRecord(simulationId));
+const getDevelopmentCompanies = respond(({ simulationId }) => getSimulationDevelopmentCompaniesRecord(simulationId));
 const getUniversityFocus = respond(({ simulationId, stateId }) => getStateUniversityFocus(simulationId, stateId));
 const saveUniversityFocus = respond(({ simulationId, stateId }, body) => saveStateUniversityFocus(simulationId, stateId, body));
 
-export { createCityUniversity, getEngineer, getEngineers, getUniversities, getUniversityFocus, investInUniversity, saveUniversityFocus, updateUniversity };
+export { createCityUniversity, getDevelopmentCompanies, getEngineer, getEngineers, getUniversities, getUniversityFocus, investInUniversity, saveUniversityFocus, updateUniversity };

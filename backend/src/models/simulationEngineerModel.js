@@ -115,8 +115,11 @@ function presentEngineer(engineer, context) {
   const diplomat = context.diplomatByEngineerId?.get(engineer.id) ?? null;
   const governmentStateId = governmentPost ? context.governmentStateByEngineerId?.get(engineer.id) ?? engineer.workStateId : null;
   const status = governmentPost ? 'government' : diplomat ? 'diplomat' : factory || center ? 'employed' : 'unemployed';
+  // Vrsta mjesta na kojem inženjer sada radi (REQ-SW-1740); factoryName je ime fabrike ili razvojne kompanije.
+  const workplaceKind = status !== 'employed' ? status : center ? 'science' : engineer.factoryId === null ? 'development' : 'factory';
   return {
     ...engineer,
+    workplaceKind,
     ...presentEngineerPerk(engineer),
     perkDossier: describeEngineerPerks(engineer, status, context.turnNumber),
     professionLabel: professionLabel(engineer.profession),

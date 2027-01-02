@@ -1,5 +1,6 @@
 import {
   resolveExpectedGraduates,
+  resolveProfessionShares,
   resolveSkillShares,
   resolveUniversityProgress,
   resolveUniversityUpkeep
@@ -12,6 +13,8 @@ import { listStateLabels } from '../../repositories/simulationEducationStatsRepo
 import { findSimulationMap } from '../../repositories/simulationMapRepository.js';
 import { listSimulationUniversities } from '../../repositories/simulationUniversityRepository.js';
 import { loadEconomySimulation } from '../simulationEconomyService.js';
+import { loadScienceContext } from '../science/scienceContext.js';
+import { findTechnologyBranch } from '../../../../shared/science/index.js';
 
 async function countActiveGraduates(simulationId) {
   const rows = await all(
@@ -19,6 +22,15 @@ async function countActiveGraduates(simulationId) {
     [simulationId]
   );
   return new Map(rows.map((row) => [Number(row.university_id), Number(row.total)]));
+}
+
+// Centar uz univerzitet: grana, nivo i popunjena mjesta (REQ-SW-1749).
+async function loadCentersByUniversity(simulationId) {
+  const { centers } = await loadScienceContext(simulationId);
+  return new Map(centers.map((center) => [center.universityId, {
+    id: center.id, level: center.level, branch: center.branch, branchLabel: findTechnologyBranch(center.branch)?.label ?? center.branch,
+    researchers: center.researchers.length, places: center.places
+  }]));
 }
 
 function summarize(universities) {
@@ -40,6 +52,7 @@ async function getSimulationUniversitiesRecord(simulationIdValue) {
   const cityById = new Map((await listSimulationCities(simulation.id)).map((city) => [city.id, city]));
   const stateById = new Map((await listStateLabels(simulation.id)).map((state) => [state.id, state]));
   const graduates = await countActiveGraduates(simulation.id);
+  const centers = await loadCentersByUniversity(simulation.id);
   const universities = (await listSimulationUniversities(simulation.id)).map((university) => {
     const city = cityById.get(university.cityId);
     const progress = resolveUniversityProgress(university.xp);
@@ -50,6 +63,8 @@ async function getSimulationUniversitiesRecord(simulationIdValue) {
       name: university.name,
       profile: university.profile,
       skillShares: resolveSkillShares(university.skillWeights),
+      professionShares: resolveProfessionShares(university.professionWeights),
+      center: centers.get(university.id) ?? null,
       builtTurn: university.builtTurn,
       cityId: university.cityId,
       cityName: university.cityName,

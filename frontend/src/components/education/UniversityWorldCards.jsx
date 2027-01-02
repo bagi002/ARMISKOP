@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { formatEur } from '../../utils/cityEconomyUi';
-import { describeGraduateRate, profileIcon, profileLabel } from '../../utils/educationUi';
+import { describeCenter, describeGraduateRate, describeProfessionFocus, profileIcon, profileLabel } from '../../utils/educationUi';
 import useUniversityLinks from '../../hooks/useUniversityLinks';
 import { Chip, FillBar } from '../ui';
 
@@ -37,6 +37,8 @@ function UniversityWorldCard({ university, to, isSelected, onSelect }) {
       <dl className="university-card-facts">
         <div><dt>Diplomci po potezu</dt><dd>{university.isClosed ? '—' : describeGraduateRate(university.expectedGraduates)}</dd></div>
         <div><dt>Aktivni diplomci</dt><dd>{university.activeGraduates}</dd></div>
+        <div><dt>Struke</dt><dd>{describeProfessionFocus(university.professionShares)}</dd></div>
+        <div><dt>Naučni centar</dt><dd>{describeCenter(university.center)}</dd></div>
         <div><dt>Održavanje po potezu</dt><dd>{university.isClosed ? '—' : `−${formatEur(university.upkeep)}`}</dd></div>
       </dl>
     </Tag>

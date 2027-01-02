@@ -2,7 +2,10 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import useEngineerDirectoryLinks from '../../hooks/useEngineerDirectoryLinks';
 import OwnedLink from '../multiplayer/OwnedLink';
+import { formatEur } from '../../utils/cityEconomyUi';
+import { formatRoundedNumber } from '../../utils/displayNumber';
 import { formatSkillEffect, skillMeta, turnsToYears } from '../../utils/educationUi';
+import { workplaceKindOf } from '../../utils/engineerPlaceUi';
 import { EngineerAvatar, SkillChip } from './EducationBadges';
 import EngineerWorkPerks from './EngineerWorkPerks';
 import { CareerMeter, EngineerLevelCell } from './EngineerCells';
@@ -42,8 +45,17 @@ function EngineerFacts({ simulationId, engineer }) {
           {engineer.status === 'employed' && !engineer.centerId
             ? <OwnedLink owned={canOpenFactory} to={factoryHref}>{engineer.factoryName} ({engineer.cityName})</OwnedLink>
             : null}
-          {engineer.centerId ? `${engineer.centerName} (${engineer.cityName})` : null}
-          {engineer.status === 'unemployed' ? 'Nezaposlen, traži posao svakog poteza' : null}
+          {engineer.centerId ? (
+            <Link to={`/simulations/${simulationId}/cities/${engineer.cityId}?tab=science&university=centar-${engineer.centerId}`}>
+              {engineer.centerName} ({engineer.cityName})
+            </Link>
+          ) : null}
+          {engineer.status === 'unemployed' ? (
+            <>
+              Nezaposlen, traži posao svakog poteza. Mjesta otvaraju fabrika, naučni centar i razvojna kompanija u{' '}
+              <Link to={`/simulations/${simulationId}/states/${engineer.workStateId}?tab=cities`}>gradovima države</Link>.
+            </>
+          ) : null}
         </dd>
       </div>
       <div>
@@ -58,24 +70,49 @@ function EngineerFacts({ simulationId, engineer }) {
   );
 }
 
-function EngineerOutlook({ engineer }) {
+const PLACE_LABELS = Object.freeze({
+  factory: 'Fabrika', science: 'Naučni centar', development: 'Razvojna kompanija', government: 'Vlada', diplomat: 'Ambasada'
+});
+const CURRENT_PLACE = Object.freeze({
+  factory: 'u sadašnjoj fabrici', science: 'u sadašnjem centru', development: 'u sadašnjoj kompaniji'
+});
+
+// Šta donosi tamo gdje radi (REQ-SW-1748).
+function describeOutput(engineer) {
+  const output = engineer.workOutput;
   const meta = skillMeta(engineer.skill);
+  const offNote = output?.isOffProfession ? 'van struke, radi 60 %' : 'u struci, puna snaga';
+  if (output?.kind === 'science') {
+    return { title: 'Doprinos centru', value: `${formatRoundedNumber(output.points)} poena istraživanja po potezu`, note: offNote, tone: 'positive' };
+  }
+  if (output?.kind === 'development') {
+    return { title: 'Doprinos kompaniji', value: `${formatEur(output.income)} prihoda po potezu`, note: offNote, tone: 'positive' };
+  }
+  if (engineer.status === 'government') return { title: 'Doprinos vladi', value: engineer.perkLabel ?? 'nema vladin perk', note: engineer.perkDescription };
+  if (engineer.status === 'diplomat') return { title: 'Doprinos ambasadi', value: 'diplomata', note: 'ne radi u privredi' };
+  return {
+    title: 'Doprinos fabrici',
+    value: engineer.contribution ? formatSkillEffect(engineer.skill, engineer.contribution) : 'nema (bez posla)',
+    note: `${meta.label}: ${meta.effect}`,
+    tone: engineer.contribution ? 'positive' : ''
+  };
+}
+
+function EngineerOutlook({ engineer }) {
+  const output = describeOutput(engineer);
   return (
     <div className="engineer-detail-outlook">
       <div>
-        <span className="ui-muted">Doprinos fabrici</span>
-        <strong className={engineer.contribution ? 'positive' : ''}>
-          {engineer.contribution ? formatSkillEffect(engineer.skill, engineer.contribution)
-            : engineer.workplaceType === 'development' ? 'radi u razvojnoj kompaniji' : 'nema (bez posla)'}
-        </strong>
-        <small className="ui-muted">{meta.label}: {meta.effect}</small>
+        <span className="ui-muted">{output.title}</span>
+        <strong className={output.tone ?? ''}>{output.value}</strong>
+        <small className="ui-muted">{output.note}</small>
       </div>
       <div>
         <span className="ui-muted">Projekcija do penzije</span>
         <strong>Nv. {engineer.projectedFinalLevel}</strong>
         <small className="ui-muted">
           {engineer.status === 'employed'
-            ? `za ${turnsToYears(engineer.remainingTurns)} na sadašnjem mjestu`
+            ? `za ${turnsToYears(engineer.remainingTurns)} ${CURRENT_PLACE[engineer.workplaceKind] ?? 'na sadašnjem mjestu'}`
             : 'bez posla ne skuplja iskustvo'}
         </small>
       </div>
@@ -100,8 +137,7 @@ function buildEngineerTiles(engineer) {
     {
       key: 'job',
       label: 'Posao',
-      value: engineer.status === 'government' ? 'Vlada' : engineer.status === 'diplomat' ? 'Ambasada' : engineer.status !== 'employed' ? 'Nezaposlen'
-        : engineer.centerId ? 'Naučni centar' : engineer.workplaceType === 'development' ? 'Razvojna kompanija' : 'Fabrika',
+      value: PLACE_LABELS[workplaceKindOf(engineer)] ?? 'Nezaposlen',
       tone: engineer.status === 'unemployed' ? 'red' : undefined
     },
     {

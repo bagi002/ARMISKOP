@@ -16,6 +16,7 @@ import {
   SimulationCitiesPage,
   SimulationCityPage,
   SimulationCompaniesPage,
+  SimulationDevelopmentCompaniesPage,
   SimulationDiplomacyPage,
   SimulationEngineersPage,
   SimulationFactoriesPage,
@@ -64,6 +65,7 @@ function App() {
           <Route path="/simulations/:simulationId/factories" element={<SimulationFactoriesPage />} />
           <Route path="/simulations/:simulationId/engineers" element={<SimulationEngineersPage />} />
           <Route path="/simulations/:simulationId/universities" element={<SimulationUniversitiesPage />} />
+          <Route path="/simulations/:simulationId/development-companies" element={<SimulationDevelopmentCompaniesPage />} />
           <Route path="/simulations/:simulationId/statistics" element={<SimulationStatisticsPage />} />
           <Route path="/simulations/:simulationId/chronicle" element={<SimulationChroniclePage />} />
           <Route path="/simulations/:simulationId/economy" element={<LegacyEconomyRedirect />} />

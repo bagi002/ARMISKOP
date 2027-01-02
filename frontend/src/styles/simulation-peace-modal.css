@@ -168,3 +168,9 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Pregled izlaska iz konfederacije preko cijele odredbe (REQ-SW-1687, #1188): „Nosi“ i „Gubi“ jedno pored drugog. */
+.peace-clause-fields > .independence-preview { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.2rem; }
+.independence-preview > :not(.independence-preview-lines) { grid-column: 1 / -1; }
+.independence-preview h4 { margin: 0.4rem 0; }
+.independence-preview ul { margin: 0; }

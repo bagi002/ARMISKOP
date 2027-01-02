@@ -1,3 +1,4 @@
+import { ENGINEER_PROFESSIONS } from '../../../shared/education/index.js';
 import { ENGINEER_SKILLS, resolveMarginalSkillEffect } from '../../../shared/education/index.js';
 
 const SKILL_ICONS = Object.freeze({ rationalization: '⚙', productivity: '▲', development: '⚒', maintenance: '⛨' });
@@ -102,7 +103,22 @@ function turnsToYears(turns) {
   return `${years.toLocaleString('sr-RS', { maximumFractionDigits: 1 })} god.`;
 }
 
+// Usmjerenje na struke: istaknute struke sa udjelom, ili „sve struke jednako“ (REQ-SW-1749).
+function describeProfessionFocus(shares, limit = 2) {
+  const entries = ENGINEER_PROFESSIONS.map((entry) => ({ ...entry, share: Number(shares?.[entry.key] ?? 0) }));
+  const values = entries.map((entry) => entry.share);
+  if (Math.max(...values) - Math.min(...values) < 0.001) return 'sve struke jednako';
+  return entries.filter((entry) => entry.share > 0).sort((left, right) => right.share - left.share).slice(0, limit)
+    .map((entry) => `${entry.label} ${Math.round(entry.share * 100)}%`).join(', ');
+}
+
+const describeCenter = (center) => (center
+  ? `${center.branchLabel} nv. ${center.level} · ${center.researchers} / ${center.places}`
+  : 'nema centra');
+
 export {
+  describeCenter,
+  describeProfessionFocus,
   PROFILE_OPTIONS,
   SKILL_COLORS,
   STATUS_LABELS,

@@ -30,7 +30,12 @@ test('svaki inženjer je na jednom mjestu, zbir je ukupan broj, a dobitak je stv
   const [other] = await all('SELECT id FROM simulation_states WHERE simulation_id = ? AND id <> ? AND is_confederation = 0 AND is_un_entity = 0 LIMIT 1;', [simulationId, severId]);
   await setStateBudget(severId, 100000000);
   const [capital] = await all('SELECT id FROM simulation_cities WHERE state_id = ? ORDER BY is_capital DESC, id;', [severId]);
-  const placementOf = async () => (await getSimulationStateRecord(simulationId, severId)).education;
+  const placementOf = async () => {
+    const { education } = await getSimulationStateRecord(simulationId, severId);
+    // Raspored po vrsti mjesta i otvorena mjesta (REQ-SW-1747) provjerava engineerOpenings1747.test.js.
+    const { byKind, openSeats, freeByProfession, ...placement } = education.placement;
+    return { ...education, placement, full: education.placement };
+  };
   const minister = await addEngineer(simulationId, severId, severId);
   const free = await addEngineer(simulationId, severId, severId);
   await addEngineer(simulationId, severId, Number(other.id));
@@ -40,13 +45,13 @@ test('svaki inženjer je na jednom mjestu, zbir je ukupan broj, a dobitak je stv
   assert.deepEqual(without, { ...EMPTY, government: 1, unemployed: 1 }, 'bez fabrike nema dobitka, a inženjer u inostranstvu se ne broji');
 
   await cityActions.buildCityFactory(simulationId, capital.id, { name: 'Kombinat' });
-  const { placement, engineerCount } = await placementOf();
+  const { placement, full, engineerCount } = await placementOf();
   assert.equal(placement.offer.count, 1);
   assert.ok(placement.offer.incomeGain > 0);
   assert.equal(placement.government + placement.employed + placement.diplomat + placement.unemployed, engineerCount);
 
   const { engineers } = await getSimulationEngineersRecord(simulationId);
-  for (const part of buildPlacement({ simulationId, stateId: severId, placement }).parts) {
+  for (const part of buildPlacement({ simulationId, stateId: severId, placement: full }).parts) {
     const filters = readEngineerFilters(new URL(part.href, 'http://x').searchParams);
     assert.equal(filterEngineers(engineers, { ...filters, stateIds: new Set([String(severId)]) }).length, part.count, part.label);
   }

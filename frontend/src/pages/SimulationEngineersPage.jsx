@@ -8,6 +8,7 @@ import EngineerCardsGrid from '../components/education/EngineerCardsGrid';
 import EngineerDetailPanel from '../components/education/EngineerDetailPanel';
 import EngineerFiltersBar from '../components/education/EngineerFiltersBar';
 import EngineersOverview from '../components/education/EngineersOverview';
+import EngineersSidePanel from '../components/education/EngineersSidePanel';
 import EngineersTable from '../components/education/EngineersTable';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import { useEngineerDetail, useSimulationEngineers } from '../hooks/useSimulationEngineers';
@@ -17,6 +18,8 @@ import {
 } from '../utils/educationDirectoryUi';
 import { STATUS_FILTERS, engineerSortDirection, filterEngineers, readEngineerFilters } from '../utils/engineerFilters';
 import { MINISTRIES } from '../utils/governmentEngine';
+import { WORKPLACE_KINDS, engineerFilterPerkLabel } from '../utils/engineerPlaceUi';
+import { ENGINEER_PROFESSIONS } from '../../../shared/education/index.js';
 import { resolveStateFilterIds, stateFilterLabel } from '../utils/stateFilterUi';
 
 const ENGINEER_NOUNS = ['inženjer', 'inženjera'];
@@ -31,7 +34,9 @@ function engineerFilterLabels(filters, record) {
     { key: 'skill', label: 'Vještina', value: record.skills.find((skill) => skill.key === filters.skill)?.label ?? filters.skill },
     { key: 'state', label: 'Država', value: state ? stateFilterLabel(state) : filters.stateId },
     { key: 'place', label: 'Mjesto', value: filters.place ? 'rade u državi' : '' },
-    { key: 'perk', label: 'Vladin perk', value: perk?.label ?? (ministry ? `svi, ${ministry.short}` : filters.perk) },
+    { key: 'perk', label: 'Perk', value: engineerFilterPerkLabel(filters.perk) ?? perk?.label ?? (ministry ? `svi, ${ministry.short}` : filters.perk) },
+    { key: 'profession', label: 'Struka', value: ENGINEER_PROFESSIONS.find((entry) => entry.key === filters.profession)?.label ?? filters.profession },
+    { key: 'kind', label: 'Vrsta mjesta', value: WORKPLACE_KINDS.find((entry) => entry.key === filters.kind)?.label ?? filters.kind },
     { key: 'status', label: 'Status', value: STATUS_FILTERS.find((option) => option.value === filters.status && option.value)?.label ?? filters.status }
   ]);
 }
@@ -140,6 +145,8 @@ function EngineersWorkspace({ simulationId }) {
   const preview = filters.engineerId ? (
     <EngineerDetailPanel simulationId={simulationId} engineer={detail.engineer} error={detail.error}
       isLoading={detail.isLoading} onClose={closeDetail} />
+  ) : scoped.length ? (
+    <EngineersSidePanel simulationId={simulationId} engineers={scoped} filters={filters} onFilter={setParam} />
   ) : null;
   const body = all.length === 0 ? <EngineersEmptyState simulationId={simulationId} /> : noOwn ?? list;
 

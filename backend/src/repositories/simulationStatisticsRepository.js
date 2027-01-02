@@ -4,7 +4,7 @@ import { buildArmySnapshots, buildStateSnapshots } from '../models/simulationSta
 import { loadStateKnowledge } from '../services/education/knowledgeIndexService.js';
 import { recordRelationSnapshot } from './diplomacy/relationHistoryRepository.js';
 import { recordStateNationalitySnapshot } from './simulationNationalityStatisticsRepository.js';
-import { loadStateStatisticsExtras } from './simulationStatisticsExtrasRepository.js';
+import { loadStateStatisticsExtras, loadTechnologyLevelSums } from './simulationStatisticsExtrasRepository.js';
 
 async function findSimulationTurn(simulationId) {
   const [row] = await all(
@@ -45,17 +45,18 @@ async function recordTurnSnapshot(simulationId) {
   const { states, armies } = await loadCurrentSnapshots(simulationId);
   const { byState: knowledge } = await loadStateKnowledge(simulationId);
   const extras = await loadStateStatisticsExtras(simulationId);
+  const technologyLevels = await loadTechnologyLevelSums(simulationId, states.map((state) => state.stateId));
   for (const state of states) {
     const extra = extras.get(state.stateId) ?? {};
     await run(
       `INSERT OR REPLACE INTO simulation_state_turn_stats
         (simulation_id, state_id, turn_number, year, month, territory, population, budget, army_points, category_stats, knowledge_index,
-         unemployment_percent, factory_count, university_count, infrastructure_avg, soldiers)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+         unemployment_percent, factory_count, university_count, infrastructure_avg, soldiers, technology_levels)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
       [simulationId, state.stateId, turn.turnNumber, turn.year, turn.month, state.territory, state.population,
         state.budget, state.armyPoints, JSON.stringify(state.categories), knowledge.get(state.stateId)?.index ?? 0,
         extra.unemploymentPercent ?? null, extra.factoryCount ?? null, extra.universityCount ?? null,
-        extra.infrastructureAvg ?? null, extra.soldiers ?? null]
+        extra.infrastructureAvg ?? null, extra.soldiers ?? null, technologyLevels.get(state.stateId) ?? 0]
     );
   }
   for (const army of armies) {

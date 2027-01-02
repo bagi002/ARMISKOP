@@ -19,8 +19,10 @@ import { listNationalities } from '../../repositories/nationality/nationalityCat
 import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { parsePositiveInteger } from '../simulationEconomyValidation.js';
 import { notFoundError } from '../warErrors.js';
+import { loadComputingFactors } from '../developmentCompany/computingFactors.js';
 import { loadDevelopmentWorkplaces } from '../developmentCompany/engineerWorkplaces.js';
 import { explainEngineerJob } from './engineerJobExplanation.js';
+import { resolveWorkOutput } from './engineerWorkOutput.js';
 import { listSimulationScienceCenters } from '../../repositories/science/scienceCenterRepository.js';
 
 const FLOW_WINDOW_TURNS = 4;
@@ -37,6 +39,7 @@ async function loadEngineerContext(simulationId) {
     turnNumber: await findSimulationTurnNumber(simulationId),
     factoryById: new Map(factories.map((factory) => [factory.id, factory])),
     workplaceByKey: await loadDevelopmentWorkplaces(simulationId, cities),
+    computingFactors: await loadComputingFactors(simulationId),
     centerById: new Map((await listSimulationScienceCenters(simulationId)).map((center) => [center.id, center])),
     stateById: new Map(states.map((state) => [state.id, state])),
     postByEngineerId: new Map(posts.map((post) => [post.engineer.id, post.post])),
@@ -111,6 +114,7 @@ async function getSimulationEngineerRecord(simulationIdValue, engineerIdValue) {
     engineer: {
       ...presented,
       contribution: resolveContribution(engineer, factory),
+      workOutput: resolveWorkOutput(presented, context),
       jobExplanation: await explainEngineerJob(simulation.id, engineer, context),
       projectedFinalLevel: projectEngineerFinalLevel(
         engineer.xp, presented.remainingTurns, presented.factoryLevel ?? presented.centerLevel,

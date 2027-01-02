@@ -26,7 +26,7 @@ test('aktivna stavka komandne trake prati putanju, a detalji pripadaju svojoj li
 
 test('komandna traka sadrzi sve stavke starog menija, a 1-9 su jedinstvene precice', () => {
   const items = buildRailGroups().flatMap((group) => group.items);
-  assert.equal(items.length, 15);
+  assert.equal(items.length, 16);
   const keys = items.filter((item) => item.shortcut).map((item) => item.shortcut);
   assert.deepEqual([...keys].sort(), ['1', '2', '3', '4', '5', '6', '7', '8', '9']);
   assert.equal(new Set(Object.values(NAV_SHORTCUTS)).size, 9);
@@ -80,7 +80,7 @@ test('profil menija: GM i GM-MP pun meni, SP i MP suzen bez administracije svije
   const keys = play.flatMap((group) => group.items.map((item) => item.key));
   assert.deepEqual(keys, [
     'home', 'map', 'my-state', 'my-cities', 'my-armies', 'wars',
-    'chronicle', 'statistics', 'states', 'cities', 'universities', 'engineers',
+    'chronicle', 'statistics', 'states', 'cities', 'development-companies', 'universities', 'engineers',
     'armies', 'market', 'diplomacy', 'un'
   ]);
   assert.ok(PLAY_HIDDEN_NAV_KEYS.every((key) => !keys.includes(key)));
@@ -89,7 +89,7 @@ test('profil menija: GM i GM-MP pun meni, SP i MP suzen bez administracije svije
   assert.equal(play.find((group) => group.key === 'economy').label, 'Države');
   const shortcuts = play.flatMap((group) => group.items).filter((item) => item.shortcut).map((item) => item.shortcut);
   assert.equal(shortcuts.length, 9, 'sve precice 1-9 postoje i u suzenom meniju');
-  assert.equal(buildRailGroups('full').flatMap((group) => group.items).length, 15);
+  assert.equal(buildRailGroups('full').flatMap((group) => group.items).length, 16);
 });
 
 test('skrivena stranica u SP/MP i dalje ima aktivni kljuc i putanju', () => {

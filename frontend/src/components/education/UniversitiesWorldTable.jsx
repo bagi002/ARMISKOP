@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { withReturnPath } from '../../utils/cityReturnPath';
 import { formatEur, statePath } from '../../utils/cityEconomyUi';
-import { describeGraduateRate, profileIcon, profileLabel } from '../../utils/educationUi';
+import { describeCenter, describeGraduateRate, describeProfessionFocus, profileIcon, profileLabel } from '../../utils/educationUi';
 import { UNIVERSITY_TABLE_COLUMNS, resolveTableSort, sortKeyOfColumn } from '../../utils/educationTablesUi';
 import useUniversityLinks from '../../hooks/useUniversityLinks';
 import OwnedLink from '../multiplayer/OwnedLink';
@@ -36,7 +36,7 @@ function UniversitiesWorldTable({ simulationId, universities, sort, direction, r
       ),
       level: (university) => (
         <span className="asset-level-cell">
-          <span>Nv. {university.level}{university.dropsNextTurn ? ' · pada' : ''}</span>
+          <span className="asset-level-text">Nv. {university.level}{university.dropsNextTurn ? ' · pada' : ''}</span>
           <FillBar
             ratio={Math.max(0, Math.min(1, university.progressPercent / 100))}
             label={university.dropsNextTurn ? 'Nivo pada sljedećeg poteza, napredak' : 'Napredak do sljedećeg nivoa'}
@@ -45,7 +45,18 @@ function UniversitiesWorldTable({ simulationId, universities, sort, direction, r
           />
         </span>
       ),
-      profile: (university) => <span className={`university-card-profile skill-${university.profile}`}><span aria-hidden="true">{profileIcon(university.profile)}</span> {profileLabel(university.profile)}</span>,
+      profile: (university) => (
+        <span className="engineer-profession-cell">
+          <span className={`university-card-profile skill-${university.profile}`}><span aria-hidden="true">{profileIcon(university.profile)}</span> {profileLabel(university.profile)}</span>
+          <small className="ui-muted">{describeProfessionFocus(university.professionShares)}</small>
+        </span>
+      ),
+      center: (university) => (university.center ? (
+        <span className="engineer-profession-cell">
+          <span className="asset-level-text">{university.center.branchLabel} nv. {university.center.level}</span>
+          <small className="ui-muted">istraživači {university.center.researchers} / {university.center.places}</small>
+        </span>
+      ) : describeCenter(null)),
       expectedGraduates: (university) => (university.isClosed ? 'zatvoren (okupacija)' : describeGraduateRate(university.expectedGraduates)),
       activeGraduates: (university) => university.activeGraduates,
       upkeep: (university) => (university.isClosed ? '—' : `−${formatEur(university.upkeep)}`)

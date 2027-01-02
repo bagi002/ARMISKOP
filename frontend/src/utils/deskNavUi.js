@@ -10,8 +10,8 @@ const ENTRIES = Object.freeze([
 ]);
 // Igrač u "Državi" ima svoje, a spiskovi svih država i gradova su "Svijet"; GM vodi sve, pa su mu spiskovi u "Državi".
 const PROFILE_ITEMS = Object.freeze({
-  play: { state: ['my-state', 'my-cities', 'universities', 'engineers'], world: ['states', 'cities', 'diplomacy', 'un', 'chronicle', 'statistics'] },
-  full: { state: ['states', 'cities', 'factories', 'universities', 'engineers', 'companies'], world: ['diplomacy', 'un', 'chronicle', 'statistics'] }
+  play: { state: ['my-state', 'my-cities', 'development-companies', 'universities', 'engineers'], world: ['states', 'cities', 'diplomacy', 'un', 'chronicle', 'statistics'] },
+  full: { state: ['states', 'cities', 'factories', 'development-companies', 'universities', 'engineers', 'companies'], world: ['diplomacy', 'un', 'chronicle', 'statistics'] }
 });
 
 function buildDeskEntries(profile = 'full') {

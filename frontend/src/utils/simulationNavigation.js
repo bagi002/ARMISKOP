@@ -19,6 +19,7 @@ const SIMULATION_NAV_GROUPS = Object.freeze([
       { key: 'states', label: 'Države', routeSuffix: '/states' },
       { key: 'cities', label: 'Gradovi', routeSuffix: '/cities' },
       { key: 'factories', label: 'Fabrike', routeSuffix: '/factories' },
+      { key: 'development-companies', label: 'Razvojne kompanije', routeSuffix: '/development-companies' },
       { key: 'universities', label: 'Univerziteti', routeSuffix: '/universities' },
       { key: 'engineers', label: 'Inženjeri', routeSuffix: '/engineers' },
       { key: 'companies', label: 'Kompanije', routeSuffix: '/companies' }
