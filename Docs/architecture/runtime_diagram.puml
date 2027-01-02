@@ -9545,4 +9545,18 @@ participant "GET states/:id/science" as Api1750
 Player1750 -> Window1750 : otvara mjesto za stolom
 Window1750 -> Api1750 : grane i centri
 Window1750 --> Player1750 : ko bira granu, upozorenja, Otvori Nauku
+newpage REQ-SW-1807: republika pred otcjepljenjem i vojska (#1213)
+participant "Premijer (planRegularBudget)" as Premier1807
+participant "ministerOfferService" as Offers1807
+participant "secessionArmyService" as Army1807
+participant "rightsDemandAvailability" as Avail1809
+participant "Premijer KF" as Kf1809
+Premier1807 -> Offers1807 : loadMinisterOffers
+Offers1807 -> Army1807 : loadPreparationArmy
+Army1807 --> Offers1807 : jacina, snaga do limita
+Offers1807 --> Premier1807 : ponuda do limita + prednost Vojske (REQ-SW-1807, 1808)
+Premier1807 -> Premier1807 : planValueBudget, doprinos u rezervi x0.25 (REQ-SW-1805)
+Avail1809 -> Army1807 : limit smeta? (van pulsa, svaka 4 poteza)
+Avail1809 -> Kf1809 : zahtjev samo za veci limit (REQ-SW-1809)
+Kf1809 --> Avail1809 : prihvata ili odbija
 @enduml

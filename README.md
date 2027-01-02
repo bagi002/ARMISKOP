@@ -629,6 +629,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     male korake (3-5 p.p., poslije odbijanja 3 p.p. bez nove vojske; lojalne 3 p.p. do 90% i univerzitete do
     smjernica KF); mali zahtjev (do 3 p.p.) AI KF prihvata minimalnim korakom i u centralizmu, uz toleranciju
     politike; kartica clanice prikazuje politiku KF.
+    Republika koja se priprema za izlazak (zelja bar 60%, odnos ispod 30) ulaze u vojsku do 15% prihoda,
+    srazmjerno jacini pripreme, najvise koliko joj limit KF dozvoljava, i kad limit smeta trazi njegovo povecanje
+    (#1213). Doprinos KF u racunu rezerve vlade tezi cetvrtinu.
     Startni budžet svih država i članica je 0. Odnosi FNRJ sa pet susjeda razlikuju se na početku partije.
     mapa ukljucuje Madjarsku; od 1980 HR/MK (i SI) teze nezavisnosti, BiH od 1985
     (teznja = AI bias, ne instant izlazak); Srbija od 1990 protect_kin + form_state RSK pa RS
