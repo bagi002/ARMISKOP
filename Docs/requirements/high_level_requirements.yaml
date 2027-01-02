@@ -717,3 +717,16 @@
     jednostavne mirovne sporazume, odgovara na zahtjeve drugih država, daje
     grantove i vodi odnos prema konfederaciji. Svaka radnja je posebna
     opcija mandata.
+
+- id: REQ-052
+  name: Inženjeri, nauka i razvojne kompanije
+  status: Draft
+  description: >
+    Inženjer ima struku i radi u fabrici, naučnom centru, razvojnoj
+    kompaniji, vladi ili ambasadi. Posao i perkove poslije fakulteta bira
+    sam. Država na njega ne utiče pojedinačno, nego kroz univerzitete,
+    centre, kompanije i fabrike koje gradi. Naučni centri pri univerzitetima
+    dižu tehnologiju zemlje u šest grana, a svaka ima svoj učinak. Razvojne
+    kompanije zapošljavaju samo inženjere i donose prihod prema svom nivou i
+    nivou inženjera. Broj inženjera na svakom mjestu zavisi od nivoa tog
+    mjesta. AI države koriste ista pravila.

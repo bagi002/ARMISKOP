@@ -1978,7 +1978,10 @@ end
 Flow1468 -> Flow1468 : verzija, tag ne postoji, pregled izmjena
 Flow1468 -> Shared1468 : sve provjere
 opt nije proba
-  Flow1468 -> Git1468 : verzija + spajanje (samo ručno), tag; sve ili ništa
+  Flow1468 -> Git1468 : verzija + spajanje provjerenog commit-a (samo ručno), tag; sve ili ništa
+  opt dev je dobio novije izmjene
+    Flow1468 -> Git1468 : priprema se spaja preko novog dev-a; izmjene čekaju sljedeće izdanje
+  end
   Flow1468 -> Release1468 : bilješke, frontend i dokumentacija
   Flow1468 -> Pages1468 : zamijeni folder dokumentacija/
 end

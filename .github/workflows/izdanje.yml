@@ -94,11 +94,11 @@ jobs:
       contents: write
     env:
       VERZIJA: ${{ needs.priprema.outputs.verzija }}
-      COMMIT: ${{ needs.priprema.outputs.commit }}
     steps:
+      # Objavljuje se baš provjereni commit, i kad dev u međuvremenu dobije nove izmjene.
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && 'dev' || github.sha }}
+          ref: ${{ needs.priprema.outputs.commit }}
           fetch-depth: 0
           filter: blob:none
           sparse-checkout: |
@@ -111,10 +111,6 @@ jobs:
       - name: Podigni verziju i spoji dev u main
         if: github.event_name == 'workflow_dispatch'
         run: |
-          if [ "$(git rev-parse HEAD)" != "$COMMIT" ]; then
-            echo "::error::dev se promijenio dok su provjere trajale. Pokreni izdanje ponovo."
-            exit 1
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c dev-izdanje
@@ -145,7 +141,7 @@ jobs:
         run: |
           git tag "v$VERZIJA"
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            git push --atomic origin dev-izdanje:dev main-izdanje:main "refs/tags/v$VERZIJA"
+            bash ci/objavi-grane.sh "$VERZIJA"
           else
             git push origin "refs/tags/v$VERZIJA"
           fi
