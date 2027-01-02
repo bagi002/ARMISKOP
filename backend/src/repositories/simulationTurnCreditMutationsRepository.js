@@ -21,7 +21,8 @@ function resolveCreditInstallmentDue(transferRow) {
 // Porez, profit i dijaspora ovog poteza knjize se poslije rate, ali pripadaju istom potezu (REQ-SW-362).
 function resolvePendingIncome(entry) {
   if (!entry) return 0;
-  return Number(entry.taxIncome ?? 0) + Number(entry.factoryIncome ?? 0) + Number(entry.diasporaIncome ?? 0);
+  return Number(entry.taxIncome ?? 0) + Number(entry.factoryIncome ?? 0) + Number(entry.developmentIncome ?? 0)
+    + Number(entry.diasporaIncome ?? 0);
 }
 
 async function applyCreditInstallmentRepayments(simulationId, incomes = new Map()) {

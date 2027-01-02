@@ -17467,6 +17467,39 @@ BranchValuePolicy1612 ..> TechnologyPolicy1610
 ScienceContext1620 ..> TechnologyRepository1614
 ScienceContext1620 ..> ScienceCenterPolicy1611
 ScienceWorkplace1621 ..> BranchValuePolicy1612
+' REQ-SW-1630..1639: razvojne kompanije (#1181)
+class DevelopmentCatalog1630 <<module>> {
+  +DEVELOPMENT_COMPANY_TYPES : key, label, profession, baseIncome, buildCostFactor, unlock
+}
+class DevelopmentPolicy1631 <<module>> {
+  +resolveDevelopmentEngineerIncome()
+  +resolveDevelopmentCompanyBuildCost()
+  +resolveDevelopmentCompanySeats(level)
+}
+class DevelopmentWorkplace1637 <<module>> {
+  +type = development
+  +estimateEarnings(place, engineer)
+  +createDevelopmentPlaces(companies)
+}
+class FactorySeatPolicy1636 <<module>> {
+  +resolveFactoryEngineerSeats(level, occupied, startTurn, turn)
+}
+class DevelopmentRepository1633 <<module>> {
+  +listDevelopmentCompanies()
+  +decayDevelopmentCompanies()
+}
+class DevelopmentActions1635 <<module>> {
+  +build() +invest() +rename()
+}
+class DevelopmentMinister1639 <<module>> {
+  +planDevelopmentSteps(cities, waitingEngineers)
+  +runDevelopment(plan, goal)
+}
+DevelopmentPolicy1631 ..> DevelopmentCatalog1630
+DevelopmentWorkplace1637 ..> DevelopmentPolicy1631
+DevelopmentActions1635 ..> DevelopmentRepository1633
+DevelopmentActions1635 ..> DevelopmentPolicy1631
+DevelopmentMinister1639 ..> DevelopmentPolicy1631
 ' REQ-SW-1665..1669: premijer prati kada ulaganje gubi smisao (#1184)
 class InvestmentValue1665 <<shared>> {
   +lastEuroValue(offers, money)

@@ -79,6 +79,7 @@ function describeAction(ministry, action) {
     if (action.type === 'build') return { title: `Novi univerzitet u gradu ${action.cityName}`, detail: 'gradnja' };
     return { title: `${action.universityName} (${action.cityName})`, detail: `${action.xp} XP${level}` };
   }
+  if (action.type === 'build_development') return { title: `Nova razvojna kompanija u gradu ${action.cityName}`, detail: action.factoryName };
   if (action.type === 'build') return { title: `Nova fabrika u gradu ${action.cityName}`, detail: 'gradnja' };
   return { title: `${action.factoryName} (${action.cityName})`, detail: `${action.xp} XP${level}` };
 }

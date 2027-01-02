@@ -5,6 +5,7 @@ const STATE_INCOME_CATEGORIES = Object.freeze([
   { key: 'territory_income', label: 'Teritorija', group: 'regular' },
   { key: 'city_tax', label: 'Porez gradova', group: 'regular' },
   { key: 'factory_profit', label: 'Profit fabrika', group: 'regular' },
+  { key: 'development_company_income', label: 'Prihod razvojnih kompanija', group: 'regular' },
   { key: 'diaspora_tax', label: 'Porez dijaspore', group: 'regular' },
   { key: 'confederation_contribution', label: 'Doprinosi članica konfederacije', group: 'regular' },
   { key: 'budget_transfer', label: 'Transferi od drugih država', group: 'foreign' },
@@ -48,6 +49,7 @@ function resolveRegularIncomeAmounts(entry) {
     [STATE_INCOME.TERRITORY_INCOME]: entry.territoryIncome,
     [STATE_INCOME.CITY_TAX]: entry.taxIncome,
     [STATE_INCOME.FACTORY_PROFIT]: entry.factoryIncome,
+    [STATE_INCOME.DEVELOPMENT_COMPANY_INCOME]: entry.developmentIncome,
     [STATE_INCOME.DIASPORA_TAX]: entry.diasporaIncome,
     [STATE_INCOME.CONFEDERATION_CONTRIBUTION]: entry.confederationIncome
   };

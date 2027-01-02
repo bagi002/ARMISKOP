@@ -9416,6 +9416,20 @@ Science1618 -> Db1613 : premijer bira grane
 Science1618 -> Science1618 : oprema 300 EUR po istraživaču
 Science1618 -> Db1613 : zastarijevanje 1 %, poeni, sustizanje, pad XP-a centra
 Turn1618 -> Turn1618 : izvještaj: nov i izgubljen nivo
+
+== Razvojne kompanije (REQ-SW-1634..1639, #1181) ==
+participant "Potez" as Turn1634
+participant "Tržište inženjera" as Market1637
+participant "Ministar industrije" as Minister1639
+database "SQLite" as Db1633
+Turn1634 -> Db1633 : kompanije sa inženjerima
+Turn1634 -> Db1633 : prihod development_company_income (okupiran grad: 0)
+Turn1634 -> Minister1639 : poslije priliva: gradovi i inženjeri koji čekaju
+Minister1639 -> Db1633 : otvaranje i ulaganje
+Turn1634 -> Db1633 : pad XP-a kompanija
+Turn1634 -> Db1633 : početak prelaza (samo prvi put)
+Turn1634 -> Market1637 : mjesta: fabrike (1 + nivo) i kompanije (5 x nivo)
+Market1637 -> Db1633 : novo zaposlenje inženjera
 newpage Godišnji pregled ulaganja (#1184, REQ-SW-1665..1668)
 participant "aiTurnPhasesService" as Turn1665
 participant "investmentReviewService" as Review1666

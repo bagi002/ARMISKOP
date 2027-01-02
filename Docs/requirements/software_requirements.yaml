@@ -22312,6 +22312,88 @@
     Issue #1180. Mandat usmjerenja univerziteta, kad u naučnim centrima države ima praznih mjesta koja inženjeri bez posla ne mogu
     popuniti, zadaje univerzitetima težine struka: najtraženija 10, struka bez manjka 1. Bez manjka usmjerenje ostaje kakvo jeste.
 
+- id: REQ-SW-1630
+  name: Katalog vrsta razvojnih kompanija
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1181. Vrste su u jednom katalogu: naziv, struka, osnova prihoda, faktor cijene otvaranja i uslov tehnologije.
+    Nova vrsta je nov unos, bez izmjene obračuna. Otvorene su projektni biro (gradnja) i konstrukcioni biro (industrija),
+    osnova 250 EUR. U igri se uvijek piše „razvojna kompanija“; stavka „Kompanije“ i dalje znači proizvođače oružja.
+
+- id: REQ-SW-1631
+  name: Nivo, cijene i mjesta razvojne kompanije
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1181. Otvaranje 100.000 EUR, svaka sljedeća u istom gradu 50 % skuplja. XP poen 300 EUR, pad 1,5 % po potezu,
+    pragovi nivoa kao kod fabrike. 5 mjesta za inženjere po nivou, bez radnika. Prazna kompanija propada isto.
+
+- id: REQ-SW-1632
+  name: Prihod razvojne kompanije
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1181. Inženjer donosi osnova x nivo kompanije^0,25 x nivo inženjera^0,75 x struka (1 ili 0,6) x računarstvo.
+    Množilac računarstva je jedna funkcija koja vraća 1 dok tehnologije zemlje (#1180) nema.
+
+- id: REQ-SW-1633
+  name: Čuvanje razvojnih kompanija i stare partije
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1181. Tabele i kolone se dodaju ponovljivom dopunom šeme; stare partije se otvaraju bez kompanija.
+
+- id: REQ-SW-1634
+  name: Razvojne kompanije u obračunu poteza
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1181. Prihod ide državi koja drži grad i posebna je stavka knjige prihoda, pregleda poteza i statistike.
+    U okupiranom gradu kompanija ne radi. Procjena sljedećeg poteza i obračun koriste isti račun.
+
+- id: REQ-SW-1635
+  name: Otvaranje, ulaganje i preimenovanje
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1181. Igrač otvara kompaniju u slobodnom gradu sa univerzitetom, ulaže XP i mijenja ime. Plaća se iz kase
+    Industrija države ili, kao fabrika, konfederacije.
+
+- id: REQ-SW-1636
+  name: Limit inženjera u fabrici i prelaz
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1181. Fabrika prima 1 + nivo inženjera. Prvi obračun po novim pravilima upisuje potez početka prelaza. Narednih
+    8 poteza ko je preko limita ostaje, a niko novi se ne prima; poslije višak po najnižem nivou traži novi posao. Fabrika
+    prikazuje popunjena i ukupna mjesta i koliko prelaz još traje.
+
+- id: REQ-SW-1637
+  name: Razvojna kompanija kao radno mjesto
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1181. Vrsta radnog mjesta modela #1179: 5 mjesta po nivou, struka vrste, sklonost „razvoj“, zarada jednaka
+    prihodu koji bi taj inženjer donio. Igrač nema radnju nad pojedinim inženjerom.
+
+- id: REQ-SW-1638
+  name: Razvojne kompanije na stranici grada
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1181. Kartica Privreda ima jedan spisak fabrika i razvojnih kompanija sa filterom po vrsti i isti oblik detalja
+    (CityAssetLayout, CityAssetDetail).
+
+- id: REQ-SW-1639
+  name: Ministar industrije i razvojne kompanije
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1181. Ponuda i plan ministra otvaraju i dižu samo onoliko mjesta koliko inženjera čeka posao (bez mjesta ili
+    preko limita fabrike), i kad nema slobodnih radnika. Viši nivo fabrike računa i inženjera na novom mjestu. Mandat ima
+    cilj „Razvojne kompanije“, koji čuva i nivo kompanija u kojima neko radi.
+
 - id: REQ-SW-1665
   name: Vrijednost posljednjeg ulozenog EUR
   status: In Review

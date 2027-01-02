@@ -8,6 +8,12 @@ const INDUSTRY_GOALS = Object.freeze([
     description: 'Ulaže onoliko XP-a koliko treba da fabrika poslije poteza ne bude u padu nivoa (ni ovog ni sljedećeg poteza); prvo fabrike koje bi izgubile najviše radnih mjesta.'
   },
   {
+    key: 'development',
+    label: 'Razvojne kompanije',
+    description: 'Otvara i diže razvojne kompanije samo za inženjere koji čekaju posao i čuva nivo kompanija u kojima rade; radi i kad nema slobodnih radnika.',
+    threshold: { label: 'Povraćaj najviše (poteza)', value: 60, min: 5, max: 300 }
+  },
+  {
     key: 'employment',
     label: 'Zapošljavanje',
     description: 'Diže nivo fabrika u gradovima sa nezaposlenošću iznad praga, dok nova radna mjesta ne pokriju nezaposlene.',
@@ -39,10 +45,10 @@ const INDUSTRY_GOALS = Object.freeze([
 ]);
 
 const INDUSTRY_STYLES = Object.freeze({
-  balanced: { label: 'Uravnotežen', hint: 'čuva, zapošljava, gradi, isplativo', budgetSharePercent: 80, goals: ['keep_level', 'employment', 'new_factory', 'best_return', 'finish_level'] },
+  balanced: { label: 'Uravnotežen', hint: 'čuva, zapošljava, gradi, isplativo', budgetSharePercent: 80, goals: ['keep_level', 'development', 'employment', 'new_factory', 'best_return', 'finish_level'] },
   keeper: { label: 'Čuvar', hint: 'čuva nivoe fabrika', budgetSharePercent: 30, goals: ['keep_level'] },
-  employer: { label: 'Zapošljavač', hint: 'smanjuje nezaposlenost', budgetSharePercent: 90, goals: ['keep_level', 'employment', 'new_factory', 'finish_level'] },
-  profiteer: { label: 'Profiter', hint: 'najveći prihod', budgetSharePercent: 90, goals: ['keep_level', 'best_return', 'finish_level'] }
+  employer: { label: 'Zapošljavač', hint: 'smanjuje nezaposlenost', budgetSharePercent: 90, goals: ['keep_level', 'development', 'employment', 'new_factory', 'finish_level'] },
+  profiteer: { label: 'Profiter', hint: 'najveći prihod', budgetSharePercent: 90, goals: ['keep_level', 'development', 'best_return', 'finish_level'] }
 });
 
 function prioritizeIndustryGoals(goals) {

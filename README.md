@@ -2596,6 +2596,12 @@ Duga mjerenja mogu na GitHubu: Actions → **Mjerač ekonomije** → *Run workfl
 `main`). Nov izvor prihoda, vrsta mjesta ili ponuda dodaje se u `tools/mjerac-ekonomije/registar.mjs`. Polazne vrijednosti:
 [`Docs/analysis/ekonomija_polazno_mjerenje.md`](Docs/analysis/ekonomija_polazno_mjerenje.md).
 
+## Razvojne kompanije i limit inženjera u fabrici (REQ-052, REQ-SW-1630..1639, #1181)
+
+- Razvojna kompanija se otvara na stranici grada sa univerzitetom (kartica Privreda): 100.000 EUR, svaka sljedeća u gradu 50 % skuplja. Vrste su projektni biro (gradnja) i konstrukcioni biro (industrija).
+- Zapošljava samo inženjere, 5 po nivou; XP poen 300 EUR, pad 1,5 % po potezu. Inženjer donosi 250 EUR x nivo kompanije^0,25 x nivo inženjera^0,75 (van struke 60 %). U okupiranom gradu ne radi.
+- Fabrika prima 1 + nivo inženjera. U započetoj partiji višak ostaje još 8 poteza, pa sam traži novo mjesto.
+
 ## Struktura repozitorijuma
 - `frontend/` - React SPA (Vite)
 - `backend/` - Express API + SQLite sloj
