@@ -15,8 +15,8 @@ function cityMode(draft, cityId) {
   return 'normal';
 }
 
-function autoSkipReason(draft, city) {
-  if (draft.skipOccupied && city.isOccupied) return 'okupiran';
+function autoSkipReason(ministry, draft, city) {
+  if (city.isOccupied && (draft.skipOccupied || ministry === 'education')) return 'okupiran';
   if (draft.skipUprisingRisk && city.ownSharePercent < draft.uprisingRiskPercent) return 'malo naših';
   return '';
 }
@@ -35,8 +35,10 @@ function DirectiveCitiesTab({ ministry, draft, cities, plan, canEdit, onChange }
       <p className="dir-money-summary">
         <span>Ulaze u <strong>{plan?.eligibleCityCount ?? cities.length}</strong> od <strong>{cities.length}</strong> gradova</span>
       </p>
-      <DirectiveSwitch checked={draft.skipOccupied} disabled={!canEdit} onChange={(skipOccupied) => onChange({ skipOccupied })}
-        title="Preskoči okupirane gradove" description="Okupirani gradovi trpe kaznu i mogu se izgubiti." />
+      {ministry === 'education' ? <p className="dir-hint">U okupiranim gradovima univerziteti i centri ne rade, pa se tamo ne ulaže.</p> : (
+        <DirectiveSwitch checked={draft.skipOccupied} disabled={!canEdit} onChange={(skipOccupied) => onChange({ skipOccupied })}
+          title="Preskoči okupirane gradove" description="Okupirani gradovi trpe kaznu i mogu se izgubiti." />
+      )}
       <DirectiveSwitch checked={draft.skipUprisingRisk} disabled={!canEdit} onChange={(skipUprisingRisk) => onChange({ skipUprisingRisk })}
         title="Preskoči gradove sa malo naših stanovnika">
         <span className="dir-inline-number">
@@ -49,7 +51,7 @@ function DirectiveCitiesTab({ ministry, draft, cities, plan, canEdit, onChange }
       <ul className="dir-cities">
         {visible.map((city) => {
           const mode = cityMode(draft, city.id);
-          const skip = autoSkipReason(draft, city);
+          const skip = autoSkipReason(ministry, draft, city);
           return (
             <li key={city.id} className={`dir-city mode-${mode} ${skip ? 'auto-skip' : ''}`}>
               <span className="dir-city-name">

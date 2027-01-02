@@ -1,4 +1,5 @@
 import { MAX_FACTORY_XP_PER_ACTION } from '../economy/factoryPolicy.js';
+import { resolveFactoryEngineerEffects } from '../education/engineerSkillPolicy.js';
 import { findIndustryGoal, prioritizeIndustryGoals } from './industryDirectivePolicy.js';
 import {
   DEFAULT_LABOR_TIGHT_PERCENT, describeLabor, isLaborTight, summarizeLaborMarket
@@ -65,6 +66,12 @@ function createPlan(cities, directive, available) {
       const cost = investmentCost(factory, xp);
       const levelBefore = factory.level;
       applyXp(factory, xp);
+      // Inženjer koji čeka zauzima jedno novo mjesto; ne računa se ponovo pri sljedećem nivou.
+      if (factory.level > levelBefore && city.spareEngineers?.length) {
+        const engineer = city.spareEngineers.shift();
+        factory.engineers = [...(factory.engineers ?? []), engineer];
+        factory.engineerEffects = resolveFactoryEngineerEffects(factory.engineers);
+      }
       factory.raised = factory.raised || factory.level > levelBefore;
       factory.spent += cost;
       plan.remaining -= cost;

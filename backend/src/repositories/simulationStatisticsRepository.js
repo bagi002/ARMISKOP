@@ -51,12 +51,14 @@ async function recordTurnSnapshot(simulationId) {
     await run(
       `INSERT OR REPLACE INTO simulation_state_turn_stats
         (simulation_id, state_id, turn_number, year, month, territory, population, budget, army_points, category_stats, knowledge_index,
-         unemployment_percent, factory_count, university_count, infrastructure_avg, soldiers, technology_levels)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+         unemployment_percent, factory_count, university_count, infrastructure_avg, soldiers, technology_levels,
+         development_company_count, science_center_count, engineer_count)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
       [simulationId, state.stateId, turn.turnNumber, turn.year, turn.month, state.territory, state.population,
         state.budget, state.armyPoints, JSON.stringify(state.categories), knowledge.get(state.stateId)?.index ?? 0,
         extra.unemploymentPercent ?? null, extra.factoryCount ?? null, extra.universityCount ?? null,
-        extra.infrastructureAvg ?? null, extra.soldiers ?? null, technologyLevels.get(state.stateId) ?? 0]
+        extra.infrastructureAvg ?? null, extra.soldiers ?? null, technologyLevels.get(state.stateId) ?? 0,
+        extra.developmentCompanyCount ?? null, extra.scienceCenterCount ?? null, extra.engineerCount ?? null]
     );
   }
   for (const army of armies) {

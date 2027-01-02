@@ -17,7 +17,8 @@ async function listCenterEngineers(simulationId) {
 async function countEngineersByState(simulationId) {
   const rows = await all(
     `SELECT e.work_state_id AS state_id, e.profession,
-       SUM(CASE WHEN e.factory_id IS NULL AND e.workplace_type IS NULL AND p.engineer_id IS NULL THEN 1 ELSE 0 END) AS waiting,
+       SUM(CASE WHEN e.factory_id IS NULL AND e.workplace_type IS NULL AND p.engineer_id IS NULL
+         AND NOT EXISTS (SELECT 1 FROM simulation_embassy_diplomats d WHERE d.engineer_id = e.id) THEN 1 ELSE 0 END) AS waiting,
        SUM(CASE WHEN e.factory_id IS NOT NULL THEN 1 ELSE 0 END) AS in_factory
      FROM simulation_engineers e
      LEFT JOIN simulation_government_posts p ON p.engineer_id = e.id

@@ -89,7 +89,10 @@ function planDevelopmentSteps(inputCities, inputPool, { maxSteps = 40, accept = 
       ...city.developmentCompanies.filter((company) => !company.isNew).map((company) => levelUpOption(city, company, pool)),
       buildOption(city, pool)
     ]).filter((option) => option && option.net > 0 && option.engineers.length > 0 && accept(option));
-    const best = options.sort((left, right) => right.net / right.cost - left.net / left.cost)[0];
+    // "Prvo ovdje" iz mandata ide ispred isplativijeg grada.
+    const priority = new Set(cities.filter((city) => city.isPriority).map((city) => city.id));
+    const best = options.sort((left, right) => Number(priority.has(right.cityId)) - Number(priority.has(left.cityId))
+      || right.net / right.cost - left.net / left.cost)[0];
     if (!best) break;
     const city = cities.find((entry) => entry.id === best.cityId);
     if (best.kind === 'build') {

@@ -22861,3 +22861,72 @@
     pripremi i van godišnjeg pulsa, najviše jednom u 4 poteza, šalje konfederaciji postojeći zahtjev za prava koji traži
     samo veći limit vojske i naoružanja. Konfederacija odlučuje po postojećem pravilu i smije odbiti. Taj zahtjev ne
     odlaže odluku o otcjepljenju i ne uvodi novi rok ni kaznu.
+
+- id: REQ-SW-1780
+  name: Statistika kompanija, centara i inženjera
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1214. Snimak poteza pamti broj razvojnih kompanija, naučnih centara i inženjera (po državi rada, i bez
+    posla); konfederacija ima zbir članica. Potezi prije uvođenja nemaju vrijednost. Opisi prihoda, UN takse,
+    indeksa znanja i godišnjeg izvještaja odgovaraju računu. Dopuna REQ-SW-510 i REQ-SW-1746; smisao indeksa
+    znanja se ne mijenja.
+
+- id: REQ-SW-1781
+  name: Inženjeri konfederacije broje se jednom
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1214. Zbir inženjera koji čekaju ili rade u fabrici, koji dijele gradovi istog ministra, koristi se
+    jednom bez obzira na broj država: u planu centara, ponudi obrazovanja i upozorenju premijera. Dopuna REQ-
+    SW-1622 i REQ-SW-1667.
+
+- id: REQ-SW-1782
+  name: Diplomata nije slobodan istraživač
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1214. Inženjer na diplomatskom mjestu ne broji se među inženjerima koji čekaju posao. Dopuna REQ-
+    SW-1616.
+
+- id: REQ-SW-1783
+  name: Cijene u planu ministra industrije po tehnologiji
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1214. Prva fabrika iz viška koristi popust Gradnje, čuvanje razvojnih kompanija usporeni pad od
+    Energetike, a inženjer koji čeka računa se pri samo jednom novom mjestu u fabrici. Dopuna REQ-SW-1615 i REQ-
+    SW-1639.
+
+- id: REQ-SW-1784
+  name: Kompanije pri zategnutom tržištu
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1214. Kad premijer pri zategnutom tržištu rada industriju prebaci na Čuvara, cilj Razvojne kompanije
+    ostaje uključen, jer kompanije ne traže slobodne radnike. Dopuna REQ-SW-715 i REQ-SW-728.
+
+- id: REQ-SW-1785
+  name: Prvo ovdje važi i za kompanije i centre
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1214. Grad označen sa Prvo ovdje ide ispred isplativijih i kod razvojnih kompanija i naučnih centara.
+    Dopuna REQ-SW-1121 i REQ-SW-1622.
+
+- id: REQ-SW-1786
+  name: Podešavanja ministara odgovaraju učinku
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1214. Ekran ministra ima prekidač Troši i višak (investSurplus). Ministar prosvjete nema prekidač za
+    okupirane gradove, jer tamo nikad ne ulaže. Nazivi i opisi smjernica pominju kompanije i centre i kažu da
+    granu tada bira vlada; akcije, pravila i plan za centre i kompanije imaju tekst. Dopuna REQ-SW-312, REQ-SW-314
+    i REQ-SW-1624.
+
+- id: REQ-SW-1788
+  name: Hronika o ulaganjima u kompanije i centre
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1214. Hronika javlja najveće ulaganje poteza u razvojne kompanije i u naučne centre. Dopuna REQ-SW-278.

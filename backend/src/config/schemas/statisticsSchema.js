@@ -62,7 +62,8 @@ async function ensureStatisticsSchema(run, all) {
   }
   // Dodatni pokazatelji (REQ-SW-510); NULL za poteze pre uvodjenja kolona.
   for (const [name, type] of [['unemployment_percent', 'REAL'], ['factory_count', 'INTEGER'], ['university_count', 'INTEGER'],
-    ['infrastructure_avg', 'REAL'], ['soldiers', 'INTEGER'], ['technology_levels', 'INTEGER']]) {
+    ['infrastructure_avg', 'REAL'], ['soldiers', 'INTEGER'], ['technology_levels', 'INTEGER'],
+    ['development_company_count', 'INTEGER'], ['science_center_count', 'INTEGER'], ['engineer_count', 'INTEGER']]) {
     if (!columns.some((column) => column.name === name)) await run(`ALTER TABLE simulation_state_turn_stats ADD COLUMN ${name} ${type};`);
   }
   if (!columns.some((column) => column.name === 'gdp')) {

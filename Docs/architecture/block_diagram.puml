@@ -5468,4 +5468,12 @@ component "memberArmyCapPolicy (shared)" as ArmyCap1808
 component "secessionArmyService\n(vojska republike u pripremi)" as ArmySvc1807
 ArmySvc1807 --> ArmyCap1808
 ArmySvc1807 --> Prep896
+' REQ-SW-1780..1788: usklađivanje sa reformom (#1214)
+component "Planovi ministara\n(inženjeri jednom, cijene po tehnologiji)" as Plans1781
+component "Snimak poteza\n(kompanije, centri, inženjeri)" as Snapshot1780
+component "Hronika ulaganja" as Chronicle1788
+database "inženjeri, kompanije, centri,\nknjiga rashoda" as Db1780
+Plans1781 --> Db1780
+Snapshot1780 --> Db1780
+Chronicle1788 --> Db1780
 @enduml

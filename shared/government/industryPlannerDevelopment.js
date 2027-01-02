@@ -14,7 +14,8 @@ function spend(plan, action) {
 function keepCompanies(plan, goalKey) {
   plan.cities.forEach((city) => (city.developmentCompanies ?? []).forEach((company) => {
     if (!(company.engineers ?? []).length) return;
-    const xp = xpToKeepLevel({ ...company, xpPointCost: xpPrice() });
+    // Energetika usporava pad i kompanijama (decayFactor grada).
+    const xp = xpToKeepLevel({ ...company, xpPointCost: xpPrice(), decayReduction: 1 - (city.decayFactor ?? 1) });
     const cost = resolveDevelopmentCompanyInvestmentCost(xp);
     if (xp <= 0 || cost > plan.remaining + 1e-6) return;
     company.xp += xp;
@@ -29,7 +30,8 @@ function runDevelopment(plan, goal, goalKey = 'development') {
   keepCompanies(plan, goalKey);
   const pool = plan.cities.flatMap((city) => city.spareEngineers ?? []);
   const taken = new Set();
-  planDevelopmentSteps(plan.cities, pool, {
+  const cities = plan.cities.map((city) => ({ ...city, isPriority: plan.isPriority(city.id) }));
+  planDevelopmentSteps(cities, pool, {
     accept: (step) => step.cost <= plan.remaining + 1e-6 && step.cost / step.net <= goal.threshold,
     onStep: (step) => {
       const city = plan.cities.find((entry) => entry.id === step.cityId);

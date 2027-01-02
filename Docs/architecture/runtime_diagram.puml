@@ -9559,4 +9559,13 @@ Premier1807 -> Premier1807 : planValueBudget, doprinos u rezervi x0.25 (REQ-SW-1
 Avail1809 -> Army1807 : limit smeta? (van pulsa, svaka 4 poteza)
 Avail1809 -> Kf1809 : zahtjev samo za veci limit (REQ-SW-1809)
 Kf1809 --> Avail1809 : prihvata ili odbija
+newpage REQ-SW-1780..1788: potez ministara i snimak (#1214)
+participant "Obračun poteza" as Turn1780
+participant "Planovi ministara" as Plans1781r
+participant "Snimak statistike" as Snap1780
+participant "Hronika" as Chr1788
+Turn1780 -> Plans1781r : gradovi sa zajedničkim zbirom inženjera
+Plans1781r -> Plans1781r : zbir jednom, Prvo ovdje, popusti tehnologije
+Turn1780 -> Snap1780 : kompanije, centri, inženjeri po državi
+Turn1780 -> Chr1788 : knjiga rashoda (i kompanije i centri)
 @enduml

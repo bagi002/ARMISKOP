@@ -36,6 +36,7 @@ function createPlan(cities, directive, available) {
   const plan = {
     remaining: available,
     labor,
+    isPriority: (cityId) => Boolean(directive.priorityCityIds?.includes(cityId)),
     // Ogranicenje po univerzitetu raste pri manjku radnika; faza viska ga skida (maxPerUniversity = 0).
     universityCap: () => resolveUniversityCap(directive, labor),
     cities: eligible,

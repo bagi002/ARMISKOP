@@ -39,12 +39,12 @@ function firstFactoryThreshold(plan) {
 // Grad bez ijedne fabrike i sa visokom nezaposlenoscu dobija prvu fabriku prije nadogradnji (Issue #37):
 // nova fabrika otvara posao tamo gdje ga nema, a nadogradnja samo siri vec zaposlen grad.
 function buildFirstFactories(plan) {
-  const cost = resolveFactoryBuildCost(0);
-  if (cost > plan.directive.maxNewFactoryCost) return;
   const minUnemployed = Math.ceil(FACTORY_BASE_WORKERS * FIRST_FACTORY_MIN_CREW_SHARE);
   citiesByUnemployment(plan, firstFactoryThreshold(plan))
     .filter(({ city, unemployed }) => city.factories.length === 0 && unemployed >= minUnemployed)
     .forEach(({ city, unemployed, percent }) => {
+      const cost = resolveFactoryBuildCost(0) * (city.buildCostFactor ?? 1);
+      if (cost > plan.directive.maxNewFactoryCost) return;
       const jobs = Math.min(FACTORY_BASE_WORKERS, unemployed);
       plan.build(city, cost, SURPLUS_GOAL, `${city.name}: prva fabrika iz viška kase (prednost pred nadogradnjama), `
         + `nezaposlenost ${percent.toFixed(1)}%, otvara ${jobs} mjesta`, { jobs });

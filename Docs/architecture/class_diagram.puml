@@ -17696,4 +17696,12 @@ class SecessionArmyService1807 <<service>> {
 }
 SecessionArmyService1807 ..> MemberArmyCapPolicy1808
 SecessionArmyService1807 ..> SecessionPreparationService896
+' REQ-SW-1781, REQ-SW-1785: usklađivanje sa reformom (#1214)
+class ScienceMinisterPolicy1781 <<module>> {
+  +sharedScience(cities)
+  +listScienceProjects(cities)
+}
+class StatisticsExtrasModel1780 <<module>> {
+  +buildStateStatisticsExtras(input) : developmentCompanyCount, scienceCenterCount, engineerCount
+}
 @enduml
