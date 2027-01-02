@@ -2560,6 +2560,30 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
 - Implementacija: `frontend/src/components/VisualThemeToggle.jsx`, `frontend/src/utils/visualTheme.js`,
   `frontend/src/utils/themeColorShift.js`, `frontend/src/styles/visual-theme.css`.
 
+## Mjerač ekonomije (REQ-SW-1570..1578, #1178)
+
+Odigra partije Balkanike 1945 bez servera, sa AI-jem u svim državama, i ispiše: posljednji uloženi EUR, godišnji prihod po
+državi i izvoru, rast po periodima, inženjere po vrsti mjesta, tehnologiju i vojsku. Treba samo `npm ci --prefix backend`.
+Radi na svojoj bazi i odbija putanju u `backend/data`.
+
+```bash
+# kratka provjera: 16 poteza, jedno sjeme (oko minut)
+node tools/mjerac-ekonomije/mjeri.mjs --kratko
+# puno mjerenje; isti --izlaz nastavlja započeto, pa ide i dio po dio (--potezi 40, pa 100, pa 200)
+node tools/mjerac-ekonomije/mjeri.mjs --potezi 200 --sjemena 1,2 --izlaz ../mjerenje
+# prije i poslije izmjene na istim sjemenima
+git worktree add --detach ../prije origin/dev && npm ci --prefix ../prije/backend
+node tools/mjerac-ekonomije/mjeri.mjs --potezi 100 --osnova ../prije --izlaz ../poredjenje
+# ili dva već sačuvana mjerenja
+node tools/mjerac-ekonomije/uporedi.mjs ../a/sazetak.json ../b/sazetak.json
+```
+
+Opcije: `--kod` (koji worktree se mjeri), `--paralelno` (koliko sjemena odjednom). U izlaznom folderu nastaju
+`izvjestaj.md`, `sazetak.json`, uz `--osnova` i `razlika.md`. Potez traje 5–15 s po partiji (sporije kako partija odmiče), pa 200 poteza oko 30 minuta; sjemena idu paralelno.
+Duga mjerenja mogu na GitHubu: Actions → **Mjerač ekonomije** → *Run workflow* (dugme se pojavljuje kad workflow stigne na
+`main`). Nov izvor prihoda, vrsta mjesta ili ponuda dodaje se u `tools/mjerac-ekonomije/registar.mjs`. Polazne vrijednosti:
+[`Docs/analysis/ekonomija_polazno_mjerenje.md`](Docs/analysis/ekonomija_polazno_mjerenje.md).
+
 ## Struktura repozitorijuma
 - `frontend/` - React SPA (Vite)
 - `backend/` - Express API + SQLite sloj

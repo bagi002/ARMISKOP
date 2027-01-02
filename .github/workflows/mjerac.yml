@@ -1,0 +1,73 @@
+# Duga mjerenja ekonomije (REQ-SW-1578). Samo ručno: ne pokreće se na push ni na PR.
+name: Mjerač ekonomije
+
+on:
+  workflow_dispatch:
+    inputs:
+      grana:
+        description: Grana, tag ili commit koji se mjeri
+        required: true
+        default: dev
+      osnova:
+        description: Stanje prije izmjene za poređenje (prazno = bez poređenja)
+        required: false
+        default: ''
+      potezi:
+        description: Broj poteza
+        required: true
+        default: '200'
+      sjemena:
+        description: Sjemena odvojena zarezom
+        required: true
+        default: '1,2'
+
+permissions:
+  contents: read
+
+jobs:
+  mjerenje:
+    name: Mjerenje
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      # Mjerač je iz grane sa koje je workflow pokrenut, pa mjeri i stanja koja ga još nemaju.
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.grana }}
+          path: mjereno
+      - uses: actions/checkout@v7
+        if: inputs.osnova != ''
+        with:
+          ref: ${{ inputs.osnova }}
+          path: prije
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Paketi mjerenog koda
+        run: |
+          npm ci --prefix mjereno/backend
+          if [ -d prije ]; then npm ci --prefix prije/backend; fi
+      - name: Mjerenje
+        env:
+          POTEZI: ${{ inputs.potezi }}
+          SJEMENA: ${{ inputs.sjemena }}
+        run: |
+          opcije=(--kod mjereno --potezi "$POTEZI" --sjemena "$SJEMENA" --izlaz "$RUNNER_TEMP/mjerenje" --paralelno "$(nproc)")
+          if [ -d prije ]; then opcije+=(--osnova prije); fi
+          node tools/mjerac-ekonomije/mjeri.mjs "${opcije[@]}"
+      - name: Izvještaj u sažetku
+        if: always()
+        run: |
+          for fajl in "$RUNNER_TEMP"/mjerenje/razlika.md "$RUNNER_TEMP"/mjerenje/izvjestaj.md "$RUNNER_TEMP"/mjerenje/poslije/izvjestaj.md; do
+            if [ -f "$fajl" ]; then cat "$fajl" >> "$GITHUB_STEP_SUMMARY"; fi
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mjerenje-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/mjerenje/**/*.json
+            ${{ runner.temp }}/mjerenje/**/*.md
+          if-no-files-found: warn
+          retention-days: 30

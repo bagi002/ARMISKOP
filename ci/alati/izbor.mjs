@@ -3,7 +3,7 @@ import { LEVELS, levelOf } from './fajlovi.mjs';
 
 // Izmjena ovih fajlova mijenja uslove za sve testove, pa se tada pokreću svi.
 const RUNS_ALL = /^(?:ci\/(?!test\/)|\.github\/(?:workflows|actions)\/|(?:backend|frontend)\/package(?:-lock)?\.json$)/;
-const LINTED = /^(?:backend\/(?:src|scripts|test)|shared|frontend\/(?:src|scripts)|ci)\/.*\.(?:js|jsx|mjs|cjs)$|^frontend\/[^/]+\.js$/;
+const LINTED = /^(?:backend\/(?:src|scripts|test)|shared|frontend\/(?:src|scripts)|ci|tools)\/.*\.(?:js|jsx|mjs|cjs)$|^frontend\/[^/]+\.js$/;
 const DOCS = /^(?:Docs\/(?:requirements|architecture|sphinx|stil)\/|README\.md$|CONTRIBUTING\.md$|backend\/test\/)/;
 const APP = /^(?:frontend|shared|backend\/(?:src|public))\//;
 const SHELL = /\.sh$/;
