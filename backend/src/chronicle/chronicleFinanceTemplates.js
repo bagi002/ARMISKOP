@@ -36,6 +36,8 @@ const financeTemplates = {
     (p) => ({ title: `Bespovratna pomoć državi ${p.to.name}`, body: `${p.from.name} je uplatila ${formatMoney(p.amount)} bez obaveze vraćanja.` })
   ],
   factory_investment_leaders: investmentTemplates('fabrike', 'Najveće ulaganje u fabrike'),
+  company_investment_leaders: investmentTemplates('razvojne kompanije', 'Najveće ulaganje u razvojne kompanije'),
+  science_investment_leaders: investmentTemplates('naučne centre', 'Najveće ulaganje u naučne centre'),
   infrastructure_investment_leaders: investmentTemplates('infrastrukturu', 'Najveće ulaganje u infrastrukturu'),
   university_investment_leaders: investmentTemplates('univerzitete', 'Najveće ulaganje u univerzitete'),
   modernization_leaders: investmentTemplates('modernizaciju naoružanja', 'Velika modernizacija vojske'),

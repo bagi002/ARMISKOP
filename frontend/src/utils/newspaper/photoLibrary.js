@@ -43,6 +43,7 @@ const THEMES_BY_TYPE = {
   company_crisis: 'fabrika novac', company_recovery: 'fabrika masine', company_credit: 'novac', company_credit_repaid: 'novac',
   factory_built: 'gradnja fabrika', factory_closed: 'fabrika', factory_investment_top: 'masine fabrika', factory_investment_leaders: 'fabrika celik',
   factory_record: 'celik masine', infrastructure_investment_leaders: 'gradnja zeljeznica energija', university_investment_leaders: 'univerzitet nauka',
+  company_investment_leaders: 'masine nauka', science_investment_leaders: 'nauka univerzitet',
   university_founded: 'univerzitet', university_milestone: 'univerzitet nauka', engineer_best_graduate: 'diploma nauka univerzitet', engineer_record: 'nauka masine',
   brain_drain: 'univerzitet zeljeznica', migration_wave: 'zeljeznica narod', city_milestone: 'grad', largest_city: 'grad narod', capital_moved: 'grad vlada',
   population_milestone: 'narod grad', city_majority: 'grad narod', state_credit: 'novac', state_grant: 'novac knjiga', world_record: 'novac grad',

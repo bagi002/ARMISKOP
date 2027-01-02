@@ -56,6 +56,9 @@ function mapStateExtras(row, income, expenseTotals, ledgerSince) {
     universityCount: nullableNumber(row.university_count),
     infrastructureAvg: nullableNumber(row.infrastructure_avg),
     soldiers: nullableNumber(row.soldiers),
+    developmentCompanyCount: nullableNumber(row.development_company_count),
+    scienceCenterCount: nullableNumber(row.science_center_count),
+    engineerCount: nullableNumber(row.engineer_count),
     expenses,
     balance: expenses === null || income === null ? null : income - expenses
   };

@@ -9,7 +9,7 @@ import {
 } from '../../education/universityPolicy.js';
 import { SURPLUS_UNIVERSITY_POPULATION } from '../educationMinisterSurplus.js';
 import { SCIENCE_CENTER_XP_DECAY_RATE, SCIENCE_EQUIPMENT_PER_RESEARCHER, resolveResearchPoints } from '../../science/scienceCenterPolicy.js';
-import { listScienceProjects } from '../scienceMinisterPolicy.js';
+import { listScienceProjects, sharedScience } from '../scienceMinisterPolicy.js';
 import { buildOffer } from './offerCurve.js';
 
 // Ponuda ministra obrazovanja (REQ-SW-1523): koliko još inženjera vrijedi fabrikama koje država ima, minus trajno
@@ -84,8 +84,7 @@ function engineerSlots(cities, laborTight) {
     for (let place = 0; place < places; place += 1) slots[skillAt(place)].push(centerValue(city.science));
   });
   companySlotValues(cities).forEach((value, index) => slots[skillAt(index)].push(value));
-  const waiting = [...new Map(cities.map((city) => [city.stateId, city.science?.waiting ?? 0])).values()]
-    .reduce((sum, value) => sum + value, 0);
+  const waiting = sharedScience(cities).reduce((sum, science) => sum + (science.waiting ?? 0), 0);
   const taken = Math.ceil(waiting / ENGINEER_SKILLS.length);
   return ENGINEER_SKILLS.map(({ key }) => slots[key].sort((left, right) => right - left).slice(taken));
 }

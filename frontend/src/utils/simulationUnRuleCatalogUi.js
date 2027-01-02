@@ -11,7 +11,7 @@ const unRuleTypeCatalog = {
   },
   un_tax: {
     label: 'UN taksa',
-    hint: 'Procenat bruto prihoda poteza (teritorija, porez gradova i profit fabrika) koji članica izdvaja UN, bez obzira na saldo.',
+    hint: 'Procenat bruto prihoda poteza (teritorija, porez gradova, profit fabrika, razvojne kompanije i porez iseljenika) koji članica izdvaja UN, bez obzira na saldo.',
     editor: 'amount',
     unit: '%',
     minAmount: 0,

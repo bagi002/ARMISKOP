@@ -12,15 +12,17 @@ function apply(plan, entry, goal, reason) {
   return true;
 }
 
+const withPriority = (plan) => plan.cities.map((city) => ({ ...city, isPriority: Boolean(plan.isPriority?.(city.id)) }));
+
 // Čuva nivoe centara u kojima ljudi rade.
 function runKeepCenters(plan, goal) {
-  listScienceProjects(plan.cities).filter((entry) => entry.type === 'keep')
+  listScienceProjects(withPriority(plan)).filter((entry) => entry.type === 'keep')
     .forEach((entry) => apply(plan, entry, goal.key, 'Centar s istraživačima ne pada nivo'));
 }
 
 // Najviše jedan novi centar ili nivo centra po potezu.
 function runScienceCenters(plan, goal) {
-  const best = listScienceProjects(plan.cities).find((entry) => entry.type !== 'keep' && entry.cost <= plan.remaining + 1e-6);
+  const best = listScienceProjects(withPriority(plan)).find((entry) => entry.type !== 'keep' && entry.cost <= plan.remaining + 1e-6);
   if (best) apply(plan, best, goal.key, best.type === 'build' ? 'Ima inženjera za novi centar' : 'Centar je pun');
 }
 

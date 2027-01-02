@@ -22,10 +22,12 @@ function resolveScienceAttraction({ wage = 0, factoryWage = 0 } = {}) {
   return wage * PREFERENCE_BONUS >= factoryWage * SWITCH_RATIO ? SCIENCE_PREFERENCE_SHARE : 0;
 }
 
+// Gradovi istog ministra dijele jedan zbir inženjera (kod konfederacije i preko više država), pa se broji jednom.
+const sharedScience = (cities) => [...new Set(cities.map((city) => city.science).filter(Boolean))];
+
 // Koliko bi novih istraživača došlo preko mjesta koja već postoje.
 function resolveIncomingResearchers(cities) {
-  const byState = new Map(open(cities).filter((city) => city.science).map((city) => [city.stateId, city.science]));
-  const supply = [...byState.values()].reduce((sum, science) => sum + (science.wage > 0 ? science.waiting : 0)
+  const supply = sharedScience(open(cities)).reduce((sum, science) => sum + (science.wage > 0 ? science.waiting : 0)
     + Math.floor(resolveScienceAttraction(science) * science.engineers), 0);
   const free = open(cities).flatMap((city) => city.centers ?? [])
     .reduce((sum, center) => sum + Math.max(0, center.places - center.researchers), 0);
@@ -74,10 +76,13 @@ function cityProjects(city, incoming) {
 
 // Svi isplativi projekti, od najvrednijeg po EUR.
 function listScienceProjects(cities) {
+  // "Prvo ovdje" iz mandata: gradovi sa oznakom isPriority idu ispred isplativijih.
+  const priority = new Set(cities.filter((city) => city.isPriority).map((city) => city.id));
   const incoming = resolveIncomingResearchers(cities);
   return open(cities).flatMap((city) => cityProjects(city, incoming))
     .filter((entry) => entry.value > 0 && entry.cost > 0)
-    .sort((left, right) => right.value / right.cost - left.value / left.cost);
+    .sort((left, right) => Number(priority.has(right.cityId)) - Number(priority.has(left.cityId))
+      || right.value / right.cost - left.value / left.cost);
 }
 
-export { listScienceProjects, netResearcherValue, resolveIncomingResearchers, resolveScienceAttraction };
+export { listScienceProjects, netResearcherValue, resolveIncomingResearchers, resolveScienceAttraction, sharedScience };

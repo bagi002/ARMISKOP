@@ -45,7 +45,7 @@ const STATE_METRICS = [
     label: 'Prihod po potezu',
     unit: 'EUR',
     format: (value) => formatRoundedCurrency(value),
-    note: 'Bruto prihod ostvaren u potezu: teritorija, porez gradova i profit fabrika. Konfederacija prikazuje doprinose '
+    note: 'Bruto prihod ostvaren u potezu: teritorija, porez gradova, profit fabrika, razvojne kompanije i porez iseljenika. Konfederacija prikazuje doprinose '
       + 'koje je primila od članica. Potezi prije uvođenja ovog pokazatelja nemaju vrijednost.'
   },
   {
@@ -63,7 +63,7 @@ const STATE_METRICS = [
     label: 'Indeks znanja',
     unit: 'bodova',
     format: (value) => formatRoundedNumber(value),
-    note: 'Univerziteti (10 + 5 po nivou, samo neokupirani gradovi) i inženjeri koji rade u državi (2 + nivo). '
+    note: 'Univerziteti (10 + 5 po nivou, samo neokupirani gradovi) i svi inženjeri u državi, i bez posla (1,25 × nivo). '
       + 'Konfederacija: zbir članica. Visok indeks privlači inženjere, a nizak (ispod 50% svjetskog prosjeka) ih tjera da odu. '
       + 'Potezi prije uvođenja ovog pokazatelja nemaju vrijednost.'
   },

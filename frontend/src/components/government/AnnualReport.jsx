@@ -34,7 +34,7 @@ function AnnualReport({ simulationId, stateId, onSolve }) {
       <GameModal isOpen={open} title={`Godišnji izvještaj vlade · ${latest.year}`} onClose={() => setOpen(false)}>
         <div className="ks-annual">
           <p className="ks-annual-value">{latest.summary}</p>
-          <p className="ks-tone-quiet">{latest.trend} Računa se kao da država cijeli godišnji prihod uloži u fabrike i školovanje.</p>
+          <p className="ks-tone-quiet">{latest.trend} Računa se kao da država cijeli godišnji prihod uloži u fabrike, razvojne kompanije, naučne centre i školovanje.</p>
           <ol aria-label="Vrijednost po godinama">
             {report.years.map(({ year, value }) => (
               <li key={year}><span>{year}</span><i style={{ width: `${(value / top) * 100}%` }} /><b>{decimals(value)} EUR</b></li>

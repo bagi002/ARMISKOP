@@ -67,7 +67,7 @@ function MinisterWindow({ post, seat, government, simulationId, stateId, canEdit
               {mandate.record.isMinisterPost ? (
                 <DirectiveSwitch checked={mandate.record.premierMayTune} disabled={!canEdit || mandate.busy}
                   onChange={(value) => changed(() => mandate.setPremierMayTune(value))} title="Premijer smije mijenjati smjernice"
-                  description={mandate.record.premierTuneEnabled ? 'Premijer može uključivati, isključivati i podešavati smjernice ovog ministra.'
+                  description={mandate.record.premierTuneEnabled ? 'Premijer može podešavati uključene smjernice ovog ministra, ali ih ne uključuje ni isključuje.'
                     : 'Premijeru nije uključena smjernica „Podešava smjernice ministara“, pa ova dozvola miruje.'} />
               ) : null}
               {['premier', 'education'].includes(post.post) ? (

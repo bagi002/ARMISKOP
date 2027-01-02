@@ -1,7 +1,8 @@
 import { all } from '../config/database.js';
 
 // Krediti i transferi izmedju drzava i knjige prihoda/rashoda zatvorenog poteza za hroniku (REQ-SW-278).
-const LEDGER_EXPENSES = ['factory_investment', 'infrastructure_investment', 'university_investment', 'weapon_modernization', 'weapon_purchase'];
+const LEDGER_EXPENSES = ['factory_investment', 'development_company_investment', 'infrastructure_investment', 'university_investment',
+  'science_center_investment', 'weapon_modernization', 'weapon_purchase'];
 const LEDGER_INCOMES = ['weapon_sale'];
 
 function transferRef(row) {

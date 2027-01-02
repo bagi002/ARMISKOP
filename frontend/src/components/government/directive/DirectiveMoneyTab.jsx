@@ -1,6 +1,13 @@
 import { formatEur } from '../../../utils/cityEconomyUi';
 import { CUSTOM_STYLE } from '../../../utils/governmentEngine';
 import { MONEY_FIELDS } from '../../../utils/ministryDirectiveUi';
+import DirectiveSwitch from './DirectiveSwitch';
+
+const SURPLUS_TEXT = Object.freeze({
+  industry: 'Poslije ciljeva troši do četvrtine kase i na fabrike i razvojne kompanije, i kad je takav cilj isključen.',
+  infrastructure: 'Poslije ciljeva troši do četvrtine kase na infrastrukturu, i kad je takav cilj isključen.',
+  education: 'Poslije ciljeva troši do četvrtine kase na univerzitete, i kad je takav cilj isključen.'
+});
 
 function MoneyRow({ label, description, value, unlimitedAtZero, disabled, onChange }) {
   const amount = Number(value) || 0;
@@ -38,6 +45,8 @@ function DirectiveMoneyTab({ ministry, draft, plan, input, canEdit, onChange }) 
         <input type="range" className="dir-range" min="0" max="100" step="5" value={draft.budgetSharePercent} disabled={!canEdit}
           onChange={(event) => onChange({ budgetSharePercent: Number(event.target.value), style: CUSTOM_STYLE })} />
       </label>
+      <DirectiveSwitch checked={draft.investSurplus !== false} disabled={!canEdit} onChange={(investSurplus) => onChange({ investSurplus })}
+        title="Troši i višak" description={SURPLUS_TEXT[ministry]} />
       <MoneyRow label="Uvijek ostavi u kasi" description="Ovaj iznos ministar nikad ne troši." value={draft.reserve}
         disabled={!canEdit} onChange={(reserve) => onChange({ reserve })} />
       {MONEY_FIELDS[ministry].map((field) => (

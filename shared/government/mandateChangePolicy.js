@@ -27,6 +27,7 @@ const FIELD_LABELS = Object.freeze({
   budgetSharePercent: 'Najviše % kase',
   reserve: 'Rezerva',
   skipOccupied: 'Preskače okupirane gradove',
+  investSurplus: 'Troši i višak',
   skipUprisingRisk: 'Preskače gradove sa rizikom ustanka',
   uprisingRiskPercent: 'Prag rizika ustanka',
   priorityCityIds: 'Prioritetni gradovi',
