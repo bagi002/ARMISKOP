@@ -1,5 +1,6 @@
 import { all, run } from '../../config/database.js';
 import { withdrawConfederationOffers } from '../diplomacy/confederationOfferWithdrawal.js';
+import { withTechnologyTransfer } from '../science/technologyOwnershipRepository.js';
 
 // Upiti ministara finansija i spoljnih poslova (REQ-SW-427, REQ-SW-437, REQ-SW-441).
 async function listUnMemberIds(simulationId) {
@@ -53,11 +54,12 @@ async function findConfederationMembership(simulationId, stateId) {
 }
 
 async function insertConfederationMember(simulationId, confederationId, memberId, contributionPercent) {
-  await run(
+  // Ulazak: tehnologija člana ulazi u zajedničku (REQ-SW-1682).
+  await withTechnologyTransfer(simulationId, () => run(
     `INSERT INTO simulation_confederation_members (simulation_id, confederation_state_id, member_state_id, contribution_percent)
      VALUES (?, ?, ?, ?);`,
     [simulationId, confederationId, memberId, contributionPercent]
-  );
+  ));
   // Ponuda poslata prije prijema vise nema smisla (REQ-SW-1541).
   await withdrawConfederationOffers(run, { simulationId });
 }

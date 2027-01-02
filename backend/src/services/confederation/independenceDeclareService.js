@@ -17,6 +17,7 @@ import { conflictError } from '../warErrors.js';
 import { loadNamedState } from './independenceServiceShared.js';
 import { requestIndependenceVotes } from './independenceVoteService.js';
 import { repatriateEngineersOnConfederationExit } from './confederationEngineerRepatriation.js';
+import { syncTechnologyOwnership } from '../../repositories/science/technologyOwnershipRepository.js';
 
 // REQ-SW-786: nema perioda cekanja poslije povratka u KF.
 // REQ-SW-523: clanstvo se brise odmah; KF dobija independence_response.
@@ -37,11 +38,14 @@ async function declareIndependence(simulationId, republicStateId, { skipPendingD
     const confederation = await loadNamedState(simulationId, membership.confederationId);
     const turnNumber = await findSimulationTurnNumber(simulationId);
     const formerMembership = await snapshotSecessionMembership(simulationId, republicStateId);
+    await syncTechnologyOwnership(simulationId);
     await deleteConfederationMember(simulationId, republicStateId);
     // REQ-SW-819: zajednicko trziste rada prestaje; inzenjeri se vracaju u svoje drzave.
     const engineers = await repatriateEngineersOnConfederationExit(simulationId, {
       leavingStateId: republic.id, confederationStateId: confederation.id, turnNumber
     });
+    // REQ-SW-1681: republika nosi isti nivo svake grane.
+    await syncTechnologyOwnership(simulationId);
     const crisisId = await insertIndependenceCrisis({
       simulationId,
       confederationStateId: confederation.id,

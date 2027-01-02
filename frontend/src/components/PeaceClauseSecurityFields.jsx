@@ -1,4 +1,5 @@
 import { CategorySelect, DurationSelect, NumberField, ParticipantSelect } from './PeaceClauseControls';
+import IndependencePreview from './confederation/IndependencePreview';
 
 function DisarmamentFields({ draft, update, participants, isBusy }) {
   return (
@@ -33,7 +34,7 @@ function NonAggressionFields({ draft, update, participants, isBusy }) {
   );
 }
 
-function ConfederationFields({ draft, update, participants, confederationMembers, isBusy }) {
+function ConfederationFields({ draft, update, participants, confederationMembers, simulationId, isBusy }) {
   const confederations = participants.filter((participant) => participant.participantType === 'confederation');
   const selected = confederations.find((participant) => Number(participant.id) === Number(draft.confederationParticipantId));
   const members = selected ? confederationMembers[selected.stateId] ?? [] : [];
@@ -57,6 +58,7 @@ function ConfederationFields({ draft, update, participants, confederationMembers
           {members.map((member) => <option key={member.stateId} value={member.stateId}>{member.name}</option>)}
         </select>
       </label>
+      {simulationId && draft.memberStateId ? <IndependencePreview simulationId={simulationId} stateId={Number(draft.memberStateId)} /> : null}
     </div>
   );
 }
