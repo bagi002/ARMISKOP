@@ -6,7 +6,7 @@ export { planIndustryOffer } from './industryOffer.js';
 export { planInfrastructureOffer } from './infrastructureOffer.js';
 export { assessThreats, attackChance, expectedLoss, hostilePressure, joinWillingness, resolveSharedThreat, rivalryOf } from './neighborThreat.js';
 export { EMPTY_OFFER, amountWorth, bestReturn, buildOffer, offerFromFunction, offerFromProjects, skipSpent, valueAt } from './offerCurve.js';
-export { GOOD_RETURN, goodAmount, lastEuroValue } from './investmentValue.js';
+export { goodAmount, lastEuroValue } from './investmentValue.js';
 export { outcomeScore, promiseOf, resolveTrust } from './offerMemory.js';
 export { RESERVE_KEY, planValueBudget } from './valueBudgetPlan.js';
 export { VALUE_RATES, resolveDiscount, resolveReserveValue } from './valueRates.js';

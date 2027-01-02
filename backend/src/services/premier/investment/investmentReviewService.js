@@ -3,7 +3,7 @@ import {
   DEFAULT_LABOR_TIGHT_PERCENT, PREMIER_POST, isLaborTight, isNewWarning, resolveWarning, summarizeLaborMarket
 } from '../../../../../shared/government/index.js';
 import {
-  assessThreats, goodAmount, lastEuroValue, planEducationOffer, planIndustryOffer, resolveDiscount, skipSpent
+  goodAmount, lastEuroValue, planEducationOffer, planIndustryOffer, resolveDiscount
 } from '../../../../../shared/government/offers/index.js';
 import { all } from '../../../config/database.js';
 import { withPhaseCache } from '../../../repositories/cache/phaseCache.js';
@@ -12,12 +12,11 @@ import { findSimulationEconomyHeader } from '../../../repositories/simulationEco
 import { loadStateTurnIncomes } from '../../../repositories/simulationStateIncomeRepository.js';
 import { loadMinistryContext } from '../../government/ministryPlannerInput.js';
 import { loadStateBudgetForecast, resolveStatePlan } from '../../stateFinance/stateBudgetPlanService.js';
-import { loadMemberSpending, loadOfferCities } from '../offers/ministerOfferService.js';
-import { loadNeighborReport } from '../offers/neighborReportService.js';
-import { loadPremierWorld } from '../premierWorldService.js';
+import { loadOfferCities } from '../offers/ministerOfferService.js';
 
 // Godišnji pregled ulaganja (REQ-SW-1665..1667): jednom godišnje za svaku državu koja ima premijera, iz istih ponuda
-// ministara po kojima premijer dijeli budžet.
+// ministara po kojima premijer dijeli budžet, sa mirnodopskim popustom kao u mjeraču, da ratna opasnost ne mijenja
+// vrijednost.
 const TURNS_PER_YEAR = 4;
 const DEVELOPMENT_POTS = Object.freeze([STATE_BUDGET.INDUSTRY, STATE_BUDGET.EDUCATION, STATE_BUDGET.INFRASTRUCTURE]);
 
@@ -42,30 +41,20 @@ async function loadDevelopmentMoney(stateId, forecast) {
 }
 
 // Ponude industrije i obrazovanja za godinu dana, uz budžet od cijelog godišnjeg prihoda. null bez slobodnih gradova.
-async function loadDevelopmentOffers({ simulationId, stateId, turnNumber, context, income }) {
+async function loadDevelopmentOffers({ stateId, context, income }) {
   const cities = await loadOfferCities(context, stateId);
   if (!cities.some((city) => !city.isOccupied)) return null;
-  const world = await loadPremierWorld(simulationId, stateId);
-  if (!world) return null;
-  const env = await loadNeighborReport(world, turnNumber);
   const common = {
-    cities, cycleTurns: TURNS_PER_YEAR, budget: income,
-    discount: resolveDiscount(assessThreats(env.neighbors, env.own + env.allied).risk),
+    cities, cycleTurns: TURNS_PER_YEAR, budget: income, discount: resolveDiscount(0),
     laborTight: isLaborTight(summarizeLaborMarket(cities), DEFAULT_LABOR_TIGHT_PERCENT)
   };
-  const spent = await loadMemberSpending(context, stateId);
-  return {
-    industry: skipSpent(planIndustryOffer(common), spent[STATE_BUDGET.INDUSTRY]),
-    education: skipSpent(planEducationOffer(common), spent[STATE_BUDGET.EDUCATION])
-  };
+  return { industry: planIndustryOffer(common), education: planEducationOffer(common) };
 }
 
 async function reviewState({ simulation, stateId, context, turnIncomes }) {
   const forecast = await loadStateBudgetForecast(simulation, stateId, turnIncomes);
   const income = Math.max(0, forecast.expectedIncome) * TURNS_PER_YEAR;
-  const offers = await loadDevelopmentOffers({
-    simulationId: simulation.id, stateId, turnNumber: simulation.turnNumber, context, income
-  });
+  const offers = await loadDevelopmentOffers({ stateId, context, income });
   if (!offers || !(income > 0)) return;
   const list = [offers.industry, offers.education];
   const value = lastEuroValue(list, income);

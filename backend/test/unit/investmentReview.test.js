@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { posljednjiEur } from '../../../tools/mjerac-ekonomije/posljednjiEur.mjs';
 import { createFactoryPlaces } from '../../../shared/education/workplace/factoryWorkplace.js';
 import {
   REASON_SOURCES, describeTrend, isFalling, isNewWarning, planAppointments, resolveWarning
@@ -13,10 +14,13 @@ const offer = (...steps) => buildOffer(steps.map(([cost, value]) => ({ cost, val
 test('posljednji EUR je najslabije kupljeno kad se ulozi sav novac iz obje ponude (REQ-SW-1665)', () => {
   const industry = offer([100, 300], [100, 50]);
   const education = offer([100, 200]);
-  assert.ok(Math.abs(lastEuroValue([industry, education], 200) - 2) < 1e-9);
-  assert.ok(Math.abs(lastEuroValue([industry, education], 300) - 0.5) < 1e-9);
+  assert.equal(lastEuroValue([industry, education], 200), 2);
+  assert.equal(lastEuroValue([industry, education], 300), 0.5);
   assert.equal(lastEuroValue([industry, education], 1000), 0, 'preostali novac se nema u sta uloziti');
-  assert.ok(Math.abs(goodAmount([industry, education]) - 200) < 1e-9);
+  assert.equal(goodAmount([industry, education]), 200);
+  // Isti racun kao mjerac (#1178).
+  const steps = [...industry.steps, ...education.steps];
+  assert.equal(lastEuroValue([industry, education], 300), posljednjiEur(steps, 300).vrijednost);
 });
 
 test('pad tri godine zaredom trazi cetiri mjerenja (REQ-SW-1667)', () => {

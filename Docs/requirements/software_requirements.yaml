@@ -22114,8 +22114,9 @@
   description: >
     Issue #1184. Vrijednost posljednjeg ulozenog EUR je koliko po EUR vrati posljednji dio novca kad drzava cijeli
     godisnji prihod ulozi u najbolje sto joj nude ministri industrije i obrazovanja (ista definicija kao u mjeracu,
-    #1178; investmentValue.js). Koriste se ponude po kojima premijer dijeli budzet (REQ-SW-1523), bez tezina profila i
-    povjerenja. Kad se novac nema u sta uloziti, vrijednost je 0.
+    #1178; investmentValue.js). Koriste se ponude po kojima premijer dijeli budzet (REQ-SW-1523), za godinu dana, bez
+    tezina profila i povjerenja i sa mirnodopskim popustom, da ratna opasnost ne mijenja mjerilo. Koraci se prihvataju
+    redom po vrijednosti po EUR, a vrijednost je omjer koraka na kojem se prihod potrosi; kad koraci ponestanu, 0.
 
 - id: REQ-SW-1666
   name: Godisnji pregled ulaganja po drzavi
