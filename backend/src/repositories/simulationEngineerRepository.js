@@ -47,13 +47,14 @@ async function insertEngineer(simulationId, engineer) {
   const result = await run(
     `INSERT INTO simulation_engineers (
        simulation_id, first_name, last_name, skill, level, xp, nationality_state_id, nationality_id, home_state_id, work_state_id,
-       university_id, university_name, graduated_turn, arrived_state_turn, unemployed_since, career, perk_key, perk_xp
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+       university_id, university_name, graduated_turn, arrived_state_turn, unemployed_since, career, perk_key, perk_xp, profession, preference
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
     [
       simulationId, engineer.firstName, engineer.lastName, engineer.skill, engineer.level, engineer.xp,
       engineer.homeStateId, engineer.nationalityId ?? null, engineer.homeStateId, engineer.workStateId, engineer.universityId,
       engineer.universityName, engineer.graduatedTurn, engineer.arrivedStateTurn, engineer.unemployedSince,
-      JSON.stringify(engineer.career ?? []), engineer.perkKey ?? null, engineer.perkXp ?? 0
+      JSON.stringify(engineer.career ?? []), engineer.perkKey ?? null, engineer.perkXp ?? 0,
+      engineer.profession ?? null, engineer.preference ?? null
     ]
   );
   return Number(result.lastID);
@@ -63,12 +64,14 @@ async function updateEngineerState(engineer) {
   await run(
     `UPDATE simulation_engineers
      SET level = ?, xp = ?, work_state_id = ?, factory_id = ?, joined_factory_turn = ?, arrived_state_turn = ?,
-       unemployed_since = ?, migrations = ?, career = ?, perk_xp = ?, work_perks = ?
+       unemployed_since = ?, migrations = ?, career = ?, perk_xp = ?, workplace_type = ?, workplace_id = ?, job_note = ?,
+       work_perks = ?
      WHERE id = ?;`,
     [
       engineer.level, engineer.xp, engineer.workStateId, engineer.factoryId, engineer.joinedFactoryTurn,
       engineer.arrivedStateTurn, engineer.unemployedSince, engineer.migrations, JSON.stringify(engineer.career ?? []),
-      engineer.perkXp ?? 0, JSON.stringify(engineer.workPerks ?? []), engineer.id
+      engineer.perkXp ?? 0, engineer.workplaceType ?? null, engineer.workplaceId ?? null,
+      engineer.jobNote ? JSON.stringify(engineer.jobNote) : null, JSON.stringify(engineer.workPerks ?? []), engineer.id
     ]
   );
 }

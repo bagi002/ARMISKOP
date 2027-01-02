@@ -73,6 +73,9 @@ async function sendDiplomat(simulationId, stateId, hostId, payload) {
     await updateEngineerState({
       ...engineer,
       factoryId: null,
+      workplaceType: null,
+      workplaceId: null,
+      jobNote: null,
       joinedFactoryTurn: null,
       unemployedSince: null,
       career: appendCareerEntry(engineer.career, { turn, type: 'diplomat', text: `Diplomata: ${sender.name} u državi ${host.name}` })

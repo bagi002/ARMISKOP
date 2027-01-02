@@ -12,6 +12,9 @@ async function releaseDiplomat(simulationId, diplomat, turn, reason) {
   await updateEngineerState({
     ...diplomat.engineer,
     factoryId: null,
+    workplaceType: null,
+    workplaceId: null,
+    jobNote: null,
     joinedFactoryTurn: null,
     unemployedSince: turn,
     career: appendCareerEntry(diplomat.engineer.career, { turn, type: 'diplomat_left', text: `Vraćen iz ambasade: ${reason}` })

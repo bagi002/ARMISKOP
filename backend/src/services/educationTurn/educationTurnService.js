@@ -1,8 +1,7 @@
 import { createRandom } from '../../../../shared/map/prng.js';
 import { resolveGdpPerCapita } from '../../../../shared/economy/index.js';
-import { resolveFactoryJobs } from '../../../../shared/economy/employmentPolicy.js';
 import { isEngineerRetiring, resolveWorldGdpPerCapita, resolveWorldKnowledgeAverage } from '../../../../shared/education/index.js';
-import { isCityOccupied } from '../../models/simulationCityOccupationModel.js';
+import { buildMarketPlaces } from './marketPlaces.js';
 import { loadConfederationOfMembers } from '../../repositories/confederationMembershipRepository.js';
 import { listSimulationCities, listSimulationFactories } from '../../repositories/simulationCityRepository.js';
 import {
@@ -23,24 +22,6 @@ import { createEducationStats, writeEducationStats } from './turnEducationStats.
 import { applyEngineerExperience, applyEngineerMarket } from './turnEngineerMarket.js';
 import { chargeAndDecayUniversities, graduateEngineers } from './turnUniversities.js';
 import { applyPerkExperience, buildEmigrationFactors, prepareGovernmentTurn, vacateRetiringPosts } from './turnGovernment.js';
-
-// Fabrike za trziste inzenjera: drzava koja drzi grad, nivo, popunjenost posle obracuna poteza i okupacija.
-function buildMarketFactories(factories, cityById, map) {
-  return factories.flatMap((factory) => {
-    const city = cityById.get(factory.cityId);
-    if (!city) return [];
-    const jobs = resolveFactoryJobs(factory);
-    return [{
-      id: factory.id,
-      name: factory.name,
-      cityId: city.id,
-      stateId: city.stateId,
-      level: factory.level,
-      staffingPercent: jobs > 0 ? Math.min(100, (factory.lastWorkers / jobs) * 100) : 0,
-      isOccupied: isCityOccupied(map, city)
-    }];
-  });
-}
 
 // BDP po stanovniku iz bruto prihoda poteza (turnIncomes), trenutnog broja stanovnika i indeksa znanja drzava.
 function buildMigrationStates(turnIncomes, cities, stateNames, knowledgeByState = new Map()) {
@@ -99,24 +80,24 @@ async function applyTurnEducationMutations(simulationId, turnNumber, turnIncomes
   const diplomatIds = await loadDiplomatEngineerIds(simulationId);
   const marketEngineers = engineers.filter((engineer) => !postByEngineerId.has(engineer.id) && !diplomatIds.has(engineer.id));
 
-  const factories = buildMarketFactories(await listSimulationFactories(simulationId), cityById, map);
+  const places = buildMarketPlaces({ factories: await listSimulationFactories(simulationId), cityById, map, bonusMap });
   const knowledgeByState = computeKnowledgeByState({ universities, engineers, cityById, map });
   const { states, worldGdpPerCapita, worldKnowledge } = buildMigrationStates(turnIncomes, cities, await listStateNamesById(simulationId), knowledgeByState);
   const confederationOf = await loadConfederationOfMembers(simulationId);
   applyEngineerMarket({
-    engineers: marketEngineers, factories, states, worldGdpPerCapita, worldKnowledge, turnNumber, random, stats,
+    engineers: marketEngineers, places, states, worldGdpPerCapita, worldKnowledge, turnNumber, random, stats,
     emigrationFactors: buildEmigrationFactors(bonusMap),
     nationalityOfState: (stateId) => nationalityByState.get(Number(stateId)) ?? null,
     scopeOf: (stateId) => confederationOf.get(Number(stateId)) ?? Number(stateId)
   });
-  applyEngineerExperience(marketEngineers, new Map(factories.map((factory) => [factory.id, factory])), turnNumber);
+  applyEngineerExperience(marketEngineers, places, turnNumber);
   applyPerkExperience(engineers, postByEngineerId, turnNumber, diplomatIds);
   applyEngineerPerkChoices({
-    engineers: marketEngineers, factories, turnNumber, random: createRandom(`perks:${simulationId}:${turnNumber}`)
+    engineers: marketEngineers, places, turnNumber, random: createRandom(`perks:${simulationId}:${turnNumber}`)
   });
 
   for (const engineer of engineers) await updateEngineerState(engineer);
   await writeEducationStats(simulationId, turnNumber, stats, engineers);
 }
 
-export { applyTurnEducationMutations, buildMarketFactories, buildMigrationStates };
+export { applyTurnEducationMutations, buildMigrationStates };

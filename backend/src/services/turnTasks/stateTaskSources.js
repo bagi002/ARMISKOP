@@ -122,7 +122,7 @@ async function engineerTasks({ simulationId, states }) {
   return forStates(states, async (state) => {
     const [row] = await all(
       `SELECT COUNT(*) AS total FROM simulation_engineers e
-        WHERE e.simulation_id = ? AND e.work_state_id = ? AND e.factory_id IS NULL
+        WHERE e.simulation_id = ? AND e.work_state_id = ? AND e.factory_id IS NULL AND e.workplace_type IS NULL
           AND NOT EXISTS (SELECT 1 FROM simulation_government_posts g WHERE g.engineer_id = e.id)
           AND NOT EXISTS (SELECT 1 FROM simulation_embassy_diplomats m WHERE m.engineer_id = e.id);`,
       [simulationId, state.id]
@@ -130,7 +130,7 @@ async function engineerTasks({ simulationId, states }) {
     const total = Number(row.total);
     return total >= FREE_ENGINEERS_MIN ? {
       key: `engineers:${state.id}`, source: 'engineers', urgency: TASK_URGENCY.BETTER, severity: total, deadlineTurn: null, stateId: state.id,
-      title: `${countLabel(total, ['inženjer', 'inženjera', 'inženjera'])} bez posla`, detail: 'Mogu u fabriku, vladu ili ambasadu', target: { type: 'engineers', id: state.id }
+      title: `${countLabel(total, ['inženjer', 'inženjera', 'inženjera'])} bez posla`, detail: 'Posao biraju sami: otvori im mjesta ili ih imenuj u vladu ili ambasadu', target: { type: 'engineers', id: state.id }
     } : null;
   });
 }

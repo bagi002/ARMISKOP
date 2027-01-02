@@ -1,89 +1,93 @@
-const FACTORY_ATTRACTION_PER_LEVEL = 10;
-const FACTORY_ATTRACTION_PER_STAFFING = 0.1;
+import { emptySkillTotals } from './engineerSkillPolicy.js';
+import { compareEngineerPriority, placeKeyOf } from './workplace/workplaceModel.js';
+import { resolveWorkplaceType } from './workplace/workplaceTypes.js';
 
-// Osnova privlacnosti fabrike: nivo odlucuje, popunjenost radnicima razbija nereseno.
-function resolveFactoryAttractionBase(factory) {
-  const staffing = Math.max(0, Math.min(100, Number(factory.staffingPercent) || 0));
-  return FACTORY_ATTRACTION_PER_LEVEL * Math.max(1, Number(factory.level) || 1) + FACTORY_ATTRACTION_PER_STAFFING * staffing;
-}
+// privlačnost = zarada × napredovanje × sklonost (REQ-SW-1594).
+const ADVANCEMENT_PER_LEVEL = 0.03;
+const PREFERENCE_BONUS = 1.2;
+// Kad mu nijedno mjesto ne donosi ništa, bira veći nivo i manju gužvu (EUR po potezu).
+const MIN_EARNINGS_PER_LEVEL = 1;
 
-// Podrucje trzista inzenjera (REQ-SW-512): konfederacija za drzavu clanicu, inace sama drzava.
+// Područje tržišta inženjera (REQ-SW-512): konfederacija za državu članicu, inače sama država.
 const ownScope = (stateId) => stateId;
 
-// Stanje rasporeda: broj inzenjera po fabrici i po fabrici i vestini. Okupirane fabrike se ne nude.
-// Otvorene fabrike su grupisane po podrucju (scopeOf drzave fabrike).
-function createJobBoard(factories, engineers, scopeOf = ownScope) {
-  const factoryById = new Map(factories.map((factory) => [factory.id, factory]));
+// Stanje tržišta: ljudi po mjestu. Okupirana mjesta se ne nude. Ponuda je grupisana po području.
+function createJobBoard(places, engineers, scopeOf = ownScope) {
+  const placeByKey = new Map(places.map((place) => [place.key, place]));
   const openByScope = new Map();
-  factories.forEach((factory) => {
-    if (factory.isOccupied) return;
-    const scope = scopeOf(factory.stateId);
+  places.forEach((place) => {
+    if (place.isOccupied) return;
+    const scope = scopeOf(place.stateId);
     if (!openByScope.has(scope)) openByScope.set(scope, []);
-    openByScope.get(scope).push(factory);
+    openByScope.get(scope).push(place);
   });
-  openByScope.forEach((list) => list.sort((left, right) => left.id - right.id));
-  const board = { factoryById, openByScope, counts: new Map(), skillCounts: new Map() };
+  openByScope.forEach((list) => list.sort((left, right) => left.type.localeCompare(right.type) || left.id - right.id));
+  const board = { placeByKey, openByScope, occupancy: new Map() };
   engineers.forEach((engineer) => {
-    if (engineer.factoryId !== null && factoryById.has(engineer.factoryId)) addToBoard(board, engineer, engineer.factoryId);
+    const key = placeKeyOf(engineer);
+    if (key !== null && placeByKey.has(key)) addToBoard(board, engineer, key);
   });
   return board;
 }
 
-function skillKey(factoryId, skill) {
-  return `${factoryId}:${skill}`;
+const NOBODY = Object.freeze({ count: 0, levelSums: Object.freeze(emptySkillTotals()) });
+const occupancyOf = (board, key) => board.occupancy.get(key) ?? NOBODY;
+
+function changeOccupancy(board, engineer, key, sign) {
+  const current = occupancyOf(board, key);
+  const levelSums = { ...current.levelSums };
+  levelSums[engineer.skill] = Math.max(0, (levelSums[engineer.skill] ?? 0) + sign * engineer.level);
+  board.occupancy.set(key, { count: Math.max(0, current.count + sign), levelSums });
 }
 
-function addToBoard(board, engineer, factoryId) {
-  board.counts.set(factoryId, (board.counts.get(factoryId) ?? 0) + 1);
-  const key = skillKey(factoryId, engineer.skill);
-  board.skillCounts.set(key, (board.skillCounts.get(key) ?? 0) + 1);
+const addToBoard = (board, engineer, key) => changeOccupancy(board, engineer, key, 1);
+const removeFromBoard = (board, engineer, key) => changeOccupancy(board, engineer, key, -1);
+
+// Vrijednost mjesta za inženjera; onaj ko već radi tu ne računa sebe među ljude koji su već tu.
+function resolveAttraction(board, engineer, place) {
+  const type = resolveWorkplaceType(place.type);
+  const occupancy = occupancyOf(board, place.key);
+  const isHere = placeKeyOf(engineer) === place.key;
+  const others = isHere
+    ? { ...occupancy.levelSums, [engineer.skill]: Math.max(0, (occupancy.levelSums[engineer.skill] ?? 0) - engineer.level) }
+    : occupancy.levelSums;
+  const earnings = type.estimateEarnings({ place, engineer, others, levelSumsOf: (key) => occupancyOf(board, key).levelSums });
+  const count = occupancy.count - (isHere ? 1 : 0);
+  const floor = (MIN_EARNINGS_PER_LEVEL * place.level) / (1 + count);
+  const preferenceMatched = engineer.preference === type.preference;
+  const score = Math.max(earnings, floor) * (1 + ADVANCEMENT_PER_LEVEL * place.level) * (preferenceMatched ? PREFERENCE_BONUS : 1);
+  return { place, earnings, score, preferenceMatched };
 }
 
-function removeFromBoard(board, engineer, factoryId) {
-  board.counts.set(factoryId, Math.max(0, (board.counts.get(factoryId) ?? 0) - 1));
-  const key = skillKey(factoryId, engineer.skill);
-  board.skillCounts.set(key, Math.max(0, (board.skillCounts.get(key) ?? 0) - 1));
-}
+const isFull = (board, place) => place.capacity !== null && occupancyOf(board, place.key).count >= place.capacity;
 
-// P(e, f) = B(f) / (1 + n(f) + n_s(f)); inzenjer koji vec radi u fabrici ne racuna sebe.
-function resolveAttraction(board, engineer, factory) {
-  const self = engineer.factoryId === factory.id ? 1 : 0;
-  const others = (board.counts.get(factory.id) ?? 0) - self;
-  const sameSkill = (board.skillCounts.get(skillKey(factory.id, engineer.skill)) ?? 0) - self;
-  return resolveFactoryAttractionBase(factory) / (1 + others + sameSkill);
-}
-
-// Najprivlacnija otvorena fabrika podrucja za inzenjera (pri jednakom P manji ID fabrike).
-function findBestFactory(board, engineer, scopeId, excludeFactoryId = null) {
+// Najprivlačnije slobodno mjesto područja (popunjeno se ne nudi; pri jednakom ostaje prvo po vrsti i ID-u).
+function findBestPlace(board, engineer, scopeId, excludeKey = null) {
   let best = null;
-  (board.openByScope.get(scopeId) ?? []).forEach((factory) => {
-    if (factory.id === excludeFactoryId) return;
-    const score = resolveAttraction(board, engineer, factory);
-    if (!best || score > best.score) best = { factory, score };
+  (board.openByScope.get(scopeId) ?? []).forEach((place) => {
+    if (place.key === excludeKey || isFull(board, place)) return;
+    const offer = resolveAttraction(board, engineer, place);
+    if (!best || offer.score > best.score) best = offer;
   });
   return best;
 }
 
 function currentAttraction(board, engineer) {
-  const factory = engineer.factoryId === null ? null : board.factoryById.get(engineer.factoryId);
-  return factory ? resolveAttraction(board, engineer, factory) : 0;
-}
-
-// Redosled biranja: visi nivo, zatim duzi staz (raniji potez diplome), zatim ID.
-function compareEngineerPriority(left, right) {
-  return right.level - left.level || left.graduatedTurn - right.graduatedTurn || left.id - right.id;
+  const place = board.placeByKey.get(placeKeyOf(engineer));
+  return place ? resolveAttraction(board, engineer, place) : null;
 }
 
 export {
-  FACTORY_ATTRACTION_PER_LEVEL,
-  FACTORY_ATTRACTION_PER_STAFFING,
+  ADVANCEMENT_PER_LEVEL,
+  MIN_EARNINGS_PER_LEVEL,
+  PREFERENCE_BONUS,
   addToBoard,
   compareEngineerPriority,
   createJobBoard,
   currentAttraction,
-  findBestFactory,
+  findBestPlace,
+  occupancyOf,
   ownScope,
   removeFromBoard,
-  resolveAttraction,
-  resolveFactoryAttractionBase
+  resolveAttraction
 };

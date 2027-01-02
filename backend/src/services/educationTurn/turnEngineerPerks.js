@@ -8,7 +8,7 @@ import {
   resolveFactoryPerkBenefits,
   resolveRemainingCareerTurns
 } from '../../../../shared/education/index.js';
-import { compareEngineerPriority } from '../../../../shared/education/workplace/workplaceModel.js';
+import { FACTORY_TYPE, compareEngineerPriority } from '../../../../shared/education/workplace/workplaceModel.js';
 
 function groupByFactory(engineers) {
   const rosters = new Map();
@@ -22,8 +22,9 @@ function groupByFactory(engineers) {
 
 // Izbor perkova poslije iskustva (REQ-SW-1651, 1657): bira samo onaj ko je na poslu (ministri, diplomate
 // i nezaposleni čekaju). Prvi bira inženjer višeg nivoa, a sljedeći vidi šta je već izabrano.
-function applyEngineerPerkChoices({ engineers, factories, turnNumber, random }) {
-  const factoryById = new Map(factories.map((factory) => [factory.id, factory]));
+function applyEngineerPerkChoices({ engineers, places, turnNumber, random }) {
+  // Centri i kompanije dobijaju svoj izbor u nastavku #1182; brojevi mjesta se ponavljaju među vrstama.
+  const factoryById = new Map(places.filter((place) => place.type === FACTORY_TYPE).map((place) => [place.id, place]));
   const rosters = groupByFactory(engineers);
   const remaining = (engineer) => resolveRemainingCareerTurns(engineer.graduatedTurn, turnNumber);
   [...engineers].sort(compareEngineerPriority).forEach((engineer) => {

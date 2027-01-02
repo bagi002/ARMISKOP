@@ -32,6 +32,9 @@
 
 .engineer-detail-outlook strong { font-size: 1.05rem; }
 
+.engineer-job-reason { display: grid; gap: 0.3rem; }
+.engineer-job-reason p { margin: 0; font-size: 0.82rem; }
+
 .engineer-detail-facts {
   display: grid;
   gap: 0.35rem;
