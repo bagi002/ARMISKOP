@@ -38,11 +38,11 @@ test('nivo se pri prenosu čuva i za drugo stanovništvo', () => {
   }
 });
 
-test('industrija diže profit fabrika 4 % po nivou', () => {
+test('industrija diže profit fabrika 3,5 % po nivou', () => {
   const factory = { level: 2 };
   const base = resolveCityIncome(100000, [factory]).factoryIncome;
   const boosted = resolveCityIncome(100000, [{ ...factory, technologyFactor: resolveTechnologyFactor('industry', 3) }]).factoryIncome;
-  assert.ok(Math.abs(boosted - base * 1.12) < 1e-6);
+  assert.ok(Math.abs(boosted - base * 1.105) < 1e-6);
 });
 
 test('centar ne prelazi nivo univerziteta, a istraživač daje nivo^0,75 poena', () => {

@@ -14,6 +14,7 @@ import {
   listArmyGroupRows,
   listArmyWeaponStackRows
 } from './simulationArmyStructureShared.js';
+import { loadTechnologyEffects } from './science/technologyRepository.js';
 import { loadCategoryRestrictionsForState } from './simulationCategoryRestrictionRepository.js';
 import { loadUnPurchasePolicyForState } from './simulationUnPurchasePolicyRepository.js';
 import { loadArmyBudgetSummary } from '../services/armyBudget/armyBudgetReadService.js';
@@ -84,7 +85,8 @@ async function findSimulationArmyStructureById(simulationId, armyId) {
   ]);
 
   const categoryRestrictions = await loadCategoryRestrictionsForState(simulationId, armyRow.state_id, unPurchasePolicy);
-  const { groups, stacks } = buildArmyGroupTree(groupRows, stackRows);
+  const { armyCostFactor } = (await loadTechnologyEffects(Number(simulationId)))(armyRow.state_id);
+  const { groups, stacks } = buildArmyGroupTree(groupRows, stackRows, { armyCostFactor });
   attachGroupEngagements(groups, engagementRows);
   const [map, cityRows] = await Promise.all([
     findSimulationMap(simulationId),
@@ -128,7 +130,7 @@ async function findSimulationArmyStructureById(simulationId, armyId) {
     // Prosjek poena ponude po kategoriji: mjera za zastarjelo (REQ-SW-1511).
     marketPoints,
     defaultGroupId: defaultGroup ? defaultGroup.id : null,
-    upkeep: summarizeArmyUpkeep(stacks),
+    upkeep: summarizeArmyUpkeep(stacks, armyCostFactor),
     // Svi troskovi vojske za sledeci obracun (REQ-SW-486): plate, odrzavanje i dospjele rate ugovora.
     turnCosts,
     budget,

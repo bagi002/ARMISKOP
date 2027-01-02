@@ -1,14 +1,12 @@
 import {
   TECHNOLOGY_BRANCHES, resolveResearchPoints, resolveScienceCenterPlaces
 } from '../../../../shared/science/index.js';
-import { resolveDevelopmentCompanyIncome } from '../../../../shared/economy/developmentCompanyPolicy.js';
-import { listDevelopmentCompanies } from '../../repositories/developmentCompanyRepository.js';
-import { resolveCityIncome } from '../../../../shared/economy/employmentPolicy.js';
 import { isCityOccupied } from '../../models/simulationCityOccupationModel.js';
-import { listSimulationCities, listSimulationFactories } from '../../repositories/simulationCityRepository.js';
+import { listSimulationCities } from '../../repositories/simulationCityRepository.js';
 import { findSimulationMap } from '../../repositories/simulationMapRepository.js';
 import { listSimulationScienceCenters } from '../../repositories/science/scienceCenterRepository.js';
-import { loadTechnology, loadTechnologyOwners } from '../../repositories/science/technologyRepository.js';
+import { loadTechnology, loadTechnologyEffects, loadTechnologyOwners } from '../../repositories/science/technologyRepository.js';
+import { loadOwnerBases } from './branchBasesService.js';
 import { resolveResearcherPoints } from '../../../../shared/education/engineerPerkEffects.js';
 import { listCenterResearchers } from './researcherAssignments.js';
 
@@ -31,19 +29,6 @@ function bestLevels(technology) {
   ]));
 }
 
-// Prihod na koji grana djeluje, bez same tehnologije.
-function branchBases(cities, factoriesByCity, companies) {
-  const industry = cities.reduce((sum, city) => {
-    const factories = (factoriesByCity.get(city.id) ?? []).map((factory) => ({ ...factory, technologyFactor: 1 }));
-    return sum + resolveCityIncome(city.population, factories).factoryIncome;
-  }, 0);
-  // Računarstvo djeluje na prihod razvojnih kompanija, bez same tehnologije (#1181).
-  const cityIds = new Set(cities.map((city) => city.id));
-  const computing = companies.filter((company) => cityIds.has(company.cityId))
-    .reduce((sum, company) => sum + resolveDevelopmentCompanyIncome(company), 0);
-  return { industry, computing };
-}
-
 // Očekivani poeni centra: stvarni istraživači, a za prazan centar prosječni u svim mjestima.
 function expectedResearch(center) {
   if (center.researchers.length > 0) return center.research;
@@ -61,12 +46,14 @@ async function loadScienceContext(simulationId, { engineers = null } = {}) {
     if (!byCenter.has(researcher.centerId)) byCenter.set(researcher.centerId, []);
     byCenter.get(researcher.centerId).push(researcher);
   });
+  const effectsOf = await loadTechnologyEffects(simulationId);
   const centers = listed.map((center) => {
     const isOccupied = isCityOccupied(map, cityById.get(center.cityId));
     const researchers = isOccupied ? [] : byCenter.get(center.id) ?? [];
     return {
       ...center,
       ownerId: ownerOf(center.stateId),
+      decayFactor: effectsOf(center.stateId).decayFactor,
       isOccupied,
       places: resolveScienceCenterPlaces(center.level),
       researchers,
@@ -74,16 +61,20 @@ async function loadScienceContext(simulationId, { engineers = null } = {}) {
     };
   });
   const technology = await loadTechnology(simulationId);
+  const bases = new Map();
   return {
     ownerOf, cities, map, centers, technology,
     population: populationByOwner(cities, ownerOf),
     bestLevels: bestLevels(technology),
-    async loadBases(ownerId) {
-      const factories = await listSimulationFactories(simulationId);
-      const byCity = new Map();
-      factories.forEach((factory) => byCity.set(factory.cityId, [...(byCity.get(factory.cityId) ?? []), factory]));
-      return branchBases(cities.filter((city) => ownerOf(city.stateId) === ownerId && !isCityOccupied(map, city)), byCity,
-        await listDevelopmentCompanies(simulationId));
+    // Osnovice grana po vlasniku (REQ-SW-1699); jednom po kontekstu.
+    loadBases: (ownerId) => {
+      if (!bases.has(ownerId)) {
+        bases.set(ownerId, loadOwnerBases({
+          simulationId, ownerId, ownerOf, centers,
+          cities: cities.filter((city) => ownerOf(city.stateId) === ownerId && !isCityOccupied(map, city)), effects: effectsOf(ownerId)
+        }));
+      }
+      return bases.get(ownerId);
     }
   };
 }

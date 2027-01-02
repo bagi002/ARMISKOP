@@ -5,6 +5,7 @@ import { resolveWeaponUnitPoints } from '../../../../shared/weapons/weaponPoints
 import { resolveArmyStackCondition, resolveBaseStats } from '../../models/weaponAgingPolicy.js';
 import { resolveModernizationQuote, resolveWeaponPrice } from '../../models/weaponPricingPolicy.js';
 import { findSimulationCurrentDate } from '../simulationArmyStructureShared.js';
+import { loadTechnologyEffects } from '../science/technologyRepository.js';
 import { loadLateContracts, loadOpenTenderCategories } from './generalProcurementRepository.js';
 
 // Logisticki model vojske za planere generala (REQ-SW-395..397): grupe sa komadima i tablicom, stekovi sa
@@ -15,12 +16,12 @@ function addCount(target, category, quantity) {
   target[category] = (target[category] ?? 0) + quantity;
 }
 
-function modernizationQuote(stack) {
+function modernizationQuote(stack, costFactor) {
   if (Number(stack.modernization_level ?? 0) >= MAX_MODERNIZATION_LEVEL) return null;
   const base = resolveBaseStats(stack);
   const quote = resolveModernizationQuote({ category: stack.category, ...base });
   if (!quote.hasGain) return null;
-  return { unitCost: quote.unitCost, pointsGain: resolveWeaponUnitPoints(quote.after) - resolveWeaponUnitPoints(base) };
+  return { unitCost: quote.unitCost * costFactor, pointsGain: resolveWeaponUnitPoints(quote.after) - resolveWeaponUnitPoints(base) };
 }
 
 // Neisporuceno: serije ugovora, ponude van tendera i otvoren tender jednom (ne svaka ponuda na njega, REQ-SW-499).
@@ -62,6 +63,8 @@ async function loadGeneralArmy(simulationId, armyId, knownEngaged = null) {
   const stackRows = await all('SELECT * FROM simulation_army_weapon_stacks WHERE simulation_id = ? AND army_id = ?;', [simulationId, armyId]);
   const zones = resolveGroupZones(groupRows);
   const date = await findSimulationCurrentDate(simulationId);
+  const [army] = await all('SELECT state_id FROM simulation_armies WHERE id = ?;', [armyId]);
+  const { armyCostFactor } = (await loadTechnologyEffects(Number(simulationId)))(army?.state_id);
   const countsByGroup = new Map();
   const reserveCounts = {};
   stackRows.forEach((stack) => {
@@ -85,7 +88,7 @@ async function loadGeneralArmy(simulationId, armyId, knownEngaged = null) {
   const stacks = stackRows.map((stack) => ({
     id: Number(stack.id), groupId: Number(stack.group_id), category: stack.category, name: stack.name, quantity: Number(stack.quantity) || 0,
     modernizationLevel: Number(stack.modernization_level ?? 0), inTransit: Boolean(stack.transit_kind),
-    condition: date ? resolveArmyStackCondition(stack, date) : 1, quote: modernizationQuote(stack),
+    condition: date ? resolveArmyStackCondition(stack, date) : 1, quote: modernizationQuote(stack, armyCostFactor),
     inReserve: resolveGroupZone(zones, Number(stack.group_id)).zone === ARMY_ZONE.RESERVE,
     unitPoints: resolveWeaponUnitPoints(resolveBaseStats(stack)),
     // Prodaja drugoj državi ide po sadašnjem stanju (REQ-SW-1534).

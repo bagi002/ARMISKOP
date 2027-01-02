@@ -37,7 +37,7 @@ test('centar: jedan po univerzitetu, 80.000 EUR iz Obrazovanja, 400 EUR po poenu
   await investScienceCenter(simulationId, city.id, center.id, { points: 50 });
   assert.equal(await spent(id.M), 100000);
   await assert.rejects(investScienceCenter(simulationId, city.id, center.id, { points: 100 }), /ne može preći nivo univerziteta/);
-  await assert.rejects(updateScienceCenter(simulationId, city.id, center.id, { branch: 'medicine' }), /Nepoznata grana/);
+  await assert.rejects(updateScienceCenter(simulationId, city.id, center.id, { branch: 'alchemy' }), /Nepoznata grana/);
   const changed = await updateScienceCenter(simulationId, city.id, center.id, { branch: 'computing' });
   assert.equal(changed.science.centers[0].branch, 'computing');
 });
@@ -50,7 +50,7 @@ test('potez: centar gubi 1,5 % XP-a, a znanje 1 % i nivo diže profit fabrika', 
   // Članica dijeli tehnologiju sa konfederacijom, pa se upisuje na konfederaciju.
   await saveTechnology(simulationId, id.K, 'industry', { points: 100000, level: 5 });
   const [factory] = await listSimulationFactories(simulationId);
-  assert.ok(Math.abs(factory.technologyFactor - 1.2) < 1e-9);
+  assert.ok(Math.abs(factory.technologyFactor - 1.175) < 1e-9);
   await executeSimulationNextTurn(simulationId);
   const [center] = await all('SELECT xp FROM simulation_science_centers WHERE simulation_id = ?;', [simulationId]);
   assert.equal(Number(center.xp.toFixed(6)), 39.4);

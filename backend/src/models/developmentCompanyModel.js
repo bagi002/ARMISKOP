@@ -20,8 +20,8 @@ function mapDevelopmentCompanyRow(row) {
 }
 
 // Prikaz jedne kompanije: vrsta, napredak, mjesta, prihod i cijena sljedećeg nivoa.
-function presentDevelopmentCompany(company, { computing = 1, isOccupied = false } = {}) {
-  const progress = resolveDevelopmentCompanyProgress(company.xp);
+function presentDevelopmentCompany(company, { computing = 1, isOccupied = false, decayFactor = 1 } = {}) {
+  const progress = resolveDevelopmentCompanyProgress(company.xp, decayFactor);
   const type = findDevelopmentCompanyType(company.typeKey);
   const engineers = company.engineers ?? [];
   return {

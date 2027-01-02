@@ -12,7 +12,7 @@ const QUICK_POINTS = [1, 5, 10, 25, 50];
 
 function CityInfrastructurePanel({ city, costs, fund, isBusy, onInvest, outcomeOnly = false }) {
   const maxPoints = costs.maxInfrastructurePointsPerAction;
-  const costFactor = city.governmentCostFactors?.infrastructure ?? 1;
+  const costFactor = (city.governmentCostFactors?.infrastructure ?? 1) * (city.constructionCostFactor ?? 1);
   const costOf = (value) => costFactor * resolveInfrastructureInvestmentCost(city.infrastructure, city.population, value);
   const affordable = resolveAffordablePoints({ max: maxPoints, budget: fund.amount, costOf });
   const targets = QUICK_POINTS.filter((points) => points < affordable).map((points) => ({ points, label: `+${points}` }));

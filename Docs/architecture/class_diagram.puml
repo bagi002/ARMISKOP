@@ -17535,6 +17535,22 @@ DevelopmentWorkplace1637 ..> DevelopmentPolicy1631
 DevelopmentActions1635 ..> DevelopmentRepository1633
 DevelopmentActions1635 ..> DevelopmentPolicy1631
 DevelopmentMinister1639 ..> DevelopmentPolicy1631
+' REQ-SW-1695..1702: svih šest grana (#1185)
+class TechnologyEffects1695 <<module>> {
+  +resolveTechnologyEffects(levels)
+  +resolveSavingFactor(branch, level)
+  +combineDecayReduction(reduction, decayFactor)
+}
+class BranchBases1699 <<module>> {
+  +resolveBranchBases(cities, companies, centers, construction, army)
+}
+class BranchBasesService1699 <<module>> {
+  +loadOwnerBases(ownerId, cities, centers, effects)
+}
+BranchBasesService1699 ..> BranchBases1699
+BranchBases1699 ..> ScienceCenterPolicy1611
+BranchValuePolicy1612 ..> TechnologyEffects1695
+TechnologyEffects1695 ..> TechnologyPolicy1610
 ' REQ-SW-1659..1662: perkovi u centrima i kompanijama (#1182)
 EngineerPerkTurn1656 --> EngineerPerkEffects1652 : groupByUniversity za Mentora
 class EngineerPerkPlaces1660 <<integration>> {

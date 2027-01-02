@@ -38,6 +38,7 @@ import {
 import { budgetShortageMessage } from '../repositories/simulationStateBudgetPotRepository.js';
 import { resolveGovernmentCostFactors } from '../../../shared/government/index.js';
 import { loadStateGovernmentBonuses } from '../repositories/simulationGovernmentBonusRepository.js';
+import { loadTechnologyEffects } from '../repositories/science/technologyRepository.js';
 import { resolveInvestmentPayer } from './confederationInvestmentPayer.js';
 
 async function chargeState(stateId, amount, actionLabel, expenseCategory) {
@@ -90,7 +91,9 @@ function investCityInfrastructure(simulationId, cityId, payload) {
     const points = normalizeInfrastructurePoints(payload, MAX_INFRASTRUCTURE_POINTS_PER_ACTION);
     const payerId = await resolveInvestmentPayer(simulation.id, city, payload);
     const factors = await loadPayerFactors(payerId);
-    const cost = resolveInfrastructureInvestmentCost(city.infrastructure, city.population, points) * factors.infrastructure;
+    const { constructionCostFactor } = (await loadTechnologyEffects(simulation.id))(city.stateId);
+    const cost = resolveInfrastructureInvestmentCost(city.infrastructure, city.population, points) * factors.infrastructure
+      * constructionCostFactor;
     await chargeState(payerId, cost, 'ulaganje u infrastrukturu', STATE_EXPENSE.INFRASTRUCTURE_INVESTMENT);
     await updateCityInfrastructure(city.id, city.infrastructure + points);
   });
@@ -105,7 +108,9 @@ function buildCityFactory(simulationId, cityId, payload) {
       throw conflictError(`Fabrika sa imenom "${name}" već postoji u simulaciji.`, 'factory_name_taken');
     }
     const payerId = await resolveInvestmentPayer(simulation.id, city, payload);
-    await chargeState(payerId, resolveFactoryBuildCost(factories.length), 'izgradnju fabrike', STATE_EXPENSE.FACTORY_INVESTMENT);
+    const { constructionCostFactor } = (await loadTechnologyEffects(simulation.id))(city.stateId);
+    await chargeState(payerId, resolveFactoryBuildCost(factories.length) * constructionCostFactor, 'izgradnju fabrike',
+      STATE_EXPENSE.FACTORY_INVESTMENT);
     await insertFactory(simulation.id, city.id, { name, turnNumber: await findSimulationTurnNumber(simulation.id) });
   });
 }
