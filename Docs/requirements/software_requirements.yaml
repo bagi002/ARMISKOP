@@ -22817,6 +22817,51 @@
     Issue #1188. Prozor premijera i ministra prosvjete pokazuje ko bira granu centara, broj centara po grani i upozorenja
     (nivo će pasti, blizu mekanog plafona ili na njemu), sa jednim klikom na Nauku.
 
+
+- id: REQ-SW-1805
+  name: Doprinos konfederaciji u rezervi teži četvrtinu
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1213. Kad premijer mjeri vrijednost novca u rezervi, doprinos konfederaciji se broji sa četvrtinom
+    (VALUE_RATES.contributionReserveWeight), jer je procenat prihoda i pada zajedno sa njim. Dostupan novac, obavezni
+    iznos, najmanji udjeli kasa i sam doprinos se ne mijenjaju. Država bez doprinosa ima isti rezultat kao ranije.
+
+- id: REQ-SW-1806
+  name: Savezna vojska nije snaga republike koja se priprema
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1213, dopunjuje REQ-SW-896. Kad je konfederacija suparnik republike koja se priprema, cilj snage prema njoj
+    ne računa saveznu vojsku kao našu. Prema stranim susjedima savezna vojska ostaje saveznik.
+
+- id: REQ-SW-1807
+  name: Ulaganje u vojsku raste sa jačinom pripreme
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1213. AI republika u pripremi (REQ-SW-896), van rata, prije ostalih ponuda daje vojsci iznos
+    jačina pripreme × 15 % prihoda ciklusa, umanjen za nepotrošen novac vojske (najviše koliko dozvoljava prednost kase,
+    REQ-SW-736). Lojalne republike, republike koje traže samo autonomiju i republika igrača se ne mijenjaju.
+
+- id: REQ-SW-1808
+  name: Bez novca za vojsku preko limita konfederacije
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1213. Republici u pripremi ponuda odbrane i iznos iz REQ-SW-1807 staju na snazi koju dozvoljava limit
+    vojnika (limit × poeni po vojniku; sopstvena mjera od 100 vojnika, inače 2). Popunjen limit znači bez novih ulaganja.
+
+- id: REQ-SW-1809
+  name: Republika u pripremi traži veći limit
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1213. Kad pod limit ljudstva ne stane 40 % savezne snage ili je neki tip naoružanja popunjen, AI republika u
+    pripremi i van godišnjeg pulsa, najviše jednom u 4 poteza, šalje konfederaciji postojeći zahtjev za prava koji traži
+    samo veći limit vojske i naoružanja. Konfederacija odlučuje po postojećem pravilu i smije odbiti. Taj zahtjev ne
+    odlaže odluku o otcjepljenju i ne uvodi novi rok ni kaznu.
+
 - id: REQ-SW-1780
   name: Statistika kompanija, centara i inženjera
   status: In Review

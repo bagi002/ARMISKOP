@@ -10,6 +10,7 @@ import { VALUE_RATES } from './valueRates.js';
 // Budžet vlade iz ponuda ministara (REQ-SW-1526): koliko novca država ima za ciklus, šta od ponuda prihvata, koliko
 // ostaje u rezervi (kasa Spoljne obaveze, UN i krediti) i koliko se iz rezerve vraća kasama kojima priliv nije dovoljan.
 const RESERVE_KEY = STATE_BUDGET.FOREIGN;
+const CONTRIBUTION_KEY = 'confederation_contribution';
 const positive = (value) => Math.max(0, Number(value) || 0);
 const sumOf = (values) => Object.values(values).reduce((sum, value) => sum + value, 0);
 const eur = (value) => `${Math.round(value).toLocaleString('sr-RS')} EUR`;
@@ -59,8 +60,16 @@ function lineReasons(line, offer) {
 
 // input = { cycleTurns, expectedIncome, shares, balances, held?, mandatoryNext, profile, offers, trust?, shift?,
 // kept?, priorities?, obligationReasons?, first? }.
+// obligationItems (REQ-SW-1805): doprinos konfederaciji iz njih u računu rezerve broji se sa manjom težinom.
 // held: dio stanja koji je već kod izvršilaca (budžeti vojski) i ne prenosi se; shift: savezna vlada uz manji doprinos članica.
 // Vraća { shares, lines, transfers, amounts, reserve, reserveValue, capital, notes }.
+// Obaveze prema kojima se mjeri rezerva (REQ-SW-1805); dostupan novac i sam doprinos ostaju puni.
+function resolveReserveObligations(obligations, { obligationItems, cycleTurns }) {
+  const contribution = (obligationItems ?? []).filter((item) => item.key === CONTRIBUTION_KEY)
+    .reduce((sum, item) => sum + positive(item.amount), 0) * cycleTurns;
+  return Math.max(0, obligations - contribution * (1 - VALUE_RATES.contributionReserveWeight));
+}
+
 function planValueBudget(input) {
   const incomeCycle = positive(input.expectedIncome) * input.cycleTurns;
   const mandatory = byKey((key) => positive(input.mandatoryNext[key]) * input.cycleTurns);
@@ -76,7 +85,7 @@ function planValueBudget(input) {
   const firstScale = Math.min(1, available / Math.max(1, sumOf(first)));
   const floors = byKey((key) => first[key] * firstScale);
   const result = allocateByValue({
-    available, obligations, offers: input.offers, mandatory, incomeCycle, floors,
+    available, obligations: resolveReserveObligations(obligations, input), offers: input.offers, mandatory, incomeCycle, floors,
     weights: byKey((key) => shift[key] * trust[key]),
     previousShares: input.first ? null : input.shares
   });

@@ -17685,6 +17685,17 @@ DevelopmentCompaniesUi1744 ..> DevelopmentWorldService1744
 class ScienceBriefUi1750 <<module>> {
   +summarizeScienceBranches(science)
 }
+' REQ-SW-1805..1809: republika pred otcjepljenjem (#1213)
+class MemberArmyCapPolicy1808 <<shared>> {
+  +resolveLimitStrength(rules, {points, soldiers})
+  +isArmyLimitBlocking({limitStrength, weaponRoom, neededStrength})
+  +resolvePreparationArmyNeed({level, share, incomeCycle, unspent, room})
+}
+class SecessionArmyService1807 <<service>> {
+  +loadPreparationArmy(simulationId, stateId) : {level, limitStrength, blocked} | null
+}
+SecessionArmyService1807 ..> MemberArmyCapPolicy1808
+SecessionArmyService1807 ..> SecessionPreparationService896
 ' REQ-SW-1781, REQ-SW-1785: usklađivanje sa reformom (#1214)
 class ScienceMinisterPolicy1781 <<module>> {
   +sharedScience(cities)

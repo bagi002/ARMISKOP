@@ -103,6 +103,17 @@ function buildRightsRequest(currentRules, aggressiveness, relationValue = 0, {
   return { rules: changed ? nextRules : null, parts };
 }
 
+// Samo povećanje limita vojske i naoružanja (REQ-SW-1809).
+function buildArmyLimitRequest(currentRules, aggressiveness) {
+  const nextRules = legalRulesOnly(currentRules);
+  const askLimit = nextRules.armyLimit !== null && nextRules.armyLimit < MAX_MEMBER_ARMY_LIMIT;
+  if (askLimit) nextRules.armyLimit = null;
+  const weaponLimits = buildWeaponLimitRequest(legalRulesOnly(currentRules), aggressiveness);
+  if (weaponLimits) nextRules.weaponLimits = weaponLimits;
+  if (!askLimit && !weaponLimits) return { rules: null, parts: [] };
+  return { rules: nextRules, parts: [`prava: ${describeMemberRules(nextRules)}`] };
+}
+
 // Lojalna republika (teznja ka jakoj KF) od prava trazi samo blazi stepen univerziteta, najvise smjernice KF.
 function buildLoyalRightsRequest(currentRules, universityMax = UNIVERSITY_CONTROL.GUIDED) {
   const max = universityMax === UNIVERSITY_CONTROL.FEDERAL ? universityMax : UNIVERSITY_CONTROL.GUIDED;
@@ -130,6 +141,7 @@ export {
   DEMAND_CONTRIBUTION_STEP,
   LOYAL_CONTRIBUTION_FLOOR,
   UN_MEMBERSHIP_RELATION_FLOOR,
+  buildArmyLimitRequest,
   buildLoyalRightsRequest,
   buildRightsRequest,
   countMissingRights,

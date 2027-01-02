@@ -2,6 +2,7 @@ import { isRightsDemandPulse } from '../../../../shared/confederation/index.js';
 import { SEPARATIST_DESIRE_MIN } from '../../../../shared/confederation/memberStancePolicy.js';
 import { all } from '../../config/database.js';
 import { findLatestRightsDemand } from '../../repositories/confederation/rightsAnswerRepository.js';
+import { loadPreparationArmy } from './secessionArmyService.js';
 
 const EXTRAORDINARY_RELATION_MAX = -30;
 const EXTRAORDINARY_INTERVAL_TURNS = 4;
@@ -41,7 +42,13 @@ async function loadRightsDemandAvailability(simulationId, memberId) {
   if (elapsed <= 0) return { ...result, reason: 'Zahtjev je već poslat u ovom potezu.' };
   if (isRightsDemandPulse(member)) return { ...result, window: 'regular' };
 
-  if (member.relation > EXTRAORDINARY_RELATION_MAX || member.independenceDesire < SEPARATIST_DESIRE_MIN) {
+  const extraordinary = member.relation <= EXTRAORDINARY_RELATION_MAX && member.independenceDesire >= SEPARATIST_DESIRE_MIN;
+  // Republika koja se priprema i kojoj limit smeta traži ga i van godišnjeg pulsa (REQ-SW-1809).
+  if (!extraordinary && elapsed >= EXTRAORDINARY_INTERVAL_TURNS
+    && (await loadPreparationArmy(simulationId, memberId))?.blocked) {
+    return { ...result, window: 'limit' };
+  }
+  if (!extraordinary) {
     return { ...result, reason: 'Vanredni zahtjev traži odnos −30 ili lošiji i težnju ka nezavisnosti od najmanje 70%.' };
   }
   if (elapsed < EXTRAORDINARY_INTERVAL_TURNS) {

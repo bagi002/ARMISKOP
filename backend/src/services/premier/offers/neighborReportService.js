@@ -67,7 +67,7 @@ async function viewFromNeighbor(simulationId, neighborId, ownPowerId, turnNumber
 
 // Unutrašnji rizik iz izvještaja ministra unutrašnjih poslova: članice koje se žele otcijepiti, ili naša priprema za
 // nezavisnost. Ulazi u cilj snage, ne u rizik napada susjeda.
-async function loadInternalRivals(world) {
+async function loadInternalRivals(world, federal) {
   const pressure = await loadSecessionMilitaryPressure(world.simulationId, world.stateId);
   const rivals = (pressure?.threats ?? []).map((threat) => ({
     id: threat.stateId, name: threat.name, strength: threat.threatPoints, rivalry: Math.min(1, Math.max(0, threat.independenceDesire / 100)), internal: true
@@ -77,7 +77,9 @@ async function loadInternalRivals(world) {
     const own = world.armyPoints.get(world.stateId) ?? 0;
     rivals.push({
       id: preparation.confederationId, name: world.stateNames.get(preparation.confederationId) ?? 'konfederacija', internal: true,
-      strength: Math.max(0, (world.armyPoints.get(preparation.confederationId) ?? 0) - own), rivalry: preparation.level
+      strength: Math.max(0, (world.armyPoints.get(preparation.confederationId) ?? 0) - own), rivalry: preparation.level,
+      // Savezna vojska je tada suparnik, a ne naša snaga (REQ-SW-1806). Prema stranim susjedima ostaje saveznik.
+      excludedAllied: federal
     });
   }
   return rivals;
@@ -115,7 +117,7 @@ async function loadNeighborReport(world, turnNumber) {
     neighbors, own, allied,
     rivals: [
       ...neighbors.map((entry) => ({ id: entry.id, name: entry.name, strength: entry.strength, rivalry: entry.enemy ? 1 : rivalryOf(entry.relation) })),
-      ...await loadInternalRivals(world)
+      ...await loadInternalRivals(world, federal)
     ]
   };
 }
