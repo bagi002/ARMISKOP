@@ -5,7 +5,8 @@ function resolveRoundedInteger(value) {
     return 0;
   }
 
-  return Math.round(numericValue);
+  // Math.round(-0.2) je -0 i ispisuje se kao „-0“.
+  return Math.round(numericValue) || 0;
 }
 
 function formatRoundedNumber(value, locale = 'sr-RS') {
