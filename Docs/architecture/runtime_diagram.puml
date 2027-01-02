@@ -9355,6 +9355,20 @@ Page1580 -> Tabs1580 : resolveCityTab (factories -> economy,\nuniversities -> sc
 Page1580 --> Player1580 : kartica sa izabranom stavkom
 Player1580 -> Page1580 : radnja sa Pregleda
 Page1580 --> Player1580 : druga kartica, fokus na njen panel
+== REQ-SW-1651: inženjer bira perk u potezu ==
+participant "educationTurnService" as Edu1651
+participant "turnEngineerMarket" as Market1651
+participant "turnEngineerPerks" as PerkTurn1651
+participant "shared/education" as Rules1651
+database "SQLite" as Db1651
+Edu1651 -> Market1651 : posao, pa iskustvo (poslovođa +20 %)
+Edu1651 -> PerkTurn1651 : inženjeri na tržištu rada, sjeme perks:partija:potez
+loop viši nivo bira prvi; samo zaposlen i od perk_ready_turn
+  PerkTurn1651 -> Rules1651 : korist para perkova za mjesto
+  PerkTurn1651 -> Rules1651 : chooseEngineerPerk (korist, sklonost, slučajnost)
+  PerkTurn1651 -> PerkTurn1651 : zapis izbora i karijere
+end
+Edu1651 -> Db1651 : work_perks
 newpage REQ-SW-1570..1578: mjerač ekonomije (#1178)
 actor "Vlasnik / agent" as Owner1570
 participant "mjeri.mjs / workflow Mjerač ekonomije" as Meter1570

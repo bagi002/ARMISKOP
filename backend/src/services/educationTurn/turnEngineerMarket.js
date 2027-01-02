@@ -8,8 +8,10 @@ import {
   resolveEngineerLevel,
   resolveEngineerXpGain,
   resolveForcedJobLoss,
+  resolveForemanXpFactor,
   runJobMarketRound
 } from '../../../../shared/education/index.js';
+import { groupByFactory } from './turnEngineerPerks.js';
 
 function note(engineer, turnNumber, type, text) {
   engineer.career = appendCareerEntry(engineer.career, { turn: turnNumber, type, text });
@@ -83,13 +85,14 @@ function applyEngineerMarket({
   });
 }
 
-// Zaposleni dobijaju XP po nivou svog mjesta; nezaposleni ne napreduju.
+// Zaposleni dobijaju XP po nivou svog mjesta (u fabrici uz poslovođu 20 % više, REQ-SW-1653); nezaposleni ne napreduju.
 function applyEngineerExperience(engineers, places, turnNumber) {
   const placeByKey = new Map(places.map((place) => [place.key, place]));
+  const rosters = groupByFactory(engineers);
   engineers.forEach((engineer) => {
     const place = placeByKey.get(placeKeyOf(engineer));
     if (!place) return;
-    engineer.xp += resolveEngineerXpGain(place.level);
+    engineer.xp += resolveEngineerXpGain(place.level) * resolveForemanXpFactor(engineer, rosters.get(engineer.factoryId));
     const level = resolveEngineerLevel(engineer.xp);
     if (level > engineer.level) note(engineer, turnNumber, 'promoted', `Napredovao na nivo ${level}`);
     engineer.level = level;

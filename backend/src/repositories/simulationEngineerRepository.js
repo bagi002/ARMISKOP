@@ -1,7 +1,7 @@
 import { all, run } from '../config/database.js';
 import { mapEngineerRow } from '../models/simulationEngineerModel.js';
 
-const FACTORY_ENGINEER_COLUMNS = 'e.id, e.factory_id, e.first_name, e.last_name, e.skill, e.level';
+const FACTORY_ENGINEER_COLUMNS = 'e.id, e.factory_id, e.first_name, e.last_name, e.skill, e.level, e.work_perks';
 
 async function listFactoryEngineerRowsBySimulation(simulationId) {
   return all(
@@ -64,13 +64,14 @@ async function updateEngineerState(engineer) {
   await run(
     `UPDATE simulation_engineers
      SET level = ?, xp = ?, work_state_id = ?, factory_id = ?, joined_factory_turn = ?, arrived_state_turn = ?,
-       unemployed_since = ?, migrations = ?, career = ?, perk_xp = ?, workplace_type = ?, workplace_id = ?, job_note = ?
+       unemployed_since = ?, migrations = ?, career = ?, perk_xp = ?, workplace_type = ?, workplace_id = ?, job_note = ?,
+       work_perks = ?
      WHERE id = ?;`,
     [
       engineer.level, engineer.xp, engineer.workStateId, engineer.factoryId, engineer.joinedFactoryTurn,
       engineer.arrivedStateTurn, engineer.unemployedSince, engineer.migrations, JSON.stringify(engineer.career ?? []),
       engineer.perkXp ?? 0, engineer.workplaceType ?? null, engineer.workplaceId ?? null,
-      engineer.jobNote ? JSON.stringify(engineer.jobNote) : null, engineer.id
+      engineer.jobNote ? JSON.stringify(engineer.jobNote) : null, JSON.stringify(engineer.workPerks ?? []), engineer.id
     ]
   );
 }

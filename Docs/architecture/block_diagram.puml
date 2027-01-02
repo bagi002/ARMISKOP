@@ -5326,6 +5326,14 @@ CityTabs1580 --> CityOverview1582
 CityTabs1580 --> CityAssets1581
 CityTabs1580 --> CityPopulation1583
 CityOverview1582 --> CityAssets1581 : radnja otvara karticu i stavku
+' REQ-SW-1650: perkovi koje inženjer sam bira (#1182)
+component "Katalog, izbor i učinci perkova\n(shared/education/engineerPerk*)" as Perks1650
+component "Izbor u potezu\n(turnEngineerPerks)" as PerkTurn1656
+component "Dosije: perkovi na poslu\n(EngineerWorkPerks)" as PerkUi1658
+database "simulation_engineers:\nwork_perks, perk_ready_turn" as PerkDb1656
+PerkTurn1656 --> Perks1650
+PerkTurn1656 --> PerkDb1656
+PerkUi1658 --> Perks1650 : perkDossier kroz engineerReadService
 ' REQ-SW-1570..1578: mjerač ekonomije (#1178)
 component "Mjerač ekonomije\n(tools/mjerac-ekonomije: mjeri, partija, snimak, izvještaj)" as Meter1570
 component "Workflow Mjerač ekonomije\n(.github/workflows/mjerac.yml, samo ručno)" as MeterCi1578

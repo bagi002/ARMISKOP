@@ -132,3 +132,28 @@ export {
 export {
   ENGINEER_FIRST_NAMES, ENGINEER_LAST_NAMES, pickEngineerName
 } from '../naming/engineerNamePolicy.js';
+export {
+  CHOICE_PERKS,
+  DIPLOMA_PERKS,
+  ENGINEER_PERKS,
+  PERK_CHOICE_LEVELS,
+  PERK_PLACES,
+  PERK_PLACE_LABELS,
+  choicePerksForPlace,
+  findEngineerPerk
+} from './engineerPerkCatalog.js';
+export { hasWorkPerk } from './engineerWorkPerk.js';
+export {
+  addWorkPerk, chooseEngineerPerk, resolveDuePerkChoices, resolvePerkPreference
+} from './engineerPerkChoicePolicy.js';
+export {
+  resolveCompanyRevenue,
+  resolveFactorySkillLevel,
+  resolveForemanXpFactor,
+  resolveMentoredStartXp,
+  resolveResearcherPoints
+} from './engineerPerkEffects.js';
+export {
+  resolveCenterPerkBenefits, resolveCompanyPerkBenefits, resolveFactoryPerkBenefits
+} from './engineerPerkBenefits.js';
+export { describeEngineerPerks } from './engineerPerkDossier.js';
