@@ -9407,4 +9407,17 @@ Turn1634 -> Db1633 : pad XP-a kompanija
 Turn1634 -> Db1633 : početak prelaza (samo prvi put)
 Turn1634 -> Market1637 : mjesta: fabrike (1 + nivo) i kompanije (5 x nivo)
 Market1637 -> Db1633 : novo zaposlenje inženjera
+newpage REQ-SW-1695..1702: učinci šest grana u potezu (#1185)
+participant "Potez" as Turn1695
+participant "TechnologyRepository" as Tech1695
+participant "branchBasesService" as Bases1699
+database "SQLite" as Db1695
+Turn1695 -> Tech1695 : loadTechnologyEffects(partija)
+Tech1695 -> Db1695 : nivoi po vlasniku (konfederacija za članice)
+Turn1695 -> Turn1695 : smrti × medicina (rođeni iz smrti bez medicine)
+Turn1695 -> Turn1695 : pad XP fabrika, centara i kompanija × energetika
+Turn1695 -> Turn1695 : održavanje vojske × vojna tehnika
+Turn1695 -> Turn1695 : ministri grade po cijeni × gradnja
+Turn1695 -> Bases1699 : premijer bira grane
+Bases1699 -> Db1695 : fabrike, kompanije, centri, knjiga rashoda
 @enduml
