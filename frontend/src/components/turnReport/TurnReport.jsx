@@ -24,7 +24,7 @@ function ReportMetrics({ metrics }) {
 function ReportTechnology({ rows, onOpen }) {
   if (!rows.length) return null;
   return (
-    <section className="tr-plate" aria-label="Tehnologija">
+    <section className="tr-plate tr-technology-plate" aria-label="Tehnologija">
       <h3>Tehnologija</h3>
       <ul className="tr-list">
         {rows.map((row) => (

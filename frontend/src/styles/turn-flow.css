@@ -142,3 +142,5 @@
 /* Na niskom ekranu skroluje cijeli izvještaj, da se spiskovi ne stisnu na dva reda. */
 @media (max-height: 880px) { .tr-grid, [role='tabpanel'] > .tr-grid { max-height: none; } }
 .tr-list li.tr-technology { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tr-column > .tr-technology-plate { flex: none; overflow: visible; }
+.tr-technology .tr-change { white-space: nowrap; }
