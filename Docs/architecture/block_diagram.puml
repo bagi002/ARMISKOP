@@ -4658,6 +4658,13 @@ component "Čuvanje nivoa fabrika\n(shared: factoryKeepPolicy; factoryKeepTasks)
 TurnTasks879 --> FactoryKeep1154 : fabrike koje kasa Industrija ne pokriva
 FactoryKeep1154 --> DB : mandati, kase i gradovi države i članica
 
+' REQ-SW-1550/1551: ko plaća čuvanje fabrika u konfederaciji (#1168)
+component "Podjela čuvanja u konfederaciji\n(confederationKeepForecast, shared:\nconfederationFactoryKeep)" as ConfKeep1168
+component "Kartica i detalj kase Industrija\n(confederationKeepUi, ConfederationKeepDetail)" as ConfKeepUi1168
+ConfKeepUi1168 --> ConfKeep1168 : ministerForecast.confederationKeep
+FactoryKeep1154 --> ConfKeep1168 : stavka za konfederaciju
+ConfKeep1168 --> DB : članice, mandati, kase i prihodi
+
 ' REQ-SW-1402: privremena debug oznaka stranice (#991, uklanjanje #992)
 component "PausePageLabel\n(oznaka stranice, Kopiraj)" as PausePageLabel1402
 PauseMenu572 --> PausePageLabel1402 : pagePath

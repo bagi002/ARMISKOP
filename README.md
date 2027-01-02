@@ -364,6 +364,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Raspodjela do 100%** (REQ-SW-1419): kase i budžeti vojski imaju klizač, broj i bravu. Ostale stavke se same poravnaju, zaključane
   se ne diraju, a klizač stane na minimumu i kaže zašto. Kod vojski se prvo troši neraspoređeni dio.
   Kartica Industrije kaže koliko fabrike traže po potezu da zadrže nivo i upozorava kad udio ne stiže (REQ-SW-1516).
+  U konfederaciji kartica kaže šta plaća konfederacija, a šta republike, i upozorava samo kad nešto fali (REQ-SW-1550, REQ-SW-1551).
 - **Otvaranje ekrana bez „Učitavanje…“** (REQ-SW-1420): već otvoren ekran odmah prikazuje posljednje podatke, a novi stižu u pozadini.
   Pri prvom otvaranju prethodni ekran ostaje do 400 ms, a poruka se vidi tek poslije toga. Potez, radnja i promjena sjedišta brišu stare podatke.
 - **Vlada kao okrugli sto** (REQ-SW-1421): premijer na čelu, ministri ukrug, odluke koje čekaju u sredini. Klik na mjesto otvara prozor

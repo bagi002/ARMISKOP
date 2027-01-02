@@ -17304,4 +17304,19 @@ class DiplomacyLimitsUi1542 <<frontend>> {
 DiplomacyRestrictionPolicy908 ..> ConfederationPairRule1540 : resolveOfferDenial
 DiplomacyRestrictionService910 ..> ConfederationPairRule1540 : internalStateIds
 DiplomacyLimitsUi1542 ..> DiplomacyRestrictionService910 : diplomacyLimits
+class ConfederationKeepForecast1550 <<service>> {
+  +buildConfederationKeepForecast({simulation, stateId, context, directives, expectedIncome, shares, turnIncomes}) : split, byShare, passiveMembers
+}
+class ConfederationFactoryKeep1550 <<shared>> {
+  +splitConfederationFactoryKeep({federation, members}) : total, federal, members, missing
+}
+class ConfederationKeepUi1550 <<module>> {
+  +resolveConfederationKeep(row, ministerForecast)
+  +describeConfederationKeep(keep) : text, tone
+}
+class ConfederationKeepDetail1550 <<component>>
+ConfederationKeepForecast1550 ..> ConfederationFactoryKeep1550
+ConfederationFactoryKeep1550 ..> FactoryKeepPolicy1516
+FactoryKeepTasks1516 --> ConfederationKeepForecast1550 : REQ-SW-1551
+ConfederationKeepDetail1550 ..> ConfederationKeepUi1550 : pot.confederationKeep
 @enduml
