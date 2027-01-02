@@ -66,3 +66,54 @@ test('dopuna šeme je ponovljiva, a stara partija kreće od nivoa 0', async () =
   await executeSimulationNextTurn(simulationId);
   assert.equal((await loadTechnology(simulationId)).size, 0);
 });
+
+const { resolveEngineerLevelThreshold } = await import('../../../shared/education/index.js');
+const { insertEngineer, findSimulationEngineer } = await import('../../src/repositories/simulationEngineerRepository.js');
+const { getStateFinanceRecord } = await import('../../src/services/stateFinance/stateFinanceService.js');
+const { getSimulationEngineerRecord } = await import('../../src/services/education/engineerReadService.js');
+
+function researcher(stateId, overrides = {}) {
+  return {
+    firstName: 'Ana', lastName: 'Test', skill: 'productivity', perkKey: null, perkXp: 0, level: 6, xp: resolveEngineerLevelThreshold(6),
+    profession: 'industry', preference: 'science', nationalityId: null, homeStateId: stateId, workStateId: stateId,
+    universityId: null, universityName: 'U', graduatedTurn: 0, arrivedStateTurn: 0, unemployedSince: 0, factoryId: null,
+    joinedFactoryTurn: null, migrations: 0, career: [], ...overrides
+  };
+}
+
+const equipment = async (stateId) => Number((await all(
+  "SELECT COALESCE(SUM(amount), 0) AS total FROM simulation_state_turn_expenses WHERE state_id = ? AND category = 'science_equipment';", [stateId]
+))[0].total);
+
+test('inženjer sam dolazi u centar, istražuje, a oprema se naplati kako je najavljeno', async () => {
+  const { simulationId, id, city, universityId } = await setup();
+  const record = await buildScienceCenter(simulationId, city.id, universityId, {});
+  const centerId = record.science.centers[0].id;
+  const engineerId = await insertEngineer(simulationId, researcher(id.M));
+  // Prvi potez: zapošljava se na tržištu. Tehnologija se još ne mijenja.
+  await executeSimulationNextTurn(simulationId);
+  const hired = await findSimulationEngineer(simulationId, engineerId);
+  assert.deepEqual([hired.workplaceType, hired.workplaceId], ['science', centerId]);
+  const shown = await getSimulationEngineerRecord(simulationId, engineerId);
+  assert.equal(shown.engineer.status, 'employed');
+  assert.match(shown.engineer.centerName, /Naučni centar/);
+  const { obligations } = await getStateFinanceRecord(simulationId, id.M);
+  assert.equal(obligations.items.find((entry) => entry.key === 'science_equipment')?.amount, 300);
+  const before = await equipment(id.M);
+  await executeSimulationNextTurn(simulationId);
+  assert.equal(await equipment(id.M) - before, 300);
+  // Članica i konfederacija dijele tehnologiju.
+  const points = (await loadTechnology(simulationId)).get(id.K).industry.points;
+  assert.ok(Math.abs(points - 6 ** 0.75) < 1e-6, `poeni ${points}`);
+});
+
+test('grad prelazi drugoj državi: centar ide s njim i potez ne pada', async () => {
+  const { simulationId, id, city, universityId } = await setup();
+  await buildScienceCenter(simulationId, city.id, universityId, {});
+  await insertEngineer(simulationId, researcher(id.M));
+  await executeSimulationNextTurn(simulationId);
+  await run('UPDATE simulation_cities SET state_id = ? WHERE id = ?;', [id.A, city.id]);
+  await run('DELETE FROM simulation_confederation_members WHERE simulation_id = ?;', [simulationId]);
+  await executeSimulationNextTurn(simulationId);
+  await executeSimulationNextTurn(simulationId);
+});
