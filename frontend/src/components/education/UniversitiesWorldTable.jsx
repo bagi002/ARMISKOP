@@ -36,7 +36,7 @@ function UniversitiesWorldTable({ simulationId, universities, sort, direction, r
       ),
       level: (university) => (
         <span className="asset-level-cell">
-          <span>Nv. {university.level}{university.dropsNextTurn ? ' · pada' : ''}</span>
+          <span className="asset-level-text">Nv. {university.level}{university.dropsNextTurn ? ' · pada' : ''}</span>
           <FillBar
             ratio={Math.max(0, Math.min(1, university.progressPercent / 100))}
             label={university.dropsNextTurn ? 'Nivo pada sljedećeg poteza, napredak' : 'Napredak do sljedećeg nivoa'}
@@ -51,7 +51,12 @@ function UniversitiesWorldTable({ simulationId, universities, sort, direction, r
           <small className="ui-muted">{describeProfessionFocus(university.professionShares)}</small>
         </span>
       ),
-      center: (university) => describeCenter(university.center),
+      center: (university) => (university.center ? (
+        <span className="engineer-profession-cell">
+          <span className="asset-level-text">{university.center.branchLabel} nv. {university.center.level}</span>
+          <small className="ui-muted">istraživači {university.center.researchers} / {university.center.places}</small>
+        </span>
+      ) : describeCenter(null)),
       expectedGraduates: (university) => (university.isClosed ? 'zatvoren (okupacija)' : describeGraduateRate(university.expectedGraduates)),
       activeGraduates: (university) => university.activeGraduates,
       upkeep: (university) => (university.isClosed ? '—' : `−${formatEur(university.upkeep)}`)

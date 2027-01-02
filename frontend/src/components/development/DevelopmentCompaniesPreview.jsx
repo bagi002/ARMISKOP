@@ -14,10 +14,12 @@ function DevelopmentCompanyPreview({ simulationId, company, href }) {
     { label: 'Prihod po potezu', value: formatEur(company.income) }
   ];
   return (
-    <WorldDirectoryPreview title={company.name} subtitle={`${company.typeLabel} · ${company.cityName}, ${company.stateName}`}
-      access={{ label: company.isOccupied ? 'Okupiran grad, ne radi' : href ? 'Dosije dostupan' : 'Samo pregled', tone: company.isOccupied ? 'red' : 'neutral' }}
-      facts={facts}>
-      {href ? <GameButton size="small" variant="primary" to={href}>Otvori u gradu</GameButton> : null}
+    <>
+      <WorldDirectoryPreview title={company.name} subtitle={`${company.typeLabel} · ${company.cityName}, ${company.stateName}`}
+        access={{ label: company.isOccupied ? 'Okupiran grad, ne radi' : href ? 'Dosije dostupan' : 'Samo pregled', tone: company.isOccupied ? 'red' : 'neutral' }}
+        facts={facts}>
+        {href ? <GameButton size="small" variant="primary" to={href}>Otvori u gradu</GameButton> : null}
+      </WorldDirectoryPreview>
       {company.engineers.length ? (
         <ul className="ks-development-staff" aria-label="Inženjeri kompanije">
           {company.engineers.map((engineer) => (
@@ -28,7 +30,7 @@ function DevelopmentCompanyPreview({ simulationId, company, href }) {
           ))}
         </ul>
       ) : <p className="ks-tone-quiet">Nema inženjera. Dolaze sami kad im posao ovdje vrijedi najviše.</p>}
-    </WorldDirectoryPreview>
+    </>
   );
 }
 

@@ -28,3 +28,4 @@
 .ks-development-states li strong { grid-column: 3; grid-row: 1 / span 2; font-variant-numeric: tabular-nums; }
 .ks-development-staff a, .ks-development-states a { color: var(--ks-tekst); text-decoration: underline; text-underline-offset: 3px; }
 .ks-development-staff small { color: var(--ks-tih); }
+.asset-level-text { white-space: nowrap; }

@@ -55,7 +55,7 @@ const EXTRA_STATE_METRICS = [
     label: 'Prihod razvojnih kompanija',
     unit: 'EUR',
     format: (value) => formatRoundedCurrency(value),
-    note: 'Prihod svih razvojnih kompanija države u potezu. To nisu proizvođači oružja.'
+    note: 'Prihod svih razvojnih kompanija države u potezu; kod konfederacije je prikazan kod članica. To nisu proizvođači oružja.'
   },
   {
     key: 'scienceSpending',
