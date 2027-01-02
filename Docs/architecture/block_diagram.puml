@@ -5326,6 +5326,15 @@ CityTabs1580 --> CityOverview1582
 CityTabs1580 --> CityAssets1581
 CityTabs1580 --> CityPopulation1583
 CityOverview1582 --> CityAssets1581 : radnja otvara karticu i stavku
+' REQ-SW-1570..1578: mjerač ekonomije (#1178)
+component "Mjerač ekonomije\n(tools/mjerac-ekonomije: mjeri, partija, snimak, izvještaj)" as Meter1570
+component "Workflow Mjerač ekonomije\n(.github/workflows/mjerac.yml, samo ručno)" as MeterCi1578
+component "Servisi igre iz izabranog stanja koda\n(backend/src, shared)" as MeterCore1577
+database "privremena partija.sqlite i stanje.json" as MeterDb1571
+MeterCi1578 --> Meter1570 : grana, potezi, sjemena; artefakt
+Meter1570 --> MeterCore1577 : potez i čitanje ponuda, bez servera
+Meter1570 --> MeterDb1571 : nikad backend/data
+MeterCore1577 --> MeterDb1571
 ' REQ-SW-1665..1669: premijer prati kada ulaganje gubi smisao (#1184)
 component "Godišnji pregled ulaganja\n(premier/investment, investmentValue,\ninvestmentWarningPolicy)" as Review1666
 database "simulation_investment_reviews" as Reviews1666
