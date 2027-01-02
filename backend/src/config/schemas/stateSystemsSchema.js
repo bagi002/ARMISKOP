@@ -4,6 +4,7 @@ import { ensureStateBudgetSchema } from './stateBudgetSchema.js';
 import { ensureGovernmentSchema } from './governmentSchema.js';
 import { ensureMinistryDirectiveSchema } from './ministryDirectiveSchema.js';
 import { ensureDiplomacySchema } from './diplomacySchema.js';
+import { withdrawConfederationOffers } from '../../repositories/diplomacy/confederationOfferWithdrawal.js';
 import { ensureArmyBudgetSchema } from './armyBudgetSchema.js';
 import { ensureGeneralSchema } from './generalSchema.js';
 import { ensurePremierSchema } from './premierSchema.js';
@@ -26,6 +27,8 @@ async function ensureStateSystemsSchema(run, all) {
   await ensureGovernmentSchema(run, all);
   await ensureMinistryDirectiveSchema(run, all);
   await ensureDiplomacySchema(run);
+  // Zatecene ponude izmedju clanice i njene konfederacije (REQ-SW-1541).
+  await withdrawConfederationOffers(run);
   await ensureGeneralSchema(run, all);
   await ensurePremierSchema(run, all);
   await ensureConfederationCapitalSchema(run, all);

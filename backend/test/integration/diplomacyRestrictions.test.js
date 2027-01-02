@@ -29,8 +29,8 @@ test('autonomija clanice: limited dozvoljava trgovinu i nenapadanje, ne savez i 
   assert.match(resolveOfferDenial('ultimatum', member, foreign), /ultimatum/);
   // Ultimatum ogranicava samo posiljaoca.
   assert.equal(resolveOfferDenial('ultimatum', foreign, member), null);
-  // Sa KF i clanicama iste KF uvijek dozvoljeno.
-  assert.equal(resolveOfferDenial('alliance', member, { stateId: 1, name: 'KF', patronIds: [] }), null);
+  // Sa clanicama iste KF uvijek dozvoljeno, sa samom KF nikad (REQ-SW-1540).
+  assert.match(resolveOfferDenial('alliance', member, { stateId: 1, name: 'KF', patronIds: [] }), /prava i obaveze/);
   assert.equal(resolveOfferDenial('alliance', member, { ...member, stateId: 3, name: 'Druga' }), null);
   assert.ok(resolveOfferDenial('trade', { ...member, foreignAutonomy: 'none' }, foreign));
   assert.equal(resolveOfferDenial('alliance', { ...member, foreignAutonomy: 'full' }, foreign), null);

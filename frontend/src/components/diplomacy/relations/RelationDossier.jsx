@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { confederationTreatyBlock } from '../../../utils/diplomacyLimitsUi';
 import { buildPairHistory } from '../../../utils/relationsBriefUi';
 import { describeDossierFacts, signedEffect, signedRelation } from '../../../utils/relationsDeskUi';
 import { stateRelationsHref } from '../../../utils/diplomacyNavigationUi';
@@ -40,12 +41,14 @@ function RelationDossier({
   const active = sections.find((entry) => entry.key === section)?.key ?? 'relation';
   const isCalm = !row.awaitingCount && !row.sentCount;
   const offer = () => onAction('treaty', row.stateId);
-  const offerButton = canAct && isCalm ? <GameButton disabled={busy} onClick={offer}>Ponudi sporazum</GameButton> : null;
+  // Članica i njena konfederacija ne sklapaju sporazume (REQ-SW-1542).
+  const treatyBlock = confederationTreatyBlock(data.diplomacyLimits, row.stateId);
+  const offerButton = canAct && isCalm && !treatyBlock ? <GameButton disabled={busy} onClick={offer}>Ponudi sporazum</GameButton> : null;
   // „Ponudi sporazum“ je jednom u dosijeu: u mirnom Odnosu i u Sporazumima već stoji u samom odjeljku.
   const hasOwnOffer = active === 'treaties' || (active === 'relation' && isCalm);
   const actions = canAct ? (
     <RelationActions simulationId={simulationId} stateId={stateId} row={row} canAct busy={busy} access={access} onAction={onAction}
-      onOpenEmbassy={() => onSection('embassy')} offerVariant={hasOwnOffer ? null : 'secondary'}
+      onOpenEmbassy={() => onSection('embassy')} offerVariant={hasOwnOffer || treatyBlock ? null : 'secondary'}
       unification={(data.unificationOptions ?? []).find((option) => option.stateId === row.stateId)} />
   ) : <ReadOnlyNote>Ponude šalje samo vlasnik ove države.</ReadOnlyNote>;
 
@@ -59,7 +62,7 @@ function RelationDossier({
           <DossierRelationSection {...{ simulationId, stateId, row, data, context, canAct, answered, next, offerHref, offerButton, history, steps, onStep }} />
         ) : null}
         {active === 'treaties' ? (
-          <DossierTreatySection {...{ row, names, access, canAct, busy, stateId, onCancelAlliance }} onOffer={offer} />
+          <DossierTreatySection {...{ simulationId, row, names, access, canAct, busy, stateId, treatyBlock, onCancelAlliance }} onOffer={offer} />
         ) : null}
         {active === 'embassy' ? (
           <DossierEmbassySection {...{ simulationId, stateId, row, access, canAct, onChanged }} isHostedOpen={hostedSenderId === row.stateId} />

@@ -96,6 +96,20 @@ test('spoljna politika: stav prema trecoj drzavi mijenja njen odnos, savez stize
   await assert.rejects(sendKinRequest(id, jugId, { movementStateId, kind: 'join_war', warId: 999 }), { code: 'kin_request_war_invalid' });
 });
 
+test('savez se ne trazi od stvorene drzave koja je clanica nase konfederacije (REQ-SW-1540)', async () => {
+  const { id, jugId, movementStateId } = await setup();
+  await run('UPDATE simulation_states SET is_confederation = 1 WHERE id = ?;', [jugId]);
+  await run(
+    'INSERT INTO simulation_confederation_members (simulation_id, confederation_state_id, member_state_id, contribution_percent) VALUES (?, ?, ?, 10);',
+    [id, jugId, movementStateId]
+  );
+  await assert.rejects(sendKinRequest(id, jugId, { movementStateId, kind: 'alliance' }), (error) => (
+    error.code === 'kin_request_impossible' && /prava i obaveze/.test(error.message)
+  ));
+  const [count] = await all('SELECT COUNT(*) AS n FROM simulation_kin_requests WHERE simulation_id = ?;', [id]);
+  assert.equal(Number(count.n), 0, 'neizvodljiv zahtjev se ne broji');
+});
+
 test('drzavu koju vodi drugi igrac maticna drzava ne usmjerava, a tudja drzava ne salje zahtjeve', async () => {
   const { id, jugId, severId, movementStateId } = await setup();
   await assert.rejects(sendKinRequest(id, severId, { movementStateId, kind: 'military' }));
