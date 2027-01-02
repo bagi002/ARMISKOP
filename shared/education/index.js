@@ -56,11 +56,13 @@ export {
   rollEngineerStartLevel
 } from './engineerPolicy.js';
 export {
-  FACTORY_ATTRACTION_PER_LEVEL,
-  FACTORY_ATTRACTION_PER_STAFFING,
+  ADVANCEMENT_PER_LEVEL,
+  MIN_EARNINGS_PER_LEVEL,
+  PREFERENCE_BONUS,
   createJobBoard,
-  resolveAttraction,
-  resolveFactoryAttractionBase
+  currentAttraction,
+  findBestPlace,
+  resolveAttraction
 } from './engineerJobBoard.js';
 export {
   JOB_SWITCH_MIN_GAIN,
@@ -69,6 +71,36 @@ export {
   resolveSwitchChance,
   runJobMarketRound
 } from './engineerJobMarketPolicy.js';
+export {
+  assignPlace,
+  createPlace,
+  leavePlace,
+  placeKey,
+  placeKeyOf,
+  resolveExcessEngineers
+} from './workplace/workplaceModel.js';
+export { createFactoryPlaces } from './workplace/factoryWorkplace.js';
+export { WORKPLACE_TYPES, resolveWorkplaceType } from './workplace/workplaceTypes.js';
+export {
+  ENGINEER_PREFERENCES,
+  ENGINEER_PROFESSIONS,
+  PREFERENCE_KEYS,
+  PROFESSION_KEYS,
+  OFF_PROFESSION_FACTOR,
+  preferenceLabel,
+  professionLabel,
+  resolveProfessionFactor,
+  rollPreference,
+  traitsByOrdinal
+} from './engineerTraits.js';
+export {
+  UNIVERSITY_PROFESSION_WEIGHT_MAX,
+  defaultProfessionWeights,
+  normalizeProfessionWeights,
+  resolveProfessionShares,
+  rollProfessionByWeights
+} from './universityProfessionWeights.js';
+export { JOB_STAY_RULE, buildJobNote, describeJobNote } from './jobReasonPolicy.js';
 export {
   MIGRATION_CHANCE_EMPLOYED,
   MIGRATION_CHANCE_UNEMPLOYED,

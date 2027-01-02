@@ -1,5 +1,7 @@
 import {
   resolveEngineerProgress,
+  preferenceLabel,
+  professionLabel,
   resolveFactoryEngineerEffects,
   resolveRemainingCareerTurns
 } from '../../../shared/education/index.js';
@@ -17,6 +19,14 @@ function parseCareer(value) {
     return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
+  }
+}
+
+function parseJobNote(value) {
+  try {
+    return value ? JSON.parse(value) : null;
+  } catch {
+    return null;
   }
 }
 
@@ -39,6 +49,11 @@ function mapEngineerRow(row) {
     universityId: nullableNumber(row.university_id),
     universityName: row.university_name ?? '',
     factoryId: nullableNumber(row.factory_id),
+    workplaceType: row.workplace_type ?? null,
+    workplaceId: nullableNumber(row.workplace_id),
+    profession: row.profession ?? null,
+    preference: row.preference ?? null,
+    jobNote: parseJobNote(row.job_note),
     graduatedTurn: Number(row.graduated_turn),
     joinedFactoryTurn: nullableNumber(row.joined_factory_turn),
     arrivedStateTurn: Number(row.arrived_state_turn),
@@ -94,6 +109,8 @@ function presentEngineer(engineer, context) {
   return {
     ...engineer,
     ...presentEngineerPerk(engineer),
+    professionLabel: professionLabel(engineer.profession),
+    preferenceLabel: preferenceLabel(engineer.preference),
     fullName: `${engineer.firstName} ${engineer.lastName}`,
     status: governmentPost ? 'government' : diplomat ? 'diplomat' : factory ? 'employed' : 'unemployed',
     embassyHostStateId: diplomat?.hostStateId ?? null,

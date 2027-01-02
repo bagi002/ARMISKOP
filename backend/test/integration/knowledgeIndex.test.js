@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+const { factoryPlaces } = await import('../helpers/marketPlaces.js');
 const education = await import('../../../shared/education/index.js');
 const { computeKnowledgeByState } = await import('../../src/services/education/knowledgeIndexService.js');
 
@@ -57,10 +58,10 @@ test('seljenje: nizak indeks znanja tera inzenjera u obrazovaniju drzavu istog B
     { id: 2, stateId: 2, level: 6, staffingPercent: 100, isOccupied: false }
   ];
   const states = [{ id: 1, gdpPerCapita: 10, knowledgeIndex: 0 }, { id: 2, gdpPerCapita: 10, knowledgeIndex: 40 }];
-  const base = { engineers: [engineer], factories, states, worldGdpPerCapita: 10, turnNumber: 6, random: () => 0.05 };
+  const base = { engineers: [engineer], places: factoryPlaces(factories), states, worldGdpPerCapita: 10, turnNumber: 6, random: () => 0.05 };
   assert.equal(education.planEngineerMigration(base).length, 0);
-  assert.deepEqual(education.planEngineerMigration({ ...base, worldKnowledge: 20 }), [
-    { engineerId: 1, fromStateId: 1, toStateId: 2, fromFactoryId: 1, toFactoryId: 2 }
+  assert.deepEqual(education.planEngineerMigration({ ...base, worldKnowledge: 20 }).map(({ offer, gain, ...move }) => move), [
+    { engineerId: 1, fromStateId: 1, toStateId: 2, fromKey: 'factory:1', toKey: 'factory:2' }
   ]);
   assert.equal(education.isHomeAtRisk(states[0], 10, 20), true);
   assert.equal(education.isHomeAtRisk(states[1], 10, 20), false);
@@ -78,7 +79,7 @@ test('seljenje: od dve jednake ponude bira se drzava sa vecim indeksom znanja', 
     { id: 3, gdpPerCapita: 10, knowledgeIndex: 45 }
   ];
   const [move] = education.planEngineerMigration({
-    engineers: [engineer], factories, states, worldGdpPerCapita: 7, worldKnowledge: 20, turnNumber: 6, random: () => 0.05
+    engineers: [engineer], places: factoryPlaces(factories), states, worldGdpPerCapita: 7, worldKnowledge: 20, turnNumber: 6, random: () => 0.05
   });
   assert.equal(move.toStateId, 3);
 });

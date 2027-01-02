@@ -19,6 +19,8 @@ function EngineerFacts({ simulationId, engineer }) {
   return (
     <dl className="engineer-detail-facts">
       <div><dt>Univerzitet</dt><dd>{engineer.universityName || '-'} <small className="ui-muted">(potez {engineer.graduatedTurn})</small></dd></div>
+      <div><dt>Struka</dt><dd>{engineer.professionLabel ?? '—'}</dd></div>
+      <div><dt>Sklonost</dt><dd>{engineer.preferenceLabel ?? '—'}</dd></div>
       <div><dt>Nacionalnost</dt><dd>{engineer.nationalityName}</dd></div>
       <div><dt>Državljanstvo</dt><dd><Link to={stateHref(engineer.homeStateId)}>{engineer.homeStateName}</Link></dd></div>
       <div><dt>Radi u državi</dt><dd><Link to={stateHref(engineer.workStateId)}>{engineer.workStateName}</Link></dd></div>
@@ -78,6 +80,17 @@ function EngineerOutlook({ engineer }) {
   );
 }
 
+function EngineerJobReason({ explanation }) {
+  if (!explanation) return null;
+  return (
+    <section className="engineer-job-reason" aria-label="Zašto radi baš tu">
+      <h3>Zašto radi baš tu</h3>
+      <p>{explanation.why}</p>
+      {explanation.now ? <p className="ui-muted">{explanation.now}</p> : null}
+    </section>
+  );
+}
+
 function buildEngineerTiles(engineer) {
   return [
     { key: 'level', label: 'Nivo', value: `Nv. ${engineer.level}`, hint: `${Math.round(engineer.xpIntoLevel)} / ${engineer.xpForNextLevel} XP` },
@@ -122,6 +135,7 @@ function EngineerDetailPanel({ simulationId, engineer, error, isLoading, onClose
           <EngineerLevelCell engineer={engineer} />
           <CareerMeter remainingTurns={engineer.remainingTurns} />
           <EngineerOutlook engineer={engineer} />
+          <EngineerJobReason explanation={engineer.jobExplanation} />
           <EngineerFacts simulationId={simulationId} engineer={engineer} />
           <h3>Karijera</h3>
           <ol className="engineer-career-log">

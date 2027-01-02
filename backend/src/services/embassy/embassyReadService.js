@@ -7,6 +7,7 @@ import {
   resolveEmbassyMultiplier,
   resolveEmbassyUpgradeCost
 } from '../../../../shared/diplomacy/index.js';
+import { placeKeyOf } from '../../../../shared/education/index.js';
 import { presentEngineerPerk } from '../../models/simulationEngineerModel.js';
 import { loadConfederationOfMembers, loadGovernmentWorkStateIds } from '../../repositories/confederationMembershipRepository.js';
 import { listRelationRows } from '../../repositories/diplomacy/relationRepository.js';
@@ -27,7 +28,7 @@ function presentPerson(engineer) {
     name: `${engineer.firstName} ${engineer.lastName}`,
     level: engineer.level,
     perkLabel: presentEngineerPerk(engineer).perkLabel,
-    isEmployed: engineer.factoryId !== null
+    isEmployed: placeKeyOf(engineer) !== null
   };
 }
 

@@ -54,7 +54,7 @@ function UniversityRules() {
       <li>XP poen {formatEur(UNIVERSITY_XP_POINT_COST)}, pad {UNIVERSITY_XP_DECAY_RATE * 100}% po potezu, nivo bez granice.</li>
       <li>Održavanje 2.500 + 1.500 x nivo EUR po potezu plaća se i kad je budžet prazan.</li>
       <li>Očekivano 0,2 x nivo^0,8 inženjera po potezu; početni nivo raste sa nivoom univerziteta.</li>
-      <li>Inženjer radi 40 poteza za državu univerziteta i sam bira fabriku; iz siromašnih država odlazi u bogatije.</li>
+      <li>Inženjer radi 40 poteza, sam bira posao (najviše gleda koliko bi tu donio) i sam ga mijenja; iz siromašnih država odlazi u bogatije.</li>
       <li>U okupiranom gradu univerzitet je zatvoren: bez održavanja i diplomaca, XP i dalje opada.</li>
     </ul>
   );

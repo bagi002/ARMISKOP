@@ -1,6 +1,8 @@
 import {
   ENGINEER_SKILL_KEYS,
+  PROFESSION_KEYS,
   UNIVERSITY_GENERAL_PROFILE,
+  UNIVERSITY_PROFESSION_WEIGHT_MAX,
   UNIVERSITY_SKILL_WEIGHT_MAX,
   defaultSkillWeights,
   isEngineerSkill
@@ -46,6 +48,23 @@ function requireSkillWeights(value) {
   return weights;
 }
 
+// Težine struka: cijeli broj 0-10 za svaku struku, bar jedna veća od nule (REQ-SW-1591).
+function requireProfessionWeights(value) {
+  const invalid = (message) => validationError(message, 'invalid_university_professions');
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw invalid('Usmjerenje mora imati težinu za svaku struku.');
+  const unknown = Object.keys(value).find((key) => !PROFESSION_KEYS.includes(key));
+  if (unknown) throw invalid(`Nepoznata struka u usmjerenju: ${unknown}.`);
+  const weights = Object.fromEntries(PROFESSION_KEYS.map((key) => {
+    const weight = Number(value[key] ?? 0);
+    if (!Number.isInteger(weight) || weight < 0 || weight > UNIVERSITY_PROFESSION_WEIGHT_MAX) {
+      throw invalid(`Težina struke mora biti cijeli broj od 0 do ${UNIVERSITY_PROFESSION_WEIGHT_MAX}.`);
+    }
+    return [key, weight];
+  }));
+  if (!Object.values(weights).some((weight) => weight > 0)) throw invalid('Bar jedna struka mora imati težinu veću od nule.');
+  return weights;
+}
+
 // Tezine imaju prednost; profil je precica (opsti 5/5/5/5, usmeren 9/3/3/3).
 function resolveRequestedWeights(body, currentWeights) {
   if (body.skillWeights !== undefined) return requireSkillWeights(body.skillWeights);
@@ -66,7 +85,8 @@ function normalizeUniversityUpdate(payload, university) {
   const body = ensureObjectPayload(payload);
   const name = body.name === undefined ? university.name : normalizeUniversityName(body.name);
   if (name === '') throw validationError('Ime univerziteta je obavezno.', 'university_name_required');
-  return { name, skillWeights: resolveRequestedWeights(body, university.skillWeights) };
+  const professionWeights = body.professionWeights === undefined ? undefined : requireProfessionWeights(body.professionWeights);
+  return { name, skillWeights: resolveRequestedWeights(body, university.skillWeights), professionWeights };
 }
 
 function normalizeUniversityXpPoints(payload, maxPoints) {
@@ -80,4 +100,4 @@ function normalizeUniversityXpPoints(payload, maxPoints) {
   return points;
 }
 
-export { requireSkillWeights, normalizeUniversityBuild, normalizeUniversityUpdate, normalizeUniversityXpPoints };
+export { requireProfessionWeights, requireSkillWeights, normalizeUniversityBuild, normalizeUniversityUpdate, normalizeUniversityXpPoints };
