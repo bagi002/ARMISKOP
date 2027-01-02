@@ -1,6 +1,6 @@
 import { RELATION_MAX, RELATION_MIN } from '../../../shared/diplomacy/index.js';
 import { TREATY_KINDS } from './diplomacyUi.js';
-import { offerDenial } from './diplomacyLimitsUi.js';
+import { confederationTreatyBlock, offerDenial } from './diplomacyLimitsUi.js';
 import { formatRoundedCurrency, formatRoundedNumber } from './displayNumber.js';
 import { signedEffect, treatyRule } from './relationsDeskUi.js';
 
@@ -98,6 +98,8 @@ function resolveForeignStep(row, { limits = null } = {}) {
       text: `${TREATY_KINDS[kind].label} popravlja odnos ${signedEffect(TREATY_KINDS[kind].perTurn)} po potezu. ${treatyRule(kind)}`
     };
   }
+  const internal = confederationTreatyBlock(limits, row.stateId);
+  if (internal) return { kind: 'none', text: internal };
   return { kind: 'none', text: `Sada nema novog sporazuma koji ima smisla za ovaj odnos.${!row.embassy && !row.embassyBlocker ? ' Odnos dalje popravlja ambasada.' : ''}` };
 }
 

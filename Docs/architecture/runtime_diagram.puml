@@ -9304,4 +9304,17 @@ else mir
   ReformExec1532 -> ReformExec1532 : disbandArmyUnit | sellSimulationArmyWeaponStack | saveReformTurn
 end
 General1532 -> General1532 : applyReformState (organizacija po dobu, čekanje sa novim jedinicama)
+== REQ-SW-1540..1542: članica i njena konfederacija bez međudržavnih sporazuma (#1169) ==
+participant "confederationOfferWithdrawal" as Withdraw1541
+participant "Odnosi / stranica druge države" as TreatyUi1542
+Actor908 -> Offer908 : ponuda sporazuma članica <-> njena konfederacija
+Offer908 -> Restrict908 : assertOfferAllowed
+Restrict908 --> Actor908 : 409 diplomacy_restricted (uređuju je prava i obaveze)
+note over Actor908 : AI ministar istu zabranu dobija u blockedKinds, pa ponudu i ne predlaže
+TreatyUi1542 -> Restrict908 : loadStateDiplomacyLimits
+Restrict908 --> TreatyUi1542 : denials, internalStateIds
+TreatyUi1542 -> TreatyUi1542 : bez „Ponudi sporazum“, razlog i veza na prava i uslove
+alt pokretanje servera | diplomatski korak poteza | prijem članice
+  Withdraw1541 -> Withdraw1541 : ponude na čekanju tog para -> withdrawn, sa razlogom
+end
 @enduml

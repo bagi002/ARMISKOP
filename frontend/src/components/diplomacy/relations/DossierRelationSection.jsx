@@ -27,14 +27,14 @@ function ConflictSection({ simulationId, row, data, stateId, names }) {
 }
 
 // Članica vodi na svoj red u registru članica, a konfederacija na prava i doprinos.
-function ConfederationLink({ simulationId, stateId, row }) {
-  if (!['member', 'parent'].includes(row.confederationLink)) return null;
+function ConfederationTermsLink({ simulationId, stateId, row }) {
   const isMember = row.confederationLink === 'member';
-  return (
-    <DossierSection title="Konfederacija">
-      <p><Link to={confederationDeskPath(simulationId, stateId, 'members', isMember ? row.stateId : null)}>{isMember ? 'Uslovi i zahtjevi ove članice' : 'Naša prava i doprinos'}</Link></p>
-    </DossierSection>
-  );
+  return <p><Link to={confederationDeskPath(simulationId, stateId, 'members', isMember ? row.stateId : null)}>{isMember ? 'Uslovi i zahtjevi ove članice' : 'Naša prava i doprinos'}</Link></p>;
+}
+
+function ConfederationLink(props) {
+  if (!['member', 'parent'].includes(props.row.confederationLink)) return null;
+  return <DossierSection title="Konfederacija"><ConfederationTermsLink {...props} /></DossierSection>;
 }
 
 function FirstSteps({ steps, onStep, busy }) {
@@ -70,4 +70,5 @@ function DossierRelationSection({ simulationId, stateId, row, data, context, can
   );
 }
 
+export { ConfederationTermsLink };
 export default DossierRelationSection;

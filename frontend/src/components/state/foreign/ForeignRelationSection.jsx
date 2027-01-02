@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { stateRelationsHref } from '../../../utils/diplomacyNavigationUi';
 import { stateNameMap } from '../../../utils/diplomacyUi';
+import { confederationTreatyBlock } from '../../../utils/diplomacyLimitsUi';
 import { resolveForeignStep } from '../../../utils/foreignStateUi';
 import { buildPairHistory } from '../../../utils/relationsBriefUi';
 import RelationActionModal from '../../diplomacy/relations/RelationActionModal';
@@ -36,7 +37,7 @@ function ForeignRelationSection({ simulationId, row, diplomacy, access, history 
         ) : null}
       </div>
       <RelationActions simulationId={simulationId} stateId={stateId} row={row} canAct busy={busy} access={access} onAction={open}
-        omit={['embassy', step.kind]} offerVariant="secondary" offerLabel={step.kind === 'treaty' ? 'Drugi sporazum' : undefined}
+        omit={['embassy', step.kind]} offerVariant={confederationTreatyBlock(record.diplomacyLimits, row.stateId) ? null : 'secondary'} offerLabel={step.kind === 'treaty' ? 'Drugi sporazum' : undefined}
         unification={(record.unificationOptions ?? []).find((option) => option.stateId === row.stateId)} />
       <div className="ks-pair ks-foreign-pair">
         <RelationHistoryChart history={history} />

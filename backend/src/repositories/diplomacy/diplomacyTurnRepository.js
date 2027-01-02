@@ -1,4 +1,4 @@
-import { all } from '../../config/database.js';
+import { all, run } from '../../config/database.js';
 import { RELATION_DELTAS, TREATY_KINDS } from '../../../../shared/diplomacy/index.js';
 import { resolveCityOfficialStateId } from '../../models/simulationCityOccupationModel.js';
 import { findSimulationMap } from '../simulationMapRepository.js';
@@ -9,6 +9,7 @@ import { applyEmbassyTurn } from '../embassy/embassyLifecycleRepository.js';
 import { ensureDiplomacySeeded } from './diplomacySeedRepository.js';
 import { adjustRelation, applyDiplomacyEvent, decayRelations } from './relationRepository.js';
 import { endTreaty, listActiveTreaties } from './treatyRepository.js';
+import { withdrawConfederationOffers } from './confederationOfferWithdrawal.js';
 import { isAllianceCallStale, listPendingOffers, resolveOffer } from './treatyOfferRepository.js';
 import { applySecessionPassageExpiry } from '../confederation/secessionPassageExpiryRepository.js';
 import {
@@ -91,6 +92,7 @@ async function applyDiplomacyTurn(simulationId, turnClock) {
   const turn = Number(turnClock.turnNumber);
   await ensureDiplomacySeeded(simulationId);
   await expireTreaties(simulationId, turn);
+  await withdrawConfederationOffers(run, { simulationId, turn });
   await settleDueOffers(simulationId, turn);
   await decayRelations(simulationId, turn);
   await applyTreatyBonuses(simulationId, turn);

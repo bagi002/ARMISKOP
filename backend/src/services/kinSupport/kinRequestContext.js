@@ -9,6 +9,7 @@ import { loadLatestArmyPoints } from '../../repositories/premier/premierWarRepos
 import { loadPotBalances } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { listUprisingStates } from '../../repositories/simulationUprisingRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
+import { loadDiplomacyRestrictions } from '../diplomacy/diplomacyRestrictionService.js';
 import { loadUprisingContext } from '../simulationUprisingService.js';
 
 const CIVIL_POTS = Object.freeze(['education', 'industry', 'infrastructure']);
@@ -52,6 +53,7 @@ async function loadKinRequestWorld(simulationId, sponsor) {
     relationOf,
     pointsOf: (id) => points.get(Number(id)) ?? 0,
     sponsorWars: await listActiveWarsOf(simulationId, sponsor.id),
+    diplomacyDenial: (await loadDiplomacyRestrictions(simulationId)).denial,
     independenceWarRules: await loadIndependenceWarRules(simulationId),
     states: (await listUprisingStates(simulationId)).filter((state) => !state.isUnEntity)
   };
@@ -81,7 +83,9 @@ async function loadMovementRequestState(world, movement) {
     enemyIds: new Set(movementWars.flatMap((war) => war.enemies)),
     atWar: movementWars.length > 0,
     civilBalance: CIVIL_POTS.reduce((sum, key) => sum + Math.max(0, Number(pots[key]) || 0), 0),
-    hasAlliance: Boolean(await findActiveTreaty(simulationId, 'alliance', sponsor.id, movement.id))
+    hasAlliance: Boolean(await findActiveTreaty(simulationId, 'alliance', sponsor.id, movement.id)),
+    // Isto pravilo kao za svaku ponudu (REQ-SW-1540): savez koji server ne dozvoljava se ne trazi.
+    allianceBlocker: world.diplomacyDenial('alliance', movement.id, sponsor.id)
   };
 }
 

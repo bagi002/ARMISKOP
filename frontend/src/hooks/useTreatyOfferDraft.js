@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { TREATY_KINDS } from '../utils/diplomacyUi';
-import { firstAllowedKind, offerDenial } from '../utils/diplomacyLimitsUi';
+import { confederationTreatyBlock, firstAllowedKind, offerDenial } from '../utils/diplomacyLimitsUi';
 
 const KIND_KEYS = Object.keys(TREATY_KINDS);
 
 // Nacrt ponude sporazuma (REQ-SW-364, REQ-SW-910), isti za postojeći obrazac i Komandni sto.
 function useTreatyOfferDraft({ initialTargetId, initialKind = 'non_aggression', stateId, states, limits, onSubmit }) {
-  const targets = states.filter((state) => state.id !== stateId);
+  const targets = states.filter((state) => state.id !== stateId && !confederationTreatyBlock(limits, state.id));
   const [toStateId, setToStateId] = useState(targets.find((state) => state.id === initialTargetId)?.id ?? targets[0]?.id ?? '');
   const [kind, setKind] = useState(() => firstAllowedKind(limits, toStateId, [initialKind, 'non_aggression', ...KIND_KEYS]));
   const [durationTurns, setDurationTurns] = useState(TREATY_KINDS[kind].minTurns);
