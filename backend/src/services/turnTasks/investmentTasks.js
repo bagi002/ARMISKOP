@@ -1,4 +1,3 @@
-import { describeTrigger } from '../../../../shared/government/index.js';
 import { TASK_URGENCY } from '../../../../shared/turnTasks/turnTaskPolicy.js';
 import { listInvestmentReviews } from '../../repositories/premier/investmentReviewRepository.js';
 
@@ -14,7 +13,7 @@ async function investmentTasks({ states, turnNumber }) {
     tasks.push({
       key: `investment:${state.id}:${latest.year}`, source: 'investment', urgency: TASK_URGENCY.BETTER, severity: 1,
       deadlineTurn: null, stateId: state.id,
-      title: `Premijer: ulaganje gubi smisao. ${describeTrigger(latest.warning.triggers[0], latest)}`,
+      title: latest.warning.triggers.includes('falling') ? 'Premijer: ulaganje vraća sve manje' : 'Premijer: nema dovoljno dobrih ulaganja',
       detail: reason?.text ?? '', target: { type: reason?.target ?? 'schooling', id: state.id }
     });
   }

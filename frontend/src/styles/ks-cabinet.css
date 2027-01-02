@@ -117,7 +117,7 @@
 .ks-annual p, .ks-annual ul { margin: 0; }
 .ks-annual-value { font: 700 calc(24px * var(--ks-slovo))/1.2 var(--ks-naslovi); }
 .ks-annual ol { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.ks-annual li { list-style-position: inside; }
+.ks-annual ul { padding-left: 20px; }
 .ks-annual ol li { display: grid; grid-template-columns: 5ch minmax(0, 1fr) 9ch; align-items: center; gap: 10px; padding: 3px 8px; background: var(--ks-udubljeno); }
 .ks-annual ol i { height: 12px; min-width: 2px; background: var(--ks-akcija); }
 .ks-annual ol b { text-align: right; }

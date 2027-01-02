@@ -45,7 +45,7 @@ test('jedan pregled po drzavi i godini, ponovljiva dopuna seme i izvjestaj obicn
 
   const report = await getAnnualReportRecord(id, greece);
   assert.equal(report.years.length, 2);
-  assert.match(report.latest.summary, /^Od posljednjeg uloženog EUR vrati se \d+,\d\d EUR\.$/);
+  assert.match(report.latest.summary, /^(Od posljednjeg uloženog EUR vrati se \d+,\d\d EUR|Cijeli godišnji prihod nema se u šta uložiti: posljednji EUR ne vraća ništa)\.$/);
   assert.match(report.latest.trend, /\.$/);
 });
 

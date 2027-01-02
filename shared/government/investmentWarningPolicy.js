@@ -29,7 +29,7 @@ const REASON_SOURCES = Object.freeze([
   Object.freeze({
     key: 'engineers',
     applies: ({ schoolingPays }) => !schoolingPays,
-    text: 'Ni fabrike ni univerziteti više ne vraćaju uloženo. Napredak sada donose samo bolji i brojniji inženjeri: usmjeri studije na ono što fabrikama fali.',
+    text: 'Novi univerziteti i viši nivoi više ne vraćaju uloženo. Fale inženjeri prave struke: usmjeri studije na ono što fabrikama treba.',
     target: 'schooling'
   })
 ]);
@@ -54,6 +54,7 @@ function isNewWarning(current, previous) {
 const number = (value) => value.toFixed(2).replace('.', ',');
 
 function describeValue(value) {
+  if (value < VALUE_STEP) return 'Cijeli godišnji prihod nema se u šta uložiti: posljednji EUR ne vraća ništa.';
   return `Od posljednjeg uloženog EUR vrati se ${number(value)} EUR.`;
 }
 
