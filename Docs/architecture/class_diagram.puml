@@ -17346,4 +17346,40 @@ CityEconomyTab1581 --> CityAssetLayout1581
 CityScienceTab1581 --> CityAssetLayout1581
 CityEconomyTab1581 --> CityAssetDetail1581 : CityFactoryDetail
 CityScienceTab1581 --> CityAssetDetail1581 : UniversityCard
+' REQ-SW-1570..1578: mjerač ekonomije (#1178)
+class MeterCli1570 <<tool>> {
+  +mjeri.mjs(kod, osnova, potezi, sjemena, izlaz, paralelno)
+}
+class MeterGame1570 <<tool>> {
+  +odigraj({kod, folder, sjeme, potezi}) : stanje
+}
+class MeterPathGuard1571 <<module>> {
+  +provjeriPutanju(putanja)
+  +pripremiFolder(folder) : baza, stanje
+}
+class MeterSnapshot1572 <<module>> {
+  +snimi(igra, simulationId) : prihod, vojska, inženjeri, posljednji EUR
+}
+class MeterRegistry1573 <<config>> {
+  IZVORI_PRIHODA
+  VRSTE_MJESTA
+  TEHNOLOGIJA
+  PONUDE
+  PERIODI
+}
+class MeterOffers1574 <<module>> {
+  +izmjeriPonude(igra, simulationId, prihodi)
+  +posljednjiEur(koraci, godisnji) : vrijednost, isplativUdio
+}
+class MeterReport1577 <<module>> {
+  +sazmi(partije)
+  +ispisi(sazetak)
+  +uporedi(prije, poslije)
+}
+MeterCli1570 ..> MeterGame1570 : proces po sjemenu
+MeterGame1570 ..> MeterPathGuard1571
+MeterGame1570 ..> MeterSnapshot1572
+MeterSnapshot1572 ..> MeterRegistry1573
+MeterSnapshot1572 ..> MeterOffers1574
+MeterCli1570 ..> MeterReport1577
 @enduml
