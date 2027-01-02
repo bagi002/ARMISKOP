@@ -99,3 +99,38 @@ test('vojni biro i raketni zavod sniženje daju samo svojoj državi', async () =
   const other = await stateIdByName(game.simulationId, 'Jug').catch(() => null);
   if (other) assert.equal(await loadWeaponDevelopmentCostFactor(game.simulationId, other), 1);
 });
+
+test('kompanije prate grad pri ulasku i izlasku iz konfederacije (#1183)', async () => {
+  const game = await setup();
+  await saveTechnology(game.simulationId, game.stateId, 'military', { points: 1e9, level: 5 });
+  await open(game, 'rocket_institute');
+  const otherId = Number((await all(
+    'SELECT id FROM simulation_states WHERE simulation_id = ? AND id <> ? ORDER BY id LIMIT 1;', [game.simulationId, game.stateId]
+  ))[0].id);
+  const factorOf = (stateId) => loadWeaponDevelopmentCostFactor(game.simulationId, stateId);
+  assert.equal(await factorOf(otherId), 1);
+  await run(
+    'INSERT INTO simulation_confederation_members (simulation_id, confederation_state_id, member_state_id, contribution_percent) VALUES (?, ?, ?, 10);',
+    [game.simulationId, otherId, game.stateId]
+  );
+  assert.ok(await factorOf(otherId) < 1);
+  await run('DELETE FROM simulation_confederation_members WHERE simulation_id = ?;', [game.simulationId]);
+  assert.equal(await factorOf(otherId), 1);
+  assert.ok(await factorOf(game.stateId) < 1);
+});
+
+test('medicina i medicinska oprema zajedno ne spuštaju smrtnost ispod granice', async () => {
+  const deaths = async (withCompany) => {
+    const game = await setup();
+    await saveTechnology(game.simulationId, game.stateId, 'medicine', { points: 1e12, level: 11 });
+    await run('UPDATE simulation_cities SET population = 1000000 WHERE id = ?;', [game.cityId]);
+    if (withCompany) await open(game, 'medical_equipment_institute', 1500);
+    await run('UPDATE simulations SET turn_number = 1 WHERE id = ?;', [game.simulationId]);
+    await applyTurnEconomyMutations(game.simulationId, 1);
+    return Number((await all('SELECT last_deaths FROM simulation_cities WHERE id = ?;', [game.cityId]))[0].last_deaths);
+  };
+  // Grana sama daje 1 / 1,33 = 0,752; sa opremom ne ide ispod 0,75.
+  const alone = await deaths(false);
+  const both = await deaths(true);
+  assert.ok(both <= alone && both >= alone * (0.75 / (1 / 1.33)) - 2);
+});

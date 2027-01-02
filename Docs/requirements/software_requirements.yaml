@@ -22581,7 +22581,7 @@
   status: In Review
   refines: REQ-052
   description: >
-    Issue #1186. Ministar industrije bira vrstu po prihodu koji donose struke inženjera koji čekaju posao i po vrijednosti posebne koristi za grad. Korist vrijedi najviše pola tog prihoda, a šteta (automatizacija uz nezaposlene) se računa cijela. Udio jedne vrste (najviše 40 % u 1985.) još nije izmjeren.
+    Issue #1186. Ministar industrije bira vrstu po prihodu koji donose struke inženjera koji čekaju posao i po vrijednosti posebne koristi za grad. Korist vrijedi najviše pola tog prihoda, a šteta (automatizacija uz nezaposlene) se računa cijela. Udio jedne vrste (najviše 40 % u 1985.) mjeri se u #1189.
 
 - id: REQ-SW-1659
   name: Izbor perka u naučnom centru i razvojnoj kompaniji
