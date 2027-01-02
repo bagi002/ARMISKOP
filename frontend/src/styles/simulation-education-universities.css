@@ -127,6 +127,7 @@
 .university-focus-weight { color: var(--ui-dim); text-align: right; font-variant-numeric: tabular-nums; }
 .university-focus-share { text-align: right; font-variant-numeric: tabular-nums; }
 .university-focus-actions { display: flex; gap: 0.5rem; }
+.profession-rows { --skill-color: var(--ui-ink); }
 
 /* Smjernica KF, stvarno usmjerenje i opseg (REQ-SW-1513): zlatno je smjernica, bijelo stvarno, a zlatna traka opseg. */
 .skill-track { position: relative; display: block; }

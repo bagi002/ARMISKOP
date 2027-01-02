@@ -13,6 +13,9 @@ async function releaseEngineer(engineer, turnNumber, text) {
   await updateEngineerState({
     ...engineer,
     factoryId: null,
+    workplaceType: null,
+    workplaceId: null,
+    jobNote: null,
     joinedFactoryTurn: null,
     unemployedSince: turnNumber,
     career: appendCareerEntry(engineer.career, { turn: turnNumber, type: 'government_left', text })
@@ -43,6 +46,9 @@ async function appointEngineerToPost({ simulationId, state, post, engineer, post
     workStateId: state.id,
     arrivedStateTurn: moved ? turnNumber : engineer.arrivedStateTurn,
     factoryId: null,
+    workplaceType: null,
+    workplaceId: null,
+    jobNote: null,
     joinedFactoryTurn: null,
     unemployedSince: null,
     migrations: moved ? (Number(engineer.migrations) || 0) + 1 : engineer.migrations,

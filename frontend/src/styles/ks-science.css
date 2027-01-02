@@ -1,0 +1,10 @@
+/* Naučni centri i tehnologija (REQ-SW-1624, REQ-SW-1625). */
+.science-branches, .state-science-centers { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.science-branches li { display: grid; gap: 4px; }
+.science-branches p, .state-science-centers p { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0; }
+.science-branches small { display: block; }
+.science-branch-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.science-center-build { display: grid; gap: 8px; justify-items: start; }
+.state-science { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.state-science-centers li { display: grid; gap: 6px; }
+@media (max-width: 900px) { .state-science { grid-template-columns: minmax(0, 1fr); } }

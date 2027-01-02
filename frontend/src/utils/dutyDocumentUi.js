@@ -16,7 +16,7 @@ const OFFICES = Object.freeze({
 });
 const ITEM_OFFICES = Object.freeze({
   [STATE_EXPENSE.ARMY_UPKEEP]: 'defense', [STATE_EXPENSE.SOLDIER_SALARY]: 'defense', [STATE_EXPENSE.WEAPON_PROCUREMENT]: 'defense',
-  [STATE_EXPENSE.UNIVERSITY_UPKEEP]: 'education', [STATE_EXPENSE.UN_TAX]: 'foreign', [STATE_EXPENSE.UN_FINE]: 'foreign',
+  [STATE_EXPENSE.UNIVERSITY_UPKEEP]: 'education', [STATE_EXPENSE.SCIENCE_EQUIPMENT]: 'education', [STATE_EXPENSE.UN_TAX]: 'foreign', [STATE_EXPENSE.UN_FINE]: 'foreign',
   [STATE_EXPENSE.PEACE_TRIBUTE]: 'foreign', [STATE_EXPENSE.CONFEDERATION_CONTRIBUTION]: 'foreign', minister_investments: 'premier'
 });
 const NEXT_SETTLEMENT = 'Za uplatu u sljedećem obračunu';

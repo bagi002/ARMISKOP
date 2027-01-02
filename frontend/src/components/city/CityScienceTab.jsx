@@ -6,9 +6,23 @@ import { guidanceForUniversity } from '../../utils/universityControlUi';
 import UniversityBuildRow from '../education/UniversityBuildRow';
 import UniversityCard from '../education/UniversityCard';
 import CityAssetLayout from './CityAssetLayout';
+import ScienceCenterBuild from './ScienceCenterBuild';
+import ScienceCenterCard from './ScienceCenterCard';
 import CityUniversityList from './CityUniversityList';
 import { UNIVERSITY_EXPLANATIONS } from './CityRules';
 import { GameButton, GamePanel } from '../ui';
+
+const CENTER_PREFIX = 'centar-';
+const KINDS = Object.freeze([{ key: 'university', label: 'Univerziteti' }, { key: 'center', label: 'Centri' }]);
+
+// Spisak: svaki univerzitet, a odmah ispod njega njegov centar.
+function listScienceItems(universities, centers) {
+  return universities.flatMap((university) => [
+    { ...university, kind: 'university' },
+    ...centers.filter((center) => center.universityId === university.id)
+      .map((center) => ({ ...center, id: `${CENTER_PREFIX}${center.id}`, centerId: center.id, kind: 'center' }))
+  ]);
+}
 
 function UniversitiesSummary({ universities }) {
   const upkeep = universities.filter((university) => !university.isClosed).reduce((sum, university) => sum + university.upkeep, 0);
@@ -20,21 +34,26 @@ function UniversitiesSummary({ universities }) {
   );
 }
 
-// Kartica "Nauka" (REQ-SW-1581): univerzitet sa usmjerenjem; naučni centar (#1180) se dodaje uz svoj univerzitet.
+// Kartica "Nauka" (REQ-SW-1581): univerzitet sa usmjerenjem i njegov naučni centar (REQ-SW-1624).
 // Povratak u imenik iz kojeg je grad otvoren je u drugoj traci (REQ-SW-1074), inače ovdje stoji veza na sve univerzitete.
-function CityScienceTab({ simulationId, universities, costs, suggestedName, fund, busyAction, selectedId, onSelect, onBuild, onInvest, onUpdate, stateId, focusLock, managedByConfederation = false }) {
+function CityScienceTab({ simulationId, universities, costs, suggestedName, fund, busyAction, selectedId, onSelect, onBuild, onInvest, onUpdate, stateId, focusLock, managedByConfederation = false, science, onBuildCenter, onInvestCenter, onBranch }) {
   const [searchParams] = useSearchParams();
   const fromDirectory = resolveDirectoryReturnPath(searchParams, simulationId, 'universities');
   const names = universities.map((university) => university.name);
-  const selection = resolveSelection(universities, selectedId);
+  const items = listScienceItems(universities, science?.centers ?? []);
+  const selection = resolveSelection(items, selectedId);
+  const center = selection.item?.kind === 'center' ? science.centers.find((entry) => entry.id === selection.item.centerId) : null;
+  const withoutCenter = selection.item?.kind === 'university' && science && costs.canBuild
+    && !science.centers.some((entry) => entry.universityId === selection.item.id);
 
   return (
     <CityAssetLayout
       title="Nauka u gradu"
       summary={<UniversitiesSummary universities={universities} />}
-      items={universities.map((university) => ({ ...university, kind: 'university' }))}
-      searchLabel="Pretraži univerzitete"
-      detailLabel="Detalj univerziteta"
+      items={items}
+      kinds={KINDS}
+      searchLabel="Pretraži univerzitete i centre"
+      detailLabel={center ? 'Detalj naučnog centra' : 'Detalj univerziteta'}
       selected={{ ...selection, onSelect }}
       renderList={(visible) => <CityUniversityList universities={visible} selectedId={selection.item?.id ?? ''} onSelect={onSelect} />}
       note={focusLock?.note ? (
@@ -68,6 +87,18 @@ function CityScienceTab({ simulationId, universities, costs, suggestedName, fund
             <details key={item.title} className="ks-city-explain"><summary>{item.title}</summary>{item.body}</details>
           ))}
         </GamePanel>
+      ) : center ? (
+        <ScienceCenterCard
+          simulationId={simulationId}
+          center={center}
+          science={science}
+          costs={science.costs}
+          fund={fund}
+          busyAction={busyAction}
+          onInvest={onInvestCenter}
+          onBranch={onBranch}
+          managedByConfederation={managedByConfederation}
+        />
       ) : (
         <UniversityCard
           simulationId={simulationId}
@@ -83,6 +114,10 @@ function CityScienceTab({ simulationId, universities, costs, suggestedName, fund
           guidanceReference={guidanceForUniversity(focusLock?.reference, selection.item?.id)}
           guidance={guidanceForUniversity(focusLock?.guidance, selection.item?.id)}
           managedByConfederation={managedByConfederation}
+          centerBuild={withoutCenter ? (
+            <ScienceCenterBuild university={selection.item} costs={science.costs} fund={fund}
+              isBusy={busyAction === 'build-center'} onBuild={onBuildCenter} />
+          ) : null}
         />
       )}
     </CityAssetLayout>

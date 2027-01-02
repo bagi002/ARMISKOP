@@ -19,6 +19,8 @@ function EngineerFacts({ simulationId, engineer }) {
   return (
     <dl className="engineer-detail-facts">
       <div><dt>Univerzitet</dt><dd>{engineer.universityName || '-'} <small className="ui-muted">(potez {engineer.graduatedTurn})</small></dd></div>
+      <div><dt>Struka</dt><dd>{engineer.professionLabel ?? '—'}</dd></div>
+      <div><dt>Sklonost</dt><dd>{engineer.preferenceLabel ?? '—'}</dd></div>
       <div><dt>Nacionalnost</dt><dd>{engineer.nationalityName}</dd></div>
       <div><dt>Državljanstvo</dt><dd><Link to={stateHref(engineer.homeStateId)}>{engineer.homeStateName}</Link></dd></div>
       <div><dt>Radi u državi</dt><dd><Link to={stateHref(engineer.workStateId)}>{engineer.workStateName}</Link></dd></div>
@@ -36,9 +38,10 @@ function EngineerFacts({ simulationId, engineer }) {
           {engineer.status === 'diplomat' ? (
             <Link to={stateHref(engineer.embassyHostStateId)}>Diplomata (ambasada u državi {engineer.embassyHostStateName})</Link>
           ) : null}
-          {engineer.status === 'employed'
+          {engineer.status === 'employed' && !engineer.centerId
             ? <OwnedLink owned={canOpenFactory} to={factoryHref}>{engineer.factoryName} ({engineer.cityName})</OwnedLink>
             : null}
+          {engineer.centerId ? `${engineer.centerName} (${engineer.cityName})` : null}
           {engineer.status === 'unemployed' ? 'Nezaposlen, traži posao svakog poteza' : null}
         </dd>
       </div>
@@ -70,11 +73,22 @@ function EngineerOutlook({ engineer }) {
         <strong>Nv. {engineer.projectedFinalLevel}</strong>
         <small className="ui-muted">
           {engineer.status === 'employed'
-            ? `za ${turnsToYears(engineer.remainingTurns)} u sadašnjoj fabrici`
+            ? `za ${turnsToYears(engineer.remainingTurns)} ${engineer.centerId ? 'u sadašnjem centru' : 'u sadašnjoj fabrici'}`
             : 'bez posla ne skuplja iskustvo'}
         </small>
       </div>
     </div>
+  );
+}
+
+function EngineerJobReason({ explanation }) {
+  if (!explanation) return null;
+  return (
+    <section className="engineer-job-reason" aria-label="Zašto radi baš tu">
+      <h3>Zašto radi baš tu</h3>
+      <p>{explanation.why}</p>
+      {explanation.now ? <p className="ui-muted">{explanation.now}</p> : null}
+    </section>
   );
 }
 
@@ -84,7 +98,7 @@ function buildEngineerTiles(engineer) {
     {
       key: 'job',
       label: 'Posao',
-      value: engineer.status === 'government' ? 'Vlada' : engineer.status === 'diplomat' ? 'Ambasada' : engineer.status === 'employed' ? 'Fabrika' : 'Nezaposlen',
+      value: engineer.status === 'government' ? 'Vlada' : engineer.status === 'diplomat' ? 'Ambasada' : engineer.status === 'employed' ? (engineer.centerId ? 'Naučni centar' : 'Fabrika') : 'Nezaposlen',
       tone: engineer.status === 'unemployed' ? 'red' : undefined
     },
     {
@@ -122,6 +136,7 @@ function EngineerDetailPanel({ simulationId, engineer, error, isLoading, onClose
           <EngineerLevelCell engineer={engineer} />
           <CareerMeter remainingTurns={engineer.remainingTurns} />
           <EngineerOutlook engineer={engineer} />
+          <EngineerJobReason explanation={engineer.jobExplanation} />
           <EngineerFacts simulationId={simulationId} engineer={engineer} />
           <h3>Karijera</h3>
           <ol className="engineer-career-log">

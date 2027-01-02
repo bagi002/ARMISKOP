@@ -5,6 +5,7 @@ import {
   UNIVERSITY_XP_POINT_COST,
   resolveExpectedGraduates
 } from '../education/universityPolicy.js';
+import { runKeepCenters, runScienceCenters } from './educationMinisterScience.js';
 import { exceedsUniversityCap, resolveUniversityCap } from './educationUniversityCap.js';
 import { summarizeLaborMarket } from './laborMarketPolicy.js';
 import { isCityEligible, priorityFirst } from './ministryDirectiveCore.js';
@@ -78,6 +79,7 @@ function runKeepLevel(plan, goal, directive) {
     const xp = xpToKeep(uni);
     if (xp > 0) plan.invest(uni, xp, goal.key, `Ne pada sa nivoa ${uni.level}`);
   });
+  runKeepCenters(plan, goal);
 }
 
 const NO_UNIVERSITY = 'Država još nema univerzitet; gradi ga cilj "Novi univerzitet".';
@@ -170,7 +172,8 @@ const GOAL_RUNNERS = Object.freeze({
   finish_level: runFinishLevel,
   more_graduates: runMoreGraduates,
   new_university: runNewUniversity,
-  labor_shortage: runLaborShortage
+  labor_shortage: runLaborShortage,
+  science_centers: runScienceCenters
 });
 
 export {

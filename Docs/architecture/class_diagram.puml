@@ -17382,4 +17382,34 @@ MeterGame1570 ..> MeterSnapshot1572
 MeterSnapshot1572 ..> MeterRegistry1573
 MeterSnapshot1572 ..> MeterOffers1574
 MeterCli1570 ..> MeterReport1577
+' REQ-SW-1610..1626: naučni centri i tehnologija (#1180)
+class TechnologyPolicy1610 <<module>> {
+  +resolveTechnologyThreshold(level, population)
+  +advanceTechnology(points, research, population, bestLevel)
+  +resolvePointsForLevel(level, population)
+}
+class ScienceCenterPolicy1611 <<module>> {
+  +resolveScienceCenterLevel(xp, universityLevel)
+  +resolveResearchPoints(engineerLevel, fit)
+}
+class BranchValuePolicy1612 <<module>> {
+  +resolvePointValue(branch, points, population, bases)
+  +chooseBranches(centers, technology)
+}
+class TechnologyRepository1614 <<repository>> {
+  +loadTechnology(simulationId)
+  +transferTechnologyLevels(levels, toOwner, population)
+  +attachFactoryTechnology(factories)
+}
+class ScienceContext1620 <<module>> {
+  +loadScienceContext(simulationId, engineers)
+}
+class ScienceWorkplace1621 <<module>> {
+  +createSciencePlace(center, data)
+  +estimateScienceEarnings(place, engineer)
+}
+BranchValuePolicy1612 ..> TechnologyPolicy1610
+ScienceContext1620 ..> TechnologyRepository1614
+ScienceContext1620 ..> ScienceCenterPolicy1611
+ScienceWorkplace1621 ..> BranchValuePolicy1612
 @enduml

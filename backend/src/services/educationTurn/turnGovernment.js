@@ -7,7 +7,7 @@ import {
   findPerk,
   resolvePerkLevel
 } from '../../../../shared/government/index.js';
-import { appendCareerEntry } from '../../../../shared/education/index.js';
+import { appendCareerEntry, placeKeyOf } from '../../../../shared/education/index.js';
 import { bonusesOf, loadSimulationGovernmentBonuses } from '../../repositories/simulationGovernmentBonusRepository.js';
 import {
   deleteGovernmentPostsByEngineers,
@@ -56,7 +56,7 @@ function boostStartLevel(level, bonusMap, stateId, random) {
 function resolvePerkXpGain(engineer, post) {
   if (post === PREMIER_POST) return PERK_XP_GAIN.premier;
   if (post) return findPerk(engineer.perkKey)?.ministry === post ? PERK_XP_GAIN.matchingMinistry : PERK_XP_GAIN.otherMinistry;
-  return engineer.factoryId === null ? PERK_XP_GAIN.idle : PERK_XP_GAIN.factory;
+  return placeKeyOf(engineer) === null ? PERK_XP_GAIN.idle : PERK_XP_GAIN.factory;
 }
 
 // Perk napreduje: +10 ministar sa perkom svog ministarstva, +8 premijer, +4 ostali ministri, +1 u fabrici.
