@@ -9,8 +9,12 @@ const POTEZA_GODISNJE = 4;
 async function ucitajGradove(ministri, context, stateId) {
   const industrija = await ministri.buildMinistryInput('industry', context, stateId);
   const prosvjeta = await ministri.buildMinistryInput('education', context, stateId);
-  const univerziteti = new Map(prosvjeta.cities.map((city) => [city.id, city.universities]));
-  return industrija.cities.map((city) => ({ ...city, universities: univerziteti.get(city.id) ?? [] }));
+  const skolstvo = new Map(prosvjeta.cities.map((city) => [city.id, city]));
+  return industrija.cities.map((city) => ({
+    ...city, universities: skolstvo.get(city.id)?.universities ?? [],
+    // Naučni centri (#1180); starije stanje koda ih nema.
+    centers: skolstvo.get(city.id)?.centers ?? [], science: skolstvo.get(city.id)?.science ?? null
+  }));
 }
 
 // prihodi = Map(stateId -> godišnji prihod). Vraća Map(stateId -> { vrijednost, isplativUdio }).

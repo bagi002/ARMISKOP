@@ -2563,6 +2563,15 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
 - Implementacija: `frontend/src/components/VisualThemeToggle.jsx`, `frontend/src/utils/visualTheme.js`,
   `frontend/src/utils/themeColorShift.js`, `frontend/src/styles/visual-theme.css`.
 
+## Naučni centri i tehnologija (REQ-SW-1610..1626, #1180)
+
+- **Centar** se gradi na stranici grada (kartica Nauka), uz univerzitet: 80.000 EUR iz kase Obrazovanje, 400 EUR po XP poenu,
+  3 mjesta po nivou, oprema 300 EUR po istraživaču i potezu. Ne prelazi nivo univerziteta; u okupiranom gradu ne radi.
+- **Tehnologija** pripada državi, a u konfederaciji je zajednička. Industrija diže profit svih fabrika 4 % po nivou.
+  Računarstvo djeluje samo na prihod razvojnih kompanija (bez njih ne donosi ništa). Od nivoa 8 svaki nivo je još 35 % skuplji.
+- **Ko odlučuje:** država bira granu po centru (Država → Nauka ili stranica grada); kad vlada vodi, bira premijer.
+  Inženjeri sami biraju hoće li u centru raditi.
+
 ## Mjerač ekonomije (REQ-SW-1570..1578, #1178)
 
 Odigra partije Balkanike 1945 bez servera, sa AI-jem u svim državama, i ispiše: posljednji uloženi EUR, godišnji prihod po

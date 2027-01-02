@@ -9,6 +9,8 @@ import {
   completeTurnReportRow, deleteOlderTurnReports, listPlayedStates, listTurnReportRows, readLedgerSince, saveTurnBaseline
 } from '../../repositories/turnReport/turnReportRepository.js';
 import { loadEconomySimulation } from '../simulationEconomyService.js';
+import { listTechnologyChanges } from '../../../../shared/science/index.js';
+import { loadTechnologyLevels } from '../science/technologyChanges.js';
 import { loadStateDebts } from '../stateFinance/stateDebtsLoader.js';
 import { buildLastTurnActions } from '../stateFinance/stateLastTurnActions.js';
 import { buildStateIncomeForecast, toAmounts } from '../stateFinance/stateIncomeForecast.js';
@@ -61,6 +63,7 @@ async function captureTurnBaseline(simulationId) {
       const ledger = await readLedgerSince(state.id, simulation.turnNumber);
       await saveTurnBaseline(simulationId, simulation.turnNumber + 1, state, {
         name: state.name, budget, ledger, metrics: metrics.get(state.id) ?? null, openItems: await listOpenItems(state.id),
+        technology: await loadTechnologyLevels(simulationId, state.id),
         announced: await loadAnnouncement(simulation, state.id, budget, turnIncomes),
         actions: (await buildLastTurnActions(simulationId, state.id, simulation.turnNumber)).slice(0, ACTION_LIMIT)
           .map(({ label, amount }) => ({ label, amount: Math.round(amount) }))
@@ -73,6 +76,7 @@ async function completeState(simulationId, { stateId, content }, turnNumber, met
   const { name, budget, ledger, announced, actions, openItems } = content;
   const after = await readBudget(stateId);
   const base = {
+    technology: listTechnologyChanges(content.technology, await loadTechnologyLevels(simulationId, stateId)),
     name, spent: buildSpentRows(ledger.expense), actions, expired: await listExpiredItems(openItems), ruleAnswers: await listDemandRuleAnswers(stateId, turnNumber),
     metrics: { before: content.metrics, after: metrics.get(stateId) ?? null }
   };

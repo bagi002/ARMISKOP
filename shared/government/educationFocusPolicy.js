@@ -9,7 +9,7 @@ const EDUCATION_OPTION_SPECS = Object.freeze([
   {
     key: 'education.focus',
     label: 'Usmjerenje univerziteta',
-    summary: 'Podešava težine vještina na univerzitetima države prema tome koja vještina najviše fali fabrikama (zaposleni i nezaposleni inženjeri države); racionalizaciju gasi dok ima nezaposlenih, a pri nezaposlenosti do 0,5% stavlja profil racionalizacije na maksimum (najjači signal).',
+    summary: 'Podešava težine vještina na univerzitetima države prema tome koja vještina najviše fali fabrikama (zaposleni i nezaposleni inženjeri države); racionalizaciju gasi dok ima nezaposlenih, a pri nezaposlenosti do 0,5% stavlja profil racionalizacije na maksimum (najjači signal). Kad u naučnim centrima ima praznih mjesta, usmjerava i na struke kojih fali.',
     paramSpecs: [
       numberSpec('minWeight', 'Najmanja težina vještine', 0, 10, 1, 1),
       numberSpec('changeThreshold', 'Mijenja kada se težina razlikuje bar', 1, 10, 1, 2),

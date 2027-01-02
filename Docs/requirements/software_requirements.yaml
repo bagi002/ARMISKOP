@@ -5112,6 +5112,7 @@
     opada. Univerziteti, inzenjeri i statistika obrazovanja cuvaju se u
     tabelama simulation_universities, simulation_engineers i
     simulation_education_turns.
+    Issue #1179: univerzitet se, pored vjestina, usmjerava i na struke diplomaca (REQ-SW-1591).
 
 - id: REQ-SW-245
   name: Diplomci i inzenjeri
@@ -5128,6 +5129,8 @@
     dobija 10 + 2 x nivo fabrike XP po potezu, a prelaz L -> L+1 trazi
     40 x L XP. Inzenjer pamti poslednjih 5 dogadjaja karijere (diploma,
     zaposlenje, promena posla, gubitak posla, selidba, unapredjenje).
+    Issue #1179: diplomom inzenjer dobija i struku i sklonost (REQ-SW-1590). XP po potezu daje nivo radnog mjesta
+    (REQ-SW-1592), a dosije kaze zasto radi tu i zasto je promijenio posao (REQ-SW-1596).
 
 - id: REQ-SW-246
   name: Vestine inzenjera i efekti na fabriku
@@ -5152,14 +5155,11 @@
   status: In Review
   refines: REQ-007
   description: >
-    Privlacnost fabrike je (10 x nivo + 0,1 x popunjenost%) / (1 + n + n_iste),
-    gde je n broj inzenjera u fabrici, a n_iste broj inzenjera iste vestine.
-    Posao traze nezaposleni i zaposleni sa bar 4 poteza u fabrici kojima nova
-    fabrika daje bar 1,5 puta vecu privlacnost (sansa za prelazak
-    min(30%, 20% x (odnos - 1))). Prednost imaju visi nivo, pa raniji
-    diplomci. Inzenjer bira samo fabrike drzave u kojoj radi; okupirane
-    fabrike su iskljucene. Kada fabrika promeni vlasnika ili se zatvori,
-    inzenjeri gube posao, osim drzavljana novog vlasnika. Iz drzave ciji je BDP
+    Issue #1179. Inzenjer sam bira posao medju radnim mjestima svog podrucja trzista (REQ-SW-1592) po zaradi,
+    napredovanju i sklonosti (REQ-SW-1593, REQ-SW-1594); drzava nema radnju kojom ga premjesta, zakljucava ili mu bira
+    posao. Kada se posao trazi i mijenja i sta se desava sa popunjenim mjestom odredjuje REQ-SW-1595. Kada mjesto
+    promijeni vlasnika ili se zatvori, inzenjeri gube posao, osim drzavljana novog vlasnika; okupirana mjesta se ne
+    nude. Iz drzave ciji je BDP
     po stanovniku ispod 75% svetskog proseka ili indeks znanja ispod 50%
     svetskog proseka (REQ-SW-261) inzenjer sa bar 4 poteza u drzavi seli se
     u bogatiju ili obrazovaniju drzavu (veci indeks znanja) cija je
@@ -5467,6 +5467,7 @@
     bez Sacuvaj). Pri gradnji select "Usmerenje" prikazuje kratke nazive
     vestina (puni opis u title), bez seckanja dugih labela. Tezine se cuvaju
     u koloni skill_weights (JSON) tabele simulation_universities.
+    Issue #1179: tezine struka (REQ-SW-1591) su zaseban skup pored tezina vjestina.
 
 - id: REQ-SW-261
   name: Indeks znanja drzave
@@ -9743,7 +9744,7 @@
   refines: REQ-011
   description: >
     Za inzenjera cija je drzava rada clanica konfederacije podrucje trzista rada je cijela konfederacija,
-    a ne drzava: diplomac, nezaposleni i inzenjer koji mijenja posao biraju najbolju fabriku iz bilo koje
+    a ne drzava: diplomac, nezaposleni i inzenjer koji mijenja posao biraju najprivlacnije radno mjesto (REQ-SW-1594) iz bilo koje
     clanice (REQ-SW-305 pravila privlacnosti i prioriteta ostaju ista), a drzava rada inzenjera postaje
     drzava izabrane fabrike. Grad koji predje u drugu clanicu iste konfederacije ne prekida posao. Seljenje
     (brain drain) vazi samo prema drzavama van konfederacije; prelazak izmedju clanica nije emigracija.
@@ -20890,8 +20891,8 @@
     Klik na broj ili republiku otvara registar sa tim spiskom; novi filter `place=work` izostavlja državljane koji rade u
     inostranstvu, pa spisak ima isti broj. Kad igrač ima slobodnih, piše koliko ih fabrike mogu primiti i koliko bi porastao
     prihod po potezu, po istim pravilima kojima ih obračun zapošljava i računa prihod grada. Ako ih nijedna fabrika ne može
-    primiti, piše šta igrač može uraditi. „Rasporedi“ otvara registar sa filterom moji, slobodni. Bez inženjera piše kako se
-    dobijaju. Kod tuđe države nema računice ni dugmeta. Pravila zapošljavanja se ne mijenjaju.
+    primiti, piše šta igrač može uraditi. „Prikaži slobodne“ otvara registar sa filterom moji, slobodni. Bez inženjera piše kako se
+    dobijaju. Kod tuđe države nema računice ni dugmeta. Pravila zapošljavanja su REQ-SW-1593 do REQ-SW-1595; igrač ne raspoređuje pojedine inženjere (Issue #1179).
 
 - id: REQ-SW-1449
   name: Kasa kroz 12 poteza i izračunati predlozi
@@ -21286,6 +21287,8 @@
     sve izabrane od sljedećeg poteza i ne košta ništa. Konfederacija vidi i univerzitete članica. Autonomni univerzitet članice i
     univerzitet republike pod upravom konfederacije su zaključani sa razlogom, a pod smjernicama važi dozvoljeni opseg. Upis je
     zajednički: ako jedan nije dozvoljen, ne mijenja se nijedan. Kad ministar obrazovanja sam usmjerava univerzitete, prozor to kaže.
+    Issue #1179: u istom prozoru prekidač „Vještine / Struke“ bira šta se primjenjuje; smjernice konfederacije
+    važe samo za vještine, a zaključani univerzitet je zaključan za oboje.
 
 - id: REQ-SW-1480
   name: Infrastruktura i važni trenuci na grafikonu razvoja
@@ -22106,6 +22109,208 @@
   description: >
     Issue #1178. Workflow `Mjerač ekonomije` pokreće se samo ručno (`workflow_dispatch`: grana, osnova, potezi, sjemena), a izvještaj i JSON
     čuva kao artefakt. Ne pokreće se na push ni na PR.
+
+- id: REQ-SW-1590
+  name: Struka i sklonost inzenjera
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1179. Diplomom inzenjer dobija struku (industry, construction, energy, medicine, computing, military) i
+    sklonost (practice, science, development) i ne mijenja ih. Struka diplomca bira se po usmjerenju univerziteta, a
+    sklonost ravnomjerno, iz zasebnog deterministickog niza po partiji i potezu. Mjesto koje ima struku daje van struke
+    60 % ucinka; u fabrici struka nije vazna.
+
+- id: REQ-SW-1591
+  name: Usmjerenje univerziteta na struke
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1179. Univerzitet ima tezine struka 0-10, bar jednu vecu od nule; udio struke medju diplomcima je tezina /
+    zbir tezina. Bez zadatih tezina (i svi postojeci univerziteti) udjeli su jednaki. Mijenjaju se na stranici grada i u
+    prozoru za vise univerziteta, bez troska, odvojeno od vjestina.
+
+- id: REQ-SW-1592
+  name: Model radnog mjesta
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1179. Radno mjesto ima vrstu, id, grad, drzavu, nivo, broj mjesta ili bez ogranicenja, struku i oznaku
+    okupacije. Inzenjer ima najvise jedno: fabrika, kasnije naucni centar ili razvojna kompanija, ili funkcija u vladi
+    odnosno ambasadi (koje daje drzava). Nova vrsta se dodaje zapisom sa sklonoscu i procjenom zarade, bez izmjene
+    trzista. Fabrika nema ogranicenje broja inzenjera.
+
+- id: REQ-SW-1593
+  name: Zarada inzenjera na radnom mjestu
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1179. Zarada je iznos koji bi bas taj inzenjer dodao uz ljude koji su vec na mjestu. Za fabriku je to razlika
+    poreza i profita fabrika grada sa njim i bez njega, istim funkcijama kojima se racuna prihod drzave (uz bonuse vlade),
+    i razlika novca potrebnog da fabrika po potezu zadrzi XP (razvoj i odrzavanje). Sluzi samo za izbor posla i ne uvodi
+    trosak.
+
+- id: REQ-SW-1594
+  name: Privlacnost radnog mjesta
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1179. Privlacnost = max(zarada, 1 EUR x nivo / (1 + broj ostalih)) x (1 + 3 % x nivo) x (1,2 kad sklonost
+    odgovara vrsti mjesta). Donja granica razlikuje mjesta na kojima inzenjer nikome ne bi nista donio.
+
+- id: REQ-SW-1595
+  name: Trazenje i promjena posla
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1179. Nezaposlen trazi svakog poteza. Zaposlen mijenja posao poslije najmanje 4 poteza na mjestu, ako drugo
+    vrijedi bar 30 % vise, uz sansu min(30 %, 20 % x (odnos - 1)). Prvi bira visi nivo, pa raniji diplomac, pa manji ID.
+    Popunjeno mjesto se ne nudi. Kad mjesto sa ogranicenjem izgubi nivo, visak najnizeg nivoa ostaje bez posla i odmah
+    trazi drugi. Seljenje u drugu drzavu (REQ-SW-247, REQ-SW-261) poredi istu privlacnost. Isto sjeme daje isti ishod.
+
+- id: REQ-SW-1596
+  name: Razlog posla u dosijeu inzenjera
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1179. Uz inzenjera se cuva potez i razlog posljednje promjene posla. Dosije pokazuje struku, sklonost, zasto
+    radi bas tu i zasto je promijenio posao, kako sadasnje mjesto stoji prema najboljem drugom slobodnom, a za clana
+    vlade i diplomatu da ga je imenovala drzava.
+
+- id: REQ-SW-1597
+  name: Prelaz postojecih partija na izbor posla
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1179. Dopuna seme dodaje struku, sklonost, radno mjesto, razlog posla i usmjerenje na struke, i ponovljiva je.
+    Postojeci inzenjeri dobijaju struku i sklonost po rednom broju u partiji, pa su svih 18 parova ravnomjerni i uvijek
+    isti. Niko zbog prelaska ne gubi posao.
+
+- id: REQ-SW-1610
+  name: "Tehnologija države: grane, cijena nivoa i mekani plafon"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Šest grana; sada se istražuju industrija i računarstvo. Nivo n traži 250·n·(n+1)·√(stanovnika ÷ 600.000) poena, a iznad nivoa 8 je svaki sljedeći korak još 35 % skuplji od prethodnog. Znanje zastarijeva 1 % po potezu, a ko zaostaje uči 30 % brže po nivou razlike do najbolje države.
+
+- id: REQ-SW-1611
+  name: "Naučni centar"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Jedan po univerzitetu, nivo ne prelazi nivo univerziteta. Gradnja 80.000 EUR, poen 400 EUR, pad 1,5 % po potezu, pragovi kao kod fabrike, 3 mjesta po nivou, oprema 300 EUR po istraživaču i potezu. Istraživač daje nivo^0,75 poena, van struke 60 %. U okupiranom gradu centar ne radi.
+
+- id: REQ-SW-1612
+  name: "Vrijednost poena i izbor grane"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Poeni vrijede onoliko koliko donosi sljedeći nivo grane, uz cijenu koraka sa plafonom i sustizanje. Grana bez prihoda na koji djeluje vrijedi 0. Grana centra se mijenja tek kad je druga vrijednija za 20 %.
+
+- id: REQ-SW-1613
+  name: "Dopuna šeme za centre i tehnologiju"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Tabele simulation_science_centers i simulation_technology; dopuna je ponovljiva, a stare partije kreću od nivoa 0.
+
+- id: REQ-SW-1614
+  name: "Vlasnik tehnologije i prenos nivoa"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Konfederacija i članice dijele tehnologiju, a stanovništvo i istraživači se broje zajedno. Prenos među državama ide kroz transferTechnologyLevels (prenosi se nivo, ne poeni); pravila ulaska i izlaska uvodi #1183.
+
+- id: REQ-SW-1615
+  name: "Učinak industrije u prihodu fabrika"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Profit svih fabrika raste 4 % po nivou industrije države koja drži grad, u obračunu, procjeni sljedećeg poteza i ponudama.
+
+- id: REQ-SW-1616
+  name: "Istraživači centra"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Istraživači su inženjeri čije je radno mjesto centar (model REQ-SW-1592).
+
+- id: REQ-SW-1617
+  name: "Premijer bira grane"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Kad država koja plaća centar ima uključen mandat premijera za budžet ili ministra za ulaganje, granu svakog centra bira vlada po REQ-SW-1612; inače je bira igrač.
+
+- id: REQ-SW-1618
+  name: "Istraživanje u potezu"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Poslije prihoda: izbor grane, trošak opreme iz kase Obrazovanje (i u minus), pomak grana i pad XP-a centara. Trošak opreme je najavljen među obavezama i vidi se u knjizi rashoda.
+
+- id: REQ-SW-1619
+  name: "Gradnja, ulaganje i grana centra"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Igrač gradi centar uz univerzitet, ulaže XP i bira granu; plaća se iz kase Obrazovanje, a konfederacija plaća po istim pravilima kao za univerzitet.
+
+- id: REQ-SW-1620
+  name: "Podaci za ekrane"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Zapis grada i GET /states/:stateId/science vraćaju grane (nivo, učinak, istraživači za čuvanje, plafon, najbolja država) i centre.
+
+- id: REQ-SW-1621
+  name: "Centar kao radno mjesto"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Vrsta science: 3 mjesta po nivou, struka je grana, sklonost nauka, procjena zarade je vrijednost poena koje bi taj inženjer dao.
+
+- id: REQ-SW-1622
+  name: "Ministar prosvjete i naučni centri"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Nudi i mandatom izvršava gradnju, dizanje i čuvanje centara. Novo mjesto otvara samo kad će ga neko uzeti i kad donosi više od opreme i napuštenog posla; najviše jedan novi centar ili nivo po potezu.
+
+- id: REQ-SW-1623
+  name: "Potreba za inženjerima po slobodnim mjestima"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Ponuda univerziteta računa slobodna mjesta u fabrikama i centrima, umanjena za inženjere koji već čekaju posao.
+
+- id: REQ-SW-1624
+  name: "Naučni centar na stranici grada"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Kartica Nauka ima centar u istom spisku i istom obliku detalja (CityAssetDetail): ulaganje, grana, stanje, istraživači; uz univerzitet bez centra stoji gradnja. Računarstvo jasno kaže da djeluje samo na prihod razvojnih kompanija.
+
+- id: REQ-SW-1625
+  name: "Država → Nauka"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Sekcija države sa nivoom svake grane, učinkom, brojem istraživača koji ga čuva, blizinom plafona, položajem prema najboljoj državi i izborom grane po centru.
+
+- id: REQ-SW-1626
+  name: "Nov i izgubljen nivo u izvještaju poteza"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Izvještaj poteza javlja promjenu nivoa svake grane.
+
+- id: REQ-SW-1627
+  name: "Usmjerenje univerziteta na struke kojih fali"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Mandat usmjerenja univerziteta, kad u naučnim centrima države ima praznih mjesta koja inženjeri bez posla ne mogu
+    popuniti, zadaje univerzitetima težine struka: najtraženija 10, struka bez manjka 1. Bez manjka usmjerenje ostaje kakvo jeste.
 
 - id: REQ-SW-1665
   name: Vrijednost posljednjeg ulozenog EUR

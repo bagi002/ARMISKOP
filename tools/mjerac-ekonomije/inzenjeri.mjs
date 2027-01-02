@@ -18,7 +18,11 @@ async function snimiInzenjere(all, simulationId, jedinica) {
     const drzava = uzmi(jedinica(red.drzava));
     drzava.ukupno += 1;
     drzava.zbirNivoa += red.nivo;
-    const vrsta = vrste.find((v) => (v.tabela ? red.vlada !== null : red[v.kolona] !== null));
+    const vrsta = vrste.find((v) => {
+      if (v.tabela) return red.vlada !== null;
+      // Više vrsta dijeli kolonu vrste mjesta, pa se razlikuju po vrijednosti.
+      return v.vrijednost ? red[v.kolona] === v.vrijednost : red[v.kolona] !== null;
+    });
     if (vrsta) drzava.mjesta[vrsta.kljuc] = (drzava.mjesta[vrsta.kljuc] ?? 0) + 1;
     else drzava.nezaposleni += 1;
   }

@@ -13,11 +13,11 @@ function resolveFactoryJobs(factory) {
 }
 
 // Profit racuna radnike kao da ih ima workers / (1 - R) (najvise kapacitet), po zaradi radnika tog nivoa,
-// pa uvecava za produktivnost.
+// pa uvecava za produktivnost i za tehnologiju industrije drzave (REQ-SW-1615).
 function resolveFactoryEngineeredProfit(factory, workers) {
   const capacity = resolveFactoryCapacity(factory.level);
   const effective = Math.min(capacity, Math.max(0, workers) / (1 - engineerShare(factory, 'rationalization')));
-  return resolveFactoryProfit(effective, factory.level) * (1 + engineerShare(factory, 'productivity'));
+  return resolveFactoryProfit(effective, factory.level) * (1 + engineerShare(factory, 'productivity')) * (Number(factory.technologyFactor) || 1);
 }
 
 // factories: [{ level, engineerEffects? }]; vraca radnike i profit po fabrici istim redosledom.
