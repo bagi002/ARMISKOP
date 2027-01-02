@@ -189,3 +189,27 @@ test('pregled izlaska kaže šta članica nosi i gubi i ništa ne mijenja', asyn
   assert.deepEqual(preview.engineers, { returning: 1, leaving: 1 });
   assert.equal(JSON.stringify([...(await loadTechnology(simulationId))]), before);
 });
+
+// Odluka vlasnika na #1183: bez roka za brz izlazak, ali ponavljanje ne smije dizati nivo iznad zajedničkog.
+test('ponavljanje ulaska i izlaska ne diže nivo iznad zajedničkog', async () => {
+  const { simulationId, id } = await setup({ join: ['A'] });
+  await give(simulationId, id.K, 5, id.M, id.A);
+  await give(simulationId, id.B, 1, id.B);
+  const start = (await loadTechnology(simulationId)).get(id.K).industry.points;
+  for (let round = 0; round < 5; round += 1) {
+    await declareIndependence(simulationId, id.A, { skipPendingDecision: true });
+    await run('DELETE FROM simulation_independence_crises WHERE simulation_id = ?;', [simulationId]);
+    await insertConfederationMember(simulationId, id.K, id.A, 10);
+  }
+  const end = (await loadTechnology(simulationId)).get(id.K).industry.points;
+  assert.ok(Math.abs(end - start) < 1e-6 * start, `${end} != ${start}`);
+  // Nova država koja uđe i odmah izađe odnosi zajednički nivo, a zajednički ne raste.
+  for (let round = 0; round < 3; round += 1) {
+    await insertConfederationMember(simulationId, id.K, id.B, 10);
+    await replaceConfederationMembers(simulationId, id.K, [
+      { stateId: id.M, contributionPercent: 10 }, { stateId: id.A, contributionPercent: 10 }
+    ]);
+  }
+  assert.equal(await levelOf(simulationId, id.K), 5);
+  assert.equal(await levelOf(simulationId, id.B), 5);
+});
