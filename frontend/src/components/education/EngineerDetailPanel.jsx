@@ -4,6 +4,7 @@ import useEngineerDirectoryLinks from '../../hooks/useEngineerDirectoryLinks';
 import OwnedLink from '../multiplayer/OwnedLink';
 import { formatSkillEffect, skillMeta, turnsToYears } from '../../utils/educationUi';
 import { EngineerAvatar, SkillChip } from './EducationBadges';
+import EngineerWorkPerks from './EngineerWorkPerks';
 import { CareerMeter, EngineerLevelCell } from './EngineerCells';
 import EngineerPerkChip from '../government/EngineerPerkChip';
 import DossierHeader from '../dossier/DossierHeader';
@@ -43,7 +44,7 @@ function EngineerFacts({ simulationId, engineer }) {
         </dd>
       </div>
       <div>
-        <dt>Perk</dt>
+        <dt>Vladin perk</dt>
         <dd>
           <EngineerPerkChip engineer={engineer} showMinistry />
           <small className="ui-muted"> {engineer.perkDescription} (na punoj snazi)</small>
@@ -89,7 +90,7 @@ function buildEngineerTiles(engineer) {
     },
     {
       key: 'perk',
-      label: 'Perk',
+      label: 'Vladin perk',
       value: engineer.perkLabel ? `${engineer.perkLabel} · ${engineer.perkLevel}` : '—',
       hint: engineer.perkMinistryLabel || 'bez perka'
     }
@@ -122,6 +123,7 @@ function EngineerDetailPanel({ simulationId, engineer, error, isLoading, onClose
           <EngineerLevelCell engineer={engineer} />
           <CareerMeter remainingTurns={engineer.remainingTurns} />
           <EngineerOutlook engineer={engineer} />
+          <EngineerWorkPerks dossier={engineer.perkDossier} />
           <EngineerFacts simulationId={simulationId} engineer={engineer} />
           <h3>Karijera</h3>
           <ol className="engineer-career-log">

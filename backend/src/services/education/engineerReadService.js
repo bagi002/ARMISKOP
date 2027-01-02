@@ -2,6 +2,8 @@ import {
   ENGINEER_SKILLS,
   ENGINEER_SKILL_KEYS,
   projectEngineerFinalLevel,
+  resolveFactorySkillLevel,
+  resolveForemanXpFactor,
   resolveSkillEffect
 } from '../../../../shared/education/index.js';
 import { PERKS } from '../../../../shared/government/index.js';
@@ -85,7 +87,11 @@ async function getSimulationEngineersRecord(simulationIdValue) {
 function resolveContribution(engineer, factory) {
   if (!factory) return null;
   const sum = factory.engineerEffects?.levelSums?.[engineer.skill] ?? 0;
-  return resolveSkillEffect(engineer.skill, sum) - resolveSkillEffect(engineer.skill, sum - engineer.level);
+  return resolveSkillEffect(engineer.skill, sum) - resolveSkillEffect(engineer.skill, sum - resolveFactorySkillLevel(engineer));
+}
+
+async function listFactoryColleagues(simulationId, factoryId) {
+  return (await listSimulationEngineers(simulationId)).filter((engineer) => engineer.factoryId === factoryId);
 }
 
 async function getSimulationEngineerRecord(simulationIdValue, engineerIdValue) {
@@ -100,7 +106,10 @@ async function getSimulationEngineerRecord(simulationIdValue, engineerIdValue) {
     engineer: {
       ...presented,
       contribution: resolveContribution(engineer, factory),
-      projectedFinalLevel: projectEngineerFinalLevel(engineer.xp, presented.remainingTurns, factory?.level ?? null)
+      projectedFinalLevel: projectEngineerFinalLevel(
+        engineer.xp, presented.remainingTurns, factory?.level ?? null,
+        factory ? resolveForemanXpFactor(engineer, await listFactoryColleagues(simulation.id, factory.id)) : 1
+      )
     }
   };
 }

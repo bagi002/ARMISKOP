@@ -49,6 +49,21 @@
 .engineer-detail-facts dd { margin: 0; }
 .engineer-detail-facts a { color: var(--ui-ink); }
 
+/* Perkovi na poslu (REQ-SW-1658): koji radi, koji miruje i zašto. */
+.engineer-work-perks { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-size: 0.8rem; }
+
+.engineer-work-perks li {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.45rem 0.65rem;
+  border-left: 3px solid var(--ui-green);
+  background: var(--ui-surface-raised);
+}
+
+.engineer-work-perks li.is-dormant { border-left-color: var(--ui-line); }
+.engineer-work-perks-head { display: flex; justify-content: space-between; gap: 0.5rem; }
+.engineer-work-perks-next { margin: 0; font-size: 0.78rem; }
+
 .engineer-career-log {
   display: grid;
   gap: 0;

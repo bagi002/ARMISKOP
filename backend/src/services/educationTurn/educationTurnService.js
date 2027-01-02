@@ -18,6 +18,7 @@ import { findSimulationMap } from '../../repositories/simulationMapRepository.js
 import { listSimulationUniversities } from '../../repositories/simulationUniversityRepository.js';
 import { listStateNamesById } from '../../repositories/simulationEconomyReadRepository.js';
 import { computeKnowledgeByState } from '../education/knowledgeIndexService.js';
+import { applyEngineerPerkChoices } from './turnEngineerPerks.js';
 import { createEducationStats, writeEducationStats } from './turnEducationStats.js';
 import { applyEngineerExperience, applyEngineerMarket } from './turnEngineerMarket.js';
 import { chargeAndDecayUniversities, graduateEngineers } from './turnUniversities.js';
@@ -110,6 +111,9 @@ async function applyTurnEducationMutations(simulationId, turnNumber, turnIncomes
   });
   applyEngineerExperience(marketEngineers, new Map(factories.map((factory) => [factory.id, factory])), turnNumber);
   applyPerkExperience(engineers, postByEngineerId, turnNumber, diplomatIds);
+  applyEngineerPerkChoices({
+    engineers: marketEngineers, factories, turnNumber, random: createRandom(`perks:${simulationId}:${turnNumber}`)
+  });
 
   for (const engineer of engineers) await updateEngineerState(engineer);
   await writeEducationStats(simulationId, turnNumber, stats, engineers);
