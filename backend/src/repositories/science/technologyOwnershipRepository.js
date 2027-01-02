@@ -43,7 +43,9 @@ function describeStates(previous, current) {
   });
   const previousPopulation = populationBy(before);
   const population = populationBy([...current.cities.values()]);
-  const landed = new Set([...previous.cities.values()].flatMap((city) => [city.holder, city.official]));
+  // Konfederacija sama nema gradove: zemlju ima i vlasnik tehnologije čije članice drže ili zvanično imaju grad.
+  const landed = new Set([...previous.cities.values()].flatMap((city) => [city.holder, city.official])
+    .flatMap((id) => [id, previous.owners.get(id) ?? id]));
 
   return [...current.owners].map(([stateId, owner]) => {
     const origins = new Map();
