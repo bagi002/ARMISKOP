@@ -11,6 +11,7 @@ const EXPENSE_LABELS = Object.freeze({
   weapon_procurement: 'Rate ugovora o nabavci', weapon_purchase: 'Kupovina naoružanja od država', weapon_modernization: 'Modernizacija naoružanja',
   army_upkeep: 'Održavanje naoružanja', soldier_salary: 'Plate vojnika', air_base_construction: 'Gradnja vazdušnih baza', air_base_upkeep: 'Održavanje vazdušnih baza',
   infrastructure_investment: 'Infrastruktura', factory_investment: 'Fabrike', university_investment: 'Univerziteti', university_upkeep: 'Održavanje univerziteta',
+  science_center_investment: 'Naučni centri', science_equipment: 'Oprema istraživača',
   un_tax: 'Taksa UN', un_fine: 'Kazna UN', un_contribution: 'Uplata UN', imf_loan_repayment: 'Otplata MMF-u', state_credit_repayment: 'Otplata kredita',
   budget_transfer: 'Novac drugim državama', embassy_investment: 'Ambasade', kin_birth_investment: 'Rast nacije u tuđim gradovima',
   confederation_contribution: 'Doprinos konfederaciji', war_reparations: 'Ratne reparacije', peace_tribute: 'Danak', peace_payment: 'Isplate iz mira'

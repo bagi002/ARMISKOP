@@ -10,13 +10,29 @@ const COLUMNS = [
     render: (university) => (
       <span className="asset-name-cell">
         <span className={`status-dot ${university.isClosed ? 'bad' : 'good'}`} role="img" aria-label={university.isClosed ? 'Zatvoren' : 'Radi'} />
-        <span><strong>{university.name}</strong><small>{profileLabel(university.profile)}</small></span>
+        <span><strong>{university.name}</strong><small>{university.kind === 'center' ? 'Naučni centar' : profileLabel(university.profile)}</small></span>
       </span>
     )
   },
   { key: 'level', label: 'Nivo', render: (university) => `Nv. ${university.level}` },
-  { key: 'graduates', label: 'Diplomci', numeric: true, render: (university) => (university.isClosed ? 'zatvoren' : describeGraduateRate(university.expectedGraduates)) },
-  { key: 'upkeep', label: 'Održavanje', numeric: true, render: (university) => (university.isClosed ? '—' : `−${formatEur(university.upkeep)}`) }
+  {
+    key: 'graduates',
+    label: 'Diplomci',
+    numeric: true,
+    render: (item) => {
+      if (item.kind === 'center') return `${item.researcherCount} / ${item.places}`;
+      return item.isClosed ? 'zatvoren' : describeGraduateRate(item.expectedGraduates);
+    }
+  },
+  {
+    key: 'upkeep',
+    label: 'Održavanje',
+    numeric: true,
+    render: (item) => {
+      if (item.kind === 'center') return item.equipment > 0 ? `−${formatEur(item.equipment)}` : '—';
+      return item.isClosed ? '—' : `−${formatEur(item.upkeep)}`;
+    }
+  }
 ];
 
 function CityUniversityList({ universities, selectedId, onSelect }) {

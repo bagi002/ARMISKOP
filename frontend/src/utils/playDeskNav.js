@@ -47,6 +47,7 @@ function buildPlayDestinations(simulationId, activeStateId = null, { pathname, s
   const state = stateId ? [
     dest('overview', 'Pregled', stateHref(simulationId, stateId, 'overview', from)),
     dest('people', 'Narod', stateBack?.tab === 'people' ? stateBack.to : stateHref(simulationId, stateId, 'people', from)),
+    dest('science', 'Nauka', stateHref(simulationId, stateId, 'science', from)),
     dest('economy', 'Ekonomija', stateHref(simulationId, stateId, 'economy', from)),
     dest('government', 'Vlada', stateHref(simulationId, stateId, 'government', from)),
     dest('relations', 'Odnosi', stateHref(simulationId, stateId, 'relations', from)),
@@ -79,7 +80,7 @@ function buildPlayDestinations(simulationId, activeStateId = null, { pathname, s
 
 const WORLD_DESTINATIONS = new Set(['states', 'cities', 'factories', 'companies', 'universities', 'engineers', 'diplomacy', 'un', 'statistics', 'chronicle']);
 const STATE_DESTINATIONS = new Map([
-  ['people', 'people'], ['education', 'people'], ['economy', 'economy'], ['government', 'government'], ['relations', 'relations'],
+  ['people', 'people'], ['education', 'people'], ['science', 'science'], ['economy', 'economy'], ['government', 'government'], ['relations', 'relations'],
   ['cities', 'territory'], ['factories', 'territory'], ['manage', 'territory']
 ]);
 

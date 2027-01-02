@@ -66,6 +66,7 @@ function appointmentWarning(candidate, post) {
     return `Napušta funkciju u vladi države ${candidate.governmentStateName}: ${candidate.governmentPostLabel}. To mjesto ostaje prazno.`;
   }
   if (candidate.governmentPost && candidate.governmentPost !== post) return `Napušta funkciju: ${candidate.governmentPostLabel}.`;
+  if (candidate.centerName) return `Napušta ${candidate.centerName}; centar gubi istraživača.`;
   if (candidate.status === 'employed') return `Napušta fabriku ${candidate.factoryName}; fabrika gubi njegovu vještinu.`;
   return '';
 }

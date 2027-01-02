@@ -29,6 +29,15 @@ function EngineerWorkplace({ simulationId, engineer }) {
   if (engineer.status !== 'employed') {
     return <span className="engineer-unemployed">Traži posao{engineer.unemployedSince !== null ? ` od poteza ${engineer.unemployedSince}` : ''}</span>;
   }
+  if (engineer.centerId) {
+    return (
+      <span className="engineer-workplace">
+        <Link to={`/simulations/${simulationId}/cities/${engineer.cityId}?tab=science&university=centar-${engineer.centerId}`}
+          onClick={(event) => event.stopPropagation()}>{engineer.centerName}</Link>
+        <small className="ui-muted">{engineer.cityName} · naučni centar nv. {engineer.centerLevel}</small>
+      </span>
+    );
+  }
   return (
     <span className="engineer-workplace">
       <OwnedLink owned={canOpenFactory} to={factoryHref} onClick={(event) => event.stopPropagation()}>{engineer.factoryName}</OwnedLink>

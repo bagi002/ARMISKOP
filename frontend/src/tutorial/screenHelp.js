@@ -8,6 +8,7 @@ const section = (id, title, body) => Object.freeze({ id, title, body, target: TO
 const STATE_SECTIONS = Object.freeze({
   overview: section('help-overview', 'Pregled države', 'Desno su odluke koje čekaju i novac ovog obračuna. Klik na pokazatelj mijenja grafikon razvoja države.'),
   people: section('help-people', 'Narod', 'Stanovništvo, zaposlenost i obrazovanje države. Upozorenje uz pokazatelj znači rizik od odliva.'),
+  science: section('help-science', 'Nauka', 'Nivo tehnologije po granama, šta donosi i koliko istraživača ga čuva. Granu bira država za svaki naučni centar, a centar gradiš na stranici grada.'),
   economy: section('help-economy', 'Ekonomija', 'Novac dijeli prihod po kasama, Obaveze pokazuju šta dospijeva, a Knjiga sve stavke obračuna. Traka iznad njih računa šta ostaje poslije sljedećeg obračuna.'),
   government: section('help-government', 'Vlada', 'Ministri za stolom vlade i njihova mjesta. Izaberi mjesto da vidiš ko ga drži, da ga popuniš ili mu zadaš zadatak.'),
   relations: section('help-relations', 'Odnosi', 'Odnosi, ponude i sporazumi tvoje države. Izaberi državu, pa joj ponudi sporazum ili odgovori na njenu ponudu.'),
@@ -15,7 +16,7 @@ const STATE_SECTIONS = Object.freeze({
   defense: section('help-defense', 'Odbrana', 'Ministar odbrane, njegov mandat, budžeti vojski i jedinice izvan države. Manjak opreme vodi pravo na nabavku.')
 });
 const SECTION_OF_TAB = Object.freeze({
-  overview: 'overview', people: 'people', education: 'people', economy: 'economy', government: 'government', relations: 'relations',
+  overview: 'overview', people: 'people', education: 'people', science: 'science', economy: 'economy', government: 'government', relations: 'relations',
   cities: 'territory', factories: 'territory', manage: 'territory', defense: 'defense', armies: 'defense'
 });
 const STATES_REGISTRY = Object.freeze({

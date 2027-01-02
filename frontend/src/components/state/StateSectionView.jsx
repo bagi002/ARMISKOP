@@ -12,10 +12,11 @@ import StateEconomyTab from './StateEconomyTab';
 import StateManageTab from './StateManageTab';
 import StateOverviewTab from './StateOverviewTab';
 import StatePeopleTab from './StatePeopleTab';
+import StateScienceTab from './StateScienceTab';
 import StateTerritoryDesk from './StateTerritoryDesk';
 
 // Izvještaji bez svog rasporeda ploča dobijaju zajedničku ploču sa listanjem.
-const REPORT_SECTIONS = Object.freeze(['uprising', 'manage', 'armies']);
+const REPORT_SECTIONS = Object.freeze(['uprising', 'science', 'manage', 'armies']);
 
 function renderContent(sectionKey, props) {
   const { simulationId, stateId, record, finances, statistics, summary, summaryError, summaryLoading, isMine, manage } = props;
@@ -41,6 +42,7 @@ function renderContent(sectionKey, props) {
       );
     case 'government': return <StateGovernmentTab simulationId={simulationId} stateId={stateId} />;
     case 'people': return <StatePeopleTab simulationId={simulationId} record={record} statistics={statistics} />;
+    case 'science': return <StateScienceTab simulationId={simulationId} state={state} />;
     case 'manage': return props.canManage ? <StateManageTab simulationId={simulationId} record={record} {...manage} /> : null;
     case 'armies':
       return (
