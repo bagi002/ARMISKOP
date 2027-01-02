@@ -12,7 +12,12 @@ import {
 // nezavisnost, mirovni ugovor, raspad, pristupanje, prijem ustaničke države, obnova i osvajanje.
 
 async function loadCurrent(simulationId, knownMap) {
-  const states = await all('SELECT id, name FROM simulation_states WHERE simulation_id = ? AND is_un_entity = 0;', [simulationId]);
+  // Pripojena država (REQ-SW-643) ulazi samo ako je već zapisana: njeni gradovi se broje u stanovništvo prije raspada.
+  const states = await all(
+    `SELECT id, name FROM simulation_states WHERE simulation_id = ? AND is_un_entity = 0 AND (absorbed_into_state_id IS NULL
+       OR id IN (SELECT state_id FROM simulation_technology_members WHERE simulation_id = ?));`,
+    [simulationId, simulationId]
+  );
   const ownerOf = await loadTechnologyOwners(simulationId);
   const map = knownMap ?? await findSimulationMap(simulationId);
   const officialByCell = new Map((map?.landCells ?? []).map((cell, index) => [Number(cell), map.officials[index]]));
