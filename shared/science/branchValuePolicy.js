@@ -1,4 +1,5 @@
 // Koliko državi vrijede poeni istraživanja i koju granu vrijedi istraživati (REQ-SW-1612).
+import { resolveDiscount } from '../government/offers/valueRates.js';
 import {
   DEFAULT_TECHNOLOGY_BRANCH, OPEN_TECHNOLOGY_BRANCHES, TECHNOLOGY_DECAY_RATE, findTechnologyBranch,
   resolveCatchUpFactor, resolveTechnologyLevel, resolveTechnologyStep
@@ -12,12 +13,13 @@ function resolveBranchLevelValue(branchKey, bases = {}) {
   return (findTechnologyBranch(branchKey)?.perLevel ?? 0) * Math.max(0, Number(bases[branchKey]) || 0);
 }
 
-// EUR po potezu za jedan poen istraživanja po potezu: stalni dotok od g poena drži g ÷ 1 % poena više,
-// a sljedeći nivo traži korak poena (sa plafonom), pa je vrijednost udio koraka puta vrijednost nivoa.
+// EUR po potezu za jedan poen istraživanja po potezu: poen zastarijeva 1 % po potezu, a korist čeka, pa vrijedi
+// udio koraka sljedećeg nivoa (sa plafonom) ÷ (zastarijevanje + isti popust kao u ponudama ministara).
 function resolvePointValue({ branch, points = 0, population, bestLevel = 0, bases }) {
   const level = resolveTechnologyLevel(points, population);
   const step = resolveTechnologyStep(level + 1, population);
-  return (resolveCatchUpFactor(level, bestLevel) * resolveBranchLevelValue(branch, bases)) / (step * TECHNOLOGY_DECAY_RATE);
+  return (resolveCatchUpFactor(level, bestLevel) * resolveBranchLevelValue(branch, bases))
+    / (step * (TECHNOLOGY_DECAY_RATE + resolveDiscount()));
 }
 
 // Grana za svaki centar, od najvećeg: ide tamo gdje njegovi poeni sada najviše vrijede. Poslije svakog centra

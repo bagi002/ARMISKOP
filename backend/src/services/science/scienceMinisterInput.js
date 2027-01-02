@@ -1,15 +1,13 @@
-import { ENGINEER_SKILLS } from '../../../../shared/education/engineerSkillPolicy.js';
-import { engineerSlots } from '../../../../shared/government/offers/educationOffer.js';
+import { averageEngineerValue } from '../../../../shared/government/offers/educationOffer.js';
 import { OPEN_TECHNOLOGY_BRANCHES, resolvePointValue, resolveResearchPoints } from '../../../../shared/science/index.js';
-import { listSimulationEngineers } from '../../repositories/simulationEngineerRepository.js';
+import { countEngineersByState } from '../../repositories/science/researcherRepository.js';
 import { loadScienceContext } from './scienceContext.js';
 
 // Šta ministar prosvjete zna o centrima (REQ-SW-1622): mjesta, istraživači, vrijednost istraživača i ko čeka posao.
 const AVERAGE_ENGINEER_LEVEL = 6;
 
 async function loadScienceInput(simulationId) {
-  const engineers = await listSimulationEngineers(simulationId);
-  return { context: await loadScienceContext(simulationId, { engineers }), engineers };
+  return { context: await loadScienceContext(simulationId), counts: await countEngineersByState(simulationId) };
 }
 
 function presentCenters(science, cityId) {
@@ -31,15 +29,13 @@ async function researcherWage(context, ownerId) {
 
 async function summarizeScience(science, stateId, cities) {
   if (!science) return null;
-  const factories = cities.map((city) => ({ ...city, factories: city.factories.map((factory) => ({ ...factory, engineerCount: 0 })) }));
-  const slots = engineerSlots(factories, false);
   const covered = new Set([stateId, ...cities.map((city) => Number(city.stateId))]);
-  const own = science.engineers.filter((engineer) => covered.has(Number(engineer.workStateId)));
+  const own = science.counts.filter((entry) => covered.has(entry.stateId));
   return {
     wage: await researcherWage(science.context, science.context.ownerOf(stateId)),
-    factoryWage: slots.reduce((sum, list) => sum + (list[0] ?? 0), 0) / ENGINEER_SKILLS.length,
-    waiting: own.filter((engineer) => engineer.factoryId === null && !engineer.workplaceType).length,
-    engineers: own.filter((engineer) => engineer.factoryId !== null).length
+    factoryWage: averageEngineerValue(cities),
+    waiting: own.reduce((sum, entry) => sum + entry.waiting, 0),
+    engineers: own.reduce((sum, entry) => sum + entry.inFactory, 0)
   };
 }
 
