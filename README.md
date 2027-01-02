@@ -2609,9 +2609,31 @@ Duga mjerenja mogu na GitHubu: Actions → **Mjerač ekonomije** → *Run workfl
 
 ## Razvojne kompanije i limit inženjera u fabrici (REQ-052, REQ-SW-1630..1639, #1181)
 
-- Razvojna kompanija se otvara na stranici grada sa univerzitetom (kartica Privreda): 100.000 EUR, svaka sljedeća u gradu 50 % skuplja. Vrste su projektni biro (gradnja) i konstrukcioni biro (industrija).
+- Razvojna kompanija se otvara na stranici grada sa univerzitetom (kartica Privreda): 100.000 EUR, svaka sljedeća u gradu 50 % skuplja. Dvanaest vrsta je u tabeli ispod.
 - Zapošljava samo inženjere, 5 po nivou; XP poen 300 EUR, pad 1,5 % po potezu. Inženjer donosi 250 EUR x nivo kompanije^0,25 x nivo inženjera^0,75 (van struke 60 %). U okupiranom gradu ne radi.
 - Fabrika prima 1 + nivo inženjera. U započetoj partiji višak ostaje još 8 poteza, pa sam traži novo mjesto.
+- Razvojne kompanije nisu proizvođači oružja: modeli naoružanja i njihova tehnologija ostaju kod „Kompanija“ iz menija.
+
+### Vrste razvojnih kompanija (REQ-SW-1720..1727, #1186)
+
+| Vrsta | Struka | Otvara se | Osnova | Posebno (po nivou, najviše) |
+|---|---|---|---|---|
+| Projektni biro | gradnja | odmah | 250 EUR | |
+| Konstrukcioni biro | industrija | odmah | 250 EUR | |
+| Energetski inženjering | energetika | energetika 2 | 275 EUR | |
+| Farmaceutska laboratorija | medicina | medicina 3 | 300 EUR | |
+| Računarska kuća | računarstvo | računarstvo 3 | 325 EUR | |
+| Vojnotehnički biro | vojna tehnika | vojna tehnika 3 | 250 EUR | modernizacija oružja jeftinija 1 %, 10 % (država) |
+| Urbanistički zavod | gradnja | gradnja 4 | 200 EUR | pad infrastrukture grada manji 5 %, 30 % |
+| Zavod za automatizaciju | industrija | industrija 5 | 225 EUR | fabrikama u gradu treba manje radnika 2 %, 15 % |
+| Zavod za medicinsku opremu | medicina | medicina 5 | 225 EUR | smrtnost u gradu manja 2 %, 10 % |
+| Telekomunikaciona kuća | računarstvo | računarstvo 5 | 300 EUR | ostale kompanije u gradu +2 %, 10 % |
+| Institut za nuklearnu energetiku | energetika | energetika 6 | 350 EUR | otvaranje dvostruko skuplje |
+| Zavod za raketnu tehniku | vojna tehnika | vojna tehnika 5 | 225 EUR | razvoj novog naoružanja na tenderu jeftiniji 2 %, 20 % (država) |
+
+- Korist se računa po zbiru nivoa kompanija te vrste u kojima neko radi, pa više kompanija ne prelazi granicu.
+- Uz granu nauke istog smisla množilac troška ne ide ispod: modernizacija 70 %, smrtnost 75 % (korist nikad ne kvari ono što grana već daje).
+- Nova vrsta se dodaje samo u `shared/economy/developmentCompanyCatalog.js`; koristi su u `developmentPerkPolicy.js`.
 
 ## Struktura repozitorijuma
 - `frontend/` - React SPA (Vite)

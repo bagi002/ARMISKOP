@@ -9444,4 +9444,16 @@ Turn1695 -> Turn1695 : održavanje vojske × vojna tehnika
 Turn1695 -> Turn1695 : ministri grade po cijeni × gradnja
 Turn1695 -> Bases1699 : premijer bira grane
 Bases1699 -> Db1695 : fabrike, kompanije, centri, knjiga rashoda
+newpage REQ-SW-1720..1727: posebne koristi razvojnih kompanija (#1186)
+participant "Potez / procjena" as Turn1721
+participant "developmentCompanyRepository" as Repo1721
+participant "developmentPerkPolicy" as Policy1721
+participant "Modernizacija / tender" as Army1724
+participant "developmentStatePerks" as State1724
+Turn1721 -> Repo1721 : kompanije grada sa inženjerima
+Repo1721 -> Policy1721 : mreža telekomunikacija (networkShare)
+Turn1721 -> Policy1721 : automatizacija fabrika, pad infrastrukture, smrtnost
+Army1724 -> State1724 : množilac cijene za državu
+State1724 -> Repo1721 : kompanije u neokupiranim gradovima
+State1724 -> Policy1721 : udio, uz granicu sa granom nauke
 @enduml

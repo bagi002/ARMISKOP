@@ -22440,3 +22440,59 @@
   refines: REQ-052
   description: >
     Issue #1185. tools/mjerac-ekonomije/grane.mjs igra partiju do 1955, 1970. i 1985. i za svaku državu ispisuje EUR po potezu koje vrijedi sljedeći nivo svake grane, najbolju granu i odnos prema srednjoj.
+
+- id: REQ-SW-1720
+  name: "Dvanaest vrsta razvojnih kompanija"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1186. Katalog ima dvanaest vrsta, svaka sa strukom, granom i nivoom koji je otvara, osnovom prihoda i faktorom cijene otvaranja (nuklearni institut 2x). Nova vrsta ne traži izmjenu obračuna.
+
+- id: REQ-SW-1721
+  name: "Posebne koristi na jednom mjestu"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1186. Koristi vrsta su u shared/economy/developmentPerkPolicy.js: rastu sa zbirom nivoa kompanija te vrste u kojima rade inženjeri i imaju gornju granicu. U okupiranom gradu ne djeluju. Koristi grada su automatizacija fabrika, sporiji pad infrastrukture, manja smrtnost i veći prihod ostalih kompanija; važe u obračunu, procjeni sljedećeg poteza, privlačnosti posla i prikazu.
+
+- id: REQ-SW-1722
+  name: "Koristi zajedno sa granama nauke"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1186. Korist iste namjene kao grana nauke množi se sa njom, ali ne spušta množilac troška ispod donje granice (smrtnost 0,75, modernizacija 0,70) i nikad ne kvari ono što grana sama daje. Broj rođenih se računa iz smrti bez medicine i bez medicinske opreme.
+
+- id: REQ-SW-1723
+  name: "Otključavanje po tehnologiji države"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1186. Vrsta se otvara kad vlasnik tehnologije (država ili njena konfederacija) ima traženi nivo grane. Zaključana vrsta u prikazu i u odgovoru servera kaže koja grana i koji nivo joj fale.
+
+- id: REQ-SW-1724
+  name: "Vojne koristi za državu"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1186. Vojnotehnički biroi snižavaju cijenu modernizacije naoružanja, a zavodi za raketnu tehniku trošak razvoja novog modela na tenderu te države (bez cijene proizvodne linije). Broje se kompanije u neokupiranim gradovima države ili njene konfederacije. Modeli oružja i njihova tehnologija ostaju kod proizvođača oružja.
+
+- id: REQ-SW-1725
+  name: "Imena po vrsti i državi"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1186. Podrazumijevano ime je vrsta i naziv iz države koja drži grad (opšti nazivi za nepoznatu državu), bez ponavljanja u partiji.
+
+- id: REQ-SW-1726
+  name: "Prikaz vrsta i koristi"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1186. Otvaranje kompanije prikazuje otvorene vrste sa posebnom koristi i spisak zaključanih sa uslovom; detalj kompanije prikazuje korist i koliko sada daje u gradu; infrastruktura grada prikazuje stvarni pad.
+
+- id: REQ-SW-1727
+  name: "Ministar i AI biraju vrstu"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1186. Ministar industrije bira vrstu po prihodu koji donose struke inženjera koji čekaju posao i po vrijednosti posebne koristi za grad. Korist vrijedi najviše pola tog prihoda, a šteta (automatizacija uz nezaposlene) se računa cijela. Udio jedne vrste (najviše 40 % u 1985.) još nije izmjeren.
