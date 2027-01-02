@@ -1,5 +1,5 @@
 // Jedna partija bez servera, sa AI-jem u svim državama (REQ-SW-1570, REQ-SW-1576):
-//   node tools/mjerac-ekonomije/partija.mjs --kod <repo> --folder <folder> --sjeme 1 --potezi 40 [--scenario balkan-1997]
+//   node tools/mjerac-ekonomije/partija.mjs --kod <repo> --folder <folder> --sjeme 1 --potezi 40
 // Isti folder nastavlja partiju do većeg broja poteza.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -9,7 +9,7 @@ import { ucitajIgru } from './kod.mjs';
 import { pripremiFolder } from './putanje.mjs';
 import { snimi } from './snimak.mjs';
 
-const OSNOVNI_SCENARIO = 'balkan-1950';
+const SCENARIO = 'balkan-1950';
 
 const verzijaKoda = (kod) => {
   try { return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: kod, encoding: 'utf8' }).trim(); } catch { return 'nepoznata'; }
@@ -20,11 +20,11 @@ const upisi = (putanja, podaci) => {
   fs.renameSync(`${putanja}.tmp`, putanja);
 };
 
-async function novaPartija(igra, sjeme, scenario) {
+async function novaPartija(igra, sjeme) {
   // Nasumičnost igre polazi od ID partije, pa sjeme pomjera brojač ID-jeva.
   if (sjeme) await igra.baza.run("INSERT INTO sqlite_sequence (name, seq) VALUES ('simulations', ?);", [sjeme]);
   const sim = await igra.nova.createSimulationFromTemplate({
-    mapTemplateId: scenario, mode: 'single_player', players: [{ name: 'Mjerač' }], stateControl: { s0: 0 }
+    mapTemplateId: SCENARIO, mode: 'single_player', players: [{ name: 'Mjerač' }], stateControl: { s0: 0 }
   });
   const id = Number(sim.id);
   const igrac = await igra.baza.all('SELECT id FROM simulation_states WHERE simulation_id = ? AND player_id IS NOT NULL;', [id]);
@@ -45,21 +45,21 @@ async function odigrajPotez(igra, id) {
   });
 }
 
-async function odigraj({ kod, folder, sjeme, potezi, scenario = OSNOVNI_SCENARIO, javi = () => {} }) {
+async function odigraj({ kod, folder, sjeme, potezi, javi = () => {} }) {
   const putanje = pripremiFolder(folder);
   const verzija = verzijaKoda(kod);
   const staro = fs.existsSync(putanje.stanje) ? JSON.parse(fs.readFileSync(putanje.stanje, 'utf8')) : null;
-  if (staro && (staro.verzija !== verzija || staro.sjeme !== sjeme || staro.scenario !== scenario)) {
-    throw new Error(`Folder ${folder} je od drugog stanja koda, sjemena ili scenarija. Izaberi novi folder.`);
+  if (staro && (staro.verzija !== verzija || staro.sjeme !== sjeme)) {
+    throw new Error(`Folder ${folder} je od drugog stanja koda ili sjemena. Izaberi novi folder.`);
   }
   process.env.ARMISKOP_DB_PATH = putanje.baza;
   const igra = await ucitajIgru(kod);
   await igra.baza.initializeDatabase();
   await igra.baza.run('PRAGMA synchronous = OFF;');
-  const stanje = staro ?? { scenario, sjeme, verzija, simulacija: null, potez: 0, greske: 0, prekid: null, snimci: [] };
+  const stanje = staro ?? { scenario: SCENARIO, sjeme, verzija, simulacija: null, potez: 0, greske: 0, prekid: null, snimci: [] };
   if (!stanje.simulacija) {
     upisi(putanje.stanje, stanje);
-    stanje.simulacija = await novaPartija(igra, sjeme, scenario);
+    stanje.simulacija = await novaPartija(igra, sjeme);
     upisi(putanje.stanje, stanje);
   }
   const procitajPotez = async () => (await igra.baza.all('SELECT turn_number n FROM simulations WHERE id = ?;', [stanje.simulacija]))[0].n;
@@ -88,7 +88,7 @@ async function odigraj({ kod, folder, sjeme, potezi, scenario = OSNOVNI_SCENARIO
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const { values } = parseArgs({ options: {
-    kod: { type: 'string' }, folder: { type: 'string' }, sjeme: { type: 'string' }, potezi: { type: 'string' }, scenario: { type: 'string' }
+    kod: { type: 'string' }, folder: { type: 'string' }, sjeme: { type: 'string' }, potezi: { type: 'string' }
   } });
   const ispisi = (tekst) => process.stdout.write(`[sjeme ${values.sjeme}] ${tekst}\n`);
   // Ispisi igre se ne prikazuju; greške AI faza se broje da se vide u izvještaju.
@@ -99,7 +99,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const pocetak = Date.now();
   try {
     const stanje = await odigraj({
-      kod: values.kod, folder: values.folder, sjeme: Number(values.sjeme), potezi: Number(values.potezi), scenario: values.scenario,
+      kod: values.kod, folder: values.folder, sjeme: Number(values.sjeme), potezi: Number(values.potezi),
       javi: (potez) => ispisi(`potez ${potez}, ${Math.round((Date.now() - pocetak) / 1000)} s`)
     });
     if (greske) {

@@ -2,7 +2,6 @@
 // Mjerač ekonomije (REQ-SW-1570, REQ-SW-1576, REQ-SW-1577):
 //   node tools/mjerac-ekonomije/mjeri.mjs --kratko
 //   node tools/mjerac-ekonomije/mjeri.mjs --potezi 200 --sjemena 1,2 --izlaz <folder>
-//   ... --scenario balkan-1997 (inače balkan-1950, Balkanika)
 //   ... --kod <drugi worktree> --osnova <worktree prije izmjene>
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -20,7 +19,7 @@ const ovaj = path.dirname(fileURLToPath(import.meta.url));
 function procitajOpcije(argumenti) {
   const { values } = parseArgs({ args: argumenti, options: {
     kod: { type: 'string', default: path.resolve(ovaj, '../..') }, osnova: { type: 'string' }, potezi: { type: 'string' },
-    sjemena: { type: 'string' }, izlaz: { type: 'string' }, paralelno: { type: 'string' }, scenario: { type: 'string' }, kratko: { type: 'boolean', default: false }
+    sjemena: { type: 'string' }, izlaz: { type: 'string' }, paralelno: { type: 'string' }, kratko: { type: 'boolean', default: false }
   } });
   const potezi = Number(values.potezi ?? (values.kratko ? 16 : 200));
   const sjemena = (values.sjemena ?? (values.kratko ? '1' : '1,2')).split(',').map(Number);
@@ -43,12 +42,11 @@ function pokreni(argumenti) {
   });
 }
 
-async function izmjeri(kod, folder, { potezi, sjemena, paralelno, scenario }) {
+async function izmjeri(kod, folder, { potezi, sjemena, paralelno }) {
   const red = [...sjemena];
   const radnik = async () => {
     for (let sjeme = red.shift(); sjeme !== undefined; sjeme = red.shift()) {
-      await pokreni(['--kod', kod, '--folder', path.join(folder, `sjeme-${sjeme}`), '--sjeme', String(sjeme), '--potezi', String(potezi),
-        ...(scenario ? ['--scenario', scenario] : [])]);
+      await pokreni(['--kod', kod, '--folder', path.join(folder, `sjeme-${sjeme}`), '--sjeme', String(sjeme), '--potezi', String(potezi)]);
     }
   };
   await Promise.all(Array.from({ length: Math.min(paralelno, sjemena.length) }, radnik));
