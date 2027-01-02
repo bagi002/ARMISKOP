@@ -17,6 +17,7 @@ import { listNationalities } from '../../repositories/nationality/nationalityCat
 import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { parsePositiveInteger } from '../simulationEconomyValidation.js';
 import { notFoundError } from '../warErrors.js';
+import { explainEngineerJob } from './engineerJobExplanation.js';
 
 const FLOW_WINDOW_TURNS = 4;
 
@@ -100,6 +101,7 @@ async function getSimulationEngineerRecord(simulationIdValue, engineerIdValue) {
     engineer: {
       ...presented,
       contribution: resolveContribution(engineer, factory),
+      jobExplanation: await explainEngineerJob(simulation.id, engineer, context),
       projectedFinalLevel: projectEngineerFinalLevel(engineer.xp, presented.remainingTurns, factory?.level ?? null)
     }
   };

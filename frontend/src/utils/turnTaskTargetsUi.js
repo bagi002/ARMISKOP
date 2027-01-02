@@ -18,7 +18,7 @@ const TASK_TYPES = {
   factory_keep: { label: 'Rasporedi', symbol: 'industrija', consequence: 'Fabrika nižeg nivoa zapošljava manje ljudi, pa padaju prihod i BDP.' },
   idle_money: { label: 'Rasporedi', symbol: 'raspored' },
   unemployment: { label: 'Uloži u fabrike', symbol: 'industrija' },
-  engineers: { label: 'Rasporedi', symbol: 'obrazovanje' },
+  engineers: { label: 'Pogledaj', symbol: 'obrazovanje' },
   war: { label: 'Otvori rat', symbol: 'vojska' }
 };
 

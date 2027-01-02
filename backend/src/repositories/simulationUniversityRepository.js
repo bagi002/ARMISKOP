@@ -1,6 +1,7 @@
 import { all, run } from '../config/database.js';
 import {
   deriveProfileFromWeights,
+  normalizeProfessionWeights,
   normalizeSkillWeights,
   normalizeUniversityProfile,
   resolveUniversityLevel
@@ -17,6 +18,7 @@ function mapUniversityRow(row) {
     level: resolveUniversityLevel(xp),
     profile: normalizeUniversityProfile(row.profile),
     skillWeights: normalizeSkillWeights(row.skill_weights, normalizeUniversityProfile(row.profile)),
+    professionWeights: normalizeProfessionWeights(row.profession_weights),
     builtTurn: Number(row.built_turn ?? 0),
     cityName: row.city_name ?? null,
     cityCell: row.map_cell === undefined ? null : Number(row.map_cell),
@@ -69,7 +71,12 @@ async function updateUniversityXp(universityId, xp) {
 }
 
 // Profil u bazi je izveden iz tezina (za filtere i prikaz).
-async function updateUniversityDetails(universityId, { name, skillWeights }) {
+async function updateUniversityDetails(universityId, { name, skillWeights, professionWeights }) {
+  if (professionWeights) {
+    await run('UPDATE simulation_universities SET profession_weights = ? WHERE id = ?;', [
+      JSON.stringify(normalizeProfessionWeights(professionWeights)), universityId
+    ]);
+  }
   const weights = normalizeSkillWeights(skillWeights);
   await run('UPDATE simulation_universities SET name = ?, profile = ?, skill_weights = ? WHERE id = ?;', [
     name,
