@@ -9,6 +9,7 @@ import {
   resolveNationalityTurn
 } from '../../../shared/economy/index.js';
 import { applyAssimilation, bonusFactor, bonusValue } from '../../../shared/government/index.js';
+import { resolveMortalityFactor } from './developmentCityPerkModel.js';
 
 const WORLD_CHANNEL = 2;
 const UPRISING_CHANNEL = 4;
@@ -26,12 +27,15 @@ function sumChannel(flows, key, index) {
 // Rat iz ustanka (insurgencies, REQ-SW-884) dodaje peti kanal: razmjena naroda izmedju ustanika i napadnute drzave.
 function resolveCityPopulationTurn({
   cities, incomes, occupations, births, compositionsByCityId, nationalityByState, birthSharesByCityId = new Map(), turnNumber = 0,
-  warStatuses = new Map(), governmentBonuses = new Map(), insurgencies = [], technologyEffects = null
+  warStatuses = new Map(), governmentBonuses = new Map(), insurgencies = [], technologyEffects = null, developmentCompanies = null
 }) {
   const homes = cities.map((city, index) => occupations[index].officialStateId ?? city.stateId);
   const bonusesOf = (city) => governmentBonuses.get(Number(city.stateId)) ?? {};
   const rebels = rebelStateIdsOf(insurgencies);
-  const deaths = cities.map((city) => resolveCityDeaths(city.population, technologyEffects?.(city.stateId).mortalityFactor));
+  // Medicina države i medicinska oprema grada (REQ-SW-1722); rođeni se i dalje računaju iz smrti bez njih.
+  const deaths = cities.map((city, index) => resolveCityDeaths(city.population, resolveMortalityFactor(
+    technologyEffects?.(city.stateId).mortalityFactor, developmentCompanies?.get(city.id), occupations[index]
+  )));
   const { worldAveragePercent, channels } = buildMigrationChannels(cities.map((city, index) => ({
     stateId: city.stateId,
     population: city.population,

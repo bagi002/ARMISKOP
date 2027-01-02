@@ -8,6 +8,7 @@ import {
   resolveDevelopmentCompanyBuildCost,
   resolveDevelopmentCompanyInvestmentCost
 } from '../../../../shared/economy/index.js';
+import { findTechnologyBranch } from '../../../../shared/science/technologyPolicy.js';
 import { budgetShortageMessage } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { debitStateBudget, findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 import {
@@ -61,7 +62,8 @@ async function ensureCanOpen(simulationId, city, type) {
     throw conflictError(`${city.name} je okupiran, pa se razvojna kompanija ne može otvoriti.`, 'city_occupied');
   }
   if (!isDevelopmentCompanyTypeUnlocked(type, await loadTechnologyLevels(simulationId, city.stateId))) {
-    throw conflictError(`${type.label} traži ${type.unlock.branch} nivoa ${type.unlock.level}.`, 'development_type_locked');
+    const branch = findTechnologyBranch(type.unlock.branch).label;
+    throw conflictError(`${type.label} traži granu ${branch} na nivou ${type.unlock.level}.`, 'development_type_locked');
   }
 }
 
@@ -72,7 +74,7 @@ function buildDevelopmentCompany(simulationId, cityId, payload) {
     await ensureCanOpen(simulation.id, city, type);
     const count = (await cityCompanies(simulation.id, city.id)).length;
     const usedNames = await listDevelopmentCompanyNames(simulation.id);
-    const name = normalizeDevelopmentName(payload, pickDefaultDevelopmentCompanyName(type.key, count, usedNames));
+    const name = normalizeDevelopmentName(payload, pickDefaultDevelopmentCompanyName(type.key, count, usedNames, city.stateName));
     if (isNameTaken(name, usedNames)) {
       throw conflictError(`Razvojna kompanija sa imenom "${name}" već postoji u simulaciji.`, 'development_name_taken');
     }

@@ -1,5 +1,6 @@
 import { formatEur, formatXp } from '../../utils/cityEconomyUi';
 import { describeIncome, professionName, resolveDevelopmentStatus } from '../../utils/cityDevelopmentUi';
+import { describeCityPerk, describePerk } from '../../utils/developmentPerkUi';
 import FactoryNameEditor from '../FactoryNameEditor';
 import FactoryXpMeter from '../FactoryXpMeter';
 import DevelopmentInvestSlider from '../invest/DevelopmentInvestSlider';
@@ -10,7 +11,7 @@ import { Chip } from '../ui';
 
 const STATUS_TONE = { good: 'green', warn: 'gold', bad: 'red' };
 
-function CityDevelopmentDetail({ company, otherNames, fund, busyAction, onInvest, onRename }) {
+function CityDevelopmentDetail({ company, cityPerks, otherNames, fund, busyAction, onInvest, onRename }) {
   const status = resolveDevelopmentStatus(company);
   return (
     <CityAssetDetail
@@ -48,6 +49,9 @@ function CityDevelopmentDetail({ company, otherNames, fund, busyAction, onInvest
             <div><dt>Cijena XP poena</dt><dd>{formatEur(company.xpPointCost)}</dd></div>
           </dl>
           <p className="asset-output-note">{describeIncome(company)}</p>
+          {describePerk(company.typeKey) ? (
+            <p className="asset-output-note">{describePerk(company.typeKey)} {describeCityPerk(company.typeKey, cityPerks)}</p>
+          ) : null}
         </>
       )}
       staff={<CityDevelopmentStaff company={company} professionName={professionName(company.profession)} />}

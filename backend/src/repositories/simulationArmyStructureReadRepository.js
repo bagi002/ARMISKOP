@@ -21,6 +21,7 @@ import { loadArmyBudgetSummary } from '../services/armyBudget/armyBudgetReadServ
 import { loadMarketPoints } from './marketPointsRepository.js';
 import { loadArmyObligation } from './armyBudget/armyBudgetObligationRepository.js';
 import { repairArmyUnitNodesWithChildren } from './simulationArmyUnitChildRepairRepository.js';
+import { loadModernizationCostFactor } from '../services/developmentCompany/developmentStatePerks.js';
 
 function resolveArmyTotalsFromStacks(stacks) {
   const totals = createEmptyCategoryCounts();
@@ -86,7 +87,9 @@ async function findSimulationArmyStructureById(simulationId, armyId) {
 
   const categoryRestrictions = await loadCategoryRestrictionsForState(simulationId, armyRow.state_id, unPurchasePolicy);
   const { armyCostFactor } = (await loadTechnologyEffects(Number(simulationId)))(armyRow.state_id);
-  const { groups, stacks } = buildArmyGroupTree(groupRows, stackRows, { armyCostFactor });
+  const { groups, stacks } = buildArmyGroupTree(groupRows, stackRows, {
+    armyCostFactor, modernizationCostFactor: await loadModernizationCostFactor(Number(simulationId), armyRow.state_id)
+  });
   attachGroupEngagements(groups, engagementRows);
   const [map, cityRows] = await Promise.all([
     findSimulationMap(simulationId),

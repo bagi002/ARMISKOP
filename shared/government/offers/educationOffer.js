@@ -52,7 +52,7 @@ function companySlotValues(cities) {
     const free = Math.max(0, resolveDevelopmentCompanySeats(company.level) - (company.engineers?.length ?? 0));
     const value = resolveDevelopmentEngineerIncome({
       typeKey: company.typeKey, companyLevel: company.level, engineerLevel: AVERAGE_ENGINEER_LEVEL,
-      profession: findDevelopmentCompanyType(company.typeKey)?.profession, computing: city.computing
+      profession: findDevelopmentCompanyType(company.typeKey)?.profession, computing: city.computing, networkShare: company.networkShare
     });
     return Array.from({ length: free }, () => value);
   }));

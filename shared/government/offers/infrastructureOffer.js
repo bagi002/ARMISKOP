@@ -29,7 +29,7 @@ function weightChange(city, from, to) {
 
 function cityProjects(city, cycleTurns) {
   const level = city.infrastructure;
-  const lost = level * INFRASTRUCTURE_DECAY_RATE * cycleTurns;
+  const lost = level * INFRASTRUCTURE_DECAY_RATE * (city.infrastructureDecayFactor ?? 1) * cycleTurns;
   const keep = lost > 0
     ? [{ cost: pointsCost({ ...city, infrastructure: level - lost }, lost), change: weightChange(city, level - lost, level), what: 'čuvanje gradova' }] : [];
   const raise = Array.from({ length: LEVEL_STEPS }, (_, index) => level + index * LEVEL_STEP).map((from) => {

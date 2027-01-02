@@ -1,13 +1,24 @@
-// Vrste razvojnih kompanija (REQ-SW-1630). Nova vrsta je samo novi unos: obračun, otvaranje i prikaz čitaju katalog,
-// pa #1186 dodaje vrste bez izmjene pravila. `unlock` je null (otvorena odmah) ili { branch, level } tehnologije zemlje,
-// `baseIncome` je osnova prihoda jednog inženjera, a `buildCostFactor` množi cijenu otvaranja.
+// Vrste razvojnih kompanija (REQ-SW-1630, REQ-SW-1720). Nova vrsta je samo novi unos: obračun, otvaranje i prikaz čitaju
+// katalog. `unlock` je null (otvorena odmah) ili { branch, level } tehnologije zemlje, `baseIncome` je osnova prihoda
+// jednog inženjera, `buildCostFactor` množi cijenu otvaranja, a `perk` je posebna korist iz developmentPerkPolicy.js.
+const companyType = (key, label, profession, baseIncome, { level = null, buildCostFactor = 1, perk = null } = {}) => Object.freeze({
+  key, label, profession, baseIncome, buildCostFactor, perk,
+  unlock: level === null ? null : Object.freeze({ branch: profession, level })
+});
+
 const DEVELOPMENT_COMPANY_TYPES = Object.freeze([
-  Object.freeze({
-    key: 'design_bureau', label: 'Projektni biro', profession: 'construction', baseIncome: 250, buildCostFactor: 1, unlock: null
-  }),
-  Object.freeze({
-    key: 'engineering_bureau', label: 'Konstrukcioni biro', profession: 'industry', baseIncome: 250, buildCostFactor: 1, unlock: null
-  })
+  companyType('design_bureau', 'Projektni biro', 'construction', 250),
+  companyType('engineering_bureau', 'Konstrukcioni biro', 'industry', 250),
+  companyType('energy_engineering', 'Energetski inženjering', 'energy', 275, { level: 2 }),
+  companyType('pharma_lab', 'Farmaceutska laboratorija', 'medicine', 300, { level: 3 }),
+  companyType('computing_house', 'Računarska kuća', 'computing', 325, { level: 3 }),
+  companyType('military_bureau', 'Vojnotehnički biro', 'military', 250, { level: 3, perk: 'weapon_modernization' }),
+  companyType('urban_institute', 'Urbanistički zavod', 'construction', 200, { level: 4, perk: 'infrastructure_care' }),
+  companyType('automation_institute', 'Zavod za automatizaciju', 'industry', 225, { level: 5, perk: 'factory_automation' }),
+  companyType('medical_equipment_institute', 'Zavod za medicinsku opremu', 'medicine', 225, { level: 5, perk: 'health_care' }),
+  companyType('telecom_house', 'Telekomunikaciona kuća', 'computing', 300, { level: 5, perk: 'research_network' }),
+  companyType('nuclear_institute', 'Institut za nuklearnu energetiku', 'energy', 350, { level: 6, buildCostFactor: 2 }),
+  companyType('rocket_institute', 'Zavod za raketnu tehniku', 'military', 225, { level: 5, perk: 'weapon_design' })
 ]);
 
 const TYPE_BY_KEY = new Map(DEVELOPMENT_COMPANY_TYPES.map((type) => [type.key, type]));

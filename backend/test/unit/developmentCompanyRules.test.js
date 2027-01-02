@@ -33,7 +33,8 @@ test('cijena, mjesta i katalog', () => {
   assert.equal(resolveDevelopmentCompanyBuildCost('design_bureau', 2), 200000);
   assert.equal(resolveDevelopmentCompanyProgress(0).seats, 5);
   assert.equal(resolveDevelopmentCompanyProgress(300).seats, 15);
-  assert.ok(DEVELOPMENT_COMPANY_TYPES.every((type) => isDevelopmentCompanyTypeUnlocked(type, {})));
+  assert.deepEqual(DEVELOPMENT_COMPANY_TYPES.filter((type) => isDevelopmentCompanyTypeUnlocked(type, {})).map((type) => type.key),
+    ['design_bureau', 'engineering_bureau']);
   assert.equal(isDevelopmentCompanyTypeUnlocked({ unlock: { branch: 'energetika', level: 2 } }, { energetika: 1 }), false);
   const first = pickDefaultDevelopmentCompanyName('design_bureau', 0, []);
   assert.notEqual(pickDefaultDevelopmentCompanyName('design_bureau', 0, [first]), first);

@@ -8,8 +8,9 @@ function clampInfrastructure(level) {
   return Math.max(0, Number(level) || 0);
 }
 
-function decayInfrastructure(level) {
-  return clampInfrastructure(level) * (1 - INFRASTRUCTURE_DECAY_RATE);
+// decayFactor: urbanistički zavod usporava pad (REQ-SW-1721).
+function decayInfrastructure(level, decayFactor = 1) {
+  return clampInfrastructure(level) * (1 - INFRASTRUCTURE_DECAY_RATE * decayFactor);
 }
 
 // Relativna privlacnost za rodjene u odnosu na infrastrukturu 100 (tezina (L/100)^2).

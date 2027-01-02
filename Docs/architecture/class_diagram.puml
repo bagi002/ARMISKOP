@@ -17551,6 +17551,32 @@ BranchBasesService1699 ..> BranchBases1699
 BranchBases1699 ..> ScienceCenterPolicy1611
 BranchValuePolicy1612 ..> TechnologyEffects1695
 TechnologyEffects1695 ..> TechnologyPolicy1610
+' REQ-SW-1720..1727: vrste razvojnih kompanija i posebne koristi (#1186)
+class DevelopmentPerkPolicy1721 <<module>> {
+  +DEVELOPMENT_PERKS : scope, perLevel, cap, floor
+  +resolveDevelopmentPerkShare(perk, companies)
+  +combineDevelopmentSaving(perk, branchFactor, share)
+  +withFactoryAutomation(factories, companies)
+  +withResearchNetwork(companies)
+}
+class DevelopmentCityPerks1721 <<module>> {
+  +resolveCityPerks()
+  +resolveInfrastructureDecayFactor()
+  +resolveMortalityFactor()
+}
+class DevelopmentStatePerks1724 <<module>> {
+  +loadModernizationCostFactor(simulationId, stateId)
+  +loadWeaponDevelopmentCostFactor(simulationId, stateId)
+}
+class DevelopmentPerkValue1727 <<module>> {
+  +resolveDevelopmentPerkGain(city, before, after)
+  +limitPerkGain(gain, income)
+}
+DevelopmentPerkPolicy1721 ..> DevelopmentCatalog1630
+DevelopmentCityPerks1721 ..> DevelopmentPerkPolicy1721
+DevelopmentStatePerks1724 ..> DevelopmentPerkPolicy1721
+DevelopmentPerkValue1727 ..> DevelopmentPerkPolicy1721
+DevelopmentMinister1639 ..> DevelopmentPerkValue1727
 ' REQ-SW-1659..1662: perkovi u centrima i kompanijama (#1182)
 EngineerPerkTurn1656 --> EngineerPerkEffects1652 : groupByUniversity za Mentora
 class EngineerPerkPlaces1660 <<integration>> {
