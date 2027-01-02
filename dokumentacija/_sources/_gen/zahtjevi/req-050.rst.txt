@@ -36,15 +36,17 @@ Softverski zahtjevi
    :id: REQ-SW-427
    :status: In Review
    :refines: REQ-050
+   :pominje: REQ-SW-1529
 
-   Opcija finance.borrow: kada kase za zadati broj poteza ne pokrivaju obaveze, ministar trazi kredit u iznosu manjka (najvise K poteza priliva, uz granicu otplate rata u % priliva). Zajmodavac je drzava sa najboljim odnosom (najmanja kamata po odnosu), odnosom bar zadatog praga, bez rata sa nama i sa viskom spoljne kase. Zahtjev je odluka koja ceka potvrdu zajmodavca (njegov foreign.consent ako je ukljucen, inace GM, u multiplayeru vlasnik); potvrda pravi kredit postojecim tokom. Bez zajmodavca predlaze MMF kredit, a ako je drzava clanica UN odmah predlaze i rezoluciju koja ga sadrzi. Istovremeno postoji najvise jedan otvoren zahtjev i jedan MMF predlog.
+   Opcija finance.borrow: kada kase za zadati broj poteza ne pokrivaju obaveze, ministar trazi kredit u iznosu manjka (najvise K poteza priliva, uz granicu otplate rata u % priliva). Zajmodavac je drzava sa najboljim odnosom (najmanja kamata po odnosu), odnosom bar zadatog praga, bez rata sa nama i sa viskom spoljne kase. Zahtjev je odluka koja ceka potvrdu zajmodavca (njegov foreign.consent ako je ukljucen, inace GM, u multiplayeru vlasnik); potvrda pravi kredit postojecim tokom. Bez zajmodavca predlaze MMF kredit, a ako je drzava clanica UN odmah predlaze i rezoluciju koja ga sadrzi. Istovremeno postoji najvise jedan otvoren zahtjev i jedan MMF predlog. Bez manjka ministar trazi kredit i za isplativo ulaganje koje premijer nije mogao da plati (REQ-SW-1529), ali samo od drzave, ne od MMF-a.
 
 .. sreq:: Davanje kredita drugoj drzavi
    :id: REQ-SW-428
    :status: In Review
    :refines: REQ-050
+   :pominje: REQ-SW-1529
 
-   Opcija finance.lend: kada spoljna kasa ima visak iznad obaveza za zadati broj poteza (podrazumijevano 4), ministar nudi kredit drzavi sa odnosom bar 0 kojoj kase ne pokrivaju obaveze, najvise X% viska, sa kamatom i brojem rata iz parametara. Ponuda je odluka koju potvrdjuje primalac (njegov foreign.consent ako je ukljucen, inace GM ili vlasnik).
+   Opcija finance.lend: kada spoljna kasa ima visak iznad obaveza za zadati broj poteza (podrazumijevano 4), ministar nudi kredit drzavi sa odnosom bar 0 kojoj kase ne pokrivaju obaveze ili koja ima isplativa ulaganja bez novca (REQ-SW-1529), najvise X% viska, sa kamatom i brojem rata iz parametara. Ponuda je odluka koju potvrdjuje primalac (njegov foreign.consent ako je ukljucen, inace GM ili vlasnik).
 
 .. sreq:: Prijevremena otplata duga
    :id: REQ-SW-429
@@ -96,7 +98,7 @@ Softverski zahtjevi
    :refines: REQ-050
    :pominje: REQ-SW-697, REQ-SW-707
 
-   Glavni cilj vlade u egzilu je ustanak i povratak u regularnu drzavu. interior.uprising ima novi parametar minOwnPoints (vojni poeni vlade bar, podrazumijevano 1): dok ga vlada ne dostigne ne pokrece ustanak (biljeska "Priprema: gradimo gerilu"). Meta je samo drzava jurisdikcije (REQ-SW-697), a prilika je povoljan odnos snaga ili meta u drugom ratu (postojeci parametri). Premijer vlade u egzilu ne predlaze ulaganja van vojne kase: zelja svih ostalih kasa je samo obaveza ciklusa, tako da priliv ide skoro samo u vojsku, uz 30% zelje kase Infrastruktura za rast nase nacije u jurisdikciji (REQ-SW-707).
+   Glavni cilj vlade u egzilu je ustanak i povratak u regularnu drzavu. interior.uprising ima novi parametar minOwnPoints (vojni poeni vlade bar, podrazumijevano 1): dok ga vlada ne dostigne ne pokrece ustanak (biljeska "Priprema: gradimo gerilu"). Meta je samo drzava jurisdikcije (REQ-SW-697), a prilika je povoljan odnos snaga ili meta u drugom ratu (postojeci parametri). Premijer vlade u egzilu ne predlaze ulaganja van vojne kase: ostale kase dobijaju samo obaveze ciklusa, tako da priliv ide skoro samo u vojsku, uz cetvrtinu priliva kasi Infrastruktura za rast nase nacije u jurisdikciji (REQ-SW-707).
 
 .. sreq:: Vlada u egzilu trosi budzet na gerilu
    :id: REQ-SW-761
@@ -120,4 +122,11 @@ Softverski zahtjevi
    :refines: REQ-050
    :pominje: REQ-SW-703, REQ-SW-705
 
-   Issue #356. Dopuna REQ-SW-703 i REQ-SW-705. Ustanicka drzava dok traje rat iz ustanka je u neposrednoj ratnoj opasnosti: prijedlog premijera trazi za Vojsku cijeli ocekivani priliv ciklusa plus stanje kase, a sve ostale kase (i Infrastruktura) samo obaveze ciklusa ("ustanicka vlada: priliv ide u vojsku"); procjena budzetske situacije se preskace kao za vladu u egzilu. Ako vladu vodi AI, prije podjele vojnog budzeta (applyExileBudgetTurn) novac iz kasa Obrazovanje, Industrija, Spoljne obaveze i Infrastruktura preko 4 poteza obaveza prelazi cijeli u Vojsku (bez 25% za Infrastrukturu koje dobija vlada u egzilu). Poslije mira vazi uobicajeni budzet.
+   Issue #356. Dopuna REQ-SW-703 i REQ-SW-705. Ustanicka drzava dok traje rat iz ustanka je u neposrednoj ratnoj opasnosti: prijedlog premijera trazi za Vojsku cijeli ocekivani priliv ciklusa plus stanje kase, a sve ostale kase (i Infrastruktura) samo obaveze ciklusa ("ustanicka vlada: priliv ide u vojsku"). Ponude redovnih ministara se ne traze, kao ni za vladu u egzilu. Ako vladu vodi AI, prije podjele vojnog budzeta (applyExileBudgetTurn) novac iz kasa Obrazovanje, Industrija, Spoljne obaveze i Infrastruktura preko 4 poteza obaveza prelazi cijeli u Vojsku (bez 25% za Infrastrukturu koje dobija vlada u egzilu). Poslije mira vazi uobicajeni budzet.
+
+.. sreq:: Novac izmedju drzava: rezerva, krediti za ulaganja i pomoc
+   :id: REQ-SW-1529
+   :status: In Review
+   :refines: REQ-050
+
+   Issue #1163. Rezerva vlade sluzi redom koji vrijedi: obaveze, pomoc i ciljevi, krediti drugima, prijevremena otplata dugova. Drzava sa ulaganjima koja vrijede bar 1.5 puta vise od cijene, a nema novca za njih, trazi kredit od druge drzave ili prihvata ponudu, u granicama rata iz mandata finansija; MMF daje samo za manjak obaveza. Dobrovoljne uplate UN idu samo iz novca iznad rezerve i odobrene pomoci.

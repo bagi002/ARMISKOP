@@ -33,7 +33,6 @@ Pravila i funkcije bez baze i bez ekrana.
    - MMF: glasac vidi kredit u rezoluciji (ranije uzdrzan "nizak interes")
    - MMF paket: zahtjevi se skupljaju u jednu rezoluciju
    - tekst usvojene MMF rezolucije navodi kredite kao odredbe
-   - kasa spoljnih poslova trazi novac za grantove kada ima susjeda sa slabim odnosom
    - ministar industrije: novac ne ide samo u najveci grad, gradovi bez fabrike dobijaju fabriku
    - general u miru siri garnizone po teritoriji umjesto da ih gomila uz jednu granicu
 
@@ -97,7 +96,6 @@ Pravila i funkcije bez baze i bez ekrana.
 
    - mirnodopska snaga prati prosjek drugih drzava, najvise 3 jedinice po potezu
    - drzava bez vojske trazi bar osnovnu odbranu
-   - kasa sa 0% udjela smije da trazi dio ukupnog priliva
    - regrutacija objasnjava cekanje na puske za mirnodopsku snagu
 
 .. test:: aiPlayImprovements
@@ -110,7 +108,7 @@ Pravila i funkcije bez baze i bez ekrana.
    - pobjednik trazi reparacije od gubitnika (reparationsPayer=receiver)
    - iscrpljenost iza nudi keep\_occupied bez reparacija (prekida AI-AI pat)
    - 1 celija prednosti nije dovoljna da se odbije prekid vatre
-   - ratna zelja vojske + invests; odbrambeni sektori traze rast
+   - odbrambeni sektori traze rast
    - vec u ratu snizava napetost za novi front
    - u ratu zaglavljeni visak industrije ide i Vojsci
    - odbrana ima prioritet nad neostvarivim napadom (REQ-SW-548)
@@ -257,6 +255,23 @@ Pravila i funkcije bez baze i bez ekrana.
    - država sa jednom vojskom: Pregled i dosije vojske daju isti zbir bez Rezerve (#926)
    - država sa više vojski: zbir dosijea svih vojski jednak je Pregledu (#926)
 
+.. test:: armyReformRules1164
+   :id: TEST-armyReformRules1164
+   :nivo: unit
+   :provjerava: REQ-SW-1532, REQ-SW-1533, REQ-SW-1534
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/unit/armyReformRules1164.test.js>`__
+
+   - bez viška snage ne nestaje nijedna jedinica čije naoružanje ostale ne mogu primiti (REQ-SW-1532)
+   - mala jedinica popunjava ostale kad novca za popunu nema, a sa novcem ostaje
+   - vojska veća od odobrene se smanjuje od najlošijih jedinica, najviše za višak i bez gubitka cijelog roda
+   - ispod osnovne odbrane teritorije se ne ide, a jedinice pod naređenjem igrača se ne diraju
+   - dok traje reforma general ne kupuje za nove jedinice i ne pravi ih od Rezerve
+   - organizacija vojske se mijenja postepeno po godini (REQ-SW-1533)
+   - nova jedinica se bira prema dobu
+   - zastarjelo se prodaje samo kupcu kojem treba, koji ima novca i kojem se isplati (REQ-SW-1534)
+   - koliko vojske vrijedi održavati zavisi od opasnosti i vrijednosti novca
+
 .. test:: armyReviewUi
    :id: TEST-armyReviewUi
    :nivo: unit
@@ -290,15 +305,10 @@ Pravila i funkcije bez baze i bez ekrana.
 .. test:: balancedBudgetAi
    :id: TEST-balancedBudgetAi
    :nivo: unit
-   :provjerava: REQ-SW-715
+   :provjerava: REQ-SW-715, REQ-SW-1526
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/unit/balancedBudgetAi.test.js>`__
 
-   - situacija je kontinualna: nema skoka na pragu od 10% nezaposlenih
-   - BALKANIKA KF: ogromna zelja industrije ne guta budzet (water-filling po tezini)
-   - visak priliva dobija i civilno ministarstvo koje ne ulaze, ali manje
-   - inercija: posle prvog ciklusa procenat se mijenja postepeno, kasa bez zelje pada odmah
-   - ministar odbrane u miru prati prijetnju susjeda
    - premijer: drzava bez univerziteta ne drzi obrazovanje na Cuvaru, labavo trziste ne gasi infrastrukturu
    - ministar obrazovanja gradi prvi univerzitet i u gradu ispod praga
 
@@ -812,9 +822,8 @@ Pravila i funkcije bez baze i bez ekrana.
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/unit/confederationBudgetFunding.test.js>`__
 
    - prosjek doprinosa je ponderisan bruto prihodom clanica
-   - pun doprinos ne mijenja raspodjelu KF
-   - pri 50% doprinosa KF cuva vojsku, a najvise smanjuje infrastrukturu i fabrike
-   - obaveze ciklusa i namjenska rezerva se ne smanjuju
+   - pun doprinos ne mijenja vrijednost ponuda savezne vlade
+   - pri 50% doprinosa najvise gube infrastruktura i fabrike, obrazovanje manje, a vojska nista
    - zahtjev ide samo republici koja zadrzava bar 15% i vazi dva ciklusa
    - preporuka nema odluke republike ni posljedica na odnos (#351)
 
@@ -878,19 +887,6 @@ Pravila i funkcije bez baze i bez ekrana.
    - konfederacija: grad presao u drugu clanicu ne prekida posao
    - konfederacija: seljenje u drugu clanicu nije emigracija
 
-.. test:: confederationMilitaryFloor
-   :id: TEST-confederationMilitaryFloor
-   :nivo: unit
-   :provjerava: REQ-SW-885
-
-   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/unit/confederationMilitaryFloor.test.js>`__
-
-   - referenca je vojni priliv po potezu prethodnog primijenjenog ciklusa
-   - pad priliva dize procenat vojske; prvo daju infrastruktura i industrija
-   - bez pada priliva ili kada vojska vec ima dovoljno nema promjene
-   - kase ne padaju ispod obaveza ni namjenske rezerve; poslije njih daje obrazovanje
-   - vojska ne prelazi gornju granicu od 50%
-
 .. test:: confederationRenameMembers
    :id: TEST-confederationRenameMembers
    :nivo: unit
@@ -919,6 +915,18 @@ Pravila i funkcije bez baze i bez ekrana.
 
    - izbor konfederacije u filteru obuhvata nju i sve clanice
 
+.. test:: confederationStateRules1160
+   :id: TEST-confederationStateRules1160
+   :nivo: unit
+   :provjerava: REQ-SW-1520
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/unit/confederationStateRules1160.test.js>`__
+
+   - susjed je konfederacija, ona ima svoje susjede, a članica zadržava granicu sa drugom članicom
+   - poslije izlaska članica je opet samostalan susjed
+   - svaka vojska se broji jednom: poeni konfederacije već sadrže članice
+   - meta rata je konfederacija: snaga cijelog bloka jednom, a članice nisu njeni saveznici
+
 .. test:: confederationWarJoinPolicy
    :id: TEST-confederationWarJoinPolicy
    :nivo: unit
@@ -931,7 +939,6 @@ Pravila i funkcije bez baze i bez ekrana.
    - vanjski rat: join / skip / declare po desire
    - rebel u gradjanskom ratu se preskace
    - vojna utrka: prvo B (kombinovano) pa A (federalno)
-   - militaryDesire prima secessionDesireFactor izvan goalLean plafona
    - forceTarget skalira missingUnits sa forceTargetFactor
 
 .. test:: confederationWizardUi
@@ -971,6 +978,16 @@ Pravila i funkcije bez baze i bez ekrana.
    - advance adjustment follows real financing value and is capped
    - deal value: advance is certain money, financing reduces EV and unfinanceable package is not acceptable
    - counter with too low advance explains the minimum advance the company can finance
+
+.. test:: contributionStance1158
+   :id: TEST-contributionStance1158
+   :nivo: unit
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/unit/contributionStance1158.test.js>`__
+
+   - deset smanjenja po jedan poen pomjera stav kao jedno od deset (#1158)
+   - veće podizanje doprinosa košta više od malog (#1158)
+   - podizanje i vraćanje doprinosa ne ostavlja trag u stavu (#1158)
 
 .. test:: counterOfferPolicy
    :id: TEST-counterOfferPolicy
@@ -1593,10 +1610,12 @@ Pravila i funkcije bez baze i bez ekrana.
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/unit/infrastructureCeiling.test.js>`__
 
-   - ciljevi premijera ne prate prosjek preko racionalne granice
-   - bogata drzava kroz 200 poteza staje na granici umjesto da raste bez kraja
-   - grad iznad granice se ne odrzava; ispod granice se cuva tacno nivo
-   - rucno podesen visi cilj pomjera granicu, a iskljucen cilj ne
+   - ciljevi premijera prate prosjek bez gornje granice
+   - svaki sljedeci poen vrijedi manje po EUR, pa ulaganje staje samo od sebe
+   - cuva se nivo svakog grada, i vrlo visok
+   - ministar sa novcem ulaze i iznad ranijeg nivoa 150
+   - industrija: dok radnika fali ne nudi nove fabrike, jer ih ministar ne otvara
+   - industrija: cuvanje svih fabrika vrijedi i kad nijedna pojedinacno nije presudna
 
 .. test:: kfPeaceDeploymentUnrest
    :id: TEST-kfPeaceDeploymentUnrest
@@ -1645,20 +1664,18 @@ Pravila i funkcije bez baze i bez ekrana.
 .. test:: laborTightIndustry
    :id: TEST-laborTightIndustry
    :nivo: unit
-   :provjerava: REQ-SW-1121, REQ-SW-713, REQ-SW-714
+   :provjerava: REQ-SW-1121, REQ-SW-1523, REQ-SW-713, REQ-SW-714
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/unit/laborTightIndustry.test.js>`__
 
-   - pri zategnutom trzistu industrija cuva nivoe i ne trosi visak na rast
+   - pri zategnutom trzistu industrija ne gradi, a dize samo nivoe koji se isplate
    - pri visokoj nezaposlenosti industrija i dalje ulaze visak
-   - pri zategnutom trzistu industrija oznacava idleCash za prenos kase
+   - pri zategnutom trzistu industrija oznacava idleCash samo kad nema isplativog ulaganja
    - zaglavljeni visak industrije ide obrazovanju
    - infrastruktura sa ciljem 90 trosi kasu na rast umjesto da staje na 50
    - premijer racuna raise\_low/births po prosjeku infrastrukture, ne fiksnom pragu
-   - industrija bez invests ne prima priliv preko zelja — ide obrazovanju
    - premijer pri zategnutom trzistu stavlja industriju na Cuvar a obrazovanje na Razvoj
    - premijer pri labavom trzistu: industrija Zaposljavac, infrastruktura Uravnotezena (ne Cuvar)
-   - pri labavom trzistu priliv preko zelja ide industriji a ne infrastrukturi
 
 .. test:: lanJoinInfo
    :id: TEST-lanJoinInfo
@@ -1994,6 +2011,22 @@ Pravila i funkcije bez baze i bez ekrana.
    - GM uvid vidi samo GM partija bez sjedišta ili GM sjedište (#871)
    - viewerOf prepoznaje GM mod, sjedište igrača i prazan identitet (#871)
    - sanitizeNegotiationForViewer uklanja internal igraču bez izmjene izvornog zapisa (#871)
+
+.. test:: neighborThreat
+   :id: TEST-neighborThreat
+   :nivo: unit
+   :provjerava: REQ-SW-1522, REQ-SW-1524, REQ-SW-1525, REQ-SW-1528, REQ-SW-1530
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/unit/neighborThreat.test.js>`__
+
+   - rizik raste kad je susjed neprijateljski i kad je jaci od nas
+   - vise neprijatelja zajedno je opasnije nego svaki posebno
+   - odbrana trazi vise uz lose odnose, a saveznici smanjuju potrebu
+   - jaka zemlja cilja da pretekne suparnika, slaba da ga stigne
+   - kad je vojska dovoljno jaka, nova snaga vrijedi malo, pa se trka sama smiri
+   - pomoc ide susjedu sa kojim najvise smanjuje opasnost, ne neprijatelju u ratu
+   - vanredni budzet razlikuje naoruzavanje susjeda od pogorsanja odnosa
+   - zajednicka opasnost postoji samo kad je sila neprijateljska prema obje drzave
 
 .. test:: newGameWizardUi
    :id: TEST-newGameWizardUi
@@ -2342,8 +2375,6 @@ Pravila i funkcije bez baze i bez ekrana.
    - industrija prvo cuva postojece fabrike i kada je gradnja prva u starom mandatu
    - ministri obrazovanja i infrastrukture ulazu visak kase
    - visak infrastrukture nije zarobljen maxPerCity kada su gradovi vec iznad raise\_low
-   - kasa sa viskom dobija manji udio novog priliva
-   - priliv preko svih zelja ide ministarstvima koja ulazu, ne vojsci
    - ministar odbrane prenosi ostatak nerasporedjenog vojskama po tezini
    - vodstvo dize cilj snage iznad najjaceg susjeda
    - visak industrije prvo gradi prvu fabriku u gradu bez fabrike, pa nadogradjuje
@@ -2555,8 +2586,6 @@ Pravila i funkcije bez baze i bez ekrana.
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/unit/unspentBudgetFix.test.js>`__
 
-   - bez ulagaca viska priliv preko zelja ide civilnim ministarstvima, ne Vojsci/Spoljnim
-   - ratna Vojska sa velikim viskom ne prima invests (ne gutati priliv)
    - obrazovanje u fazi viska trosi djelimicni XP kad pun nivo ne stane
 
 .. test:: uprisingSettlementPolicy
@@ -2583,6 +2612,26 @@ Pravila i funkcije bez baze i bez ekrana.
    - ulazak u ispraznjenu kategoriju dobija dodatak koristi rasta i profita
    - bez ozbiljne nestasice nema dodatka iako niko ne proizvodi
    - premalo proizvodjaca uz ozbiljnu nestasicu: najavljeni ulasci zatvaraju povlasticu (REQ-SW-774)
+
+.. test:: valueBudgetPlan
+   :id: TEST-valueBudgetPlan
+   :nivo: unit
+   :provjerava: REQ-SW-1526, REQ-SW-1527
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/unit/valueBudgetPlan.test.js>`__
+
+   - novac ide ponudi koja po EUR vrijedi vise, a zbir je uvijek 100
+   - nijedna kasa nema najmanji ni najveci udio
+   - obaveze idu prije ponuda, i kada ih prihod jedva pokriva
+   - rezerva vrijedi mnogo kad je prazna, a malo kad je puna, pa novac ne stoji
+   - novac koji ministar ne moze korisno potrositi vraca se u rezervu, a novac vojski ostaje vojskama
+   - profil pomjera vrijednost, ali dobra ponuda prolazi kod svake vlade
+   - nagli skok kase vrijedi manje nego postepen rast
+   - ministar bez mandata zadrzava svoj novac, a odbijena ponuda ima razlog
+   - savezni ministar ne nudi ono sto su republike vec platile
+   - pamcenje: neispunjena obecanja smanjuju povjerenje, ispunjena ga vracaju
+   - projekat koji vrijedi tek u cjelini nije zanemaren
+   - dobra ulaganja bez novca su potreba za kreditom, a vojska nije
 
 .. test:: warBattleDatePresentation
    :id: TEST-warBattleDatePresentation

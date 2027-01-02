@@ -1,402 +1,402 @@
 Blok dijagram · 7. dio od 12
 ============================
 
-.. arh:: REQ-SW-813: upravljanje univerzitetima republike (Issue #248)
-   :id: ARH-BLOK-663F00C0
-   :prikazuje: REQ-SW-813
-
-   ``block_diagram.puml``, od linije 3271.
-
-   .. image:: slike/blok-9cb39563cae9.svg
-      :alt: Blok dijagram: dio od linije 3271
-      :loading: lazy
-
 .. arh:: REQ-SW-814: editor usmjerenja pod smjernicama KF (Issue #252)
    :id: ARH-BLOK-1036065F
    :prikazuje: REQ-SW-814
 
-   ``block_diagram.puml``, od linije 3279.
+   ``block_diagram.puml``, od linije 3259.
 
    .. image:: slike/blok-f3280d21fec1.svg
-      :alt: Blok dijagram: dio od linije 3279
+      :alt: Blok dijagram: dio od linije 3259
       :loading: lazy
 
 .. arh:: REQ-SW-760 / 763: rat i mir pri otcjepljenju
    :id: ARH-BLOK-C7CAB80C
    :prikazuje: REQ-SW-760, REQ-SW-763
 
-   ``block_diagram.puml``, od linije 3286.
+   ``block_diagram.puml``, od linije 3266.
 
    .. image:: slike/blok-7ef536ac2bb0.svg
-      :alt: Blok dijagram: dio od linije 3286
+      :alt: Blok dijagram: dio od linije 3266
       :loading: lazy
 
 .. arh:: REQ-SW-767
    :id: ARH-BLOK-1BFB96FF
    :prikazuje: REQ-SW-767
 
-   ``block_diagram.puml``, od linije 3303.
+   ``block_diagram.puml``, od linije 3283.
 
    .. image:: slike/blok-b8b12c07e8b8.svg
-      :alt: Blok dijagram: dio od linije 3303
+      :alt: Blok dijagram: dio od linije 3283
       :loading: lazy
 
 .. arh:: REQ-SW-761 / 762 / 764: vlada u egzilu trosi budzet na gerilu
    :id: ARH-BLOK-1E13FAB9
    :prikazuje: REQ-SW-761, REQ-SW-762, REQ-SW-764
 
-   ``block_diagram.puml``, od linije 3324.
+   ``block_diagram.puml``, od linije 3304.
 
    .. image:: slike/blok-f6f2cfcfc045.svg
-      :alt: Blok dijagram: dio od linije 3324
+      :alt: Blok dijagram: dio od linije 3304
       :loading: lazy
 
 .. arh:: REQ-SW-765: KoV prema RV i PVO 3:1
    :id: ARH-BLOK-BBEFCD35
    :prikazuje: REQ-SW-765
 
-   ``block_diagram.puml``, od linije 3333.
+   ``block_diagram.puml``, od linije 3313.
 
    .. image:: slike/blok-7a207c353308.svg
-      :alt: Blok dijagram: dio od linije 3333
+      :alt: Blok dijagram: dio od linije 3313
       :loading: lazy
 
 .. arh:: REQ-SW-758: namjenska rezerva za prvi univerzitet
    :id: ARH-BLOK-B02FC3E5
    :prikazuje: REQ-SW-758, REQ-SW-736
 
-   ``block_diagram.puml``, od linije 3340.
+   ``block_diagram.puml``, od linije 3320.
 
    .. image:: slike/blok-df48b52bc140.svg
-      :alt: Blok dijagram: dio od linije 3340
+      :alt: Blok dijagram: dio od linije 3320
       :loading: lazy
 
-.. arh:: REQ-SW-759: racionalna granica infrastrukture
-   :id: ARH-BLOK-22F2C625
-   :prikazuje: REQ-SW-759, REQ-SW-1121
+.. arh:: REQ-SW-759: infrastruktura bez najviseg nivoa
+   :id: ARH-BLOK-2CFD0763
+   :prikazuje: REQ-SW-759
 
-   ``block_diagram.puml``, od linije 3346.
+   ``block_diagram.puml``, od linije 3326.
 
-   .. image:: slike/blok-4e1b58d7e282.svg
-      :alt: Blok dijagram: dio od linije 3346
+   .. image:: slike/blok-7276dad94834.svg
+      :alt: Blok dijagram: dio od linije 3326
       :loading: lazy
 
 .. arh:: REQ-SW-766: broj vojski po scenariju i spajanje viska
    :id: ARH-BLOK-367366E1
    :prikazuje: REQ-SW-766
 
-   ``block_diagram.puml``, od linije 3353.
+   ``block_diagram.puml``, od linije 3330.
 
    .. image:: slike/blok-f3ff0154d8fc.svg
-      :alt: Blok dijagram: dio od linije 3353
+      :alt: Blok dijagram: dio od linije 3330
       :loading: lazy
 
 .. arh:: REQ-SW-771
    :id: ARH-BLOK-73668A3E
    :prikazuje: REQ-SW-771
 
-   ``block_diagram.puml``, od linije 3360.
+   ``block_diagram.puml``, od linije 3337.
 
    .. image:: slike/blok-8a1892548781.svg
-      :alt: Blok dijagram: dio od linije 3360
+      :alt: Blok dijagram: dio od linije 3337
       :loading: lazy
 
 .. arh:: REQ-SW-772
    :id: ARH-BLOK-E62BC352
    :prikazuje: REQ-SW-772
 
-   ``block_diagram.puml``, od linije 3365.
+   ``block_diagram.puml``, od linije 3342.
 
    .. image:: slike/blok-62c75b5df0df.svg
-      :alt: Blok dijagram: dio od linije 3365
+      :alt: Blok dijagram: dio od linije 3342
       :loading: lazy
 
 .. arh:: REQ-SW-807
    :id: ARH-BLOK-9E4E136D
    :prikazuje: REQ-SW-807
 
-   ``block_diagram.puml``, od linije 3369.
+   ``block_diagram.puml``, od linije 3346.
 
    .. image:: slike/blok-158274d33c0f.svg
-      :alt: Blok dijagram: dio od linije 3369
+      :alt: Blok dijagram: dio od linije 3346
       :loading: lazy
 
 .. arh:: REQ-SW-773
    :id: ARH-BLOK-ABCB4611
    :prikazuje: REQ-SW-773
 
-   ``block_diagram.puml``, od linije 3377.
+   ``block_diagram.puml``, od linije 3354.
 
    .. image:: slike/blok-106272a9e901.svg
-      :alt: Blok dijagram: dio od linije 3377
+      :alt: Blok dijagram: dio od linije 3354
       :loading: lazy
 
 .. arh:: REQ-SW-774
    :id: ARH-BLOK-612E6BF0
    :prikazuje: REQ-SW-774
 
-   ``block_diagram.puml``, od linije 3384.
+   ``block_diagram.puml``, od linije 3361.
 
    .. image:: slike/blok-4f28dcb5fa27.svg
-      :alt: Blok dijagram: dio od linije 3384
+      :alt: Blok dijagram: dio od linije 3361
       :loading: lazy
 
 .. arh:: REQ-SW-775
    :id: ARH-BLOK-0C266331
    :prikazuje: REQ-SW-775
 
-   ``block_diagram.puml``, od linije 3394.
+   ``block_diagram.puml``, od linije 3371.
 
    .. image:: slike/blok-ac0a9753b5b2.svg
-      :alt: Blok dijagram: dio od linije 3394
+      :alt: Blok dijagram: dio od linije 3371
       :loading: lazy
 
 .. arh:: REQ-SW-800
    :id: ARH-BLOK-BBA32E07
    :prikazuje: REQ-SW-800
 
-   ``block_diagram.puml``, od linije 3401.
+   ``block_diagram.puml``, od linije 3378.
 
    .. image:: slike/blok-f1420dee4fdf.svg
-      :alt: Blok dijagram: dio od linije 3401
+      :alt: Blok dijagram: dio od linije 3378
       :loading: lazy
 
 .. arh:: REQ-SW-795..797
    :id: ARH-BLOK-6AEB28F2
    :prikazuje: REQ-SW-795, REQ-SW-796, REQ-SW-797
 
-   ``block_diagram.puml``, od linije 3407.
+   ``block_diagram.puml``, od linije 3384.
 
    .. image:: slike/blok-a9d4c07e003b.svg
-      :alt: Blok dijagram: dio od linije 3407
+      :alt: Blok dijagram: dio od linije 3384
       :loading: lazy
 
 .. arh:: REQ-SW-806
    :id: ARH-BLOK-2469DB42
    :prikazuje: REQ-SW-806
 
-   ``block_diagram.puml``, od linije 3417.
+   ``block_diagram.puml``, od linije 3394.
 
    .. image:: slike/blok-e00ddb6b98e6.svg
-      :alt: Blok dijagram: dio od linije 3417
+      :alt: Blok dijagram: dio od linije 3394
       :loading: lazy
 
 .. arh:: REQ-SW-786 / 787 / 788
    :id: ARH-BLOK-08E24D2E
    :prikazuje: REQ-SW-786, REQ-SW-787, REQ-SW-788
 
-   ``block_diagram.puml``, od linije 3424.
+   ``block_diagram.puml``, od linije 3401.
 
    .. image:: slike/blok-3b0ee13c7a20.svg
-      :alt: Blok dijagram: dio od linije 3424
+      :alt: Blok dijagram: dio od linije 3401
       :loading: lazy
 
 .. arh:: REQ-SW-782 / REQ-SW-783
    :id: ARH-BLOK-A389EEAF
    :prikazuje: REQ-SW-782, REQ-SW-783
 
-   ``block_diagram.puml``, od linije 3439.
+   ``block_diagram.puml``, od linije 3416.
 
    .. image:: slike/blok-67ed3d3c2b9c.svg
-      :alt: Blok dijagram: dio od linije 3439
+      :alt: Blok dijagram: dio od linije 3416
       :loading: lazy
 
 .. arh:: REQ-SW-803: vlade u egzilu sponzora bez magle rata (Issue #176)
    :id: ARH-BLOK-99E1C17D
    :prikazuje: REQ-SW-803
 
-   ``block_diagram.puml``, od linije 3452.
+   ``block_diagram.puml``, od linije 3429.
 
    .. image:: slike/blok-eba8df62ddd0.svg
-      :alt: Blok dijagram: dio od linije 3452
+      :alt: Blok dijagram: dio od linije 3429
       :loading: lazy
 
 .. arh:: REQ-SW-804 / REQ-SW-805: revansizam poslije mira u ratu iz ustanka (Issue #181)
    :id: ARH-BLOK-2C38C2FA
    :prikazuje: REQ-SW-804, REQ-SW-805
 
-   ``block_diagram.puml``, od linije 3460.
+   ``block_diagram.puml``, od linije 3437.
 
    .. image:: slike/blok-0ca80891db69.svg
-      :alt: Blok dijagram: dio od linije 3460
+      :alt: Blok dijagram: dio od linije 3437
       :loading: lazy
 
 .. arh:: REQ-SW-810: analiza partije Balkan 1960
    :id: ARH-BLOK-84D33CBC
    :prikazuje: REQ-SW-810
 
-   ``block_diagram.puml``, od linije 3473.
+   ``block_diagram.puml``, od linije 3450.
 
    .. image:: slike/blok-82d523463599.svg
-      :alt: Blok dijagram: dio od linije 3473
+      :alt: Blok dijagram: dio od linije 3450
       :loading: lazy
 
 .. arh:: REQ-SW-811: Teritorijalna organizacija jedinica generala u miru (Issue #232)
    :id: ARH-BLOK-05E15695
    :prikazuje: REQ-SW-811
 
-   ``block_diagram.puml``, od linije 3478.
+   ``block_diagram.puml``, od linije 3455.
 
    .. image:: slike/blok-ac1b24958bbf.svg
-      :alt: Blok dijagram: dio od linije 3478
+      :alt: Blok dijagram: dio od linije 3455
       :loading: lazy
 
 .. arh:: REQ-SW-812: Vojni okruzi AI generala u miru (Issue #236, #242)
    :id: ARH-BLOK-F44FC080
    :prikazuje: REQ-SW-812
 
-   ``block_diagram.puml``, od linije 3489.
+   ``block_diagram.puml``, od linije 3466.
 
    .. image:: slike/blok-af8b42e11b7b.svg
-      :alt: Blok dijagram: dio od linije 3489
+      :alt: Blok dijagram: dio od linije 3466
       :loading: lazy
 
 .. arh:: REQ-SW-812 (7)(8), Issue #246
    :id: ARH-BLOK-FCA2AB34
    :prikazuje: REQ-SW-812
 
-   ``block_diagram.puml``, od linije 3497.
+   ``block_diagram.puml``, od linije 3474.
 
    .. image:: slike/blok-4aa3bff25afd.svg
-      :alt: Blok dijagram: dio od linije 3497
+      :alt: Blok dijagram: dio od linije 3474
       :loading: lazy
 
 .. arh:: REQ-SW-816, Issue #258
    :id: ARH-BLOK-DE918CE6
    :prikazuje: REQ-SW-816
 
-   ``block_diagram.puml``, od linije 3502.
+   ``block_diagram.puml``, od linije 3479.
 
    .. image:: slike/blok-bf8bd1619acc.svg
-      :alt: Blok dijagram: dio od linije 3502
+      :alt: Blok dijagram: dio od linije 3479
       :loading: lazy
 
 .. arh:: REQ-SW-817, Issue #260
    :id: ARH-BLOK-7851A210
    :prikazuje: REQ-SW-817
 
-   ``block_diagram.puml``, od linije 3507.
+   ``block_diagram.puml``, od linije 3484.
 
    .. image:: slike/blok-a49bb94babfc.svg
-      :alt: Blok dijagram: dio od linije 3507
+      :alt: Blok dijagram: dio od linije 3484
       :loading: lazy
 
 .. arh:: REQ-SW-818, Issue #261
    :id: ARH-BLOK-9AC0B52F
    :prikazuje: REQ-SW-818
 
-   ``block_diagram.puml``, od linije 3512.
+   ``block_diagram.puml``, od linije 3489.
 
    .. image:: slike/blok-e6a23a2f6432.svg
-      :alt: Blok dijagram: dio od linije 3512
+      :alt: Blok dijagram: dio od linije 3489
       :loading: lazy
 
 .. arh:: REQ-SW-819, Issue #266
    :id: ARH-BLOK-B64FF7BC
    :prikazuje: REQ-SW-819
 
-   ``block_diagram.puml``, od linije 3521.
+   ``block_diagram.puml``, od linije 3498.
 
    .. image:: slike/blok-b06944e900d5.svg
-      :alt: Blok dijagram: dio od linije 3521
+      :alt: Blok dijagram: dio od linije 3498
       :loading: lazy
 
 .. arh:: REQ-SW-820, Issue #269
    :id: ARH-BLOK-485E94E8
    :prikazuje: REQ-SW-820
 
-   ``block_diagram.puml``, od linije 3530.
+   ``block_diagram.puml``, od linije 3507.
 
    .. image:: slike/blok-b459987e29a1.svg
-      :alt: Blok dijagram: dio od linije 3530
+      :alt: Blok dijagram: dio od linije 3507
       :loading: lazy
 
 .. arh:: REQ-SW-821, Issue #272
    :id: ARH-BLOK-A1161218
    :prikazuje: REQ-SW-821, REQ-SW-830, REQ-SW-831, REQ-SW-832, REQ-SW-833, REQ-SW-834, REQ-SW-835, REQ-SW-836, REQ-SW-837, REQ-SW-838, REQ-SW-839, REQ-SW-844, REQ-SW-845, REQ-SW-846, REQ-SW-847, REQ-SW-840
 
-   ``block_diagram.puml``, od linije 3535.
+   ``block_diagram.puml``, od linije 3512.
 
    .. image:: slike/blok-6df5adb45854.svg
-      :alt: Blok dijagram: dio od linije 3535
+      :alt: Blok dijagram: dio od linije 3512
       :loading: lazy
 
 .. arh:: REQ-SW-848: scenario Balkan 1950 (Issue #327)
    :id: ARH-BLOK-53D3F387
    :prikazuje: REQ-SW-848
 
-   ``block_diagram.puml``, od linije 3581.
+   ``block_diagram.puml``, od linije 3558.
 
    .. image:: slike/blok-42844b3c7236.svg
-      :alt: Blok dijagram: dio od linije 3581
+      :alt: Blok dijagram: dio od linije 3558
       :loading: lazy
 
 .. arh:: REQ-SW-1245: scenario Balkanika (Issue #618)
    :id: ARH-BLOK-54189FB7
    :prikazuje: REQ-SW-1245, REQ-SW-833, REQ-SW-849, REQ-SW-850, REQ-SW-851
 
-   ``block_diagram.puml``, od linije 3587.
+   ``block_diagram.puml``, od linije 3564.
 
    .. image:: slike/blok-b41227fd56d2.svg
-      :alt: Blok dijagram: dio od linije 3587
+      :alt: Blok dijagram: dio od linije 3564
       :loading: lazy
 
 .. arh:: REQ-SW-1517: srazmjerna vrijednost ustupka KF (#1155)
    :id: ARH-BLOK-45B06159
-   :prikazuje: REQ-SW-1517, REQ-SW-849, REQ-SW-850, REQ-SW-851, REQ-SW-915, REQ-SW-916
+   :prikazuje: REQ-SW-1517, REQ-SW-850, REQ-SW-851
 
-   ``block_diagram.puml``, od linije 3602.
+   ``block_diagram.puml``, od linije 3579.
 
-   .. image:: slike/blok-6aec15d9fd57.svg
-      :alt: Blok dijagram: dio od linije 3602
+   .. image:: slike/blok-e7a10930df61.svg
+      :alt: Blok dijagram: dio od linije 3579
+      :loading: lazy
+
+.. arh:: REQ-SW-1531: stav clanice srazmjerno promjeni doprinosa (#1158)
+   :id: ARH-BLOK-9C8F4652
+   :prikazuje: REQ-SW-1531, REQ-SW-849, REQ-SW-850, REQ-SW-851, REQ-SW-915, REQ-SW-916
+
+   ``block_diagram.puml``, od linije 3584.
+
+   .. image:: slike/blok-3f97cce33280.svg
+      :alt: Blok dijagram: dio od linije 3584
       :loading: lazy
 
 .. arh:: REQ-SW-865/866: raspored vojske KF prema stanju u republikama (Issue #339)
    :id: ARH-BLOK-BE331002
    :prikazuje: REQ-SW-865, REQ-SW-866, REQ-SW-726, REQ-SW-893
 
-   ``block_diagram.puml``, od linije 3613.
+   ``block_diagram.puml``, od linije 3595.
 
    .. image:: slike/blok-6c051996f21e.svg
-      :alt: Blok dijagram: dio od linije 3613
+      :alt: Blok dijagram: dio od linije 3595
       :loading: lazy
 
 .. arh:: REQ-SW-860..864: uskladjeno otcjepljenje republika (Issue #338)
    :id: ARH-BLOK-E15151F4
    :prikazuje: REQ-SW-860, REQ-SW-861, REQ-SW-862, REQ-SW-863, REQ-SW-864, REQ-SW-892
 
-   ``block_diagram.puml``, od linije 3624.
+   ``block_diagram.puml``, od linije 3606.
 
    .. image:: slike/blok-41857a628bd8.svg
-      :alt: Blok dijagram: dio od linije 3624
+      :alt: Blok dijagram: dio od linije 3606
       :loading: lazy
 
 .. arh:: REQ-SW-896: priprema AI republike za nezavisnost (Issue #378)
    :id: ARH-BLOK-6C346FA7
-   :prikazuje: REQ-SW-896, REQ-SW-726, REQ-SW-715
+   :prikazuje: REQ-SW-896, REQ-SW-726
 
-   ``block_diagram.puml``, od linije 3640.
+   ``block_diagram.puml``, od linije 3622.
 
-   .. image:: slike/blok-7e38f069914e.svg
-      :alt: Blok dijagram: dio od linije 3640
+   .. image:: slike/blok-94cd823ae00b.svg
+      :alt: Blok dijagram: dio od linije 3622
       :loading: lazy
 
 .. arh:: REQ-SW-855..858: budzet KF prema doprinosu (Issue #337)
    :id: ARH-BLOK-831A10BC
-   :prikazuje: REQ-SW-855, REQ-SW-856, REQ-SW-857, REQ-SW-858, REQ-SW-715
+   :prikazuje: REQ-SW-855, REQ-SW-856, REQ-SW-857, REQ-SW-858
 
-   ``block_diagram.puml``, od linije 3653.
+   ``block_diagram.puml``, od linije 3634.
 
-   .. image:: slike/blok-e55f1e450aee.svg
-      :alt: Blok dijagram: dio od linije 3653
+   .. image:: slike/blok-a2eb9e091655.svg
+      :alt: Blok dijagram: dio od linije 3634
       :loading: lazy
 
-.. arh:: REQ-SW-885: KF cuva vojni budzet kada prihod padne (Issue #360)
-   :id: ARH-BLOK-35C8CDE2
-   :prikazuje: REQ-SW-885, REQ-SW-549, REQ-SW-548, REQ-SW-1122
+.. arh:: REQ-SW-873..878: rucne preporuke KF, preporuka obrazovanja, provjera (Issue #345, #351)
+   :id: ARH-BLOK-EF64B625
+   :prikazuje: REQ-SW-873, REQ-SW-874, REQ-SW-875, REQ-SW-876, REQ-SW-877, REQ-SW-878
 
-   ``block_diagram.puml``, od linije 3666.
+   ``block_diagram.puml``, od linije 3646.
 
-   .. image:: slike/blok-3e0250fe4de4.svg
-      :alt: Blok dijagram: dio od linije 3666
+   .. image:: slike/blok-8b9d20fd139d.svg
+      :alt: Blok dijagram: dio od linije 3646
       :loading: lazy

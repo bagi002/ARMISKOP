@@ -227,7 +227,7 @@ Dijagram toka · 3. dio od 14
 
    ``runtime_diagram.puml``, od linije 2856.
 
-   .. image:: slike/tok-81b89ca430c6.svg
+   .. image:: slike/tok-f2e7cb6cac07.svg
       :alt: Dijagram toka: dio od linije 2856
       :loading: lazy
 
@@ -243,11 +243,11 @@ Dijagram toka · 3. dio od 14
 
 .. arh:: GovernmentBudgetCard uklonjen sa Ekonomija→Budzeti (REQ-SW-417); API budget-cycle ostaje
    :id: ARH-TOK-E5846313
-   :prikazuje: REQ-SW-417
+   :prikazuje: REQ-SW-417, REQ-SW-1526
 
    ``runtime_diagram.puml``, od linije 2892.
 
-   .. image:: slike/tok-448d87ae823f.svg
+   .. image:: slike/tok-6bf2a0e5a27e.svg
       :alt: Dijagram toka: dio od linije 2892
       :loading: lazy
 
@@ -343,11 +343,11 @@ Dijagram toka · 3. dio od 14
 
 .. arh:: REQ-SW-463: Mirnodopska snaga AI vojske
    :id: ARH-TOK-3DAD0D89
-   :prikazuje: REQ-SW-463, REQ-SW-713
+   :prikazuje: REQ-SW-463
 
    ``runtime_diagram.puml``, od linije 3074.
 
-   .. image:: slike/tok-c586bd827959.svg
+   .. image:: slike/tok-d5b271efc036.svg
       :alt: Dijagram toka: dio od linije 3074
       :loading: lazy
 
@@ -355,48 +355,48 @@ Dijagram toka · 3. dio od 14
    :id: ARH-TOK-688A2F4D
    :prikazuje: REQ-SW-464
 
-   ``runtime_diagram.puml``, od linije 3084.
+   ``runtime_diagram.puml``, od linije 3081.
 
    .. image:: slike/tok-11bd2460c3fa.svg
-      :alt: Dijagram toka: dio od linije 3084
+      :alt: Dijagram toka: dio od linije 3081
       :loading: lazy
 
 .. arh:: REQ-SW-465: Pregled manjka naoruzanja u jedinicama
    :id: ARH-TOK-958122E7
    :prikazuje: REQ-SW-465
 
-   ``runtime_diagram.puml``, od linije 3089.
+   ``runtime_diagram.puml``, od linije 3086.
 
    .. image:: slike/tok-7b7fa72aed80.svg
-      :alt: Dijagram toka: dio od linije 3089
+      :alt: Dijagram toka: dio od linije 3086
       :loading: lazy
 
 .. arh:: REQ-SW-466: AI glasa o rezolucijama UN po sadrzaju
    :id: ARH-TOK-16631EBD
    :prikazuje: REQ-SW-466
 
-   ``runtime_diagram.puml``, od linije 3096.
+   ``runtime_diagram.puml``, od linije 3093.
 
    .. image:: slike/tok-3e503500a44f.svg
-      :alt: Dijagram toka: dio od linije 3096
+      :alt: Dijagram toka: dio od linije 3093
       :loading: lazy
 
 .. arh:: REQ-SW-467: Brza izmjena ljudstva jedinice na stranici Raspored
    :id: ARH-TOK-882EE794
    :prikazuje: REQ-SW-467
 
-   ``runtime_diagram.puml``, od linije 3102.
+   ``runtime_diagram.puml``, od linije 3099.
 
    .. image:: slike/tok-e550859478a8.svg
-      :alt: Dijagram toka: dio od linije 3102
+      :alt: Dijagram toka: dio od linije 3099
       :loading: lazy
 
 .. arh:: REQ-SW-468: Hronika - konfederacija kao jedna vojna sila
    :id: ARH-TOK-C369675B
    :prikazuje: REQ-SW-468
 
-   ``runtime_diagram.puml``, od linije 3110.
+   ``runtime_diagram.puml``, od linije 3107.
 
    .. image:: slike/tok-a83a29fbc0b3.svg
-      :alt: Dijagram toka: dio od linije 3110
+      :alt: Dijagram toka: dio od linije 3107
       :loading: lazy

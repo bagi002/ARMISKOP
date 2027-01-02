@@ -126,3 +126,29 @@ Softverski zahtjevi
    :pominje: REQ-SW-407, REQ-SW-475, REQ-SW-559, REQ-SW-900, REQ-SW-753
 
    Issue #396. Dopuna REQ-SW-407, REQ-SW-475 i REQ-SW-559. (1) Ministar odbrane zadaje attack\_state samo neprijatelju koji je dosezan po REQ-SW-900 (zajednicka granica ili grad mete do 120 km od nase teritorije); nedosezan neprijatelj dobija defend\_border. (2) Vojska ima najvise 2 ofanzive istovremeno (MAX\_OFFENSIVES\_PER\_ARMY); prednost ima vec zapoceti napad (bez preskakanja fronta), zatim jaci odnos snaga, pa blizi front; ostali neprijatelji dobijaju defend\_border (JNA je napadala 7 drzava odjednom i rasipala jedinice). (3) Odnos snaga prema clanici konfederacije racuna i vojsku konfederacije (i ostalih clanica) kada je i ona neprijatelj: clanicu brani vojska KF, pa Hrvatska vise ne "kontranapada" Srbiju samo zato sto SUP Srbije nema vojne poene. World ministra dobija confederationOf iz odnosa kretanja. Formacija clanice KF (defensiveOnly, REQ-SW-753), oslobadjanje i trazeni gradovi rade kao ranije.
+
+.. sreq:: Reforma vojske u miru
+   :id: REQ-SW-1532
+   :status: In Review
+   :refines: REQ-047
+
+   Issue #1164. Opcija ministra odbrane „Reforma vojske“ (\ ``defense.reform``\ ) u miru rasformira najslabije jedinice kad država ni za godinu dana ne može popuniti sve jedinice, ili kad je vojska veća od snage koju je odobrio premijer. Slabost je odnos snage jedinice i pune jedinice istog roda sa današnjim naoružanjem, pa mjeri i popunjenost i zastarjelost. Naoružanje ide u Rezervu vojske i popunjava ostale jedinice, a ljudi se demobilišu. Kad viška snage nema, rasformira se samo jedinica čije naoružanje ostale mogu primiti ili čiji gubitak država nadoknadi novcem od njenih plata.
+
+   - Premijer uz svaki budžet odobrava snagu: poredi održavanje i plate vojske sa opasnošću koju ona smanjuje i ciljem prema suparniku. Što bi se vojska duže obnavljala, to su budući odnosi neizvjesniji i država čuva više. Nema propisanog procenta ni najveće vojske.
+
+   - Ne diraju se posljednja jedinica roda, jedinica u borbi ili pod naređenjem igrača, ni broj jedinica za osnovnu odbranu teritorije. Reforma ide postepeno: u jednom potezu najviše svaka deseta jedinica.
+
+   - Dok se jedinice ne popune, ili dok premijer ne odobri novac za jaču vojsku, generali ne prave nove jedinice i ne kupuju za njih, najviše godinu dana poslije posljednjeg poteza reforme.
+
+   - Ne pokreće se u ratu, dok se rat priprema, ni u vojsci članice konfederacije. Rat odmah ukida čekanje sa novim jedinicama.
+
+   - Pregled i izvještaj navode šta je rasformirano i zašto, koliko košta popuna i koliko novca vojska ima.
+
+   - AI države je imaju uključenu, i u postojećim partijama; kod igrača je isključena dok je sam ne uključi.
+
+.. sreq:: Prodaja zastarjelog naoružanja drugim državama
+   :id: REQ-SW-1534
+   :status: In Review
+   :refines: REQ-047
+
+   Issue #1164. Uz uključenu reformu ministar odbrane prodaje zastarjelo naoružanje iz Rezerve koje jedinicama ne treba. Kupac je država koju vodi AI, sa kojom odnos nije loš, kojoj ta kategorija nedostaje i kojoj je po vojnom poenu jeftinije od njene najbolje nove ponude. Cijena je u granicama prodaje drugoj državi (80–110 % tržišne), a kupac troši najviše polovinu novca vojske. Novac prelazi iz vojne kase kupca prodavcu i ne nastaje ni iz čega. Bez kupca oružje ostaje u Rezervi, a general ga otpisuje po svom pragu.

@@ -243,11 +243,11 @@ Blok dijagram · 2. dio od 12
 
 .. arh:: REQ-SW-312..314: Mandati ministara (industrija, infrastruktura, obrazovanje)
    :id: ARH-BLOK-8E88D5FD
-   :prikazuje: REQ-SW-312, REQ-SW-313, REQ-SW-314, REQ-SW-1220
+   :prikazuje: REQ-SW-312, REQ-SW-313, REQ-SW-314, REQ-SW-1519, REQ-SW-1220
 
    ``block_diagram.puml``, od linije 1434.
 
-   .. image:: slike/blok-c9bac09b3cdf.svg
+   .. image:: slike/blok-9ce11a177017.svg
       :alt: Blok dijagram: dio od linije 1434
       :loading: lazy
 
@@ -353,11 +353,11 @@ Blok dijagram · 2. dio od 12
 
 .. arh:: REQ-SW-373..380: Zajednicki okvir upravljanja (mandati v2, paket A)
    :id: ARH-BLOK-B53B21AB
-   :prikazuje: REQ-SW-373, REQ-SW-374, REQ-SW-375, REQ-SW-376, REQ-SW-377, REQ-SW-378, REQ-SW-379, REQ-SW-380, REQ-SW-1220
+   :prikazuje: REQ-SW-373, REQ-SW-374, REQ-SW-375, REQ-SW-376, REQ-SW-377, REQ-SW-378, REQ-SW-379, REQ-SW-380, REQ-SW-1519, REQ-SW-1220
 
    ``block_diagram.puml``, od linije 1612.
 
-   .. image:: slike/blok-5c25024f3e3c.svg
+   .. image:: slike/blok-5bdfbf34e2e6.svg
       :alt: Blok dijagram: dio od linije 1612
       :loading: lazy
 
@@ -393,10 +393,10 @@ Blok dijagram · 2. dio od 12
 
 .. arh:: REQ-SW-403..409: Ministar odbrane (paket H)
    :id: ARH-BLOK-2200400C
-   :prikazuje: REQ-SW-403, REQ-SW-404, REQ-SW-405, REQ-SW-406, REQ-SW-407, REQ-SW-408, REQ-SW-409, REQ-SW-726, REQ-SW-549, REQ-SW-548, REQ-SW-1122, REQ-SW-566, REQ-SW-637, REQ-SW-560, REQ-SW-564, REQ-SW-689, REQ-SW-690, REQ-SW-691, REQ-SW-1020, REQ-SW-696, REQ-SW-693, REQ-SW-694, REQ-SW-735, REQ-SW-801, REQ-SW-802
+   :prikazuje: REQ-SW-403, REQ-SW-404, REQ-SW-405, REQ-SW-406, REQ-SW-407, REQ-SW-408, REQ-SW-409, REQ-SW-726, REQ-SW-1526, REQ-SW-548, REQ-SW-1122, REQ-SW-566, REQ-SW-637, REQ-SW-560, REQ-SW-564, REQ-SW-689, REQ-SW-690, REQ-SW-691, REQ-SW-1020, REQ-SW-696, REQ-SW-693, REQ-SW-694, REQ-SW-735, REQ-SW-801, REQ-SW-802
 
    ``block_diagram.puml``, od linije 1682.
 
-   .. image:: slike/blok-01497706f6af.svg
+   .. image:: slike/blok-e193e8191926.svg
       :alt: Blok dijagram: dio od linije 1682
       :loading: lazy

@@ -1,4 +1,4 @@
-Dijagram klasa · 2. dio od 11
+Dijagram klasa · 2. dio od 10
 =============================
 
 .. arh:: REQ-SW-274..276: Prosirena hronika

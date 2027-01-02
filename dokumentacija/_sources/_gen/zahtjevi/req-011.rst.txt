@@ -311,8 +311,9 @@ Softverski zahtjevi
    :id: REQ-SW-693
    :status: In Review
    :refines: REQ-011
+   :pominje: REQ-SW-1524
 
-   Konfederacija uvijek nastoji da federalna vojska (i, dok treba, zajedno sa lojalnim clanicama) bude jaca od clanice sa independenceDesire >= 60. Politika assessSecessionMilitaryPressure (shared/confederation): (B) prvo kombinovana snaga KF + clanica orijentisanih za jaku KF (powerBias >= 1 i desire < 60) mora preci separatista — desireFactor 1.65 / forceTargetFactor 1.55 dok zaostaje; (A) zatim sama federalna vojska KF — 1.35 / 1.3 dok zaostaje. Faktor ulazi u resolveMilitaryDesire (budzet Vojske) i resolveForceTarget (plan generala). Ucitavanje: confederationSecessionMilitaryService + phase cache.
+   Konfederacija uvijek nastoji da federalna vojska (i, dok treba, zajedno sa lojalnim clanicama) bude jaca od clanice sa independenceDesire >= 60. Politika assessSecessionMilitaryPressure (shared/confederation): (B) prvo kombinovana snaga KF + clanica orijentisanih za jaku KF (powerBias >= 1 i desire < 60) mora preci separatista — forceTargetFactor 1.55 dok zaostaje; (A) zatim sama federalna vojska KF — 1.3 dok zaostaje. Faktor ulazi u resolveForceTarget (plan generala), a u budzetu je takva clanica suparnik ministra odbrane srazmjerno svojoj zelji za nezavisnoscu (REQ-SW-1524). Ucitavanje: confederationSecessionMilitaryService + phase cache.
 
 .. sreq:: Pristup konfederaciji samo za istu naciju ili zastitu u ratu
    :id: REQ-SW-720
@@ -661,9 +662,9 @@ Softverski zahtjevi
    :id: REQ-SW-855
    :status: In Review
    :refines: REQ-011
-   :pominje: REQ-SW-739, REQ-SW-715, REQ-SW-736
+   :pominje: REQ-SW-739, REQ-SW-715, REQ-SW-736, REQ-SW-856
 
-   Issue #337. Pravilo placanja doprinosa (REQ-SW-739) se ne mijenja; mijenja se samo kako premijer KF (premier.budget, REQ-SW-715) trosi ono sto dobije. (1) Udio finansiranja KF je prosjek contribution\_percent clanica ponderisan njihovim bruto prihodom poteza (bez prihoda: obican prosjek), podijeljen sa 100. Prenos upravljanja = 1 - udio. Ispod 5% prenosa raspodjela ostaje kao ranije. (2) Zelja kase se mnozi sa max(0.1, 1 - nagib x prenos): nagib 1.5 za Infrastrukturu i Industriju, 0.8 za Obrazovanje; Vojska i Spoljne obaveze se ne smanjuju. Zelja nikad ne pada ispod tekucih obaveza ciklusa, a namjenska rezerva (prvi univerzitet, REQ-SW-736) se ne dira. (3) Situacioni faktor tezine se mnozi sa (1 + pomak x prenos): Vojska +2, Infrastruktura i Industrija -0.8, Obrazovanje -0.3 (najmanje 0.1). Primjer pri doprinosu 50%: zelja infrastrukture i fabrika x0.25, obrazovanja x0.6, tezina vojske x2, infrastrukture i industrije x0.6; vojska zadrzava oko 85% iznosa koji bi imala pri punom doprinosu. (4) Napomena odluke premijera navodi doprinos i primijenjene mnozioce. Implementacija: shared/confederation/confederationFundingPolicy.js, backend/src/services/premier/confederationBudgetAdjust.js.
+   Issue #337. Pravilo placanja doprinosa (REQ-SW-739) se ne mijenja; mijenja se samo kako premijer KF (premier.budget, REQ-SW-715) trosi ono sto dobije. (1) Udio finansiranja KF je prosjek contribution\_percent clanica ponderisan njihovim bruto prihodom poteza (bez prihoda: obican prosjek), podijeljen sa 100. Prenos upravljanja = 1 - udio. Ispod 5% prenosa raspodjela ostaje kao ranije. (2) Vrijednost ponude saveznog ministra mnozi se sa max(0.1, 1 - nagib x prenos): nagib 1.5 za Infrastrukturu i Industriju, 0.8 za Obrazovanje; Vojska i Spoljne obaveze se ne smanjuju, a namjenska rezerva (prvi univerzitet, REQ-SW-736) se ne dira. (3) Savezni ministar ne nudi ulaganja koja su vlade clanica vec prihvatile u svom budzetu. (4) Odluka budzeta cuva doprinos i mnozioce, a iz njih nastaje preporuka republikama (REQ-SW-856). Implementacija: shared/confederation/confederationFundingPolicy.js, backend/src/services/premier/confederationBudgetAdjust.js.
 
 .. sreq:: Budzetske preporuke KF republikama
    :id: REQ-SW-856
@@ -754,9 +755,9 @@ Softverski zahtjevi
    :id: REQ-SW-885
    :status: In Review
    :refines: REQ-011
-   :pominje: REQ-SW-855, REQ-SW-736
+   :pominje: REQ-SW-855, REQ-SW-1524
 
-   Issue #360. Dopuna REQ-SW-855. Kada je ocekivani priliv KF u ciklusu budzeta manji nego u prethodnom primijenjenom ciklusu (npr. jer clanice smanjuju doprinos), premijer KF (applyMilitaryFloor, shared/confederation/confederationMilitaryFloorPolicy) poslije odluke planStateBudget podize procenat Vojske dok Vojska ne dobije bar isti iznos po potezu kao u tom ciklusu (najvise 50%). Razliku daju kase utvrdjenim redom: prvo Infrastruktura i Industrija (vise od one koja ima vise), zatim Obrazovanje, pa Spoljne obaveze. Nijedna kasa ne pada ispod svojih obaveza ciklusa, a kasa sa namjenskom rezervom (REQ-SW-736) zadrzava svoj procenat. Pri rastu priliva pravilo ne vazi. Biljeska odluke budzeta navodi sacuvani iznos i smanjenja.
+   Issue #360. Dopuna REQ-SW-855, izmijenjeno uz Issue #1163. Kada priliv KF padne, vojska nema propisan najmanji iznos, nego je stiti vrijednost: obaveze vojske se pokrivaju prve, manji doprinos umanjuje samo vrijednost saveznih civilnih ponuda (REQ-SW-855), a ponuda odbrane raste sa opasnoscu od susjeda i otcjepljenja (REQ-SW-1524). Zato prvo padaju Infrastruktura i Industrija, pa Obrazovanje.
 
 .. sreq:: Prikriveni razgovori republika oko nezavisnosti
    :id: REQ-SW-892
@@ -780,9 +781,9 @@ Softverski zahtjevi
    :id: REQ-SW-896
    :status: In Review
    :refines: REQ-011
-   :pominje: REQ-SW-860, REQ-SW-861, REQ-SW-862, REQ-SW-863, REQ-SW-864, REQ-SW-899, REQ-SW-787
+   :pominje: REQ-SW-860, REQ-SW-861, REQ-SW-862, REQ-SW-863, REQ-SW-864, REQ-SW-899, REQ-SW-1522, REQ-SW-1524, REQ-SW-787
 
-   Issue #378, dopunjuje REQ-SW-860..864. AI republika (nikad republika koju vodi igrac, REQ-SW-899) sa zeljom za nezavisnoscu od bar 60% i odnosom prema KF ispod 30 je u fazi pripreme; potez pripreme se biljezi jednom po potezu (secession\_preparation, bez prikaza u dnevniku odnosa). Jacina pripreme 0..1 = (0.3 + 0.7 \* (zelja - 60) / 30, najvise 1) \* (potezi + 1) / 8, pa raste postepeno (najvise oko 0.1 po potezu), bez naglih skokova. (a) Budzet: u miru zelja kase Vojska raste za 1 + 0.3 \* jacina, a kasa drzi rezervu od 20% \* jacina granice zelje i kada vojsci nista ne fali; visak priliva ide Vojsci dok kasa nije pretrpana. U ratu se ne primjenjuje. (b) Raspored: general u miru daje gradovima uz granicu sa KF i clanicama tezinu do 1 + 0.8 \* jacina, a tri najveca grada do 1 + 0.5 \* jacina. (c) Trenutak: kada republika odlucuje o redovnom proglasenju (sansa iz REQ-SW-860 bar 40%), spremnost = 65 \* min(1, udio snage republike prema KF / 40%) + 35 \* min(1, rezerva / prihod poteza), gdje je rezerva zbir kasa iznad obaveza sljedeceg poteza. Proglasava od spremnosti 70 ili poslije 6 poteza pripreme (nema trajnog odlaganja), inace ceka uz bilesku "republika se priprema". Pogodan trenutak (REQ-SW-787) i talas bloka (REQ-SW-863) zaobilaze pripremu. Ekonomska pravila (doprinos KF) se ne mijenjaju.
+   Issue #378, dopunjuje REQ-SW-860..864. AI republika (nikad republika koju vodi igrac, REQ-SW-899) sa zeljom za nezavisnoscu od bar 60% i odnosom prema KF ispod 30 je u fazi pripreme; potez pripreme se biljezi jednom po potezu (secession\_preparation, bez prikaza u dnevniku odnosa). Jacina pripreme 0..1 = (0.3 + 0.7 \* (zelja - 60) / 30, najvise 1) \* (potezi + 1) / 8, pa raste postepeno (najvise oko 0.1 po potezu), bez naglih skokova. (a) Budzet: u miru je konfederacija suparnik ministra odbrane te republike srazmjerno jacini pripreme, pa ponuda za vojsku vrijedi vise (REQ-SW-1522, REQ-SW-1524). U ratu se ne primjenjuje. (b) Raspored: general u miru daje gradovima uz granicu sa KF i clanicama tezinu do 1 + 0.8 \* jacina, a tri najveca grada do 1 + 0.5 \* jacina. (c) Trenutak: kada republika odlucuje o redovnom proglasenju (sansa iz REQ-SW-860 bar 40%), spremnost = 65 \* min(1, udio snage republike prema KF / 40%) + 35 \* min(1, rezerva / prihod poteza), gdje je rezerva zbir kasa iznad obaveza sljedeceg poteza. Proglasava od spremnosti 70 ili poslije 6 poteza pripreme (nema trajnog odlaganja), inace ceka uz bilesku "republika se priprema". Pogodan trenutak (REQ-SW-787) i talas bloka (REQ-SW-863) zaobilaze pripremu. Ekonomska pravila (doprinos KF) se ne mijenjaju.
 
 .. sreq:: Tezina glasa republika po snazi i pravo veta
    :id: REQ-SW-897
@@ -963,3 +964,27 @@ Softverski zahtjevi
    :pominje: REQ-SW-614, REQ-SW-669, REQ-SW-745, REQ-SW-850, REQ-SW-1410
 
    Issue #1155. Dopuna REQ-SW-614, REQ-SW-669, REQ-SW-745, REQ-SW-850 i REQ-SW-1410. Kad KF članici sama smanji doprinos ili joj da pravo na karticama „Doprinosi“ i „Pravila republika“, odnos raste kao da je to dala na zahtjev, i to srazmjerno datom: 1 za svaki procentni poen doprinosa, 10 za UN, 4 za vojsku i do 6 za limit vojnika (bez limita 6, inače 6 × L / (L + 10.000)), do 1 za svaku od šest vrsta teškog naoružanja (N / (N + 100)), i po 3 za svaki stepen autonomije univerziteta i spoljnih poslova. Ustupak u više koraka vrijedi isto kao odjednom. Isti račun važi za prihvaćen zahtjev, kontraponudu i ustupak AI KF po politici, sa najmanje +3. Članica pamti zbir ustupaka (\ ``concession_balance``\ , početak 0): povučen ustupak odnosi koliko je donio, a vraćanje ranije oduzetog ne donosi odnos. Oduzimanje ispod početnog stanja nema novu kaznu odnosa. Dobrovoljno dato ili oduzeto pravo pomjera i stav članice, po poenu prava 0,3 ka republici i 0,2 manje želje za nezavisnošću, u oba smjera jednako. Igrač prije čuvanja vidi promjenu odnosa za svaku republiku, a u zahtjevima stvarnu vrijednost prihvatanja. Događaji su \ ``confederation_voluntary_concession``\  i \ ``confederation_concession_withdrawn``\ .
+
+.. sreq:: Savezna ulaganja ostaju kad u istom potezu ulaže i članica
+   :id: REQ-SW-1519
+   :status: In Review
+   :refines: REQ-011
+   :pominje: REQ-SW-312, REQ-SW-313, REQ-SW-314, REQ-SW-461
+
+   Issue #1162. Dopuna REQ-SW-312, REQ-SW-313, REQ-SW-314 i REQ-SW-461. Kad ministar konfederacije i ministar članice u istom potezu ulože u istu fabriku, grad ili univerzitet, oba ulaganja ostaju. U svakom ministarstvu konfederacija ulaže prva, a članica poslije nje planira nad već promijenjenim stanjem, pa ne plaća isto dvaput. Gradovi se ponovo učitavaju samo kad ih je u tom potezu već mijenjao drugi ministar, najviše jednom po konfederaciji i ministarstvu. Sačuvani podaci se ne mijenjaju.
+
+.. sreq:: Konfederacija je za druge države jedna država
+   :id: REQ-SW-1520
+   :status: In Review
+   :refines: REQ-011
+   :pominje: REQ-SW-418, REQ-SW-435, REQ-SW-436, REQ-SW-438, REQ-SW-547, REQ-SW-718, REQ-SW-1122, REQ-SW-1441
+
+   Issue #1160. Dopuna REQ-SW-418, REQ-SW-435, REQ-SW-436, REQ-SW-438, REQ-SW-547, REQ-SW-718, REQ-SW-1122 i REQ-SW-1441. U svim odlukama vlade susjed je konfederacija, a ne njena članica, i konfederacija ima za susjede sve strane države sa kojima graniče njene članice. Važi za budžet, procjenu prijetnje, pomoć, sporazume, ultimatume, izbor ratne mete, prolaz vojske i kartu odnosa. Članici ostaju susjedi i druge članice sa kojima graniči, pa odnosi unutar konfederacije, ustanak i otcjepljenje rade kao ranije. Povod protiv članice (grad, manjina, pretenzija, prekršen sporazum) je povod protiv cijele konfederacije, a pakt i odnos se gledaju sa njom. Priprema rata protiv konfederacije okuplja vojsku na granici njenih članica. Snaga konfederacije je njena vojska zajedno sa vojskama članica, i svaka vojska se broji jednom: isti broj je u statistici, na ekranu „Prijetnje i saveznici“, u uslovima rezolucija UN i u odnosu snaga kod rata, odbrane i ulaska u tuđi rat. Druge države sporazum prvo nude konfederaciji. Članici ga nude samo ako njena spoljna autonomija to dozvoljava i ako je odnos sa njom bolji nego sa konfederacijom. Članica i dalje sama pokreće sporazume koje joj autonomija dozvoljava. Ultimatum konfederaciji može tražiti grad ili granične ćelije njenih članica: daje ih članica koja ih drži, a kad ih konfederacija dobija, prima ih članica koja graniči. Kad članica napusti konfederaciju, opet je samostalan susjed. Važi za svaku konfederaciju.
+
+.. sreq:: Promjena doprinosa pomjera stav članice srazmjerno
+   :id: REQ-SW-1531
+   :status: In Review
+   :refines: REQ-011
+   :pominje: REQ-SW-669, REQ-SW-1517
+
+   Issue #1158. Zamjenjuje stalni pomak stava pri promjeni doprinosa iz REQ-SW-669. Svaki procentni poen manjeg doprinosa približava članicu konfederaciji za 0,3 (\ ``powerBias``\ ) i smanjuje želju za nezavisnošću za 0,2, a svaki poen većeg doprinosa djeluje isto toliko u drugom smjeru, kao što od REQ-SW-1517 važi za prava. Zaokruživanje zavisi samo od početnog i krajnjeg doprinosa: promjena u više koraka daje isti stav kao odjednom, a podizanje i vraćanje doprinosa ne ostavljaju trag. Isto važi za karticu „Doprinosi“ i za ustupak AI konfederacije po politici. Odgovor na zahtjev za prava zadržava pomake iz REQ-SW-669.

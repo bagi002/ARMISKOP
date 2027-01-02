@@ -16,4 +16,3 @@ Moduli, tabele i komponente sa glavnim poljima i funkcijama.
    klase-8
    klase-9
    klase-10
-   klase-11

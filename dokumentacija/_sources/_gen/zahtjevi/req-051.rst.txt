@@ -22,8 +22,9 @@ Softverski zahtjevi
    :id: REQ-SW-435
    :status: In Review
    :refines: REQ-051
+   :pominje: REQ-SW-1530
 
-   Opcija foreign.treaties prihvata ponudu sporazuma kada je odnos sa posiljaocem bar prag te vrste umanjen za marginu, inace je odbija. Najvise jednom po potezu predlaze sporazum (nenapadanje, trgovina, prolaz, savez) drzavi sa kojom je odnos bar prag vrste, a sporazum ne postoji i ponuda ne ceka.
+   Opcija foreign.treaties prihvata ponudu sporazuma kada je odnos sa posiljaocem bar prag te vrste umanjen za marginu, inace je odbija. Najvise jednom po potezu predlaze sporazum (nenapadanje, trgovina, prolaz, savez) drzavi sa kojom je odnos bar prag vrste, a sporazum ne postoji i ponuda ne ceka. Prag za savez je nizi kada obje drzave ugrozava ista jaca sila (REQ-SW-1530).
 
 .. sreq:: Odgovor na ultimatume i slanje ultimatuma
    :id: REQ-SW-436
@@ -151,3 +152,10 @@ Softverski zahtjevi
    :refines: REQ-051
 
    Issue #393. Ministar spoljnih poslova (foreign.treaties) i odgovor AI drzava na ponude koriste isto pravilo kao backend: zabranjene vrste se dodaju u blockedKinds kandidata (ne predlazu se, ni savez iz nacionalnog cilja), ultimatum se ne salje drzavi kojoj ga clanica ne smije poslati, a ponudu koju drzava ne smije prihvatiti AI odbija sa razlogom u izvjestaju.
+
+.. sreq:: Savez zbog zajednicke opasnosti
+   :id: REQ-SW-1530
+   :status: In Review
+   :refines: REQ-051
+
+   Issue #1163. Prag odnosa za savez spusta se do 60 bodova srazmjerno opasnosti koju dijele obje drzave: koliko je sila neprijateljska objema jaca od njih zajedno. Isto vazi za predlaganje i za prihvatanje saveza, a savez se ne raskida zbog hladnijeg odnosa dok ista sila ozbiljno ugrozava obje. Savez sa neprijateljem nasih saveznika se i dalje ne prihvata.

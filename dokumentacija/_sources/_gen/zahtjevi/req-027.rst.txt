@@ -128,9 +128,9 @@ Softverski zahtjevi
    :id: REQ-SW-927
    :status: In Review
    :refines: REQ-027
-   :pominje: REQ-SW-926, REQ-SW-886, REQ-SW-418, REQ-SW-804
+   :pominje: REQ-SW-926, REQ-SW-1524, REQ-SW-418, REQ-SW-804
 
-   Issue #415. Dok traje cilj iz REQ-SW-926: (1) strateski profil ostaje Militaristicki kao pri okupaciji; (2) situaciona tezina kase Vojska mnozi se sa 1 + 0.5 x jacina (najvise x1.5); (3) zelja za vojsku u miru mnozi se sa 1 + 0.3 x jacina (najvise x1.3); (4) cilj snage vojske je 1.1x najjaceg drzaoca gradova, u koraku najvise 1.5x sadasnje snage. U miru je zelja ogranicena tako da obavezno i zelja Vojske ne prelaze 80% priliva ciklusa; obavezni izdaci svih kasa i dalje se pokrivaju prvi. U ratu ostaju ratna pravila zelje. Trka u naoruzanju prema susjedu slicne velicine (REQ-SW-886), porezi i doprinos KF se ne mijenjaju. Objava rata i dalje zavisi od napetosti, odnosa snaga, kase i pakta (REQ-SW-418, REQ-SW-804). Brojke su u shared/government/reclaimArmamentPolicy.js i cekaju potvrdu vlasnika.
+   Issue #415. Dok traje cilj iz REQ-SW-926: (1) strateski profil ostaje Militaristicki kao pri okupaciji; (2) drzalac nasih gradova je suparnik ministra odbrane bar jacinom cilja, a vrijednost cilja snage mnozi se sa 1 + 0.5 x jacina (REQ-SW-1524); (3) bez premijerovog budzeta cilj snage vojske je 1.1x najjaceg drzaoca gradova, u koraku najvise 1.5x sadasnje snage. Obavezni izdaci svih kasa se pokrivaju prvi, a koliko ce Vojska dobiti odlucuje premijer poredeci sve ponude. Porezi i doprinos KF se ne mijenjaju. Objava rata i dalje zavisi od napetosti, odnosa snaga, kase i pakta (REQ-SW-418, REQ-SW-804). Brojke su u shared/government/reclaimArmamentPolicy.js i cekaju potvrdu vlasnika.
 
 .. sreq:: Sporni gradovi dvije ustanicke drzave
    :id: REQ-SW-928

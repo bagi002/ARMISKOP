@@ -1,402 +1,402 @@
 Dijagram toka · 11. dio od 14
 =============================
 
-.. arh:: Provjera parcijalnog izdanja Komandnog stola (#641, REQ-SW-1286)
-   :id: ARH-TOK-EFE2FA58
-   :prikazuje: REQ-SW-1286
-
-   ``runtime_diagram.puml``, od linije 7122.
-
-   .. image:: slike/tok-bc31d936d78e.svg
-      :alt: Dijagram toka: dio od linije 7122
-      :loading: lazy
-
-.. arh:: Izvještaj raspuštanja u Odnosima (#627, REQ-SW-1287)
-   :id: ARH-TOK-5E133C8B
-   :prikazuje: REQ-SW-1287
-
-   ``runtime_diagram.puml``, od linije 7141.
-
-   .. image:: slike/tok-eb0a31e0b0ab.svg
-      :alt: Dijagram toka: dio od linije 7141
-      :loading: lazy
-
 .. arh:: Zahtjevi članica i finansije KF (#786, REQ-SW-1321)
    :id: ARH-TOK-E2C398F7
    :prikazuje: REQ-SW-1321
 
-   ``runtime_diagram.puml``, od linije 7157.
+   ``runtime_diagram.puml``, od linije 7110.
 
    .. image:: slike/tok-4e763a9a16be.svg
-      :alt: Dijagram toka: dio od linije 7157
+      :alt: Dijagram toka: dio od linije 7110
       :loading: lazy
 
 .. arh:: Radni prikazi Odnosa (#626, REQ-SW-1288)
    :id: ARH-TOK-D5031F0A
    :prikazuje: REQ-SW-1288
 
-   ``runtime_diagram.puml``, od linije 7170.
+   ``runtime_diagram.puml``, od linije 7123.
 
    .. image:: slike/tok-1e58a23dabe7.svg
-      :alt: Dijagram toka: dio od linije 7170
+      :alt: Dijagram toka: dio od linije 7123
       :loading: lazy
 
 .. arh:: Odjeljci dosijea države (#883, REQ-SW-1364)
    :id: ARH-TOK-1FFF5256
    :prikazuje: REQ-SW-1364
 
-   ``runtime_diagram.puml``, od linije 7180.
+   ``runtime_diagram.puml``, od linije 7133.
 
    .. image:: slike/tok-f2b6bd4b5336.svg
-      :alt: Dijagram toka: dio od linije 7180
+      :alt: Dijagram toka: dio od linije 7133
       :loading: lazy
 
 .. arh:: Javni odnosi i sporazumi u Svijetu (#688, REQ-SW-1289)
    :id: ARH-TOK-7C91A75D
    :prikazuje: REQ-SW-1289
 
-   ``runtime_diagram.puml``, od linije 7203.
+   ``runtime_diagram.puml``, od linije 7156.
 
    .. image:: slike/tok-9b16e99821da.svg
-      :alt: Dijagram toka: dio od linije 7203
+      :alt: Dijagram toka: dio od linije 7156
       :loading: lazy
 
 .. arh:: Isti dosije ponude i povratak (#628, REQ-SW-1291)
    :id: ARH-TOK-59655768
    :prikazuje: REQ-SW-1291
 
-   ``runtime_diagram.puml``, od linije 7225.
+   ``runtime_diagram.puml``, od linije 7178.
 
    .. image:: slike/tok-b25096e8c67e.svg
-      :alt: Dijagram toka: dio od linije 7225
+      :alt: Dijagram toka: dio od linije 7178
       :loading: lazy
 
 .. arh:: Teritorijalni raspored formacija (#690, REQ-SW-1290)
    :id: ARH-TOK-DAECEDD8
    :prikazuje: REQ-SW-1290, REQ-SW-812, REQ-SW-898
 
-   ``runtime_diagram.puml``, od linije 7243.
+   ``runtime_diagram.puml``, od linije 7196.
 
    .. image:: slike/tok-364d8c5ece11.svg
-      :alt: Dijagram toka: dio od linije 7243
+      :alt: Dijagram toka: dio od linije 7196
       :loading: lazy
 
 .. arh:: Središte Komandnog stola (#630, REQ-SW-1293)
    :id: ARH-TOK-2F52321A
    :prikazuje: REQ-SW-1293, REQ-SW-1423
 
-   ``runtime_diagram.puml``, od linije 7269.
+   ``runtime_diagram.puml``, od linije 7222.
 
    .. image:: slike/tok-7720ccb82151.svg
-      :alt: Dijagram toka: dio od linije 7269
+      :alt: Dijagram toka: dio od linije 7222
       :loading: lazy
 
 .. arh:: Pregled i Teritorija izabrane države (#653, #928, #1011, REQ-SW-1295, REQ-SW-1367, REQ-SW-1424)
    :id: ARH-TOK-6AF7F0A3
    :prikazuje: REQ-SW-1295, REQ-SW-1367, REQ-SW-1424
 
-   ``runtime_diagram.puml``, od linije 7298.
+   ``runtime_diagram.puml``, od linije 7251.
 
    .. image:: slike/tok-ca5076f935b2.svg
-      :alt: Dijagram toka: dio od linije 7298
+      :alt: Dijagram toka: dio od linije 7251
       :loading: lazy
 
 .. arh:: Narod na Komandnom stolu (#746, #823, REQ-SW-1311, REQ-SW-1333)
    :id: ARH-TOK-2245630C
    :prikazuje: REQ-SW-1311, REQ-SW-1333
 
-   ``runtime_diagram.puml``, od linije 7335.
+   ``runtime_diagram.puml``, od linije 7288.
 
    .. image:: slike/tok-1e5b0599c8ac.svg
-      :alt: Dijagram toka: dio od linije 7335
+      :alt: Dijagram toka: dio od linije 7288
       :loading: lazy
 
 .. arh:: Sljedeći obračun izabrane države (#631, REQ-SW-1296)
    :id: ARH-TOK-3DE1F0B6
    :prikazuje: REQ-SW-1296
 
-   ``runtime_diagram.puml``, od linije 7347.
+   ``runtime_diagram.puml``, od linije 7300.
 
    .. image:: slike/tok-3f89da650adb.svg
-      :alt: Dijagram toka: dio od linije 7347
+      :alt: Dijagram toka: dio od linije 7300
       :loading: lazy
 
 .. arh:: Raspodjela, prenos i Knjiga (#632, REQ-SW-1297)
    :id: ARH-TOK-CE65A076
    :prikazuje: REQ-SW-1297
 
-   ``runtime_diagram.puml``, od linije 7364.
+   ``runtime_diagram.puml``, od linije 7317.
 
    .. image:: slike/tok-b94edb8d76d9.svg
-      :alt: Dijagram toka: dio od linije 7364
+      :alt: Dijagram toka: dio od linije 7317
       :loading: lazy
 
 .. arh:: Puna radna stranica Odbrane (#633, REQ-SW-1298)
    :id: ARH-TOK-72B42569
    :prikazuje: REQ-SW-1298, REQ-SW-1320, REQ-SW-1325
 
-   ``runtime_diagram.puml``, od linije 7385.
+   ``runtime_diagram.puml``, od linije 7338.
 
    .. image:: slike/tok-a82de1f64ada.svg
-      :alt: Dijagram toka: dio od linije 7385
+      :alt: Dijagram toka: dio od linije 7338
       :loading: lazy
 
 .. arh:: Uređivač mandata Odbrane (#634, REQ-SW-1299)
    :id: ARH-TOK-5BD71822
    :prikazuje: REQ-SW-1299
 
-   ``runtime_diagram.puml``, od linije 7405.
+   ``runtime_diagram.puml``, od linije 7358.
 
    .. image:: slike/tok-5399eeba8f2e.svg
-      :alt: Dijagram toka: dio od linije 7405
+      :alt: Dijagram toka: dio od linije 7358
       :loading: lazy
 
 .. arh:: Okrugli sto vlade i prozor ministra (#635, #1016, #1017, REQ-SW-1300, REQ-SW-1421, REQ-SW-1422)
    :id: ARH-TOK-ECAC193C
    :prikazuje: REQ-SW-1300, REQ-SW-1421, REQ-SW-1422, REQ-SW-777
 
-   ``runtime_diagram.puml``, od linije 7421.
+   ``runtime_diagram.puml``, od linije 7374.
 
    .. image:: slike/tok-72508f5e144b.svg
-      :alt: Dijagram toka: dio od linije 7421
+      :alt: Dijagram toka: dio od linije 7374
       :loading: lazy
 
 .. arh:: Radna mapa Komandnog stola (#636, REQ-SW-1301)
    :id: ARH-TOK-C3C3840E
    :prikazuje: REQ-SW-1301
 
-   ``runtime_diagram.puml``, od linije 7444.
+   ``runtime_diagram.puml``, od linije 7397.
 
    .. image:: slike/tok-0aa6e9d3a16d.svg
-      :alt: Dijagram toka: dio od linije 7444
+      :alt: Dijagram toka: dio od linije 7397
       :loading: lazy
 
 .. arh:: Registar i detalj vojske (#637, REQ-SW-1302)
    :id: ARH-TOK-9F187C9C
    :prikazuje: REQ-SW-1302
 
-   ``runtime_diagram.puml``, od linije 7460.
+   ``runtime_diagram.puml``, od linije 7413.
 
    .. image:: slike/tok-6cd71e89a04a.svg
-      :alt: Dijagram toka: dio od linije 7460
+      :alt: Dijagram toka: dio od linije 7413
       :loading: lazy
 
 .. arh:: Pregled i naoružanje vojske (#794, REQ-SW-1302)
    :id: ARH-TOK-CE16D885
    :prikazuje: REQ-SW-1302, REQ-SW-1335, REQ-SW-1431, REQ-SW-1462, REQ-SW-1502, REQ-SW-1506, REQ-SW-1507, REQ-SW-1503, REQ-SW-1329, REQ-SW-1328
 
-   ``runtime_diagram.puml``, od linije 7477.
+   ``runtime_diagram.puml``, od linije 7430.
 
    .. image:: slike/tok-64ef074472aa.svg
-      :alt: Dijagram toka: dio od linije 7477
+      :alt: Dijagram toka: dio od linije 7430
       :loading: lazy
 
 .. arh:: Ratovi, bitke i pregovori (#642, REQ-SW-1303)
    :id: ARH-TOK-654B7AF6
    :prikazuje: REQ-SW-1303
 
-   ``runtime_diagram.puml``, od linije 7498.
+   ``runtime_diagram.puml``, od linije 7451.
 
    .. image:: slike/tok-624cea9fe778.svg
-      :alt: Dijagram toka: dio od linije 7498
+      :alt: Dijagram toka: dio od linije 7451
       :loading: lazy
 
 .. arh:: Nabavka na Komandnom stolu (#638, REQ-SW-1304)
    :id: ARH-TOK-8EC0EC77
    :prikazuje: REQ-SW-1304, REQ-SW-1342, REQ-SW-1331, REQ-SW-1332, REQ-SW-1340, REQ-SW-1464, REQ-SW-1326
 
-   ``runtime_diagram.puml``, od linije 7512.
+   ``runtime_diagram.puml``, od linije 7465.
 
    .. image:: slike/tok-d3363e1b10ec.svg
-      :alt: Dijagram toka: dio od linije 7512
+      :alt: Dijagram toka: dio od linije 7465
       :loading: lazy
 
 .. arh:: Registri Svijeta (#639, REQ-SW-1305, #824, REQ-SW-1337)
    :id: ARH-TOK-29C1062F
    :prikazuje: REQ-SW-1305, REQ-SW-1337
 
-   ``runtime_diagram.puml``, od linije 7532.
+   ``runtime_diagram.puml``, od linije 7485.
 
    .. image:: slike/tok-6f7d079761e9.svg
-      :alt: Dijagram toka: dio od linije 7532
+      :alt: Dijagram toka: dio od linije 7485
       :loading: lazy
 
 .. arh:: Povratak na red registra i smanjeno kretanje (#736, REQ-SW-1192)
    :id: ARH-TOK-3BF77AF7
    :prikazuje: REQ-SW-1192
 
-   ``runtime_diagram.puml``, od linije 7546.
+   ``runtime_diagram.puml``, od linije 7499.
 
    .. image:: slike/tok-d317c6d10615.svg
-      :alt: Dijagram toka: dio od linije 7546
+      :alt: Dijagram toka: dio od linije 7499
       :loading: lazy
 
 .. arh:: UN glasanja i dosije rezolucije (#643, REQ-SW-1306)
    :id: ARH-TOK-326ED2A6
    :prikazuje: REQ-SW-1306
 
-   ``runtime_diagram.puml``, od linije 7561.
+   ``runtime_diagram.puml``, od linije 7514.
 
    .. image:: slike/tok-059868bca15e.svg
-      :alt: Dijagram toka: dio od linije 7561
+      :alt: Dijagram toka: dio od linije 7514
       :loading: lazy
 
 .. arh:: Poređenje u Statistici (#644, REQ-SW-1307)
    :id: ARH-TOK-D7BAE35E
    :prikazuje: REQ-SW-1307
 
-   ``runtime_diagram.puml``, od linije 7582.
+   ``runtime_diagram.puml``, od linije 7535.
 
    .. image:: slike/tok-1905b90689b1.svg
-      :alt: Dijagram toka: dio od linije 7582
+      :alt: Dijagram toka: dio od linije 7535
       :loading: lazy
 
 .. arh:: Arhiva i novinski čitač (#645, REQ-SW-1308)
    :id: ARH-TOK-1C824EAB
    :prikazuje: REQ-SW-1308
 
-   ``runtime_diagram.puml``, od linije 7593.
+   ``runtime_diagram.puml``, od linije 7546.
 
    .. image:: slike/tok-8b33bb275631.svg
-      :alt: Dijagram toka: dio od linije 7593
+      :alt: Dijagram toka: dio od linije 7546
       :loading: lazy
 
 .. arh:: Početni meni i ulaz u partiju (#640, REQ-SW-1309)
    :id: ARH-TOK-B3EF64FC
    :prikazuje: REQ-SW-1309
 
-   ``runtime_diagram.puml``, od linije 7611.
+   ``runtime_diagram.puml``, od linije 7564.
 
    .. image:: slike/tok-867a396c3995.svg
-      :alt: Dijagram toka: dio od linije 7611
+      :alt: Dijagram toka: dio od linije 7564
       :loading: lazy
 
 .. arh:: Pauza, Podrška i izbor cilja tutorijala (#646, REQ-SW-1310)
    :id: ARH-TOK-8ACC878E
    :prikazuje: REQ-SW-1310
 
-   ``runtime_diagram.puml``, od linije 7640.
+   ``runtime_diagram.puml``, od linije 7593.
 
    .. image:: slike/tok-275f574ad6bf.svg
-      :alt: Dijagram toka: dio od linije 7640
+      :alt: Dijagram toka: dio od linije 7593
       :loading: lazy
 
 .. arh:: Zadati udjeli budžeta, smjernice i stvarno ulaganje republika (#851, REQ-SW-1344)
    :id: ARH-TOK-27F51C58
    :prikazuje: REQ-SW-1344
 
-   ``runtime_diagram.puml``, od linije 7658.
+   ``runtime_diagram.puml``, od linije 7611.
 
    .. image:: slike/tok-dcbb31f6ea27.svg
-      :alt: Dijagram toka: dio od linije 7658
+      :alt: Dijagram toka: dio od linije 7611
       :loading: lazy
 
 .. arh:: Filteri i prikaz univerziteta u imeniku gradova države (#848, REQ-SW-1345)
    :id: ARH-TOK-256A3B8A
    :prikazuje: REQ-SW-1345
 
-   ``runtime_diagram.puml``, od linije 7677.
+   ``runtime_diagram.puml``, od linije 7630.
 
    .. image:: slike/tok-ec2f0fdff9e8.svg
-      :alt: Dijagram toka: dio od linije 7677
+      :alt: Dijagram toka: dio od linije 7630
       :loading: lazy
 
 .. arh:: Slanje istovjetne budžetske preporuke svim republikama (#856, REQ-SW-1346)
    :id: ARH-TOK-A3E3CA94
    :prikazuje: REQ-SW-1346
 
-   ``runtime_diagram.puml``, od linije 7689.
+   ``runtime_diagram.puml``, od linije 7642.
 
    .. image:: slike/tok-0e4d75e4b095.svg
-      :alt: Dijagram toka: dio od linije 7689
+      :alt: Dijagram toka: dio od linije 7642
       :loading: lazy
 
 .. arh:: Komandni sto reorganizacija panela budžetskih preporuka (#857, REQ-SW-1347)
    :id: ARH-TOK-9A2B7654
    :prikazuje: REQ-SW-1347
 
-   ``runtime_diagram.puml``, od linije 7705.
+   ``runtime_diagram.puml``, od linije 7658.
 
    .. image:: slike/tok-b5d817ef0f19.svg
-      :alt: Dijagram toka: dio od linije 7705
+      :alt: Dijagram toka: dio od linije 7658
       :loading: lazy
 
 .. arh:: Okrugle vrijednosti na Y-osi grafikona statistike (#935, REQ-SW-1352)
    :id: ARH-TOK-9DCAE7FF
    :prikazuje: REQ-SW-1352
 
-   ``runtime_diagram.puml``, od linije 7717.
+   ``runtime_diagram.puml``, od linije 7670.
 
    .. image:: slike/tok-a03b97459ba3.svg
-      :alt: Dijagram toka: dio od linije 7717
+      :alt: Dijagram toka: dio od linije 7670
       :loading: lazy
 
 .. arh:: Vojna terminologija u rasporedu vojske (#932, REQ-SW-1349)
    :id: ARH-TOK-0B7DC0A7
    :prikazuje: REQ-SW-1349
 
-   ``runtime_diagram.puml``, od linije 7732.
+   ``runtime_diagram.puml``, od linije 7685.
 
    .. image:: slike/tok-48c6ab18f826.svg
-      :alt: Dijagram toka: dio od linije 7732
+      :alt: Dijagram toka: dio od linije 7685
       :loading: lazy
 
 .. arh:: Upravljanje sastavom vojske (#863, REQ-SW-1360, REQ-SW-1361, REQ-SW-1362)
    :id: ARH-TOK-2F7E0202
    :prikazuje: REQ-SW-1360, REQ-SW-1361, REQ-SW-1362
 
-   ``runtime_diagram.puml``, od linije 7744.
+   ``runtime_diagram.puml``, od linije 7697.
 
    .. image:: slike/tok-e13c6dad9d7e.svg
-      :alt: Dijagram toka: dio od linije 7744
+      :alt: Dijagram toka: dio od linije 7697
       :loading: lazy
 
 .. arh:: Promjena sastava sa glavne mape (#863, REQ-SW-1363)
    :id: ARH-TOK-1006F3F9
    :prikazuje: REQ-SW-1363
 
-   ``runtime_diagram.puml``, od linije 7770.
+   ``runtime_diagram.puml``, od linije 7723.
 
    .. image:: slike/tok-2fc784d996cc.svg
-      :alt: Dijagram toka: dio od linije 7770
+      :alt: Dijagram toka: dio od linije 7723
       :loading: lazy
 
 .. arh:: Učitavanje, greška i prazno stanje stranice mape u Komandnom stolu (#864, REQ-SW-1354)
    :id: ARH-TOK-F0418C8F
    :prikazuje: REQ-SW-1354
 
-   ``runtime_diagram.puml``, od linije 7783.
+   ``runtime_diagram.puml``, od linije 7736.
 
    .. image:: slike/tok-fa08b1d347e2.svg
-      :alt: Dijagram toka: dio od linije 7783
+      :alt: Dijagram toka: dio od linije 7736
       :loading: lazy
 
 .. arh:: Efektivna površina konfederacije na Pregledu, Teritoriji i u UN (#870, REQ-SW-1355)
    :id: ARH-TOK-95DBDEBE
    :prikazuje: REQ-SW-1355
 
-   ``runtime_diagram.puml``, od linije 7799.
+   ``runtime_diagram.puml``, od linije 7752.
 
    .. image:: slike/tok-96439f7a0441.svg
-      :alt: Dijagram toka: dio od linije 7799
+      :alt: Dijagram toka: dio od linije 7752
       :loading: lazy
 
 .. arh:: Sitne ispravke prikaza (#876, REQ-SW-1356)
    :id: ARH-TOK-A5E6E027
    :prikazuje: REQ-SW-1356
 
-   ``runtime_diagram.puml``, od linije 7817.
+   ``runtime_diagram.puml``, od linije 7770.
 
    .. image:: slike/tok-f0f35e0406eb.svg
-      :alt: Dijagram toka: dio od linije 7817
+      :alt: Dijagram toka: dio od linije 7770
       :loading: lazy
 
 .. arh:: Jedinstveni nazivi nivoa odnosa na karti Svijeta (#931, REQ-SW-1365)
    :id: ARH-TOK-7D562868
    :prikazuje: REQ-SW-1365
 
-   ``runtime_diagram.puml``, od linije 7832.
+   ``runtime_diagram.puml``, od linije 7785.
 
    .. image:: slike/tok-95d166ce79b0.svg
-      :alt: Dijagram toka: dio od linije 7832
+      :alt: Dijagram toka: dio od linije 7785
+      :loading: lazy
+
+.. arh:: Automatski izbor prve vojske i direktan ulaz (#929, REQ-SW-1366)
+   :id: ARH-TOK-A7C814A8
+   :prikazuje: REQ-SW-1366
+
+   ``runtime_diagram.puml``, od linije 7797.
+
+   .. image:: slike/tok-69302e411056.svg
+      :alt: Dijagram toka: dio od linije 7797
+      :loading: lazy
+
+.. arh:: Jedna ploča posla u Rasporedu (#1019, REQ-SW-1417)
+   :id: ARH-TOK-31F11DA7
+   :prikazuje: REQ-SW-1417, REQ-SW-1469, REQ-SW-1470
+
+   ``runtime_diagram.puml``, od linije 7818.
+
+   .. image:: slike/tok-478f86e40fcd.svg
+      :alt: Dijagram toka: dio od linije 7818
       :loading: lazy

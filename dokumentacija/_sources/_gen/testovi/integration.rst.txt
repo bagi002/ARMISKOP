@@ -44,7 +44,7 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
 
    - prvo Kosovo, pa Ilirida; uplate idu 3:1 u korist Kosova
    - ustanak Iliride ne trosi novac potreban za ustanak Kosova
-   - cilj podize zelju kase Spoljne obaveze
+   - cilj ulazi u ponudu ministra spoljnih poslova i bez opasnih susjeda
    - uplate se sabiraju po vladi u egzilu
    - scenariji: Kosovo prvi cilj, Ilirida nizi, i poslije 2008.
 
@@ -176,6 +176,20 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
    - rezerva: izlazak traje 2 poteza, naoruzanje u prebacivanju se ne premesta, odrzavanje ide u rashode
    - rezervni sastav: ulazak i aktivacija po 2 poteza, 3x jeftinije odrzavanje, 10% brze starenje, bez bitke
    - zone: holding u rezervnom sastavu vazi za podstablo, Rezerva ima prednost
+
+.. test:: armyReform1164
+   :id: TEST-armyReform1164
+   :nivo: integration
+   :provjerava: REQ-SW-1532, REQ-SW-1534
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/armyReform1164.test.js>`__
+
+   - rasformirana jedinica ostavlja svo naoružanje u Rezervi, a ljudi izlaze iz vojske (REQ-SW-1532)
+   - zastarjelo oružje iz Rezerve prelazi AI državi kojoj treba, a novac samo mijenja vlasnika (REQ-SW-1534)
+   - u miru bez ponuda na marketu izvještaj objašnjava stanje, a ništa se ne prodaje ni rasformira
+   - u ratu se vojska ne reformiše i generali odmah ponovo prave jedinice
+   - čekanje i organizacija po dobu važe samo dok je reforma uključena
+   - AI država iz postojeće partije dobija reformu jednom, a isključena ostaje isključena
 
 .. test:: armyReserveUpgrade
    :id: TEST-armyReserveUpgrade
@@ -450,6 +464,18 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
    - a line used to finance a category entry is not also sold on its own
    - trial order survives stock planning and started stock is trimmed when production halts
    - a line can be sold only once
+
+.. test:: confederationAsState1160
+   :id: TEST-confederationAsState1160
+   :nivo: integration
+   :provjerava: REQ-SW-1520
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/confederationAsState1160.test.js>`__
+
+   - susjedi vlade su konfederacija i strane sile, a poslije izlaska opet bivša članica
+   - snaga konfederacije je isti broj u statistici, na ekranu prijetnji i u UN, a svaka vojska je ubrojana jednom
+   - rat i sporazum idu konfederaciji; članici samo kad je odnos sa njom bolji
+   - ultimatum konfederaciji: ćelije i grad daje članica koja ih drži
 
 .. test:: confederationBudgetManualRequest
    :id: TEST-confederationBudgetManualRequest
@@ -937,6 +963,15 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
    - tudja nacija ostaje federalna samo dok traje rat sa vlasnikom
    - predaja u partiji mijenja drzaoca i km2, a zvanicna granica ostaje
 
+.. test:: federalInvestment1162
+   :id: TEST-federalInvestment1162
+   :nivo: integration
+   :provjerava: REQ-SW-1519
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/federalInvestment1162.test.js>`__
+
+   - ${ministry}: zbir saveznog i republičkog ulaganja ostaje u gradu
+
 .. test:: federalTerritoryOffer
    :id: TEST-federalTerritoryOffer
    :nivo: integration
@@ -963,9 +998,9 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/firstUniversityPriority.test.js>`__
 
-   - clanica sa 95% doprinosa: obrazovanje dobija pola ostatka, ostali nisu na nuli
+   - clanica sa 91% doprinosa: obrazovanje cuva ustedu i dobija pola slobodnog novca
    - zbir je 100 i obavezno je netaknuto za svaki ostatak priliva, i najmanji
-   - redovni ciklus: inercija i korekcija minimuma ne spustaju dodijeljeni udio ispod prednosti
+   - prednost ne zavisi od ranijih procenata
    - prednost traje dok ministar stvarno ne moze platiti i prestaje kad skupi novac
    - bogata drzava: prednost trazi samo koliko fali, ne pola budzeta
    - prednosti nema: postoji univerzitet, mandat ga ne gradi ili nema grada
@@ -978,11 +1013,10 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
 
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/firstUniversityReserve.test.js>`__
 
-   - rezerva usred stednje nije visak koji pokriva zelju
+   - rezerva usred stednje ostaje namjenska i dobija novu uplatu
    - u ratu obrazovanje zadrzava prednost, a vojska dobija ostatak
    - bez raspolozivog priliva rezerva se prenosi uz razlog
    - cilj prati mandat; mandat koji ne moze graditi daje razlog, a univerzitet gasi rezervu
-   - zelja ministra je ono sto fali i kad kasa predje priliv ciklusa
    - prikaz budzeta: rezervisano, fali i razlog; nestaje sa prvim univerzitetom
 
 .. test:: fogOfWar
@@ -1579,7 +1613,7 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
    - izbor grada: blize vecini, veci i oduzeti imaju prednost
    - iskljuceni gradovi: AI drzava ulaze u zvanicno svoje, igrac slijedi mandat
    - budzet: pomak samo iz civilnih kasa, Vojska ista, obavezno zasticeno
-   - budzet: pomak se ne gomila kroz inerciju i ne smanjuje Vojsku u narednim ciklusima
+   - budzet: pomak se ne gomila iz ciklusa u ciklus i ne smanjuje Vojsku
    - potez: manjinska nacija ulaze iz kase Infrastruktura, izvjestaj i cilj to pokazuju
    - drzava sa vecinom, konfederacija, UN i drzava bez nacije nemaju cilj; rat prepolovi udio
    - udio u rodjenima poslije ulaganja ostaje zbir 100
@@ -1792,8 +1826,8 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/reclaimArmamentAndDisputes.test.js>`__
 
    - jacina cilja prati udio izgubljenih gradova i ima gornju granicu
-   - udio vojske raste, ali u miru ne prelazi 80% i obavezno drugih kasa ostaje pokriveno
-   - zelja u miru, profil i cilj snage prate gradove koje drzi protivnik
+   - cilj oslobodjenja dize vrijednost ponude ministra odbrane, a drzalac gradova postaje suparnik
+   - profil i cilj snage prate gradove koje drzi protivnik
    - maticna drzava ima cilj jacanja vojske dok ne vrati gradove
    - preklapanje gradova suprotstavlja ustanicke drzave tek poslije zajednickog rata
    - pad odnosa ima granicu, a zajednicki neprijatelj ne ukljucuje medjusobni rat
@@ -1916,7 +1950,7 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
    `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/secessionPreparation.test.js>`__
 
    - jacina pripreme: postepen rast, prag zelje i odnosa, igrac se ne dira
-   - budzet pripreme: umjeren faktor do 1.3 i rezerva do 20% granice
+   - budzet pripreme: ponuda odbrane vrijedi vise sto je priprema dalje, a cilj je snaga KF
    - spremnost: snaga i rezerva, a rok pripreme sprjecava vjecno odlaganje
    - raspored: priprema pojacava granicu sa KF i kljucne gradove, bez pripreme nista
    - nespremna republika se priprema i proglasava tek poslije roka pripreme
@@ -2576,6 +2610,19 @@ Servisi, API i kraj poteza nad pravom SQLite bazom.
    - REQ-SW-795: konfederacija ponavlja posredovanje 4 poteza poslije odbijene ponude
    - REQ-SW-796: predug rat se rjesava mirom i prijemom ustanika u konfederaciju
    - REQ-SW-796: ustanici koji gube rat ne dobijaju rjesenje, samo obican mirovni predlog
+
+.. test:: valueGovernment
+   :id: TEST-valueGovernment
+   :nivo: integration
+   :provjerava: REQ-SW-1521, REQ-SW-1522, REQ-SW-1523, REQ-SW-1524, REQ-SW-1525, REQ-SW-1526, REQ-SW-1527, REQ-SW-1528, REQ-SW-1529, REQ-SW-1530
+
+   `Izvor <https://github.com/bagi002/ARMISKOP/blob/main/backend/test/integration/valueGovernment.test.js>`__
+
+   - prvi budzet: odluka nosi odobreno, rezervu, obecanja i cilj odbrane, a procenti su 100
+   - losi odnosi dizu ponudu odbrane, a konfederacija je za susjeda jedna drzava
+   - odluka vazi za ostale ministre samo dok premijer vodi budzet; stara partija radi kao ranije
+   - pomoc iz budzeta se daje jednom, redom i tek kad je ima u kasi
+   - pamcenje: zatvoren ciklus se pamti po ministru, a novi ministar pocinje ispocetka
 
 .. test:: voluntaryConcession1155
    :id: TEST-voluntaryConcession1155

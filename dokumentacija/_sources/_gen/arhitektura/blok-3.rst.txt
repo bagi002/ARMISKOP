@@ -3,11 +3,11 @@ Blok dijagram · 3. dio od 12
 
 .. arh:: REQ-SW-410..423: Premijer, godisnji budzet, rat i mir iz vlade (paketi B i F)
    :id: ARH-BLOK-BDBEB250
-   :prikazuje: REQ-SW-410, REQ-SW-411, REQ-SW-412, REQ-SW-413, REQ-SW-414, REQ-SW-415, REQ-SW-416, REQ-SW-417, REQ-SW-418, REQ-SW-419, REQ-SW-420, REQ-SW-421, REQ-SW-422, REQ-SW-423, REQ-SW-566, REQ-SW-637, REQ-SW-560, REQ-SW-564, REQ-SW-917, REQ-SW-918, REQ-SW-549, REQ-SW-548, REQ-SW-1122
+   :prikazuje: REQ-SW-410, REQ-SW-411, REQ-SW-412, REQ-SW-413, REQ-SW-414, REQ-SW-415, REQ-SW-416, REQ-SW-417, REQ-SW-418, REQ-SW-419, REQ-SW-420, REQ-SW-421, REQ-SW-422, REQ-SW-423, REQ-SW-566, REQ-SW-637, REQ-SW-560, REQ-SW-564, REQ-SW-917, REQ-SW-918, REQ-SW-1526, REQ-SW-548, REQ-SW-1122
 
    ``block_diagram.puml``, od linije 1726.
 
-   .. image:: slike/blok-b9b2b38ec161.svg
+   .. image:: slike/blok-9cb98a3f15c0.svg
       :alt: Blok dijagram: dio od linije 1726
       :loading: lazy
 
@@ -23,21 +23,21 @@ Blok dijagram · 3. dio od 12
 
 .. arh:: Issue #431: pregovori o mirnom raspuštanju (REQ-SW-945..947)
    :id: ARH-BLOK-C36E44AB
-   :prikazuje: REQ-SW-945, REQ-SW-946, REQ-SW-947, REQ-SW-566, REQ-SW-637, REQ-SW-560, REQ-SW-564, REQ-SW-549, REQ-SW-548, REQ-SW-1122
+   :prikazuje: REQ-SW-945, REQ-SW-946, REQ-SW-947, REQ-SW-566, REQ-SW-637, REQ-SW-560, REQ-SW-564, REQ-SW-1526, REQ-SW-548, REQ-SW-1122
 
    ``block_diagram.puml``, od linije 1805.
 
-   .. image:: slike/blok-e21bc5e6f111.svg
+   .. image:: slike/blok-e0fd4c3f543a.svg
       :alt: Blok dijagram: dio od linije 1805
       :loading: lazy
 
 .. arh:: REQ-SW-443..453: Samostalnost drzave (radnje koje je ranije radio samo GM)
    :id: ARH-BLOK-FE6F12A7
-   :prikazuje: REQ-SW-443, REQ-SW-444, REQ-SW-445, REQ-SW-446, REQ-SW-447, REQ-SW-448, REQ-SW-449, REQ-SW-450, REQ-SW-451, REQ-SW-452, REQ-SW-453, REQ-SW-190, REQ-SW-191, REQ-SW-566, REQ-SW-637, REQ-SW-560, REQ-SW-564, REQ-SW-549, REQ-SW-548, REQ-SW-1122, REQ-SW-565, REQ-SW-597, REQ-SW-726
+   :prikazuje: REQ-SW-443, REQ-SW-444, REQ-SW-445, REQ-SW-446, REQ-SW-447, REQ-SW-448, REQ-SW-449, REQ-SW-450, REQ-SW-451, REQ-SW-452, REQ-SW-453, REQ-SW-190, REQ-SW-191, REQ-SW-566, REQ-SW-637, REQ-SW-560, REQ-SW-564, REQ-SW-1526, REQ-SW-548, REQ-SW-1122, REQ-SW-565, REQ-SW-597, REQ-SW-726
 
    ``block_diagram.puml``, od linije 1822.
 
-   .. image:: slike/blok-03fc02cff744.svg
+   .. image:: slike/blok-f70a7c8826e4.svg
       :alt: Blok dijagram: dio od linije 1822
       :loading: lazy
 
@@ -253,11 +253,11 @@ Blok dijagram · 3. dio od 12
 
 .. arh:: REQ-SW-472..476: AI drzava - kraj rata, priprema rata, kontranapad i kes faze
    :id: ARH-BLOK-E0AD0A9E
-   :prikazuje: REQ-SW-472, REQ-SW-473, REQ-SW-474, REQ-SW-475, REQ-SW-476, REQ-SW-549, REQ-SW-548, REQ-SW-1122, REQ-SW-562, REQ-SW-742, REQ-SW-791, REQ-SW-792, REQ-SW-793
+   :prikazuje: REQ-SW-472, REQ-SW-473, REQ-SW-474, REQ-SW-475, REQ-SW-476, REQ-SW-1526, REQ-SW-548, REQ-SW-1122, REQ-SW-562, REQ-SW-742, REQ-SW-791, REQ-SW-792, REQ-SW-793
 
    ``block_diagram.puml``, od linije 2035.
 
-   .. image:: slike/blok-ea580961e06e.svg
+   .. image:: slike/blok-010a21b1f624.svg
       :alt: Blok dijagram: dio od linije 2035
       :loading: lazy
 

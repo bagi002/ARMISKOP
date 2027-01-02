@@ -29,22 +29,25 @@ Softverski zahtjevi
    :id: REQ-SW-412
    :status: In Review
    :refines: REQ-048
+   :pominje: REQ-SW-1528
 
-   premier.budget pravi ciklus pri prvom radu, kada protekne zadati broj poteza od poslednjeg redovnog ciklusa (podrazumijevano 4) i, uz ukljucen rebalans, vanredno kada se promijene neprijatelji drzave (rat ili mir), glavni grad predje u tudje ruke, promijeni se broj UN mjera (embargo, finansijske sankcije, neutralnost) protiv drzave ili skup njenih obaveza (krediti, reparacije, danak), dodje novi premijer ili neka kasa sa ocekivanim prilivom ne pokriva obaveze sledeceg obracuna (najvise jednom u dva poteza). Kada GM ili vlasnik promijeni procente kasa dok je opcija ukljucena, ili pritisne "Pregazi do sledeceg ciklusa", budzet je zakljucan do sledeceg redovnog ciklusa: vanredni ciklusi tada samo prave predlog bez primjene. Ciklus se cuva sa okidacem, predlozima, odlukom i potpisom stanja.
+   premier.budget pravi ciklus pri prvom radu, kada protekne zadati broj poteza od poslednjeg redovnog ciklusa (podrazumijevano 4) i, uz ukljucen rebalans, vanredno kada se promijene neprijatelji drzave (rat ili mir), glavni grad predje u tudje ruke, promijeni se broj UN mjera (embargo, finansijske sankcije, neutralnost) protiv drzave ili skup njenih obaveza (krediti, reparacije, danak), dodje novi premijer ili neka kasa sa ocekivanim prilivom ne pokriva obaveze sledeceg obracuna (najvise jednom u dva poteza), ili se opasnost od susjeda naglo promijeni (REQ-SW-1528). Kada GM ili vlasnik promijeni procente kasa dok je opcija ukljucena, ili pritisne "Pregazi do sledeceg ciklusa", budzet je zakljucan do sledeceg redovnog ciklusa: vanredni ciklusi tada samo prave predlog bez primjene. Ciklus se cuva sa okidacem, predlozima, odlukom i potpisom stanja.
 
 .. sreq:: Predlozi budzeta ministara
    :id: REQ-SW-413
    :status: In Review
    :refines: REQ-048
+   :pominje: REQ-SW-1521, REQ-SW-703, REQ-SW-883, REQ-SW-707
 
-   Za svaku kasu predlog ima obavezno (obaveze sledeceg obracuna puta duzina ciklusa, umanjeno za stanje kase), zeljeno i tri najvaznije stavke obrazlozenja. Zeljeno: Vojska = popuna + rast iz zahtjeva vojski; Industrija, Infrastruktura, Obrazovanje = sta bi planer mandata potrosio sa kasom jednakom gornjoj granici i bez rezerve, kada je opcija ministra ukljucena, inace sadasnji priliv kase za ciklus; Spoljne obaveze = 0 (do ministra spoljnih poslova). Zeljeno je bar obaveze sledeceg obracuna puta duzina ciklusa (priliv ne trosi rezervu kase) i najvise 3x vece od veceg od obaveznog i sadasnjeg priliva kase za ciklus. Prognoza priliva je postojeca prognoza sledeceg obracuna puta duzina ciklusa.
+   Premijer za svaki budzet polazi od iste finansijske osnove (backend/src/services/premier/budgetBaseService.js): stanje kasa, prognoza priliva puta duzina ciklusa i obaveze sledeceg obracuna puta duzina ciklusa. Zahtjev redovnog ministra je ponuda (REQ-SW-1521): koliko vrijedi svaki sledeci dio novca, a ne jedan iznos. U pregledu se za svaku kasu vidi obavezno, trazeno, odobreno, koliko vrijedi posljednji odobreni EUR, sta je kupljeno i sta je odbijeno. Vlada u egzilu i ustanicka vlada u ratu iz ustanka imaju svoja pravila: sve osim obaveza ide u Vojsku, a vlada u egzilu dio daje Infrastrukturi za rast nacije (REQ-SW-703, REQ-SW-883, REQ-SW-707); ide kroz isti racun sa ponudama koje uvijek vrijede vise od rezerve (backend/src/services/premier/specialBudgetService.js).
 
 .. sreq:: Odluka premijera o budzetu
    :id: REQ-SW-414
    :status: In Review
    :refines: REQ-048
+   :pominje: REQ-SW-1526
 
-   Premijer prvo pokriva obavezno svake kase (procenat prognoze ciklusa, zaokruzen navise; preko 100 se skalira). Ostatak dijeli srazmjerno zeljeno x tezina profila, a bez ijedne zelje srazmjerno sadasnjim procentima. Rezultat su cijeli procenti sa zbirom 100 (najveci ostatak) uz postojeci minimum kasa. Primjena upisuje procente odmah, kao rucna izmjena; ministar odbrane tada radi rebalans raspodjele vojske u istom potezu. Izvjestaj sadrzi okidac, predloge, stare i nove procente i obrazlozenje.
+   Premijer redovne vlade bira po vrijednosti ponuda (REQ-SW-1526): prvo obaveze svih kasa, zatim prvi univerzitet i kase ministara bez mandata, a svaki sledeci dio novca ide ponudi koja po EUR vrijedi najvise, dok novac u rezervi ne vrijedi vise. Rezultat su cijeli procenti sa zbirom 100 (najveci ostatak) uz postojeci minimum kasa i prenosi iz rezerve kasama kojima priliv nije dovoljan. Primjena upisuje procente i prenose odmah, kao rucna izmjena; ministar odbrane tada radi rebalans raspodjele vojske u istom potezu. Izvjestaj sadrzi okidac, izvjestaje ministara, prihvacene i odbijene ponude, rezervu, stare i nove procente i obrazlozenje.
 
 .. sreq:: Imenovanje ministara
    :id: REQ-SW-415
@@ -96,23 +99,24 @@ Softverski zahtjevi
    :id: REQ-SW-547
    :status: In Review
    :refines: REQ-048
+   :pominje: REQ-SW-1524
 
-   Drugo jacanje AI igre: (1) premijer bez prednosti na terenu i dalje prihvata stagnaciju, ali ako weHold > theyHold odbija slab prekid vatre (cekaju bolji uslovi); (2) foreign.peaceTerms odbija sablon ceasefire dok drzimo prednost; (3) general u ratu rebalansira avijaciju sa sektora sa visak-pokrica ka deficitarnim; (4) predlog vojne kase u ratu trazi +35% zelje (cap i dalje vazi).
+   Drugo jacanje AI igre: (1) premijer bez prednosti na terenu i dalje prihvata stagnaciju, ali ako weHold > theyHold odbija slab prekid vatre (cekaju bolji uslovi); (2) foreign.peaceTerms odbija sablon ceasefire dok drzimo prednost; (3) general u ratu rebalansira avijaciju sa sektora sa visak-pokrica ka deficitarnim; (4) u ratu je vjerovatnoca napada neprijatelja sigurna, pa ponuda odbrane (REQ-SW-1524) vrijedi koliko i izbjegnuti poraz.
 
 .. sreq:: Dubinska AI igra (mir, budzet, front, drugi rat)
    :id: REQ-SW-548
    :status: In Review
    :refines: REQ-048
 
-   Treci paket jacanja AI: (1) pobjednik/stalemate-prednost trazi reparacije (reparationsPayer=receiver), gubitnik ih placa; (2) iscrpljenost iza nudi keep\_occupied bez reparacija da se AI-AI pat zavrsi; prednost mora biti stvarna (hasMeaningfulLead) da se odbije CF; (3) u ratu militaryDesire invests=true i odbrambeni sektori traze rast budzeta; zaglavljeni visak industrije moze ici Vojsci; (4) napetost -30 po aktivnom ratu i snaga trenutnih neprijatelja u coalitionRatio; (5) general: odbrana prije napada, odlaze neostvariv napad, committed snaga na frontu, napad samo blizu sektora, beznadezne bitke se ne hrane.
+   Treci paket jacanja AI: (1) pobjednik/stalemate-prednost trazi reparacije (reparationsPayer=receiver), gubitnik ih placa; (2) iscrpljenost iza nudi keep\_occupied bez reparacija da se AI-AI pat zavrsi; prednost mora biti stvarna (hasMeaningfulLead) da se odbije CF; (3) u ratu odbrambeni sektori traze rast budzeta; bez premijerovog budzeta zaglavljeni visak industrije moze ici Vojsci; (4) napetost -30 po aktivnom ratu i snaga trenutnih neprijatelja u coalitionRatio; (5) general: odbrana prije napada, odlaze neostvariv napad, committed snaga na frontu, napad samo blizu sektora, beznadezne bitke se ne hrane.
 
 .. sreq:: Premijer ne hrani kase koje ne trose
    :id: REQ-SW-549
    :status: In Review
    :refines: REQ-048
-   :pominje: REQ-SW-507
+   :pominje: REQ-SW-1526, REQ-SW-1529
 
-   Neutroseni budzet: (1) priliv preko svih zelja ide samo ulagacima viska; ako niko nema invests, fallback na civilna ministarstva (industrija, infrastruktura, obrazovanje) — nikad Vojska ni Spoljni (dopuna REQ-SW-507); (2) u ratu Vojska ima invests samo dok surplus kase nije vec >2x zelje; (3) obrazovanje u fazi viska ulaze djelimicni XP kad pun nivo ne stane u 25% kase; (4) zaglavljeni visak industrije u miru ide obrazovanju i infrastrukturi, u ratu i Vojsci.
+   Kase ne skupljaju novac koji ne trose: (1) premijer dijeli novac po vrijednosti ponuda (REQ-SW-1526), pa kasa bez dobre ponude ne dobija priliv, a visak vraca u rezervu; (2) ostatak koji nijedna ponuda ne vrijedi je rezerva, sluzi za kredite, pomoc, ciljeve i dugove (REQ-SW-1529); (3) obrazovanje u fazi viska ulaze djelimicni XP kad pun nivo ne stane u 25% kase; (4) u drzavi bez premijerovog budzeta visak industrije u miru ide obrazovanju i infrastrukturi, u ratu i Vojsci.
 
 .. sreq:: Uklonjeno forsiranje imena Niki za lidera vlade
    :id: REQ-SW-557
@@ -206,3 +210,62 @@ Softverski zahtjevi
    :pominje: REQ-SW-512, REQ-SW-725, REQ-SW-777, REQ-SW-1385
 
    Issue #975, odluka vlasnika iz #869. Dopuna REQ-SW-512, REQ-SW-725, REQ-SW-777 i REQ-SW-1385. Vlada konfederacije može imenovati inženjera koji ima funkciju u vladi neke njene članice: na prazan resor, za premijera i kroz rekonstrukciju. Inženjer napušta funkciju u republici, prelazi da radi u konfederaciji, a njegovo mjesto u republici ostaje prazno. Izbor kandidata prije imenovanja navodi koju funkciju i u kojoj državi inženjer napušta. Republika ne može uzeti ministra konfederacije ni druge republike. Razmak između rekonstrukcija i pravilo o ministru koji postaje premijer važe kao ranije. AI premijer i ministar unutrašnjih poslova i dalje biraju samo slobodne inženjere.
+
+.. sreq:: Ponuda ministra: koliko vrijedi svaki sledeci EUR
+   :id: REQ-SW-1521
+   :status: In Review
+   :refines: REQ-048
+
+   Issue #1163. Svaki ministar umjesto jednog iznosa daje ponudu (shared/government/offers/offerCurve.js): niz projekata sa cijenom, vrijednoscu u EUR sadasnje vrijednosti i kratkim opisom, poredanih od najisplativijeg. Zajednicke mjere su na jednom mjestu (valueRates.js): strpljenje 1.5% po potezu (rizik poraza se dodaje), cijena skoka kase, sigurnost racuna rodjenih, cijena vojnog poena, vrijednost cilja snage i cijena poraza. Broj tu nije granica ni propisan procenat, nego cijena kojom se porede razlicite stvari. Racunaju ih isti ciste funkcije za pregled i za potez.
+
+.. sreq:: Izvjestaj o susjedima i vjerovatnoca rata
+   :id: REQ-SW-1522
+   :status: In Review
+   :refines: REQ-048
+   :pominje: REQ-SW-418, REQ-SW-1520
+
+   Issue #1163. Prije budzeta ministar spoljnih poslova za svaku susjednu silu i svakog neprijatelja u ratu (neighborReportService.js) daje odnos, snagu kakva ce vjerovatno biti sledeceg ciklusa (danasnja plus jacanje iz protekle godine), budzet i napetost koju ta sila ima prema nama po pravilu kojim ona sama odlucuje o ratu (REQ-SW-418), bez dijela koji zavisi od nase snage. Iz toga se za svaku mogucu nasu snagu racuna vjerovatnoca napada i poraza (neighborThreat.js); u napad jednog mogu se ukljuciti i drugi susjedi prema svom odnosu sa nama. Konfederacija je jedna sila sa clanicama (REQ-SW-1520), a saveznici i savezna vojska se broje kao nasa pomoc. Clanice koje zele nezavisnost i nasa priprema za nezavisnost su unutrasnji suparnici: ulaze u cilj snage, ne u rizik napada.
+
+.. sreq:: Ponude ministara industrije, infrastrukture i obrazovanja
+   :id: REQ-SW-1523
+   :status: In Review
+   :refines: REQ-048
+   :pominje: REQ-SW-1121
+
+   Issue #1163. Industrija: dodatni prihod grada od viseg nivoa ili nove fabrike sa stvarnim brojem radnika, minus trajno cuvanje XP-a; projekat koji ne zaradi cuvanje se ne nudi i ne izvrsava. Dok je trziste rada zategnuto nove fabrike se ne nude, jer ih ministar ni ne otvara (REQ-SW-1121). Projekti jednog grada se broje redom, od stanja u kojem sve fabrike slabe jer ih niko ne cuva, pa cuvanje vrijedi onoliko koliko bi grad zaista izgubio. Infrastruktura: novi stanovnici puta prihod koji donosi jos jedan stanovnik (posao samo ako ga ima), uz dijeljenje rodjenih sa cijelim svijetom i sa sopstvenim gradovima drzave; nema najviseg nivoa. Obrazovanje: novi inzenjeri puta prihod koji donose na najboljim slobodnim mjestima u fabrikama, minus odrzavanje univerziteta. Opasnost od rata povecava diskont, pa ulaganja koja se vracaju tek za mnogo godina vrijede manje. Okupirani gradovi se ne racunaju. Ministar bez ukljucenog mandata ne daje ponudu i zadrzava sadasnji priliv kase.
+
+.. sreq:: Ponuda ministra odbrane i cilj snage vojske
+   :id: REQ-SW-1524
+   :status: In Review
+   :refines: REQ-048
+   :pominje: REQ-SW-1522, REQ-SW-499, REQ-SW-886
+
+   Issue #1163. Vrijednost vojske je koliko smanjuje ocekivani gubitak od rata (REQ-SW-1522), plus vrijednost cilja prema suparniku: drzava sa losim odnosom sa jakim susjedom zeli da ga stigne, a ona kojoj je to po prihodu lako i da ga pretekne; snaga saveznika se broji, pa drzava sa saveznicima ulaze manje. Cilj vrijedi i kad usporava razvoj, ali uz dobre odnose nema vrijednost. Vrijednost se umanjuje za trajno odrzavanje kupljene snage; cijena poena je iz stvarnog odrzavanja sopstvene vojske. Clanica kojoj KF ne dozvoljava vojsku nema ponudu. Nema najmanjeg ni najveceg udjela vojske. Odobreni iznos odredjuje snagu koju generali grade (defenseTarget): sastav prati susjede, a bez novca za rast nema novih jedinica osim osnovne odbrane. Bez premijerove odluke vazi dosadasnja trka u naoruzanju (REQ-SW-499, REQ-SW-886).
+
+.. sreq:: Ponuda ministra spoljnih poslova i odobrena pomoc
+   :id: REQ-SW-1525
+   :status: In Review
+   :refines: REQ-048
+
+   Issue #1163. Pomoc susjedu vrijedi koliko bolji odnos smanjuje ocekivani gubitak od rata (i time sto pakt o nenapadanju postaje dostizan), a racuna se za cetvrtinu, polovinu i pun iznos koji popravlja odnos. Novac ide onome sa kim najvise smanjuje opasnost. Uz to ulaze spoljni nacionalni ciljevi (podrska vladi u egzilu). Odobrenu pomoc ministar isplacuje jednom po budzetu, cim kasa pokrije obaveze sledeceg poteza i cijeli iznos; drzavi sa kojom smo u ratu se ne daje. Bez premijerove odluke vaze dosadasnji grantovi iz viska.
+
+.. sreq:: Izbor premijera po vrijednosti, rezerva i prenosi
+   :id: REQ-SW-1526
+   :status: In Review
+   :refines: REQ-048
+
+   Issue #1163. Premijer (valueBudgetPlan.js, budgetValueAllocator.js) raspolaze prilivom ciklusa i stanjem svih kasa minus obaveze svih kasa. Svaki sledeci dio novca ide ponudi koja po EUR vrijedi najvise, dok ne ponestane novca ili dok novac u rezervi ne vrijedi vise. Jos jedan EUR rezerve vrijedi 2 x exp(-rezerva / pola obaveza ciklusa), pa je prvi dio rezerve vrijedan, a gomilanje novca nije. Strateski profil pomjera vrijednost ponuda, ali ih ne gasi i ne propisuje udio. Kasa koja naglo raste placa cijenu skoka. Nijedna kasa nema propisan najmanji ni najveci udio. Rezerva stoji u kasi Spoljne obaveze, UN i krediti; iz nje se odmah prenosi kasama kojima priliv nije dovoljan, a novac koji ministar ne moze korisno potrositi vraca se u nju. Novac koji je vec kod vojski se ne prenosi. Kad budzet vodi premijer, ministri ne premjestaju novac izmedju kasa sami. Odluka (odobreni iznosi, rezerva, prenosi, pomoc, cilj snage, obecanja) cuva se uz ciklus i koriste je ostali ministri i generali (budgetDecisionRepository.js). Postojece partije prelaze na novo sa prvim sledecim budzetom.
+
+.. sreq:: Pamcenje obecanog i ostvarenog po ministru
+   :id: REQ-SW-1527
+   :status: In Review
+   :refines: REQ-048
+
+   Issue #1163. Uz svaki budzet se cuva obecanje svakog ministra (prihod industrije, diplomci, tezina gradova za rodjene, vojni poeni) i stanje od kog se mjeri. Sledeci budzet poredi obecano i ostvareno i upisuje ih u simulation\_offer\_outcomes po ministru i kasi (posljednjih 8). Povjerenje je prosjek ostvarenja sa blagim povratkom ka 1, pomjera vrijednost sledece ponude i vidi se u obrazlozenju; novi ministar pocinje od 1.
+
+.. sreq:: Vanredni budzet zbog opasnosti
+   :id: REQ-SW-1528
+   :status: In Review
+   :refines: REQ-048
+
+   Issue #1163. Uz ukljucen rebalans premijer pravi vanredni budzet i kada se vjerovatnoca poraza od neprijateljskih susjeda od proslog budzeta pomjeri za bar 0.15: odnosi su se naglo pogorsali, neprijateljski susjed se naglo naoruzava, ili je opasnost naglo opala. Uzrok se razdvaja tako sto se promjena racuna i sa nepromijenjenim vojskama. Najvise jednom u dva poteza.

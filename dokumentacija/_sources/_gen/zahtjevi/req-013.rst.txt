@@ -371,9 +371,9 @@ Softverski zahtjevi
    :id: REQ-SW-499
    :status: In Review
    :refines: REQ-013
-   :pominje: REQ-SW-395, REQ-SW-463
+   :pominje: REQ-SW-395, REQ-SW-463, REQ-SW-1524
 
-   (1) Popuna iz Rezerve (REQ-SW-395) primjenjuje prag po kategoriji naoruzanja: jedinica se popunjava kada je bilo koja kategorija ispod praga formacijske tablice, a Rezerva ima tu kategoriju (ukupna popunjenost u komadima je skrivala prazno tesko naoruzanje iza punih pusaka). Popunjavaju se i jedinice rezervnog sastava koje nisu u bici ni u fazi, poslije jedinica aktivnog sastava. (2) Neisporucena kolicina vojske broji serije ugovora, ponude van tendera i otvoren tender jednom po njegovoj kolicini; ponude firmi na tender se ne broje (ranije je deset ponuda na tender od 500 komada davalo 5000 komada "u ugovorima" i zaustavljalo kupovinu). (3) Mirnodopska snaga (REQ-SW-463) uzima veci od dva pariteta: prosjek stranih drzava po celiji i polovinu prosjecne snage stranih susjeda. Susjed clanica konfederacije racuna se kao konfederacija, jer ona drzi vojsku; svijet generala nosi mapu clanica u konfederaciju (confederationOf).
+   (1) Popuna iz Rezerve (REQ-SW-395) primjenjuje prag po kategoriji naoruzanja: jedinica se popunjava kada je bilo koja kategorija ispod praga formacijske tablice, a Rezerva ima tu kategoriju (ukupna popunjenost u komadima je skrivala prazno tesko naoruzanje iza punih pusaka). Popunjavaju se i jedinice rezervnog sastava koje nisu u bici ni u fazi, poslije jedinica aktivnog sastava. (2) Neisporucena kolicina vojske broji serije ugovora, ponude van tendera i otvoren tender jednom po njegovoj kolicini; ponude firmi na tender se ne broje (ranije je deset ponuda na tender od 500 komada davalo 5000 komada "u ugovorima" i zaustavljalo kupovinu). (3) Mirnodopska snaga (REQ-SW-463) uzima veci od dva pariteta: prosjek stranih drzava po celiji i polovinu prosjecne snage stranih susjeda. Susjed clanica konfederacije racuna se kao konfederacija, jer ona drzi vojsku; svijet generala nosi mapu clanica u konfederaciju (confederationOf). Kada je premijer budzetom odredio snagu vojske, ovaj paritet se ne koristi (REQ-SW-1524).
 
 .. sreq:: Premjestanje jedinica rezervnog sastava u svoj grad
    :id: REQ-SW-501

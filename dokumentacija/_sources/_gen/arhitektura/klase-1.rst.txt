@@ -1,4 +1,4 @@
-Dijagram klasa · 1. dio od 11
+Dijagram klasa · 1. dio od 10
 =============================
 
 .. arh:: Osnova sistema
