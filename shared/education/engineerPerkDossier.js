@@ -1,12 +1,16 @@
 // Dosije: koji perk radi, koji miruje i zašto, i kada inženjer bira sljedeći (REQ-SW-1658).
-import { PERK_CHOICE_LEVELS, PERK_PLACE_LABELS, findEngineerPerk } from './engineerPerkCatalog.js';
+import { PERK_CHOICE_LEVELS, PERK_PLACES, PERK_PLACE_LABELS, findEngineerPerk } from './engineerPerkCatalog.js';
 import { resolveDuePerkChoices } from './engineerPerkChoicePolicy.js';
 
-// Vrsta mjesta po statusu inženjera; centri i kompanije dopunjuju ovaj spisak (#1180, #1181).
-const PLACE_BY_STATUS = Object.freeze({ employed: 'factory' });
 const AWAY_REASONS = Object.freeze({
   government: 'miruje dok je u vladi', diplomat: 'miruje dok je u ambasadi', unemployed: 'miruje dok je bez posla'
 });
+
+// Vrsta mjesta na kojem inženjer sada radi; u vladi, ambasadi i bez posla je nema.
+function resolvePerkPlace(engineer, status) {
+  if (Object.hasOwn(AWAY_REASONS, status)) return null;
+  return engineer.workplaceType ?? PERK_PLACES.factory;
+}
 
 function describePerkEntry(perk, choice, place, status) {
   const active = perk.place === place;
@@ -34,7 +38,7 @@ function describeNextChoice(engineer, place, turnNumber) {
 }
 
 function describeEngineerPerks(engineer, status, turnNumber) {
-  const place = PLACE_BY_STATUS[status] ?? null;
+  const place = resolvePerkPlace(engineer, status);
   const entries = [{ key: engineer.skill, turn: engineer.graduatedTurn }, ...(engineer.workPerks ?? [])];
   return {
     entries: entries.flatMap((choice) => {

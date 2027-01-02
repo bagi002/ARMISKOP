@@ -8,7 +8,7 @@ import {
   resolveFactoryPerkBenefits,
   resolveRemainingCareerTurns
 } from '../../../../shared/education/index.js';
-import { compareEngineerPriority } from '../../../../shared/education/engineerJobBoard.js';
+import { compareEngineerPriority } from '../../../../shared/education/workplace/workplaceModel.js';
 
 function groupByFactory(engineers) {
   const rosters = new Map();

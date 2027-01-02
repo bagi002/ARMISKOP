@@ -1,8 +1,12 @@
 // Katalog perkova koje inženjer zarađuje radom i sam bira (REQ-SW-1650). Vladin perk (REQ-SW-309) je zaseban.
 import { ENGINEER_SKILLS } from './engineerSkillPolicy.js';
+import { FACTORY_TYPE } from './workplace/workplaceModel.js';
 
-const PERK_PLACES = Object.freeze({ factory: 'factory', center: 'center', company: 'company' });
-const PERK_PLACE_LABELS = Object.freeze({ factory: 'fabrici', center: 'naučnom centru', company: 'razvojnoj kompaniji' });
+// Vrijednosti su vrste radnog mjesta iz workplaceModel.js (#1179); centar uvodi #1180, a kompaniju #1181.
+const PERK_PLACES = Object.freeze({ factory: FACTORY_TYPE, center: 'science', company: 'development' });
+const PERK_PLACE_LABELS = Object.freeze({
+  [PERK_PLACES.factory]: 'fabrici', [PERK_PLACES.center]: 'naučnom centru', [PERK_PLACES.company]: 'razvojnoj kompaniji'
+});
 const PERK_CHOICE_LEVELS = Object.freeze([5, 8]);
 
 // Perk sa diplome je vještina inženjera: isti ključ i iste formule kao do sada.

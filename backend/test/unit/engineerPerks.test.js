@@ -9,7 +9,7 @@ const withPerk = (id, level, key) => engineer(id, level, { workPerks: [{ key, le
 test('REQ-SW-1650: katalog ima četiri vještine sa diplome i šest perkova po parovima', () => {
   assert.equal(education.ENGINEER_PERKS.length, 10);
   assert.deepEqual(education.DIPLOMA_PERKS.map((perk) => perk.key), education.ENGINEER_SKILL_KEYS);
-  for (const place of Object.keys(education.PERK_PLACES)) assert.equal(education.choicePerksForPlace(place).length, 2);
+  for (const place of Object.values(education.PERK_PLACES)) assert.equal(education.choicePerksForPlace(place).length, 2);
   assert.deepEqual(education.PERK_CHOICE_LEVELS, [5, 8]);
 });
 
@@ -82,5 +82,7 @@ test('REQ-SW-1658: dosije kaže šta radi, šta miruje i kada se bira', () => {
   assert.ok(away.entries.every((entry) => !entry.active && entry.reason === 'miruje dok je u vladi'));
   assert.equal(away.nextChoice, 'Novi perk bira kada se vrati na posao.');
   assert.equal(education.describeEngineerPerks({ ...subject, perkReadyTurn: 15 }, 'employed', 10).nextChoice, 'Novi perk bira u potezu 15.');
+  const elsewhere = education.describeEngineerPerks({ ...subject, workplaceType: 'science' }, 'employed', 10);
+  assert.ok(elsewhere.entries.every((entry) => !entry.active && entry.reason === 'radi samo u fabrici'));
   assert.equal(education.describeEngineerPerks(engineer(2, 3), 'unemployed', 10).nextChoice, 'Sljedeći perk bira na nivou 5.');
 });
