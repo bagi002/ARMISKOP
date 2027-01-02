@@ -115,8 +115,8 @@ test('kad je stavka samo jedna, spiska nema', async (t) => {
   for (const tab of ['economy', 'science']) {
     const view = await open(t, `?tab=${tab}`, ONE);
     const panel = view.container.querySelector('.ks-city-tab-panel');
-    assert.equal(panel.querySelector('table'), null, tab);
-    assert.equal(panel.querySelector('input[type="search"]'), null, tab);
+    assert.ok(!panel.querySelector('table'), tab);
+    assert.ok(!panel.querySelector('input[type="search"]'), tab);
     assert.ok(panel.querySelector('.asset-detail'), tab);
   }
   const view = await open(t, '?tab=economy', ONE);
@@ -130,7 +130,7 @@ test('grad bez fabrika i univerziteta nudi gradnju bez praznog spiska', async (t
   const empty = record({ factories: [] });
   for (const [tab, field] of [['economy', 'Ime nove fabrike'], ['science', 'Ime novog univerziteta']]) {
     const view = await open(t, `?tab=${tab}`, empty);
-    assert.equal(view.container.querySelector('table'), null);
+    assert.ok(!view.container.querySelector('table'));
     assert.ok(view.container.querySelector(`[aria-label="${field}"]`), field);
   }
 });
