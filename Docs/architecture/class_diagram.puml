@@ -17535,4 +17535,13 @@ DevelopmentWorkplace1637 ..> DevelopmentPolicy1631
 DevelopmentActions1635 ..> DevelopmentRepository1633
 DevelopmentActions1635 ..> DevelopmentPolicy1631
 DevelopmentMinister1639 ..> DevelopmentPolicy1631
+' REQ-SW-1659..1662: perkovi u centrima i kompanijama (#1182)
+EngineerPerkTurn1656 --> EngineerPerkEffects1652 : groupByUniversity za Mentora
+class EngineerPerkPlaces1660 <<integration>> {
+  loadScienceContext : resolveResearcherPoints
+  resolveDevelopmentCompanyIncome : resolveCompanyRevenue
+  graduateEngineers : resolveMentoredStartXp
+  engineerJobBoard : resolvePerkPull, resolvePerkSignature
+}
+EngineerPerkPlaces1660 ..> EngineerPerkEffects1652
 @enduml

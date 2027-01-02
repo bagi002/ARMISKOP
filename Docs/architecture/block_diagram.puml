@@ -5389,4 +5389,13 @@ Dev1635 --> DevDb1633
 Market1637 --> DevDb1633
 Turn1634 --> DevDb1633
 Minister1639 --> Dev1635
+' REQ-SW-1660..1662: perkovi u centrima i kompanijama (#1182)
+component "Istraživanje centra\n(scienceContext, scienceTurnService)" as PerkScience1660
+component "Prihod razvojnih kompanija\n(developmentCompanyPolicy)" as PerkCompany1660
+component "Diplomci\n(turnUniversities: Mentor)" as PerkGraduates1661
+component "Tržište inženjera\n(engineerJobBoard, *Workplace)" as PerkJobs1662
+PerkScience1660 --> Perks1650 : Istraživač
+PerkCompany1660 --> Perks1650 : Konstruktor, Vođa tima
+PerkGraduates1661 --> Perks1650 : Mentor
+PerkJobs1662 --> Perks1650 : perkovi u procjeni mjesta
 @enduml

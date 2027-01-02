@@ -22068,7 +22068,7 @@
   refines: REQ-052
   description: >
     Istraživač daje 25 % više poena istraživanja. Uz bar jednog mentora u centru diplomci tog univerziteta kreću sa 10 % više
-    iskustva, a više mentora ne sabira učinak. Pravila su čiste funkcije; sa naučnim centrima se povezuju u nastavku #1182.
+    iskustva, a više mentora ne sabira učinak. Pravila su čiste funkcije (povezivanje: REQ-SW-1660, 1661).
 
 - id: REQ-SW-1655
   name: Pravila za Konstruktora i Vođu tima
@@ -22076,7 +22076,7 @@
   refines: REQ-052
   description: >
     Konstruktor donosi 10 % više prihoda. Vođa tima daje 5 % više prihoda sebi i još dvoje kolega sa najvećim prihodom koje
-    drugi vođa ne pokriva. Pravila su čiste funkcije; sa razvojnim kompanijama se povezuju u nastavku #1182.
+    drugi vođa ne pokriva. Pravila su čiste funkcije (povezivanje: REQ-SW-1660).
 
 - id: REQ-SW-1656
   name: Čuvanje izabranih perkova
@@ -22457,3 +22457,37 @@
     Issue #1181. Ponuda i plan ministra otvaraju i dižu samo onoliko mjesta koliko inženjera čeka posao (bez mjesta ili
     preko limita fabrike), i kad nema slobodnih radnika. Viši nivo fabrike računa i inženjera na novom mjestu. Mandat ima
     cilj „Razvojne kompanije“, koji čuva i nivo kompanija u kojima neko radi.
+
+- id: REQ-SW-1659
+  name: Izbor perka u naučnom centru i razvojnoj kompaniji
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1182. Inženjer na nivou 5 i 8 u centru bira Istraživača ili Mentora, a u razvojnoj kompaniji Konstruktora ili
+    Vođu tima, po istim pravilima kao u fabrici. Korist Mentora računa očekivane diplomce, a korist Konstruktora i Vođe tima
+    stvarni prihod kolega.
+
+- id: REQ-SW-1660
+  name: Istraživač, Konstruktor i Vođa tima u obračunu
+  status: In Review
+  refines: REQ-052
+  description: >
+    Poeni istraživača ulaze u istraživanje centra sa 25 % više. Prihod razvojne kompanije računa Konstruktora i Vođu tima na
+    jednom mjestu, pa obračun poteza, procjena sljedećeg poteza i ekrani daju isti iznos.
+
+- id: REQ-SW-1661
+  name: Mentor i diplomci
+  status: In Review
+  refines: REQ-052
+  description: >
+    Diplomci univerziteta u čijem naučnom centru radi mentor kreću sa 10 % više iskustva, a nivo se izvodi iz tog iskustva.
+    Dejstvo se ne sabira. Diplomac nivoa 1 nema početnog iskustva, pa ne dobija ništa.
+
+- id: REQ-SW-1662
+  name: Izbor posla gleda perkove
+  status: In Review
+  refines: REQ-052
+  description: >
+    Pri procjeni mjesta inženjer računa ono što mu tu perk donosi: Majstor pogona u fabrici, Istraživač u centru, Konstruktor
+    i Vođa tima u kompaniji povećavaju zaradu. Poslovođa i Mentor ne mijenjaju zaradu tog poteza, ali mjesto gdje rade vrijedi
+    više (fabrika 10 %, centar 25 %).

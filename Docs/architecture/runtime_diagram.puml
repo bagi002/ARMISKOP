@@ -9444,4 +9444,16 @@ Turn1634 -> Db1633 : pad XP-a kompanija
 Turn1634 -> Db1633 : početak prelaza (samo prvi put)
 Turn1634 -> Market1637 : mjesta: fabrike (1 + nivo) i kompanije (5 x nivo)
 Market1637 -> Db1633 : novo zaposlenje inženjera
+== REQ-SW-1660: perkovi centra i kompanije u potezu ==
+participant "Potez" as Turn1660
+participant "scienceTurnService" as Science1660
+participant "developmentCompanyPolicy" as Company1660
+participant "turnUniversities" as Uni1660
+participant "engineerJobBoard" as Board1660
+participant "turnEngineerPerks" as Perk1660
+Turn1660 -> Company1660 : prihod kompanija (Konstruktor, Vođa tima)
+Turn1660 -> Science1660 : poeni istraživača (Istraživač +25 %)
+Turn1660 -> Uni1660 : diplomci (Mentor +10 % iskustva)
+Turn1660 -> Board1660 : posao po procjeni sa perkovima
+Turn1660 -> Perk1660 : izbor za fabriku, centar i kompaniju
 @enduml

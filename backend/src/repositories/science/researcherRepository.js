@@ -3,13 +3,13 @@ import { all } from '../../config/database.js';
 // Uski upiti o inženjerima za centre (REQ-SW-1616): bez karijera i ostalih kolona, jer se čitaju mnogo puta u potezu.
 async function listCenterEngineers(simulationId) {
   const rows = await all(
-    `SELECT id, first_name, last_name, level, profession, workplace_id FROM simulation_engineers
+    `SELECT id, first_name, last_name, level, profession, workplace_id, work_perks FROM simulation_engineers
      WHERE simulation_id = ? AND workplace_type = 'science' ORDER BY level DESC, id;`,
     [simulationId]
   );
   return rows.map((row) => ({
     id: Number(row.id), firstName: row.first_name, lastName: row.last_name, level: Number(row.level),
-    profession: row.profession ?? null, workplaceType: 'science', workplaceId: Number(row.workplace_id)
+    profession: row.profession ?? null, workplaceType: 'science', workplaceId: Number(row.workplace_id), workPerks: JSON.parse(row.work_perks ?? '[]')
   }));
 }
 

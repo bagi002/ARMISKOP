@@ -1,6 +1,7 @@
 import { resolvePointValue } from '../../science/branchValuePolicy.js';
 import { resolveResearchPoints } from '../../science/scienceCenterPolicy.js';
 import { resolveProfessionFactor } from '../engineerTraits.js';
+import { resolveResearcherPoints } from '../engineerPerkEffects.js';
 import { createPlace } from './workplaceModel.js';
 
 // Naučni centar kao radno mjesto (REQ-SW-1621): 3 mjesta po nivou, struka je grana koju istražuje, a zarada je
@@ -9,7 +10,7 @@ const SCIENCE_TYPE = 'science';
 
 function estimateScienceEarnings({ place, engineer }) {
   const research = resolveResearchPoints(engineer.level, resolveProfessionFactor(place.profession, engineer.profession));
-  return research * resolvePointValue(place.data);
+  return resolveResearcherPoints(engineer, research) * resolvePointValue(place.data);
 }
 
 const scienceWorkplaceType = Object.freeze({ type: SCIENCE_TYPE, preference: 'science', estimateEarnings: estimateScienceEarnings });

@@ -1541,8 +1541,10 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
 Inženjer perk bira sam, a igrač ga samo vidi u dosijeu. Sa diplome ima perk svoje vještine, a na nivou 5 i 8 bira perk
 mjesta na kojem radi. U fabrici su to **Majstor pogona** (njegova vještina vrijedi 25 % više) i **Poslovođa** (ostali u
 fabrici stiču 20 % više iskustva). Perk radi samo u svojoj vrsti mjesta. Ministri, diplomate i nezaposleni biraju kad se
-vrate na posao, a u započetim partijama stariji inženjeri biraju kroz 8 poteza. Perkovi naučnog centra i razvojne
-kompanije imaju pravila, ali se dodjeljuju tek kada ta mjesta postoje u igri. Vladin perk je zaseban.
+vrate na posao, a u započetim partijama stariji inženjeri biraju kroz 8 poteza. U naučnom centru biraju **Istraživača**
+(25 % više poena istraživanja) ili **Mentora** (diplomci tog univerziteta kreću sa 10 % više iskustva), a u razvojnoj
+kompaniji **Konstruktora** (10 % više prihoda) ili **Vođu tima** (5 % više prihoda za njega i dvoje kolega). I posao biraju
+imajući u vidu svoje perkove. Vladin perk je zaseban.
 
 ## Univerziteti i inzenjeri (REQ-SW-244..251)
 - Univerzitet se gradi na stranici grada (kartica "Nauka"): prvi u gradu 150.000 EUR, svaki sledeci 50%

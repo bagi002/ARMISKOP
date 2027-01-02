@@ -1,5 +1,5 @@
 // Korist koju bi inženjeru donio svaki perk njegovog mjesta (REQ-SW-1651). Brojke služe samo za poređenje
-// dva perka istog mjesta: u fabrici su „nivoi inženjera“, u centru poeni, u kompaniji prihod.
+// dva perka istog mjesta: u fabrici su „nivoi inženjera“, u centru poeni istraživanja, u kompaniji prihod.
 import { hasWorkPerk } from './engineerWorkPerk.js';
 import {
   FOREMAN_XP_BONUS, MENTOR_XP_BONUS, PLANT_MASTER_BONUS, RESEARCHER_BONUS, resolveCompanyRevenue
@@ -22,13 +22,16 @@ function resolveFactoryPerkBenefits({ engineer, colleagues = [], factoryLevel = 
   return { plantMaster: PLANT_MASTER_BONUS * engineer.level, foreman };
 }
 
+// Jedan nivo inženjera više daje oko pola poena istraživanja po potezu (nivo^0,75 oko uobičajenih nivoa).
+const POINTS_PER_LEVEL = 0.5;
+
 // expectedGraduates po potezu i prosječan početni nivo daje univerzitet centra (#1180).
 function resolveCenterPerkBenefits({
   basePoints = 0, colleagues = [], expectedGraduates = 0, startLevel = 1, remainingTurns = 0
 }) {
   const hasMentor = colleagues.some((other) => hasWorkPerk(other, 'mentor'));
   // 10 % više iskustva je oko 5 % viši nivo; mentor vrijedi dok radi, pa se sabiraju diplomci tog vremena.
-  const mentor = hasMentor ? 0 : expectedGraduates * averageTurns(remainingTurns) * startLevel * (MENTOR_XP_BONUS / 2);
+  const mentor = hasMentor ? 0 : expectedGraduates * averageTurns(remainingTurns) * startLevel * (MENTOR_XP_BONUS / 2) * POINTS_PER_LEVEL;
   return { researcher: RESEARCHER_BONUS * basePoints, mentor };
 }
 

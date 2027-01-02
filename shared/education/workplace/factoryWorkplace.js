@@ -2,6 +2,7 @@ import { resolveCityIncome } from '../../economy/employmentPolicy.js';
 import { resolveFactoryInvestmentCost, resolveFactoryXpDecay } from '../../economy/factoryPolicy.js';
 import { applyGovernmentIncome } from '../../government/index.js';
 import { ENGINEER_SKILL_KEYS, resolveSkillEffect } from '../engineerSkillPolicy.js';
+import { resolveFactorySkillLevel } from '../engineerPerkEffects.js';
 import { FACTORY_TYPE, createPlace, placeKey } from './workplaceModel.js';
 
 const effectsOf = (levelSums) => Object.fromEntries(ENGINEER_SKILL_KEYS.map((key) => [key, resolveSkillEffect(key, levelSums[key] ?? 0)]));
@@ -23,7 +24,7 @@ function valueOfCity(city, factoryKey, levelSumsOf) {
 
 // Koliko bi baš ovaj inženjer dodao uz ljude koji su već tu. others: zbir nivoa po vještini bez njega.
 function estimateFactoryEarnings({ place, engineer, others, levelSumsOf }) {
-  const withHim = { ...others, [engineer.skill]: (others[engineer.skill] ?? 0) + engineer.level };
+  const withHim = { ...others, [engineer.skill]: (others[engineer.skill] ?? 0) + resolveFactorySkillLevel(engineer) };
   const value = (own) => valueOfCity(place.data.city, place.key, (key) => (key === place.key ? own : levelSumsOf(key)));
   return value(withHim) - value(others);
 }

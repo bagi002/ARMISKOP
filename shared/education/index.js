@@ -147,10 +147,12 @@ export {
   addWorkPerk, chooseEngineerPerk, resolveDuePerkChoices, resolvePerkPreference
 } from './engineerPerkChoicePolicy.js';
 export {
+  resolveCompanyPerkFactor,
   resolveCompanyRevenue,
   resolveFactorySkillLevel,
   resolveForemanXpFactor,
   resolveMentoredStartXp,
+  resolvePerkPull,
   resolveResearcherPoints
 } from './engineerPerkEffects.js';
 export {

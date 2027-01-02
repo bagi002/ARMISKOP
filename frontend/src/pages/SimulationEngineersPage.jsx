@@ -31,7 +31,7 @@ function engineerFilterLabels(filters, record) {
     { key: 'skill', label: 'Vještina', value: record.skills.find((skill) => skill.key === filters.skill)?.label ?? filters.skill },
     { key: 'state', label: 'Država', value: state ? stateFilterLabel(state) : filters.stateId },
     { key: 'place', label: 'Mjesto', value: filters.place ? 'rade u državi' : '' },
-    { key: 'perk', label: 'Perk', value: perk?.label ?? (ministry ? `svi, ${ministry.short}` : filters.perk) },
+    { key: 'perk', label: 'Vladin perk', value: perk?.label ?? (ministry ? `svi, ${ministry.short}` : filters.perk) },
     { key: 'status', label: 'Status', value: STATUS_FILTERS.find((option) => option.value === filters.status && option.value)?.label ?? filters.status }
   ]);
 }
