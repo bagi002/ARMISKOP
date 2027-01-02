@@ -56,8 +56,8 @@ const presentFactory = (factory, bonuses) => ({
   xp: Number(factory.xp) || 0,
   level: factory.level,
   engineerEffects: factory.engineerEffects ?? {},
-  technologyFactor: factory.technologyFactor ?? 1,
   engineers: factory.engineers ?? [],
+  technologyFactor: factory.technologyFactor ?? 1,
   xpPointCost: factory.xpPointCost,
   decayReduction: resolveFactoryDecayReduction(factory.engineerEffects?.maintenance ?? 0, bonuses)
 });

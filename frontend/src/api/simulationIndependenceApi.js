@@ -7,6 +7,12 @@ async function declareIndependence(simulationId, stateId) {
   });
 }
 
+async function fetchIndependencePreview(simulationId, stateId) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/independence-preview`, {
+    fallbackMessage: 'Pregled izlaska nije dostupan.'
+  });
+}
+
 async function fetchIndependenceCrises(simulationId, stateId) {
   return requestWarApi(`/simulations/${simulationId}/states/${stateId}/independence-crises`, {
     fallbackMessage: 'Krize nezavisnosti nisu dostupne.'
@@ -49,6 +55,7 @@ export {
   convertStateToConfederation,
   declareIndependence,
   fetchIndependenceCrises,
+  fetchIndependencePreview,
   formConfederationRepublic,
   respondIndependenceCrisis,
   transferConfederationTerritory

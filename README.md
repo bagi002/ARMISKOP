@@ -1541,8 +1541,10 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
 Inženjer perk bira sam, a igrač ga samo vidi u dosijeu. Sa diplome ima perk svoje vještine, a na nivou 5 i 8 bira perk
 mjesta na kojem radi. U fabrici su to **Majstor pogona** (njegova vještina vrijedi 25 % više) i **Poslovođa** (ostali u
 fabrici stiču 20 % više iskustva). Perk radi samo u svojoj vrsti mjesta. Ministri, diplomate i nezaposleni biraju kad se
-vrate na posao, a u započetim partijama stariji inženjeri biraju kroz 8 poteza. Perkovi naučnog centra i razvojne
-kompanije imaju pravila, ali se dodjeljuju tek kada ta mjesta postoje u igri. Vladin perk je zaseban.
+vrate na posao, a u započetim partijama stariji inženjeri biraju kroz 8 poteza. U naučnom centru biraju **Istraživača**
+(25 % više poena istraživanja) ili **Mentora** (diplomci tog univerziteta kreću sa 10 % više iskustva), a u razvojnoj
+kompaniji **Konstruktora** (10 % više prihoda) ili **Vođu tima** (5 % više prihoda za njega i dvoje kolega). I posao biraju
+imajući u vidu svoje perkove. Vladin perk je zaseban.
 
 ## Univerziteti i inzenjeri (REQ-SW-244..251)
 - Univerzitet se gradi na stranici grada (kartica "Nauka"): prvi u gradu 150.000 EUR, svaki sledeci 50%
@@ -2616,6 +2618,15 @@ Duga mjerenja mogu na GitHubu: Actions → **Mjerač ekonomije** → *Run workfl
 - Razvojna kompanija se otvara na stranici grada sa univerzitetom (kartica Privreda): 100.000 EUR, svaka sljedeća u gradu 50 % skuplja. Vrste su projektni biro (gradnja) i konstrukcioni biro (industrija).
 - Zapošljava samo inženjere, 5 po nivou; XP poen 300 EUR, pad 1,5 % po potezu. Inženjer donosi 250 EUR x nivo kompanije^0,25 x nivo inženjera^0,75 (van struke 60 %). U okupiranom gradu ne radi.
 - Fabrika prima 1 + nivo inženjera. U započetoj partiji višak ostaje još 8 poteza, pa sam traži novo mjesto.
+
+## Tehnologija pri ulasku u konfederaciju i izlasku (REQ-SW-1680..1687, #1183)
+
+- Prenosi se **nivo** svake grane, a poeni se računaju iznova po stanovništvu, pa manja država izlaskom ne dobija viši nivo.
+- **Izlazak i raspad:** svaka bivša članica nosi isti nivo. **Ulazak:** po grani prosjek po stanovništvu, ali ne niže nego
+  što je konfederacija imala. **Obnovljena ili ustanička država** kreće sa nivoom države od koje se odvojila.
+- Izlazak pa povratak ne daje dobit: vraćaju se poeni koji su pri izlasku skinuti, umanjeni za zastarijevanje.
+- Centri i kompanije ostaju u gradu i pripadaju onome ko grad drži. Inženjeri iz drugih članica vraćaju se kući.
+- Prije potvrde izlaska igrač vidi šta nosi i šta gubi.
 
 ## Struktura repozitorijuma
 - `frontend/` - React SPA (Vite)

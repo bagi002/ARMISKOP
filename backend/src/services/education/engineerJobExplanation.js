@@ -10,7 +10,6 @@ import { loadCityEconomyContext } from '../../repositories/simulationCityEconomy
 import { listSimulationCities } from '../../repositories/simulationCityRepository.js';
 import { listSimulationEngineers } from '../../repositories/simulationEngineerRepository.js';
 import { buildMarketPlaces } from '../educationTurn/marketPlaces.js';
-import { loadSciencePlaces } from '../science/sciencePlaces.js';
 
 const APPOINTED = 'Na ovu funkciju ga je imenovala država; tržište rada ga dotle ne dira.';
 
@@ -20,10 +19,7 @@ async function compareWithMarket(simulationId, engineer, context) {
   const engineers = (await listSimulationEngineers(simulationId)).filter((entry) => !taken.has(entry.id));
   const cityById = new Map((await listSimulationCities(simulationId)).map((city) => [city.id, city]));
   const { map, governmentBonuses } = await loadCityEconomyContext(simulationId);
-  const places = [
-    ...await buildMarketPlaces({ simulationId, cityById, map, bonusMap: governmentBonuses, engineers }),
-    ...await loadSciencePlaces(simulationId)
-  ];
+  const places = await buildMarketPlaces({ simulationId, cityById, map, bonusMap: governmentBonuses, engineers });
   const scopeOf = (stateId) => context.confederationOf.get(Number(stateId)) ?? Number(stateId);
   const board = createJobBoard(places, engineers, scopeOf);
   const current = currentAttraction(board, engineer);

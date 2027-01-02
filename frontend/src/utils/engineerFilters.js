@@ -19,7 +19,7 @@ const byText = (read) => (left, right) => String(read(left) ?? '').localeCompare
 // Svaka opcija ima podrazumijevani smjer; ?dir= ga obrće (klik na zaglavlje tabele).
 const SORT_OPTIONS = Object.freeze([
   { value: 'level', label: 'Nivo (najviši prvi)', direction: 'desc', compare: (left, right) => right.level - left.level || right.progressPercent - left.progressPercent },
-  { value: 'perk', label: 'Nivo perka (najviši prvi)', direction: 'desc', compare: (left, right) => (right.perkLevel ?? 0) - (left.perkLevel ?? 0) || (right.perkXp ?? 0) - (left.perkXp ?? 0) },
+  { value: 'perk', label: 'Nivo vladinog perka (najviši prvi)', direction: 'desc', compare: (left, right) => (right.perkLevel ?? 0) - (left.perkLevel ?? 0) || (right.perkXp ?? 0) - (left.perkXp ?? 0) },
   { value: 'remaining', label: 'Najmanje poteza do penzije', direction: 'asc', compare: (left, right) => left.remainingTurns - right.remainingTurns },
   { value: 'name', label: 'Ime (A–Ž)', direction: 'asc', compare: byText((engineer) => engineer.fullName) },
   { value: 'graduated', label: 'Najnoviji diplomci', direction: 'desc', compare: (left, right) => right.graduatedTurn - left.graduatedTurn },

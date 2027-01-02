@@ -17417,6 +17417,61 @@ MeterGame1570 ..> MeterSnapshot1572
 MeterSnapshot1572 ..> MeterRegistry1573
 MeterSnapshot1572 ..> MeterOffers1574
 MeterCli1570 ..> MeterReport1577
+' REQ-SW-1590..1597: inženjeri sami biraju posao (#1179)
+class WorkPlace1592 <<value>> {
+  type : factory
+  id, key, name, cityId, stateId
+  level
+  capacity : broj | null
+  profession : struka | null
+  isOccupied
+  data
+}
+class WorkplaceModel1592 <<module>> {
+  +createPlace()
+  +placeKeyOf(engineer)
+  +assignPlace(engineer, place)
+  +leavePlace(engineer)
+  +resolveExcessEngineers(places, engineers)
+}
+class WorkplaceType1593 <<interface>> {
+  type
+  preference
+  +estimateEarnings(place, engineer, others, levelSumsOf) : EUR
+}
+class FactoryWorkplace1593 <<module>> {
+  +createFactoryPlaces(factories, cities, bonuses)
+}
+class JobBoard1594 <<module>> {
+  +createJobBoard(places, engineers, scopeOf)
+  +resolveAttraction() : earnings, score, preferenceMatched
+  +findBestPlace()
+  +runJobMarketRound()
+}
+class EngineerTraits1590 <<module>> {
+  ENGINEER_PROFESSIONS
+  ENGINEER_PREFERENCES
+  +resolveProfessionFactor()
+  +traitsByOrdinal()
+}
+class JobReason1596 <<module>> {
+  +buildJobNote()
+  +describeJobNote()
+}
+class SimulationEngineer1597 <<entity>> {
+  profession
+  preference
+  factory_id
+  workplace_type
+  workplace_id
+  job_note
+}
+FactoryWorkplace1593 ..|> WorkplaceType1593
+WorkplaceModel1592 ..> WorkPlace1592
+JobBoard1594 ..> WorkplaceType1593
+JobBoard1594 ..> WorkplaceModel1592
+JobReason1596 ..> SimulationEngineer1597 : job_note
+EngineerTraits1590 ..> SimulationEngineer1597 : struka i sklonost
 ' REQ-SW-1610..1626: naučni centri i tehnologija (#1180)
 class TechnologyPolicy1610 <<module>> {
   +resolveTechnologyThreshold(level, population)
@@ -17480,6 +17535,37 @@ DevelopmentWorkplace1637 ..> DevelopmentPolicy1631
 DevelopmentActions1635 ..> DevelopmentRepository1633
 DevelopmentActions1635 ..> DevelopmentPolicy1631
 DevelopmentMinister1639 ..> DevelopmentPolicy1631
+' REQ-SW-1659..1662: perkovi u centrima i kompanijama (#1182)
+EngineerPerkTurn1656 --> EngineerPerkEffects1652 : groupByUniversity za Mentora
+class EngineerPerkPlaces1660 <<integration>> {
+  loadScienceContext : resolveResearcherPoints
+  resolveDevelopmentCompanyIncome : resolveCompanyRevenue
+  graduateEngineers : resolveMentoredStartXp
+  engineerJobBoard : resolvePerkPull, resolvePerkSignature
+}
+EngineerPerkPlaces1660 ..> EngineerPerkEffects1652
+' REQ-SW-1680..1687: tehnologija i inženjeri pri ulasku i izlasku iz konfederacije (#1183)
+class TechnologyTransferPolicy1680 <<module>> {
+  +resolveTechnologyProgress(points, population)
+  +resolvePointsForProgress(progress, population)
+  +planTechnologyTransfer(states, technology) : { writes, departures }
+}
+class TechnologyOwnership1685 <<repository>> {
+  +syncTechnologyOwnership(simulationId)
+  +withTechnologyTransfer(simulationId, change)
+}
+class TechnologySnapshot1685 <<repository>> {
+  +loadOwnershipSnapshot() +saveOwnershipSnapshot()
+  +loadDepartures() +saveDeparture() +deleteDepartures()
+}
+class IndependencePreview1687 <<service>> {
+  +getIndependencePreview(simulationId, stateId)
+}
+TechnologyOwnership1685 ..> TechnologyTransferPolicy1680
+TechnologyOwnership1685 ..> TechnologySnapshot1685
+TechnologyOwnership1685 ..> EngineerRepatriationPolicy819 : planMembershipRepatriation
+IndependencePreview1687 ..> TechnologyTransferPolicy1680
+IndependencePreview1687 ..> EngineerRepatriationPolicy819
 ' REQ-SW-1740..1749: ekrani nauke, inženjera i razvojnih kompanija (#1188)
 class EngineerPlaceUi1740 <<module>> {
   +workplaceKindOf(engineer)
@@ -17505,59 +17591,4 @@ class EngineerWorkOutput1748 <<module>> {
 }
 EngineerPlaceUi1740 ..> JobOpeningsUi1742
 DevelopmentCompaniesUi1744 ..> DevelopmentWorldService1744
-' REQ-SW-1590..1597: inženjeri sami biraju posao (#1179)
-class WorkPlace1592 <<value>> {
-  type : factory
-  id, key, name, cityId, stateId
-  level
-  capacity : broj | null
-  profession : struka | null
-  isOccupied
-  data
-}
-class WorkplaceModel1592 <<module>> {
-  +createPlace()
-  +placeKeyOf(engineer)
-  +assignPlace(engineer, place)
-  +leavePlace(engineer)
-  +resolveExcessEngineers(places, engineers)
-}
-class WorkplaceType1593 <<interface>> {
-  type
-  preference
-  +estimateEarnings(place, engineer, others, levelSumsOf) : EUR
-}
-class FactoryWorkplace1593 <<module>> {
-  +createFactoryPlaces(factories, cities, bonuses)
-}
-class JobBoard1594 <<module>> {
-  +createJobBoard(places, engineers, scopeOf)
-  +resolveAttraction() : earnings, score, preferenceMatched
-  +findBestPlace()
-  +runJobMarketRound()
-}
-class EngineerTraits1590 <<module>> {
-  ENGINEER_PROFESSIONS
-  ENGINEER_PREFERENCES
-  +resolveProfessionFactor()
-  +traitsByOrdinal()
-}
-class JobReason1596 <<module>> {
-  +buildJobNote()
-  +describeJobNote()
-}
-class SimulationEngineer1597 <<entity>> {
-  profession
-  preference
-  factory_id
-  workplace_type
-  workplace_id
-  job_note
-}
-FactoryWorkplace1593 ..|> WorkplaceType1593
-WorkplaceModel1592 ..> WorkPlace1592
-JobBoard1594 ..> WorkplaceType1593
-JobBoard1594 ..> WorkplaceModel1592
-JobReason1596 ..> SimulationEngineer1597 : job_note
-EngineerTraits1590 ..> SimulationEngineer1597 : struka i sklonost
 @enduml

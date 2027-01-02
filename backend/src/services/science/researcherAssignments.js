@@ -11,7 +11,7 @@ async function listCenterResearchers(simulationId, centers, engineers = null) {
       const centerId = Number(engineer.workplaceId);
       return {
         centerId, id: engineer.id, name: `${engineer.firstName} ${engineer.lastName}`, profession: engineer.profession ?? null,
-        level: engineer.level, fit: resolveProfessionFactor(centers.get(centerId).branch, engineer.profession)
+        level: engineer.level, workPerks: engineer.workPerks ?? [], fit: resolveProfessionFactor(centers.get(centerId).branch, engineer.profession)
       };
     });
 }

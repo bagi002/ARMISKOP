@@ -2,7 +2,6 @@ import { createRandom } from '../../../../shared/map/prng.js';
 import { resolveGdpPerCapita } from '../../../../shared/economy/index.js';
 import { isEngineerRetiring, resolveWorldGdpPerCapita, resolveWorldKnowledgeAverage } from '../../../../shared/education/index.js';
 import { buildMarketPlaces } from './marketPlaces.js';
-import { loadSciencePlaces } from '../science/sciencePlaces.js';
 import { loadConfederationOfMembers } from '../../repositories/confederationMembershipRepository.js';
 import { listSimulationCities } from '../../repositories/simulationCityRepository.js';
 import {
@@ -19,7 +18,8 @@ import { findSimulationMap } from '../../repositories/simulationMapRepository.js
 import { listSimulationUniversities } from '../../repositories/simulationUniversityRepository.js';
 import { listStateNamesById } from '../../repositories/simulationEconomyReadRepository.js';
 import { computeKnowledgeByState } from '../education/knowledgeIndexService.js';
-import { applyEngineerPerkChoices } from './turnEngineerPerks.js';
+import { applyEngineerPerkChoices, groupByUniversity } from './turnEngineerPerks.js';
+import { listSimulationScienceCenters } from '../../repositories/science/scienceCenterRepository.js';
 import { applyTurnScience } from '../science/scienceTurnService.js';
 import { createEducationStats, writeEducationStats } from './turnEducationStats.js';
 import { applyEngineerExperience, applyEngineerMarket } from './turnEngineerMarket.js';
@@ -79,17 +79,16 @@ async function applyTurnEducationMutations(simulationId, turnNumber, turnIncomes
   await deleteEngineers(retiring.map((engineer) => engineer.id));
   const retiringIds = new Set(retiring.map((engineer) => engineer.id));
   const nationalityByState = await loadStateNationalityMap(simulationId);
-  const graduates = await graduateEngineers(simulationId, operating, turnNumber, random, stats, bonusMap, nationalityByState);
-  const engineers = [...existing.filter((engineer) => !retiringIds.has(engineer.id)), ...graduates];
+  const remaining = existing.filter((engineer) => !retiringIds.has(engineer.id));
+  const graduates = await graduateEngineers(simulationId, operating, turnNumber, random, stats, bonusMap, nationalityByState,
+    groupByUniversity(remaining, await listSimulationScienceCenters(simulationId)));
+  const engineers = [...remaining, ...graduates];
   // Clanovi vlade i diplomate (REQ-SW-653) nisu na trzistu rada, ne sele se i ne rade u fabrikama.
   const diplomatIds = await loadDiplomatEngineerIds(simulationId);
   const marketEngineers = engineers.filter((engineer) => !postByEngineerId.has(engineer.id) && !diplomatIds.has(engineer.id));
 
   await ensureSeatTransitionStart(simulationId, turnNumber);
-  const places = [
-    ...await buildMarketPlaces({ simulationId, cityById, map, bonusMap, engineers: marketEngineers }),
-    ...await loadSciencePlaces(simulationId)
-  ];
+  const places = await buildMarketPlaces({ simulationId, cityById, map, bonusMap, engineers: marketEngineers });
   const knowledgeByState = computeKnowledgeByState({ universities, engineers, cityById, map });
   const { states, worldGdpPerCapita, worldKnowledge } = buildMigrationStates(turnIncomes, cities, await listStateNamesById(simulationId), knowledgeByState);
   const confederationOf = await loadConfederationOfMembers(simulationId);

@@ -9393,6 +9393,30 @@ loop svako sjeme, paralelno
 end
 Meter1570 -> Report1570 : stanje.json svih sjemena
 Report1570 --> Owner1570 : sazetak.json, izvjestaj.md, razlika.md
+newpage REQ-SW-1590..1597: inženjeri sami biraju posao (#1179)
+participant "educationTurnService" as Turn1590
+participant "turnUniversities" as Uni1590
+participant "marketPlaces" as Places1590
+participant "turnEngineerMarket" as Market1590
+participant "engineerJobBoard + vrsta mjesta" as Board1590
+database "SQLite" as Db1590
+Turn1590 -> Uni1590 : diplomci
+Uni1590 -> Uni1590 : struka po usmjerenju, sklonost (niz engineer-traits)
+Uni1590 -> Db1590 : novi inženjer
+Turn1590 -> Places1590 : fabrike, gradovi, okupacija, bonusi vlada
+Turn1590 -> Market1590 : inženjeri (bez vlade i ambasada) i mjesta
+Market1590 -> Market1590 : prinudni gubitak posla
+Market1590 -> Board1590 : višak pa tražioci, prvi viši nivo
+loop svaki tražilac
+  Board1590 -> Board1590 : zarada x napredovanje x sklonost
+  alt nezaposlen ili bar 30% bolje uz šansu
+    Board1590 --> Market1590 : novo mjesto
+    Market1590 -> Market1590 : razlog, karijera
+  end
+end
+Market1590 -> Board1590 : seljenje po istoj privlačnosti
+Market1590 --> Turn1590 : iskustvo po nivou mjesta
+Turn1590 -> Db1590 : mjesto, razlog, XP
 newpage REQ-SW-1610..1626: istraživanje u potezu (#1180)
 participant "executeSimulationNextTurn" as Turn1618
 participant "Ministri (mandat)" as Minister1622
@@ -9420,6 +9444,31 @@ Turn1634 -> Db1633 : pad XP-a kompanija
 Turn1634 -> Db1633 : početak prelaza (samo prvi put)
 Turn1634 -> Market1637 : mjesta: fabrike (1 + nivo) i kompanije (5 x nivo)
 Market1637 -> Db1633 : novo zaposlenje inženjera
+== REQ-SW-1660: perkovi centra i kompanije u potezu ==
+participant "Potez" as Turn1660
+participant "scienceTurnService" as Science1660
+participant "developmentCompanyPolicy" as Company1660
+participant "turnUniversities" as Uni1660
+participant "engineerJobBoard" as Board1660
+participant "turnEngineerPerks" as Perk1660
+Turn1660 -> Company1660 : prihod kompanija (Konstruktor, Vođa tima)
+Turn1660 -> Science1660 : poeni istraživača (Istraživač +25 %)
+Turn1660 -> Uni1660 : diplomci (Mentor +10 % iskustva)
+Turn1660 -> Board1660 : posao po procjeni sa perkovima
+Turn1660 -> Perk1660 : izbor za fabriku, centar i kompaniju
+newpage REQ-SW-1680..1687: izlazak, povratak i raspad (#1183)
+actor "Igrač ili AI" as Player1687
+participant "Pregled izlaska" as Preview1687
+participant "Put članstva" as Path1685
+participant "technologyOwnershipRepository" as Ownership1685
+database "SQLite" as Db1685
+Player1687 -> Preview1687 : šta nosim i gubim
+Player1687 -> Path1685 : potvrda (AI bez pregleda)
+Path1685 -> Ownership1685 : stanje prije promjene
+Path1685 -> Db1685 : članstvo i gradovi
+Path1685 -> Ownership1685 : stanje poslije
+Ownership1685 -> Db1685 : nivo grane, poeni po stanovništvu, skinuti poeni
+Ownership1685 -> Db1685 : inženjeri kući, mjesto oslobođeno
 newpage REQ-SW-1747: raspored inženjera i slobodna mjesta (#1188)
 actor "Igrač" as Player1747
 participant "Država → Narod" as People1747
@@ -9431,28 +9480,4 @@ Placement1747 -> Places1747 : sva radna mjesta
 Placement1747 -> Placement1747 : po vrsti, slobodna mjesta, ko bi se zaposlio
 Placement1747 --> People1747 : raspored i ponuda
 Player1747 -> People1747 : klik na vrstu mjesta ili pravilo (registar, gradovi)
-newpage REQ-SW-1590..1597: inženjeri sami biraju posao (#1179)
-participant "educationTurnService" as Turn1590
-participant "turnUniversities" as Uni1590
-participant "marketPlaces" as Places1590
-participant "turnEngineerMarket" as Market1590
-participant "engineerJobBoard + vrsta mjesta" as Board1590
-database "SQLite" as Db1590
-Turn1590 -> Uni1590 : diplomci
-Uni1590 -> Uni1590 : struka po usmjerenju, sklonost (niz engineer-traits)
-Uni1590 -> Db1590 : novi inženjer
-Turn1590 -> Places1590 : fabrike, gradovi, okupacija, bonusi vlada
-Turn1590 -> Market1590 : inženjeri (bez vlade i ambasada) i mjesta
-Market1590 -> Market1590 : prinudni gubitak posla
-Market1590 -> Board1590 : višak pa tražioci, prvi viši nivo
-loop svaki tražilac
-  Board1590 -> Board1590 : zarada x napredovanje x sklonost
-  alt nezaposlen ili bar 30% bolje uz šansu
-    Board1590 --> Market1590 : novo mjesto
-    Market1590 -> Market1590 : razlog, karijera
-  end
-end
-Market1590 -> Board1590 : seljenje po istoj privlačnosti
-Market1590 --> Turn1590 : iskustvo po nivou mjesta
-Turn1590 -> Db1590 : mjesto, razlog, XP
 @enduml

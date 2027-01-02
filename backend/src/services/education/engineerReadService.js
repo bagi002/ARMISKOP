@@ -19,6 +19,7 @@ import { listNationalities } from '../../repositories/nationality/nationalityCat
 import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { parsePositiveInteger } from '../simulationEconomyValidation.js';
 import { notFoundError } from '../warErrors.js';
+import { loadComputingFactors } from '../developmentCompany/computingFactors.js';
 import { loadDevelopmentWorkplaces } from '../developmentCompany/engineerWorkplaces.js';
 import { explainEngineerJob } from './engineerJobExplanation.js';
 import { resolveWorkOutput } from './engineerWorkOutput.js';
@@ -37,8 +38,9 @@ async function loadEngineerContext(simulationId) {
   return {
     turnNumber: await findSimulationTurnNumber(simulationId),
     factoryById: new Map(factories.map((factory) => [factory.id, factory])),
-    centerById: new Map((await listSimulationScienceCenters(simulationId)).map((center) => [center.id, center])),
     workplaceByKey: await loadDevelopmentWorkplaces(simulationId, cities),
+    computingFactors: await loadComputingFactors(simulationId),
+    centerById: new Map((await listSimulationScienceCenters(simulationId)).map((center) => [center.id, center])),
     stateById: new Map(states.map((state) => [state.id, state])),
     postByEngineerId: new Map(posts.map((post) => [post.engineer.id, post.post])),
     governmentStateByEngineerId: new Map(posts.map((post) => [post.engineer.id, post.stateId])),

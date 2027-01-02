@@ -6,7 +6,7 @@ import { listDevelopmentCompanies } from '../../repositories/developmentCompanyR
 // Mjesta van fabrika za prikaz inženjera: Map(ključ mjesta -> { name, level, cityId, cityName }).
 async function loadDevelopmentWorkplaces(simulationId, cityById) {
   return new Map((await listDevelopmentCompanies(simulationId)).map((company) => [placeKey(DEVELOPMENT_TYPE, company.id), {
-    id: company.id, name: company.name, level: company.level, typeKey: company.typeKey,
+    id: company.id, name: company.name, level: company.level, typeKey: company.typeKey, engineers: company.engineers,
     profession: findDevelopmentCompanyType(company.typeKey)?.profession ?? null, cityId: company.cityId, cityName: cityById.get(company.cityId)?.name ?? null
   }]));
 }

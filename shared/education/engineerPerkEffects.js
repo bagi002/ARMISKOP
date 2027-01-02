@@ -46,6 +46,25 @@ function resolveCompanyRevenue(members = []) {
     * (covered.has(member.id) ? 1 + TEAM_LEAD_BONUS : 1)]));
 }
 
+// Procjena pri izboru posla: Vođa tima računa da su dvoje kolega slični njemu.
+function resolveCompanyPerkFactor(engineer) {
+  return (hasWorkPerk(engineer, 'designer') ? 1 + DESIGNER_BONUS : 1)
+    * (hasWorkPerk(engineer, 'teamLead') ? 1 + TEAM_LEAD_BONUS * (1 + TEAM_LEAD_COLLEAGUES) : 1);
+}
+
+// Poslovođa i Mentor ne mijenjaju zaradu tog poteza, ali mjesto gdje rade inženjeru vrijedi više.
+const PERK_PULL = Object.freeze({ factory: ['foreman', 1.1], science: ['mentor', 1.25] });
+
+function resolvePerkPull(engineer, placeType) {
+  const [key, factor] = PERK_PULL[placeType] ?? [];
+  return key && hasWorkPerk(engineer, key) ? factor : 1;
+}
+
+// Perkovi od kojih zavisi procjena mjesta, kao mali broj za ključ pamćenja procjena.
+const EARNING_PERKS = Object.freeze(['plantMaster', 'researcher', 'designer', 'teamLead']);
+const resolvePerkSignature = (engineer) => EARNING_PERKS
+  .reduce((mask, key, index) => mask | (hasWorkPerk(engineer, key) ? 1 << index : 0), 0);
+
 export {
   DESIGNER_BONUS,
   FOREMAN_XP_BONUS,
@@ -54,9 +73,12 @@ export {
   RESEARCHER_BONUS,
   TEAM_LEAD_BONUS,
   TEAM_LEAD_COLLEAGUES,
+  resolveCompanyPerkFactor,
   resolveCompanyRevenue,
   resolveFactorySkillLevel,
   resolveForemanXpFactor,
   resolveMentoredStartXp,
+  resolvePerkPull,
+  resolvePerkSignature,
   resolveResearcherPoints
 };

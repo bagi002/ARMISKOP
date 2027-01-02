@@ -3,6 +3,7 @@ import {
   listConfederationIndependenceCrises,
   respondIndependenceCrisis
 } from '../services/confederation/independenceService.js';
+import { getIndependencePreview } from '../services/confederation/independencePreviewService.js';
 import { createConfederationRepublic } from '../repositories/confederation/confederationRepublicRepository.js';
 import { transferConfederationTerritory } from '../repositories/confederation/confederationTerritoryTransferRepository.js';
 import { withTransaction } from '../repositories/simulationWarWriteHelpers.js';
@@ -32,6 +33,9 @@ const postIndependenceResponse = respond((request) =>
 const getIndependenceCrises = respond((request) =>
   listConfederationIndependenceCrises(request.params.simulationId, request.params.stateId));
 
+const getIndependenceExitPreview = respond((request) =>
+  getIndependencePreview(request.params.simulationId, request.params.stateId));
+
 const postFormRepublic = respond(async (request) => {
   const result = await withTransaction(() => createConfederationRepublic(
     request.params.simulationId,
@@ -54,6 +58,7 @@ const postTransferTerritory = respond(async (request) => {
 
 export {
   getIndependenceCrises,
+  getIndependenceExitPreview,
   postDeclareIndependence,
   postFormRepublic,
   postIndependenceResponse,
