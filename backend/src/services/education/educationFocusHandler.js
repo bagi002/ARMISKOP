@@ -7,6 +7,7 @@ import { planUniversityWeights } from './universityControlPlanner.js';
 import { listStateUniversities } from '../../repositories/education/educationFocusRepository.js';
 import { attempt } from '../general/generalReport.js';
 import { loadUniversityGuidance, resolveEducationTarget } from './educationTargetService.js';
+import { planProfessionFocus } from '../science/professionTargetService.js';
 import { updateCityUniversity } from './universityActionService.js';
 
 // Ministar obrazovanja: tezine vjestina univerziteta prema potrebama fabrika (REQ-SW-452) i trzistu rada (REQ-SW-522).
@@ -45,13 +46,16 @@ async function planEducationFocus(world, params) {
       universityId: university.id, cityId: university.cityId, skillWeights: weights,
       reason: `${university.name}: težine ${describeWeights(university.skillWeights)} -> ${describeWeights(weights)}${guided ? ' (smjernice KF)' : ''}`
     }));
+  actions.push(...await planProfessionFocus(world.simulationId, coveredStateIds, planned.map(({ university }) => university)));
   if (!actions.length) notes.push(guidance ? 'Svi univerziteti su već usmjereni u granicama smjernica.' : 'Svi univerziteti su već usmjereni prema potrebama.');
   return { actions, skipped: [], notes };
 }
 
 async function executeEducationFocus({ simulationId, plan, report }) {
   for (const action of plan.actions) {
-    await attempt(report, action.reason, () => updateCityUniversity(simulationId, action.cityId, action.universityId, { skillWeights: action.skillWeights }));
+    const { skillWeights, professionWeights } = action;
+    await attempt(report, action.reason, () => updateCityUniversity(simulationId, action.cityId, action.universityId,
+      professionWeights ? { professionWeights } : { skillWeights }));
   }
 }
 
