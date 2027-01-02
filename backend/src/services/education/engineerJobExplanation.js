@@ -10,7 +10,6 @@ import { loadCityEconomyContext } from '../../repositories/simulationCityEconomy
 import { listSimulationCities } from '../../repositories/simulationCityRepository.js';
 import { listSimulationEngineers } from '../../repositories/simulationEngineerRepository.js';
 import { buildMarketPlaces } from '../educationTurn/marketPlaces.js';
-import { loadSciencePlaces } from '../science/sciencePlaces.js';
 
 const APPOINTED = 'Na ovu funkciju ga je imenovala država; tržište rada ga dotle ne dira.';
 

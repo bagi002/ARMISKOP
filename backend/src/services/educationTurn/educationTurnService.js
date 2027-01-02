@@ -2,7 +2,6 @@ import { createRandom } from '../../../../shared/map/prng.js';
 import { resolveGdpPerCapita } from '../../../../shared/economy/index.js';
 import { isEngineerRetiring, resolveWorldGdpPerCapita, resolveWorldKnowledgeAverage } from '../../../../shared/education/index.js';
 import { buildMarketPlaces } from './marketPlaces.js';
-import { loadSciencePlaces } from '../science/sciencePlaces.js';
 import { loadConfederationOfMembers } from '../../repositories/confederationMembershipRepository.js';
 import { listSimulationCities } from '../../repositories/simulationCityRepository.js';
 import {
