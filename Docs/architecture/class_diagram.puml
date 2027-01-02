@@ -17290,4 +17290,19 @@ ArmyOrganizationService1533 ..> PeriodOrganization1533
 GeneralPlanService391 --> ArmyOrganizationService1533
 DefenseAiBootstrap559 ..> DefenseOptions403 : enableLaterDefenseOptions (AI države u postojećim partijama)
 MinisterOffers1523 ..> NeighborThreat1522 : keptStrength, uncertaintyOver (REQ-SW-1532)
+class ConfederationKeepForecast1550 <<service>> {
+  +buildConfederationKeepForecast({simulation, stateId, context, directives, expectedIncome, shares, turnIncomes}) : split, byShare, passiveMembers
+}
+class ConfederationFactoryKeep1550 <<shared>> {
+  +splitConfederationFactoryKeep({federation, members}) : total, federal, members, missing
+}
+class ConfederationKeepUi1550 <<module>> {
+  +resolveConfederationKeep(row, ministerForecast)
+  +describeConfederationKeep(keep) : text, tone
+}
+class ConfederationKeepDetail1550 <<component>>
+ConfederationKeepForecast1550 ..> ConfederationFactoryKeep1550
+ConfederationFactoryKeep1550 ..> FactoryKeepPolicy1516
+FactoryKeepTasks1516 --> ConfederationKeepForecast1550 : REQ-SW-1551
+ConfederationKeepDetail1550 ..> ConfederationKeepUi1550 : pot.confederationKeep
 @enduml

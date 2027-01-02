@@ -21916,3 +21916,25 @@
     vodi AI, sa kojom odnos nije loš, kojoj ta kategorija nedostaje i kojoj je po vojnom poenu jeftinije od njene najbolje nove ponude. Cijena
     je u granicama prodaje drugoj državi (80–110 % tržišne), a kupac troši najviše polovinu novca vojske. Novac prelazi iz vojne kase kupca
     prodavcu i ne nastaje ni iz čega. Bez kupca oružje ostaje u Rezervi, a general ga otpisuje po svom pragu.
+
+- id: REQ-SW-1550
+  name: Ko plaća čuvanje fabrika u konfederaciji
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #1168. Dopuna REQ-SW-1516. Kartica kase Industrija konfederacije ne poredi zbir svih fabrika sa novcem konfederacije, nego
+    kaže šta u sljedećem potezu plaća konfederacija, a šta republike, i upozorava samo kad nešto fali. Račun prati potez: prvo
+    ministar konfederacije iz svoje kase, pa ministar svake članice iz svoje, za ono što je ostalo. Detalj kase navodi koliko treba
+    ukupno, koliko plaća konfederacija, koliko se očekuje od republika i koliko fali. Kad republike ne pokrivaju ništa, to piše.
+    Članice bez uključenog cilja „Čuvanje nivoa“ navode se po imenu uz napomenu da se njihov dio ne može procijeniti i u računu
+    ne plaćaju ništa. Iznosi prate udio iz nacrta raspodjele. `ministerForecast` dobija `confederationKeep` sa `byShare` za udjele
+    0–100. Obična država zadržava prikaz iz REQ-SW-1516. Pravila plaćanja i obračun poteza se ne mijenjaju.
+
+- id: REQ-SW-1551
+  name: Stavka poteza o čuvanju fabrika konfederacije
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #1168. Dopuna REQ-SW-1516 i REQ-SW-1550. Stavka „Za ovaj potez“ za konfederaciju koristi isti račun i iste iznose kao
+    kartica kase: postoji samo kad fabrike ne pokrivaju ni konfederacija ni republike, a u opisu navodi šta plaća konfederacija,
+    šta republike, koliko fali i koliko je radnih mjesta ugroženo.
