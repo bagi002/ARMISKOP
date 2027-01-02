@@ -1,5 +1,7 @@
+import { findTechnologyBranch } from '../../../../shared/science/technologyPolicy.js';
 import {
   DEVELOPMENT_COMPANY_TYPES,
+  DEVELOPMENT_PERKS,
   isDevelopmentCompanyTypeUnlocked,
   pickDefaultDevelopmentCompanyName,
   resolveDevelopmentCompanyBuildCost
@@ -25,7 +27,10 @@ async function buildDevelopmentCompanyOptions(simulationId, city, presented) {
       buildCost: resolveDevelopmentCompanyBuildCost(type.key, count),
       isUnlocked: isDevelopmentCompanyTypeUnlocked(type, techLevels),
       unlock: type.unlock,
-      suggestedName: pickDefaultDevelopmentCompanyName(type.key, count, names)
+      unlockLabel: type.unlock ? findTechnologyBranch(type.unlock.branch).label : null,
+      currentLevel: type.unlock ? techLevels[type.unlock.branch] ?? 0 : null,
+      perk: type.perk ? { label: DEVELOPMENT_PERKS[type.perk].label, ...DEVELOPMENT_PERKS[type.perk] } : null,
+      suggestedName: pickDefaultDevelopmentCompanyName(type.key, count, names, city.stateName)
     }))
   };
 }

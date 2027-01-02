@@ -47,8 +47,8 @@ async function withDevelopmentInput(simulationId, presentedCities, cities) {
     hasUniversity: universityCities.has(city.id),
     computing: resolveComputingIncomeMultiplier(city.stateId),
     techLevels: await loadTechnologyLevels(simulationId, city.stateId),
-    developmentCompanies: (presentedById.get(city.id)?.developmentCompanies ?? []).map(({ id, name, typeKey, level, xp, engineers }) => (
-      { id, name, typeKey, level, xp, engineers }
+    developmentCompanies: (presentedById.get(city.id)?.developmentCompanies ?? []).map(({ id, name, typeKey, level, xp, engineers, networkShare }) => (
+      { id, name, typeKey, level, xp, engineers, networkShare }
     )),
     waitingEngineers: waiting.get(city.id) ?? []
   })));

@@ -7,16 +7,21 @@ function engineerShare(factory, key) {
   return Math.max(0, Math.min(0.95, Number(factory.engineerEffects?.[key]) || 0));
 }
 
-// Racionalizacija smanjuje broj radnih mesta fabrike za isti puni ucinak.
+// Udio radnih mjesta koja ostaju posle racionalizacije i automatizacije grada (REQ-SW-1721).
+function resolveFactoryJobShare(factory) {
+  return (1 - engineerShare(factory, 'rationalization')) * (1 - Math.max(0, Math.min(0.5, Number(factory.automationShare) || 0)));
+}
+
+// Racionalizacija i automatizacija smanjuju broj radnih mesta fabrike za isti puni ucinak.
 function resolveFactoryJobs(factory) {
-  return Math.round(resolveFactoryCapacity(factory.level) * (1 - engineerShare(factory, 'rationalization')));
+  return Math.round(resolveFactoryCapacity(factory.level) * resolveFactoryJobShare(factory));
 }
 
 // Profit racuna radnike kao da ih ima workers / (1 - R) (najvise kapacitet), po zaradi radnika tog nivoa,
 // pa uvecava za produktivnost i za tehnologiju industrije drzave (REQ-SW-1615).
 function resolveFactoryEngineeredProfit(factory, workers) {
   const capacity = resolveFactoryCapacity(factory.level);
-  const effective = Math.min(capacity, Math.max(0, workers) / (1 - engineerShare(factory, 'rationalization')));
+  const effective = Math.min(capacity, Math.max(0, workers) / resolveFactoryJobShare(factory));
   return resolveFactoryProfit(effective, factory.level) * (1 + engineerShare(factory, 'productivity')) * (Number(factory.technologyFactor) || 1);
 }
 

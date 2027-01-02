@@ -16,7 +16,7 @@ function valueOfCity(city, factoryKey, levelSumsOf) {
     if (factory.key === factoryKey) {
       upkeep = resolveFactoryInvestmentCost(resolveFactoryXpDecay(factory.xp, combineDecayReduction(engineerEffects.maintenance, factory.energyDecayFactor)), engineerEffects.development);
     }
-    return { level: factory.level, engineerEffects };
+    return { level: factory.level, engineerEffects, automationShare: factory.automationShare };
   });
   const income = applyGovernmentIncome(resolveCityIncome(city.population, factories), city.bonuses);
   return income.taxIncome + income.factoryIncome - upkeep;
@@ -41,7 +41,7 @@ function createFactoryPlaces(factories, cityById, bonusesByState = new Map()) {
       city = { population: cityById.get(factory.cityId)?.population ?? 0, bonuses: bonusesByState.get(Number(factory.stateId)) ?? {}, factories: [] };
       cities.set(factory.cityId, city);
     }
-    city.factories.push({ key: placeKey(FACTORY_TYPE, factory.id), level: factory.level, xp: factory.xp ?? 0, energyDecayFactor: factory.energyDecayFactor ?? 1 });
+    city.factories.push({ key: placeKey(FACTORY_TYPE, factory.id), level: factory.level, xp: factory.xp ?? 0, energyDecayFactor: factory.energyDecayFactor ?? 1, automationShare: factory.automationShare ?? 0 });
     return createPlace({ ...factory, type: FACTORY_TYPE, capacity: null, profession: null, data: { city } });
   });
 }

@@ -28,20 +28,21 @@ function resolveDevelopmentCompanyInvestmentCost(points) {
   return Math.max(0, Number(points) || 0) * DEVELOPMENT_COMPANY_XP_POINT_COST;
 }
 
-// Prihod jednog inženjera po potezu: osnova vrste x nivo kompanije^0,25 x nivo inženjera^0,75 x struka x računarstvo.
-function resolveDevelopmentEngineerIncome({ typeKey, companyLevel, engineerLevel, profession, computing = 1 }) {
+// Prihod jednog inženjera po potezu: osnova vrste x nivo kompanije^0,25 x nivo inženjera^0,75 x struka x računarstvo,
+// uvećano za mrežu telekomunikacija u gradu (REQ-SW-1721).
+function resolveDevelopmentEngineerIncome({ typeKey, companyLevel, engineerLevel, profession, computing = 1, networkShare = 0 }) {
   const type = findDevelopmentCompanyType(typeKey);
   if (!type) return 0;
   const match = resolveProfessionFactor(type.profession, profession);
   return type.baseIncome * atLeastOne(companyLevel) ** DEVELOPMENT_COMPANY_LEVEL_POWER
-    * atLeastOne(engineerLevel) ** DEVELOPMENT_ENGINEER_LEVEL_POWER * match * computing;
+    * atLeastOne(engineerLevel) ** DEVELOPMENT_ENGINEER_LEVEL_POWER * match * computing * (1 + networkShare);
 }
 
 // company: { typeKey, level, engineers: [{ level, profession }] }. Prazna kompanija ne donosi ništa.
 function resolveDevelopmentCompanyIncome(company, computing = 1) {
   return (company.engineers ?? []).reduce((sum, engineer) => sum + resolveDevelopmentEngineerIncome({
     typeKey: company.typeKey, companyLevel: company.level, engineerLevel: engineer.level,
-    profession: engineer.profession, computing
+    profession: engineer.profession, computing, networkShare: company.networkShare
   }), 0);
 }
 

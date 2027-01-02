@@ -17,6 +17,7 @@ import { loadBirthShares } from './nationality/cityBirthShareRepository.js';
 import { listActiveInsurgencies } from './exile/insurgencyRepository.js';
 import { syncSimulationCities } from './simulationCitySeedRepository.js';
 import { decayDevelopmentCompanies } from './developmentCompanyRepository.js';
+import { resolveInfrastructureDecayFactor } from '../models/developmentCityPerkModel.js';
 import { STATE_INCOME } from '../../../shared/economy/stateIncomePolicy.js';
 import { resolveFactoryDecayReduction } from '../../../shared/government/index.js';
 import { recordStateIncomeAmounts } from './simulationStateIncomeLedgerRepository.js';
@@ -40,9 +41,12 @@ function resolveCityTurnResults(cities, factoriesByCity, turnNumber, context) {
   const population = resolveCityPopulationTurn({
     cities, incomes, occupations, births, compositionsByCityId, nationalityByState: context.nationalityByState,
     birthSharesByCityId: context.birthShares, turnNumber, warStatuses: context.warStatuses,
-    governmentBonuses: context.governmentBonuses, insurgencies: context.insurgencies, technologyEffects: context.technologyEffects
+    governmentBonuses: context.governmentBonuses, insurgencies: context.insurgencies, technologyEffects: context.technologyEffects,
+    developmentCompanies: context.developmentCompanies
   });
 
+  const decayFactors = cities.map((city, index) =>
+    resolveInfrastructureDecayFactor(context.developmentCompanies?.get(city.id), occupations[index]));
   const results = cities.map((city, index) => ({
     city,
     factories: factoriesByCity.get(city.id) ?? [],
@@ -50,7 +54,8 @@ function resolveCityTurnResults(cities, factoriesByCity, turnNumber, context) {
     diaspora: economies[index].diaspora,
     births: births[index],
     ...population.cities[index],
-    infrastructure: decayInfrastructure(city.infrastructure)
+    infrastructureDecayFactor: decayFactors[index],
+    infrastructure: decayInfrastructure(city.infrastructure, decayFactors[index])
   }));
 
   return { populationBefore, birthRate, results };
@@ -134,7 +139,9 @@ async function refreshInvestedState(simulationId, results) {
   const infrastructure = new Map((await listSimulationCities(simulationId)).map((city) => [city.id, city.infrastructure]));
   return results.map((result) => ({
     ...result,
-    infrastructure: decayInfrastructure(infrastructure.get(result.city.id) ?? result.city.infrastructure),
+    infrastructure: decayInfrastructure(
+      infrastructure.get(result.city.id) ?? result.city.infrastructure, result.infrastructureDecayFactor
+    ),
     factories: result.factories.map((factory) => ({ ...factory, xp: factoryXp.get(factory.id) ?? factory.xp }))
   }));
 }

@@ -1,5 +1,5 @@
 import { all, run } from '../config/database.js';
-import { decayFactoryXp } from '../../../shared/economy/index.js';
+import { decayFactoryXp, withResearchNetwork } from '../../../shared/economy/index.js';
 import { mapDevelopmentCompanyRow } from '../models/developmentCompanyModel.js';
 import { listCompanyEngineersByCompany } from './developmentCompanyEngineerRepository.js';
 
@@ -10,7 +10,9 @@ async function listDevelopmentCompanies(simulationId) {
   ]);
   if (rows.length === 0) return [];
   const engineers = await listCompanyEngineersByCompany(simulationId);
-  return rows.map(mapDevelopmentCompanyRow).map((company) => ({ ...company, engineers: engineers.get(company.id) ?? [] }));
+  const companies = rows.map(mapDevelopmentCompanyRow).map((company) => ({ ...company, engineers: engineers.get(company.id) ?? [] }));
+  // Mreža telekomunikacija važi među kompanijama istog grada (REQ-SW-1721).
+  return [...groupDevelopmentCompaniesByCity(companies).values()].flatMap(withResearchNetwork);
 }
 
 function groupDevelopmentCompaniesByCity(companies) {

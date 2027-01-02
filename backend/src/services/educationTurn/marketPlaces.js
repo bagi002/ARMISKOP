@@ -1,6 +1,6 @@
 import { createFactoryPlaces } from '../../../../shared/education/index.js';
 import { createDevelopmentPlaces } from '../../../../shared/education/workplace/developmentWorkplace.js';
-import { resolveFactoryEngineerSeats } from '../../../../shared/economy/index.js';
+import { resolveFactoryEngineerSeats, withFactoryAutomation } from '../../../../shared/economy/index.js';
 import { resolveComputingIncomeMultiplier } from '../../models/developmentComputingModel.js';
 import { isCityOccupied } from '../../models/simulationCityOccupationModel.js';
 import { loadSciencePlaces } from '../science/sciencePlaces.js';
@@ -16,10 +16,13 @@ function locate(entries, cityById, map) {
   });
 }
 
-function buildFactoryPlaces({ factories, cityById, map, bonusMap, engineers, seats }) {
+function buildFactoryPlaces({ factories, companies, cityById, map, bonusMap, engineers, seats }) {
   const occupied = new Map();
   engineers.forEach((engineer) => occupied.set(engineer.factoryId, (occupied.get(engineer.factoryId) ?? 0) + 1));
-  const known = locate(factories.map(({ id, name, cityId, level, xp, energyDecayFactor }) => ({ id, name, cityId, level, xp, energyDecayFactor })), cityById, map);
+  const picked = factories.map(({ id, name, cityId, level, xp, energyDecayFactor }) => ({ id, name, cityId, level, xp, energyDecayFactor }));
+  // Automatizacija grada mijenja koliko fabrika donosi po radniku, pa i zaradu inženjera (REQ-SW-1721).
+  const known = locate(picked, cityById, map).map((factory) => (factory.isOccupied
+    ? factory : withFactoryAutomation([factory], companies.filter((company) => company.cityId === factory.cityId))[0]));
   // Limit fabrike (REQ-SW-1636): popunjeno mjesto se ne nudi, a višak poslije prelaza traži novo.
   return createFactoryPlaces(known, cityById, bonusMap).map((place) => ({
     ...place,
@@ -36,7 +39,7 @@ async function buildMarketPlaces({ simulationId, cityById, map, engineers, bonus
   const factories = await listSimulationFactories(simulationId);
   const companies = locate(await listDevelopmentCompanies(simulationId), cityById, map);
   return [
-    ...buildFactoryPlaces({ factories, cityById, map, bonusMap, engineers, seats }),
+    ...buildFactoryPlaces({ factories, companies, cityById, map, bonusMap, engineers, seats }),
     ...createDevelopmentPlaces(companies, (stateId) => resolveComputingIncomeMultiplier(stateId)),
     ...await loadSciencePlaces(simulationId)
   ];

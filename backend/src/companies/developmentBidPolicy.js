@@ -65,7 +65,8 @@ function designEntryModel(tender, entryLevel) {
 }
 
 // Firma bez proizvodnje u kategoriji nudi razvoj: veca cena i avans koji pokriva deo troska ulaska.
-function resolveDevelopmentBid({ tender, competencies, cash, turn }) {
+// costFactor: zavodi za raketnu tehniku države naručioca snižavaju trošak razvoja (REQ-SW-1724).
+function resolveDevelopmentBid({ tender, competencies, cash, turn, costFactor = 1 }) {
   const entry = resolveCategoryEntry(competencies, tender.category);
   const design = designEntryModel(tender, entry.level);
   if (!design) return declineUnreachable(tender, entry.level);
@@ -73,7 +74,9 @@ function resolveDevelopmentBid({ tender, competencies, cash, turn }) {
   const { stats } = design;
   const reference = resolveReferenceProduct(tender.category);
   const effortCost = design.costMultiplier > 1 ? resolveProjectCost('special', tender.category, design.costMultiplier - 1) : 0;
-  const entryCost = resolveProjectCost('category', tender.category, entry.costMultiplier) + effortCost + reference.moduleInvestment * CAPACITY_RULES.entryModuleShare;
+  const developmentCost = resolveProjectCost('category', tender.category, entry.costMultiplier) + effortCost;
+  // Linija (moduli) nije razvoj, pa je zavodi ne pojeftinjuju.
+  const entryCost = developmentCost * costFactor + reference.moduleInvestment * CAPACITY_RULES.entryModuleShare;
   const projectTurns = resolveProjectTurns('category', entry.costMultiplier) + design.extraTurns;
   const linePoints = reference.modulePoints * CAPACITY_RULES.entryModuleShare;
   const unitsPerTurn = Math.max(1, Math.floor(linePoints / Math.max(1, resolveWorkPoints({ category: tender.category, ...stats }))));
@@ -93,11 +96,11 @@ function resolveDevelopmentBid({ tender, competencies, cash, turn }) {
 }
 
 // Firma koja vec proizvodi kategoriju razvija model po uslovima tendera na svojim linijama, iza potpisanih ugovora.
-function resolveSpecialModelBid({ tender, techLevel, cash, turn, freeTimeline }) {
+function resolveSpecialModelBid({ tender, techLevel, cash, turn, freeTimeline, costFactor = 1 }) {
   const design = designSpecialModel(tender, techLevel);
   if (!design) return declineUnreachable(tender, techLevel);
 
-  const projectCost = resolveProjectCost('special', tender.category, design.costMultiplier);
+  const projectCost = resolveProjectCost('special', tender.category, design.costMultiplier) * costFactor;
   const projectTurns = resolveProjectTurns('special') + design.extraTurns;
   const { schedule, unscheduled } = planProductionSchedule({
     freeTimeline, workPoints: resolveWorkPoints(design.stats), quantity: tender.quantity, needsSetup: true, currentTurn: turn, startOffset: projectTurns

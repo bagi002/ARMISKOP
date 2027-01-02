@@ -16,7 +16,9 @@ function CityInfrastructurePanel({ city, costs, fund, isBusy, onInvest, outcomeO
   const costOf = (value) => costFactor * resolveInfrastructureInvestmentCost(city.infrastructure, city.population, value);
   const affordable = resolveAffordablePoints({ max: maxPoints, budget: fund.amount, costOf });
   const targets = QUICK_POINTS.filter((points) => points < affordable).map((points) => ({ points, label: `+${points}` }));
-  const decay = city.infrastructure * INFRASTRUCTURE_DECAY_RATE;
+  // Urbanistički zavod usporava pad (REQ-SW-1721).
+  const decayRate = INFRASTRUCTURE_DECAY_RATE * (city.infrastructureDecayFactor ?? 1);
+  const decay = city.infrastructure * decayRate;
 
   return (
     <>
@@ -37,7 +39,7 @@ function CityInfrastructurePanel({ city, costs, fund, isBusy, onInvest, outcomeO
               <>
                 <InvestEffect onlyAfter={outcomeOnly} label="Infrastruktura" before={formatInfrastructure(city.infrastructure)} after={formatInfrastructure(next)} />
                 <InvestEffect onlyAfter={outcomeOnly} label="Privlačnost" before={formatMultiplier(city.infrastructureAttraction)} after={formatMultiplier(resolveInfrastructureAttraction(next))} />
-                <InvestEffect onlyAfter={outcomeOnly} label="Pad / potez" before={`−${formatInfrastructure(decay)}`} after={`−${formatInfrastructure(next * INFRASTRUCTURE_DECAY_RATE)}`} />
+                <InvestEffect onlyAfter={outcomeOnly} label="Pad / potez" before={`−${formatInfrastructure(decay)}`} after={`−${formatInfrastructure(next * decayRate)}`} />
               </>
             );
           }} />
@@ -45,7 +47,7 @@ function CityInfrastructurePanel({ city, costs, fund, isBusy, onInvest, outcomeO
           <summary>Kako radi infrastruktura?</summary>
           <p className="ui-muted">
             Bolja infrastruktura (zajedno sa niskom nezaposlenošću) privlači više novorođenih stanovnika svijeta. Nema gornje
-            granice, ali svaki sljedeći poen je skuplji, a nivo opada {INFRASTRUCTURE_DECAY_RATE * 100}% svaki potez.
+            granice, ali svaki sljedeći poen je skuplji, a nivo opada {formatInfrastructure(decayRate * 100)}% svaki potez.
           </p>
         </details>
       </GamePanel>

@@ -8,7 +8,7 @@ const DEVELOPMENT_TYPE = 'development';
 function estimateDevelopmentEarnings({ place, engineer }) {
   return resolveDevelopmentEngineerIncome({
     typeKey: place.data.typeKey, companyLevel: place.level, engineerLevel: engineer.level,
-    profession: engineer.profession, computing: place.data.computing
+    profession: engineer.profession, computing: place.data.computing, networkShare: place.data.networkShare
   });
 }
 
@@ -19,7 +19,7 @@ function createDevelopmentPlaces(companies, computingOf = () => 1) {
   return companies.map((company) => createPlace({
     ...company, type: DEVELOPMENT_TYPE, capacity: resolveDevelopmentCompanySeats(company.level),
     profession: findDevelopmentCompanyType(company.typeKey)?.profession ?? null,
-    data: { typeKey: company.typeKey, computing: computingOf(company.stateId) }
+    data: { typeKey: company.typeKey, computing: computingOf(company.stateId), networkShare: company.networkShare }
   }));
 }
 

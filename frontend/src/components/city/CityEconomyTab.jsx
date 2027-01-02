@@ -103,6 +103,7 @@ function CityEconomyTab({
       ) : selection.item.kind === 'development' ? (
         <CityDevelopmentDetail
           company={{ ...selection.item, id: selection.item.developmentId }}
+          cityPerks={city.developmentPerks}
           otherNames={companyNames.filter((name) => name !== selection.item.name)}
           fund={developmentFund}
           busyAction={busyAction}

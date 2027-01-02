@@ -105,7 +105,7 @@ function computeGroupTotals(groupsById, group) {
   group.categoryPoints = categoryPoints;
 }
 
-function buildArmyGroupTree(groupRows, stackRows, { armyCostFactor = 1 } = {}) {
+function buildArmyGroupTree(groupRows, stackRows, { armyCostFactor = 1, modernizationCostFactor = armyCostFactor } = {}) {
   const zones = resolveGroupZones(groupRows);
   const groupsById = new Map(groupRows.map((row) => {
     const zone = resolveGroupZone(zones, row.id);
@@ -127,7 +127,7 @@ function buildArmyGroupTree(groupRows, stackRows, { armyCostFactor = 1 } = {}) {
     // Vojna tehnika (REQ-SW-1698): ista cijena koju naplaćuju obračun i modernizacija.
     return {
       ...stack, zone: groupZone.zone, readiness, upkeepPerTurn: resolveStackUpkeep(stack, readiness) * armyCostFactor,
-      modernizationUnitCost: stack.modernizationUnitCost * armyCostFactor
+      modernizationUnitCost: stack.modernizationUnitCost * modernizationCostFactor
     };
   });
 

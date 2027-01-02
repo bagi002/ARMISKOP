@@ -4,7 +4,8 @@ import {
   resolveCityIncome,
   resolveNationalShare,
   resolveOccupiedCityIncome,
-  splitDiasporaTax
+  splitDiasporaTax,
+  withFactoryAutomation
 } from '../../../shared/economy/index.js';
 import { applyGovernmentIncome } from '../../../shared/government/index.js';
 import { resolveCityOccupation } from './simulationCityOccupationModel.js';
@@ -29,7 +30,9 @@ function resolveCityEconomy(city, factories = [], context = {}) {
   const composition = context.compositions?.get(city.id) ?? null;
   const penaltyApplied = isOccupationPenaltyApplied(occupation.isOccupied, resolveNationalShare(composition, context.nationalityByState?.get(Number(city.stateId))));
   const bonuses = context.governmentBonuses?.get(Number(city.stateId)) ?? {};
-  const base = applyGovernmentIncome(resolveCityIncome(city.population, factories), bonuses);
+  // Automatizacija iz razvojnih kompanija grada (REQ-SW-1721); u okupiranom gradu kompanije ne rade.
+  const equipped = occupation.isOccupied ? factories : withFactoryAutomation(factories, context.developmentCompanies?.get(city.id));
+  const base = applyGovernmentIncome(resolveCityIncome(city.population, equipped), bonuses);
   const income = resolveOccupiedCityIncome(base, penaltyApplied);
   const split = splitDiasporaTax(income.taxIncome, composition, context.exilesByNationality, context.jurisdictionOf
     ? { cityStateId: Number(city.stateId), jurisdictionOf: context.jurisdictionOf }
@@ -40,7 +43,8 @@ function resolveCityEconomy(city, factories = [], context = {}) {
       ...income, taxIncome: split.hostTaxIncome, diasporaTax: split.diasporaTax,
       developmentIncome: developmentIncomeOf(city, occupation, context)
     },
-    diaspora: split.shares
+    diaspora: split.shares,
+    factories: equipped
   };
 }
 

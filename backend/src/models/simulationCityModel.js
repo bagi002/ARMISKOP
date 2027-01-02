@@ -27,6 +27,7 @@ import { NEUTRAL_TECHNOLOGY_EFFECTS } from '../../../shared/science/technologyEf
 import { resolveCityEconomy } from './simulationCityEconomyModel.js';
 import { presentDevelopmentCompany } from './developmentCompanyModel.js';
 import { resolveComputingIncomeMultiplier } from './developmentComputingModel.js';
+import { resolveCityPerks, resolveInfrastructureDecayFactor } from './developmentCityPerkModel.js';
 
 function mapCityRow(row) {
   return {
@@ -109,11 +110,11 @@ function presentFactorySeats(factory, transition = {}) {
 // context: { map, compositions, nationalityByState, exilesByNationality } - okupiran grad daje vlasniku (napadacu) umanjen prihod
 // (osim uz vecinu stanovnika njegove nacionalnosti), a deo poreza ide vladama u egzilu.
 function presentCity(city, factories = [], context = {}) {
-  const { occupation, income } = resolveCityEconomy(city, factories, context);
+  const { occupation, income, factories: equipped } = resolveCityEconomy(city, factories, context);
   const { isOccupied, penaltyApplied } = occupation;
   const bonuses = context.governmentBonuses?.get(Number(city.stateId)) ?? {};
   const technology = context.technologyEffects?.(city.stateId) ?? NEUTRAL_TECHNOLOGY_EFFECTS;
-  const presentedFactories = factories.map((factory, index) => ({
+  const presentedFactories = equipped.map((factory, index) => ({
     ...presentFactory(factory, income.workersByFactory[index], income.profitByFactory[index], bonuses),
     ...presentFactorySeats(factory, context.seatTransition),
     ministerInvestment: context.ministerInvestments?.get(factory.id) ?? null
@@ -122,6 +123,8 @@ function presentCity(city, factories = [], context = {}) {
     ...city,
     governmentCostFactors: resolveGovernmentCostFactors(bonuses),
     constructionCostFactor: technology.constructionCostFactor,
+    developmentPerks: resolveCityPerks(context.developmentCompanies?.get(city.id), { isOccupied }),
+    infrastructureDecayFactor: resolveInfrastructureDecayFactor(context.developmentCompanies?.get(city.id), { isOccupied }),
     decayFactor: technology.decayFactor,
     governmentIncomeBonus: income.governmentBonus ?? 0,
     employed: income.employed,
