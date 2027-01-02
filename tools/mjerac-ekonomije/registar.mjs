@@ -5,7 +5,7 @@
 const IZVORI_PRIHODA = [
   { kljuc: 'porez', naziv: 'Porez', razvoj: true, kategorije: ['city_tax', 'diaspora_tax'] },
   { kljuc: 'fabrike', naziv: 'Fabrike', razvoj: true, kategorije: ['factory_profit'] },
-  { kljuc: 'kompanije', naziv: 'Kompanije', razvoj: true, kategorije: ['development_company_profit'] },
+  { kljuc: 'kompanije', naziv: 'Kompanije', razvoj: true, kategorije: ['development_company_income'] },
   { kljuc: 'tehnologija', naziv: 'Tehnologija', razvoj: true, kategorije: ['technology_income'] },
   { kljuc: 'teritorija', naziv: 'Teritorija', razvoj: false, kategorije: ['territory_income'] }
 ];
@@ -17,7 +17,7 @@ const VRSTE_MJESTA = [
   { kljuc: 'vlada', naziv: 'Vlada', tabela: 'simulation_government_posts' },
   { kljuc: 'fabrika', naziv: 'Fabrike', kolona: 'factory_id' },
   { kljuc: 'centar', naziv: 'Naučni centri', kolona: 'research_center_id' },
-  { kljuc: 'kompanija', naziv: 'Kompanije', kolona: 'development_company_id' }
+  { kljuc: 'kompanija', naziv: 'Razvojne kompanije', kolona: 'workplace_type', vrijednost: 'development' }
 ];
 
 // Tehnologija zemlje: tabela sa nivoom po državi i grani. Dok je nema, ispisuje se „još nema u igri“.

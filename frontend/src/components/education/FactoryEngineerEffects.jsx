@@ -16,6 +16,7 @@ function FactoryEngineerEffects({ factory }) {
         <span className="ui-muted">
           {factory.engineerSeats === undefined ? `${engineers.length} u fabrici` : `${engineers.length} / ${factory.engineerSeats} mjesta`}
           {engineers.length === 0 ? ' · inženjeri sami dolaze iz univerziteta države' : ''}
+          {factory.seatTransitionTurns > 0 ? ` · višak ostaje još ${factory.seatTransitionTurns} poteza, pa traži novo mjesto` : ''}
         </span>
       </header>
       {engineers.length > 0 ? (
