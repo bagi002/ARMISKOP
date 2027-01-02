@@ -15,11 +15,12 @@ function resolveTrust(outcomes = []) {
   return (PRIOR_OUTCOMES + total) / (PRIOR_OUTCOMES + counted.length);
 }
 
-// Obećanje iz odobrenog dijela ponude: zbir gain kupljenih koraka (djelimično plaćen korak se broji srazmjerno).
-function promiseOf(offer, amount) {
+// Obećanje iz odobrenog dijela ponude: zbir polja field (gain ili research) kupljenih koraka; djelimično plaćen korak
+// se broji srazmjerno.
+function promiseOf(offer, amount, field = 'gain') {
   return offer.steps.reduce((sum, step, index) => {
     const paid = Math.min(step.cost, Math.max(0, amount - offer.spend[index]));
-    return sum + (paid > 0 ? ((step.gain ?? 0) * paid) / step.cost : 0);
+    return sum + (paid > 0 ? ((step[field] ?? 0) * paid) / step.cost : 0);
   }, 0);
 }
 

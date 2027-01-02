@@ -29,6 +29,7 @@ export * from './firstUniversityPriority.js';
 export * from './budgetTriggerPolicy.js';
 export * from './appointmentPlanner.js';
 export * from './cabinetCandidatePolicy.js';
+export * from './investmentWarningPolicy.js';
 export * from './premierTuningPolicy.js';
 export * from './warTensionPolicy.js';
 export * from './warTensionBloc.js';
