@@ -5434,4 +5434,7 @@ DevWorldUi1744 --> Read1744
 PeopleUi1747 --> Read1744
 OtherUi1746 --> Read1744
 Read1744 --> Db1744
+' REQ-SW-1750: nauka na ekranu Vlada (#1188)
+component "Prozor premijera i ministra prosvjete\n(ScienceBrief)" as ScienceBrief1750
+ScienceBrief1750 --> ScienceSvc1619
 @enduml

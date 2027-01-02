@@ -124,3 +124,8 @@
 .ks-annual section { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 14px; }
 .ks-annual h4 { margin: 0; }
 .ks-annual-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Naučne grane u prozoru premijera i ministra prosvjete (REQ-SW-1750). */
+.ks-science-brief { display: grid; gap: 4px; justify-items: start; margin-top: 10px; }
+.ks-science-brief h4 { margin: 0; }
+.ks-science-brief p { margin: 0; font-size: calc(14px * var(--ks-slovo)); }
+.ks-science-brief ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }

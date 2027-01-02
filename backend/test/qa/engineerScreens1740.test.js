@@ -61,3 +61,14 @@ test('izgubljen nivo tehnologije u izvještaju nosi državu, da se otvori njena 
   assert.equal(row.stateId, 3);
   assert.equal(row.tone, 'bad');
 });
+
+test('Vlada kaže ko bira granu i upozorava na plafon i pad nivoa', async () => {
+  const { summarizeScienceBranches } = await import('../../../frontend/src/utils/scienceBriefUi.js');
+  const branch = { key: 'industry', label: 'Industrija', level: 8, plateauLevel: 8, isNearPlateau: true, isHeld: false };
+  const view = summarizeScienceBranches({ branches: [branch], centers: [{ branch: 'industry', isGovernmentLed: true }] });
+  assert.equal(view.chooser, 'Granu svakog centra bira premijer.');
+  assert.equal(view.rows[0].warnings.length, 2);
+  assert.match(view.rows[0].warnings[1], /Plafon/);
+  const mixed = summarizeScienceBranches({ branches: [branch], centers: [{ branch: 'industry', isGovernmentLed: true }, { branch: 'industry' }] });
+  assert.match(mixed.chooser, /za 1 od 2 centara/);
+});

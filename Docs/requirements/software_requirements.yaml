@@ -22696,3 +22696,12 @@
   description: >
     Issue #1188. Spisak, kartice i ploča univerziteta pokazuju usmjerenje na struke i naučni centar (grana, nivo,
     istraživači / mjesta). Iz ploče se otvara postojeći centar ili njegova gradnja u gradu.
+
+- id: REQ-SW-1750
+  name: Naučne grane na ekranu Vlada
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1188. Prozor premijera i ministra prosvjete pokazuje ko bira granu centara, broj centara po grani i upozorenja
+    (nivo će pasti, blizu mekanog plafona ili na njemu), sa jednim klikom na Nauku.
+

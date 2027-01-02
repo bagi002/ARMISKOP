@@ -17639,4 +17639,8 @@ class EngineerWorkOutput1748 <<module>> {
 }
 EngineerPlaceUi1740 ..> JobOpeningsUi1742
 DevelopmentCompaniesUi1744 ..> DevelopmentWorldService1744
+' REQ-SW-1750: nauka na ekranu Vlada (#1188)
+class ScienceBriefUi1750 <<module>> {
+  +summarizeScienceBranches(science)
+}
 @enduml

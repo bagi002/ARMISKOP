@@ -14,6 +14,7 @@ import MinisterSection from '../MinisterSection';
 import PendingDecisionsBar from '../PendingDecisionsBar';
 import DirectiveList from './DirectiveList';
 import DirectivePanel from './DirectivePanel';
+import ScienceBrief from './ScienceBrief';
 
 // Prozor jednog mjesta za stolom (REQ-SW-1422), isti za premijera i svih sedam ministara: ko je, šta čeka odgovor,
 // smjernice sa učinkom i planom, istorija. Odbrana uz to ima ulaz u svoj puni ekran.
@@ -68,6 +69,10 @@ function MinisterWindow({ post, seat, government, simulationId, stateId, canEdit
                   onChange={(value) => changed(() => mandate.setPremierMayTune(value))} title="Premijer smije mijenjati smjernice"
                   description={mandate.record.premierTuneEnabled ? 'Premijer može uključivati, isključivati i podešavati smjernice ovog ministra.'
                     : 'Premijeru nije uključena smjernica „Podešava smjernice ministara“, pa ova dozvola miruje.'} />
+              ) : null}
+              {['premier', 'education'].includes(post.post) ? (
+                <ScienceBrief simulationId={simulationId} stateId={stateId}
+                  onOpen={() => drafts.guard(() => navigate(`/simulations/${simulationId}/states/${stateId}?tab=science`))} />
               ) : null}
             </div>
             {/* Uređivač ulaganja ostaje otvoren i kad se gleda druga smjernica, da nacrt i plan ostanu. */}

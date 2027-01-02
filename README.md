@@ -2574,12 +2574,13 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
 - Implementacija: `frontend/src/components/VisualThemeToggle.jsx`, `frontend/src/utils/visualTheme.js`,
   `frontend/src/utils/themeColorShift.js`, `frontend/src/styles/visual-theme.css`.
 
-## Ekrani nauke, inženjera i razvojnih kompanija (REQ-SW-1740..1749, #1188, prvi dio)
+## Ekrani nauke, inženjera i razvojnih kompanija (REQ-SW-1740..1750, #1188)
 
 - **Svijet → Inženjeri:** struka, sklonost, radno mjesto i perkovi; filteri po struci, vrsti mjesta i perku. Dok niko nije izabran, desna ploča kaže gdje su inženjeri i šta otvara posao.
 - **Svijet → Razvojne kompanije:** sve razvojne kompanije po državama. „Kompanije“ su i dalje proizvođači oružja.
 - **Država → Narod:** raspored sa naučnim centrima i razvojnim kompanijama, slobodni po struci i slobodna mjesta.
 - **Univerziteti:** usmjerenje na struke i naučni centar uz univerzitet.
+- **Vlada:** u prozoru premijera i ministra prosvjete naučne grane, ko ih bira i upozorenja na plafon i pad (REQ-SW-1750).
 - **Statistika i izvještaj poteza:** prihod razvojnih kompanija, trošak centara, zbir nivoa tehnologije; nov ili izgubljen nivo otvara Nauku.
 
 Inženjer posao i perkove bira sam; igrač mijenja samo uslove.
