@@ -10,8 +10,11 @@ function describeBranchEffect(branch) {
 }
 
 function describeKeepers(branch) {
-  const held = branch.level === 0 ? '' : `Nivo ${branch.level} sam čuva ${branch.researchersToKeep} istraživača nivoa 6 u struci; `;
-  return `${held}nivo ${branch.level + 1} traži ih ${branch.researchersToKeepNext}. Sada ih je ${branch.researchers}.`;
+  const next = `${branch.level + 1} traži ${branch.researchersToKeepNext}`;
+  const text = branch.level === 0
+    ? `Nivo ${next} istraživača nivoa 6 u struci`
+    : `Nivo ${branch.level} sam čuva ${branch.researchersToKeep} istraživača nivoa 6 u struci; nivo ${next}`;
+  return `${text}. Sada ih je ${branch.researchers}.`;
 }
 
 function describePlateau(branch) {
