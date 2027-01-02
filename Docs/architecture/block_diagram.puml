@@ -5317,4 +5317,13 @@ RestrictionSvc910 --> Restriction908 : isConfederationPair (REQ-SW-1540)
 KinAlliance1540 --> RestrictionSvc910 : isto pravilo za savez
 Withdraw1541 --> Offers1541 : pokretanje servera, potez, prijem članice
 TreatyBlockUi1542 --> RestrictionSvc910 : diplomacyLimits.internalStateIds
+' REQ-SW-1580: kartice stranice grada (#1187)
+component "Kartice grada\n(cityTabsUi: Pregled, Privreda, Nauka,\nStanovništvo i stare adrese)" as CityTabs1580
+component "Pregled grada\n(CityOverviewTab, cityOverviewUi)" as CityOverview1582
+component "Privreda i Nauka\n(CityAssetLayout: uzak spisak;\nCityAssetDetail: isti detalj)" as CityAssets1581
+component "Stanovništvo grada\n(CityPopulationTab: sastav, kretanje,\nudio rođenih, infrastruktura)" as CityPopulation1583
+CityTabs1580 --> CityOverview1582
+CityTabs1580 --> CityAssets1581
+CityTabs1580 --> CityPopulation1583
+CityOverview1582 --> CityAssets1581 : radnja otvara karticu i stavku
 @enduml

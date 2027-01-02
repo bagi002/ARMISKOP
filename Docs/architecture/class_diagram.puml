@@ -4498,7 +4498,7 @@ class SimulationCityPage {
   CityHeader (entity-hero: amblem, oznake, Preimenuj, Glavni grad, HeroKpiStrip) (REQ-SW-214)
   CityOccupationBanner (okupiran grad)
   leva kolona: CityPopulationCard + NationalityCard compact
-  GameTabs: Pregled / Fabrike / Univerziteti (REQ-SW-253)
+  GameTabs: Pregled / Privreda / Nauka / Stanovništvo (REQ-SW-253, REQ-SW-1580)
   kartica i izbor u URL-u (useCityPageSelection), akcije u useCityActions
 }
 class CityPopulationCard <<frontend>> {
@@ -17323,4 +17323,27 @@ ConfederationKeepForecast1550 ..> ConfederationFactoryKeep1550
 ConfederationFactoryKeep1550 ..> FactoryKeepPolicy1516
 FactoryKeepTasks1516 --> ConfederationKeepForecast1550 : REQ-SW-1551
 ConfederationKeepDetail1550 ..> ConfederationKeepUi1550 : pot.confederationKeep
+' REQ-SW-1581: stranica grada u četiri kartice (#1187)
+class CityTabsUi1580 <<util>> {
+  +resolveCityTab(requested) : key
+  +buildCityTabs(city, universities) : tab[]
+}
+class CityOverviewUi1582 <<util>> {
+  +buildCityIncome(city)
+  +buildCityProblems(city, universities)
+  +buildCityActions(input)
+}
+class CityAssetLayout1581 <<component>> {
+  items, kinds, selected
+}
+class CityAssetDetail1581 <<component>> {
+  header, investment, extra, state, staff, explanations
+}
+class CityEconomyTab1581 <<component>>
+class CityScienceTab1581 <<component>>
+class CityPopulationTab1583 <<component>>
+CityEconomyTab1581 --> CityAssetLayout1581
+CityScienceTab1581 --> CityAssetLayout1581
+CityEconomyTab1581 --> CityAssetDetail1581 : CityFactoryDetail
+CityScienceTab1581 --> CityAssetDetail1581 : UniversityCard
 @enduml

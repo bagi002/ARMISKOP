@@ -26,18 +26,6 @@ function CityBirthSharePanel({ city, scheme, payer, budget, isBusy, onInvest }) 
     <>
       <GamePanel className="city-panel birth-share-panel" eyebrow="Novorođeni po nacionalnosti" title="Udio rođenih">
         <CityBirthShareBar entries={scheme.entries} />
-        <ul className="nationality-list birth-share-list">
-          {scheme.entries.map((entry, index) => (
-            <li key={entry.nationalityId}>
-              <svg className="birth-share-swatch" viewBox="0 0 10 10" aria-hidden="true">
-                <rect width="10" height="10" fill={nationalityColor(entry, index)} />
-              </svg>
-              <span className="nationality-name">{entry.name}</span>
-              <strong className="nationality-percent">{formatPercent(entry.percent)}</strong>
-            </li>
-          ))}
-        </ul>
-        <p className="ui-muted">Novi stanovnici se dijele po ovoj shemi. Ona je odvojena od sastava ljudi koji već žive u gradu i ne mijenja se osvajanjem.</p>
       </GamePanel>
 
       {investor ? (
@@ -80,6 +68,21 @@ function CityBirthSharePanel({ city, scheme, payer, budget, isBusy, onInvest }) 
           )}
         </GamePanel>
       ) : null}
+
+      <div className="city-panel">
+        <ul className="nationality-list birth-share-list">
+          {scheme.entries.map((entry, index) => (
+            <li key={entry.nationalityId}>
+              <svg className="birth-share-swatch" viewBox="0 0 10 10" aria-hidden="true">
+                <rect width="10" height="10" fill={nationalityColor(entry, index)} />
+              </svg>
+              <span className="nationality-name">{entry.name}</span>
+              <strong className="nationality-percent">{formatPercent(entry.percent)}</strong>
+            </li>
+          ))}
+        </ul>
+        <p className="ui-muted">Novi stanovnici se dijele po ovoj shemi. Ona je odvojena od sastava ljudi koji već žive u gradu i ne mijenja se osvajanjem.</p>
+      </div>
     </>
   );
 }

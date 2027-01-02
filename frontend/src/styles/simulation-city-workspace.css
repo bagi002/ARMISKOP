@@ -1,74 +1,4 @@
-/* Kartice "Fabrike" i "Univerziteti" stranice grada: alatna traka, lista levo, detalj desno */
-.asset-workspace { display: grid; gap: 0.9rem; }
-
-.asset-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.8rem;
-}
-
-.asset-toolbar .city-factory-summary { flex: 1 1 420px; margin: 0; }
-
-.asset-toolbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.asset-master-detail {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(360px, 1fr);
-  align-items: start;
-  gap: 1rem;
-}
-
-.asset-master { min-width: 0; }
-
-.asset-detail-slot {
-  position: sticky;
-  top: 1rem;
-  min-width: 0;
-}
-
-.asset-detail { display: grid; gap: 0.85rem; background: var(--ui-surface-raised); }
-
-.asset-detail-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.asset-detail-head .city-factory-title { flex: 1 1 200px; }
-.asset-detail .city-factory-title .city-factory-icon-button { opacity: 1; }
-
-.asset-detail-primary {
-  display: grid;
-  gap: 0.5rem;
-  padding: 0.75rem;
-  background: var(--ui-panel);
-}
-
-.asset-detail-primary .ui-button { justify-self: start; }
-
-.asset-decisions { display: grid; gap: 0.7rem; }
-.asset-decision { display: grid; gap: 0.4rem; justify-items: start; }
-
-.asset-detail-section { display: grid; gap: 0.45rem; }
-
-.asset-detail-section h3,
-.asset-detail-section h4 {
-  margin: 0;
-  color: var(--ui-dim);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
+/* Detalj fabrike i univerziteta: cinjenice, oznake statusa i celije liste */
 .asset-facts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -130,11 +60,6 @@
 .mini-track.ui-fill-bar { height: auto; background: transparent; }
 .mini-track.ui-fill-bar .ui-fill-value { fill: var(--ui-line-strong); }
 .mini-track.ui-fill-bar svg { height: 4px; }
-
-@media (max-width: 1200px) {
-  .asset-master-detail { grid-template-columns: minmax(0, 1fr); }
-  .asset-detail-slot { position: static; }
-}
 
 /* Upravljanje univerzitetima republike (REQ-SW-813). */
 .university-control-note { margin: 0; padding: 0.55rem 0.8rem; border-left: 3px solid var(--ui-gold); background: var(--ui-surface); color: var(--ui-ink-soft); }

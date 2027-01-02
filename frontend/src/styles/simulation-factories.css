@@ -53,21 +53,6 @@
   width: 90px;
 }
 
-.city-chip-row {
-  display: flex;
-  gap: 0.4rem;
-  flex-wrap: wrap;
-}
-
-.city-chip {
-  padding: 0.2rem 0.6rem;
-  border: 1px solid var(--ui-forest);
-  border-radius: 0;
-  background: var(--ui-surface-raised);
-  font-size: 0.8rem;
-  white-space: nowrap;
-}
-
 .state-capital-picker {
   display: flex;
   flex-wrap: wrap;
