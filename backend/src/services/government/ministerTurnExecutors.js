@@ -12,6 +12,8 @@ import { loadCityBirthShares, saveBirthShares } from '../../repositories/nationa
 import { findTitularNationalityId } from '../../repositories/nationality/nationalityCatalogRepository.js';
 import { insertUniversity, updateUniversityXp } from '../../repositories/simulationUniversityRepository.js';
 
+import { runDevelopmentAction } from '../developmentCompany/developmentMinisterActions.js';
+
 // Izvrsenje akcija iz plana ministra istim putem placanja kao rucno ulaganje (REQ-SW-312..314).
 // create(simulationId, stateId, input, turnNumber) vraca { expense, run(action) -> bool }.
 function industryExecutor(simulationId, stateId, input, turnNumber) {
@@ -19,7 +21,11 @@ function industryExecutor(simulationId, stateId, input, turnNumber) {
   const cityById = new Map(input.cities.map((city) => [city.id, city]));
   return {
     expense: STATE_EXPENSE.FACTORY_INVESTMENT,
+    expenseOf: (action) => (action.type.endsWith('_development') ? STATE_EXPENSE.DEVELOPMENT_COMPANY_INVESTMENT : STATE_EXPENSE.FACTORY_INVESTMENT),
     async run(action) {
+      if (action.type === 'build_development' || action.type === 'invest_development') {
+        return runDevelopmentAction(simulationId, action, turnNumber);
+      }
       if (action.type === 'build') {
         const city = cityById.get(action.cityId);
         const name = pickDefaultFactoryName(city.name, city.factories.length, await listSimulationFactoryNames(simulationId));
@@ -88,7 +94,7 @@ async function executeMinistryPlan(ministry, simulationId, stateId, input, plan,
   const executor = MINISTER_EXECUTORS[ministry](simulationId, stateId, input, turnNumber);
   const executed = [];
   for (const action of plan.actions) {
-    if (!(await debitStateBudget(stateId, action.cost, executor.expense))) {
+    if (!(await debitStateBudget(stateId, action.cost, executor.expenseOf?.(action) ?? executor.expense))) {
       plan.skipped.push({ goal: action.goal, goalLabel: action.goalLabel, text: 'Ulaganje prekinuto: kasa ministarstva je ispraznjena.' });
       break;
     }
