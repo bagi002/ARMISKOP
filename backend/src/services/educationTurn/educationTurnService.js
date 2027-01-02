@@ -18,6 +18,7 @@ import { findSimulationMap } from '../../repositories/simulationMapRepository.js
 import { listSimulationUniversities } from '../../repositories/simulationUniversityRepository.js';
 import { listStateNamesById } from '../../repositories/simulationEconomyReadRepository.js';
 import { computeKnowledgeByState } from '../education/knowledgeIndexService.js';
+import { applyTurnScience } from '../science/scienceTurnService.js';
 import { createEducationStats, writeEducationStats } from './turnEducationStats.js';
 import { applyEngineerExperience, applyEngineerMarket } from './turnEngineerMarket.js';
 import { chargeAndDecayUniversities, graduateEngineers } from './turnUniversities.js';
@@ -74,6 +75,8 @@ async function retireDiplomats(simulationId, retiring, turnNumber) {
 async function applyTurnEducationMutations(simulationId, turnNumber, turnIncomes = null) {
   const universities = await listSimulationUniversities(simulationId);
   const existing = await listSimulationEngineers(simulationId);
+  // Tehnologija zastarijeva i kad država više nema ni univerzitet ni inženjera.
+  await applyTurnScience(simulationId, { engineers: existing });
   if (universities.length === 0 && existing.length === 0) return;
 
   const map = await findSimulationMap(simulationId);

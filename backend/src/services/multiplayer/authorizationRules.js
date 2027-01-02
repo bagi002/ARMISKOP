@@ -85,6 +85,8 @@ const RULE_DEFINITIONS = [
   ['POST', '/cities/:cityId/*', paramCityOrPayer],
   // Igrač KF upravlja univerzitetom u gradu članice kao i gradnjom i ulaganjem (REQ-SW-1322, Issue #788).
   ['PATCH', '/cities/:cityId/universities/:universityId', paramCityOrPayer],
+  ['PATCH', '/cities/:cityId/science-centers/:centerId', paramCityOrPayer],
+  ['GET', '/states/:stateId/science', paramState()],
   ['PATCH', '/cities/:cityId/*', paramCity],
   ['POST', '/state-budget-transfers', bodyStates('fromStateId')],
   ['POST', '/armies', bodyStates('stateId')],
