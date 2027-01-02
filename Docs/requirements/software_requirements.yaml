@@ -22176,3 +22176,267 @@
     Issue #1179. Dopuna seme dodaje struku, sklonost, radno mjesto, razlog posla i usmjerenje na struke, i ponovljiva je.
     Postojeci inzenjeri dobijaju struku i sklonost po rednom broju u partiji, pa su svih 18 parova ravnomjerni i uvijek
     isti. Niko zbog prelaska ne gubi posao.
+- id: REQ-SW-1610
+  name: "Tehnologija države: grane, cijena nivoa i mekani plafon"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Šest grana, sve se mogu istraživati (REQ-SW-1700). Nivo n traži 250·n·(n+1)·√(stanovnika ÷ 600.000) poena, a iznad nivoa 8 je svaki sljedeći korak još 35 % skuplji od prethodnog. Znanje zastarijeva 1 % po potezu, a ko zaostaje uči 30 % brže po nivou razlike do najbolje države.
+
+- id: REQ-SW-1611
+  name: "Naučni centar"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Jedan po univerzitetu, nivo ne prelazi nivo univerziteta. Gradnja 80.000 EUR, poen 400 EUR, pad 1,5 % po potezu, pragovi kao kod fabrike, 3 mjesta po nivou, oprema 300 EUR po istraživaču i potezu. Istraživač daje nivo^0,75 poena, van struke 60 %. U okupiranom gradu centar ne radi.
+
+- id: REQ-SW-1612
+  name: "Vrijednost poena i izbor grane"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Poeni vrijede onoliko koliko donosi sljedeći nivo grane, uz cijenu koraka sa plafonom i sustizanje. Grana bez prihoda na koji djeluje vrijedi 0. Grana centra se mijenja tek kad je druga vrijednija za 20 %.
+
+- id: REQ-SW-1613
+  name: "Dopuna šeme za centre i tehnologiju"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Tabele simulation_science_centers i simulation_technology; dopuna je ponovljiva, a stare partije kreću od nivoa 0.
+
+- id: REQ-SW-1614
+  name: "Vlasnik tehnologije i prenos nivoa"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Konfederacija i članice dijele tehnologiju, a stanovništvo i istraživači se broje zajedno. Prenos među državama ide kroz transferTechnologyLevels (prenosi se nivo, ne poeni); pravila ulaska i izlaska uvodi #1183.
+
+- id: REQ-SW-1615
+  name: "Učinak industrije u prihodu fabrika"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Profit svih fabrika raste 4 % po nivou industrije države koja drži grad, u obračunu, procjeni sljedećeg poteza i ponudama.
+
+- id: REQ-SW-1616
+  name: "Istraživači centra"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Istraživači su inženjeri čije je radno mjesto centar (model REQ-SW-1592).
+
+- id: REQ-SW-1617
+  name: "Premijer bira grane"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Kad država koja plaća centar ima uključen mandat premijera za budžet ili ministra za ulaganje, granu svakog centra bira vlada po REQ-SW-1612; inače je bira igrač.
+
+- id: REQ-SW-1618
+  name: "Istraživanje u potezu"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Poslije prihoda: izbor grane, trošak opreme iz kase Obrazovanje (i u minus), pomak grana i pad XP-a centara. Trošak opreme je najavljen među obavezama i vidi se u knjizi rashoda.
+
+- id: REQ-SW-1619
+  name: "Gradnja, ulaganje i grana centra"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Igrač gradi centar uz univerzitet, ulaže XP i bira granu; plaća se iz kase Obrazovanje, a konfederacija plaća po istim pravilima kao za univerzitet.
+
+- id: REQ-SW-1620
+  name: "Podaci za ekrane"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Zapis grada i GET /states/:stateId/science vraćaju grane (nivo, učinak, istraživači za čuvanje, plafon, najbolja država) i centre.
+
+- id: REQ-SW-1621
+  name: "Centar kao radno mjesto"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Vrsta science: 3 mjesta po nivou, struka je grana, sklonost nauka, procjena zarade je vrijednost poena koje bi taj inženjer dao.
+
+- id: REQ-SW-1622
+  name: "Ministar prosvjete i naučni centri"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Nudi i mandatom izvršava gradnju, dizanje i čuvanje centara. Novo mjesto otvara samo kad će ga neko uzeti i kad donosi više od opreme i napuštenog posla; najviše jedan novi centar ili nivo po potezu.
+
+- id: REQ-SW-1623
+  name: "Potreba za inženjerima po slobodnim mjestima"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Ponuda univerziteta računa slobodna mjesta u fabrikama i centrima, umanjena za inženjere koji već čekaju posao.
+
+- id: REQ-SW-1624
+  name: "Naučni centar na stranici grada"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Kartica Nauka ima centar u istom spisku i istom obliku detalja (CityAssetDetail): ulaganje, grana, stanje, istraživači; uz univerzitet bez centra stoji gradnja. Računarstvo jasno kaže da djeluje samo na prihod razvojnih kompanija.
+
+- id: REQ-SW-1625
+  name: "Država → Nauka"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Sekcija države sa nivoom svake grane, učinkom, brojem istraživača koji ga čuva, blizinom plafona, položajem prema najboljoj državi i izborom grane po centru.
+
+- id: REQ-SW-1626
+  name: "Nov i izgubljen nivo u izvještaju poteza"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Izvještaj poteza javlja promjenu nivoa svake grane.
+
+- id: REQ-SW-1627
+  name: "Usmjerenje univerziteta na struke kojih fali"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Mandat usmjerenja univerziteta, kad u naučnim centrima države ima praznih mjesta koja inženjeri bez posla ne mogu
+    popuniti, zadaje univerzitetima težine struka: najtraženija 10, struka bez manjka 1. Bez manjka usmjerenje ostaje kakvo jeste.
+
+- id: REQ-SW-1630
+  name: Katalog vrsta razvojnih kompanija
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1181. Vrste su u jednom katalogu: naziv, struka, osnova prihoda, faktor cijene otvaranja i uslov tehnologije.
+    Nova vrsta je nov unos, bez izmjene obračuna. Otvorene su projektni biro (gradnja) i konstrukcioni biro (industrija),
+    osnova 250 EUR. U igri se uvijek piše „razvojna kompanija“; stavka „Kompanije“ i dalje znači proizvođače oružja.
+
+- id: REQ-SW-1631
+  name: Nivo, cijene i mjesta razvojne kompanije
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1181. Otvaranje 100.000 EUR, svaka sljedeća u istom gradu 50 % skuplja. XP poen 300 EUR, pad 1,5 % po potezu,
+    pragovi nivoa kao kod fabrike. 5 mjesta za inženjere po nivou, bez radnika. Prazna kompanija propada isto.
+
+- id: REQ-SW-1632
+  name: Prihod razvojne kompanije
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1181. Inženjer donosi osnova x nivo kompanije^0,25 x nivo inženjera^0,75 x struka (1 ili 0,6) x računarstvo.
+    Množilac računarstva je jedna funkcija koja vraća 1 dok tehnologije zemlje (#1180) nema.
+
+- id: REQ-SW-1633
+  name: Čuvanje razvojnih kompanija i stare partije
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1181. Tabele i kolone se dodaju ponovljivom dopunom šeme; stare partije se otvaraju bez kompanija.
+
+- id: REQ-SW-1634
+  name: Razvojne kompanije u obračunu poteza
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1181. Prihod ide državi koja drži grad i posebna je stavka knjige prihoda, pregleda poteza i statistike.
+    U okupiranom gradu kompanija ne radi. Procjena sljedećeg poteza i obračun koriste isti račun.
+
+- id: REQ-SW-1635
+  name: Otvaranje, ulaganje i preimenovanje
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1181. Igrač otvara kompaniju u slobodnom gradu sa univerzitetom, ulaže XP i mijenja ime. Plaća se iz kase
+    Industrija države ili, kao fabrika, konfederacije.
+
+- id: REQ-SW-1636
+  name: Limit inženjera u fabrici i prelaz
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1181. Fabrika prima 1 + nivo inženjera. Prvi obračun po novim pravilima upisuje potez početka prelaza. Narednih
+    8 poteza ko je preko limita ostaje, a niko novi se ne prima; poslije višak po najnižem nivou traži novi posao. Fabrika
+    prikazuje popunjena i ukupna mjesta i koliko prelaz još traje.
+
+- id: REQ-SW-1637
+  name: Razvojna kompanija kao radno mjesto
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1181. Vrsta radnog mjesta modela #1179: 5 mjesta po nivou, struka vrste, sklonost „razvoj“, zarada jednaka
+    prihodu koji bi taj inženjer donio. Igrač nema radnju nad pojedinim inženjerom.
+
+- id: REQ-SW-1638
+  name: Razvojne kompanije na stranici grada
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1181. Kartica Privreda ima jedan spisak fabrika i razvojnih kompanija sa filterom po vrsti i isti oblik detalja
+    (CityAssetLayout, CityAssetDetail).
+
+- id: REQ-SW-1639
+  name: Ministar industrije i razvojne kompanije
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1181. Ponuda i plan ministra otvaraju i dižu samo onoliko mjesta koliko inženjera čeka posao (bez mjesta ili
+    preko limita fabrike), i kad nema slobodnih radnika. Viši nivo fabrike računa i inženjera na novom mjestu. Mandat ima
+    cilj „Razvojne kompanije“, koji čuva i nivo kompanija u kojima neko radi.
+
+- id: REQ-SW-1695
+  name: "Učinci grana koje štede na jednom mjestu"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1185. Gradnja, energetika, medicina i vojna tehnika dijele trošak sa (1 + udio × nivo): 4 %, 5 %, 3 % i 3 % po nivou. Pravila su u shared/science/technologyEffects.js. Vlasnik tehnologije je konfederacija za sebe i članice, a bez tehnologije svi množioci su 1.
+
+- id: REQ-SW-1696
+  name: "Gradnja i energetika u obračunu, cijenama i planovima"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1185. Gradnja snižava cijenu infrastrukture i nove fabrike: naplata, prikazana cijena, prijedlog ulaganja i planovi ministara. Energetika usporava pad XP-a fabrika, naučnih centara i razvojnih kompanija u obračunu, prikazu pada i planovima čuvanja.
+
+- id: REQ-SW-1697
+  name: "Medicina smanjuje umrle bez uticaja na broj rođenih drugih"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1185. Smrtnost grada se množi učinkom medicine države koja ga drži. Broj rođenih u svijetu se i dalje računa iz smrti bez medicine, pa spašeni životi ne smanjuju rođene drugim državama.
+
+- id: REQ-SW-1698
+  name: "Vojna tehnika: održavanje i modernizacija"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1185. Održavanje naoružanja države koja plaća i cijena modernizacije (ručne, generalove i prikazane) množe se učinkom vojne tehnike. Plate vojnika, cijena i tehnologija modela oružja se ne mijenjaju.
+
+- id: REQ-SW-1699
+  name: "Osnovice grana"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1185. Vrijednost sljedećeg nivoa računa se iz stanja vlasnika, bez same tehnologije: dobit fabrika, prihod razvojnih kompanija, ulaganje u infrastrukturu i nove fabrike (posljednjih 12 poteza), trošak čuvanja XP-a, prihod spašenih stanovnika za 40 poteza i trošak održavanja i modernizacije vojske (posljednjih 12 poteza). Kod grana koje štede svaki nivo vrijedi manje od prethodnog.
+
+- id: REQ-SW-1700
+  name: "Svih šest grana otvoreno"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1185. Igrač i premijer biraju među svih šest grana. Premijer granu centra bira po vrijednosti sljedećeg nivoa i cijeni koraka.
+
+- id: REQ-SW-1701
+  name: "Ministri prijavljuju vrijednost svoje grane"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1185. Na ekranu Nauka svaka grana kaže koliko je sada, koliko donosi sljedeći nivo i koji ministar to procjenjuje: odbrana vojnu tehniku, infrastruktura gradnju, unutrašnji poslovi medicinu.
+
+- id: REQ-SW-1702
+  name: "Alat za vrijednost grana"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1185. tools/mjerac-ekonomije/grane.mjs igra partiju do 1955, 1970. i 1985. i za svaku državu ispisuje EUR po potezu koje vrijedi sljedeći nivo svake grane, najbolju granu i odnos prema srednjoj.

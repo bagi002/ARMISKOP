@@ -5,38 +5,60 @@ import {
   UNIVERSITY_XP_DECAY_RATE, UNIVERSITY_XP_POINT_COST, resolveExpectedGraduates, resolveUniversityBuildCost, resolveUniversityUpkeep
 } from '../../education/universityPolicy.js';
 import { SURPLUS_UNIVERSITY_POPULATION } from '../educationMinisterSurplus.js';
+import { SCIENCE_CENTER_XP_DECAY_RATE, SCIENCE_EQUIPMENT_PER_RESEARCHER } from '../../science/scienceCenterPolicy.js';
+import { listScienceProjects } from '../scienceMinisterPolicy.js';
 import { buildOffer } from './offerCurve.js';
 
 // Ponuda ministra obrazovanja (REQ-SW-1523): koliko još inženjera vrijedi fabrikama koje država ima, minus trajno
 // održavanje univerziteta. Učinak inženjera u fabrici se zasiti, pa svaki sljedeći vrijedi manje.
 const CAREER_TURNS = 40;
 const AVERAGE_ENGINEER_LEVEL = 6;
-const SLOTS_PER_SKILL = 8;
+// Koliko inženjera fabrika prima; ograničenje po nivou fabrike uvodi #1181.
+const FACTORY_ENGINEER_SLOTS = 32;
 const LEVEL_STEPS = 5;
 
 // Koliko po potezu vrijedi puna vještina u fabrici; razvoj i održavanje štede XP koji fabrika svakako mora da kupi.
 function skillBases(city, factory, profit, laborTight) {
-  const wear = (factory.xp ?? 0) * FACTORY_XP_DECAY_RATE * (factory.xpPointCost ?? 0);
+  const wear = (factory.xp ?? 0) * FACTORY_XP_DECAY_RATE * (factory.energyDecayFactor ?? 1) * (factory.xpPointCost ?? 0);
   return { productivity: profit, rationalization: laborTight ? profit : profit * 0.1, development: wear, maintenance: wear };
 }
 
-// Mjesta za nove inženjere po vještini, od najvrednijeg: inženjer ide u fabriku kojoj najviše koristi.
+// Slobodna mjesta za nove inženjere po vještini, od najvrednijeg: fabrike primaju koliko im je ostalo, a centri
+// svoja prazna mjesta. Prva već čekaju inženjeri bez posla (REQ-SW-1623).
 function engineerSlots(cities, laborTight) {
   const slots = Object.fromEntries(ENGINEER_SKILLS.map((skill) => [skill.key, []]));
   cities.filter((city) => !city.isOccupied).forEach((city) => {
     const profits = resolveCityIncome(city.population, city.factories).profitByFactory ?? [];
     city.factories.forEach((factory, index) => {
       const bases = skillBases(city, factory, profits[index] ?? 0, laborTight);
+      const free = Math.max(0, FACTORY_ENGINEER_SLOTS - (factory.engineerCount ?? 0)) / ENGINEER_SKILLS.length;
       ENGINEER_SKILLS.forEach(({ key }) => {
         const held = factory.engineerEffects?.levelSums?.[key] ?? 0;
-        for (let slot = 0; slot < SLOTS_PER_SKILL; slot += 1) {
+        for (let slot = 0; slot < Math.ceil(free); slot += 1) {
           const from = held + slot * AVERAGE_ENGINEER_LEVEL;
           slots[key].push(bases[key] * (resolveSkillEffect(key, from + AVERAGE_ENGINEER_LEVEL) - resolveSkillEffect(key, from)));
         }
       });
     });
   });
-  return ENGINEER_SKILLS.map(({ key }) => slots[key].sort((left, right) => right - left));
+  const centerValue = (science) => Math.max(0, (science?.wage ?? 0) - SCIENCE_EQUIPMENT_PER_RESEARCHER);
+  cities.filter((city) => !city.isOccupied).forEach((city) => {
+    const places = (city.centers ?? []).reduce((sum, center) => sum + Math.max(0, center.places - center.researchers), 0);
+    for (let place = 0; place < places; place += 1) slots[ENGINEER_SKILLS[place % ENGINEER_SKILLS.length].key].push(centerValue(city.science));
+  });
+  const waiting = [...new Map(cities.map((city) => [city.stateId, city.science?.waiting ?? 0])).values()]
+    .reduce((sum, value) => sum + value, 0);
+  const taken = Math.ceil(waiting / ENGINEER_SKILLS.length);
+  return ENGINEER_SKILLS.map(({ key }) => slots[key].sort((left, right) => right - left).slice(taken));
+}
+
+// Centri u ponudi: vrijednost po potezu kroz vrijeme, umanjeno dok se mjesta popune.
+function scienceSteps(cities, discount) {
+  const years = 1 / (discount + SCIENCE_CENTER_XP_DECAY_RATE);
+  return listScienceProjects(cities).map((project) => ({
+    cost: project.cost, value: project.value * years, gain: 0,
+    what: project.type === 'keep' ? 'čuvanje naučnog centra' : project.type === 'build' ? 'novi naučni centar' : 'viši nivo naučnog centra'
+  }));
 }
 
 // EUR po potezu koje donosi zadati broj dodatnih inženjera, jednako raspoređenih po vještinama.
@@ -84,7 +106,15 @@ function planEducationOffer({ cities = [], laborTight = false, discount, cycleTu
     total += project.cost;
     if (total > budget) break;
   }
-  return buildOffer(steps);
+  // Koraci univerziteta zavise jedan od drugog i zadržavaju redoslijed; centri se ubacuju po vrijednosti po EUR.
+  const centers = scienceSteps(cities, discount);
+  const merged = [];
+  let next = 0;
+  centers.forEach((center) => {
+    while (next < steps.length && steps[next].value / steps[next].cost >= center.value / center.cost) merged.push(steps[next++]);
+    merged.push(center);
+  });
+  return buildOffer([...merged, ...steps.slice(next)]);
 }
 
 export { engineerSlots, engineersWorth, planEducationOffer };

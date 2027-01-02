@@ -5,7 +5,12 @@ const EDUCATION_GOALS = Object.freeze([
   {
     key: 'keep_level',
     label: 'Čuvanje nivoa',
-    description: 'Ulaže tačno onoliko XP-a koliko treba da univerzitet ne padne nivo; prvo najjači univerziteti.'
+    description: 'Ulaže tačno onoliko XP-a koliko treba da univerzitet ne padne nivo (prvo najjači), a onda čuva centre u kojima ljudi rade.'
+  },
+  {
+    key: 'science_centers',
+    label: 'Naučni centri',
+    description: 'Gradi centar uz univerzitet ili diže pun centar kada ima inženjera koji će doći i kada se isplati; najviše jedno po potezu.'
   },
   {
     key: 'finish_level',
@@ -34,9 +39,9 @@ const EDUCATION_GOALS = Object.freeze([
 ]);
 
 const EDUCATION_STYLES = Object.freeze({
-  balanced: { label: 'Uravnotežen', hint: 'čuva, polako diže i gradi', budgetSharePercent: 75, goals: ['keep_level', 'finish_level', 'new_university', 'more_graduates', 'labor_shortage'] },
+  balanced: { label: 'Uravnotežen', hint: 'čuva, polako diže i gradi', budgetSharePercent: 75, goals: ['keep_level', 'finish_level', 'new_university', 'science_centers', 'more_graduates', 'labor_shortage'] },
   keeper: { label: 'Čuvar', hint: 'čuva nivoe univerziteta', budgetSharePercent: 30, goals: ['keep_level'] },
-  developer: { label: 'Razvoj', hint: 'što više diplomaca', budgetSharePercent: 95, goals: ['keep_level', 'labor_shortage', 'new_university', 'more_graduates', 'finish_level'] }
+  developer: { label: 'Razvoj', hint: 'što više diplomaca', budgetSharePercent: 95, goals: ['keep_level', 'science_centers', 'labor_shortage', 'new_university', 'more_graduates', 'finish_level'] }
 });
 
 const EDUCATION_DIRECTIVE_POLICY = createDirectivePolicy({

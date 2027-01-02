@@ -43,12 +43,12 @@ async function listFactoryOptions(simulationId, state) {
     const factories = factoriesByCity.get(city.id) ?? [];
     const incomeOf = (list) => {
       const { income } = resolveCityEconomy(city, list, context);
-      return income.taxIncome + income.factoryIncome;
+      return income.taxIncome + income.factoryIncome + income.developmentIncome;
     };
     const before = incomeOf(factories);
     const gainOf = (list) => (incomeOf(list) - before) * share;
     const place = { cityId: city.id, cityName: city.name, stateId: city.stateId };
-    options.push({ kind: 'build', ...place, gain: gainOf([...factories, NEW_FACTORY]), cost: resolveFactoryBuildCost(factories.length) });
+    options.push({ kind: 'build', ...place, gain: gainOf([...factories, NEW_FACTORY]), cost: resolveFactoryBuildCost(factories.length) * context.technologyEffects(city.stateId).constructionCostFactor });
     factories.forEach((factory) => options.push({
       kind: 'upgrade', ...place, factoryName: factory.name, level: factory.level + 1,
       gain: gainOf(factories.map((entry) => (entry === factory ? { ...entry, level: entry.level + 1 } : entry))),

@@ -5354,4 +5354,43 @@ Dossier1596 --> Traits1590
 Profession1591 --> Db1597 : profession_weights
 Schema1597 --> Db1597 : struka, sklonost, mjesto, razlog
 JobTurn1595 --> Db1597
+' REQ-SW-1610..1626: naučni centri i tehnologija (#1180)
+component "Pravila nauke\n(shared/science)" as ScienceRules1610
+component "Radnje i čitanje centara\n(services/science, scienceRoutes)" as ScienceSvc1619
+component "Istraživanje u potezu\n(scienceTurnService, branchChoiceService)" as ScienceTurn1618
+component "Centar kao radno mjesto\n(workplace/scienceWorkplace)" as ScienceJob1621
+component "Ministar prosvjete\n(scienceMinisterPolicy, educationOffer)" as ScienceMinister1622
+component "Ekrani\n(Grad: Nauka; Država: Nauka; izvještaj)" as ScienceUi1624
+database "simulation_science_centers\nsimulation_technology" as ScienceDb1613
+ScienceUi1624 --> ScienceSvc1619
+ScienceSvc1619 --> ScienceRules1610
+ScienceSvc1619 --> ScienceDb1613
+ScienceTurn1618 --> ScienceRules1610
+ScienceTurn1618 --> ScienceDb1613
+ScienceJob1621 --> ScienceRules1610 : vrijednost poena
+ScienceMinister1622 --> ScienceRules1610
+' REQ-SW-1630..1639: razvojne kompanije (#1181)
+component "Privreda grada\n(fabrike i razvojne kompanije)" as DevUi1638
+component "Radnje i pravila razvojnih kompanija\n(shared/economy, services/developmentCompany)" as Dev1635
+component "Tržište inženjera (#1179)\nmjesta: fabrike i razvojne kompanije" as Market1637
+component "Obračun poteza\nprihod, pad XP-a" as Turn1634
+component "Ministar industrije\nponuda i plan" as Minister1639
+database "simulation_development_companies\nsimulation_engineer_seat_transitions" as DevDb1633
+DevUi1638 --> Dev1635
+Dev1635 --> DevDb1633
+Market1637 --> DevDb1633
+Turn1634 --> DevDb1633
+Minister1639 --> Dev1635
+' REQ-SW-1695..1702: svih šest grana (#1185)
+component "Učinci štednje i osnovice grana\n(shared/science: technologyEffects, branchBases)" as BranchRules1695
+component "Osnovice iz partije i knjige rashoda\n(branchBasesService)" as BranchBases1699
+component "Cijene, pad, smrtnost, održavanje\n(privreda grada, potez, vojska, ministri)" as BranchUse1696
+component "Alat grane.mjs\n(mjerač ekonomije)" as BranchTool1702
+BranchUse1696 --> BranchRules1695
+BranchUse1696 --> ScienceDb1613
+BranchBases1699 --> BranchRules1695
+BranchBases1699 --> ScienceDb1613
+ScienceTurn1618 --> BranchBases1699
+ScienceSvc1619 --> BranchBases1699
+BranchTool1702 --> BranchBases1699
 @enduml

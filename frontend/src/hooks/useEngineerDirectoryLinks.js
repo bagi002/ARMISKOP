@@ -18,6 +18,7 @@ function useEngineerDirectoryLinks(simulationId, engineer) {
     const params = new URLSearchParams(query);
     params.set('tab', 'factories');
     if (engineer.factoryId != null) params.set('factory', engineer.factoryId);
+    else if (engineer.workplaceType === 'development') params.set('factory', `dev-${engineer.workplaceId}`);
     if (origin) params.set('from', origin);
     factoryHref = `${path}?${params}`;
   }

@@ -1,6 +1,7 @@
 import { resolveFactoryBuildCost, resolveFactoryLevelThreshold } from '../../economy/factoryPolicy.js';
 import { resolveCityIncome } from '../../economy/employmentPolicy.js';
-import { effectiveDecayRate } from '../industryPlannerMath.js';
+import { effectiveDecayRate, withExtraEngineer } from '../industryPlannerMath.js';
+import { planDevelopmentSteps } from '../developmentMinisterPolicy.js';
 import { offerFromProjects } from './offerCurve.js';
 
 // Ponuda ministra industrije (REQ-SW-1523): dodatni prihod grada sa stvarnim brojem radnika, minus trajno čuvanje XP-a.
@@ -47,7 +48,7 @@ function pushMerged(projects, project) {
   projects.push(next);
 }
 
-function planCity(city, { discount, cycleTurns, newFactories }) {
+function planCity(city, { discount, cycleTurns, newFactories, spare }) {
   const states = city.factories.map((factory) => ({ factory, level: factory.level > 1 ? factory.level - 1 : factory.level }));
   const built = [];
   const factoriesNow = () => [...states.map(({ factory, level }) => ({ ...factory, level })), ...built];
@@ -62,16 +63,26 @@ function planCity(city, { discount, cycleTurns, newFactories }) {
     states.forEach((state, index) => {
       const step = factoryStep(state, cycleTurns);
       if (!step) return;
-      const next = productOf(now.map((entry, at) => (at === index ? { ...entry, level: state.level + 1 } : entry)));
+      // Viši nivo od današnjeg otvara i mjesto za inženjera koji čeka posao.
+      const engineer = step.keeps ? null : spare[0];
+      const next = productOf(now.map((entry, at) => (at === index ? withExtraEngineer({ ...entry, level: state.level + 1 }, engineer) : entry)));
       const net = next - product - step.upkeep;
-      consider({ ...step, net, value: (net * step.part) / discount, apply: () => { state.level += 1; product = next; } });
+      consider({ ...step, net, value: (net * step.part) / discount, apply: () => {
+          state.level += 1;
+          if (engineer) {
+            state.factory = withExtraEngineer(state.factory, engineer);
+            spare.shift();
+          }
+          product = next;
+        }
+      });
     });
     if (built.length < newFactories) {
       const factory = { level: 1, xp: 0, engineerEffects: {} };
       const next = productOf([...now, factory]);
       const net = next - product;
       consider({
-        cost: resolveFactoryBuildCost(now.length), net, value: net / discount, what: 'nove fabrike', apply: () => { built.push(factory); product = next; }
+        cost: resolveFactoryBuildCost(now.length) * (city.buildCostFactor ?? 1), net, value: net / discount, what: 'nove fabrike', apply: () => { built.push(factory); product = next; }
       });
     }
     if (!best) break;
@@ -84,7 +95,16 @@ function planCity(city, { discount, cycleTurns, newFactories }) {
 
 function planIndustryOffer({ cities = [], discount, cycleTurns, budget, laborTight = false }) {
   const terms = { discount, cycleTurns, newFactories: laborTight ? 0 : NEW_FACTORIES };
-  return offerFromProjects(cities.filter((city) => !city.isOccupied).flatMap((city) => planCity(city, terms)), budget);
+  const open = cities.filter((city) => !city.isOccupied);
+  const pool = open.flatMap((city) => city.waitingEngineers ?? []);
+  // Razvojne kompanije (REQ-SW-1639) uzimaju inženjere prve; jedan inženjer se ne računa na dva mjesta.
+  const developments = planDevelopmentSteps(open, pool);
+  const taken = new Set(developments.flatMap((step) => step.engineers));
+  const spare = pool.filter((engineer) => !taken.has(engineer)).sort((left, right) => right.level - left.level);
+  const developmentProjects = developments.map((step) => ({
+    cost: step.cost, value: step.net / discount, gain: step.net, what: 'razvojne kompanije'
+  }));
+  return offerFromProjects([...open.flatMap((city) => planCity(city, { ...terms, spare })), ...developmentProjects], budget);
 }
 
 export { cityProduct, planIndustryOffer };

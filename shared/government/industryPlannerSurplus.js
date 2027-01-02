@@ -2,6 +2,7 @@ import { FACTORY_BASE_WORKERS, resolveFactoryBuildCost } from '../economy/factor
 import { DEFAULT_LABOR_TIGHT_PERCENT, describeLabor, isLaborTight } from './laborMarketPolicy.js';
 import { SURPLUS_GOAL } from './ministryDirectiveCore.js';
 import { MAX_STEPS, citiesByUnemployment } from './industryPlannerGrowthGoals.js';
+import { runDevelopment } from './industryPlannerDevelopment.js';
 import { allFactories, byPriority } from './industryPlannerLevelGoals.js';
 import { investmentCost, levelUpGain, levelUpJobs, levelUpNetGain, xpToSafeLevelUp } from './industryPlannerMath.js';
 
@@ -55,7 +56,7 @@ function buildNewFactories(plan) {
     .filter(({ city }) => !city.factories.some((factory) => factory.isNew))
     .sort((left, right) => Number(left.city.factories.length > 0) - Number(right.city.factories.length > 0))
     .forEach(({ city, unemployed, percent }) => {
-      const cost = resolveFactoryBuildCost(city.factories.length);
+      const cost = resolveFactoryBuildCost(city.factories.length) * (city.buildCostFactor ?? 1);
       if (cost > plan.directive.maxNewFactoryCost) return;
       const jobs = Math.min(FACTORY_BASE_WORKERS, unemployed);
       plan.build(city, cost, SURPLUS_GOAL, `${city.name}: višak kase, nezaposlenost ${percent.toFixed(1)}%, nova fabrika otvara ${jobs} mjesta`, { jobs });
@@ -63,6 +64,7 @@ function buildNewFactories(plan) {
 }
 
 function runIndustrySurplus(plan) {
+  runDevelopment(plan, { threshold: Infinity }, SURPLUS_GOAL);
   if (plan.labor && isLaborTight(plan.labor, DEFAULT_LABOR_TIGHT_PERCENT)) {
     investInFactories(plan);
     if (plan.remaining > 0) plan.skip(SURPLUS_GOAL, `Tržište rada zategnuto (${describeLabor(plan.labor)}): višak ne otvara nove fabrike.`);

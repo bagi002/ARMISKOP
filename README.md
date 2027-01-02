@@ -2560,6 +2560,29 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
 - Implementacija: `frontend/src/components/VisualThemeToggle.jsx`, `frontend/src/utils/visualTheme.js`,
   `frontend/src/utils/themeColorShift.js`, `frontend/src/styles/visual-theme.css`.
 
+## Naučni centri i tehnologija (REQ-SW-1610..1626, #1180)
+
+- **Centar** se gradi na stranici grada (kartica Nauka), uz univerzitet: 80.000 EUR iz kase Obrazovanje, 400 EUR po XP poenu,
+  3 mjesta po nivou, oprema 300 EUR po istraživaču i potezu. Ne prelazi nivo univerziteta; u okupiranom gradu ne radi.
+- **Tehnologija** pripada državi, a u konfederaciji je zajednička. Industrija diže profit svih fabrika 4 % po nivou.
+  Računarstvo djeluje samo na prihod razvojnih kompanija (bez njih ne donosi ništa). Od nivoa 8 svaki nivo je još 35 % skuplji.
+- **Ko odlučuje:** država bira granu po centru (Država → Nauka ili stranica grada); kad vlada vodi, bira premijer.
+  Inženjeri sami biraju hoće li u centru raditi.
+
+### Šest grana (REQ-SW-1695..1702, #1185)
+
+| Grana | Po nivou | Djeluje na |
+|---|---|---|
+| Industrija | +4 % | profit fabrika |
+| Računarstvo | +6 % | prihod razvojnih kompanija |
+| Gradnja | cijena ÷ (1 + 4 % × nivo) | infrastrukturu i nove fabrike |
+| Energetika | pad ÷ (1 + 5 % × nivo) | fabrike, centre i razvojne kompanije |
+| Medicina | smrtnost ÷ (1 + 3 % × nivo) | stanovnike; broj rođenih drugih država se ne mijenja |
+| Vojna tehnika | trošak ÷ (1 + 3 % × nivo) | održavanje i modernizaciju naoružanja |
+
+Vrijednost grana po državi 1955, 1970. i 1985: `node tools/mjerac-ekonomije/grane.mjs --folder <folder> --sjeme 1`.
+
+
 ## Mjerač ekonomije (REQ-SW-1570..1578, #1178)
 
 Odigra partije Balkanike 1945 bez servera, sa AI-jem u svim državama, i ispiše: posljednji uloženi EUR, godišnji prihod po
@@ -2583,6 +2606,12 @@ Opcije: `--kod` (koji worktree se mjeri), `--paralelno` (koliko sjemena odjednom
 Duga mjerenja mogu na GitHubu: Actions → **Mjerač ekonomije** → *Run workflow* (dugme se pojavljuje kad workflow stigne na
 `main`). Nov izvor prihoda, vrsta mjesta ili ponuda dodaje se u `tools/mjerac-ekonomije/registar.mjs`. Polazne vrijednosti:
 [`Docs/analysis/ekonomija_polazno_mjerenje.md`](Docs/analysis/ekonomija_polazno_mjerenje.md).
+
+## Razvojne kompanije i limit inženjera u fabrici (REQ-052, REQ-SW-1630..1639, #1181)
+
+- Razvojna kompanija se otvara na stranici grada sa univerzitetom (kartica Privreda): 100.000 EUR, svaka sljedeća u gradu 50 % skuplja. Vrste su projektni biro (gradnja) i konstrukcioni biro (industrija).
+- Zapošljava samo inženjere, 5 po nivou; XP poen 300 EUR, pad 1,5 % po potezu. Inženjer donosi 250 EUR x nivo kompanije^0,25 x nivo inženjera^0,75 (van struke 60 %). U okupiranom gradu ne radi.
+- Fabrika prima 1 + nivo inženjera. U započetoj partiji višak ostaje još 8 poteza, pa sam traži novo mjesto.
 
 ## Struktura repozitorijuma
 - `frontend/` - React SPA (Vite)

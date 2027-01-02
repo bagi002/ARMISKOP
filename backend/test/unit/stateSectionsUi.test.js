@@ -11,7 +11,7 @@ const RECORD = { canUseGmTools: true, state: STATE, cities: [{}, {}, {}], factor
 
 test('sekcije: grupe, bedzevi, upozorenja i precice redom', () => {
   const sections = buildStateSections({ ...RECORD, openCount: 2, settlementAfter: -5 });
-  assert.deepEqual(sections.map((section) => section.key), ['overview', 'economy', 'government', 'people', 'cities', 'factories', 'manage', 'armies', 'relations']);
+  assert.deepEqual(sections.map((section) => section.key), ['overview', 'economy', 'government', 'people', 'science', 'cities', 'factories', 'manage', 'armies', 'relations']);
   const byKey = Object.fromEntries(sections.map((section) => [section.key, section]));
   assert.equal(byKey.overview.badge, 2);
   assert.match(byKey.economy.alert, /minusu/);
@@ -21,9 +21,10 @@ test('sekcije: grupe, bedzevi, upozorenja i precice redom', () => {
   assert.equal(byKey.armies.badge, 2);
   assert.equal(byKey.armies.label, 'Ministarstvo odbrane');
   assert.equal(byKey.armies.shortLabel, 'MO');
-  assert.deepEqual(sections.map((section) => section.shortcut), ['1', '2', '3', '4', '5', '6', '7', '8', '9']);
+  // Alt+cifra ide do 9; sa GM sekcijom Upravljanje posljednja (Odnosi) ostaje bez prečice.
+  assert.deepEqual(sections.map((section) => section.shortcut), ['1', '2', '3', '4', '5', '6', '7', '8', '9', null]);
   assert.deepEqual(groupStateSections(sections).map((group) => [group.label, group.items.length]),
-    [['Komanda', 1], ['Država', 3], ['Teritorija', 3], ['Sila', 2]]);
+    [['Komanda', 1], ['Država', 4], ['Teritorija', 3], ['Sila', 2]]);
 });
 
 test('UN nema vladu ni odnose; egzil dobija Ustanak; bez gradova nema Upravljanja', () => {

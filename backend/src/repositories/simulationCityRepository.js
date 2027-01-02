@@ -6,6 +6,7 @@ import { recordStateExpense } from './simulationStateExpenseRepository.js';
 import { resolveFactoryLevel } from '../../../shared/economy/index.js';
 import { hasBudgetFor } from './simulationStateBudgetPotRepository.js';
 import { cachedTurnLoad } from '../config/turnReadCache.js';
+import { attachFactoryTechnology } from './science/technologyRepository.js';
 
 const CITY_SELECT = `
   SELECT c.*, s.name AS state_name, s.color AS state_color
@@ -34,12 +35,14 @@ async function readSimulationFactories(simulationId) {
   const rows = await all('SELECT * FROM simulation_factories WHERE simulation_id = ? ORDER BY city_id ASC, id ASC;', [
     simulationId
   ]);
-  return attachFactoryEngineers(rows.map(mapFactoryRow), await listFactoryEngineerRowsBySimulation(simulationId));
+  const factories = await attachFactoryTechnology(rows.map(mapFactoryRow), 'simulation', simulationId);
+  return attachFactoryEngineers(factories, await listFactoryEngineerRowsBySimulation(simulationId));
 }
 
 async function listCityFactories(cityId) {
   const rows = await all('SELECT * FROM simulation_factories WHERE city_id = ? ORDER BY id ASC;', [cityId]);
-  return attachFactoryEngineers(rows.map(mapFactoryRow), await listFactoryEngineerRowsByCity(cityId));
+  const factories = await attachFactoryTechnology(rows.map(mapFactoryRow), 'city', cityId);
+  return attachFactoryEngineers(factories, await listFactoryEngineerRowsByCity(cityId));
 }
 
 async function findCityFactory(cityId, factoryId) {

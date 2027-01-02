@@ -24,7 +24,9 @@ import { notFoundError } from './warErrors.js';
 import { buildCityEducation } from './education/universityReadService.js';
 import { parsePositiveInteger } from './simulationEconomyValidation.js';
 import { loadPotBalances } from '../repositories/simulationStateBudgetPotRepository.js';
+import { buildCityScience } from './science/scienceReadService.js';
 import { loadConfederationPayer } from './confederationInvestmentPayer.js';
+import { buildDevelopmentCompanyOptions } from './developmentCompany/developmentCompanyOptions.js';
 import { withConfederationFilterStates } from '../repositories/simulationConfederationFilterRepository.js';
 import { runExclusive } from '../middleware/writeMutex.js';
 import { cachedTurnLoad } from '../config/turnReadCache.js';
@@ -49,6 +51,7 @@ function summarizeState(state, cities) {
     jobCapacity: sum.jobCapacity + city.jobCapacity,
     projectedTaxIncome: sum.projectedTaxIncome + city.projectedTaxIncome,
     projectedFactoryIncome: sum.projectedFactoryIncome + city.projectedFactoryIncome,
+    projectedDevelopmentIncome: sum.projectedDevelopmentIncome + city.projectedDevelopmentIncome,
     occupiedCityCount: sum.occupiedCityCount + (city.isOccupied ? 1 : 0),
     occupationPenalty: sum.occupationPenalty + (city.occupationPenalty ?? 0)
   }), {
@@ -61,6 +64,7 @@ function summarizeState(state, cities) {
     jobCapacity: 0,
     projectedTaxIncome: 0,
     projectedFactoryIncome: 0,
+    projectedDevelopmentIncome: 0,
     occupiedCityCount: 0,
     occupationPenalty: 0
   });
@@ -75,7 +79,7 @@ function summarizeState(state, cities) {
 }
 
 function withoutFactories(city) {
-  const { factories, ...rest } = city;
+  const { factories, developmentCompanies, ...rest } = city;
   return { ...rest, decliningFactoryCount: factories.filter((factory) => factory.dropsNextTurn).length };
 }
 
@@ -116,7 +120,8 @@ async function getSimulationEconomyRecord(simulationIdValue) {
       factoryCount: world.factoryCount,
       factoryLevelTotal: world.factoryLevelTotal,
       projectedTaxIncome: world.projectedTaxIncome,
-      projectedFactoryIncome: world.projectedFactoryIncome
+      projectedFactoryIncome: world.projectedFactoryIncome,
+      projectedDevelopmentIncome: world.projectedDevelopmentIncome
     },
     lastTurn: await findLastEconomyTurn(simulation.id),
     states: await withConfederationFilterStates(simulation.id, states),
@@ -151,8 +156,10 @@ async function buildCityRecord(simulation, cityId) {
     stateBudgetPots: await loadPotBalances(city.stateId),
     confederationPayer,
     costs: presentCityCosts(presented, factories.length),
+    developmentCompanyOptions: await buildDevelopmentCompanyOptions(simulation.id, city, presented),
     suggestedFactoryName: pickDefaultFactoryName(city.name, factories.length, await listSimulationFactoryNames(simulation.id)),
-    ...(await buildCityEducation(city, presented.isOccupied))
+    ...(await buildCityEducation(city, presented.isOccupied)),
+    science: await buildCityScience(simulation.id, city)
   };
 }
 

@@ -71,7 +71,7 @@ const CITY_TABLE_COLUMNS = Object.freeze([
     align: 'right',
     sortValue: (city) => (Number(city.universityLevelTotal ?? 0) * 100) + Number(city.universityCount ?? 0)
   },
-  { key: 'projectedIncome', label: 'Prihod / potez', sortable: true, align: 'right', sortValue: (city) => Number(city.projectedTaxIncome ?? 0) + Number(city.projectedFactoryIncome ?? 0) },
+  { key: 'projectedIncome', label: 'Prihod / potez', sortable: true, align: 'right', sortValue: (city) => Number(city.projectedTaxIncome ?? 0) + Number(city.projectedFactoryIncome ?? 0) + Number(city.projectedDevelopmentIncome ?? 0) },
   { key: 'lastChange', label: 'Promjena', sortable: true, align: 'right' }
 ]);
 

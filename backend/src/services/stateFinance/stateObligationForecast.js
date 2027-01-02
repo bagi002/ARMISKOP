@@ -12,6 +12,9 @@ import { listActiveUnMembershipRows } from '../../repositories/simulationUnShare
 import { listSimulationUniversities } from '../../repositories/simulationUniversityRepository.js';
 import { bonusFactor, scaleByBonus } from '../../../../shared/government/index.js';
 import { loadStateGovernmentBonuses } from '../../repositories/simulationGovernmentBonusRepository.js';
+import { resolveScienceEquipmentCost } from '../../../../shared/science/index.js';
+import { listCenterEngineers } from '../../repositories/science/researcherRepository.js';
+import { listSimulationScienceCenters } from '../../repositories/science/scienceCenterRepository.js';
 
 async function estimateUniversityUpkeep(simulationId, stateId) {
   const universities = (await listSimulationUniversities(simulationId)).filter((university) => university.upkeepStateId === stateId);
@@ -21,6 +24,15 @@ async function estimateUniversityUpkeep(simulationId, stateId) {
   return universities
     .filter((university) => cityById.has(university.cityId) && !isCityOccupied(map, cityById.get(university.cityId)))
     .reduce((sum, university) => sum + resolveUniversityUpkeep(university.level), 0);
+}
+
+async function estimateScienceEquipment(simulationId, stateId) {
+  const centers = (await listSimulationScienceCenters(simulationId)).filter((center) => center.upkeepStateId === stateId);
+  if (centers.length === 0) return 0;
+  const map = await findSimulationMap(simulationId);
+  const cityById = new Map((await listSimulationCities(simulationId)).map((city) => [city.id, city]));
+  const working = new Set(centers.filter((center) => !isCityOccupied(map, cityById.get(center.cityId))).map((center) => center.id));
+  return resolveScienceEquipmentCost((await listCenterEngineers(simulationId)).filter((entry) => working.has(entry.workplaceId)).length);
 }
 
 // Stanje drzave u UN: clanstvo, procenat takse, procena takse i kazne za sledeci obracun.
@@ -82,6 +94,7 @@ async function buildStateObligationForecast({ simulation, stateId, turnIncomes, 
       true
     ),
     item(STATE_EXPENSE.UNIVERSITY_UPKEEP, upkeep, 'univerziteti koji rade'),
+    item(STATE_EXPENSE.SCIENCE_EQUIPMENT, await estimateScienceEquipment(simulation.id, stateId), '300 EUR po istraživaču u naučnim centrima'),
     item(STATE_EXPENSE.WEAPON_PROCUREMENT, procurement.amount, `dospele rate ugovora (${procurement.contractCount})`)
   ].filter((entry) => entry.amount > 0);
   return { items, total: items.reduce((sum, entry) => sum + entry.amount, 0) };

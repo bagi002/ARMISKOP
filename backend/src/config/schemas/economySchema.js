@@ -1,4 +1,6 @@
+import { ensureDevelopmentCompanySchema } from './developmentCompanySchema.js';
 import { ensureEducationSchema } from './educationSchema.js';
+import { ensureScienceSchema } from './scienceSchema.js';
 import { ensureNationalitySchema } from './nationalitySchema.js';
 
 async function ensureStateCitySeedColumn(run, all) {
@@ -113,6 +115,8 @@ async function ensureEconomySchema(run, all) {
   await ensureColumn(run, all, 'simulation_economy_turns', 'migrants', 'INTEGER NOT NULL DEFAULT 0');
   await ensureNationalitySchema(run, all);
   await ensureEducationSchema(run, all);
+  await ensureScienceSchema(run);
+  await ensureDevelopmentCompanySchema(run, all);
 }
 
 export { ensureEconomySchema };

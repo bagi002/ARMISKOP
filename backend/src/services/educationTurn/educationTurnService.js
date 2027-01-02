@@ -3,12 +3,13 @@ import { resolveGdpPerCapita } from '../../../../shared/economy/index.js';
 import { isEngineerRetiring, resolveWorldGdpPerCapita, resolveWorldKnowledgeAverage } from '../../../../shared/education/index.js';
 import { buildMarketPlaces } from './marketPlaces.js';
 import { loadConfederationOfMembers } from '../../repositories/confederationMembershipRepository.js';
-import { listSimulationCities, listSimulationFactories } from '../../repositories/simulationCityRepository.js';
+import { listSimulationCities } from '../../repositories/simulationCityRepository.js';
 import {
   deleteEngineers,
   listSimulationEngineers,
   updateEngineerState
 } from '../../repositories/simulationEngineerRepository.js';
+import { ensureSeatTransitionStart } from '../../repositories/engineerSeatTransitionRepository.js';
 import { releaseDiplomat } from '../../repositories/embassy/embassyLifecycleRepository.js';
 import { insertMinisterRetirementNotices } from '../../repositories/government/ministerRetirementRepository.js';
 import { listDiplomats, loadDiplomatEngineerIds } from '../../repositories/embassy/embassyRepository.js';
@@ -17,6 +18,7 @@ import { findSimulationMap } from '../../repositories/simulationMapRepository.js
 import { listSimulationUniversities } from '../../repositories/simulationUniversityRepository.js';
 import { listStateNamesById } from '../../repositories/simulationEconomyReadRepository.js';
 import { computeKnowledgeByState } from '../education/knowledgeIndexService.js';
+import { applyTurnScience } from '../science/scienceTurnService.js';
 import { createEducationStats, writeEducationStats } from './turnEducationStats.js';
 import { applyEngineerExperience, applyEngineerMarket } from './turnEngineerMarket.js';
 import { chargeAndDecayUniversities, graduateEngineers } from './turnUniversities.js';
@@ -55,6 +57,8 @@ async function retireDiplomats(simulationId, retiring, turnNumber) {
 async function applyTurnEducationMutations(simulationId, turnNumber, turnIncomes = null) {
   const universities = await listSimulationUniversities(simulationId);
   const existing = await listSimulationEngineers(simulationId);
+  // Tehnologija zastarijeva i kad država više nema ni univerzitet ni inženjera.
+  await applyTurnScience(simulationId, { engineers: existing });
   if (universities.length === 0 && existing.length === 0) return;
 
   const map = await findSimulationMap(simulationId);
@@ -79,7 +83,8 @@ async function applyTurnEducationMutations(simulationId, turnNumber, turnIncomes
   const diplomatIds = await loadDiplomatEngineerIds(simulationId);
   const marketEngineers = engineers.filter((engineer) => !postByEngineerId.has(engineer.id) && !diplomatIds.has(engineer.id));
 
-  const places = buildMarketPlaces({ factories: await listSimulationFactories(simulationId), cityById, map, bonusMap });
+  await ensureSeatTransitionStart(simulationId, turnNumber);
+  const places = await buildMarketPlaces({ simulationId, cityById, map, bonusMap, engineers: marketEngineers });
   const knowledgeByState = computeKnowledgeByState({ universities, engineers, cityById, map });
   const { states, worldGdpPerCapita, worldKnowledge } = buildMigrationStates(turnIncomes, cities, await listStateNamesById(simulationId), knowledgeByState);
   const confederationOf = await loadConfederationOfMembers(simulationId);

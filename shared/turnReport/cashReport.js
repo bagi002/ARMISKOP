@@ -1,7 +1,7 @@
 // Kasa u izvještaju poteza (REQ-SW-1382): stavke su razlika knjige prihoda i rashoda prije i poslije obračuna,
 // a ono što knjiga ne bilježi ide u „Ostalo“, pa je zbir redova uvijek jednak stvarnoj promjeni kase.
 const INCOME_LABELS = Object.freeze({
-  territory_income: 'Prihod od teritorije', city_tax: 'Porez gradova', factory_profit: 'Profit fabrika', diaspora_tax: 'Porez dijaspore',
+  territory_income: 'Prihod od teritorije', city_tax: 'Porez gradova', factory_profit: 'Profit fabrika', development_company_income: 'Prihod razvojnih kompanija', diaspora_tax: 'Porez dijaspore',
   confederation_contribution: 'Doprinosi članica', budget_transfer: 'Novac od drugih država', state_credit_repayment: 'Naplata datih kredita',
   war_reparations: 'Primljene ratne reparacije', peace_tribute: 'Primljeni danak', peace_payment: 'Isplate iz mira', weapon_sale: 'Prodaja naoružanja',
   state_credit_received: 'Primljeni krediti', imf_loan_received: 'Kredit MMF-a', un_aid: 'Pomoć UN', procurement_penalty: 'Penali za kašnjenje isporuke',
@@ -10,7 +10,8 @@ const INCOME_LABELS = Object.freeze({
 const EXPENSE_LABELS = Object.freeze({
   weapon_procurement: 'Rate ugovora o nabavci', weapon_purchase: 'Kupovina naoružanja od država', weapon_modernization: 'Modernizacija naoružanja',
   army_upkeep: 'Održavanje naoružanja', soldier_salary: 'Plate vojnika', air_base_construction: 'Gradnja vazdušnih baza', air_base_upkeep: 'Održavanje vazdušnih baza',
-  infrastructure_investment: 'Infrastruktura', factory_investment: 'Fabrike', university_investment: 'Univerziteti', university_upkeep: 'Održavanje univerziteta',
+  infrastructure_investment: 'Infrastruktura', factory_investment: 'Fabrike', development_company_investment: 'Razvojne kompanije', university_investment: 'Univerziteti', university_upkeep: 'Održavanje univerziteta',
+  science_center_investment: 'Naučni centri', science_equipment: 'Oprema istraživača',
   un_tax: 'Taksa UN', un_fine: 'Kazna UN', un_contribution: 'Uplata UN', imf_loan_repayment: 'Otplata MMF-u', state_credit_repayment: 'Otplata kredita',
   budget_transfer: 'Novac drugim državama', embassy_investment: 'Ambasade', kin_birth_investment: 'Rast nacije u tuđim gradovima',
   confederation_contribution: 'Doprinos konfederaciji', war_reparations: 'Ratne reparacije', peace_tribute: 'Danak', peace_payment: 'Isplate iz mira'

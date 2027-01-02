@@ -61,9 +61,10 @@ function applyGovernmentIncome(income, bonuses) {
 }
 
 // Cuvar pogona: pad XP fabrike posle umanjenja od inzenjera odrzavanja mnozi se jos sa (1 + bonus).
-function resolveFactoryDecayReduction(engineerReduction, bonuses) {
+function resolveFactoryDecayReduction(engineerReduction, bonuses, energyDecayFactor = 1) {
   const own = Math.min(1, Math.max(0, Number(engineerReduction) || 0));
-  return 1 - (1 - own) * bonusFactor(bonuses, 'factoryXpDecay');
+  // Energetika (REQ-SW-1696) množi preostali pad.
+  return 1 - (1 - own) * bonusFactor(bonuses, 'factoryXpDecay') * energyDecayFactor;
 }
 
 // Mnozioci cena koje drzava placa (Tehnolog, Graditelj), za prikaz i naplatu.

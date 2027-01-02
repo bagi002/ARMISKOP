@@ -11,13 +11,13 @@ function resolveCityTab(requested) {
 }
 
 // Broj uz Privredu i Nauku broji stavke spiska; razvojne kompanije (#1181) i naučni centri (#1180) ulaze u iste brojeve.
-function buildCityTabs(city, universities) {
+function buildCityTabs(city, universities, centers = []) {
   const factories = city.factories ?? [];
   const atRisk = factories.filter((factory) => resolveFactoryTone(factory) !== 'good').length;
   return [
     { key: 'overview', label: 'Pregled' },
     { key: 'economy', label: 'Privreda', count: factories.length, alert: atRisk > 0 ? `${atRisk} fabrika blizu pada nivoa` : '' },
-    { key: 'science', label: 'Nauka', count: universities.length },
+    { key: 'science', label: 'Nauka', count: universities.length + centers.length },
     { key: 'population', label: 'Stanovništvo' }
   ];
 }

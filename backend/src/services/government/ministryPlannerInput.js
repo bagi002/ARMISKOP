@@ -10,8 +10,10 @@ import { loadConfederationMembers } from '../../repositories/confederationMember
 import { bonusesOf, loadSimulationGovernmentBonuses } from '../../repositories/simulationGovernmentBonusRepository.js';
 import { loadPotBalances } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { listSimulationUniversities } from '../../repositories/simulationUniversityRepository.js';
+import { withDevelopmentInput } from '../developmentCompany/developmentPlannerInput.js';
 import { loadNationGrowth, withNationInput } from '../nationality/nationGrowthService.js';
 import { listPresentedCities } from '../simulationEconomyService.js';
+import { loadScienceInput, presentCenters, summarizeScience } from '../science/scienceMinisterInput.js';
 
 // Ulaz planera ministara (REQ-SW-312..314) iz prikazanih gradova drzave: gradovi, kasa ministarstva i (obrazovanje) odrzavanje.
 const POT_EXPENSE = Object.freeze({
@@ -43,18 +45,25 @@ function baseCity(city, context) {
     jobCapacity: Number(city.jobCapacity) || 0,
     infrastructure: Number(city.infrastructure) || 0,
     isOccupied: Boolean(city.isOccupied),
+    // Tehnologija (REQ-SW-1695): cijena nove fabrike i pad razvojnih kompanija u planovima ministara.
+    buildCostFactor: city.constructionCostFactor ?? 1,
+    decayFactor: city.decayFactor ?? 1,
     ownSharePercent: ownSharePercent(city, context, stateId)
   };
 }
 
 const presentFactory = (factory, bonuses) => ({
   id: factory.id,
+  engineerCount: factory.engineers?.length ?? 0,
   name: factory.name,
   xp: Number(factory.xp) || 0,
   level: factory.level,
   engineerEffects: factory.engineerEffects ?? {},
+  technologyFactor: factory.technologyFactor ?? 1,
+  energyDecayFactor: factory.energyDecayFactor ?? 1,
+  engineers: factory.engineers ?? [],
   xpPointCost: factory.xpPointCost,
-  decayReduction: resolveFactoryDecayReduction(factory.engineerEffects?.maintenance ?? 0, bonuses)
+  decayReduction: resolveFactoryDecayReduction(factory.engineerEffects?.maintenance ?? 0, bonuses, factory.energyDecayFactor)
 });
 
 const presentUniversity = (university) => ({ id: university.id, name: university.name, xp: university.xp, level: university.level });
@@ -63,7 +72,8 @@ const presentUniversity = (university) => ({ id: university.id, name: university
 async function loadInvestedAssets(simulationId, ministry) {
   return {
     presentedCities: await listPresentedCities(simulationId),
-    universities: ministry === 'education' ? await listSimulationUniversities(simulationId) : []
+    universities: ministry === 'education' ? await listSimulationUniversities(simulationId) : [],
+    science: ministry === 'education' ? await loadScienceInput(simulationId) : null
   };
 }
 
@@ -119,16 +129,21 @@ async function buildMinistryInput(ministry, context, stateIdValue) {
   const own = coveredCities(context, stateId);
   const pot = await loadMinistryPot(stateId, ministry);
   if (ministry === 'industry') {
-    return { pot, cities: own.map((city) => ({ ...baseCity(city, context), factories: city.factories.map((factory) => presentFactory(factory, bonuses)) })) };
+    const cities = own.map((city) => ({ ...baseCity(city, context), factories: city.factories.map((factory) => presentFactory(factory, bonuses)) }));
+    return { pot, cities: await withDevelopmentInput(context.simulationId, own, cities) };
   }
   if (ministry === 'infrastructure') {
     const costFactor = resolveGovernmentCostFactors(bonuses).infrastructure;
-    const input = { pot, cities: own.map((city) => ({ ...baseCity(city, context), costFactor })) };
+    // Gradnja snižava cijenu infrastrukture, ne i cijenu sheme rođenih (ta ostaje na costFactor vlade).
+    const input = { pot, cities: own.map((city) => ({ ...baseCity(city, context), costFactor: costFactor * (city.constructionCostFactor ?? 1) })) };
     return withNationInput(input, await loadNationGrowth(context.simulationId, stateId));
   }
+  const science = await summarizeScience(context.science, stateId, own);
   const cities = own.map((city) => ({
     ...baseCity(city, context),
-    universities: context.universities.filter((university) => university.cityId === city.id).map(presentUniversity)
+    universities: context.universities.filter((university) => university.cityId === city.id).map(presentUniversity),
+    centers: presentCenters(context.science, city.id),
+    science
   }));
   // Odrzavanje koje placa ova drzava: konfederacija samo za univerzitete koje je sama gradila (REQ-SW-737).
   const openCityIds = new Set(cities.filter((city) => !city.isOccupied).map((city) => city.id));

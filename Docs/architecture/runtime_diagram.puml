@@ -9403,4 +9403,45 @@ end
 Market1590 -> Board1590 : seljenje po istoj privlačnosti
 Market1590 --> Turn1590 : iskustvo po nivou mjesta
 Turn1590 -> Db1590 : mjesto, razlog, XP
+newpage REQ-SW-1610..1626: istraživanje u potezu (#1180)
+participant "executeSimulationNextTurn" as Turn1618
+participant "Ministri (mandat)" as Minister1622
+participant "scienceTurnService" as Science1618
+database "Centri i tehnologija" as Db1613
+Turn1618 -> Turn1618 : prihod fabrika × (1 + 4 % × industrija)
+Turn1618 -> Minister1622 : gradnja, nivo i čuvanje centara
+Minister1622 -> Db1613 : centar
+Turn1618 -> Science1618 : inženjeri sa početka poteza
+Science1618 -> Db1613 : premijer bira grane
+Science1618 -> Science1618 : oprema 300 EUR po istraživaču
+Science1618 -> Db1613 : zastarijevanje 1 %, poeni, sustizanje, pad XP-a centra
+Turn1618 -> Turn1618 : izvještaj: nov i izgubljen nivo
+
+
+== Razvojne kompanije (REQ-SW-1634..1639, #1181) ==
+participant "Potez" as Turn1634
+participant "Tržište inženjera" as Market1637
+participant "Ministar industrije" as Minister1639
+database "SQLite" as Db1633
+Turn1634 -> Db1633 : kompanije sa inženjerima
+Turn1634 -> Db1633 : prihod development_company_income (okupiran grad: 0)
+Turn1634 -> Minister1639 : poslije priliva: gradovi i inženjeri koji čekaju
+Minister1639 -> Db1633 : otvaranje i ulaganje
+Turn1634 -> Db1633 : pad XP-a kompanija
+Turn1634 -> Db1633 : početak prelaza (samo prvi put)
+Turn1634 -> Market1637 : mjesta: fabrike (1 + nivo) i kompanije (5 x nivo)
+Market1637 -> Db1633 : novo zaposlenje inženjera
+newpage REQ-SW-1695..1702: učinci šest grana u potezu (#1185)
+participant "Potez" as Turn1695
+participant "TechnologyRepository" as Tech1695
+participant "branchBasesService" as Bases1699
+database "SQLite" as Db1695
+Turn1695 -> Tech1695 : loadTechnologyEffects(partija)
+Tech1695 -> Db1695 : nivoi po vlasniku (konfederacija za članice)
+Turn1695 -> Turn1695 : smrti × medicina (rođeni iz smrti bez medicine)
+Turn1695 -> Turn1695 : pad XP fabrika, centara i kompanija × energetika
+Turn1695 -> Turn1695 : održavanje vojske × vojna tehnika
+Turn1695 -> Turn1695 : ministri grade po cijeni × gradnja
+Turn1695 -> Bases1699 : premijer bira grane
+Bases1699 -> Db1695 : fabrike, kompanije, centri, knjiga rashoda
 @enduml

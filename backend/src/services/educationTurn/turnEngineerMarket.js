@@ -15,7 +15,13 @@ function note(engineer, turnNumber, type, text) {
   engineer.career = appendCareerEntry(engineer.career, { turn: turnNumber, type, text });
 }
 
-const describePlace = (place) => (place ? `fabrika ${place.name}` : 'mjesto koje je zatvoreno');
+const PLACE_KINDS = Object.freeze({ factory: 'fabrika', development: 'razvojna kompanija' });
+
+function describePlace(place) {
+  if (!place) return 'mjesto koje je zatvoreno';
+  // Ime naučnog centra već kaže šta je.
+  return PLACE_KINDS[place.type] ? `${PLACE_KINDS[place.type]} ${place.name}` : place.name;
+}
 
 function hire(engineer, place, turnNumber) {
   assignPlace(engineer, place);

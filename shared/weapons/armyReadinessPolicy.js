@@ -106,8 +106,8 @@ function createReadinessBucket() {
   return { quantity: 0, value: 0, upkeep: 0 };
 }
 
-// stacks: [{ price, quantity, readiness }]
-function summarizeArmyUpkeep(stacks) {
+// stacks: [{ price, quantity, readiness }]; costFactor: vojna tehnika (REQ-SW-1698).
+function summarizeArmyUpkeep(stacks, costFactor = 1) {
   const buckets = {
     active: createReadinessBucket(),
     reserve: createReadinessBucket(),
@@ -120,7 +120,7 @@ function summarizeArmyUpkeep(stacks) {
     const quantity = Math.max(0, Number(stack.quantity) || 0);
     bucket.quantity += quantity;
     bucket.value += Math.max(0, Number(stack.price) || 0) * quantity;
-    bucket.upkeep += resolveStackUpkeep(stack, readiness);
+    bucket.upkeep += resolveStackUpkeep(stack, readiness) * costFactor;
   }
   const perTurn = Object.values(buckets).reduce((sum, bucket) => sum + bucket.upkeep, 0);
   return { perTurn, ...buckets };

@@ -38,9 +38,10 @@ function EngineerFacts({ simulationId, engineer }) {
           {engineer.status === 'diplomat' ? (
             <Link to={stateHref(engineer.embassyHostStateId)}>Diplomata (ambasada u državi {engineer.embassyHostStateName})</Link>
           ) : null}
-          {engineer.status === 'employed'
+          {engineer.status === 'employed' && !engineer.centerId
             ? <OwnedLink owned={canOpenFactory} to={factoryHref}>{engineer.factoryName} ({engineer.cityName})</OwnedLink>
             : null}
+          {engineer.centerId ? `${engineer.centerName} (${engineer.cityName})` : null}
           {engineer.status === 'unemployed' ? 'Nezaposlen, traži posao svakog poteza' : null}
         </dd>
       </div>
@@ -72,7 +73,7 @@ function EngineerOutlook({ engineer }) {
         <strong>Nv. {engineer.projectedFinalLevel}</strong>
         <small className="ui-muted">
           {engineer.status === 'employed'
-            ? `za ${turnsToYears(engineer.remainingTurns)} u sadašnjoj fabrici`
+            ? `za ${turnsToYears(engineer.remainingTurns)} ${engineer.centerId ? 'u sadašnjem centru' : 'u sadašnjoj fabrici'}`
             : 'bez posla ne skuplja iskustvo'}
         </small>
       </div>
@@ -97,7 +98,7 @@ function buildEngineerTiles(engineer) {
     {
       key: 'job',
       label: 'Posao',
-      value: engineer.status === 'government' ? 'Vlada' : engineer.status === 'diplomat' ? 'Ambasada' : engineer.status === 'employed' ? 'Fabrika' : 'Nezaposlen',
+      value: engineer.status === 'government' ? 'Vlada' : engineer.status === 'diplomat' ? 'Ambasada' : engineer.status === 'employed' ? (engineer.centerId ? 'Naučni centar' : 'Fabrika') : 'Nezaposlen',
       tone: engineer.status === 'unemployed' ? 'red' : undefined
     },
     {

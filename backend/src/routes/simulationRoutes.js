@@ -17,6 +17,7 @@ import generalRoutes from './generalRoutes.js';
 import { consentInterceptor } from '../controllers/simulationMultiplayerController.js';
 import procurementRoutes from './procurementRoutes.js';
 import educationRoutes from './educationRoutes.js';
+import scienceRoutes from './scienceRoutes.js';
 import { createStateBudgetTransfer } from '../controllers/simulationStateBudgetTransferController.js';
 import { createState, deleteState, updateState } from '../controllers/simulationStateController.js';
 import { postConvertToConfederation } from '../controllers/simulationConvertConfederationController.js';
@@ -39,6 +40,9 @@ import {
 import { createSimulationMap, getSimulationMap } from '../controllers/simulationMapController.js';
 import {
   createCityFactory,
+  createDevelopmentCompany,
+  investInDevelopmentCompany,
+  renameCityDevelopmentCompany,
   getSimulationCity,
   getSimulationEconomy,
   getSimulationFactories,
@@ -83,6 +87,9 @@ simulationRoutes.post('/:simulationId/cities/:cityId/capital', setCityAsCapital)
 simulationRoutes.post('/:simulationId/cities/:cityId/infrastructure', investInCityInfrastructure);
 simulationRoutes.post('/:simulationId/cities/:cityId/birth-share', investInCityBirthShare);
 simulationRoutes.post('/:simulationId/cities/:cityId/factories', createCityFactory);
+simulationRoutes.post('/:simulationId/cities/:cityId/development-companies', createDevelopmentCompany);
+simulationRoutes.patch('/:simulationId/cities/:cityId/development-companies/:companyId', renameCityDevelopmentCompany);
+simulationRoutes.post('/:simulationId/cities/:cityId/development-companies/:companyId/invest', investInDevelopmentCompany);
 simulationRoutes.patch('/:simulationId/cities/:cityId/factories/:factoryId', renameFactory);
 simulationRoutes.post('/:simulationId/cities/:cityId/factories/:factoryId/invest', investInFactory);simulationRoutes.get('/:simulationId/factories', getSimulationFactories);
 simulationRoutes.get('/:simulationId/chronicle/editions', listChronicle);
@@ -137,6 +144,7 @@ registerSimulationArmyRoutes(simulationRoutes);
 simulationRoutes.use('/:simulationId/companies', companyRoutes);
 simulationRoutes.use('/:simulationId', procurementRoutes);
 simulationRoutes.use('/:simulationId', educationRoutes);
+simulationRoutes.use('/:simulationId', scienceRoutes);
 simulationRoutes.use('/:simulationId', diplomacyRoutes);
 simulationRoutes.use('/:simulationId', governmentRoutes);
 simulationRoutes.use('/:simulationId', generalRoutes);
