@@ -1,3 +1,4 @@
+import { ensureDevelopmentCompanySchema } from './developmentCompanySchema.js';
 import { ensureEducationSchema } from './educationSchema.js';
 import { ensureScienceSchema } from './scienceSchema.js';
 import { ensureNationalitySchema } from './nationalitySchema.js';
@@ -115,6 +116,7 @@ async function ensureEconomySchema(run, all) {
   await ensureNationalitySchema(run, all);
   await ensureEducationSchema(run, all);
   await ensureScienceSchema(run);
+  await ensureDevelopmentCompanySchema(run, all);
 }
 
 export { ensureEconomySchema };

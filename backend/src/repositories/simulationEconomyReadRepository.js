@@ -103,6 +103,7 @@ async function findLastEconomyTurn(simulationId) {
     birthRatePercent: Number(row.birth_rate) * 100,
     taxIncome: Number(row.tax_income),
     factoryIncome: Number(row.factory_income),
+    developmentIncome: Number(row.development_income ?? 0),
     migrants: Number(row.migrants ?? 0)
   };
 }

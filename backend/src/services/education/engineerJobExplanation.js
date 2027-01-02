@@ -7,7 +7,7 @@ import {
   placeKeyOf
 } from '../../../../shared/education/index.js';
 import { loadCityEconomyContext } from '../../repositories/simulationCityEconomyContextRepository.js';
-import { listSimulationCities, listSimulationFactories } from '../../repositories/simulationCityRepository.js';
+import { listSimulationCities } from '../../repositories/simulationCityRepository.js';
 import { listSimulationEngineers } from '../../repositories/simulationEngineerRepository.js';
 import { buildMarketPlaces } from '../educationTurn/marketPlaces.js';
 import { loadSciencePlaces } from '../science/sciencePlaces.js';
@@ -21,7 +21,7 @@ async function compareWithMarket(simulationId, engineer, context) {
   const cityById = new Map((await listSimulationCities(simulationId)).map((city) => [city.id, city]));
   const { map, governmentBonuses } = await loadCityEconomyContext(simulationId);
   const places = [
-    ...buildMarketPlaces({ factories: await listSimulationFactories(simulationId), cityById, map, bonusMap: governmentBonuses }),
+    ...await buildMarketPlaces({ simulationId, cityById, map, bonusMap: governmentBonuses, engineers }),
     ...await loadSciencePlaces(simulationId)
   ];
   const scopeOf = (stateId) => context.confederationOf.get(Number(stateId)) ?? Number(stateId);

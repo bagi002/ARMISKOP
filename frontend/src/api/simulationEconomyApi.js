@@ -76,6 +76,30 @@ async function renameCityFactory(simulationId, cityId, factoryId, name) {
   });
 }
 
+async function buildDevelopmentCompany(simulationId, cityId, typeKey, name, payer) {
+  return requestWarApi(`/simulations/${simulationId}/cities/${cityId}/development-companies`, {
+    method: 'POST',
+    body: { typeKey, name, payer: payerField(payer) },
+    fallbackMessage: 'Razvojna kompanija nije otvorena.'
+  });
+}
+
+async function investInDevelopmentCompany(simulationId, cityId, companyId, points, payer) {
+  return requestWarApi(`/simulations/${simulationId}/cities/${cityId}/development-companies/${companyId}/invest`, {
+    method: 'POST',
+    body: { points, payer: payerField(payer) },
+    fallbackMessage: 'Ulaganje u razvojnu kompaniju nije uspjelo.'
+  });
+}
+
+async function renameDevelopmentCompany(simulationId, cityId, companyId, name) {
+  return requestWarApi(`/simulations/${simulationId}/cities/${cityId}/development-companies/${companyId}`, {
+    method: 'PATCH',
+    body: { name },
+    fallbackMessage: 'Ime razvojne kompanije nije promijenjeno.'
+  });
+}
+
 async function fetchSimulationFactories(simulationId) {
   return requestWarApi(`/simulations/${simulationId}/factories`, {
     fallbackMessage: 'Fabrike simulacije trenutno nisu dostupne.'
@@ -106,6 +130,9 @@ async function investInStateFactories(simulationId, stateId, points) {
 
 export {
   buildCityFactory,
+  buildDevelopmentCompany,
+  investInDevelopmentCompany,
+  renameDevelopmentCompany,
   changeStateCapital,
   fetchSimulationCity,
   fetchSimulationEconomy,

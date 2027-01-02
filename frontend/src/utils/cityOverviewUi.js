@@ -9,9 +9,12 @@ function buildCityIncome(city) {
     { key: 'tax', label: 'Porez', value: formatEur(city.projectedTaxIncome ?? 0) },
     { key: 'factories', label: 'Fabrike', value: formatEur(city.projectedFactoryIncome ?? 0) }
   ];
+  if ((city.developmentCompanies ?? []).length > 0) {
+    rows.push({ key: 'development', label: 'Razvojne kompanije', value: formatEur(city.projectedDevelopmentIncome ?? 0) });
+  }
   if (city.diasporaTaxIncome > 0) rows.push({ key: 'exile', label: 'Vladama u egzilu', value: formatEur(city.diasporaTaxIncome) });
   return {
-    total: formatEur(Number(city.projectedTaxIncome ?? 0) + Number(city.projectedFactoryIncome ?? 0)),
+    total: formatEur(Number(city.projectedTaxIncome ?? 0) + Number(city.projectedFactoryIncome ?? 0) + Number(city.projectedDevelopmentIncome ?? 0)),
     isReduced: Boolean(city.isOccupied && !city.occupationPenaltyExempt),
     rows
   };

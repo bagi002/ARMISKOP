@@ -112,11 +112,13 @@ async function listMandateActions(simulationId, stateId, turnNumber) {
         kind: 'mandate',
         category: String(action.type).endsWith('_center')
           ? 'science_center_investment'
-          : row.option_key?.startsWith('industry')
-          ? 'factory_investment'
-          : row.option_key?.startsWith('education')
-            ? 'university_investment'
-            : 'infrastructure_investment',
+          : String(action.type).endsWith('_development')
+            ? 'development_company_investment'
+            : row.option_key?.startsWith('industry')
+              ? 'factory_investment'
+              : row.option_key?.startsWith('education')
+                ? 'university_investment'
+                : 'infrastructure_investment',
         label: target ? `${verb}: ${target}` : (action.goalLabel || action.text || row.option_key),
         cityId,
         cityName,
