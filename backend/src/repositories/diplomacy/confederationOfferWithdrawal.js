@@ -7,17 +7,19 @@ const WITHDRAWN_NOTE = 'Povučena: odnos članice i konfederacije uređuju prava
 const KINDS = Object.keys(TREATY_KINDS);
 
 async function withdrawConfederationOffers(run, { simulationId = null, turn = null } = {}) {
+  // Uslov za partiju se dodaje samo kad je zadata: "? IS NULL OR" bi iskljucio indeks i citao ponude svih partija.
+  const scoped = simulationId !== null;
   const result = await run(
     `UPDATE simulation_treaty_offers
         SET status = 'withdrawn', result_note = ?,
             resolved_turn = COALESCE(?, (SELECT s.turn_number FROM simulations s WHERE s.id = simulation_treaty_offers.simulation_id))
-      WHERE status = 'pending' AND (? IS NULL OR simulation_id = ?) AND kind IN (${KINDS.map(() => '?').join(', ')})
+      WHERE status = 'pending' ${scoped ? 'AND simulation_id = ?' : ''} AND kind IN (${KINDS.map(() => '?').join(', ')})
         AND EXISTS (
           SELECT 1 FROM simulation_confederation_members m
            WHERE m.simulation_id = simulation_treaty_offers.simulation_id
              AND ((m.member_state_id = from_state_id AND m.confederation_state_id = to_state_id)
                OR (m.member_state_id = to_state_id AND m.confederation_state_id = from_state_id)));`,
-    [WITHDRAWN_NOTE, turn, simulationId, simulationId, ...KINDS]
+    [WITHDRAWN_NOTE, turn, ...(scoped ? [simulationId] : []), ...KINDS]
   );
   return Number(result?.changes ?? 0);
 }
