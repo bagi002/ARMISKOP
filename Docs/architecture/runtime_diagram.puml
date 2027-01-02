@@ -9420,4 +9420,15 @@ Turn1634 -> Db1633 : pad XP-a kompanija
 Turn1634 -> Db1633 : početak prelaza (samo prvi put)
 Turn1634 -> Market1637 : mjesta: fabrike (1 + nivo) i kompanije (5 x nivo)
 Market1637 -> Db1633 : novo zaposlenje inženjera
+newpage REQ-SW-1747: raspored inženjera i slobodna mjesta (#1188)
+actor "Igrač" as Player1747
+participant "Država → Narod" as People1747
+participant "engineerPlacementService" as Placement1747
+participant "Tržište i centri\n(marketPlaces, sciencePlaces)" as Places1747
+Player1747 -> People1747 : otvara Narod
+People1747 -> Placement1747 : stanje države
+Placement1747 -> Places1747 : sva radna mjesta
+Placement1747 -> Placement1747 : po vrsti, slobodna mjesta, ko bi se zaposlio
+Placement1747 --> People1747 : raspored i ponuda
+Player1747 -> People1747 : klik na vrstu mjesta ili pravilo (registar, gradovi)
 @enduml

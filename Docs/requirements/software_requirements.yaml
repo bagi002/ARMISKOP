@@ -11523,8 +11523,8 @@
   description: >
     Dopuna REQ-SW-572: komandna traka partije bira profil menija po
     sposobnosti moda navProfile u shared/game/gameModes.js (REQ-SW-570),
-    a ne po imenu moda. GM i GM multiplayer imaju profil "full" (svih 15
-    stavki). Single player i Multiplayer imaju profil "play": grupa
+    a ne po imenu moda. GM i GM multiplayer imaju profil "full" (svih 16
+    stavki, sa Razvojnim kompanijama, REQ-SW-1744). Single player i Multiplayer imaju profil "play": grupa
     "Drzave i ekonomija" se zove "Drzave"; Fabrike i Kompanije ostaju
     skrivene u traci (direktni link i dalje radi). Gradovi, Univerziteti i
     Inzenjeri su u play meniju (REQ-SW-632). Suzen meni ima Srediste, Mapu,
@@ -20881,7 +20881,7 @@
   refines: REQ-003
   description: >
     Issue #912. Dopuna REQ-SW-1333, REQ-SW-1071 i REQ-SW-512. Ploča Obrazovanje na vrhu pokazuje gdje su inženjeri države: traka
-    i četiri broja, u vladi, u fabrikama, diplomate i slobodni. Svaki inženjer koji radi u državi je na tačno jednom mjestu,
+    i brojevi po mjestu: u vladi, u fabrikama, u naučnim centrima, u razvojnim kompanijama, diplomate i slobodni (REQ-SW-1747). Svaki inženjer koji radi u državi je na tačno jednom mjestu,
     istim pravilom kao u registru, pa je zbir jednak ukupnom broju. Kod konfederacije piše i koliko ih je u kojoj republici.
     Klik na broj ili republiku otvara registar sa tim spiskom; novi filter `place=work` izostavlja državljane koji rade u
     inostranstvu, pa spisak ima isti broj. Kad igrač ima slobodnih, piše koliko ih fabrike mogu primiti i koliko bi porastao
@@ -22379,3 +22379,88 @@
     Issue #1181. Ponuda i plan ministra otvaraju i dižu samo onoliko mjesta koliko inženjera čeka posao (bez mjesta ili
     preko limita fabrike), i kad nema slobodnih radnika. Viši nivo fabrike računa i inženjera na novom mjestu. Mandat ima
     cilj „Razvojne kompanije“, koji čuva i nivo kompanija u kojima neko radi.
+
+- id: REQ-SW-1740
+  name: Registar inženjera prikazuje struku, sklonost i vrstu mjesta
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1188. Tabela i kartice Svijet → Inženjeri uz postojeće podatke pokazuju struku, sklonost i radno mjesto po
+    vrsti (fabrika, naučni centar, razvojna kompanija, vlada, ambasada, bez posla). Filtrira se po struci (`profession`)
+    i vrsti mjesta (`kind`), a sortira i po struci. Filteri se čuvaju u adresi.
+
+- id: REQ-SW-1741
+  name: Perkovi sa posla u registru inženjera
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1188. Kolona „Perkovi“ pokazuje izabrane perkove (neaktivan piše „miruje“) i vladin perk. Filter perka nudi
+    perkove sa posla (`work:<ključ>`) uz vladine perkove i ministarstva. Nema radnje kojom igrač bira perk.
+
+- id: REQ-SW-1742
+  name: Šta otvara posao inženjerima
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1188. Zajednički spisak pravila: fabrika (+1 mjesto po nivou, struka nije važna), naučni centar i razvojna
+    kompanija (mjesta po nivou, puna snaga u struci). Svako pravilo ima jedan klik do ekrana na kojem se gradi.
+
+- id: REQ-SW-1743
+  name: Desna ploča registra inženjera
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1188. Dok niko nije izabran, ploča pokazuje broj po vrsti mjesta i po struci (svi i bez posla), gdje struka
+    radi punom snagom i šta otvara posao. Klik na broj ili struku filtrira registar. Tekst kaže da inženjer posao i
+    perkove bira sam.
+
+- id: REQ-SW-1744
+  name: Svijet → Razvojne kompanije
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1188. Nov spisak svih razvojnih kompanija po državama (država, ime, vrsta, grad, nivo, inženjeri / mjesta,
+    prihod po potezu) sa pretragom, filterom države i vrste i opsegom Svi / Moji. Stavka je odvojena od „Kompanija“
+    (proizvođači oružja), što piše i na ekranu.
+
+- id: REQ-SW-1745
+  name: Detalj razvojne kompanije i zbir po državama
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1188. Izabrana kompanija ima podatke, spisak inženjera sa linkom na dosije i, kad igrač smije, vezu na nju u
+    gradu. Bez izbora ploča pokazuje zbir po državama.
+
+- id: REQ-SW-1746
+  name: Nauka i kompanije u statistici i izvještaju poteza
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1188. Statistika država ima prihod razvojnih kompanija, trošak naučnih centara (gradnja, čuvanje i oprema) i
+    zbir nivoa tehnologije; potezi prije evidencije nemaju vrijednost. Red o novom ili izgubljenom nivou u izvještaju
+    poteza otvara Nauku te države.
+
+- id: REQ-SW-1747
+  name: Raspored inženjera sa centrima i kompanijama
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1188. Država → Narod dijeli zaposlene na fabrike, naučne centre i razvojne kompanije. Kad igrač ima slobodnih,
+    piše ih po struci, koliko je mjesta sada slobodno po vrsti i šta bi otvorilo nova, sa linkom na gradove države.
+
+- id: REQ-SW-1748
+  name: Dosije inženjera po vrsti mjesta
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1188. Dosije pokazuje doprinos na sadašnjem mjestu: vještinu u fabrici, poene istraživanja u centru ili prihod
+    u razvojnoj kompaniji, sa oznakom rada van struke. Mjesto ima tačan naziv i link; nezaposlenom piše gdje se mjesta
+    otvaraju.
+
+- id: REQ-SW-1749
+  name: "Univerziteti: struke i naučni centar"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1188. Spisak, kartice i ploča univerziteta pokazuju usmjerenje na struke i naučni centar (grana, nivo,
+    istraživači / mjesta). Iz ploče se otvara postojeći centar ili njegova gradnja u gradu.

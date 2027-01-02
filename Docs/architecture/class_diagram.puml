@@ -17480,4 +17480,29 @@ DevelopmentWorkplace1637 ..> DevelopmentPolicy1631
 DevelopmentActions1635 ..> DevelopmentRepository1633
 DevelopmentActions1635 ..> DevelopmentPolicy1631
 DevelopmentMinister1639 ..> DevelopmentPolicy1631
+' REQ-SW-1740..1749: ekrani nauke, inženjera i razvojnih kompanija (#1188)
+class EngineerPlaceUi1740 <<module>> {
+  +workplaceKindOf(engineer)
+  +summarizeEngineerPlaces(engineers)
+}
+class JobOpeningsUi1742 <<module>> {
+  +OPENING_RULES
+  +describeProfessionPlaces(profession)
+}
+class DevelopmentWorldService1744 <<module>> {
+  +getSimulationDevelopmentCompaniesRecord(simulationId)
+}
+class DevelopmentCompaniesUi1744 <<module>> {
+  +filterDevelopmentCompanies(companies, filters)
+  +summarizeDevelopmentByState(companies)
+}
+class EngineerOpenings1747 <<module>> {
+  +summarizeEmployedKinds(engineers)
+  +summarizeOpenSeats(places, employed, owners)
+}
+class EngineerWorkOutput1748 <<module>> {
+  +resolveWorkOutput(presented, context)
+}
+EngineerPlaceUi1740 ..> JobOpeningsUi1742
+DevelopmentCompaniesUi1744 ..> DevelopmentWorldService1744
 @enduml
