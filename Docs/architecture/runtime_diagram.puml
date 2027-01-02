@@ -9355,4 +9355,22 @@ Page1580 -> Tabs1580 : resolveCityTab (factories -> economy,\nuniversities -> sc
 Page1580 --> Player1580 : kartica sa izabranom stavkom
 Player1580 -> Page1580 : radnja sa Pregleda
 Page1580 --> Player1580 : druga kartica, fokus na njen panel
+newpage Godišnji pregled ulaganja (#1184, REQ-SW-1665..1668)
+participant "aiTurnPhasesService" as Turn1665
+participant "investmentReviewService" as Review1666
+participant "Ponude industrije i obrazovanja" as Offers1665
+database "SQLite" as Db1665
+actor "Igrač" as Player1668
+participant "Vlada (AnnualReport)" as Ui1668
+Turn1665 -> Review1666 : poslije budžeta vlade
+loop države sa premijerom bez pregleda za ovu godinu
+  Review1666 -> Offers1665 : ponude za godišnji prihod
+  Review1666 -> Review1666 : posljednji EUR, dobra ulaganja, upozorenje
+  Review1666 -> Db1665 : simulation_investment_reviews
+end
+Player1668 -> Ui1668 : Godišnji izvještaj
+Ui1668 -> Db1665 : GET .../government/annual-report
+Ui1668 --> Player1668 : vrijednost, kretanje, upozorenje
+Player1668 -> Ui1668 : Otvori školovanje
+Ui1668 --> Player1668 : prozor ministra prosvjete
 @enduml

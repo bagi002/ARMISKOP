@@ -17346,4 +17346,42 @@ CityEconomyTab1581 --> CityAssetLayout1581
 CityScienceTab1581 --> CityAssetLayout1581
 CityEconomyTab1581 --> CityAssetDetail1581 : CityFactoryDetail
 CityScienceTab1581 --> CityAssetDetail1581 : UniversityCard
+' REQ-SW-1665..1669: premijer prati kada ulaganje gubi smisao (#1184)
+class InvestmentValue1665 <<shared>> {
+  +lastEuroValue(offers, money)
+  +goodAmount(offers)
+}
+class InvestmentWarning1667 <<shared>> {
+  +resolveWarning(context, sources)
+  +isNewWarning(current, previous)
+  +describeTrend(values)
+  REASON_SOURCES
+}
+class InvestmentReview1666 <<service>> {
+  +applyInvestmentReviews(simulationId)
+}
+class InvestmentReviewRepository1666 <<repository>> {
+  +insertInvestmentReview(entry)
+  +listInvestmentReviews(stateId, limit)
+}
+class InvestmentTasks1667 <<service>> {
+  +investmentTasks(context) : items
+}
+class InvestmentReport1668 <<service>> {
+  +getAnnualReportRecord(simulationId, stateId)
+}
+class AnnualReport1668 <<component>>
+class WorkplaceValue1669 <<shared>> {
+  +resolveWorkplaceValue(engineer, board)
+}
+class CandidateWorkValue1669 <<service>> {
+  +withWorkValues(simulationId, engineers)
+}
+InvestmentReview1666 ..> InvestmentValue1665
+InvestmentReview1666 ..> InvestmentWarning1667
+InvestmentReview1666 --> InvestmentReviewRepository1666
+InvestmentTasks1667 --> InvestmentReviewRepository1666
+InvestmentReport1668 --> InvestmentReviewRepository1666
+AnnualReport1668 ..> InvestmentReport1668 : GET annual-report
+CandidateWorkValue1669 ..> WorkplaceValue1669
 @enduml

@@ -368,7 +368,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Otvaranje ekrana bez „Učitavanje…“** (REQ-SW-1420): već otvoren ekran odmah prikazuje posljednje podatke, a novi stižu u pozadini.
   Pri prvom otvaranju prethodni ekran ostaje do 400 ms, a poruka se vidi tek poslije toga. Potez, radnja i promjena sjedišta brišu stare podatke.
 - **Vlada kao okrugli sto** (REQ-SW-1421): premijer na čelu, ministri ukrug, odluke koje čekaju u sredini. Klik na mjesto otvara prozor
-  ministra, „Imenuj“ odmah daje kandidate, a „Zamijeni ministre“ ispod stola uključuje izbor ministara na samom stolu.
+  ministra, „Imenuj“ odmah daje kandidate (premijer pri izboru ministra oduzima ono što inženjer donosi na svom mjestu), a „Zamijeni ministre“ ispod stola uključuje izbor ministara na samom stolu.
+- **Godišnji izvještaj vlade** (REQ-SW-1665..1668): dugme na ekranu Vlada kaže koliko se vraća od posljednjeg uloženog EUR i
+  kako se to mijenjalo. Kad vrijednost pada tri godine zaredom ili dobrih ulaganja nema za pola novca za razvoj, premijer
+  upozorava (i u spisku „Za ovaj potez“), a jedan klik vodi na školovanje.
 - **Prozor ministra** (REQ-SW-1422): za svaku smjernicu piše šta je uradila i šta planira; prekidač se čuva odmah, parametri na
   „Sačuvaj smjernicu“, a zatvaranje sa nesačuvanom izmjenom prvo pita. Odbrana odatle ima ulaz u svoj puni ekran.
 - Vlada "Moje drzave" (REQ-SW-624; ovaj raspored ostaje u ranijem prikazu): odluke koje cekaju premijera kao kartice (ko predlaze, posljedica, rok) sa

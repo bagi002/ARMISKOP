@@ -5326,4 +5326,13 @@ CityTabs1580 --> CityOverview1582
 CityTabs1580 --> CityAssets1581
 CityTabs1580 --> CityPopulation1583
 CityOverview1582 --> CityAssets1581 : radnja otvara karticu i stavku
+' REQ-SW-1665..1669: premijer prati kada ulaganje gubi smisao (#1184)
+component "Godišnji pregled ulaganja\n(premier/investment, investmentValue,\ninvestmentWarningPolicy)" as Review1666
+database "simulation_investment_reviews" as Reviews1666
+component "Godišnji izvještaj vlade\n(AnnualReport, annual-report API)" as Report1668
+component "Vrijednost kandidata na mjestu\n(candidateWorkValueService, model radnog mjesta)" as Work1669
+Review1666 --> Offers1521 : ponude industrije i obrazovanja
+Review1666 --> Reviews1666
+Report1668 --> Reviews1666
+PremierTurn410 --> Work1669 : imenovanje ministara
 @enduml
