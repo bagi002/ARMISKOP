@@ -24,7 +24,7 @@ import { postConvertToConfederation } from '../controllers/simulationConvertConf
 import { getDissolution, postDissolution } from '../controllers/confederationDissolutionController.js';
 import { getStateUprising, launchStateUprising } from '../controllers/simulationUprisingController.js';
 import {
-  getIndependenceCrises,
+  getIndependenceCrises, getIndependenceExitPreview,
   postDeclareIndependence,
   postFormRepublic,
   postIndependenceResponse,
@@ -130,6 +130,7 @@ registerEmbassyRoutes(simulationRoutes);
 registerAlliedDeploymentRoutes(simulationRoutes);
 simulationRoutes.post('/:simulationId/states/:stateId/declare-independence', postDeclareIndependence);
 simulationRoutes.get('/:simulationId/states/:stateId/independence-crises', getIndependenceCrises);
+simulationRoutes.get('/:simulationId/states/:stateId/independence-preview', getIndependenceExitPreview);
 simulationRoutes.post('/:simulationId/independence-crises/:crisisId/respond', postIndependenceResponse);
 simulationRoutes.post('/:simulationId/states/:stateId/form-republic', postFormRepublic);
 simulationRoutes.post('/:simulationId/states/:stateId/transfer-territory', postTransferTerritory);

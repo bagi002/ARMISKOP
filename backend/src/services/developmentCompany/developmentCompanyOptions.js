@@ -8,7 +8,7 @@ import {
 } from '../../../../shared/economy/index.js';
 import { listDevelopmentCompanyNames } from '../../repositories/developmentCompanyRepository.js';
 import { listSimulationUniversities } from '../../repositories/simulationUniversityRepository.js';
-import { loadTechnologyLevels } from './technologyLevels.js';
+import { loadTechnologyLevels } from '../science/technologyChanges.js';
 
 // Šta se u gradu može otvoriti (REQ-SW-1635): samo uz univerzitet; cijena raste sa brojem kompanija u gradu.
 async function buildDevelopmentCompanyOptions(simulationId, city, presented) {

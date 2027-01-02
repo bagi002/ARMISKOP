@@ -1,9 +1,9 @@
 import { createFactoryPlaces } from '../../../../shared/education/index.js';
 import { createDevelopmentPlaces } from '../../../../shared/education/workplace/developmentWorkplace.js';
 import { resolveFactoryEngineerSeats, withFactoryAutomation } from '../../../../shared/economy/index.js';
-import { resolveComputingIncomeMultiplier } from '../../models/developmentComputingModel.js';
-import { isCityOccupied } from '../../models/simulationCityOccupationModel.js';
+import { loadComputingFactors } from '../developmentCompany/computingFactors.js';
 import { loadSciencePlaces } from '../science/sciencePlaces.js';
+import { isCityOccupied } from '../../models/simulationCityOccupationModel.js';
 import { listDevelopmentCompanies } from '../../repositories/developmentCompanyRepository.js';
 import { findSeatTransitionStart } from '../../repositories/engineerSeatTransitionRepository.js';
 import { findSimulationTurnNumber, listSimulationFactories } from '../../repositories/simulationCityRepository.js';
@@ -30,7 +30,7 @@ function buildFactoryPlaces({ factories, companies, cityById, map, bonusMap, eng
   }));
 }
 
-// Radna mjesta za tržište inženjera (REQ-SW-1592): fabrike, razvojne kompanije i naučni centri. Nove vrste idu u isti spisak.
+// Radna mjesta za tržište inženjera (REQ-SW-1592): fabrike, razvojne kompanije i naučni centri.
 async function buildMarketPlaces({ simulationId, cityById, map, engineers, bonusMap = new Map() }) {
   const seats = {
     startTurn: await findSeatTransitionStart(simulationId),
@@ -38,9 +38,10 @@ async function buildMarketPlaces({ simulationId, cityById, map, engineers, bonus
   };
   const factories = await listSimulationFactories(simulationId);
   const companies = locate(await listDevelopmentCompanies(simulationId), cityById, map);
+  const computing = await loadComputingFactors(simulationId);
   return [
     ...buildFactoryPlaces({ factories, companies, cityById, map, bonusMap, engineers, seats }),
-    ...createDevelopmentPlaces(companies, (stateId) => resolveComputingIncomeMultiplier(stateId)),
+    ...createDevelopmentPlaces(companies, (stateId) => computing.get(Number(stateId)) ?? 1),
     ...await loadSciencePlaces(simulationId)
   ];
 }

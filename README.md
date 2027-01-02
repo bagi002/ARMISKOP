@@ -368,7 +368,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Otvaranje ekrana bez „Učitavanje…“** (REQ-SW-1420): već otvoren ekran odmah prikazuje posljednje podatke, a novi stižu u pozadini.
   Pri prvom otvaranju prethodni ekran ostaje do 400 ms, a poruka se vidi tek poslije toga. Potez, radnja i promjena sjedišta brišu stare podatke.
 - **Vlada kao okrugli sto** (REQ-SW-1421): premijer na čelu, ministri ukrug, odluke koje čekaju u sredini. Klik na mjesto otvara prozor
-  ministra, „Imenuj“ odmah daje kandidate, a „Zamijeni ministre“ ispod stola uključuje izbor ministara na samom stolu.
+  ministra, „Imenuj“ odmah daje kandidate (premijer pri izboru ministra oduzima ono što inženjer donosi na svom mjestu), a „Zamijeni ministre“ ispod stola uključuje izbor ministara na samom stolu.
+- **Godišnji izvještaj vlade** (REQ-SW-1665..1668): dugme na ekranu Vlada kaže koliko se vraća od posljednjeg uloženog EUR i
+  kako se to mijenjalo. Kad vrijednost pada tri godine zaredom ili dobrih ulaganja nema za pola novca za razvoj, premijer
+  upozorava (i u spisku „Za ovaj potez“) i kaže šta fali: inženjeri za prazna mjesta, grana ili vrsta razvojne kompanije.
+  Jedan klik vodi na mjesto rješenja. Naučne centre vlada mjeri po poenima istraživanja, tek poslije tri godine.
 - **Prozor ministra** (REQ-SW-1422): za svaku smjernicu piše šta je uradila i šta planira; prekidač se čuva odmah, parametri na
   „Sačuvaj smjernicu“, a zatvaranje sa nesačuvanom izmjenom prvo pita. Odbrana odatle ima ulaz u svoj puni ekran.
 - Vlada "Moje drzave" (REQ-SW-624; ovaj raspored ostaje u ranijem prikazu): odluke koje cekaju premijera kao kartice (ko predlaze, posljedica, rok) sa
@@ -1536,6 +1540,16 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
 - Pravila su u `shared/economy/` (plan gradova, stanovnistvo, infrastruktura, fabrike, zaposlenost), a polozaji
   gradova u `shared/map/cityPlacement.js`; iste funkcije koriste backend i frontend.
 
+## Perkovi inženjera (REQ-SW-1650..1658)
+
+Inženjer perk bira sam, a igrač ga samo vidi u dosijeu. Sa diplome ima perk svoje vještine, a na nivou 5 i 8 bira perk
+mjesta na kojem radi. U fabrici su to **Majstor pogona** (njegova vještina vrijedi 25 % više) i **Poslovođa** (ostali u
+fabrici stiču 20 % više iskustva). Perk radi samo u svojoj vrsti mjesta. Ministri, diplomate i nezaposleni biraju kad se
+vrate na posao, a u započetim partijama stariji inženjeri biraju kroz 8 poteza. U naučnom centru biraju **Istraživača**
+(25 % više poena istraživanja) ili **Mentora** (diplomci tog univerziteta kreću sa 10 % više iskustva), a u razvojnoj
+kompaniji **Konstruktora** (10 % više prihoda) ili **Vođu tima** (5 % više prihoda za njega i dvoje kolega). I posao biraju
+imajući u vidu svoje perkove. Vladin perk je zaseban.
+
 ## Univerziteti i inzenjeri (REQ-SW-244..251)
 - Univerzitet se gradi na stranici grada (kartica "Nauka"): prvi u gradu 150.000 EUR, svaki sledeci 50%
   skuplji. Ima XP i nivo kao fabrika (400 EUR po XP poenu, pad 1,5% po potezu, nivo bez granice) i odrzavanje
@@ -2564,7 +2578,7 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
 
 - **Centar** se gradi na stranici grada (kartica Nauka), uz univerzitet: 80.000 EUR iz kase Obrazovanje, 400 EUR po XP poenu,
   3 mjesta po nivou, oprema 300 EUR po istraživaču i potezu. Ne prelazi nivo univerziteta; u okupiranom gradu ne radi.
-- **Tehnologija** pripada državi, a u konfederaciji je zajednička. Industrija diže profit svih fabrika 4 % po nivou.
+- **Tehnologija** pripada državi, a u konfederaciji je zajednička. Industrija diže profit svih fabrika 3,5 % po nivou.
   Računarstvo djeluje samo na prihod razvojnih kompanija (bez njih ne donosi ništa). Od nivoa 8 svaki nivo je još 35 % skuplji.
 - **Ko odlučuje:** država bira granu po centru (Država → Nauka ili stranica grada); kad vlada vodi, bira premijer.
   Inženjeri sami biraju hoće li u centru raditi.
@@ -2573,11 +2587,11 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
 
 | Grana | Po nivou | Djeluje na |
 |---|---|---|
-| Industrija | +4 % | profit fabrika |
-| Računarstvo | +6 % | prihod razvojnih kompanija |
-| Gradnja | cijena ÷ (1 + 4 % × nivo) | infrastrukturu i nove fabrike |
-| Energetika | pad ÷ (1 + 5 % × nivo) | fabrike, centre i razvojne kompanije |
-| Medicina | smrtnost ÷ (1 + 3 % × nivo) | stanovnike; broj rođenih drugih država se ne mijenja |
+| Industrija | +3,5 % | profit fabrika |
+| Računarstvo | +3,5 % | prihod razvojnih kompanija |
+| Gradnja | cijena ÷ (1 + 3,5 % × nivo) | infrastrukturu i nove fabrike |
+| Energetika | pad ÷ (1 + 12 % × nivo) | fabrike, centre i razvojne kompanije |
+| Medicina | smrtnost ÷ (1 + 4 % × nivo) | stanovnike; broj rođenih drugih država se ne mijenja |
 | Vojna tehnika | trošak ÷ (1 + 3 % × nivo) | održavanje i modernizaciju naoružanja |
 
 Vrijednost grana po državi 1955, 1970. i 1985: `node tools/mjerac-ekonomije/grane.mjs --folder <folder> --sjeme 1`.
@@ -2634,6 +2648,15 @@ Duga mjerenja mogu na GitHubu: Actions → **Mjerač ekonomije** → *Run workfl
 - Korist se računa po zbiru nivoa kompanija te vrste u kojima neko radi, pa više kompanija ne prelazi granicu.
 - Uz granu nauke istog smisla množilac troška ne ide ispod: modernizacija 70 %, smrtnost 75 % (korist nikad ne kvari ono što grana već daje).
 - Nova vrsta se dodaje samo u `shared/economy/developmentCompanyCatalog.js`; koristi su u `developmentPerkPolicy.js`.
+
+## Tehnologija pri ulasku u konfederaciju i izlasku (REQ-SW-1680..1687, #1183)
+
+- Prenosi se **nivo** svake grane, a poeni se računaju iznova po stanovništvu, pa manja država izlaskom ne dobija viši nivo.
+- **Izlazak i raspad:** svaka bivša članica nosi isti nivo. **Ulazak:** po grani prosjek po stanovništvu, ali ne niže nego
+  što je konfederacija imala. **Obnovljena ili ustanička država** kreće sa nivoom države od koje se odvojila.
+- Izlazak pa povratak ne daje dobit: vraćaju se poeni koji su pri izlasku skinuti, umanjeni za zastarijevanje.
+- Centri i kompanije ostaju u gradu i pripadaju onome ko grad drži. Inženjeri iz drugih članica vraćaju se kući.
+- Prije potvrde izlaska igrač vidi šta nosi i šta gubi.
 
 ## Struktura repozitorijuma
 - `frontend/` - React SPA (Vite)

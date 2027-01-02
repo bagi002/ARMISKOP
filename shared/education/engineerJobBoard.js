@@ -1,3 +1,4 @@
+import { resolveFactorySkillLevel, resolvePerkPull, resolvePerkSignature } from './engineerPerkEffects.js';
 import { emptySkillTotals } from './engineerSkillPolicy.js';
 import { compareEngineerPriority, placeKeyOf } from './workplace/workplaceModel.js';
 import { resolveWorkplaceType } from './workplace/workplaceTypes.js';
@@ -36,7 +37,7 @@ const occupancyOf = (board, key) => board.occupancy.get(key) ?? NOBODY;
 function changeOccupancy(board, engineer, key, sign) {
   const current = occupancyOf(board, key);
   const levelSums = { ...current.levelSums };
-  levelSums[engineer.skill] = Math.max(0, (levelSums[engineer.skill] ?? 0) + sign * engineer.level);
+  levelSums[engineer.skill] = Math.max(0, (levelSums[engineer.skill] ?? 0) + sign * resolveFactorySkillLevel(engineer));
   board.occupancy.set(key, { count: Math.max(0, current.count + sign), levelSums });
   board.estimates.delete(areaOf(board.placeByKey.get(key)));
 }
@@ -54,7 +55,7 @@ function estimateEarnings(board, engineer, place, isHere, others) {
   if (!skills) places.set(place.key, skills = Object.create(null));
   const cache = skills[engineer.skill] ?? (skills[engineer.skill] = new Map());
   const offProfession = place.profession !== null && place.profession !== engineer.profession;
-  const slot = engineer.level * 4 + (isHere ? 2 : 0) + (offProfession ? 1 : 0);
+  const slot = (engineer.level * 16 + resolvePerkSignature(engineer)) * 4 + (isHere ? 2 : 0) + (offProfession ? 1 : 0);
   let earnings = cache.get(slot);
   if (earnings === undefined) {
     earnings = resolveWorkplaceType(place.type)
@@ -73,13 +74,14 @@ function resolveAttraction(board, engineer, place) {
   const occupancy = occupancyOf(board, place.key);
   const isHere = placeKeyOf(engineer) === place.key;
   const others = isHere
-    ? { ...occupancy.levelSums, [engineer.skill]: Math.max(0, (occupancy.levelSums[engineer.skill] ?? 0) - engineer.level) }
+    ? { ...occupancy.levelSums, [engineer.skill]: Math.max(0, (occupancy.levelSums[engineer.skill] ?? 0) - resolveFactorySkillLevel(engineer)) }
     : occupancy.levelSums;
   const earnings = estimateEarnings(board, engineer, place, isHere, others);
   const count = occupancy.count - (isHere ? 1 : 0);
   const floor = (MIN_EARNINGS_PER_LEVEL * place.level) / (1 + count);
   const preferenceMatched = engineer.preference === type.preference;
-  const score = Math.max(earnings, floor) * (1 + ADVANCEMENT_PER_LEVEL * place.level) * (preferenceMatched ? PREFERENCE_BONUS : 1);
+  const score = Math.max(earnings, floor) * (1 + ADVANCEMENT_PER_LEVEL * place.level) * (preferenceMatched ? PREFERENCE_BONUS : 1)
+    * resolvePerkPull(engineer, place.type);
   return { place, earnings, score, preferenceMatched };
 }
 

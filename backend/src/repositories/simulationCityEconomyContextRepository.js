@@ -9,6 +9,7 @@ import { findSimulationTurnNumber } from './simulationCityRepository.js';
 import { loadExileJurisdictions } from './exile/exileJurisdictionRepository.js';
 import { loadTechnologyEffects } from './science/technologyRepository.js';
 import { cachedTurnLoad } from '../config/turnReadCache.js';
+import { loadComputingFactors } from '../services/developmentCompany/computingFactors.js';
 import { findSeatTransitionStart } from './engineerSeatTransitionRepository.js';
 import { groupDevelopmentCompaniesByCity, listDevelopmentCompanies } from './developmentCompanyRepository.js';
 
@@ -44,6 +45,7 @@ async function readCityEconomyContext(simulationId, map, exileMap) {
     governmentBonuses: await loadSimulationGovernmentBonuses(simulationId),
     // Učinci tehnologije po državi (REQ-SW-1695).
     technologyEffects: await loadTechnologyEffects(simulationId),
+    computingFactors: await loadComputingFactors(simulationId),
     developmentCompanies: groupDevelopmentCompaniesByCity(await listDevelopmentCompanies(simulationId)),
     seatTransition: {
       startTurn: await findSeatTransitionStart(simulationId), turnNumber: await findSimulationTurnNumber(simulationId)

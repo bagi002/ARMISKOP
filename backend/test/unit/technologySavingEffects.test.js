@@ -15,8 +15,8 @@ test('bez tehnologije svi učinci štednje su neutralni', () => {
 
 test('svaka grana štedi 1 ÷ (1 + udio × nivo)', () => {
   const effects = resolveTechnologyEffects({ construction: 5, energy: 4, medicine: 10, military: 10 });
-  assert.equal(effects.constructionCostFactor, 1 / (1 + 0.04 * 5));
-  assert.equal(effects.decayFactor, 1 / (1 + 0.05 * 4));
+  assert.equal(effects.constructionCostFactor, 1 / (1 + 0.035 * 5));
+  assert.equal(effects.decayFactor, 1 / (1 + 0.12 * 4));
   assert.ok(effects.mortalityFactor < 1 && effects.armyCostFactor < 1);
 });
 

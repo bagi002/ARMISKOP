@@ -1,3 +1,5 @@
+import { resolveFactorySkillLevel } from './engineerPerkEffects.js';
+
 // Vestine inzenjera. Efekat vestine u fabrici je Max x (1 - e^(-S / K)), gde je S zbir nivoa
 // inzenjera te vestine u fabrici: bez ogranicenja broja i nivoa, svaki novi doprinos je sve manji.
 const ENGINEER_SKILLS = Object.freeze([
@@ -25,11 +27,11 @@ function emptySkillTotals() {
   return Object.fromEntries(ENGINEER_SKILL_KEYS.map((key) => [key, 0]));
 }
 
-// engineers: [{ skill, level }]; vraca udele 0..max po vestini i zbir nivoa po vestini.
+// engineers: [{ skill, level, workPerks? }]; vraca udele 0..max po vestini i zbir nivoa po vestini.
 function resolveFactoryEngineerEffects(engineers = []) {
   const levelSums = emptySkillTotals();
   engineers.forEach((engineer) => {
-    if (isEngineerSkill(engineer.skill)) levelSums[engineer.skill] += Math.max(0, Number(engineer.level) || 0);
+    if (isEngineerSkill(engineer.skill)) levelSums[engineer.skill] += resolveFactorySkillLevel(engineer);
   });
   const effects = Object.fromEntries(ENGINEER_SKILL_KEYS.map((key) => [key, resolveSkillEffect(key, levelSums[key])]));
   return { ...effects, levelSums, engineerCount: engineers.length };

@@ -311,3 +311,28 @@ Odluke vlasnika od 2.1.2027:
 | Karijera | ostaje 40 poteza |
 | Zahtjevi visokog nivoa | agent ih smije dodavati i mijenjati za ovu reformu |
 | Stranica grada | preuređuje se kao zaseban tiket (#1187) |
+
+## Dopuna: vrijednost šest grana (#1185, 2.1.2027)
+
+Po odluci vlasnika grane su ujednačene računski, iz snimaka ranijih partija (sjemena 1 i 2), bez novog mjerenja partijom.
+Konačna korekcija je u #1189. Vrijednost je EUR po potezu koje donosi sljedeći nivo (`tools/mjerac-ekonomije/grane.mjs`).
+
+Učinci po nivou: industrija +3,5 %, računarstvo +3,5 %, gradnja ÷ 3,5 %, energetika ÷ 12 %, medicina ÷ 4 % (spašen stanovnik
+se računa 80 poteza), vojna tehnika ÷ 3 %. Mekani plafon nije mijenjan.
+
+Sjeme 1 (preračunato novim učincima, uz nivoe iz snimka):
+
+| Godina | Država | Industrija | Računarstvo | Gradnja | Energetika | Medicina | Vojna tehnika |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 1955 | Albanija | 4784 | 0 | 8104 | 3945 | 5538 | 753 |
+| 1955 | Mađarska | 23185 | 0 | 25392 | 16840 | 22807 | 903 |
+| 1955 | Jugoslavija | 51983 | 0 | 78047 | 46302 | 59165 | 1176 |
+| 1970 | Albanija | 5392 | 0 | 5468 | 5192 | 6172 | 2628 |
+| 1970 | Mađarska | 40667 | 4376 | 14652 | 21879 | 30249 | 2969 |
+| 1970 | Jugoslavija | 91134 | 413 | 64984 | 60213 | 78223 | 5484 |
+| 1974 | Albanija | 5820 | 0 | 6341 | 4413 | 5980 | 2284 |
+| 1974 | Rumunija | 89988 | 50949 | 65810 | 58493 | 76579 | 4711 |
+
+- Najbolja grana je do dva puta veća od srednje u 44 od 48 slučajeva (država i godina, dva sjemena); najgore 2,4 (Mađarska).
+- Najbolja bude industrija, gradnja, medicina ili energetika.
+- Vrijednosti za 1985. nisu računate. Računarstvo i vojna tehnika nigdje nisu najbolji izbor.

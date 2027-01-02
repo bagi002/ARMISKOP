@@ -88,6 +88,7 @@ function PeaceAgreementModal({
         {step === 'clauses' && (!form.crisis || !consequences.isCeasefire) ? (
           <>
             <PeaceClauseEditor
+              simulationId={simulationId}
               clauses={clauses}
               secession={Boolean(form.crisis)}
               participants={form.activeParticipants}

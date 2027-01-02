@@ -26,7 +26,7 @@ import { buildCityRecord, loadCityOrThrow, loadEconomySimulation } from '../simu
 import { resolveInvestmentPayer } from '../confederationInvestmentPayer.js';
 import { conflictError, notFoundError } from '../warErrors.js';
 import { normalizeDevelopmentName, normalizeDevelopmentXpPoints, parsePositiveInteger } from '../simulationEconomyValidation.js';
-import { loadTechnologyLevels } from './technologyLevels.js';
+import { loadTechnologyLevels } from '../science/technologyChanges.js';
 
 // Igračeve radnje nad razvojnom kompanijom (REQ-SW-1635): otvaranje, ulaganje i preimenovanje. Nema radnje nad inženjerom.
 async function runCompanyAction(simulationIdValue, cityIdValue, action) {

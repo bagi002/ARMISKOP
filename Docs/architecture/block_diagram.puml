@@ -5326,6 +5326,14 @@ CityTabs1580 --> CityOverview1582
 CityTabs1580 --> CityAssets1581
 CityTabs1580 --> CityPopulation1583
 CityOverview1582 --> CityAssets1581 : radnja otvara karticu i stavku
+' REQ-SW-1650: perkovi koje inženjer sam bira (#1182)
+component "Katalog, izbor i učinci perkova\n(shared/education/engineerPerk*)" as Perks1650
+component "Izbor u potezu\n(turnEngineerPerks)" as PerkTurn1656
+component "Dosije: perkovi na poslu\n(EngineerWorkPerks)" as PerkUi1658
+database "simulation_engineers:\nwork_perks, perk_ready_turn" as PerkDb1656
+PerkTurn1656 --> Perks1650
+PerkTurn1656 --> PerkDb1656
+PerkUi1658 --> Perks1650 : perkDossier kroz engineerReadService
 ' REQ-SW-1570..1578: mjerač ekonomije (#1178)
 component "Mjerač ekonomije\n(tools/mjerac-ekonomije: mjeri, partija, snimak, izvještaj)" as Meter1570
 component "Workflow Mjerač ekonomije\n(.github/workflows/mjerac.yml, samo ručno)" as MeterCi1578
@@ -5407,4 +5415,37 @@ Turn1634 --> CityPerks1721 : smrtnost, infrastruktura, automatizacija
 Dev1635 --> Perks1721 : otvorene i zaključane vrste
 Minister1639 --> PerkValue1727
 Turn1634 --> StatePerks1724 : modernizacija i razvoj na tenderu
+' REQ-SW-1660..1662: perkovi u centrima i kompanijama (#1182)
+component "Istraživanje centra\n(scienceContext, scienceTurnService)" as PerkScience1660
+component "Prihod razvojnih kompanija\n(developmentCompanyPolicy)" as PerkCompany1660
+component "Diplomci\n(turnUniversities: Mentor)" as PerkGraduates1661
+component "Tržište inženjera\n(engineerJobBoard, *Workplace)" as PerkJobs1662
+PerkScience1660 --> Perks1650 : Istraživač
+PerkCompany1660 --> Perks1650 : Konstruktor, Vođa tima
+PerkGraduates1661 --> Perks1650 : Mentor
+PerkJobs1662 --> Perks1650 : perkovi u procjeni mjesta
+' REQ-SW-1680..1687: konfederacija, tehnologija i inženjeri (#1183)
+component "Putevi članstva i gradova\n(nezavisnost, mir, raspad, prijem,\nobnova, usklađivanje gradova)" as Paths1685
+component "Usklađivanje tehnologije\n(technologyOwnershipRepository)" as Ownership1685
+component "Pravilo prenosa\n(shared/science)" as Transfer1680
+component "Pregled izlaska\n(IndependencePreview)" as Preview1687
+database "simulation_technology_members\n_cities, _departures" as Db1685
+Paths1685 --> Ownership1685
+Ownership1685 --> Transfer1680
+Ownership1685 --> Db1685
+Preview1687 --> Transfer1680
+' REQ-SW-1665..1669: premijer prati kada ulaganje gubi smisao (#1184)
+component "Godišnji pregled ulaganja\n(premier/investment, investmentValue,\ninvestmentWarningPolicy)" as Review1666
+database "simulation_investment_reviews" as Reviews1666
+component "Godišnji izvještaj vlade\n(AnnualReport, annual-report API)" as Report1668
+component "Vrijednost kandidata na mjestu\n(candidateWorkValueService, model radnog mjesta)" as Work1669
+Review1666 --> Offers1521 : ponude industrije i obrazovanja
+Review1666 --> Reviews1666
+Report1668 --> Reviews1666
+PremierTurn410 --> Work1669 : imenovanje ministara
+' #1184 drugi dio: vrijednost kandidata nad mjestima tržišta, obećanje istraživanja
+component "Radna mjesta tržišta\n(marketPlaces: fabrike, kompanije, centri)" as Places1184
+component "Obećanje istraživanja\n(offerOutcomeService, 12 poteza)" as Research1527
+Work1669 --> Places1184
+Value1526 --> Research1527
 @enduml

@@ -6,8 +6,8 @@ import { FACTORY_XP_DECAY_RATE, FACTORY_XP_POINT_COST } from '../economy/factory
 import { DEATH_RATE_PER_TURN } from '../economy/populationPolicy.js';
 import { SCIENCE_CENTER_XP_DECAY_RATE, SCIENCE_CENTER_XP_POINT_COST } from './scienceCenterPolicy.js';
 
-// Koliko poteza se računa prihod spašenog stanovnika (karijera jedne generacije).
-const MEDICINE_VALUE_TURNS = 40;
+// Koliko poteza se računa prihod spašenog stanovnika (dvije karijere: spašeni stanovnik živi dugo).
+const MEDICINE_VALUE_TURNS = 80;
 // Prozor iz knjige rashoda i gradnji za prosjek po potezu.
 const SPENDING_WINDOW_TURNS = 12;
 

@@ -2,6 +2,8 @@ import {
   ENGINEER_SKILLS,
   ENGINEER_SKILL_KEYS,
   projectEngineerFinalLevel,
+  resolveFactorySkillLevel,
+  resolveForemanXpFactor,
   resolveSkillEffect
 } from '../../../../shared/education/index.js';
 import { PERKS } from '../../../../shared/government/index.js';
@@ -34,8 +36,8 @@ async function loadEngineerContext(simulationId) {
   return {
     turnNumber: await findSimulationTurnNumber(simulationId),
     factoryById: new Map(factories.map((factory) => [factory.id, factory])),
-    centerById: new Map((await listSimulationScienceCenters(simulationId)).map((center) => [center.id, center])),
     workplaceByKey: await loadDevelopmentWorkplaces(simulationId, cities),
+    centerById: new Map((await listSimulationScienceCenters(simulationId)).map((center) => [center.id, center])),
     stateById: new Map(states.map((state) => [state.id, state])),
     postByEngineerId: new Map(posts.map((post) => [post.engineer.id, post.post])),
     governmentStateByEngineerId: new Map(posts.map((post) => [post.engineer.id, post.stateId])),
@@ -90,7 +92,11 @@ async function getSimulationEngineersRecord(simulationIdValue) {
 function resolveContribution(engineer, factory) {
   if (!factory) return null;
   const sum = factory.engineerEffects?.levelSums?.[engineer.skill] ?? 0;
-  return resolveSkillEffect(engineer.skill, sum) - resolveSkillEffect(engineer.skill, sum - engineer.level);
+  return resolveSkillEffect(engineer.skill, sum) - resolveSkillEffect(engineer.skill, sum - resolveFactorySkillLevel(engineer));
+}
+
+async function listFactoryColleagues(simulationId, factoryId) {
+  return (await listSimulationEngineers(simulationId)).filter((engineer) => engineer.factoryId === factoryId);
 }
 
 async function getSimulationEngineerRecord(simulationIdValue, engineerIdValue) {
@@ -106,7 +112,10 @@ async function getSimulationEngineerRecord(simulationIdValue, engineerIdValue) {
       ...presented,
       contribution: resolveContribution(engineer, factory),
       jobExplanation: await explainEngineerJob(simulation.id, engineer, context),
-      projectedFinalLevel: projectEngineerFinalLevel(engineer.xp, presented.remainingTurns, presented.factoryLevel ?? presented.centerLevel)
+      projectedFinalLevel: projectEngineerFinalLevel(
+        engineer.xp, presented.remainingTurns, presented.factoryLevel ?? presented.centerLevel,
+        factory ? resolveForemanXpFactor(engineer, await listFactoryColleagues(simulation.id, factory.id)) : 1
+      )
     }
   };
 }

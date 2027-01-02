@@ -6500,6 +6500,10 @@
     POST .../government/appoint {post, engineerId} i
     POST .../government/dismiss {post} (u multiplayeru samo vlasnik drzave).
     U karijeri inzenjera beleze se imenovanje i razresenje.
+    Issue #1184. Kad ministre bira premijer, od ocjene kandidata se oduzima ono sto kandidat donosi na sadasnjem radnom
+    mjestu (REQ-SW-1669): kandidat koji tamo vrijedi najvise gubi 15% ocjene, ostali srazmjerno manje, a slobodan nista.
+    Vlada zato uzima covjeka koji vise vrijedi na svom mjestu samo kad nema priblizno jednako dobrog. Isto pravilo vazi za
+    popunjavanje praznih mjesta i za rekonstrukciju. Igrac i dalje sam bira koga hoce.
 
 - id: REQ-SW-309
   name: Perk inzenjera i njegovo napredovanje
@@ -15733,6 +15737,7 @@
   status: In Review
   refines: REQ-011
   description: >
+    Issue #1183: povratak vazi za svako radno mjesto i svaki put prestanka zajednickog trzista (REQ-SW-1686).
     Issue #266. U konfederaciji je trziste rada zajednicko (REQ-SW-512),
     pa inzenjeri rade i u drugim clanicama. Kada drzava napusti
     konfederaciju (proglasenje nezavisnosti, REQ-SW-523, ili oslobadjanje
@@ -21798,6 +21803,8 @@
     na najboljim slobodnim mjestima u fabrikama, minus odrzavanje univerziteta. Opasnost od rata povecava
     diskont, pa ulaganja koja se vracaju tek za mnogo godina vrijede manje. Okupirani gradovi se ne
     racunaju. Ministar bez ukljucenog mandata ne daje ponudu i zadrzava sadasnji priliv kase.
+    Issue #1184. Iste ponude industrije i obrazovanja daju i vrijednost posljednjeg ulozenog EUR za godisnji pregled
+    (REQ-SW-1665).
 
 - id: REQ-SW-1524
   name: "Ponuda ministra odbrane i cilj snage vojske"
@@ -21840,6 +21847,8 @@
     izmedju kasa sami. Odluka (odobreni iznosi, rezerva, prenosi, pomoc, cilj snage, obecanja) cuva se uz ciklus
     i koriste je ostali ministri i generali (budgetDecisionRepository.js). Postojece partije prelaze na novo sa
     prvim sledecim budzetom.
+    Issue #1184. Podjela novca se ne mijenja zbog upozorenja da ulaganje gubi smisao (REQ-SW-1667): premijer ga javi, a ne
+    rasporedjuje inzenjere.
 
 - id: REQ-SW-1527
   name: "Pamcenje obecanog i ostvarenog po ministru"
@@ -21850,6 +21859,8 @@
     za rodjene, vojni poeni) i stanje od kog se mjeri. Sledeci budzet poredi obecano i ostvareno i upisuje ih u
     simulation_offer_outcomes po ministru i kasi (posljednjih 8). Povjerenje je prosjek ostvarenja sa blagim
     povratkom ka 1, pomjera vrijednost sledece ponude i vidi se u obrazlozenju; novi ministar pocinje od 1.
+    Issue #1184. Obecanje centara su novi poeni istrazivanja po potezu, a ne prihod ni diplomci. Cuva se odvojeno, nosi se
+    iz budzeta u budzet i provjerava poslije 12 poteza; ishod ulazi u povjerenje ministra prosvjete.
 
 - id: REQ-SW-1528
   name: "Vanredni budzet zbog opasnosti"
@@ -22028,6 +22039,78 @@
     svjetskoj selidbi i udio rođenih sa ulaganjem; infrastruktura sa naslovom i nivoom, padom, cijenom poena, ulaganjem i
     objašnjenjem.
 
+- id: REQ-SW-1650
+  name: Katalog perkova koje inženjer zarađuje radom
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1182. Četiri perka sa diplome su današnje vještine (Racionalizator, Proizvođač, Razvojni, Održavalac), sa istim
+    formulama. Šest novih perkova su parovi po vrsti mjesta: fabrika (Majstor pogona, Poslovođa), naučni centar (Istraživač,
+    Mentor) i razvojna kompanija (Konstruktor, Vođa tima). Svaki ima vrstu mjesta u kojoj radi, učinak i nivo izbora 5 ili 8.
+    Vladin perk (REQ-SW-309) je zaseban i ne troši ta mjesta.
+
+- id: REQ-SW-1651
+  name: Inženjer sam bira perk
+  status: In Review
+  refines: REQ-052
+  description: >
+    Na nivou 5 i 8 inženjer bira perk vrste mjesta na kojem tada radi. Gleda korist koju bi mu perk tu donio i ličnu
+    sklonost (ista za istog inženjera kroz partiju), uz malu slučajnost iz determinističkog izvora poteza. Isti perk se ne
+    uzima dvaput. Nezaposlen, ministar i ambasador biraju kad se vrate na posao. Igrač nema nikakvu radnju izbora.
+
+- id: REQ-SW-1652
+  name: Majstor pogona
+  status: In Review
+  refines: REQ-052
+  description: >
+    U zbiru vještine fabrike nivo majstora pogona vrijedi 25 % više, u obračunu poteza i u procjeni sljedećeg poteza.
+
+- id: REQ-SW-1653
+  name: Poslovođa
+  status: In Review
+  refines: REQ-052
+  description: >
+    Ostali inženjeri u fabrici u kojoj radi poslovođa stiču 20 % više iskustva. Više poslovođa ne sabira učinak; poslovođa
+    dobija dodatak samo od drugog poslovođe.
+
+- id: REQ-SW-1654
+  name: Pravila za Istraživača i Mentora
+  status: In Review
+  refines: REQ-052
+  description: >
+    Istraživač daje 25 % više poena istraživanja. Uz bar jednog mentora u centru diplomci tog univerziteta kreću sa 10 % više
+    iskustva, a više mentora ne sabira učinak. Pravila su čiste funkcije (povezivanje: REQ-SW-1660, 1661).
+
+- id: REQ-SW-1655
+  name: Pravila za Konstruktora i Vođu tima
+  status: In Review
+  refines: REQ-052
+  description: >
+    Konstruktor donosi 10 % više prihoda. Vođa tima daje 5 % više prihoda sebi i još dvoje kolega sa najvećim prihodom koje
+    drugi vođa ne pokriva. Pravila su čiste funkcije (povezivanje: REQ-SW-1660).
+
+- id: REQ-SW-1656
+  name: Čuvanje izabranih perkova
+  status: In Review
+  refines: REQ-052
+  description: >
+    Baza čuva izabrane perkove sa nivoom i potezom izbora (`work_perks`), a karijera bilježi izbor. Dopuna šeme je ponovljiva.
+
+- id: REQ-SW-1657
+  name: Postepen izbor u započetim partijama
+  status: In Review
+  refines: REQ-052
+  description: >
+    Postojeći inženjeri koji su pri dopuni šeme na nivou 5 ili višem biraju kroz sljedećih 8 poteza (`perk_ready_turn`).
+    Potez izbora zavisi od ID-a inženjera i poteza partije, pa je za istu partiju uvijek isti.
+
+- id: REQ-SW-1658
+  name: Perkovi u dosijeu inženjera
+  status: In Review
+  refines: REQ-052
+  description: >
+    Dosije pokazuje svaki perk, da li radi ili miruje i zašto, kada je izabran i kada se bira sljedeći. Vladin perk je
+    posebno imenovan.
 - id: REQ-SW-1570
   name: "Mjerač ekonomije: partije bez servera"
   status: In Review
@@ -22176,6 +22259,7 @@
     Issue #1179. Dopuna seme dodaje struku, sklonost, radno mjesto, razlog posla i usmjerenje na struke, i ponovljiva je.
     Postojeci inzenjeri dobijaju struku i sklonost po rednom broju u partiji, pa su svih 18 parova ravnomjerni i uvijek
     isti. Niko zbog prelaska ne gubi posao.
+
 - id: REQ-SW-1610
   name: "Tehnologija države: grane, cijena nivoa i mekani plafon"
   status: In Review
@@ -22273,6 +22357,8 @@
   refines: REQ-052
   description: >
     Issue #1180. Ponuda univerziteta računa slobodna mjesta u fabrikama i centrima, umanjena za inženjere koji već čekaju posao.
+    Issue #1184. U fabrici se broje mjesta do limita 1 + nivo, a uz centre i prazna mjesta razvojnih kompanija, pa prazno
+    mjesto trazi skolovanje, a ne novo mjesto.
 
 - id: REQ-SW-1624
   name: "Naučni centar na stranici grada"
@@ -22390,7 +22476,7 @@
   status: In Review
   refines: REQ-052
   description: >
-    Issue #1185. Gradnja, energetika, medicina i vojna tehnika dijele trošak sa (1 + udio × nivo): 4 %, 5 %, 3 % i 3 % po nivou. Pravila su u shared/science/technologyEffects.js. Vlasnik tehnologije je konfederacija za sebe i članice, a bez tehnologije svi množioci su 1.
+    Issue #1185. Gradnja, energetika, medicina i vojna tehnika dijele trošak sa (1 + udio × nivo): 3,5 %, 12 %, 4 % i 3 % po nivou (industrija i računarstvo dižu prihod 3,5 % po nivou). Pravila su u shared/science/technologyEffects.js. Vlasnik tehnologije je konfederacija za sebe i članice, a bez tehnologije svi množioci su 1.
 
 - id: REQ-SW-1696
   name: "Gradnja i energetika u obračunu, cijenama i planovima"
@@ -22418,7 +22504,7 @@
   status: In Review
   refines: REQ-052
   description: >
-    Issue #1185. Vrijednost sljedećeg nivoa računa se iz stanja vlasnika, bez same tehnologije: dobit fabrika, prihod razvojnih kompanija, ulaganje u infrastrukturu i nove fabrike (posljednjih 12 poteza), trošak čuvanja XP-a, prihod spašenih stanovnika za 40 poteza i trošak održavanja i modernizacije vojske (posljednjih 12 poteza). Kod grana koje štede svaki nivo vrijedi manje od prethodnog.
+    Issue #1185. Vrijednost sljedećeg nivoa računa se iz stanja vlasnika, bez same tehnologije: dobit fabrika, prihod razvojnih kompanija, ulaganje u infrastrukturu i nove fabrike (posljednjih 12 poteza), trošak čuvanja XP-a, prihod spašenih stanovnika za 80 poteza i trošak održavanja i modernizacije vojske (posljednjih 12 poteza). Kod grana koje štede svaki nivo vrijedi manje od prethodnog.
 
 - id: REQ-SW-1700
   name: "Svih šest grana otvoreno"
@@ -22496,3 +22582,144 @@
   refines: REQ-052
   description: >
     Issue #1186. Ministar industrije bira vrstu po prihodu koji donose struke inženjera koji čekaju posao i po vrijednosti posebne koristi za grad. Korist vrijedi najviše pola tog prihoda, a šteta (automatizacija uz nezaposlene) se računa cijela. Udio jedne vrste (najviše 40 % u 1985.) još nije izmjeren.
+
+- id: REQ-SW-1659
+  name: Izbor perka u naučnom centru i razvojnoj kompaniji
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1182. Inženjer na nivou 5 i 8 u centru bira Istraživača ili Mentora, a u razvojnoj kompaniji Konstruktora ili
+    Vođu tima, po istim pravilima kao u fabrici. Korist Mentora računa očekivane diplomce, a korist Konstruktora i Vođe tima
+    stvarni prihod kolega.
+
+- id: REQ-SW-1660
+  name: Istraživač, Konstruktor i Vođa tima u obračunu
+  status: In Review
+  refines: REQ-052
+  description: >
+    Poeni istraživača ulaze u istraživanje centra sa 25 % više. Prihod razvojne kompanije računa Konstruktora i Vođu tima na
+    jednom mjestu, pa obračun poteza, procjena sljedećeg poteza i ekrani daju isti iznos.
+
+- id: REQ-SW-1661
+  name: Mentor i diplomci
+  status: In Review
+  refines: REQ-052
+  description: >
+    Diplomci univerziteta u čijem naučnom centru radi mentor kreću sa 10 % više iskustva, a nivo se izvodi iz tog iskustva.
+    Dejstvo se ne sabira. Diplomac nivoa 1 nema početnog iskustva, pa ne dobija ništa.
+
+- id: REQ-SW-1662
+  name: Izbor posla gleda perkove
+  status: In Review
+  refines: REQ-052
+  description: >
+    Pri procjeni mjesta inženjer računa ono što mu tu perk donosi: Majstor pogona u fabrici, Istraživač u centru, Konstruktor
+    i Vođa tima u kompaniji povećavaju zaradu. Poslovođa i Mentor ne mijenjaju zaradu tog poteza, ali mjesto gdje rade vrijedi
+    više (fabrika 10 %, centar 25 %).
+- id: REQ-SW-1680
+  name: "Pravilo prenosa tehnologije"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1183. Prenosi se napredak svake grane (nivo i pređeni dio puta do sljedećeg), a poeni se računaju iznova po stanovništvu primaoca, uz meki plafon (shared/science/technologyTransferPolicy.js). Manja država zato izlaskom ne dobija viši nivo.
+
+- id: REQ-SW-1681
+  name: "Izlazak i raspad"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1183. Pri proglašenju nezavisnosti, oslobađanju mirovnim ugovorom, mirnom raspuštanju, raspadu i izmjeni sastava svaka bivša članica nosi isti nivo svake grane, a konfederacija koja ostaje zadržava isti nivo.
+
+- id: REQ-SW-1682
+  name: "Ulazak"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1183. Pri pristupanju i prijemu ustaničke države njena tehnologija ulazi u zajedničku: po grani prosjek prema broju stanovnika, ali nikad niže nego što je konfederacija imala.
+
+- id: REQ-SW-1683
+  name: "Povratak u konfederaciju ne daje dobit"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1183. Pri izlasku se pamti koliko je poena konfederaciji skinuto jer je manja. Ako se isti član vrati, ti poeni (umanjeni 1 % po potezu) se dodaju na one koje konfederacija ima, umjesto da se napredak preračuna na veće stanovništvo. Nivo koji konfederacija već ima ne pada.
+
+- id: REQ-SW-1684
+  name: "Obnovljena i ustanička država"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1183. Država koja nije imala nijedan grad (ni zvanično ni u držanju) i sada ga dobije kreće sa nivoom države od koje su ti gradovi. Okupacija i osvajanje ne prenose tehnologiju; centri i kompanije ostaju u gradu i pripadaju onome ko grad drži.
+
+- id: REQ-SW-1685
+  name: "Jedno mjesto usklađivanja tehnologije"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1183. technologyOwnershipRepository pamti članstvo i držanje gradova i po razlici obračunava prenos, i pri promjeni članstva i pri usklađivanju gradova. Dopuna šeme (simulation_technology_members, _cities, _departures) je ponovljiva, a stara partija pri prvom usklađivanju samo upiše stanje.
+
+- id: REQ-SW-1686
+  name: "Povratak inženjera sa svakog radnog mjesta"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1183. Po svakom putu prestanka zajedničkog tržišta, i pri raspadu, ko je radio u drugoj članici vraća se kući i napušta fabriku, naučni centar ili razvojnu kompaniju (dopuna REQ-SW-819). Ko se ranije odselio iz druge države ostaje.
+
+- id: REQ-SW-1687
+  name: "Pregled prije izlaska iz konfederacije"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1183. GET /simulations/:id/states/:stateId/independence-preview ništa ne mijenja. Prije potvrde nezavisnosti i pri izboru odredbe o istupanju igrač vidi nivoe grana, koliko istraživača ostaje i koliko treba, centre i kompanije koji idu s državom i koji ostaju, te broj inženjera koji se vraćaju i odlaze.
+
+- id: REQ-SW-1665
+  name: Vrijednost posljednjeg ulozenog EUR
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1184. Vrijednost posljednjeg ulozenog EUR je koliko po EUR vrati posljednji dio novca kad drzava cijeli
+    godisnji prihod ulozi u najbolje sto joj nude ministri industrije i obrazovanja (ista definicija kao u mjeracu,
+    #1178; investmentValue.js). Koriste se ponude po kojima premijer dijeli budzet (REQ-SW-1523), za godinu dana, bez
+    tezina profila i povjerenja i sa mirnodopskim popustom, da ratna opasnost ne mijenja mjerilo. Koraci se prihvataju
+    redom po vrijednosti po EUR, a vrijednost je omjer koraka na kojem se prihod potrosi; kad koraci ponestanu, 0.
+
+- id: REQ-SW-1666
+  name: Godisnji pregled ulaganja po drzavi
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1184. Jednom u godini partije, za svaku drzavu koja ima premijera ili ukljucen mandat premijera i bar jedan
+    slobodan grad, cuva se vrijednost, iznos dobrih ulaganja (vraca se bar ulozeno), novac za razvoj (priliv kasa
+    Industrija, Obrazovanje i Infrastruktura iznad obaveza) i upozorenje (tabela simulation_investment_reviews, jedan red
+    po drzavi i godini, dopuna seme ponovljiva, cuva se 30 godina). Stara partija dobija prvi pregled u prvom potezu.
+
+- id: REQ-SW-1667
+  name: Upozorenje da ulaganje gubi smisao
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1184. Premijer upozorava kad vrijednost pada tri godine zaredom ili dobrih ulaganja ima za manje od polovine
+    novca za razvoj, i kaze sta fali. Razlozi su lista (REASON_SOURCES): prazna mjesta u centrima i kompanijama, grana
+    koju nijedan centar ne istrazuje (dok centara ima manje od grana), otvorena vrsta kompanije koje drzava nema,
+    skolovanje i inzenjeri; dok prazna mjesta cekaju, grana i kompanija se ne predlazu. Upozorenje je novo samo
+    ako ima okidac ili razlog kojeg prosle godine nije bilo; samo tada se, godinu dana, pojavljuje u spisku „Za ovaj
+    potez“ (savjet), odakle jedan klik otvara ekran na kojem se rjesava (ministar prosvjete, ministar industrije ili
+    Nauka).
+
+- id: REQ-SW-1668
+  name: Godisnji izvjestaj vlade o ulaganjima
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1184. Na ekranu Vlada dugme „Godisnji izvjestaj“ pokazuje sadasnju vrijednost, kretanje obicnim rijecima,
+    vrijednosti posljednjih sest godina i upozorenje sa razlozima i po jednim dugmetom za svaki ekran na kojem se rjesava.
+    Dugme nosi oznaku upozorenja kad ono vazi. API: GET /api/simulations/:id/states/:stateId/government/annual-report.
+
+- id: REQ-SW-1669
+  name: Vrijednost inzenjera na sadasnjem mjestu
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1184. Vrijednost inzenjera na mjestu racuna procjena njegove vrste radnog mjesta iz modela radnog mjesta
+    (#1179, REQ-SW-1592), nad istim mjestima kao trziste inzenjera (fabrike, razvojne kompanije, naucni centri).
+    Nezaposlen i inzenjer u okupiranom gradu vrijede 0.

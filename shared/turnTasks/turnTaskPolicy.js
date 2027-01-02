@@ -9,7 +9,7 @@ const TASK_GROUPS = Object.freeze([
 ]);
 // Redoslijed izvora unutar iste hitnosti i istog roka.
 const SOURCE_ORDER = Object.freeze(['negotiation', 'decision', 'offer', 'peace', 'proposal', 'un_vote', 'government', 'shortage', 'pot_deficit', 'factory_keep',
-  'idle_money', 'unemployment', 'engineers']);
+  'investment', 'idle_money', 'unemployment', 'engineers']);
 
 const IDLE_COST_TURNS = 5;
 const IDLE_MIN_INCOME_SHARE = 0.5;

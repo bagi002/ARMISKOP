@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   answerDecision,
   deferDecision,
+  getAnnualReport,
   getDemandRules,
   getGovernmentBudget,
   getMandate,
@@ -56,6 +57,8 @@ governmentRoutes.post(`${base}/demand-rules`, postDemandRules);
 governmentRoutes.post(`${base}/demand-rules/:ruleId/active`, postDemandRuleActive);
 governmentRoutes.post(`${base}/demand-rules/:ruleId/remove`, postDemandRuleRemove);
 governmentRoutes.get(`${base}/budget-cycle`, getGovernmentBudget);
+// Godišnji izvještaj vlade o ulaganjima (REQ-SW-1668).
+governmentRoutes.get(`${base}/annual-report`, getAnnualReport);
 governmentRoutes.post(`${base}/strategy-profile`, postStrategyProfile);
 governmentRoutes.post(`${base}/budget-override`, postBudgetOverride);
 

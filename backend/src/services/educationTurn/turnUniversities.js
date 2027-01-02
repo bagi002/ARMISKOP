@@ -3,6 +3,8 @@ import { createRandom } from '../../../../shared/map/prng.js';
 import {
   decayUniversityXp,
   pickEngineerName,
+  resolveEngineerLevel,
+  resolveMentoredStartXp,
   resolveEngineerLevelThreshold,
   resolveUniversityUpkeep,
   rollEngineerStartLevel,
@@ -42,15 +44,19 @@ async function chargeAndDecayUniversities(universities, cityById, map, stats, bo
 
 // Diplomci: slucajno ime, vestina po tezinama usmerenja, nivo po nivou univerziteta (Akademik ga podize),
 // titularna nacionalnost drzave univerziteta i jedan perk zauvek (nivo 1, sklonost po vestini).
-async function graduateEngineers(simulationId, universities, turnNumber, random, stats, bonusMap = new Map(), nationalityByState = new Map()) {
+async function graduateEngineers(simulationId, universities, turnNumber, random, stats, bonusMap = new Map(), nationalityByState = new Map(),
+  centerEngineersOf = new Map()) {
   // Struka i sklonost imaju svoj deterministički niz, pa ne pomjeraju ostala izvlačenja diplomca (REQ-SW-1590).
   const traitRandom = createRandom(`engineer-traits:${simulationId}:${turnNumber}`);
   const graduates = [];
   for (const university of universities) {
     const count = rollGraduateCount(university.level, random);
     for (let index = 0; index < count; index += 1) {
-      const level = boostStartLevel(rollEngineerStartLevel(university.level, random), bonusMap, university.stateId, random);
+      const startLevel = boostStartLevel(rollEngineerStartLevel(university.level, random), bonusMap, university.stateId, random);
       const skill = rollGraduateSkillByWeights(university.skillWeights, random);
+      // Mentor (REQ-SW-1661): 10 % više početnog iskustva, a nivo se izvodi iz tog iskustva.
+      const xp = resolveMentoredStartXp(resolveEngineerLevelThreshold(startLevel), centerEngineersOf.get(university.id));
+      const level = resolveEngineerLevel(xp);
       const engineer = {
         ...pickEngineerName(random),
         skill,
@@ -59,7 +65,7 @@ async function graduateEngineers(simulationId, universities, turnNumber, random,
         perkKey: rollEngineerPerk(skill, random),
         perkXp: 0,
         level,
-        xp: resolveEngineerLevelThreshold(level),
+        xp,
         nationalityId: nationalityByState.get(Number(university.stateId)) ?? null,
         homeStateId: university.stateId,
         workStateId: university.stateId,

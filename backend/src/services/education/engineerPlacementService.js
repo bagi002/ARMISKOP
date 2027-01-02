@@ -1,3 +1,4 @@
+import { DEVELOPMENT_TYPE } from '../../../../shared/education/workplace/developmentWorkplace.js';
 import { FACTORY_TYPE, placeKeyOf } from '../../../../shared/education/workplace/workplaceModel.js';
 import { loadDevelopmentWorkplaces } from '../developmentCompany/engineerWorkplaces.js';
 import { resolveFactoryEngineerEffects, runJobMarketRound } from '../../../../shared/education/index.js';
@@ -48,7 +49,7 @@ async function resolveFactoryOffer({ simulationId, engineers, placeOf, owners, c
   hired.filter((change) => change.offer.place.type === FACTORY_TYPE)
     .forEach((change) => newcomers.set(factoryIdOf(change), [...(newcomers.get(factoryIdOf(change)) ?? []), byId.get(change.engineerId)]));
   // Novi u razvojnoj kompaniji donose upravo ono što je procijenjeno za to mjesto.
-  let incomeGain = hired.filter((change) => change.offer.place.type === 'development')
+  let incomeGain = hired.filter((change) => change.offer.place.type === DEVELOPMENT_TYPE)
     .reduce((sum, change) => sum + change.offer.earnings, 0);
   for (const [cityId, before] of groupFactoriesByCity(factories)) {
     const city = cityById.get(cityId);
@@ -67,8 +68,8 @@ async function buildEngineerPlacement({ simulationId, ownerIds, engineers, citie
     governmentIds: new Set((await listSimulationGovernmentPosts(simulationId)).map((post) => post.engineer.id)),
     diplomatIds: new Set((await listDiplomats(simulationId)).map((entry) => entry.engineer.id)),
     factoryIds: new Set(factories.map((factory) => factory.id)),
-    centerIds: new Set((await listSimulationScienceCenters(simulationId)).map((center) => center.id)),
-    companyKeys: new Set((await loadDevelopmentWorkplaces(simulationId, new Map())).keys())
+    companyKeys: new Set((await loadDevelopmentWorkplaces(simulationId, new Map())).keys()),
+    centerIds: new Set((await listSimulationScienceCenters(simulationId)).map((center) => center.id))
   };
   const placeOf = new Map(engineers.map((engineer) => [engineer.id, resolvePlace(engineer, places)]));
   const own = engineers.filter((engineer) => owners.has(engineer.workStateId));

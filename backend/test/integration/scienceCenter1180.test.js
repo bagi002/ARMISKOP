@@ -50,7 +50,7 @@ test('potez: centar gubi 1,5 % XP-a, a znanje 1 % i nivo diže profit fabrika', 
   // Članica dijeli tehnologiju sa konfederacijom, pa se upisuje na konfederaciju.
   await saveTechnology(simulationId, id.K, 'industry', { points: 100000, level: 5 });
   const [factory] = await listSimulationFactories(simulationId);
-  assert.ok(Math.abs(factory.technologyFactor - 1.2) < 1e-9);
+  assert.ok(Math.abs(factory.technologyFactor - 1.175) < 1e-9);
   await executeSimulationNextTurn(simulationId);
   const [center] = await all('SELECT xp FROM simulation_science_centers WHERE simulation_id = ?;', [simulationId]);
   assert.equal(Number(center.xp.toFixed(6)), 39.4);
@@ -67,7 +67,7 @@ test('dopuna šeme je ponovljiva, a stara partija kreće od nivoa 0', async () =
   assert.equal((await loadTechnology(simulationId)).size, 0);
 });
 
-const { resolveEngineerLevelThreshold } = await import('../../../shared/education/index.js');
+const { resolveEngineerLevelThreshold, resolveResearcherPoints } = await import('../../../shared/education/index.js');
 const { insertEngineer, findSimulationEngineer } = await import('../../src/repositories/simulationEngineerRepository.js');
 const { getStateFinanceRecord } = await import('../../src/services/stateFinance/stateFinanceService.js');
 const { getSimulationEngineerRecord } = await import('../../src/services/education/engineerReadService.js');
@@ -104,7 +104,11 @@ test('inženjer sam dolazi u centar, istražuje, a oprema se naplati kako je naj
   assert.equal(await equipment(id.M) - before, 300);
   // Članica i konfederacija dijele tehnologiju.
   const points = (await loadTechnology(simulationId)).get(id.K).industry.points;
-  assert.ok(Math.abs(points - 6 ** 0.75) < 1e-6, `poeni ${points}`);
+  // Pri zapošljavanju je na nivou 6 izabrao perk centra; Istraživač daje 25 % više poena (REQ-SW-1660).
+  const { workPerks } = await findSimulationEngineer(simulationId, engineerId);
+  assert.ok(['researcher', 'mentor'].includes(workPerks[0]?.key));
+  const expected = resolveResearcherPoints({ workPerks }, 6 ** 0.75);
+  assert.ok(Math.abs(points - expected) < 1e-6, `poeni ${points}`);
 });
 
 test('grad prelazi drugoj državi: centar ide s njim i potez ne pada', async () => {

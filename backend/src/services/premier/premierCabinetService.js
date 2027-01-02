@@ -8,6 +8,7 @@ import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js
 import { attempt } from '../general/generalReport.js';
 import { appointEngineerToPost } from '../government/governmentAppointment.js';
 import { loadCabinetCandidatePool } from '../government/cabinetCandidateService.js';
+import { withWorkValues } from '../government/candidateWorkValueService.js';
 import { applyCabinetReshuffle } from '../government/governmentReshuffleService.js';
 import {
   buildMinistryInput, loadMinistryContext, loadStateInfrastructureLevels, loadStateLaborMarket
@@ -19,11 +20,11 @@ import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
 async function planPremierAppoint(world, params, turnNumber) {
   const posts = await listStateGovernmentPosts(world.stateId);
   const pool = await loadCabinetCandidatePool(world.simulationId, world.stateId);
-  const free = pool.candidates.filter(({ id }) => !pool.governmentIds.has(id));
+  const free = await withWorkValues(world.simulationId, pool.candidates.filter(({ id }) => !pool.governmentIds.has(id)));
   const plan = planAppointments({
     posts,
     candidates: free,
-    fallbackCandidates: pool.fallbackCandidates,
+    fallbackCandidates: await withWorkValues(world.simulationId, pool.fallbackCandidates),
     turnNumber,
     lastReshuffleTurn: await findLastCabinetReshuffleTurn(world.stateId)
   }, params);

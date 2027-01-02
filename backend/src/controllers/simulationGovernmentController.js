@@ -13,6 +13,7 @@ import {
 import {
   getGovernmentBudgetRecord, saveBudgetOverrideRecord, saveStrategyProfileRecord
 } from '../services/premier/governmentBudgetService.js';
+import { getAnnualReportRecord } from '../services/premier/investment/investmentReportService.js';
 import { WarError } from '../services/warErrors.js';
 
 function respond(handler) {
@@ -100,6 +101,7 @@ const postDemandRuleActive = respond((request) =>
   toggleDemandRule(request.params.simulationId, request.params.stateId, request.params.ruleId, request.body?.isActive));
 const postDemandRuleRemove = respond((request) => removeDemandRule(request.params.simulationId, request.params.stateId, request.params.ruleId));
 
+const getAnnualReport = respond((request) => getAnnualReportRecord(request.params.simulationId, request.params.stateId));
 const getGovernmentBudget = respond((request) => getGovernmentBudgetRecord(request.params.simulationId, request.params.stateId));
 const postStrategyProfile = respond((request) =>
   saveStrategyProfileRecord(request.params.simulationId, request.params.stateId, request.body));
@@ -109,6 +111,7 @@ const postBudgetOverride = respond((request) =>
 export {
   answerDecision,
   deferDecision,
+  getAnnualReport,
   getGovernmentBudget,
   getMandate,
   getMinistryDirective,

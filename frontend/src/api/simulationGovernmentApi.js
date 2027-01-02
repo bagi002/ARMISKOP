@@ -7,6 +7,13 @@ async function fetchStateGovernment(simulationId, stateId) {
   });
 }
 
+// Godišnji izvještaj vlade o ulaganjima (REQ-SW-1668).
+async function fetchAnnualReport(simulationId, stateId) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/government/annual-report`, {
+    fallbackMessage: 'Godišnji izvještaj trenutno nije dostupan.'
+  });
+}
+
 async function appointGovernmentMember(simulationId, stateId, post, engineerId) {
   return requestWarApi(`/simulations/${simulationId}/states/${stateId}/government/appoint`, {
     method: 'POST',
@@ -125,6 +132,7 @@ function answerRightsDemands(simulationId, stateId, answers) {
 }
 
 export {
+  fetchAnnualReport,
   answerPendingDecision,
   answerRightsDemands,
   fetchRightsDemands,

@@ -1,5 +1,6 @@
 import { resolveDevelopmentCompanySeats, resolveDevelopmentEngineerIncome } from '../../economy/developmentCompanyPolicy.js';
 import { findDevelopmentCompanyType } from '../../economy/developmentCompanyCatalog.js';
+import { resolveCompanyPerkFactor } from '../engineerPerkEffects.js';
 import { createPlace } from './workplaceModel.js';
 
 // Razvojna kompanija kao radno mjesto (REQ-SW-1637): zarada je prihod koji bi baš taj inženjer donio.
@@ -9,7 +10,7 @@ function estimateDevelopmentEarnings({ place, engineer }) {
   return resolveDevelopmentEngineerIncome({
     typeKey: place.data.typeKey, companyLevel: place.level, engineerLevel: engineer.level,
     profession: engineer.profession, computing: place.data.computing, networkShare: place.data.networkShare
-  });
+  }) * resolveCompanyPerkFactor(engineer);
 }
 
 const developmentWorkplaceType = Object.freeze({ type: DEVELOPMENT_TYPE, preference: 'development', estimateEarnings: estimateDevelopmentEarnings });

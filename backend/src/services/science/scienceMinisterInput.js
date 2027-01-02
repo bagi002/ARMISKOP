@@ -1,5 +1,4 @@
-import { ENGINEER_SKILLS } from '../../../../shared/education/engineerSkillPolicy.js';
-import { engineerSlots } from '../../../../shared/government/offers/educationOffer.js';
+import { averageEngineerValue } from '../../../../shared/government/offers/educationOffer.js';
 import { OPEN_TECHNOLOGY_BRANCHES, resolvePointValue, resolveResearchPoints } from '../../../../shared/science/index.js';
 import { countEngineersByState } from '../../repositories/science/researcherRepository.js';
 import { loadScienceContext } from './scienceContext.js';
@@ -13,8 +12,8 @@ async function loadScienceInput(simulationId) {
 
 function presentCenters(science, cityId) {
   return (science?.context.centers ?? []).filter((center) => center.cityId === cityId).map((center) => ({
-    id: center.id, universityId: center.universityId, name: center.name, xp: center.xp, universityLevel: center.universityLevel,
-    places: center.places, researchers: center.researchers.length, decayFactor: center.decayFactor
+    id: center.id, branch: center.branch, universityId: center.universityId, name: center.name, xp: center.xp, universityLevel: center.universityLevel,
+    places: center.places, researchers: center.researchers.length, research: center.research, decayFactor: center.decayFactor
   }));
 }
 
@@ -30,13 +29,11 @@ async function researcherWage(context, ownerId) {
 
 async function summarizeScience(science, stateId, cities) {
   if (!science) return null;
-  const factories = cities.map((city) => ({ ...city, factories: city.factories.map((factory) => ({ ...factory, engineerCount: 0 })) }));
-  const slots = engineerSlots(factories, false);
   const covered = new Set([stateId, ...cities.map((city) => Number(city.stateId))]);
   const own = science.counts.filter((entry) => covered.has(entry.stateId));
   return {
     wage: await researcherWage(science.context, science.context.ownerOf(stateId)),
-    factoryWage: slots.reduce((sum, list) => sum + (list[0] ?? 0), 0) / ENGINEER_SKILLS.length,
+    factoryWage: averageEngineerValue(cities),
     waiting: own.reduce((sum, entry) => sum + entry.waiting, 0),
     engineers: own.reduce((sum, entry) => sum + entry.inFactory, 0)
   };
