@@ -22217,3 +22217,11 @@
   refines: REQ-052
   description: >
     Issue #1180. Izvještaj poteza javlja promjenu nivoa svake grane.
+
+- id: REQ-SW-1627
+  name: "Usmjerenje univerziteta na struke kojih fali"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1180. Mandat usmjerenja univerziteta, kad u naučnim centrima države ima praznih mjesta koja inženjeri bez posla ne mogu
+    popuniti, zadaje univerzitetima težine struka: najtraženija 10, struka bez manjka 1. Bez manjka usmjerenje ostaje kakvo jeste.

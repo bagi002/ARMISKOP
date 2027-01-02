@@ -3,7 +3,7 @@ import test from 'node:test';
 import {
   advanceTechnology, chooseBranches, resolvePointsForLevel, resolveResearchPoints, resolveResearchersToKeep,
   resolveScienceCenterLevel, resolveScienceCenterXpRoom, resolveTechnologyFactor, resolveTechnologyLevel,
-  resolveTechnologyThreshold
+  resolveTechnologyThreshold, resolveNeededProfessionWeights
 } from '../../../shared/science/index.js';
 import { resolveCityIncome } from '../../../shared/economy/employmentPolicy.js';
 
@@ -61,4 +61,10 @@ test('premijer ne bira granu koja ne donosi ništa, a na plafonu prelazi na drug
   assert.equal(chooseBranches({
     centers: [{ id: 1, branch: 'industry', research: 20 }], population, technology: high, bases: { industry: 100000, computing: 100000 }
   }).get(1), 'computing');
+});
+
+test('usmjerenje na struke: najtraženija dobija 10, a bez manjka se ne mijenja', () => {
+  assert.equal(resolveNeededProfessionWeights({ free: { industry: 3 }, waiting: { industry: 3 } }), null);
+  const weights = resolveNeededProfessionWeights({ free: { industry: 6, computing: 3 }, waiting: {} });
+  assert.deepEqual([weights.industry, weights.computing, weights.medicine], [10, 6, 1]);
 });
