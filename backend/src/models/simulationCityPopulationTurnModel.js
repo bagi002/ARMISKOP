@@ -38,7 +38,7 @@ function resolveCityPopulationTurn({
     unemployed: incomes[index].unemployed,
     isOccupied: occupations[index].isOccupied,
     homeStateId: occupations[index].officialStateId,
-    income: incomes[index].taxIncome + incomes[index].factoryIncome,
+    income: incomes[index].taxIncome + incomes[index].factoryIncome + (incomes[index].developmentIncome ?? 0),
     warStatus: warStatuses.get(Number(city.stateId)) ?? null,
     homeWarStatus: warStatuses.get(Number(homes[index])) ?? null,
     attraction: bonusFactor(bonusesOf(city), 'cityAttraction'),

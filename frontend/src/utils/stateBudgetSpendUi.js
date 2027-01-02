@@ -3,6 +3,7 @@ import { resolveBudgetLabel } from './economyEngine.js';
 // Iz kog namenskog budzeta (REQ-SW-307) se placa koja akcija; raspolozivo je samo stanje te kase.
 const SPEND_POT = Object.freeze({
   factory: 'industry',
+  development: 'industry',
   university: 'education',
   infrastructure: 'infrastructure',
   weapons: 'military',

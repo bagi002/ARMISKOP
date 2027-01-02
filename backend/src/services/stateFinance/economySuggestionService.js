@@ -43,7 +43,7 @@ async function listFactoryOptions(simulationId, state) {
     const factories = factoriesByCity.get(city.id) ?? [];
     const incomeOf = (list) => {
       const { income } = resolveCityEconomy(city, list, context);
-      return income.taxIncome + income.factoryIncome;
+      return income.taxIncome + income.factoryIncome + income.developmentIncome;
     };
     const before = incomeOf(factories);
     const gainOf = (list) => (incomeOf(list) - before) * share;

@@ -4,12 +4,13 @@ import { isEngineerRetiring, resolveWorldGdpPerCapita, resolveWorldKnowledgeAver
 import { buildMarketPlaces } from './marketPlaces.js';
 import { loadSciencePlaces } from '../science/sciencePlaces.js';
 import { loadConfederationOfMembers } from '../../repositories/confederationMembershipRepository.js';
-import { listSimulationCities, listSimulationFactories } from '../../repositories/simulationCityRepository.js';
+import { listSimulationCities } from '../../repositories/simulationCityRepository.js';
 import {
   deleteEngineers,
   listSimulationEngineers,
   updateEngineerState
 } from '../../repositories/simulationEngineerRepository.js';
+import { ensureSeatTransitionStart } from '../../repositories/engineerSeatTransitionRepository.js';
 import { releaseDiplomat } from '../../repositories/embassy/embassyLifecycleRepository.js';
 import { insertMinisterRetirementNotices } from '../../repositories/government/ministerRetirementRepository.js';
 import { listDiplomats, loadDiplomatEngineerIds } from '../../repositories/embassy/embassyRepository.js';
@@ -83,8 +84,9 @@ async function applyTurnEducationMutations(simulationId, turnNumber, turnIncomes
   const diplomatIds = await loadDiplomatEngineerIds(simulationId);
   const marketEngineers = engineers.filter((engineer) => !postByEngineerId.has(engineer.id) && !diplomatIds.has(engineer.id));
 
+  await ensureSeatTransitionStart(simulationId, turnNumber);
   const places = [
-    ...buildMarketPlaces({ factories: await listSimulationFactories(simulationId), cityById, map, bonusMap }),
+    ...await buildMarketPlaces({ simulationId, cityById, map, bonusMap, engineers: marketEngineers }),
     ...await loadSciencePlaces(simulationId)
   ];
   const knowledgeByState = computeKnowledgeByState({ universities, engineers, cityById, map });

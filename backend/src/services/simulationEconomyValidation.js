@@ -49,7 +49,26 @@ function normalizeFactoryRename(payload) {
   return name;
 }
 
+function normalizeDevelopmentXpPoints(payload, maxPoints) {
+  const points = Number(ensureObjectPayload(payload).points);
+  if (!Number.isInteger(points) || points < 1 || points > maxPoints) {
+    throw validationError(`Ulaganje u razvojnu kompaniju mora biti od 1 do ${maxPoints} XP poena.`, 'invalid_development_points');
+  }
+  return points;
+}
+
+function normalizeDevelopmentName(payload, fallbackName = '') {
+  const name = String(ensureObjectPayload(payload).name ?? '').trim() || fallbackName;
+  if (name === '') throw validationError('Ime razvojne kompanije je obavezno.', 'development_name_required');
+  if (name.length > MAX_FACTORY_NAME_LENGTH) {
+    throw validationError(`Ime razvojne kompanije može imati najviše ${MAX_FACTORY_NAME_LENGTH} karaktera.`, 'development_name_too_long');
+  }
+  return name;
+}
+
 export {
+  normalizeDevelopmentName,
+  normalizeDevelopmentXpPoints,
   normalizeCityName,
   normalizeFactoryName,
   normalizeFactoryRename,
