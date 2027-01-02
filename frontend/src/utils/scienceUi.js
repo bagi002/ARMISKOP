@@ -1,5 +1,5 @@
-import { formatEur } from './cityEconomyUi';
-import { formatRoundedNumber } from './displayNumber';
+import { formatEur } from './cityEconomyUi.js';
+import { formatRoundedNumber } from './displayNumber.js';
 
 // Tekstovi tehnologije i naučnih centara (REQ-SW-1624).
 const percent = (value) => `${formatRoundedNumber(value)} %`;
