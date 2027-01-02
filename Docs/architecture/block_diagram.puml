@@ -5334,4 +5334,13 @@ database "simulation_engineers:\nwork_perks, perk_ready_turn" as PerkDb1656
 PerkTurn1656 --> Perks1650
 PerkTurn1656 --> PerkDb1656
 PerkUi1658 --> Perks1650 : perkDossier kroz engineerReadService
+' REQ-SW-1570..1578: mjerač ekonomije (#1178)
+component "Mjerač ekonomije\n(tools/mjerac-ekonomije: mjeri, partija, snimak, izvještaj)" as Meter1570
+component "Workflow Mjerač ekonomije\n(.github/workflows/mjerac.yml, samo ručno)" as MeterCi1578
+component "Servisi igre iz izabranog stanja koda\n(backend/src, shared)" as MeterCore1577
+database "privremena partija.sqlite i stanje.json" as MeterDb1571
+MeterCi1578 --> Meter1570 : grana, potezi, sjemena; artefakt
+Meter1570 --> MeterCore1577 : potez i čitanje ponuda, bez servera
+Meter1570 --> MeterDb1571 : nikad backend/data
+MeterCore1577 --> MeterDb1571
 @enduml

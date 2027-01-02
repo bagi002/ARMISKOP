@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildGraph } from '../alati/graf.mjs';
 import { planChanges, planShards } from '../alati/izbor.mjs';
-import { findMisplacedTests } from '../nivoi.mjs';
+import { findDuplicateNames, findMisplacedTests } from '../nivoi.mjs';
 
 // Mala zamjena za repozitorijum: putanja → sadržaj.
 const SOURCES = {
@@ -75,4 +75,10 @@ test('test na pogrešnom nivou se prijavljuje', () => {
   assert.deepEqual(findMisplacedTests(Object.keys(SOURCES), graphOf()), []);
   assert.deepEqual(findMisplacedTests(Object.keys(moved), graphOf(moved)).map((text) => text.split(':')[0].split('/').at(-1)).sort(),
     ['baza.test.js', 'bezNivoa.test.js', 'pravilo.test.js']);
+});
+
+test('isto ime testa u dva foldera se prijavljuje jednom', () => {
+  const problems = findDuplicateNames(['backend/test/integration/a.test.js', 'backend/test/unit/a.test.js', 'backend/test/unit/b.test.js']);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /^backend\/test\/unit\/a\.test\.js: isto ime ima i backend\/test\/integration\/a\.test\.js/);
 });
