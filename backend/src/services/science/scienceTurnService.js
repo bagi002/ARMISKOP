@@ -5,6 +5,7 @@ import { STATE_EXPENSE } from '../../../../shared/economy/stateExpensePolicy.js'
 import { run } from '../../config/database.js';
 import { recordStateExpense } from '../../repositories/simulationStateExpenseRepository.js';
 import { updateScienceCenterXp } from '../../repositories/science/scienceCenterRepository.js';
+import { syncTechnologyOwnership } from '../../repositories/science/technologyOwnershipRepository.js';
 import { saveTechnology } from '../../repositories/science/technologyRepository.js';
 import { chooseGovernmentBranches } from './branchChoiceService.js';
 import { loadScienceContext } from './scienceContext.js';
@@ -44,6 +45,7 @@ async function advanceAll(simulationId, context) {
 // Istraživanje u potezu: premijer bira grane, plaća se oprema, dižu se grane i centri gube XP.
 // engineers su oni sa početka poteza, isti po kojima se računa najavljeni trošak opreme.
 async function applyTurnScience(simulationId, { engineers = null } = {}) {
+  await syncTechnologyOwnership(simulationId);
   const context = await loadScienceContext(simulationId, { engineers });
   if (context.centers.length === 0 && context.technology.size === 0) return;
   await chooseGovernmentBranches(context);

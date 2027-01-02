@@ -8,6 +8,7 @@ import {
 } from '../../repositories/confederation/confederationCollapseScheduleRepository.js';
 import { retargetSecessionPassages } from '../../repositories/confederation/secessionPassageExpiryRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
+import { syncTechnologyOwnership } from '../../repositories/science/technologyOwnershipRepository.js';
 import { mergeStates } from '../../repositories/unification/stateMergeRepository.js';
 import { loadMergeParty, playerLeadsAnotherState, transferUnSeat } from './confederationMergeParties.js';
 import { offerDissolutionChoice } from './dissolutionChoiceService.js';
@@ -102,6 +103,8 @@ async function mergeConfederationIntoMember(simulationId, confederationStateId, 
     host.playerId = absorbed.playerId;
   }
 
+  // Stanje prije raspada (REQ-SW-1683); prenos se obračunava kad gradovi pređu na nasljednicu.
+  await syncTechnologyOwnership(simulationId);
   await run(
     'DELETE FROM simulation_confederation_members WHERE simulation_id = ? AND confederation_state_id = ?;',
     [simulationId, confederationStateId]
@@ -109,6 +112,7 @@ async function mergeConfederationIntoMember(simulationId, confederationStateId, 
   await clearCollapseSchedule(simulationId, confederationStateId);
   if (negotiated) await retargetSecessionPassages(simulationId, absorbed.id, host.id);
   await mergeStates(simulationId, { host, absorbed, turn: turnNumber });
+  await syncTechnologyOwnership(simulationId);
   // Mirno raspuštanje: igrač KF jednom bira bivšu republiku i ne ostaje bez države (REQ-SW-1319).
   if (negotiated) {
     await offerDissolutionChoice(simulationId, { playerId: kfPlayerId, confederationName: absorbed.name, memberIds, turn: turnNumber });
