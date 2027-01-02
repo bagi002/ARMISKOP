@@ -57,12 +57,12 @@ function CityEconomyTab({
         const shownFactories = visible.filter((item) => item.kind === 'factory');
         const shownCompanies = visible.filter((item) => item.kind === 'development').map((item) => ({ ...item, id: item.developmentId }));
         return (
-          <>
+          <div className="ks-city-economy-lists">
             {shownFactories.length > 0 || companies.length === 0
               ? <CityFactoryList factories={shownFactories} selectedId={selection.item?.id ?? ''} onSelect={onSelect} /> : null}
             {shownCompanies.length > 0
               ? <CityDevelopmentList companies={shownCompanies} selectedId={selection.item?.id ?? ''} onSelect={onSelect} /> : null}
-          </>
+          </div>
         );
       }}
       actions={(

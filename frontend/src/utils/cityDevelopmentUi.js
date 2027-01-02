@@ -16,7 +16,7 @@ function resolveDevelopmentStatus(company) {
 
 const describeIncome = (company) => (company.filledSeats === 0
   ? 'Nema inženjera, pa ne donosi ništa, a XP ipak opada.'
-  : `${company.filledSeats} inženjera donosi ${formatEur(company.income)} po potezu.`);
+  : `Prihod od inženjera: ${formatEur(company.income)} po potezu.`);
 
 // Koliko bi postojeći inženjeri donijeli na novom nivou; bez inženjera ulaganje samo otvara mjesta.
 function resolveIncomeAtLevel(company, level) {
