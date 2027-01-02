@@ -11,10 +11,10 @@ import {
 // Jedino mjesto koje primjećuje promjene članstva i obnovu država (REQ-SW-1685), ma kojim putem nastale:
 // nezavisnost, mirovni ugovor, raspad, pristupanje, prijem ustaničke države, obnova i osvajanje.
 
-async function loadCurrent(simulationId) {
+async function loadCurrent(simulationId, knownMap) {
   const states = await all('SELECT id, name FROM simulation_states WHERE simulation_id = ? AND is_un_entity = 0;', [simulationId]);
   const ownerOf = await loadTechnologyOwners(simulationId);
-  const map = await findSimulationMap(simulationId);
+  const map = knownMap ?? await findSimulationMap(simulationId);
   const officialByCell = new Map((map?.landCells ?? []).map((cell, index) => [Number(cell), map.officials[index]]));
   const rows = await all('SELECT id, state_id, population, map_cell FROM simulation_cities WHERE simulation_id = ?;', [simulationId]);
   const cities = new Map(rows.map((row) => [Number(row.id), {
@@ -98,8 +98,8 @@ function hasTransfer(states) {
 }
 
 // Idempotentno: bez promjene u članstvu i gradovima ništa ne upisuje.
-async function syncTechnologyOwnership(simulationId) {
-  const current = await loadCurrent(simulationId);
+async function syncTechnologyOwnership(simulationId, map = null) {
+  const current = await loadCurrent(simulationId, map);
   const previous = await loadOwnershipSnapshot(simulationId);
   const states = previous.owners.size > 0 ? describeStates(previous, current) : [];
   if (hasTransfer(states)) {

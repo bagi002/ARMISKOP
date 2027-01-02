@@ -105,7 +105,7 @@ async function syncSimulationCities(simulationId) {
   await ensureStateCapitals(simulationId, map);
   await seedMissingStateCities(simulationId, map);
   await reconcileCityNationalities(simulationId, map);
-  await syncTechnologyOwnership(simulationId);
+  await syncTechnologyOwnership(simulationId, map);
 }
 
 // U potezu se uskladjivanje koje nije nista upisalo ne ponavlja dok se ne promijeni neka od tabela koje cita (REQ-SW-792).

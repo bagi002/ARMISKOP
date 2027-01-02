@@ -167,3 +167,25 @@ test('stara partija bez zapisa i sa raspadnutom konfederacijom otvara se i igra 
   await executeSimulationNextTurn(simulationId);
   assert.equal((await loadTechnology(simulationId)).size, 0);
 });
+
+const { getIndependencePreview } = await import('../../src/services/confederation/independencePreviewService.js');
+
+test('pregled izlaska kaže šta članica nosi i gubi i ništa ne mijenja', async () => {
+  const { simulationId, id } = await setup({ join: ['A'] });
+  await give(simulationId, id.K, 5, id.M, id.A);
+  const own = await cityOf(id.A);
+  const other = await cityOf(id.M);
+  for (const [city, name] of [[own, 'Naš biro'], [other, 'Njihov biro']]) {
+    await run('INSERT INTO simulation_development_companies (simulation_id, city_id, type_key, name) VALUES (?, ?, ?, ?);',
+      [simulationId, city.id, 'construction', name]);
+  }
+  await place(simulationId, engineer(id.A, id.M, 'development', 12));
+  await place(simulationId, engineer(id.M, id.A, 'development', 13));
+  const before = JSON.stringify([...(await loadTechnology(simulationId))]);
+  const preview = await getIndependencePreview(simulationId, id.A);
+  assert.equal(preview.branches.find((branch) => branch.key === 'industry').level, 5);
+  assert.deepEqual(preview.companies.keep.map((entry) => entry.name), ['Naš biro']);
+  assert.deepEqual(preview.companies.lose.map((entry) => entry.name), ['Njihov biro']);
+  assert.deepEqual(preview.engineers, { returning: 1, leaving: 1 });
+  assert.equal(JSON.stringify([...(await loadTechnology(simulationId))]), before);
+});
