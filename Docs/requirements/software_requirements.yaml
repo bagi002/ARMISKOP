@@ -6500,6 +6500,10 @@
     POST .../government/appoint {post, engineerId} i
     POST .../government/dismiss {post} (u multiplayeru samo vlasnik drzave).
     U karijeri inzenjera beleze se imenovanje i razresenje.
+    Issue #1184. Kad ministre bira premijer, od ocjene kandidata se oduzima ono sto kandidat donosi na sadasnjem radnom
+    mjestu (REQ-SW-1669): kandidat koji tamo vrijedi najvise gubi 15% ocjene, ostali srazmjerno manje, a slobodan nista.
+    Vlada zato uzima covjeka koji vise vrijedi na svom mjestu samo kad nema priblizno jednako dobrog. Isto pravilo vazi za
+    popunjavanje praznih mjesta i za rekonstrukciju. Igrac i dalje sam bira koga hoce.
 
 - id: REQ-SW-309
   name: Perk inzenjera i njegovo napredovanje
@@ -21799,6 +21803,8 @@
     na najboljim slobodnim mjestima u fabrikama, minus odrzavanje univerziteta. Opasnost od rata povecava
     diskont, pa ulaganja koja se vracaju tek za mnogo godina vrijede manje. Okupirani gradovi se ne
     racunaju. Ministar bez ukljucenog mandata ne daje ponudu i zadrzava sadasnji priliv kase.
+    Issue #1184. Iste ponude industrije i obrazovanja daju i vrijednost posljednjeg ulozenog EUR za godisnji pregled
+    (REQ-SW-1665).
 
 - id: REQ-SW-1524
   name: "Ponuda ministra odbrane i cilj snage vojske"
@@ -21841,6 +21847,8 @@
     izmedju kasa sami. Odluka (odobreni iznosi, rezerva, prenosi, pomoc, cilj snage, obecanja) cuva se uz ciklus
     i koriste je ostali ministri i generali (budgetDecisionRepository.js). Postojece partije prelaze na novo sa
     prvim sledecim budzetom.
+    Issue #1184. Podjela novca se ne mijenja zbog upozorenja da ulaganje gubi smisao (REQ-SW-1667): premijer ga javi, a ne
+    rasporedjuje inzenjere.
 
 - id: REQ-SW-1527
   name: "Pamcenje obecanog i ostvarenog po ministru"
@@ -21851,6 +21859,8 @@
     za rodjene, vojni poeni) i stanje od kog se mjeri. Sledeci budzet poredi obecano i ostvareno i upisuje ih u
     simulation_offer_outcomes po ministru i kasi (posljednjih 8). Povjerenje je prosjek ostvarenja sa blagim
     povratkom ka 1, pomjera vrijednost sledece ponude i vidi se u obrazlozenju; novi ministar pocinje od 1.
+    Issue #1184. Obecanje centara su novi poeni istrazivanja po potezu, a ne prihod ni diplomci. Cuva se odvojeno, nosi se
+    iz budzeta u budzet i provjerava poslije 12 poteza; ishod ulazi u povjerenje ministra prosvjete.
 
 - id: REQ-SW-1528
   name: "Vanredni budzet zbog opasnosti"
@@ -22347,6 +22357,8 @@
   refines: REQ-052
   description: >
     Issue #1180. Ponuda univerziteta računa slobodna mjesta u fabrikama i centrima, umanjena za inženjere koji već čekaju posao.
+    Issue #1184. U fabrici se broje mjesta do limita 1 + nivo, a uz centre i prazna mjesta razvojnih kompanija, pa prazno
+    mjesto trazi skolovanje, a ne novo mjesto.
 
 - id: REQ-SW-1624
   name: "Naučni centar na stranici grada"
@@ -22547,3 +22559,55 @@
   refines: REQ-052
   description: >
     Issue #1183. GET /simulations/:id/states/:stateId/independence-preview ništa ne mijenja. Prije potvrde nezavisnosti i pri izboru odredbe o istupanju igrač vidi nivoe grana, koliko istraživača ostaje i koliko treba, centre i kompanije koji idu s državom i koji ostaju, te broj inženjera koji se vraćaju i odlaze.
+
+- id: REQ-SW-1665
+  name: Vrijednost posljednjeg ulozenog EUR
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1184. Vrijednost posljednjeg ulozenog EUR je koliko po EUR vrati posljednji dio novca kad drzava cijeli
+    godisnji prihod ulozi u najbolje sto joj nude ministri industrije i obrazovanja (ista definicija kao u mjeracu,
+    #1178; investmentValue.js). Koriste se ponude po kojima premijer dijeli budzet (REQ-SW-1523), za godinu dana, bez
+    tezina profila i povjerenja i sa mirnodopskim popustom, da ratna opasnost ne mijenja mjerilo. Koraci se prihvataju
+    redom po vrijednosti po EUR, a vrijednost je omjer koraka na kojem se prihod potrosi; kad koraci ponestanu, 0.
+
+- id: REQ-SW-1666
+  name: Godisnji pregled ulaganja po drzavi
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1184. Jednom u godini partije, za svaku drzavu koja ima premijera ili ukljucen mandat premijera i bar jedan
+    slobodan grad, cuva se vrijednost, iznos dobrih ulaganja (vraca se bar ulozeno), novac za razvoj (priliv kasa
+    Industrija, Obrazovanje i Infrastruktura iznad obaveza) i upozorenje (tabela simulation_investment_reviews, jedan red
+    po drzavi i godini, dopuna seme ponovljiva, cuva se 30 godina). Stara partija dobija prvi pregled u prvom potezu.
+
+- id: REQ-SW-1667
+  name: Upozorenje da ulaganje gubi smisao
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1184. Premijer upozorava kad vrijednost pada tri godine zaredom ili dobrih ulaganja ima za manje od polovine
+    novca za razvoj, i kaze sta fali. Razlozi su lista (REASON_SOURCES): prazna mjesta u centrima i kompanijama, grana
+    koju nijedan centar ne istrazuje (dok centara ima manje od grana), otvorena vrsta kompanije koje drzava nema,
+    skolovanje i inzenjeri; dok prazna mjesta cekaju, grana i kompanija se ne predlazu. Upozorenje je novo samo
+    ako ima okidac ili razlog kojeg prosle godine nije bilo; samo tada se, godinu dana, pojavljuje u spisku „Za ovaj
+    potez“ (savjet), odakle jedan klik otvara ekran na kojem se rjesava (ministar prosvjete, ministar industrije ili
+    Nauka).
+
+- id: REQ-SW-1668
+  name: Godisnji izvjestaj vlade o ulaganjima
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1184. Na ekranu Vlada dugme „Godisnji izvjestaj“ pokazuje sadasnju vrijednost, kretanje obicnim rijecima,
+    vrijednosti posljednjih sest godina i upozorenje sa razlozima i po jednim dugmetom za svaki ekran na kojem se rjesava.
+    Dugme nosi oznaku upozorenja kad ono vazi. API: GET /api/simulations/:id/states/:stateId/government/annual-report.
+
+- id: REQ-SW-1669
+  name: Vrijednost inzenjera na sadasnjem mjestu
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1184. Vrijednost inzenjera na mjestu racuna procjena njegove vrste radnog mjesta iz modela radnog mjesta
+    (#1179, REQ-SW-1592), nad istim mjestima kao trziste inzenjera (fabrike, razvojne kompanije, naucni centri).
+    Nezaposlen i inzenjer u okupiranom gradu vrijede 0.

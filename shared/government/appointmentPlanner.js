@@ -4,18 +4,27 @@ import { MINISTRY_KEYS, PREMIER_POST, resolvePostLabel } from './governmentCatal
 import { projectAppointment } from './governmentProjection.js';
 
 // Imenovanje ministara (REQ-SW-415): ocjena kandidata je snaga doprinosa na funkciji (ista projekcija kao lista
-// kandidata). posts: [{ post, appointedTurn, engineer }]; candidates: inzenjeri drzave [{ id, name, perkKey, perkXp, level }].
+// kandidata). posts: [{ post, appointedTurn, engineer }]; candidates: inzenjeri drzave [{ id, name, perkKey, perkXp, level,
+// workValue }]. Od ocjene se oduzima ono sto kandidat donosi na sadasnjem mjestu (REQ-SW-308): onaj koji tamo vrijedi
+// najvise gubi WORK_COST_WEIGHT ocjene, pa ga vlada uzima samo kad nema priblizno jednako dobrog.
 function scoreOf(posts, post, engineer, turnNumber) {
   return projectAppointment(posts, post, engineer, turnNumber).contribution?.strength ?? 0;
 }
 
-function bestCandidate(posts, post, pool, turnNumber) {
+const WORK_COST_WEIGHT = 0.15;
+
+function netScore(score, candidate, topWorkValue) {
+  return topWorkValue > 0 ? score * (1 - (WORK_COST_WEIGHT * (candidate.workValue ?? 0)) / topWorkValue) : score;
+}
+
+function bestCandidate(posts, post, pool, turnNumber, topWorkValue) {
   let best = null;
   pool.forEach((candidate) => {
     const score = scoreOf(posts, post, candidate, turnNumber);
     if (score <= 0) return;
-    if (!best || score > best.score
-      || (score === best.score && compareRemainingService(candidate, best.candidate, turnNumber) < 0)) best = { candidate, score };
+    const net = netScore(score, candidate, topWorkValue);
+    if (!best || net > best.net
+      || (net === best.net && compareRemainingService(candidate, best.candidate, turnNumber) < 0)) best = { candidate, score, net };
   });
   return best;
 }
@@ -39,8 +48,8 @@ function fillEmpty(state, actions, notes) {
     const pool = lasting.length ? lasting : state.pool;
     let pick = null;
     MINISTRY_KEYS.filter((post) => !state.posts.some((entry) => entry.post === post)).forEach((post) => {
-      const best = bestCandidate(state.posts, post, pool, state.turnNumber);
-      if (best && (!pick || best.score > pick.score)) pick = { post, ...best };
+      const best = bestCandidate(state.posts, post, pool, state.turnNumber, state.topWorkValue);
+      if (best && (!pick || best.net > pick.net)) pick = { post, ...best };
     });
     if (!pick) return;
     state.posts.push({ post: pick.post, appointedTurn: state.turnNumber, engineer: pick.candidate });
@@ -81,9 +90,9 @@ function planReshuffle(state, params, lastReshuffleTurn, notes) {
     if (!holder || state.turnNumber - holder.appointedTurn < params.minTurnsInPost) return [];
     const current = scoreOf(state.posts, post, holder.engineer, state.turnNumber);
     const candidates = lasting.map((engineer) => ({
-      engineer, score: scoreOf(state.posts, post, engineer, state.turnNumber)
-    })).filter(({ score }) => score > current && score >= current * (1 + params.minGainPercent / 100))
-      .sort((left, right) => right.score - left.score || compareRemainingService(left.engineer, right.engineer, state.turnNumber));
+      engineer, net: netScore(scoreOf(state.posts, post, engineer, state.turnNumber), engineer, state.topWorkValue)
+    })).filter(({ net }) => net > current && net >= current * (1 + params.minGainPercent / 100))
+      .sort((left, right) => right.net - left.net || compareRemainingService(left.engineer, right.engineer, state.turnNumber));
     return candidates.length ? [{ post, candidates }] : [];
   });
   const selected = new Map();
@@ -110,7 +119,8 @@ function planAppointments({ posts, candidates, fallbackCandidates = [], turnNumb
     posts: posts.map((entry) => ({ ...entry })),
     pool: candidates.filter((candidate) => !busy.has(candidate.id)),
     fallbackPool: fallbackCandidates.filter((candidate) => !busy.has(candidate.id)),
-    usedConfederationFallback: false
+    usedConfederationFallback: false,
+    topWorkValue: Math.max(0, ...[...candidates, ...fallbackCandidates].map((candidate) => candidate.workValue ?? 0))
   };
   const actions = [];
   const notes = [];
@@ -123,4 +133,4 @@ function planAppointments({ posts, candidates, fallbackCandidates = [], turnNumb
   return { actions, notes };
 }
 
-export { planAppointments };
+export { WORK_COST_WEIGHT, planAppointments };

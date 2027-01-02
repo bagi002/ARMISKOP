@@ -46,7 +46,7 @@ async function planRegularBudget(world, base, turnNumber) {
     closed: memory.closed,
     decision: {
       approved: plan.amounts, reserve: plan.reserve, transfers: plan.transfers,
-      promises: buildPromises(report.offers, plan.amounts, report.measures, memory.ministers),
+      promises: buildPromises(report.offers, plan.amounts, report.measures, memory.ministers, { previous: base.previous, turnNumber }),
       aid: resolveAid(report.offers[STATE_BUDGET.FOREIGN], plan.amounts[STATE_BUDGET.FOREIGN]),
       capital: plan.capital,
       defense: { strength, grows: military > 0, rivalId: report.goal?.id ?? null }

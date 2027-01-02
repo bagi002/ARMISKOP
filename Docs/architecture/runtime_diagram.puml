@@ -9469,4 +9469,34 @@ Path1685 -> Db1685 : članstvo i gradovi
 Path1685 -> Ownership1685 : stanje poslije
 Ownership1685 -> Db1685 : nivo grane, poeni po stanovništvu, skinuti poeni
 Ownership1685 -> Db1685 : inženjeri kući, mjesto oslobođeno
+newpage Godišnji pregled ulaganja (#1184, REQ-SW-1665..1668)
+participant "aiTurnPhasesService" as Turn1665
+participant "investmentReviewService" as Review1666
+participant "Ponude industrije i obrazovanja" as Offers1665
+database "SQLite" as Db1665
+actor "Igrač" as Player1668
+participant "Vlada (AnnualReport)" as Ui1668
+Turn1665 -> Review1666 : poslije budžeta vlade
+loop države sa premijerom bez pregleda za ovu godinu
+  Review1666 -> Offers1665 : ponude za godišnji prihod
+  Review1666 -> Review1666 : posljednji EUR, dobra ulaganja, upozorenje
+  Review1666 -> Db1665 : simulation_investment_reviews
+end
+Player1668 -> Ui1668 : Godišnji izvještaj
+Ui1668 -> Db1665 : GET .../government/annual-report
+Ui1668 --> Player1668 : vrijednost, kretanje, upozorenje
+Player1668 -> Ui1668 : Otvori školovanje
+Ui1668 --> Player1668 : prozor ministra prosvjete
+newpage Obećanje istraživanja (#1184, REQ-SW-1527)
+participant "valueBudgetService" as Budget1527
+participant "offerOutcomeService" as Outcome1527
+database "SQLite" as Db1527
+Budget1527 -> Outcome1527 : mjere (i poeni istraživanja), prethodni budžet
+alt prošlo 12 poteza od obećanja
+  Outcome1527 -> Db1527 : ishod „research“ za ministra prosvjete
+  Outcome1527 -> Outcome1527 : novo obećanje iz ponude
+else
+  Outcome1527 -> Outcome1527 : prenesi obećanje
+end
+Budget1527 -> Db1527 : obećanja uz odluku o budžetu
 @enduml
