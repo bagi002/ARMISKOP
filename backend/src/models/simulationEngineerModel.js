@@ -1,5 +1,7 @@
 import {
   resolveEngineerProgress,
+  preferenceLabel,
+  professionLabel,
   resolveFactoryEngineerEffects,
   resolveRemainingCareerTurns
 } from '../../../shared/education/index.js';
@@ -17,6 +19,14 @@ function parseCareer(value) {
     return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
+  }
+}
+
+function parseJobNote(value) {
+  try {
+    return value ? JSON.parse(value) : null;
+  } catch {
+    return null;
   }
 }
 
@@ -39,6 +49,11 @@ function mapEngineerRow(row) {
     universityId: nullableNumber(row.university_id),
     universityName: row.university_name ?? '',
     factoryId: nullableNumber(row.factory_id),
+    workplaceType: row.workplace_type ?? null,
+    workplaceId: nullableNumber(row.workplace_id),
+    profession: row.profession ?? null,
+    preference: row.preference ?? null,
+    jobNote: parseJobNote(row.job_note),
     graduatedTurn: Number(row.graduated_turn),
     joinedFactoryTurn: nullableNumber(row.joined_factory_turn),
     arrivedStateTurn: Number(row.arrived_state_turn),
@@ -86,6 +101,7 @@ function attachFactoryEngineers(factories, engineerRows) {
 function presentEngineer(engineer, context) {
   const factory = engineer.factoryId === null ? null : context.factoryById.get(engineer.factoryId) ?? null;
   const state = (id) => context.stateById.get(id) ?? { name: 'Nepoznata država', color: null };
+  const center = engineer.workplaceType === 'science' ? context.centerById?.get(Number(engineer.workplaceId)) ?? null : null;
   const governmentPost = context.postByEngineerId?.get(engineer.id) ?? null;
   const scopeOf = (id) => context.confederationOf?.get(id) ?? id;
   const confederationId = context.confederationOf?.get(engineer.workStateId) ?? null;
@@ -94,8 +110,10 @@ function presentEngineer(engineer, context) {
   return {
     ...engineer,
     ...presentEngineerPerk(engineer),
+    professionLabel: professionLabel(engineer.profession),
+    preferenceLabel: preferenceLabel(engineer.preference),
     fullName: `${engineer.firstName} ${engineer.lastName}`,
-    status: governmentPost ? 'government' : diplomat ? 'diplomat' : factory ? 'employed' : 'unemployed',
+    status: governmentPost ? 'government' : diplomat ? 'diplomat' : factory || center ? 'employed' : 'unemployed',
     embassyHostStateId: diplomat?.hostStateId ?? null,
     embassyHostStateName: diplomat ? state(diplomat.hostStateId).name : null,
     governmentPost,
@@ -113,8 +131,11 @@ function presentEngineer(engineer, context) {
     confederationColor: confederationId === null ? null : state(confederationId).color,
     factoryName: factory?.name ?? null,
     factoryLevel: factory?.level ?? null,
-    cityId: factory?.cityId ?? null,
-    cityName: factory?.cityName ?? null,
+    centerId: center?.id ?? null,
+    centerName: center?.name ?? null,
+    centerLevel: center?.level ?? null,
+    cityId: factory?.cityId ?? center?.cityId ?? null,
+    cityName: factory?.cityName ?? center?.cityName ?? null,
     remainingTurns: resolveRemainingCareerTurns(engineer.graduatedTurn, context.turnNumber),
     ...resolveEngineerProgress(engineer.xp)
   };

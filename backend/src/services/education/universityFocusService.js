@@ -10,7 +10,7 @@ import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { parsePositiveInteger } from '../simulationEconomyValidation.js';
 import { conflictError, notFoundError, validationError } from '../warErrors.js';
 import { loadUniversityGuidance } from './educationTargetService.js';
-import { requireSkillWeights } from './universityValidation.js';
+import { requireProfessionWeights, requireSkillWeights } from './universityValidation.js';
 
 const FOCUS_OPTION = 'education.focus';
 
@@ -50,8 +50,8 @@ async function presentFocus({ stateId, universities, guidance }) {
   return {
     guidance,
     isMinisterSteering: Boolean(enabled),
-    universities: universities.map(({ id, name, cityId, cityName, stateId: ownerId, stateName, level, profile, skillWeights, lock, isGuided, guideline }) => ({
-      id, name, cityId, cityName, stateId: ownerId, stateName, level, profile, skillWeights, lock, isGuided, guideline
+    universities: universities.map(({ id, name, cityId, cityName, stateId: ownerId, stateName, level, profile, skillWeights, professionWeights, lock, isGuided, guideline }) => ({
+      id, name, cityId, cityName, stateId: ownerId, stateName, level, profile, skillWeights, professionWeights, lock, isGuided, guideline
     }))
   };
 }
@@ -71,17 +71,19 @@ function selectUniversities(universities, universityIds) {
 }
 
 // Isto usmjerenje za izabrane univerzitete države (REQ-SW-1479, Issue #1095). Sve se upiše ili ništa.
-// Pod smjernicama KF svaki univerzitet dobija najbliže u svom opsegu, a izbor KF za članicu pod smjernicama postaje smjernica (REQ-SW-1505).
+// Vještine i struke se šalju zasebno (REQ-SW-1591). Smjernice KF važe samo za vještine: pod njima svaki univerzitet dobija
+// najbliže u svom opsegu, a izbor KF za članicu pod smjernicama postaje smjernica (REQ-SW-1505).
 async function saveStateUniversityFocus(simulationIdValue, stateIdValue, body) {
-  const requested = requireSkillWeights(body?.skillWeights);
+  const professionWeights = body?.professionWeights === undefined ? undefined : requireProfessionWeights(body.professionWeights);
+  const requested = body?.skillWeights === undefined && professionWeights ? undefined : requireSkillWeights(body?.skillWeights);
   const context = await loadContext(simulationIdValue, stateIdValue);
   const selected = selectUniversities(context.universities, body?.universityIds);
   await withTransaction(async () => {
     for (const university of selected) {
       const own = guidanceForUniversity(context.guidance, university.id);
-      const skillWeights = own ? clampToGuidance(requested, own.target, own.tolerance) : requested;
-      await updateUniversityDetails(university.id, { name: university.name, skillWeights });
-      if (university.isGuided) await saveUniversityGuidance(university.id, context.stateId, requested);
+      const skillWeights = requested && own ? clampToGuidance(requested, own.target, own.tolerance) : requested ?? university.skillWeights;
+      await updateUniversityDetails(university.id, { name: university.name, skillWeights, professionWeights });
+      if (requested && university.isGuided) await saveUniversityGuidance(university.id, context.stateId, requested);
     }
   });
   return { ...(await getStateUniversityFocus(simulationIdValue, stateIdValue)), updatedCount: selected.length };

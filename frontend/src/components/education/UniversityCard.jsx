@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { engineerPath, profileIcon, profileLabel } from '../../utils/educationUi';
@@ -5,7 +6,9 @@ import FactoryNameEditor from '../FactoryNameEditor';
 import FactoryXpMeter from '../FactoryXpMeter';
 import UniversityInvestSlider from '../invest/UniversityInvestSlider';
 import { LevelBadge, SkillChip } from './EducationBadges';
+import FocusKindTabs from './FocusKindTabs';
 import UniversityFocusEditor from './UniversityFocusEditor';
+import UniversityProfessionEditor from './UniversityProfessionEditor';
 import { UniversityOutput } from './UniversityOutput';
 import CityAssetDetail from '../city/CityAssetDetail';
 import { UNIVERSITY_EXPLANATIONS } from '../city/CityRules';
@@ -34,6 +37,7 @@ function RecentGraduates({ simulationId, graduates }) {
 // managedByConfederation: grad članice otvoren kao grad konfederacije koju igrač vodi (REQ-SW-1322).
 function UniversityCard({ simulationId, university, otherNames, costs, fund, busyAction, onInvest, onUpdate, stateId, focusLocked = false, guidance = null, guidanceReference = null, managedByConfederation = false, centerBuild = null }) {
   const { ownsState } = useMultiplayer();
+  const [focusKind, setFocusKind] = useState('skills');
   const canEdit = managedByConfederation || (ownsState ? ownsState(Number(stateId ?? university.stateId)) : true);
   const isInvesting = busyAction === `invest-university-${university.id}`;
   const isUpdating = busyAction === `update-university-${university.id}`;
@@ -65,15 +69,26 @@ function UniversityCard({ simulationId, university, otherNames, costs, fund, bus
       investment={<UniversityInvestSlider university={university} costs={costs} fund={fund} isBusy={isInvesting} onInvest={onInvest} outcomeOnly />}
       extra={(
         <>
-        <UniversityFocusEditor
-          key={`${university.id}-${JSON.stringify([university.skillWeights, guidanceReference])}`}
-          university={university}
-          isBusy={isUpdating}
-          canEdit={canEdit && !focusLocked}
-          guidance={guidance}
-          reference={guidanceReference}
-          onSave={(skillWeights) => onUpdate(university.id, { skillWeights }, guidanceReference ? 'Smjernica za univerzitet je sačuvana.' : 'Usmjerenje univerziteta je sačuvano.')}
-        />
+          <FocusKindTabs kind={focusKind} onChange={setFocusKind} />
+          {focusKind === 'skills' ? (
+            <UniversityFocusEditor
+              key={`${university.id}-${JSON.stringify([university.skillWeights, guidanceReference])}`}
+              university={university}
+              isBusy={isUpdating}
+              canEdit={canEdit && !focusLocked}
+              guidance={guidance}
+              reference={guidanceReference}
+              onSave={(skillWeights) => onUpdate(university.id, { skillWeights }, guidanceReference ? 'Smjernica za univerzitet je sačuvana.' : 'Usmjerenje univerziteta je sačuvano.')}
+            />
+          ) : (
+            <UniversityProfessionEditor
+              key={`${university.id}-${JSON.stringify(university.professionWeights)}`}
+              university={university}
+              isBusy={isUpdating}
+              canEdit={canEdit && !focusLocked}
+              onSave={(professionWeights) => onUpdate(university.id, { professionWeights }, 'Struke univerziteta su sačuvane.')}
+            />
+          )}
           {centerBuild}
         </>
       )}
