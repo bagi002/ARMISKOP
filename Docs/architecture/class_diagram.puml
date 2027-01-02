@@ -17516,4 +17516,26 @@ BranchBasesService1699 ..> BranchBases1699
 BranchBases1699 ..> ScienceCenterPolicy1611
 BranchValuePolicy1612 ..> TechnologyEffects1695
 TechnologyEffects1695 ..> TechnologyPolicy1610
+' REQ-SW-1680..1687: tehnologija i inženjeri pri ulasku i izlasku iz konfederacije (#1183)
+class TechnologyTransferPolicy1680 <<module>> {
+  +resolveTechnologyProgress(points, population)
+  +resolvePointsForProgress(progress, population)
+  +planTechnologyTransfer(states, technology) : { writes, departures }
+}
+class TechnologyOwnership1685 <<repository>> {
+  +syncTechnologyOwnership(simulationId)
+  +withTechnologyTransfer(simulationId, change)
+}
+class TechnologySnapshot1685 <<repository>> {
+  +loadOwnershipSnapshot() +saveOwnershipSnapshot()
+  +loadDepartures() +saveDeparture() +deleteDepartures()
+}
+class IndependencePreview1687 <<service>> {
+  +getIndependencePreview(simulationId, stateId)
+}
+TechnologyOwnership1685 ..> TechnologyTransferPolicy1680
+TechnologyOwnership1685 ..> TechnologySnapshot1685
+TechnologyOwnership1685 ..> EngineerRepatriationPolicy819 : planMembershipRepatriation
+IndependencePreview1687 ..> TechnologyTransferPolicy1680
+IndependencePreview1687 ..> EngineerRepatriationPolicy819
 @enduml

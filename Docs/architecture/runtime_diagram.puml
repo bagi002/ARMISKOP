@@ -9444,4 +9444,18 @@ Turn1695 -> Turn1695 : održavanje vojske × vojna tehnika
 Turn1695 -> Turn1695 : ministri grade po cijeni × gradnja
 Turn1695 -> Bases1699 : premijer bira grane
 Bases1699 -> Db1695 : fabrike, kompanije, centri, knjiga rashoda
+
+newpage REQ-SW-1680..1687: izlazak, povratak i raspad (#1183)
+actor "Igrač ili AI" as Player1687
+participant "Pregled izlaska" as Preview1687
+participant "Put članstva" as Path1685
+participant "technologyOwnershipRepository" as Ownership1685
+database "SQLite" as Db1685
+Player1687 -> Preview1687 : šta nosim i gubim
+Player1687 -> Path1685 : potvrda (AI bez pregleda)
+Path1685 -> Ownership1685 : stanje prije promjene
+Path1685 -> Db1685 : članstvo i gradovi
+Path1685 -> Ownership1685 : stanje poslije
+Ownership1685 -> Db1685 : nivo grane, poeni po stanovništvu, skinuti poeni
+Ownership1685 -> Db1685 : inženjeri kući, mjesto oslobođeno
 @enduml

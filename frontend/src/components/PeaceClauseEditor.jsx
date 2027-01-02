@@ -15,7 +15,7 @@ import { GameButton } from './ui';
 const CLAUSE_GROUPS = [...new Set(clauseTypeOptions.map((option) => option.group))];
 
 // territoryMap (opciono): mapa forme, drzaoci posle poravnanja zona i nosioci odredbe (REQ-SW-135/136).
-function PeaceClauseEditor({ clauses, participants, sides, confederationMembers, territoryMap = null, isBusy, onChange, secession = false }) {
+function PeaceClauseEditor({ clauses, participants, sides, confederationMembers, territoryMap = null, isBusy, onChange, secession = false, simulationId = null }) {
   const options = clauseTypeOptions.filter((option) => !secession || !SECESSION_BORDER_CLAUSES.has(option.value));
   const [draft, setDraft] = useState(() => createEmptyClauseDraft(secession ? options[0].value : undefined));
   const [message, setMessage] = useState('');
@@ -76,6 +76,7 @@ function PeaceClauseEditor({ clauses, participants, sides, confederationMembers,
         sides={sides}
         confederationMembers={confederationMembers}
         territoryMap={territoryMap}
+        simulationId={simulationId}
         isBusy={isBusy}
       />
       {message ? <p className="so-note is-error" role="alert">{message}</p> : null}

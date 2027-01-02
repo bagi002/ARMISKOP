@@ -15733,6 +15733,7 @@
   status: In Review
   refines: REQ-011
   description: >
+    Issue #1183: povratak vazi za svako radno mjesto i svaki put prestanka zajednickog trzista (REQ-SW-1686).
     Issue #266. U konfederaciji je trziste rada zajednicko (REQ-SW-512),
     pa inzenjeri rade i u drugim clanicama. Kada drzava napusti
     konfederaciju (proglasenje nezavisnosti, REQ-SW-523, ili oslobadjanje
@@ -22441,3 +22442,59 @@
   refines: REQ-052
   description: >
     Issue #1185. tools/mjerac-ekonomije/grane.mjs igra partiju do 1955, 1970. i 1985. i za svaku državu ispisuje EUR po potezu koje vrijedi sljedeći nivo svake grane, najbolju granu i odnos prema srednjoj.
+
+- id: REQ-SW-1680
+  name: "Pravilo prenosa tehnologije"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1183. Prenosi se napredak svake grane (nivo i pređeni dio puta do sljedećeg), a poeni se računaju iznova po stanovništvu primaoca, uz meki plafon (shared/science/technologyTransferPolicy.js). Manja država zato izlaskom ne dobija viši nivo.
+
+- id: REQ-SW-1681
+  name: "Izlazak i raspad"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1183. Pri proglašenju nezavisnosti, oslobađanju mirovnim ugovorom, mirnom raspuštanju, raspadu i izmjeni sastava svaka bivša članica nosi isti nivo svake grane, a konfederacija koja ostaje zadržava isti nivo.
+
+- id: REQ-SW-1682
+  name: "Ulazak"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1183. Pri pristupanju i prijemu ustaničke države njena tehnologija ulazi u zajedničku: po grani prosjek prema broju stanovnika, ali nikad niže nego što je konfederacija imala.
+
+- id: REQ-SW-1683
+  name: "Povratak u konfederaciju ne daje dobit"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1183. Pri izlasku se pamti koliko je poena konfederaciji skinuto jer je manja. Ako se isti član vrati, ti poeni (umanjeni 1 % po potezu) se dodaju na one koje konfederacija ima, umjesto da se napredak preračuna na veće stanovništvo. Nivo koji konfederacija već ima ne pada.
+
+- id: REQ-SW-1684
+  name: "Obnovljena i ustanička država"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1183. Država koja nije imala nijedan grad (ni zvanično ni u držanju) i sada ga dobije kreće sa nivoom države od koje su ti gradovi. Okupacija i osvajanje ne prenose tehnologiju; centri i kompanije ostaju u gradu i pripadaju onome ko grad drži.
+
+- id: REQ-SW-1685
+  name: "Jedno mjesto usklađivanja tehnologije"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1183. technologyOwnershipRepository pamti članstvo i držanje gradova i po razlici obračunava prenos, i pri promjeni članstva i pri usklađivanju gradova. Dopuna šeme (simulation_technology_members, _cities, _departures) je ponovljiva, a stara partija pri prvom usklađivanju samo upiše stanje.
+
+- id: REQ-SW-1686
+  name: "Povratak inženjera sa svakog radnog mjesta"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1183. Po svakom putu prestanka zajedničkog tržišta, i pri raspadu, ko je radio u drugoj članici vraća se kući i napušta fabriku, naučni centar ili razvojnu kompaniju (dopuna REQ-SW-819). Ko se ranije odselio iz druge države ostaje.
+
+- id: REQ-SW-1687
+  name: "Pregled prije izlaska iz konfederacije"
+  status: In Review
+  refines: REQ-052
+  description: >
+    Issue #1183. GET /simulations/:id/states/:stateId/independence-preview ništa ne mijenja. Prije potvrde nezavisnosti i pri izboru odredbe o istupanju igrač vidi nivoe grana, koliko istraživača ostaje i koliko treba, centre i kompanije koji idu s državom i koji ostaju, te broj inženjera koji se vraćaju i odlaze.
