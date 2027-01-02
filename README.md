@@ -193,8 +193,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   rata (ishod je okršaj sa postojećim gubicima i povlačenjem). Skrivena gerila se u Samostalnoj i Mrežnoj igri ne može
   napasti; jedinice prate gerilu dok je vide, a kada izmakne, staju na zadnjem poznatom polju. Pravila su u
   `shared/movement/guerrillaAttackPolicy.js`.
-- Stranica grada (REQ-SW-635): DossierHeader + GameTabs (Pregled, Fabrike, Univerziteti, Infrastruktura), liste fabrika i univerziteta kao DataTable sa izborom reda,
-  GamePanel paneli sa odlukama (gradnja, nivo, ulaganje sa cijenom) i SVG trake zaposlenosti i XP-a
+- Stranica grada (REQ-SW-635, REQ-SW-1580): kartice Pregled, Privreda, Nauka i Stanovništvo, fabrike i univerziteti sa uskim
+  spiskom i detaljem istog oblika, odluke sa cijenom i ishodom ulaganja
 - Vojska u stilu igre (REQ-SW-588, REQ-SW-626): lista vojski kao sortabilna tabela sa sazetkom; dosije vojske
   (ArmyBanner) u boji drzave sa popunom, bitkom i GameTabs. Pregled ima pokazatelje i listu "Sta fali" (jedinice
   ispod 70% popune, istroseno/zastarjelo oruzje). Sema cuva NATO oznake uz traku popune i oznake U bitci / Na mapi;
@@ -1417,8 +1417,8 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
     industrija: fabrike; infrastruktura; spoljne obaveze: rate MMF i kredita, UN, transferi, konfederacija,
     reparacije, danak, mir). Akcija igraca se odbija ako njena kasa nema dovoljno; rata ugovora o nabavci se tada
     ne placa (ugovor se pauzira). Obavezni rashodi poteza se placaju uvek (kasa moze u minus). Svuda gde se trosi
-    novac kao raspolozivo se prikazuje samo kasa te akcije (stranica grada: Pregled = Infrastruktura, Fabrike =
-    Industrija, Univerziteti = Obrazovanje; grupne akcije drzave; kupovina, modernizacija, prodaja i trziste
+    novac kao raspolozivo se prikazuje samo kasa te akcije (stranica grada: Pregled i Stanovništvo = Infrastruktura, Privreda =
+    Industrija, Nauka = Obrazovanje; grupne akcije drzave; kupovina, modernizacija, prodaja i trziste
     naoruzanja = Vojska; transfer drugoj drzavi = Spoljne obaveze). Minimum procenta pokriva obaveze sledeceg
     obracuna koje stanje kase ne pokriva (odrzavanje vojske, rate kredita...) i automatski se primenjuje na pocetku
     svakog poteza i pri cuvanju procenata. Na vrhu kartice Ekonomija uvek je istaknuta traka "Namenski budzeti"
@@ -1449,16 +1449,13 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
 - Stranica grada (`/simulations/:id/cities/:cityId`, REQ-SW-214): zaglavlje u boji drzave (putanja, amblem,
   oznake Glavni grad / Okupiran, veza ka drzavi, "Preimenuj", brze veze) sa trakom pokazatelja (budzet drzave,
   stanovnici, nezaposlenost, infrastruktura, prihod po potezu, fabrike); okupiran grad ima upozorenje. Ispod su
-  kartice (REQ-SW-253, izbor se cuva u URL-u `?tab=&factory=&university=`):
-  - "Pregled": "Stanovnistvo" (zaposleni / nezaposleni / slobodna mesta, privlacnost, tok prethodnog poteza),
-    "Nacionalnosti", panel infrastrukture (pokazatelji, brzi izbor poena, pregled novog nivoa) i zbirne
-    kartice fabrika i univerziteta sa dugmetom koje otvara njihovu karticu;
-  - "Fabrike" i "Univerziteti": traka sa zbirom (kod Fabrika prva stavka je nezaposlenost grada: krupan procenat i
-    broj ljudi bez posla, vidljivo i uz ulaganje i uz gradnju; REQ-SW-1324, REQ-SW-1327), pravilima u "?" oblacicu
-    i dugmetom za gradnju sa cenom,
-    tabela levo (red se bira misem ili tastaturom) i detalj izabranog objekta desno (klizač ulaganja
-    sa cijenom i učinkom, REQ-SW-1453, činjenice, inženjeri ili diplomci); posle gradnje se bira
-    novoizgradjeni objekat.
+  kartice (REQ-SW-1580, izbor se čuva u URL-u `?tab=&factory=&university=`; stare adrese `factories`, `universities` i
+  `infrastructure` otvaraju novu karticu sa istom stavkom):
+  - „Pregled“ (REQ-SW-1582): šta grad donosi, šta traži pažnju i šta se može uraditi sada, pa broj stanovnika i radna mjesta;
+  - „Privreda“ i „Nauka“ (REQ-SW-1581): fabrike, odnosno univerziteti. Spisak postoji tek za dvije i više stavki, a detalj
+    ima jedno ulaganje sa ishodom (REQ-SW-1453), stanje, inženjere ili diplomce i usmjerenje, sa pravilima na zahtjev;
+  - „Stanovništvo“ (REQ-SW-1583): sastav po nacionalnosti, kretanje i privlačnost, udio rođenih i infrastruktura.
+  Nezaposlenost i kasa otvorene kartice stoje u zaglavlju grada (REQ-SW-1324, REQ-SW-1327).
   Posle svake akcije prikazuje se kratka potvrda. Grad koji nije glavni grad ni okupiran ima dugme "★ Glavni grad"
   (prethodni glavni grad drzave gubi oznaku).
   - Okupacija (REQ-SW-130): cim front aktivne bitke obuhvati celiju grada (isto sto prikazuje mapa), grad nestaje sa spiska branioca i prelazi
@@ -1540,7 +1537,7 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   gradova u `shared/map/cityPlacement.js`; iste funkcije koriste backend i frontend.
 
 ## Univerziteti i inzenjeri (REQ-SW-244..251)
-- Univerzitet se gradi na stranici grada (kartica "Univerziteti"): prvi u gradu 150.000 EUR, svaki sledeci 50%
+- Univerzitet se gradi na stranici grada (kartica "Nauka"): prvi u gradu 150.000 EUR, svaki sledeci 50%
   skuplji. Ima XP i nivo kao fabrika (400 EUR po XP poenu, pad 1,5% po potezu, nivo bez granice) i odrzavanje
   2.500 + 1.500 x nivo EUR po potezu, koje se placa i kad je budzet prazan. Pri gradnji se bira pocetni profil
   ("opsti" ili fokus na jednu vestinu). Posle osnivanja editor "Usmerenje" na kartici univerziteta (REQ-SW-260)
@@ -2605,7 +2602,7 @@ Pri svakom izdanju dokumentacija se objavljuje na https://bagi002.github.io/ARMI
 
 ## Izdanje nove verzije
 Na GitHub-u: Actions → **Izdanje** → *Run workflow* → vrsta izdanja. Workflow provjeri `dev`, podigne verziju, spoji `dev` u
-`main`, napravi tag i GitHub Release i objavi dokumentaciju (REQ-SW-1468). Sa uključenom **Probom** ništa ne objavljuje.
+`main`, napravi tag i GitHub Release i objavi dokumentaciju (REQ-SW-1468). Spajanje u `dev` za to vrijeme ne prekida izdanje. Sa uključenom **Probom** ništa ne objavljuje.
 Nov Issue sređuje GitHub Copilot, kad je postavljen secret `COPILOT_PAT` (REQ-SW-1474).
 **Noćna provjera** svake noći pokreće sve provjere na `dev` i `main` (REQ-SW-1467). Detalji: `CONTRIBUTING.md`.
 
@@ -2636,7 +2633,7 @@ Države i gradove koje mapa prikazuje moguće je izabrati i tastaturom: dugme �
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **2.31.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **2.31.1** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

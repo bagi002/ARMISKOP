@@ -6,11 +6,11 @@ import {
 import { formatEur, formatInfrastructure, formatMultiplier } from '../utils/cityEconomyUi';
 import { resolveAffordablePoints } from '../utils/investSliderUi';
 import InvestSlider, { InvestEffect } from './invest/InvestSlider';
-import { GamePanel, StatTile } from './ui';
+import { GamePanel } from './ui';
 
 const QUICK_POINTS = [1, 5, 10, 25, 50];
 
-function CityInfrastructurePanel({ city, costs, fund, isBusy, onInvest }) {
+function CityInfrastructurePanel({ city, costs, fund, isBusy, onInvest, outcomeOnly = false }) {
   const maxPoints = costs.maxInfrastructurePointsPerAction;
   const costFactor = city.governmentCostFactors?.infrastructure ?? 1;
   const costOf = (value) => costFactor * resolveInfrastructureInvestmentCost(city.infrastructure, city.population, value);
@@ -20,12 +20,27 @@ function CityInfrastructurePanel({ city, costs, fund, isBusy, onInvest }) {
 
   return (
     <>
-      <GamePanel className="city-panel city-infra-panel" eyebrow="Infrastruktura" title={formatInfrastructure(city.infrastructure)}>
-        <div className="city-infra-stats">
-          <StatTile label="Privlačnost" value={formatMultiplier(city.infrastructureAttraction)} />
-          <StatTile label="Pad sljedećeg poteza" value={`-${formatInfrastructure(decay)}`} tone="red" />
-          <StatTile label="Cijena jednog poena" value={formatEur(costs.infrastructurePointCost)} />
-        </div>
+      <GamePanel className="city-panel city-infra-panel" title={`Infrastruktura · nivo ${formatInfrastructure(city.infrastructure)}`}>
+        <dl className="ks-city-rows">
+          <div><dt>Pad sljedećeg poteza</dt><dd className="negative">−{formatInfrastructure(decay)}</dd></div>
+          <div><dt>Cijena jednog poena</dt><dd>{formatEur(costs.infrastructurePointCost)}</dd></div>
+        </dl>
+      </GamePanel>
+
+      <GamePanel className="city-panel city-invest-form" title="Odluke">
+        <InvestSlider label="Ulaganje u infrastrukturu" unit="Poeni" stamp={city.infrastructure} max={maxPoints} fund={fund} costOf={costOf}
+          jumps={targets} goal={{ label: 'Za 1 poen', points: 1 }} isBusy={isBusy} onSubmit={onInvest}
+          outcomeTitle={outcomeOnly ? 'Poslije ulaganja' : null}
+          renderEffect={(points) => {
+            const next = city.infrastructure + points;
+            return (
+              <>
+                <InvestEffect onlyAfter={outcomeOnly} label="Infrastruktura" before={formatInfrastructure(city.infrastructure)} after={formatInfrastructure(next)} />
+                <InvestEffect onlyAfter={outcomeOnly} label="Privlačnost" before={formatMultiplier(city.infrastructureAttraction)} after={formatMultiplier(resolveInfrastructureAttraction(next))} />
+                <InvestEffect onlyAfter={outcomeOnly} label="Pad / potez" before={`−${formatInfrastructure(decay)}`} after={`−${formatInfrastructure(next * INFRASTRUCTURE_DECAY_RATE)}`} />
+              </>
+            );
+          }} />
         <details className="city-rules">
           <summary>Kako radi infrastruktura?</summary>
           <p className="ui-muted">
@@ -33,21 +48,6 @@ function CityInfrastructurePanel({ city, costs, fund, isBusy, onInvest }) {
             granice, ali svaki sljedeći poen je skuplji, a nivo opada {INFRASTRUCTURE_DECAY_RATE * 100}% svaki potez.
           </p>
         </details>
-      </GamePanel>
-
-      <GamePanel className="city-panel city-invest-form" title="Odluke">
-        <InvestSlider label="Ulaganje u infrastrukturu" unit="Poeni" stamp={city.infrastructure} max={maxPoints} fund={fund} costOf={costOf}
-          jumps={targets} goal={{ label: 'Za 1 poen', points: 1 }} isBusy={isBusy} onSubmit={onInvest}
-          renderEffect={(points) => {
-            const next = city.infrastructure + points;
-            return (
-              <>
-                <InvestEffect label="Infrastruktura" before={formatInfrastructure(city.infrastructure)} after={formatInfrastructure(next)} />
-                <InvestEffect label="Privlačnost" before={formatMultiplier(city.infrastructureAttraction)} after={formatMultiplier(resolveInfrastructureAttraction(next))} />
-                <InvestEffect label="Pad / potez" before={`−${formatInfrastructure(decay)}`} after={`−${formatInfrastructure(next * INFRASTRUCTURE_DECAY_RATE)}`} />
-              </>
-            );
-          }} />
       </GamePanel>
     </>
   );

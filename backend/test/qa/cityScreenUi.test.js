@@ -10,7 +10,7 @@ const CITY_DIR = 'frontend/src/components/city';
 const COMPONENTS = 'frontend/src/components';
 const SCOPE = [
   ...readdirSync(join(root, CITY_DIR)).filter((name) => name.endsWith('.jsx')).map((name) => `${CITY_DIR}/${name}`),
-  ...['CityHeader', 'CityPopulationCard', 'CityInfrastructurePanel', 'CityFactoryBuildRow', 'CityFactoriesSummary', 'FactoryXpMeter']
+  ...['CityHeader', 'CityPopulationCard', 'CityInfrastructurePanel', 'CityFactoryBuildRow', 'CityFactoriesSummary', 'FactoryXpMeter', 'education/UniversityCard']
     .map((name) => `${COMPONENTS}/${name}.jsx`),
   'frontend/src/pages/SimulationCityPage.jsx'
 ];
@@ -39,23 +39,24 @@ test('SelectableTable i njegov CSS su obrisani', () => {
   assert.equal(/selectable-table/.test(read('frontend/src/styles/global.css')), false);
 });
 
-test('SimulationCityPage ima GameTabs sa cetiri kartice i Infrastrukturu', () => {
+test('SimulationCityPage ima GameTabs sa karticama Pregled, Privreda, Nauka i Stanovništvo', () => {
   const page = read('frontend/src/pages/SimulationCityPage.jsx');
   assert.match(page, /GameTabs/);
-  for (const key of ['overview', 'factories', 'universities', 'infrastructure']) assert.match(page, new RegExp(`key: '${key}'`));
-  assert.match(page, /CityInfrastructureTab/);
-  assert.match(read('frontend/src/hooks/useCityPageSelection.js'), /'infrastructure'/);
+  assert.match(page, /buildCityTabs/);
+  const tabs = read('frontend/src/utils/cityTabsUi.js');
+  for (const key of ['overview', 'economy', 'science', 'population']) assert.match(tabs, new RegExp(`key: '${key}'`));
+  assert.match(page, /CityPopulationTab/);
 });
 
-test('pregled vodi na infrastrukturu umjesto da je ugradjuje', () => {
+test('pregled vodi na karticu Stanovništvo umjesto da ugradjuje infrastrukturu', () => {
   const overview = read(`${CITY_DIR}/CityOverviewTab.jsx`);
   assert.equal(/CityInfrastructurePanel/.test(overview), false);
-  assert.match(overview, /onOpenTab\('infrastructure'\)/);
-  assert.match(read(`${CITY_DIR}/CityInfrastructureTab.jsx`), /CityInfrastructurePanel/);
+  assert.match(overview, /onOpenTab\('population'\)/);
+  assert.match(read(`${CITY_DIR}/CityPopulationTab.jsx`), /CityInfrastructurePanel/);
 });
 
 test('liste su DataTable sa izborom reda', () => {
-  for (const name of ['CityFactoryList', 'CityUniversitiesTab']) {
+  for (const name of ['CityFactoryList', 'CityUniversityList']) {
     const source = read(`${CITY_DIR}/${name}.jsx`);
     assert.match(source, /DataTable/, name);
     assert.match(source, /selectedKey=/, name);
@@ -69,21 +70,20 @@ test('trake zaposlenosti i XP-a su SVG (SegmentFillBar / FillBar)', () => {
   assert.match(read(`${CITY_DIR}/CityFactoryList.jsx`), /FillBar/);
 });
 
-test('paneli grada su GamePanel, a gradnja i ulaganje su u panelu Odluke', () => {
-  for (const name of ['CityFactoriesTab', 'CityUniversitiesTab', 'CityFactoryDetail']) {
-    assert.match(read(`${CITY_DIR}/${name}.jsx`), /GamePanel/, name);
+test('fabrika i univerzitet imaju isti oblik detalja sa jednim ulaganjem', () => {
+  assert.match(read(`${CITY_DIR}/CityAssetDetail.jsx`), /GamePanel/);
+  assert.match(read(`${CITY_DIR}/CityAssetDetail.jsx`), />Ulaganje</);
+  for (const rel of [`${CITY_DIR}/CityFactoryDetail.jsx`, `${COMPONENTS}/education/UniversityCard.jsx`]) {
+    assert.match(read(rel), /<CityAssetDetail/, rel);
   }
-  for (const rel of [`${CITY_DIR}/CityFactoryDecisions.jsx`, `${CITY_DIR}/CityFactoriesTab.jsx`, `${CITY_DIR}/CityUniversitiesTab.jsx`, `${COMPONENTS}/CityInfrastructurePanel.jsx`]) {
-    assert.match(read(rel), /title="Odluke"/, rel);
-  }
-  assert.match(read(`${CITY_DIR}/CityFactoryDetail.jsx`), /CityFactoryDecisions/);
-  assert.match(read(`${CITY_DIR}/CityFactoryDecisions.jsx`), /<FactoryInvestSlider/);
+  assert.match(read(`${CITY_DIR}/CityFactoryDetail.jsx`), /<FactoryInvestSlider/);
+  assert.match(read(`${COMPONENTS}/CityInfrastructurePanel.jsx`), /title="Odluke"/);
   assert.match(read(`${COMPONENTS}/CityFactoryBuildRow.jsx`), /formatEur\(buildCost\)/);
 });
 
 test('prazna stanja lista koriste DataTable EmptyState', () => {
   assert.match(read(`${CITY_DIR}/CityFactoryList.jsx`), /emptyTitle=/);
-  assert.match(read(`${CITY_DIR}/CityUniversitiesTab.jsx`), /emptyTitle=/);
+  assert.match(read(`${CITY_DIR}/CityUniversityList.jsx`), /emptyTitle=/);
 });
 
 test('CSS grada je ravan, do 200 linija i bez --ui-forest', () => {

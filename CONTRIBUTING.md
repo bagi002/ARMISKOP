@@ -105,6 +105,7 @@ ti izvori; `Docs/sphinx/_gen` i `Docs/build` nastaju pri gradnji.
 - **Noćna provjera** svake noći pokreće sve provjere na `dev` i `main`. Pad otvara tiket sa oznakom `nocna-provjera`, a prolaz ga zatvara.
 - **Izdanje:** Actions → **Izdanje** → *Run workflow* → vrsta (minor, patch, major). Uključi **Proba** za sve provjere i pregled
   izmjena bez objave. Workflow provjerava `dev`, podiže verziju, spaja `dev` u `main`, pravi tag i GitHub Release i objavljuje dokumentaciju.
+  Objavljuje se commit koji je provjeren: ono što se u međuvremenu spoji u `dev` ne prekida izdanje i čeka sljedeće.
 - Ako `dev` mijenja `.github/workflows`, izdanje ide kroz PR: `node ci/izdanje.mjs podigni 2.26.0` na radnoj grani, PR u `dev`,
   pa PR `dev` → `main`. Objava se poslije spajanja pokreće sama. Isto važi kad više voliš izdanje kroz PR.
 - Bilješke nastaju iz naslova commit-a, zato naslov piši kao rečenicu za igrača i završi ga brojem tiketa: `(#123)`.

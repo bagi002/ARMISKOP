@@ -9,7 +9,7 @@ const SPEND_POT = Object.freeze({
   foreign: 'foreign'
 });
 
-const CITY_TAB_SPEND = Object.freeze({ overview: 'infrastructure', factories: 'factory', universities: 'university' });
+const CITY_TAB_SPEND = Object.freeze({ overview: 'infrastructure', economy: 'factory', science: 'university', population: 'infrastructure' });
 
 // Drzava bez kasa (UN entitet, stariji odgovor) koristi ukupan budzet.
 function resolveSpendBudget(pots, action, total) {

@@ -4499,6 +4499,7 @@
     posle ulaganja ucitava mapu bez decor JSON-a radi brzeg odziva) i panel
     "Fabrike" (REQ-SW-155). Na uskim ekranima kolone idu jedna ispod druge.
     Zamenjuje raniju mrezu od sedam plocica pokazatelja (REQ-SW-112).
+    Raspored po karticama, sadržaj Pregleda i Stanovništva definišu REQ-SW-1580 do REQ-SW-1583 (Issue #1187); gdje se razlikuju, važe oni.
 
 - id: REQ-SW-215
   name: Bez kazne okupacije za grad sa vecinom nacionalnosti okupatora
@@ -5272,6 +5273,8 @@
     proizvoljno ulaganje, efekti inzenjera ili diplomci). Dugme za gradnju
     u detalju otvara formu za gradnju; posle uspesne gradnje bira se
     novoizgradjeni objekat.
+    Issue #1187: kartice su Pregled, Privreda, Nauka i Stanovništvo (REQ-SW-1580). Spisak postoji samo kad ima više od jedne stavke,
+    a detalj fabrike i univerziteta ima isti oblik (REQ-SW-1581).
 
 - id: REQ-SW-254
   name: UI - stranica "Univerziteti" sveta
@@ -12622,6 +12625,8 @@
     poteza. Infrastruktura i udio rođenih koriste dvije ploče sa vlastitim pomjeranjem.
     Kartice, kasa i alatna traka ostaju vidljive dok se pomjera sadržaj ploče na desktopu.
     Na užem prikazu ploče prelaze u jedan stupac unutar radnog prostora.
+    Issue #1187: četiri kartice su Pregled, Privreda, Nauka i Stanovništvo (REQ-SW-1580); infrastruktura i udio rođenih su na
+    Stanovništvu, a Pregled nema sažetke po karticama nego REQ-SW-1582.
 
 - id: REQ-SW-636
   name: Korisnicka podrska iz menija pauze (prijava bugova)
@@ -12766,6 +12771,7 @@
     API grada: birthScheme { entries, investors { state, confederation },
     maxPointsPerAction }. U tudjem gradu drzava ulaze po trostrukoj cijeni
     posebnom radnjom (REQ-SW-650).
+    Issue #1187: udio rođenih i ulaganje su na kartici Stanovništvo (REQ-SW-1583), a na Pregledu je radnja „Uloži u udio rođenih“.
 
 - id: REQ-SW-643
   name: Ujedinjenje drzava
@@ -19153,6 +19159,8 @@
     istaknuta) i broj ljudi bez posla. Traka se vidi i dok igrač ulaže u izabranu fabriku i dok gradi novu,
     u Komandnom stolu i u običnom prikazu, pa igrač ne mora da se vraća na Pregled da vidi koliko slobodnih
     radnika može da popuni nova radna mjesta. Bez podatka prikazuje 0, ne NaN.
+    Issue #1187: nezaposlenost se ne ponavlja u traci kartice Privreda; stoji jednom, u stalnom zaglavlju grada, pa se vidi i uz
+    ulaganje i uz gradnju.
 
 - id: REQ-SW-1325
   name: Budžeti vojski u Odbrani na Komandnom stolu
@@ -20953,6 +20961,8 @@
     raspoređuje radnike grada, i upozorenje ako nivo pada na kraju poteza. Rok povrata uračunava XP za održavanje, a prikazuje
     se samo kad plaća vlasnik grada, grad nije okupiran, nivo raste i računica je pozitivna. Za univerzitet se vide diplomci i
     održavanje, a za infrastrukturu nivo, privlačnost i pad.
+    Issue #1187: na stranici grada učinak ima naslov „Poslije ulaganja“ i prikazuje samo nove vrijednosti, jer su sadašnje u stanju
+    ispod. Bez unesenih poena prikazuje ishod prvog cilja (sljedeći nivo, odnosno jedan poen infrastrukture).
 
 - id: REQ-SW-1454
   name: Koraci odluka na ekranu obrade
@@ -21148,8 +21158,9 @@
     objavljuje. Provjerava dev kroz sve korake, podiže verziju u `VERSION`, README-u i paketima, spaja dev u main i zajedno
     šalje obje grane i tag. Zatim pravi GitHub Release sa bilješkama iz naslova commit-a po tiketu, izgrađenim frontendom i
     dokumentacijom, i mijenja folder `dokumentacija/` na GitHub Pages. Kada PR iz dev u main donese nov `VERSION`, isti koraci
-    se pokreću sami, bez podizanja verzije i spajanja. Ništa se ne objavljuje ako provjera padne, ako tag već postoji ili ako se dev
-    promijenio dok su provjere trajale. Izmjene u `.github/workflows` stižu na main samo kroz PR, jer ih ugrađeni token ne smije
+    se pokreću sami, bez podizanja verzije i spajanja. Ništa se ne objavljuje ako provjera padne, ako tag već postoji ili ako se main
+    promijenio dok su provjere trajale. Ako se za to vrijeme promijeni dev, izdanje se ne prekida: objavljuje se provjereni commit,
+    a novije izmjene ostaju na dev-u za sljedeće izdanje (`ci/objavi-grane.sh`). Izmjene u `.github/workflows` stižu na main samo kroz PR, jer ih ugrađeni token ne smije
     upisati; ručno izdanje tada staje na početku i to objašnjava.
 
 - id: REQ-SW-1469
@@ -21970,6 +21981,49 @@
     Issue #1168. Dopuna REQ-SW-1516 i REQ-SW-1550. Stavka „Za ovaj potez“ za konfederaciju koristi isti račun i iste iznose kao
     kartica kase: postoji samo kad fabrike ne pokrivaju ni konfederacija ni republike, a u opisu navodi šta plaća konfederacija,
     šta republike, koliko fali i koliko je radnih mjesta ugroženo.
+
+- id: REQ-SW-1580
+  name: Kartice stranice grada i stare adrese
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #1187. Stranica grada ima kartice Pregled, Privreda, Nauka i Stanovništvo (`?tab=overview|economy|science|population`).
+    Stare adrese `factories`, `universities` i `infrastructure` otvaraju Privredu, Nauku i Stanovništvo, a izabrana stavka
+    (`factory`, `university`, i `new`) ostaje ista. U zaglavlju su nezaposlenost i kasa otvorene kartice. Uz Privredu i Nauku
+    stoji broj stavki, a uz Privredu i upozorenje kad je fabrika blizu pada nivoa. Nijedan podatak ni radnja ranije stranice
+    nisu uklonjeni. Pravila, obračun i API se ne mijenjaju.
+
+- id: REQ-SW-1581
+  name: Privreda i Nauka sa uskim spiskom i istim oblikom detalja
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1187. Privreda ima fabrike, a Nauka univerzitete. Spisak je uzak, sa pretragom, i postoji samo kad ima više od jedne
+    stavke; tada je u traci i zbir. Bez stavki se odmah vidi gradnja, a pri gradnji uz jednu stavku postoji povratak na nju.
+    Filter po vrsti vidi se tek kad su u spisku bar dvije vrste, pa razvojne kompanije (#1181) i naučni centri (#1180) ulaze u iste
+    kartice. Nema praznih mjesta ni oznake „uskoro“. Detalj fabrike i univerziteta ima isti oblik: ime i status, jedno
+    ulaganje sa ishodom (REQ-SW-1453), stanje, inženjeri, a ispod njih, u desnoj koloni, objašnjenja pravila na zahtjev (#1194).
+    Svaki podatak stoji jednom.
+    Inženjeri se samo prikazuju; ograničenje broja mjesta se ne uvodi. Na 1920 × 1080 ulaganje i ishod vide se bez pomjeranja.
+
+- id: REQ-SW-1582
+  name: Pregled grada
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #1187. Pregled ima tri ploče. „Grad donosi“: prihod po potezu sa porezom, fabrikama i vladama u egzilu, diplomci i
+    održavanje univerziteta. „Traži pažnju“ (fabrika pada ili je blizu pada, fabrikama fale radnici, nema slobodnih radnih
+    mjesta, univerzitet zatvoren), sa brojem fabrika u pravilnom obliku, i „Šta možeš sada“ (upravljanje i gradnja sa cijenom,
+    infrastruktura, udio rođenih), uz najviše jednu glavnu radnju. „Stanovništvo“: broj stanovnika i radna mjesta, sa vezom na karticu Stanovništvo.
+
+- id: REQ-SW-1583
+  name: Kartica Stanovništvo grada
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #1187. Tri ploče: sastav po nacionalnosti; kretanje u prethodnom potezu, privlačnost za nove stanovnike, napomena o
+    svjetskoj selidbi i udio rođenih sa ulaganjem; infrastruktura sa naslovom i nivoom, padom, cijenom poena, ulaganjem i
+    objašnjenjem.
 
 - id: REQ-SW-1570
   name: "Mjerač ekonomije: partije bez servera"

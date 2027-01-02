@@ -128,9 +128,9 @@ test('pregled grada otvara radni panel s fokusom i čuva kontekst povratka na ma
   const view = await open(t, `${root}/cities/11?from=${encodeURIComponent(from)}`);
   const { container } = view;
   assert.ok(container.querySelector('.ks-city-head'));
-  assert.ok(container.querySelector('.ks-city-metrics'));
+  assert.ok(container.querySelector('.ks-city-overview'));
   await click(findButton(container, 'Otvori gradnju fabrike'));
-  assert.equal(new URLSearchParams(view.location.search).get('tab'), 'factories');
+  assert.equal(new URLSearchParams(view.location.search).get('tab'), 'economy');
   assert.equal(new URLSearchParams(view.location.search).get('from'), from);
   const panel = container.querySelector('.ks-city-tab-panel');
   assertSameNode(document.activeElement, panel);

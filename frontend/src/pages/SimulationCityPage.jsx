@@ -15,11 +15,11 @@ import { resolveDirectoryBackLink } from '../utils/cityReturnPath';
 import { resolveMapReturnPath } from '../utils/mapReturnContext';
 import { toGameTabs } from '../utils/dossierUi';
 import CityOverviewTab from '../components/city/CityOverviewTab';
-import CityFactoriesTab from '../components/city/CityFactoriesTab';
-import CityUniversitiesTab from '../components/city/CityUniversitiesTab';
-import CityInfrastructureTab from '../components/city/CityInfrastructureTab';
+import CityEconomyTab from '../components/city/CityEconomyTab';
+import CityScienceTab from '../components/city/CityScienceTab';
+import CityPopulationTab from '../components/city/CityPopulationTab';
 import { formatPopulation } from '../utils/cityEconomyUi';
-import { summarizeCityFactories } from '../utils/cityFactoryPanelUi';
+import { buildCityTabs } from '../utils/cityTabsUi';
 import { resolveCityTabBudget, resolveSpendFund } from '../utils/stateBudgetSpendUi';
 import useActionToasts from '../hooks/useActionToasts';
 import { resolveUniversityFocusLock } from '../utils/universityControlUi';
@@ -46,16 +46,6 @@ function withPayer(record, payer) {
     stateBudget: confederation.budget,
     stateBudgetPots: confederation.budgetPots
   };
-}
-
-function cityTabs(city, universities) {
-  const atRisk = summarizeCityFactories(city).atRisk;
-  return [
-    { key: 'overview', label: 'Pregled' },
-    { key: 'factories', label: 'Fabrike', count: city.factories.length, alert: atRisk > 0 ? `${atRisk} fabrika blizu pada nivoa` : '' },
-    { key: 'universities', label: 'Univerziteti', count: universities.length },
-    { key: 'infrastructure', label: 'Infrastruktura' }
-  ];
 }
 
 function CityRecord({ simulationId, cityId }) {
@@ -89,7 +79,7 @@ function CityRecord({ simulationId, cityId }) {
   const payerId = asConfederation ? record.confederationPayer.id : city.stateId;
   const fundOf = (action) => resolveSpendFund({ pots: record.stateBudgetPots, action, total: record.stateBudget, simulationId, payerId });
   const universities = record.universities ?? [];
-  const tabs = toGameTabs(cityTabs(city, universities));
+  const tabs = toGameTabs(buildCityTabs(city, universities));
   const navigation = <GameTabs tabs={tabs} groupId={groupId} activeKey={selection.tab} onChange={selection.selectTab} label="Sekcije grada" />;
 
   return (
@@ -113,16 +103,16 @@ function CityRecord({ simulationId, cityId }) {
           {selection.tab === 'overview' ? (
             <CityOverviewTab
               city={city}
-              nationalities={record.nationalities}
-              birthScheme={record.birthScheme}
               universities={universities}
-              populationFootnote={describeWorldMigration(city.lastWorldMigration)}
+              costs={costs}
+              universityCosts={record.universityCosts}
+              hasBirthScheme={Boolean(record.birthScheme)}
               onOpenTab={selection.openOverviewTab}
             />
           ) : null}
 
-          {selection.tab === 'factories' ? (
-            <CityFactoriesTab
+          {selection.tab === 'economy' ? (
+            <CityEconomyTab
               city={city}
               costs={costs}
               fund={fundOf('factory')}
@@ -137,8 +127,8 @@ function CityRecord({ simulationId, cityId }) {
             />
           ) : null}
 
-          {selection.tab === 'universities' ? (
-            <CityUniversitiesTab
+          {selection.tab === 'science' ? (
+            <CityScienceTab
               simulationId={simulationId}
               universities={universities}
               costs={record.universityCosts}
@@ -155,9 +145,11 @@ function CityRecord({ simulationId, cityId }) {
               managedByConfederation={asConfederation}
             />
           ) : null}
-          {selection.tab === 'infrastructure' ? (
-            <CityInfrastructureTab
+          {selection.tab === 'population' ? (
+            <CityPopulationTab
               city={city}
+              nationalities={record.nationalities}
+              footnote={describeWorldMigration(city.lastWorldMigration)}
               costs={costs}
               fund={fundOf('infrastructure')}
               isBusy={busyAction === 'infrastructure'}

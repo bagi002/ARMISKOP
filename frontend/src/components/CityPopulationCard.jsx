@@ -1,16 +1,14 @@
-import { formatMultiplier, formatPercent, formatPopulation } from '../utils/cityEconomyUi';
-import { buildEmployment, buildPopulationFlow } from '../utils/cityPageUi';
-import { GamePanel, SegmentFillBar } from './ui';
+import { formatPercent, formatPopulation } from '../utils/cityEconomyUi';
+import { buildEmployment } from '../utils/cityPageUi';
+import { SegmentFillBar } from './ui';
 
-// Kartica "Stanovnistvo" na stranici grada: zaposlenost, privlacnost i tok prethodnog poteza (REQ-SW-214).
+// Stanovništvo na Pregledu (REQ-SW-1582): broj stanovnika i radna mjesta. Nezaposleni su u zaglavlju grada,
+// a kretanje, privlačnost i sastav na kartici Stanovništvo.
 function CityPopulationCard({ city }) {
   const employment = buildEmployment(city);
-  const flow = buildPopulationFlow(city);
-  const attraction = Number(city.infrastructureAttraction ?? 0) * Number(city.employmentAttraction ?? 0);
-
   return (
-    <GamePanel className="city-panel city-population-card" title="Radna mjesta i kretanje stanovništva">
-
+    <div className="city-population-card">
+      <p className="ks-city-figure"><span>Stanovnika</span><strong>{formatPopulation(city.population)}</strong></p>
       <div className="city-employment">
         <strong className="city-flow-title">Radna mjesta</strong>
         <SegmentFillBar
@@ -23,35 +21,10 @@ function CityPopulationCard({ city }) {
         />
         <ul className="city-employment-legend">
           <li><i className="employed" />Zaposleni <strong>{formatPopulation(employment.employed)}</strong></li>
-          <li><i className="unemployed" />Nezaposleni <strong>{formatPopulation(employment.unemployed)}</strong></li>
           <li><i className="vacant" />Slobodna mjesta <strong>{formatPopulation(employment.vacancies)}</strong></li>
         </ul>
       </div>
-
-      <div className="city-attraction" title="Udio novorođenih stanovnika svijeta koji dolazi u grad zavisi od ovog množioca">
-        <span className="ui-muted">Privlačnost za nove stanovnike</span>
-        <strong className={city.employmentAttraction >= 0.8 ? 'positive' : ''}>{formatMultiplier(attraction)}</strong>
-        <small className="ui-muted">
-          infrastruktura {formatMultiplier(city.infrastructureAttraction)} × zaposlenost {formatMultiplier(city.employmentAttraction)}
-        </small>
-      </div>
-
-      <div className="city-flow">
-        <span className="city-flow-title">Prethodni potez</span>
-        <dl>
-          {flow.items.map((item) => (
-            <div key={item.key}>
-              <dt>{item.label}</dt>
-              <dd className={item.tone}>{item.text}</dd>
-            </div>
-          ))}
-          <div className="total">
-            <dt>Ukupno</dt>
-            <dd className={flow.total.tone}>{flow.total.text}</dd>
-          </div>
-        </dl>
-      </div>
-    </GamePanel>
+    </div>
   );
 }
 

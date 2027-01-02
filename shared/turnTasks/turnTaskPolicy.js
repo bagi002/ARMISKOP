@@ -70,7 +70,7 @@ function isIdlePot({ balance, turnCost, expectedIncome }) {
   return balance > turnCost * IDLE_COST_TURNS && balance >= Math.max(1, expectedIncome * IDLE_MIN_INCOME_SHARE);
 }
 
-const formatMoney = (value) => `${Math.round(value).toLocaleString('sr-RS')} EUR`;
+const formatMoney = (value) => `${(Math.round(value) || 0).toLocaleString('sr-RS')} EUR`;
 const countLabel = (count, forms) => `${count.toLocaleString('sr-RS')} ${pickPlural(count, forms)}`;
 
 export {
