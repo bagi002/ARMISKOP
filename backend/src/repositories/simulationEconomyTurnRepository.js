@@ -16,6 +16,7 @@ import { listSimulationCities, listSimulationFactories, updateFactoryXp } from '
 import { loadBirthShares } from './nationality/cityBirthShareRepository.js';
 import { listActiveInsurgencies } from './exile/insurgencyRepository.js';
 import { syncSimulationCities } from './simulationCitySeedRepository.js';
+import { decayDevelopmentCompanies } from './developmentCompanyRepository.js';
 import { STATE_INCOME } from '../../../shared/economy/stateIncomePolicy.js';
 import { resolveFactoryDecayReduction } from '../../../shared/government/index.js';
 import { recordStateIncomeAmounts } from './simulationStateIncomeLedgerRepository.js';
@@ -61,12 +62,12 @@ async function writeCityTurnResult(result, governmentBonuses) {
     `
       UPDATE simulation_cities
       SET population = ?, infrastructure = ?, last_births = ?, last_deaths = ?, last_tax_income = ?, last_factory_income = ?,
-        last_migration = ?, last_world_migration = ?
+        last_development_income = ?, last_migration = ?, last_world_migration = ?
       WHERE id = ?;
     `,
     [
       result.population, result.infrastructure, result.births, result.deaths, income.taxIncome, income.factoryIncome,
-      result.migration.net, result.migration.worldNet, city.id
+      income.developmentIncome, result.migration.net, result.migration.worldNet, city.id
     ]
   );
   await writeCityComposition(city.simulationId, city.id, result.composition);
@@ -88,6 +89,7 @@ async function creditStateIncome(results) {
   results.forEach(({ city, income, diaspora }) => {
     add(city.stateId, STATE_INCOME.CITY_TAX, income.taxIncome);
     add(city.stateId, STATE_INCOME.FACTORY_PROFIT, income.factoryIncome);
+    add(city.stateId, STATE_INCOME.DEVELOPMENT_COMPANY_INCOME, income.developmentIncome);
     diaspora.forEach((share) => add(share.stateId, STATE_INCOME.DIASPORA_TAX, share.amount));
   });
 
@@ -103,8 +105,8 @@ async function insertEconomyTurn(simulationId, turnNumber, summary) {
     `
       INSERT OR REPLACE INTO simulation_economy_turns (
         simulation_id, turn_number, population_before, births, deaths, birth_rate, tax_income, factory_income, migrants,
-        world_migrants
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        world_migrants, development_income
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
     `,
     [
       simulationId,
@@ -116,7 +118,8 @@ async function insertEconomyTurn(simulationId, turnNumber, summary) {
       summary.taxIncome,
       summary.factoryIncome,
       summary.migrants,
-      summary.worldMigrants
+      summary.worldMigrants,
+      summary.developmentIncome
     ]
   );
 }
@@ -157,6 +160,7 @@ async function applyTurnEconomyMutations(simulationId, turnNumber, { afterIncome
   for (const result of results) {
     await writeCityTurnResult(result, context.governmentBonuses);
   }
+  await decayDevelopmentCompanies(simulationId);
 
   await insertEconomyTurn(simulationId, turnNumber, {
     populationBefore,
@@ -165,6 +169,7 @@ async function applyTurnEconomyMutations(simulationId, turnNumber, { afterIncome
     deaths: sumResults(results, (result) => result.deaths),
     taxIncome: sumResults(results, (result) => result.income.taxIncome + result.income.diasporaTax),
     factoryIncome: sumResults(results, (result) => result.income.factoryIncome),
+    developmentIncome: sumResults(results, (result) => result.income.developmentIncome),
     migrants: sumResults(results, (result) => result.migration.emigrants),
     worldMigrants: sumResults(results, (result) => result.migration.worldEmigrants)
   });

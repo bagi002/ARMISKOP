@@ -1,4 +1,6 @@
 import {
+  FACTORY_SEAT_TRANSITION_TURNS,
+  resolveFactorySeatLimit,
   FACTORY_BUILD_COST,
   FACTORY_XP_POINT_COST,
   MAX_FACTORY_XP_PER_ACTION,
@@ -22,6 +24,8 @@ import {
   scaleByBonus
 } from '../../../shared/government/index.js';
 import { resolveCityEconomy } from './simulationCityEconomyModel.js';
+import { presentDevelopmentCompany } from './developmentCompanyModel.js';
+import { resolveComputingIncomeMultiplier } from './developmentComputingModel.js';
 
 function mapCityRow(row) {
   return {
@@ -39,6 +43,7 @@ function mapCityRow(row) {
     lastDeaths: Number(row.last_deaths),
     lastTaxIncome: Number(row.last_tax_income),
     lastFactoryIncome: Number(row.last_factory_income),
+    lastDevelopmentIncome: Number(row.last_development_income ?? 0),
     lastMigration: Number(row.last_migration ?? 0),
     lastWorldMigration: Number(row.last_world_migration ?? 0)
   };
@@ -90,6 +95,15 @@ function presentFactory(factory, workers, profit, bonuses = {}) {
   };
 }
 
+// Mjesta za inženjere (REQ-SW-1636) i koliko još traje prelaz za one preko limita.
+function presentFactorySeats(factory, transition = {}) {
+  const engineerSeats = resolveFactorySeatLimit(factory.level);
+  const isOver = (factory.engineers?.length ?? 0) > engineerSeats;
+  const start = transition.startTurn ?? transition.turnNumber ?? 0;
+  const left = FACTORY_SEAT_TRANSITION_TURNS - ((transition.turnNumber ?? 0) - start);
+  return { engineerSeats, seatTransitionTurns: isOver && left > 0 ? left : 0 };
+}
+
 // Grad sa procenom zaposlenosti i prihoda za sledeci potez.
 // context: { map, compositions, nationalityByState, exilesByNationality } - okupiran grad daje vlasniku (napadacu) umanjen prihod
 // (osim uz vecinu stanovnika njegove nacionalnosti), a deo poreza ide vladama u egzilu.
@@ -99,6 +113,7 @@ function presentCity(city, factories = [], context = {}) {
   const bonuses = context.governmentBonuses?.get(Number(city.stateId)) ?? {};
   const presentedFactories = factories.map((factory, index) => ({
     ...presentFactory(factory, income.workersByFactory[index], income.profitByFactory[index], bonuses),
+    ...presentFactorySeats(factory, context.seatTransition),
     ministerInvestment: context.ministerInvestments?.get(factory.id) ?? null
   }));
   return {
@@ -113,6 +128,7 @@ function presentCity(city, factories = [], context = {}) {
     employmentAttraction: resolveEmploymentAttraction(income.unemploymentPercent),
     projectedTaxIncome: income.taxIncome,
     projectedFactoryIncome: income.factoryIncome,
+    projectedDevelopmentIncome: income.developmentIncome,
     isOccupied,
     occupiedFromStateId: isOccupied ? occupation.officialStateId : null,
     occupationPenalty: income.occupationPenalty,
@@ -124,7 +140,10 @@ function presentCity(city, factories = [], context = {}) {
     factoryCount: factories.length,
     factoryLevelTotal: presentedFactories.reduce((sum, factory) => sum + factory.level, 0),
     factoryXpDecay: presentedFactories.reduce((sum, factory) => sum + factory.xpDecay, 0),
-    factories: presentedFactories
+    factories: presentedFactories,
+    developmentCompanies: (context.developmentCompanies?.get(city.id) ?? []).map((company) => presentDevelopmentCompany(company, {
+      isOccupied, computing: resolveComputingIncomeMultiplier(Number(city.stateId), context)
+    }))
   };
 }
 

@@ -5,6 +5,10 @@ import { gameTabIds } from '../utils/uiKit';
 
 const NEW_ITEM = 'new';
 const LATEST_ITEM = 'latest';
+// Razvojne kompanije dijele spisak Privrede sa fabrikama, pa njihov ID nosi prefiks.
+const DEVELOPMENT_PREFIX = 'dev-';
+const NEW_DEVELOPMENT_ITEM = 'new-dev';
+const LATEST_DEVELOPMENT_ITEM = 'latest-dev';
 
 // Kartica i izabrana fabrika/univerzitet stranice grada cuvaju se u URL-u (?tab=&factory=&university=, REQ-SW-1580).
 function useCityPageSelection(groupId) {
@@ -50,4 +54,4 @@ function resolveSelection(items, requestedId) {
   return { isNew: false, item };
 }
 
-export { LATEST_ITEM, NEW_ITEM, resolveSelection, useCityPageSelection };
+export { DEVELOPMENT_PREFIX, LATEST_DEVELOPMENT_ITEM, LATEST_ITEM, NEW_DEVELOPMENT_ITEM, NEW_ITEM, resolveSelection, useCityPageSelection };
