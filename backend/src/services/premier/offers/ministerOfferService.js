@@ -1,4 +1,5 @@
 import { BUDGET_KEYS, STATE_BUDGET } from '../../../../../shared/economy/index.js';
+import { resolveDevelopmentCompanyIncome } from '../../../../../shared/economy/developmentCompanyPolicy.js';
 import { resolveCityIncome } from '../../../../../shared/economy/employmentPolicy.js';
 import { resolveBirthWeight } from '../../../../../shared/economy/populationPolicy.js';
 import { resolveExpectedGraduates } from '../../../../../shared/education/universityPolicy.js';
@@ -37,7 +38,8 @@ function measureState(cities, env) {
   const open = cities.filter((city) => !city.isOccupied);
   const sum = (read) => open.reduce((total, city) => total + read(city), 0);
   return {
-    [STATE_BUDGET.INDUSTRY]: sum((city) => resolveCityIncome(city.population, city.factories).factoryIncome),
+    [STATE_BUDGET.INDUSTRY]: sum((city) => resolveCityIncome(city.population, city.factories).factoryIncome
+      + (city.developmentCompanies ?? []).reduce((total, company) => total + resolveDevelopmentCompanyIncome(company, city.computing), 0)),
     [STATE_BUDGET.EDUCATION]: sum((city) => city.universities.reduce((total, uni) => total + resolveExpectedGraduates(uni.level), 0)),
     [STATE_BUDGET.INFRASTRUCTURE]: sum(resolveBirthWeight),
     [STATE_BUDGET.MILITARY]: env.own
