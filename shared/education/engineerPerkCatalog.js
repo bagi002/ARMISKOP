@@ -21,12 +21,12 @@ const DIPLOMA_PERKS = ENGINEER_SKILLS.map((skill) => Object.freeze({
 const chosen = (key, label, place, effect) => Object.freeze({ key, label, place, diploma: false, effect });
 
 const CHOICE_PERKS = Object.freeze([
-  chosen('plantMaster', 'Majstor pogona', PERK_PLACES.factory, 'njegova vještina vrijedi 25 % više'),
+  chosen('plantMaster', 'Majstor pogona', PERK_PLACES.factory, 'vještina ovog inženjera vrijedi 25 % više'),
   chosen('foreman', 'Poslovođa', PERK_PLACES.factory, 'ostali inženjeri u fabrici stiču 20 % više iskustva'),
   chosen('researcher', 'Istraživač', PERK_PLACES.center, '25 % više poena istraživanja'),
   chosen('mentor', 'Mentor', PERK_PLACES.center, 'diplomci tog univerziteta kreću sa 10 % više iskustva'),
-  chosen('designer', 'Konstruktor', PERK_PLACES.company, '10 % više prihoda od njega'),
-  chosen('teamLead', 'Vođa tima', PERK_PLACES.company, '5 % više prihoda od njega i još dvoje kolega')
+  chosen('designer', 'Konstruktor', PERK_PLACES.company, '10 % više prihoda od ovog inženjera'),
+  chosen('teamLead', 'Vođa tima', PERK_PLACES.company, '5 % više prihoda od ovog inženjera i još dvoje kolega')
 ]);
 
 const ENGINEER_PERKS = Object.freeze([...DIPLOMA_PERKS, ...CHOICE_PERKS]);
