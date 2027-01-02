@@ -9,11 +9,11 @@ const TECHNOLOGY_CATCH_UP_PER_LEVEL = 0.3;
 // Svih šest grana (REQ-052, REQ-SW-1700). perLevel je udio po nivou; affects kaže na šta grana djeluje.
 // saves: grana ne diže prihod nego dijeli trošak sa (1 + perLevel × nivo); ministry: ministar koji je predlaže.
 const TECHNOLOGY_BRANCHES = Object.freeze([
-  { key: 'industry', label: 'Industrija', perLevel: 0.04, affects: 'profit svih fabrika', open: true },
-  { key: 'computing', label: 'Računarstvo', perLevel: 0.06, affects: 'prihod razvojnih kompanija', open: true },
-  { key: 'construction', label: 'Gradnja', perLevel: 0.04, affects: 'cijenu infrastrukture i novih fabrika', saves: true, ministry: 'infrastructure', open: true },
-  { key: 'energy', label: 'Energetika', perLevel: 0.05, affects: 'propadanje fabrika, centara i kompanija', saves: true, open: true },
-  { key: 'medicine', label: 'Medicina', perLevel: 0.03, affects: 'smrtnost', saves: true, ministry: 'interior', open: true },
+  { key: 'industry', label: 'Industrija', perLevel: 0.035, affects: 'profit svih fabrika', open: true },
+  { key: 'computing', label: 'Računarstvo', perLevel: 0.035, affects: 'prihod razvojnih kompanija', open: true },
+  { key: 'construction', label: 'Gradnja', perLevel: 0.035, affects: 'cijenu infrastrukture i novih fabrika', saves: true, ministry: 'infrastructure', open: true },
+  { key: 'energy', label: 'Energetika', perLevel: 0.12, affects: 'propadanje fabrika, centara i kompanija', saves: true, open: true },
+  { key: 'medicine', label: 'Medicina', perLevel: 0.04, affects: 'smrtnost', saves: true, ministry: 'interior', open: true },
   { key: 'military', label: 'Vojna tehnika', perLevel: 0.03, affects: 'održavanje i modernizaciju vojske', saves: true, ministry: 'defense', open: true }
 ].map(Object.freeze));
 

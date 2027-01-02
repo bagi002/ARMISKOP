@@ -50,7 +50,7 @@ test('potez: centar gubi 1,5 % XP-a, a znanje 1 % i nivo diže profit fabrika', 
   // Članica dijeli tehnologiju sa konfederacijom, pa se upisuje na konfederaciju.
   await saveTechnology(simulationId, id.K, 'industry', { points: 100000, level: 5 });
   const [factory] = await listSimulationFactories(simulationId);
-  assert.ok(Math.abs(factory.technologyFactor - 1.2) < 1e-9);
+  assert.ok(Math.abs(factory.technologyFactor - 1.175) < 1e-9);
   await executeSimulationNextTurn(simulationId);
   const [center] = await all('SELECT xp FROM simulation_science_centers WHERE simulation_id = ?;', [simulationId]);
   assert.equal(Number(center.xp.toFixed(6)), 39.4);

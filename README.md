@@ -2564,7 +2564,7 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
 
 - **Centar** se gradi na stranici grada (kartica Nauka), uz univerzitet: 80.000 EUR iz kase Obrazovanje, 400 EUR po XP poenu,
   3 mjesta po nivou, oprema 300 EUR po istraživaču i potezu. Ne prelazi nivo univerziteta; u okupiranom gradu ne radi.
-- **Tehnologija** pripada državi, a u konfederaciji je zajednička. Industrija diže profit svih fabrika 4 % po nivou.
+- **Tehnologija** pripada državi, a u konfederaciji je zajednička. Industrija diže profit svih fabrika 3,5 % po nivou.
   Računarstvo djeluje samo na prihod razvojnih kompanija (bez njih ne donosi ništa). Od nivoa 8 svaki nivo je još 35 % skuplji.
 - **Ko odlučuje:** država bira granu po centru (Država → Nauka ili stranica grada); kad vlada vodi, bira premijer.
   Inženjeri sami biraju hoće li u centru raditi.
@@ -2573,11 +2573,11 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
 
 | Grana | Po nivou | Djeluje na |
 |---|---|---|
-| Industrija | +4 % | profit fabrika |
-| Računarstvo | +6 % | prihod razvojnih kompanija |
-| Gradnja | cijena ÷ (1 + 4 % × nivo) | infrastrukturu i nove fabrike |
-| Energetika | pad ÷ (1 + 5 % × nivo) | fabrike, centre i razvojne kompanije |
-| Medicina | smrtnost ÷ (1 + 3 % × nivo) | stanovnike; broj rođenih drugih država se ne mijenja |
+| Industrija | +3,5 % | profit fabrika |
+| Računarstvo | +3,5 % | prihod razvojnih kompanija |
+| Gradnja | cijena ÷ (1 + 3,5 % × nivo) | infrastrukturu i nove fabrike |
+| Energetika | pad ÷ (1 + 12 % × nivo) | fabrike, centre i razvojne kompanije |
+| Medicina | smrtnost ÷ (1 + 4 % × nivo) | stanovnike; broj rođenih drugih država se ne mijenja |
 | Vojna tehnika | trošak ÷ (1 + 3 % × nivo) | održavanje i modernizaciju naoružanja |
 
 Vrijednost grana po državi 1955, 1970. i 1985: `node tools/mjerac-ekonomije/grane.mjs --folder <folder> --sjeme 1`.

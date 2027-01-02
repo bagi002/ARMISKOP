@@ -9408,7 +9408,7 @@ participant "executeSimulationNextTurn" as Turn1618
 participant "Ministri (mandat)" as Minister1622
 participant "scienceTurnService" as Science1618
 database "Centri i tehnologija" as Db1613
-Turn1618 -> Turn1618 : prihod fabrika × (1 + 4 % × industrija)
+Turn1618 -> Turn1618 : prihod fabrika × (1 + 3,5 % × industrija)
 Turn1618 -> Minister1622 : gradnja, nivo i čuvanje centara
 Minister1622 -> Db1613 : centar
 Turn1618 -> Science1618 : inženjeri sa početka poteza

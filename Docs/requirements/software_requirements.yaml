@@ -22391,7 +22391,7 @@
   status: In Review
   refines: REQ-052
   description: >
-    Issue #1185. Gradnja, energetika, medicina i vojna tehnika dijele trošak sa (1 + udio × nivo): 4 %, 5 %, 3 % i 3 % po nivou. Pravila su u shared/science/technologyEffects.js. Vlasnik tehnologije je konfederacija za sebe i članice, a bez tehnologije svi množioci su 1.
+    Issue #1185. Gradnja, energetika, medicina i vojna tehnika dijele trošak sa (1 + udio × nivo): 3,5 %, 12 %, 4 % i 3 % po nivou (industrija i računarstvo dižu prihod 3,5 % po nivou). Pravila su u shared/science/technologyEffects.js. Vlasnik tehnologije je konfederacija za sebe i članice, a bez tehnologije svi množioci su 1.
 
 - id: REQ-SW-1696
   name: "Gradnja i energetika u obračunu, cijenama i planovima"
@@ -22419,7 +22419,7 @@
   status: In Review
   refines: REQ-052
   description: >
-    Issue #1185. Vrijednost sljedećeg nivoa računa se iz stanja vlasnika, bez same tehnologije: dobit fabrika, prihod razvojnih kompanija, ulaganje u infrastrukturu i nove fabrike (posljednjih 12 poteza), trošak čuvanja XP-a, prihod spašenih stanovnika za 40 poteza i trošak održavanja i modernizacije vojske (posljednjih 12 poteza). Kod grana koje štede svaki nivo vrijedi manje od prethodnog.
+    Issue #1185. Vrijednost sljedećeg nivoa računa se iz stanja vlasnika, bez same tehnologije: dobit fabrika, prihod razvojnih kompanija, ulaganje u infrastrukturu i nove fabrike (posljednjih 12 poteza), trošak čuvanja XP-a, prihod spašenih stanovnika za 80 poteza i trošak održavanja i modernizacije vojske (posljednjih 12 poteza). Kod grana koje štede svaki nivo vrijedi manje od prethodnog.
 
 - id: REQ-SW-1700
   name: "Svih šest grana otvoreno"
