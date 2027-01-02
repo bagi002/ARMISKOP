@@ -1,4 +1,5 @@
 import { findDevelopmentCompanyType } from './developmentCompanyCatalog.js';
+import { OFF_PROFESSION_FACTOR, resolveProfessionFactor } from '../education/engineerTraits.js';
 import { resolveFactoryLevel, resolveFactoryProgress } from './factoryPolicy.js';
 
 // Pravila razvojne kompanije (REQ-SW-1631, REQ-SW-1632). Pragovi nivoa i pad XP-a su isti kao kod fabrike.
@@ -9,7 +10,6 @@ const DEVELOPMENT_COMPANY_XP_POINT_COST = 300;
 const DEVELOPMENT_COMPANY_SEATS_PER_LEVEL = 5;
 const DEVELOPMENT_COMPANY_LEVEL_POWER = 0.25;
 const DEVELOPMENT_ENGINEER_LEVEL_POWER = 0.75;
-const OFF_PROFESSION_FACTOR = 0.6;
 const MAX_DEVELOPMENT_COMPANY_XP_PER_ACTION = 100000;
 
 const atLeastOne = (value) => Math.max(1, Math.floor(Number(value) || 1));
@@ -32,7 +32,7 @@ function resolveDevelopmentCompanyInvestmentCost(points) {
 function resolveDevelopmentEngineerIncome({ typeKey, companyLevel, engineerLevel, profession, computing = 1 }) {
   const type = findDevelopmentCompanyType(typeKey);
   if (!type) return 0;
-  const match = profession === type.profession ? 1 : OFF_PROFESSION_FACTOR;
+  const match = resolveProfessionFactor(type.profession, profession);
   return type.baseIncome * atLeastOne(companyLevel) ** DEVELOPMENT_COMPANY_LEVEL_POWER
     * atLeastOne(engineerLevel) ** DEVELOPMENT_ENGINEER_LEVEL_POWER * match * computing;
 }

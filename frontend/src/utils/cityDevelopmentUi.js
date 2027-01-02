@@ -1,3 +1,4 @@
+import { professionLabel } from '../../../shared/education/engineerTraits.js';
 import { formatEur, resolveFactoryTone } from './cityEconomyUi.js';
 import { resolveDevelopmentCompanyIncome } from '../../../shared/economy/developmentCompanyPolicy.js';
 
@@ -22,7 +23,6 @@ function resolveIncomeAtLevel(company, level) {
   return resolveDevelopmentCompanyIncome({ ...company, level });
 }
 
-const PROFESSION_NAMES = Object.freeze({ construction: 'gradnja', industry: 'industrija' });
-const professionName = (key) => PROFESSION_NAMES[key] ?? key;
+const professionName = (key) => professionLabel(key)?.toLowerCase() ?? key;
 
 export { describeIncome, professionName, resolveDevelopmentStatus, resolveIncomeAtLevel };

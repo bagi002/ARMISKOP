@@ -5,6 +5,8 @@ import {
   resolveDevelopmentCompanyBuildCost, resolveDevelopmentCompanyIncome, resolveDevelopmentCompanyProgress,
   resolveDevelopmentEngineerIncome, resolveFactoryEngineerSeats
 } from '../../../shared/economy/index.js';
+import { createDevelopmentPlaces } from '../../../shared/education/workplace/developmentWorkplace.js';
+import { resolveWorkplaceType } from '../../../shared/education/workplace/workplaceTypes.js';
 
 const income = (companyLevel, engineerLevel, profession = 'construction') => Math.round(
   resolveDevelopmentEngineerIncome({ typeKey: 'design_bureau', companyLevel, engineerLevel, profession })
@@ -42,4 +44,13 @@ test('limit fabrike: 1 + nivo, uz prelaz od 8 poteza bez novih preko limita', ()
   assert.equal(resolveFactoryEngineerSeats({ ...over, turnNumber: 17 }), 7);
   assert.equal(resolveFactoryEngineerSeats({ ...over, turnNumber: 18 }), 3);
   assert.equal(resolveFactoryEngineerSeats({ level: 5, occupied: 0, startTurn: 10, turnNumber: 10 }), 6);
+});
+
+test('razvojna kompanija je vrsta radnog mjesta: 5 mjesta po nivou, struka vrste, zarada jednaka prihodu', () => {
+  const [place] = createDevelopmentPlaces([{ id: 3, name: 'K', typeKey: 'design_bureau', cityId: 1, stateId: 2, level: 3 }]);
+  assert.equal(place.key, 'development:3');
+  assert.equal(place.capacity, 15);
+  assert.equal(place.profession, 'construction');
+  const engineer = { level: 6, profession: 'construction' };
+  assert.equal(Math.round(resolveWorkplaceType('development').estimateEarnings({ place, engineer })), 1261);
 });
