@@ -9431,4 +9431,28 @@ Placement1747 -> Places1747 : sva radna mjesta
 Placement1747 -> Placement1747 : po vrsti, slobodna mjesta, ko bi se zaposlio
 Placement1747 --> People1747 : raspored i ponuda
 Player1747 -> People1747 : klik na vrstu mjesta ili pravilo (registar, gradovi)
+newpage REQ-SW-1590..1597: inženjeri sami biraju posao (#1179)
+participant "educationTurnService" as Turn1590
+participant "turnUniversities" as Uni1590
+participant "marketPlaces" as Places1590
+participant "turnEngineerMarket" as Market1590
+participant "engineerJobBoard + vrsta mjesta" as Board1590
+database "SQLite" as Db1590
+Turn1590 -> Uni1590 : diplomci
+Uni1590 -> Uni1590 : struka po usmjerenju, sklonost (niz engineer-traits)
+Uni1590 -> Db1590 : novi inženjer
+Turn1590 -> Places1590 : fabrike, gradovi, okupacija, bonusi vlada
+Turn1590 -> Market1590 : inženjeri (bez vlade i ambasada) i mjesta
+Market1590 -> Market1590 : prinudni gubitak posla
+Market1590 -> Board1590 : višak pa tražioci, prvi viši nivo
+loop svaki tražilac
+  Board1590 -> Board1590 : zarada x napredovanje x sklonost
+  alt nezaposlen ili bar 30% bolje uz šansu
+    Board1590 --> Market1590 : novo mjesto
+    Market1590 -> Market1590 : razlog, karijera
+  end
+end
+Market1590 -> Board1590 : seljenje po istoj privlačnosti
+Market1590 --> Turn1590 : iskustvo po nivou mjesta
+Turn1590 -> Db1590 : mjesto, razlog, XP
 @enduml
