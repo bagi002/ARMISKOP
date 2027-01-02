@@ -104,6 +104,12 @@ function buildReportView(report, selectedKey = ALL_STATES) {
     expired: states.flatMap((state) => state.expired.map((item) => ({ key: `${item.type}-${item.id}`, title: item.title, state: showState ? state.name : null }))),
     rules: buildRuleReportRows(states.flatMap((state) => state.ruleAnswers ?? [])),
     metrics: buildMetricRows(states),
+    // Nov ili izgubljen nivo tehnologije (REQ-SW-1626); članice konfederacije dijele isti, pa se ne ponavlja.
+    technology: [...new Map(states.flatMap((state) => state.technology ?? [])
+      .map((entry) => [`${entry.key}-${entry.before}-${entry.after}`, {
+        key: `${entry.key}-${entry.before}-${entry.after}`, tone: entry.after > entry.before ? 'good' : 'bad',
+        text: `${entry.after > entry.before ? 'Nov nivo' : 'Izgubljen nivo'}: ${entry.label} ${entry.before} → ${entry.after}`
+      }])).values()],
     home: selectHomeStories(report.chronicle, states, chosen?.id ?? null),
     near: report.chronicle?.near ?? [],
     world: report.chronicle?.world ?? null

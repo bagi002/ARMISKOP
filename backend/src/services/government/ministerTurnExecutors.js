@@ -11,6 +11,8 @@ import { recordFactoryInvestment } from '../../repositories/simulationFactoryInv
 import { loadCityBirthShares, saveBirthShares } from '../../repositories/nationality/cityBirthShareRepository.js';
 import { findTitularNationalityId } from '../../repositories/nationality/nationalityCatalogRepository.js';
 import { insertUniversity, updateUniversityXp } from '../../repositories/simulationUniversityRepository.js';
+import { DEFAULT_TECHNOLOGY_BRANCH } from '../../../../shared/science/index.js';
+import { insertScienceCenter, updateScienceCenterXp } from '../../repositories/science/scienceCenterRepository.js';
 
 // Izvrsenje akcija iz plana ministra istim putem placanja kao rucno ulaganje (REQ-SW-312..314).
 // create(simulationId, stateId, input, turnNumber) vraca { expense, run(action) -> bool }.
@@ -58,9 +60,23 @@ function infrastructureExecutor(simulationId, stateId, input) {
 function educationExecutor(simulationId, stateId, input, turnNumber) {
   const xpById = new Map(input.cities.flatMap((city) => city.universities.map((university) => [university.id, university.xp])));
   const cityById = new Map(input.cities.map((city) => [city.id, city]));
+  const centerXpById = new Map(input.cities.flatMap((city) => (city.centers ?? []).map((center) => [center.id, center.xp])));
   return {
     expense: STATE_EXPENSE.UNIVERSITY_INVESTMENT,
+    expenseOf: (action) => (action.type.endsWith('_center') ? STATE_EXPENSE.SCIENCE_CENTER_INVESTMENT : STATE_EXPENSE.UNIVERSITY_INVESTMENT),
     async run(action) {
+      if (action.type === 'build_center') {
+        action.centerId = await insertScienceCenter(simulationId, action.cityId, {
+          universityId: action.universityId, branch: DEFAULT_TECHNOLOGY_BRANCH, turnNumber, builderStateId: stateId
+        });
+        return;
+      }
+      if (action.type === 'invest_center') {
+        const after = (centerXpById.get(action.centerId) ?? 0) + action.xp;
+        centerXpById.set(action.centerId, after);
+        await updateScienceCenterXp(action.centerId, after);
+        return;
+      }
       if (action.type === 'build') {
         const city = cityById.get(action.cityId);
         const name = pickDefaultUniversityName(city.name, city.universities.length);
@@ -88,7 +104,7 @@ async function executeMinistryPlan(ministry, simulationId, stateId, input, plan,
   const executor = MINISTER_EXECUTORS[ministry](simulationId, stateId, input, turnNumber);
   const executed = [];
   for (const action of plan.actions) {
-    if (!(await debitStateBudget(stateId, action.cost, executor.expense))) {
+    if (!(await debitStateBudget(stateId, action.cost, executor.expenseOf?.(action) ?? executor.expense))) {
       plan.skipped.push({ goal: action.goal, goalLabel: action.goalLabel, text: 'Ulaganje prekinuto: kasa ministarstva je ispraznjena.' });
       break;
     }

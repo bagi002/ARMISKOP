@@ -54,7 +54,7 @@ function UniversityRules() {
       <li>XP poen {formatEur(UNIVERSITY_XP_POINT_COST)}, pad {UNIVERSITY_XP_DECAY_RATE * 100}% po potezu, nivo bez granice.</li>
       <li>Održavanje 2.500 + 1.500 x nivo EUR po potezu plaća se i kad je budžet prazan.</li>
       <li>Očekivano 0,2 x nivo^0,8 inženjera po potezu; početni nivo raste sa nivoom univerziteta.</li>
-      <li>Inženjer radi 40 poteza za državu univerziteta i sam bira fabriku; iz siromašnih država odlazi u bogatije.</li>
+      <li>Inženjer radi 40 poteza, sam bira posao (najviše gleda koliko bi tu donio) i sam ga mijenja; iz siromašnih država odlazi u bogatije.</li>
       <li>U okupiranom gradu univerzitet je zatvoren: bez održavanja i diplomaca, XP i dalje opada.</li>
     </ul>
   );
@@ -63,4 +63,16 @@ function UniversityRules() {
 const FACTORY_EXPLANATIONS = Object.freeze([{ title: 'Kako rade fabrike', body: <FactoryRules /> }]);
 const UNIVERSITY_EXPLANATIONS = Object.freeze([{ title: 'Kako rade univerziteti', body: <UniversityRules /> }]);
 
-export { FACTORY_EXPLANATIONS, UNIVERSITY_EXPLANATIONS };
+function ScienceRules() {
+  return (
+    <>
+      <p>Istraživač daje nivo^0,75 poena po potezu, a van struke 60 % od toga. Znanje zastarijeva 1 % po potezu, pa nivo drže samo ljudi.</p>
+      <p>Od nivoa 8 svaki sljedeći nivo je još 35 % skuplji. Ko zaostaje za najboljom državom uči 30 % brže po nivou razlike.</p>
+      <p>Centar ima 3 mjesta po nivou, ne može preći nivo univerziteta i gubi 1,5 % XP-a po potezu. Inženjeri sami biraju hoće li u njemu raditi.</p>
+    </>
+  );
+}
+
+const SCIENCE_EXPLANATIONS = Object.freeze([{ title: 'Kako radi naučni centar', body: <ScienceRules /> }]);
+
+export { FACTORY_EXPLANATIONS, SCIENCE_EXPLANATIONS, UNIVERSITY_EXPLANATIONS };

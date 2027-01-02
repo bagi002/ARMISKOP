@@ -21,6 +21,16 @@ function ReportMetrics({ metrics }) {
   );
 }
 
+function ReportTechnology({ rows }) {
+  if (!rows.length) return null;
+  return (
+    <section className="tr-plate" aria-label="Tehnologija">
+      <h3>Tehnologija</h3>
+      <ul className="tr-list">{rows.map((row) => <li key={row.key} className={`tr-change is-${row.tone}`}>{row.text}</li>)}</ul>
+    </section>
+  );
+}
+
 function ReportBody({ view, tasks, onOpenTask }) {
   return (
     <div className="tr-grid">
@@ -32,6 +42,7 @@ function ReportBody({ view, tasks, onOpenTask }) {
       </div>
       <div className="tr-column">
         <ReportMetrics metrics={view.metrics} />
+        <ReportTechnology rows={view.technology} />
         <ReportNews home={view.home} near={view.near} world={view.world} />
       </div>
     </div>

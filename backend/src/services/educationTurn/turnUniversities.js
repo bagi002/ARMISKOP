@@ -1,10 +1,13 @@
 import { run } from '../../config/database.js';
+import { createRandom } from '../../../../shared/map/prng.js';
 import {
   decayUniversityXp,
   pickEngineerName,
   resolveEngineerLevelThreshold,
   resolveUniversityUpkeep,
   rollEngineerStartLevel,
+  rollPreference,
+  rollProfessionByWeights,
   rollGraduateCount,
   rollGraduateSkillByWeights
 } from '../../../../shared/education/index.js';
@@ -40,6 +43,8 @@ async function chargeAndDecayUniversities(universities, cityById, map, stats, bo
 // Diplomci: slucajno ime, vestina po tezinama usmerenja, nivo po nivou univerziteta (Akademik ga podize),
 // titularna nacionalnost drzave univerziteta i jedan perk zauvek (nivo 1, sklonost po vestini).
 async function graduateEngineers(simulationId, universities, turnNumber, random, stats, bonusMap = new Map(), nationalityByState = new Map()) {
+  // Struka i sklonost imaju svoj deterministički niz, pa ne pomjeraju ostala izvlačenja diplomca (REQ-SW-1590).
+  const traitRandom = createRandom(`engineer-traits:${simulationId}:${turnNumber}`);
   const graduates = [];
   for (const university of universities) {
     const count = rollGraduateCount(university.level, random);
@@ -49,6 +54,8 @@ async function graduateEngineers(simulationId, universities, turnNumber, random,
       const engineer = {
         ...pickEngineerName(random),
         skill,
+        profession: rollProfessionByWeights(university.professionWeights, traitRandom),
+        preference: rollPreference(traitRandom),
         perkKey: rollEngineerPerk(skill, random),
         perkXp: 0,
         level,

@@ -16,12 +16,12 @@ const IZVORI_PRIHODA = [
 const VRSTE_MJESTA = [
   { kljuc: 'vlada', naziv: 'Vlada', tabela: 'simulation_government_posts' },
   { kljuc: 'fabrika', naziv: 'Fabrike', kolona: 'factory_id' },
-  { kljuc: 'centar', naziv: 'Naučni centri', kolona: 'research_center_id' },
+  { kljuc: 'centar', naziv: 'Naučni centri', kolona: 'workplace_type', vrijednost: 'science' },
   { kljuc: 'kompanija', naziv: 'Kompanije', kolona: 'development_company_id' }
 ];
 
 // Tehnologija zemlje: tabela sa nivoom po državi i grani. Dok je nema, ispisuje se „još nema u igri“.
-const TEHNOLOGIJA = { tabela: 'simulation_state_technology', drzava: 'state_id', grana: 'branch', nivo: 'level' };
+const TEHNOLOGIJA = { tabela: 'simulation_technology', drzava: 'state_id', grana: 'branch', nivo: 'level' };
 
 // Ponude ministara iz shared/government/offers koje ulaze u vrijednost posljednjeg EUR (REQ-SW-1574).
 const PONUDE = [
